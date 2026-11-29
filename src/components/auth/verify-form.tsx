@@ -70,9 +70,12 @@ export function VerifyForm({ kind, next, mode = "mock" }: { kind: Kind; next?: s
   // A typed mobile: the code went to the email on the account, which the page does not know, so it says that instead of an address.
   const resetByMobile = apiReset && !isEmail(state.resetTarget.trim()) && !!normalizeSaudiMobile(state.resetTarget)
 
+  // Set once a right reset code moves the person on, so the guard below does not send them back to the start.
+  const movingOn = React.useRef(false)
+
   React.useEffect(() => {
     if (apiLogin && !state.twoFactorToken) router.replace("/login")
-    if (apiReset && !state.resetChallenge) router.replace("/forgot-password")
+    if (apiReset && !state.resetChallenge && !movingOn.current) router.replace("/forgot-password")
   }, [apiLogin, apiReset, state.twoFactorToken, state.resetChallenge, router])
 
   async function verifyReset(value: string) {
@@ -83,8 +86,9 @@ export function VerifyForm({ kind, next, mode = "mock" }: { kind: Kind; next?: s
     try {
       await verifyResetCode(challenge, value)
       // The challenge is used up; the reset token is now in the HttpOnly cookie.
-      set({ resetChallenge: null })
+      movingOn.current = true
       router.push("/forgot-password/new")
+      set({ resetChallenge: null })
     } catch (e) {
       setLoading(false)
       const p = resetVerifyProblem(e)

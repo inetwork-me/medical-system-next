@@ -72,13 +72,14 @@ export function PatientsList() {
   const selectedPatients = React.useMemo(() => sel.ids.map((id) => get(id)).filter((p): p is Patient => !!p), [sel.ids, get])
   const pageIds = pageRows.map((p) => p.id)
   // The click that ends a long-press lands on the card it just turned into a checkbox; ignore it.
-  const pressedAt = React.useRef(0)
+  const justPressed = React.useRef(false)
   const startSelecting = (id: string) => {
-    pressedAt.current = Date.now()
+    justPressed.current = true
+    setTimeout(() => (justPressed.current = false), 600)
     sel.toggle(id, true)
   }
   const tapCard = (id: string, on: boolean) => {
-    if (Date.now() - pressedAt.current < 600) return
+    if (justPressed.current) return
     sel.toggle(id, on)
   }
   const tb = useTranslations("patients.bulk")

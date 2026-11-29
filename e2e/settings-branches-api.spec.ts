@@ -37,11 +37,12 @@ async function signIn(page: Page) {
 test("the page reads the list with one request and shows counts", async ({ page }) => {
   await signIn(page)
   const reads: string[] = []
-  page.on("request", (r) => {
+  // Count reads that complete: in development React runs the effect twice and cancels the first read.
+  page.on("requestfinished", (r) => {
     if (r.url().includes("/api/settings/branches") && r.method() === "GET") reads.push(r.url())
   })
   await page.goto("/en/settings/branches")
-  await expect(page.getByRole("heading", { name: en.branches.title })).toBeVisible()
+  await expect(page.getByRole("heading", { name: en.branches.title, level: 2 })).toBeVisible()
   await expect(page.getByRole("row").nth(1)).toContainText(" / 11")
   expect(reads).toHaveLength(1)
 })
@@ -49,9 +50,11 @@ test("the page reads the list with one request and shows counts", async ({ page 
 test("adding a branch shows a draft without reloading the list, and a used name is refused", async ({ page }) => {
   await signIn(page)
   await page.goto("/en/settings/branches")
+  // Let the first read finish before counting.
+  await expect(page.getByRole("row").nth(1)).toBeVisible()
   const name = `E2E branch ${Date.now()}`
   const reads: string[] = []
-  page.on("request", (r) => {
+  page.on("requestfinished", (r) => {
     if (r.url().includes("/api/settings/branches") && r.method() === "GET") reads.push(r.url())
   })
   await page.getByRole("button", { name: en.branches.add }).click()
@@ -64,7 +67,8 @@ test("adding a branch shows a draft without reloading the list, and a used name 
 
   // Open it: a draft needs hours first.
   await row.getByRole("button", { name: en.branches.edit }).click()
-  await page.getByRole("radio", { name: en.branches.open, exact: true }).click()
+  // Fridays also has an "Open" option; Status is the second group.
+  await page.getByRole("dialog").getByRole("radiogroup").nth(1).getByRole("radio", { name: en.branches.open, exact: true }).click()
   await page.getByRole("button", { name: en.branches.save, exact: true }).click()
   await expect(page.getByText(en.branches.errOpens)).toBeVisible()
 })

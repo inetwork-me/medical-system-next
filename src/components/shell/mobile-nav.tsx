@@ -7,11 +7,11 @@ import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { activeTab, visibleModules, moduleHome } from "@/lib/modules"
 import { bi } from "@/lib/mock/bi"
-import { NAV_BADGES } from "@/lib/mock/shell"
 import { Icon } from "@/components/ds/icon"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
-import { useSessionUser } from "./session"
+import { useNavBadges, useSampleData, useSessionUser } from "./session"
+import { UnavailableTip } from "./unavailable-tip"
 import { usePageTitleValue } from "./page-title"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerBody } from "@/components/ui/drawer"
 import { MobileSearch } from "./header-search"
@@ -34,6 +34,8 @@ export function MobileAppBar({ className }: { className?: string }) {
   const { other, switchLocale } = useLocaleSwitch()
   const [sheet, setSheet] = React.useState<null | "user" | "search" | "notifications">(null)
   const set = (s: typeof sheet) => (o: boolean) => setSheet(o ? s : null)
+  const sample = useSampleData()
+  const ta = useTranslations("common.availability")
 
   return (
     <>
@@ -49,15 +51,31 @@ export function MobileAppBar({ className }: { className?: string }) {
           </Avatar>
         </button>
         <p className="ms-1 min-w-0 flex-1 truncate text-lg font-semibold text-foreground">{title}</p>
-        <Button variant="ghost" size="icon" aria-label={tc("actions.search")} onClick={() => setSheet("search")}>
-          <Icon name="search-normal-1" size={24} />
-        </Button>
+        {sample ? (
+          <Button variant="ghost" size="icon" aria-label={tc("actions.search")} onClick={() => setSheet("search")}>
+            <Icon name="search-normal-1" size={24} />
+          </Button>
+        ) : (
+          <UnavailableTip>
+            <Button variant="ghost" size="icon" disabled aria-label={`${tc("actions.search")} · ${ta("notAvailable")}`}>
+              <Icon name="search-normal-1" size={24} />
+            </Button>
+          </UnavailableTip>
+        )}
         <Button variant="ghost" size="icon" aria-label={tc("language.switchLabel")} onClick={switchLocale} lang={other}>
           <Icon name="language-square" size={24} />
         </Button>
-        <Button variant="ghost" size="icon" aria-label={t("header.notifications")} onClick={() => setSheet("notifications")}>
-          <Icon name="notification" size={24} />
-        </Button>
+        {sample ? (
+          <Button variant="ghost" size="icon" aria-label={t("header.notifications")} onClick={() => setSheet("notifications")}>
+            <Icon name="notification" size={24} />
+          </Button>
+        ) : (
+          <UnavailableTip>
+            <Button variant="ghost" size="icon" disabled aria-label={`${t("header.notifications")} · ${ta("notAvailable")}`}>
+              <Icon name="notification" size={24} />
+            </Button>
+          </UnavailableTip>
+        )}
       </header>
       <MobileUserMenu open={sheet === "user"} onOpenChange={set("user")} />
       <MobileSearch open={sheet === "search"} onOpenChange={set("search")} />
@@ -75,6 +93,7 @@ export function BottomNav({ className }: { className?: string }) {
   const { current, label, t, inSettings } = useNav()
   const [more, setMore] = React.useState(false)
   const slots = visibleModules().filter((m) => m.mobile === "bottom")
+  const badges = useNavBadges()
   const moreActive = current?.mobile === "more" || inSettings
 
   return (
@@ -91,7 +110,7 @@ export function BottomNav({ className }: { className?: string }) {
           const active = current?.id === m.id
           return (
             <Link key={m.id} href={moduleHome(m)} aria-current={active ? "page" : undefined} className={itemCls}>
-              <Indicator active={active} dot={!!NAV_BADGES[m.id]}>
+              <Indicator active={active} dot={!!badges[m.id]}>
                 <Icon name={m.icon} size={24} variant={active ? "bold" : "linear"} />
               </Indicator>
               <span className={cn("truncate text-xs font-medium", active ? "text-primary" : "text-muted-foreground")}>

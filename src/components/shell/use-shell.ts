@@ -3,8 +3,10 @@
 import { useLocale, useTranslations } from "next-intl"
 
 import { usePathname, useRouter } from "@/i18n/navigation"
+import { api } from "@/lib/api"
 import { activeModule } from "@/lib/modules"
 import type { ModuleDef } from "@/config/modules"
+import { useAuthMode } from "./session"
 
 /** Switches EN ↔ AR on the same page (header button, user menu, More sheet; prototype: navigate to the twin frame). */
 export function useLocaleSwitch() {
@@ -12,10 +14,14 @@ export function useLocaleSwitch() {
   const router = useRouter()
   const pathname = usePathname()
   const other = locale === "ar" ? "en" : "ar"
+  const mode = useAuthMode()
   return {
     other,
     switchLocale: () => {
       const query = typeof window !== "undefined" ? window.location.search : ""
+      // Signed in on the API: the choice is also saved on the account (D30). The address and the language cookie already
+      // remember it in this browser, so a failed save is ignored.
+      if (mode === "api") void api.put("/api/language", { language: other }).catch(() => {})
       router.replace(`${pathname}${query}`, { locale: other })
     },
   }

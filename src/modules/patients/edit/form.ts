@@ -2,7 +2,7 @@ import type { Bi } from "@/lib/mock/bi"
 import type { IconName } from "@/components/ds/icon"
 import { TODAY, type Gender, type Patient, type RegionKey } from "../data"
 import type { PatientRecord } from "../profile/record"
-import { isoOf, toHijri, ymdOf } from "@/lib/hijri"
+import { hijriIsoOf } from "@/lib/hijri"
 
 /**
  * Edit patient form (Patients · Patient edit). Plain state + a pure validator; the same model will back the
@@ -191,7 +191,7 @@ export function initialForm(p: Patient, r: PatientRecord, locale: string): EditF
     nameAr: p.name.ar,
     gender: p.gender,
     birthDate: r.missing.includes("birthDate") ? "" : d.birthDate,
-    birthHijri: r.missing.includes("birthDate") ? "" : (d.birthHijri ?? isoOf(toHijri(ymdOf(d.birthDate)))),
+    birthHijri: r.missing.includes("birthDate") ? "" : (d.birthHijri ?? hijriIsoOf(d.birthDate)),
     birthEstimated: !!d.birthEstimated,
     nationality: r.missing.includes("nationality") ? "" : "sa",
     classification: p.tags.includes("vip") ? "vip" : "regular",

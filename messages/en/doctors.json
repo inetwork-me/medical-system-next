@@ -492,6 +492,8 @@
     "nameAr": "Full name (Arabic)",
     "nameArPh": "e.g. رنا المطلق",
     "gender": "Gender",
+    "birthDate": "Date of birth",
+    "birthPh": "DD/MM/YYYY",
     "male": "Male",
     "female": "Female",
     "choose": "Choose",

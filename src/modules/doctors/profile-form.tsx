@@ -4,7 +4,9 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
+import { hijriIsoOf, ymdOf } from "@/lib/hijri"
 import type { Bi } from "@/lib/mock/bi"
+import { BirthDateField, ageOn } from "@/components/ds/birth-date"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { Widget } from "@/components/ds/widget"
@@ -16,7 +18,7 @@ import { SPECIALTIES } from "@/modules/clinics/data"
 import { SwitchCard } from "@/modules/clinics/parts"
 import { useClinics } from "@/modules/clinics/store"
 import { OPTIONS } from "@/modules/patients/edit/form"
-import { LANGUAGES, SCFHS_PATTERN, SYSTEM_ROLES, contactOf, languageKeys, languagesOf, type Doctor, type Grade, type SystemRole } from "./data"
+import { DOCTORS_TODAY, LANGUAGES, SCFHS_PATTERN, SYSTEM_ROLES, contactOf, languageKeys, languagesOf, type Doctor, type Grade, type SystemRole } from "./data"
 import { useDoctorText } from "./text"
 
 /* ================================================================== form model */
@@ -25,6 +27,9 @@ export type ProfileForm = {
   nameEn: string
   nameAr: string
   gender: "" | "male" | "female"
+  /** ISO day + the same day in Hijri (shared birth date picker, personType "staff"). */
+  birthDate: string
+  birthHijri: string
   nationality: string
   languages: string[]
   specialty: string
@@ -53,6 +58,8 @@ export function profileOf(d: Doctor, clinicSpecialty?: Bi): ProfileForm {
     nameEn: stripDr(d.name.en),
     nameAr: stripDr(d.name.ar),
     gender: d.female ? "female" : "male",
+    birthDate: d.birthDate ?? "",
+    birthHijri: d.birthHijri ?? hijriIsoOf(d.birthDate ?? ""),
     nationality: c.nationality,
     languages: languageKeys(d.languages),
     specialty: (d.specialty ?? clinicSpecialty)?.en ?? "",
@@ -75,6 +82,8 @@ export const EMPTY_PROFILE: ProfileForm = {
   nameEn: "",
   nameAr: "",
   gender: "",
+  birthDate: "",
+  birthHijri: "",
   nationality: "",
   languages: ["ar"],
   specialty: "",
@@ -94,7 +103,7 @@ export const EMPTY_PROFILE: ProfileForm = {
 
 export function validateProfile(f: ProfileForm, t: (k: "required" | "scfhsInvalid" | "extInvalid" | "emailInvalid") => string): ProfileErrors {
   const e: ProfileErrors = {}
-  for (const k of ["nameEn", "nameAr", "gender", "specialty", "grade", "scfhs", "clinic"] as const) if (!f[k].trim()) e[k] = t("required")
+  for (const k of ["nameEn", "nameAr", "gender", "birthDate", "specialty", "grade", "scfhs", "clinic"] as const) if (!f[k].trim()) e[k] = t("required")
   if (f.scfhs.trim() && !SCFHS_PATTERN.test(f.scfhs.trim().toUpperCase())) e.scfhs = t("scfhsInvalid")
   if (f.ext && !/^\d{4}$/.test(f.ext)) e.ext = t("extInvalid")
   if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = t("emailInvalid")
@@ -118,6 +127,8 @@ export function profileFields(f: ProfileForm, base: Doctor, gradeLabel: (g: Grad
     name: { en: nameEn, ar: nameAr },
     initials: f.nameEn.trim().split(/\s+/).map((w) => w[0]?.toUpperCase() ?? "").filter(Boolean).slice(0, 2).join("") || base.initials,
     female,
+    birthDate: f.birthDate,
+    birthHijri: f.birthHijri,
     nationality: f.nationality || undefined,
     languages: f.languages.length ? languagesOf(f.languages) : base.languages,
     ...(spec ? { specialty: spec } : {}),
@@ -166,6 +177,7 @@ export function DoctorProfileForm({
   danger?: React.ReactNode
 }) {
   const t = useTranslations("doctors.profile")
+  const tb = useTranslations("common.birth")
   const tg = useTranslations("doctors.credTab")
   const { b } = useDoctorText()
   const clinics = useClinics().filter((c) => !c.archived)
@@ -222,8 +234,23 @@ export function DoctorProfileForm({
           {text("nameEn", t("nameEn"), { required: true, ph: t("nameEnPh"), dir: "ltr" })}
           {text("nameAr", t("nameAr"), { required: true, ph: t("nameArPh") })}
           {select("gender", t("gender"), [{ value: "male", label: t("male") }, { value: "female", label: t("female") }], { required: true })}
+          <Field label={t("birthDate")} required error={errors.birthDate} helper={form.birthDate ? tb("age", { age: ageOn(ymdOf(form.birthDate), DOCTORS_TODAY) }) : tb("idCard")}>
+            {(p) => (
+              <BirthDateField
+                {...p}
+                personType="staff"
+                today={DOCTORS_TODAY}
+                value={{ birthDate: form.birthDate, birthHijri: form.birthHijri, birthEstimated: false }}
+                onChange={(v) => {
+                  set("birthDate", v.birthDate)
+                  set("birthHijri", v.birthHijri)
+                }}
+                placeholder={t("birthPh")}
+              />
+            )}
+          </Field>
           {select("nationality", t("nationality"), OPTIONS.nationality.map((o) => ({ value: o.value, label: b(o.label) })))}
-          <Field label={t("languages")} className="@xl/form:col-span-2">
+          <Field label={t("languages")}>
             {(p) => (
               <DropdownMenu>
                 <DropdownMenuTrigger

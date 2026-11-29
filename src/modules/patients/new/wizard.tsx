@@ -11,7 +11,7 @@ import { IfModule } from "@/lib/modules"
 import { parseDay, useDates } from "@/i18n/dates"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { DatePicker } from "@/components/ds/pickers"
-import { BirthDateField } from "../edit/birth-date"
+import { BirthDateField } from "@/components/ds/birth-date"
 import { Segmented } from "@/components/ds/segmented"
 import { DropZone, UploadItem, toMb } from "@/components/ds/upload"
 import { MobileActionBar, PageContainer } from "@/components/shell/page"
@@ -495,7 +495,7 @@ function StepCard({
   const t = useTranslations("patients.new")
   const tf = useTranslations("patients.edit.fields")
   const te = useTranslations("patients.edit")
-  const tb = useTranslations("patients.birth")
+  const tb = useTranslations("common.birth")
   const { form, set } = useFormCtx()
   const age = ageFrom(form.birthDate ?? "")
   const insurance = form.payment !== "selfPay"
@@ -554,6 +554,7 @@ function StepCard({
                     set("birthEstimated", v.birthEstimated)
                   }}
                   placeholder={tf("birthPlaceholder")}
+                  today={TODAY}
                 />
               )}
             </F>
@@ -666,6 +667,7 @@ function IdInput({ c, placeholder }: { c: React.ComponentProps<"input">; placeho
 
 function Review({ onEdit }: { onEdit: (s: Step) => void }) {
   const t = useTranslations("patients")
+  const tb = useTranslations("common.birth")
   const { form } = useFormCtx()
   const { b } = useText()
   const dates = useDates()
@@ -684,7 +686,7 @@ function Review({ onEdit }: { onEdit: (s: Step) => void }) {
       rows: [
         [t("new.review.name"), b({ en: f.nameEn || "—", ar: f.nameAr || f.nameEn || "—" })],
         [t("new.review.genderAge"), `${f.gender === "unset" ? "—" : t(`gender.single.${f.gender}`)} · ${age !== null ? t("new.summary.years", { n: age }) : "—"}`],
-        [t("new.review.birth"), f.birthDate ? (f.birthEstimated ? t("birth.estimatedValue", { year: f.birthDate.slice(0, 4) }) : dates.numeric(f.birthDate)) : "—"],
+        [t("new.review.birth"), f.birthDate ? (f.birthEstimated ? tb("estimatedValue", { year: f.birthDate.slice(0, 4) }) : dates.numeric(f.birthDate)) : "—"],
         [t("new.review.nationality"), L("nationality", f.nationality)],
         [L("idType", f.idType), ltr(f.idNumber)],
       ],

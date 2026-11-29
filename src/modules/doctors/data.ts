@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import { hijriIsoOf } from "@/lib/hijri"
 
 /**
  * Doctors module mock data — the one doctor roster shared by Doctors, Clinics and Appointments.
@@ -59,6 +60,9 @@ export type Doctor = {
   mobile?: string
   email?: string
   role?: SystemRole
+  /** Date of birth (ISO) and the same day in Hijri (Umm al-Qura), both stored (birth date picker, design v9.2). */
+  birthDate?: string
+  birthHijri?: string
   /** Sends prescriptions to Wasfaty; default on. */
   ePrescribing?: boolean
   /** Extra clinics (Assign clinic): weekly shifts outside the main clinic, bookable from `start`. */
@@ -449,8 +453,20 @@ const REP: Record<string, [number, number, number, number, number]> = {
 /** Wait before seen (min) and follow-ups that return (%) — the design's Pediatrics figures, generated for the rest. */
 const PERF: Record<string, [number, number]> = { zaki: [11, 72], saud: [12, 66], kamal: [16, 54] }
 
+/**
+ * Date of birth: the design's Dr. Ahmed Zaki is 15 Mar 1979 (47 years old); the rest qualified at 26–28 plus their years
+ * of experience, spread over the year so the sample isn't all 1 January.
+ */
+function birthOf(key: string, i: number, yearsExp: number) {
+  if (key === "zaki") return "1979-03-15"
+  const y = Number(DOCTORS_TODAY.slice(0, 4)) - 26 - yearsExp - (i % 3)
+  return `${y}-${String(1 + ((i * 5) % 12)).padStart(2, "0")}-${String(1 + ((i * 7) % 28)).padStart(2, "0")}`
+}
+
 function profile(b: Base, i: number): Doctor {
   const zaki = b.key === "zaki"
+  const yearsExp = zaki ? 18 : b.grade === "consultant" ? 14 + (i % 6) : b.grade === "specialist" ? 6 + (i % 5) : 2 + (i % 2)
+  const birthDate = b.birthDate ?? birthOf(b.key, i, yearsExp)
   const later = b.status === "later"
   const shift = later ? LATE_SHIFT : DAY_SHIFT
   const week: Record<Weekday, Shift[]> = zaki
@@ -467,7 +483,9 @@ function profile(b: Base, i: number): Doctor {
     ...b,
     month: { ...b.month, reviews, consult, noShow: Math.round(noShow * 10) / 10, utilisation, revenue, delta: zaki ? 5 : ((i * 7) % 11) - 4, wait: (PERF[b.key] ?? [9 + (i % 7), 0])[0], returnRate: (PERF[b.key] ?? [0, 58 + ((i * 5) % 20)])[1] },
     ext: zaki ? "1121" : String(1100 + i * 7),
-    yearsExp: zaki ? 18 : b.grade === "consultant" ? 14 + (i % 6) : b.grade === "specialist" ? 6 + (i % 5) : 2 + (i % 2),
+    yearsExp,
+    birthDate,
+    birthHijri: hijriIsoOf(birthDate),
     languages: i % 3 === 2 ? { en: "Arabic · English · French", ar: "عربي · إنجليزي · فرنسي" } : { en: "Arabic · English", ar: "عربي · إنجليزي" },
     ages: b.clinic === "peds" ? [0, 14] : null,
     booking: { visitMin: zaki ? 15 : null, maxPerDay: zaki ? 24 : 20, online: true, acceptsNew: b.status !== "leave", telehealth: zaki },

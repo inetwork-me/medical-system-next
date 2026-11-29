@@ -10,7 +10,7 @@ import { Link, useRouter } from "@/i18n/navigation"
 import { useDates, parseDay } from "@/i18n/dates"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { DatePicker } from "@/components/ds/pickers"
-import { BirthDateField } from "./birth-date"
+import { BirthDateField } from "@/components/ds/birth-date"
 import { Segmented } from "@/components/ds/segmented"
 import { EmptyState } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
@@ -19,7 +19,7 @@ import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Textarea } from "@/components/ui/textarea"
-import type { Patient, Tag } from "../data"
+import { TODAY, type Patient, type Tag } from "../data"
 import { usePatient, useText } from "../profile/use-patient"
 import { usePatientsStore } from "../store"
 import { UnsavedDialog, useLeaveGuard } from "./leave-guard"
@@ -411,7 +411,7 @@ function Section({ sectionKey, icon, missing, children }: { sectionKey: SectionK
 
 function SectionFields({ sectionKey }: { sectionKey: SectionKey }) {
   const t = useTranslations("patients.edit.fields")
-  const tb = useTranslations("patients.birth")
+  const tb = useTranslations("common.birth")
   const { form, set } = useFormCtx()
   const age = ageFrom(form.birthDate)
   switch (sectionKey) {
@@ -444,6 +444,7 @@ function SectionFields({ sectionKey }: { sectionKey: SectionKey }) {
                   set("birthEstimated", v.birthEstimated)
                 }}
                 placeholder={t("birthPlaceholder")}
+                today={TODAY}
               />
             )}
           </F>

@@ -56,7 +56,14 @@ export function SessionProvider({ mode, children }: { mode: AuthMode; children: 
 /** GET /api/user, and take the permission snapshot the app enforces (the role matrix by role name). */
 async function fetchSession(): Promise<SessionUser> {
   const cur: CurrentUser = await getCurrentUser()
-  writeSignedIn({ user: String(cur.user.id), roles: cur.user.roles, access: accessFor(cur.user.roles), at: new Date().toISOString() })
+  const access = accessFor(cur.user.roles)
+  // Roles and access (SET-06) is the one section already on the API's permissions: the grant is what the session holds
+  // (settings.roles.view / settings.roles.edit), not the role name. Other sections keep the role matrix (D52).
+  const held = new Set(cur.user.permissions)
+  const roles = held.has("settings.roles.edit") ? "edit" : held.has("settings.roles.view") ? "view" : undefined
+  if (roles) access.settings.roles = roles
+  else delete access.settings.roles
+  writeSignedIn({ user: String(cur.user.id), roles: cur.user.roles, access, at: new Date().toISOString() })
   return toSessionUser(cur)
 }
 

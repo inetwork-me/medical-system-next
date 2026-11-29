@@ -8,3 +8,5 @@ export { chooseBranch, readSignInReply, requestReset, resendCode, resendResetCod
 export type { BranchStep, CodeSent, ResetStep, SignInResult, SignedIn, TwoFactorStep } from "./auth.ts"
 export { createBranch, listBranches, patchBranch, statusMoves } from "./branches.ts"
 export type { ApiBranchRow, ApiBranchStatus, ApiFridayRule, BranchList, BranchOne, BranchPatch, NewBranchInput } from "./branches.ts"
+export { createRole, listRoles, saveRoleGrants } from "./roles.ts"
+export type { ApiGrantAction, ApiModuleGrants, ApiRoleRow, ApiScope, ApiSectionGrant, NewRoleInput, RoleGrantsInput, RoleList, RoleOne } from "./roles.ts"

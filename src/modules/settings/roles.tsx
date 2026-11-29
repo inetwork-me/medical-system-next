@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useSearchParams } from "next/navigation"
+import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import { useRouter } from "@/i18n/navigation"
@@ -10,6 +11,7 @@ import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { Segmented } from "@/components/ds/segmented"
+import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -19,7 +21,8 @@ import { canEditSection } from "./access"
 import { SettingsFrame } from "./frame"
 import { ActionChip, Note, useUserText } from "./parts"
 import { ROW_MODULES, SETTINGS_PERMS, type RoleDef, type RoleKey, type SettingsPerm } from "./roles-data"
-import { addRole, saveRoleAccess, useRoleAccess, useRoles, useUsers, writeAudit } from "./store"
+import { useRoleSource, type RoleSource } from "./roles-source"
+import { writeAudit } from "./store"
 
 type RowModule = (typeof ROW_MODULES)[number]
 type Row = RowModule | "settings"
@@ -71,54 +74,78 @@ export function RolesPage() {
   const { t, b, n } = x
   const router = useRouter()
   const params = useSearchParams()
-  const roles = useRoles()
-  const saved = useRoleAccess()
-  const users = useUsers()
+  const tc = useTranslations("common.actions")
+  const source = useRoleSource()
+  const { roles, saved, state } = source
   const edit = canEditSection("roles")
-  const [selected, setSelected] = React.useState<RoleKey>(() => {
-    const p = params.get("role")
-    return p && roles.some((r) => r.id === p) ? p : "reception"
-  })
+  // ?role=<id>; an unknown or missing id opens Reception.
+  const [selected, setSelected] = React.useState<RoleKey>(() => params.get("role") ?? "reception")
+  const [saving, setSaving] = React.useState(false)
   const [drafts, setDrafts] = React.useState<Record<RoleKey, Access>>({})
   const [newRole, setNewRole] = React.useState(false)
   const [sheet, setSheet] = React.useState<Row | null>(null)
 
-  const role = roles.find((r) => r.id === selected) ?? roles[0]
-  const access = drafts[role.id] ?? saved[role.id]
-  const dirty = !!drafts[role.id] && diffLines(saved[role.id], drafts[role.id]).length > 0
-  const locked = !!role.locked || !edit
-  const members = (id: RoleKey) => users.filter((u) => u.status === "active" && u.roles.includes(id)).length
-  const update = (a: Access) => setDrafts((d) => ({ ...d, [role.id]: a }))
+  const role = roles.find((r) => r.id === selected) ?? roles.find((r) => r.id === "reception") ?? roles[0]
+  const roleId = role?.id ?? ""
+  const access = drafts[roleId] ?? saved[roleId] ?? { modules: {}, settings: {} }
+  const dirty = !!drafts[roleId] && !!saved[roleId] && diffLines(saved[roleId], drafts[roleId]).length > 0
+  const locked = !!role?.locked || !edit
+  const members = source.members
+  const update = (a: Access) => setDrafts((d) => ({ ...d, [roleId]: a }))
 
   const pick = (id: RoleKey) => {
     setSelected(id)
     router.replace(`/settings/roles?role=${id}`, { scroll: false })
   }
-  const save = () => {
+  const save = async () => {
+    if (saving) return
     const lines = diffLines(saved[role.id], access)
-    saveRoleAccess(role.id, access)
+    setSaving(true)
+    const res = await source.save(role.id, access)
+    setSaving(false)
+    if (!res.ok) {
+      toast.error(t("roles.errSave"), { retry: () => void save() })
+      return
+    }
     setDrafts((d) => {
       const rest = { ...d }
       delete rest[role.id]
       return rest
     })
-    if (lines.length) {
+    // On the real session the API writes the audit entry.
+    if (!source.live && lines.length) {
       writeAudit({ what: { en: `Changed the ${role.name.en} role: ${lines.join("; ")}`, ar: `غيّر دور ${role.name.ar}: ${lines.join("؛ ")}` }, where: "roles" })
     }
     toast.success(t("toasts.roleSaved", { role: b(role.name) }), { description: t("toasts.roleSavedText") })
   }
 
-  const actions = edit ? (
+  const actions = edit && state === "ready" ? (
     <>
       <Button variant="outline" onClick={() => setNewRole(true)}>
         <Icon name="add" size={20} />
         {t("roles.new")}
       </Button>
-      <Button onClick={save} disabled={!!role.locked}>
+      <Button onClick={save} disabled={!!role?.locked || saving}>
         {t("roles.save")}
       </Button>
     </>
   ) : undefined
+
+  if (state !== "ready" || !role) {
+    return (
+      <SettingsFrame section="roles" actions={actions}>
+        {state === "error" ? (
+          <EmptyState icon="danger" title={t("roles.loadError")} actions={<Button onClick={source.reload}>{tc("tryAgain")}</Button>} />
+        ) : (
+          <div className="overflow-hidden rounded-xl border bg-card" role="status" aria-busy="true" aria-label={t("roles.loading")}>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <SkeletonRow key={i} cells={[90, 70, 40, 64]} className={i === 4 ? "border-b-0" : undefined} />
+            ))}
+          </div>
+        )}
+      </SettingsFrame>
+    )
+  }
 
   const peopleLine = t("roles.people", { n: n(members(role.id)) })
 
@@ -242,6 +269,7 @@ export function RolesPage() {
       {sheet && <RowSheet row={sheet} role={role} access={access} onChange={update} onOpenChange={(o) => !o && setSheet(null)} />}
       {newRole && (
         <NewRoleDialog
+          source={source}
           from={role.id}
           onOpenChange={setNewRole}
           onCreated={(id) => {
@@ -436,27 +464,40 @@ function RowSheet({ row, role, access, onChange, onOpenChange }: { row: Row; rol
 /* ------------------------------------------------------------------ new role */
 
 /** Overlay · New role: name, copy from, what it's for. Start from a copy, then change what's different. → `role-created`. */
-function NewRoleDialog({ from, onOpenChange, onCreated }: { from: RoleKey; onOpenChange: (o: boolean) => void; onCreated: (id: RoleKey) => void }) {
+function NewRoleDialog({ source, from, onOpenChange, onCreated }: { source: RoleSource; from: RoleKey; onOpenChange: (o: boolean) => void; onCreated: (id: RoleKey) => void }) {
   const { t, b } = useUserText()
-  const roles = useRoles()
-  const saved = useRoleAccess()
+  const roles = source.roles
   const [name, setName] = React.useState("")
-  const [copy, setCopy] = React.useState<RoleKey>(roles.find((r) => r.id === from && !r.locked) ? from : "reception")
+  const [copy, setCopy] = React.useState<RoleKey>(roles.find((r) => r.id === from && !r.locked) ? from : (roles.find((r) => r.id === "reception") ?? roles[0]).id)
+  const [busy, setBusy] = React.useState(false)
+  const [taken, setTaken] = React.useState(false)
   const [about, setAbout] = React.useState("")
   const [tried, setTried] = React.useState(false)
   const clean = name.trim()
-  const error = !clean ? t("roles.errName") : roles.some((r) => r.name.en.toLowerCase() === clean.toLowerCase() || r.name.ar === clean) ? t("roles.errNameUsed") : undefined
+  const error = !clean
+    ? t("roles.errName")
+    : taken || roles.some((r) => r.name.en.toLowerCase() === clean.toLowerCase() || r.name.ar === clean)
+      ? t("roles.errNameUsed")
+      : undefined
 
-  const create = () => {
+  const create = async () => {
     setTried(true)
-    if (error) return
+    if (error || busy) return
     const src = roles.find((r) => r.id === copy)!
-    const id = `role-${roles.length + 1}`
-    addRole({ id, name: { en: clean, ar: clean }, about: about.trim() ? { en: about.trim(), ar: about.trim() } : undefined, copiedFrom: copy }, clone(saved[copy]))
-    writeAudit({ what: { en: `Created the role ${clean} · copied from ${src.name.en}`, ar: `أنشأ دور ${clean} · منسوخ من ${src.name.ar}` }, where: "roles" })
+    setBusy(true)
+    const res = await source.create({ id: `role-${roles.length + 1}`, name: clean, about, from: copy })
+    setBusy(false)
+    if (!res.ok) {
+      if (res.kind === "name") setTaken(true)
+      else toast.error(t("roles.errSave"), { retry: () => void create() })
+      return
+    }
+    if (!source.live) {
+      writeAudit({ what: { en: `Created the role ${clean} · copied from ${src.name.en}`, ar: `أنشأ دور ${clean} · منسوخ من ${src.name.ar}` }, where: "roles" })
+    }
     toast.success(t("toasts.roleCreated"), { description: t("toasts.roleCreatedText", { name: clean, from: b(src.name) }) })
     onOpenChange(false)
-    onCreated(id)
+    onCreated(res.id)
   }
 
   return (
@@ -472,11 +513,11 @@ function NewRoleDialog({ from, onOpenChange, onCreated }: { from: RoleKey; onOpe
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={create}>{t("roles.create")}</Button>}
+      primary={<Button onClick={create} disabled={busy}>{t("roles.create")}</Button>}
     >
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         <Field label={t("roles.name")} required error={tried ? error : undefined}>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("roles.namePh")} autoComplete="off" />
+          <Input value={name} onChange={(e) => { setName(e.target.value); setTaken(false) }} placeholder={t("roles.namePh")} autoComplete="off" />
         </Field>
         <Field label={t("roles.copyFrom")}>
           {(c) => (

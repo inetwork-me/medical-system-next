@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation"
 import { Icon } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
 import { canOpenSection } from "./access"
+import { useSampleData } from "@/components/shell/session"
 import { attentionDots, attentionItems, sectionFacts, type Attention } from "./checks"
 import { TWO_STEP_FROM } from "./data"
 import { SettingsFrame, useAllowedSections, useDayMonth, useSetText } from "./frame"
@@ -126,7 +127,10 @@ function AttentionCard() {
 function SectionCards() {
   const { t } = useSetText()
   const status = useStatus()
-  const dots = attentionDots(useUsers(), useZatcaUnits())
+  const sample = useSampleData()
+  const counted = attentionDots(useUsers(), useZatcaUnits())
+  // The dots count sample users and sample ZATCA units: in api mode no dot (D49).
+  const dots: ReturnType<typeof attentionDots> = sample ? counted : {}
   const allowed = useAllowedSections()
   return (
     <div className="flex flex-col gap-6">

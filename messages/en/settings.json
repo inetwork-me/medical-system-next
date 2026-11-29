@@ -288,7 +288,10 @@
     "newNote": "Start from a copy, then change what's different in the matrix.",
     "create": "Create role",
     "errName": "Enter a name for the role",
-    "errNameUsed": "There's already a role with this name"
+    "errNameUsed": "There's already a role with this name",
+    "loading": "Loading roles",
+    "loadError": "We couldn't load the roles",
+    "errSave": "We couldn't save the role. Try again."
   },
   "toasts": {
     "exported": "Exported",

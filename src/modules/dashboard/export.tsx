@@ -9,6 +9,8 @@ import { csvBlob, saveBlob, stamp, xlsxBook, type XlsxSheet } from "@/lib/export
 import { pdfDocument, type PdfBlock } from "@/lib/export/pdf"
 import { useDates } from "@/i18n/dates"
 import { Icon } from "@/components/ds/icon"
+import { useSampleData } from "@/components/shell/session"
+import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { RadioOption } from "@/components/ds/radio-option"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { toast } from "@/components/ds/toast"
@@ -27,6 +29,17 @@ const SECTIONS: Section[] = ["kpis", "visits", "attention", "appointments", "bed
 export function DashboardExport() {
   const t = useTranslations("dashboard")
   const [open, setOpen] = React.useState(false)
+  // The file is built from the dashboard data; with none yet on the API it would be sample data (D49).
+  if (!useSampleData()) {
+    return (
+      <UnavailableTip className="inline-flex cursor-not-allowed rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 max-md:flex-1 max-md:*:flex-1">
+        <Button variant="outline" disabled>
+          <Icon name="export" size={20} />
+          {t("export")}
+        </Button>
+      </UnavailableTip>
+    )
+  }
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>

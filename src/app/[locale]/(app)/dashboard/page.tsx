@@ -1,14 +1,13 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
-import { getLocale, getTranslations } from "next-intl/server"
+import { getTranslations } from "next-intl/server"
 
 import { Link } from "@/i18n/navigation"
 import { IfModule } from "@/lib/modules"
-import { bi } from "@/lib/mock/bi"
-import { SESSION_USER } from "@/lib/mock/shell"
 import { Icon } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
 import { PageContainer } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
+import { DashboardGreeting } from "@/modules/dashboard/greeting"
 import { DashboardExport } from "@/modules/dashboard/export"
 import { AppointmentsWidget, AttentionWidget, BedsWidget, KpiRow, VisitsWidget } from "@/modules/dashboard/widgets"
 
@@ -27,14 +26,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
   const t = await getTranslations("dashboard")
-  const locale = await getLocale()
 
   return (
     <PageContainer>
       {/* Dashboard only: the greeting sits in the page, beside Export / New appointment — the top bar stays empty. */}
       <PageTitle title="" />
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-3">
-        <h1 className="min-w-0 flex-1 text-2xl font-semibold tracking-tight text-foreground">{t("title", { name: bi(SESSION_USER.shortName, locale) })}</h1>
+        <DashboardGreeting />
         <div className="flex gap-2 *:data-[slot=button]:h-10 *:data-[slot=button]:flex-1 *:data-[slot=button]:px-6 md:*:data-[slot=button]:h-9 md:*:data-[slot=button]:flex-none md:*:data-[slot=button]:px-4">
           <DashboardExport />
           <IfModule id="appointments">

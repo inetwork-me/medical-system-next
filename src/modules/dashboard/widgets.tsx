@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useSampleData } from "@/components/shell/session"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 /* ------------------------------------------------------------------ shared */
@@ -52,6 +53,36 @@ function useElementWidth<T extends HTMLElement>() {
 
 /** KPI row: 1 col on mobile, 2 from sm, 4 from xl (sheet 06). Icon tiles tinted by meaning. */
 export function KpiRow() {
+  return useSampleData() ? <KpiRowSample /> : <KpiRowUnavailable />
+}
+
+/** Without the modules the numbers come from (D49): each card keeps its icon and label and says "Not available yet". */
+function KpiRowUnavailable() {
+  const t = useTranslations("dashboard.kpi")
+  const ta = useTranslations("common.availability")
+  const value = <span className="text-sm font-normal text-muted-foreground">{ta("notAvailable")}</span>
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
+      <StatCard icon="profile-2user" label={t("totalPatients")} value={value} />
+      <StatCard icon="calendar-tick" tile="info" label={t("appointmentsToday")} value={value} />
+      <StatCard icon="danger" tile="destructive" label={t("critical")} value={value} />
+      <StatCard icon="clock" label={t("waitTime")} value={value} />
+    </div>
+  )
+}
+
+/** A widget that keeps its frame and title but has no data yet (D49). */
+function UnavailableWidget({ ns, className }: { ns: "visits" | "attention" | "appointments" | "beds"; className?: string }) {
+  const t = useTranslations(`dashboard.${ns}`)
+  const ta = useTranslations("common.availability")
+  return (
+    <Widget className={className} title={t("title")}>
+      <p className="flex min-h-32 items-center justify-center text-sm text-muted-foreground">{ta("notAvailable")}</p>
+    </Widget>
+  )
+}
+
+function KpiRowSample() {
   const t = useTranslations("dashboard.kpi")
   const tc = useTranslations("common")
   const format = useFormatter()
@@ -104,6 +135,10 @@ const visitsConfig = {
  * Arabic: time flows right → left (XAxis reversed, YAxis on the right).
  */
 export function VisitsWidget({ className }: { className?: string }) {
+  return useSampleData() ? <VisitsWidgetSample className={className} /> : <UnavailableWidget ns="visits" className={className} />
+}
+
+function VisitsWidgetSample({ className }: { className?: string }) {
   const t = useTranslations("dashboard.visits")
   const format = useFormatter()
   const rtl = useLocale() === "ar"
@@ -200,6 +235,10 @@ const ATTN_TONE = {
 
 /** Widget / Needs Attention: tinted 36px tiles, title + detail, time at the end; divider; ER capacity progress (warning). */
 export function AttentionWidget({ className }: { className?: string }) {
+  return useSampleData() ? <AttentionWidgetSample className={className} /> : <UnavailableWidget ns="attention" className={className} />
+}
+
+function AttentionWidgetSample({ className }: { className?: string }) {
   const t = useTranslations("dashboard.attention")
   const locale = useLocale()
   const pct = Math.round((ER_CAPACITY.used / ER_CAPACITY.total) * 100)
@@ -259,6 +298,10 @@ function RowMenu({ mrn }: { mrn: string }) {
  * Widget / Appointments List (mobile: one row per appointment with avatar, time · doctor, MRN, status).
  */
 export function AppointmentsWidget({ className }: { className?: string }) {
+  return useSampleData() ? <AppointmentsWidgetSample className={className} /> : <UnavailableWidget ns="appointments" className={className} />
+}
+
+function AppointmentsWidgetSample({ className }: { className?: string }) {
   const t = useTranslations("dashboard.appointments")
   const ts = useTranslations("common.status")
   const locale = useLocale()
@@ -365,6 +408,10 @@ export function AppointmentsWidget({ className }: { className?: string }) {
  * legend rows (swatch · department · used/total). Slices are each department's share of occupied beds.
  */
 export function BedsWidget({ className }: { className?: string }) {
+  return useSampleData() ? <BedsWidgetSample className={className} /> : <UnavailableWidget ns="beds" className={className} />
+}
+
+function BedsWidgetSample({ className }: { className?: string }) {
   const t = useTranslations("dashboard.beds")
   const locale = useLocale()
   const used = BEDS.reduce((s, b) => s + b.used, 0)

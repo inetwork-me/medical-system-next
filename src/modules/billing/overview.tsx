@@ -10,7 +10,7 @@ import { Icon, type IconName } from "@/components/ds/icon"
 import { StatCard } from "@/components/ds/stat-card"
 import { EmptyState } from "@/components/ds/states"
 import { Button } from "@/components/ui/button"
-import { BILL_TODAY, COLLECTED, MONEY_IN_DAYS, PATIENTS_PAID_SHARE, REJECTION_CODES, userById, type Claim, type Contract, type Insurer } from "./data"
+import { BILL_TODAY, COLLECTED, REJECTION_CODES, userById, type Claim, type Contract, type Insurer } from "./data"
 import { claimCounts, contractCounts, invoiceCounts } from "./counts"
 import { contractHref, INVOICES_HREF, newContractHref } from "./href"
 import { formatMoney, round2, useMoney } from "./money"
@@ -100,91 +100,6 @@ export function OverviewKpis() {
         />
       )}
     </div>
-  )
-}
-
-/* ------------------------------------------------------------------ money in */
-
-const PAYER_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]
-
-/**
- * Widget / Bill Money In: bars for the last 2 working weeks (Sun–Thu, SAR thousands, today highlighted) and "Who paid
- * this month" by payer (bars scaled to the largest share). Wide: side by side; compact: stacked.
- */
-export function MoneyIn() {
-  const t = useTranslations("billing.overview.money")
-  const { b, locale } = useBillText()
-  const insurers = useInsurers()
-  const today = useCollectedToday()
-  const days = [...MONEY_IN_DAYS, { day: BILL_TODAY, value: round2(today / 1000) }]
-  const max = 50
-  const wd = new Intl.DateTimeFormat(locale === "ar" ? "ar" : "en-US", { weekday: "narrow" })
-  const payers = [
-    { key: "patients", label: t("patients"), pct: PATIENTS_PAID_SHARE },
-    ...insurers.filter((i) => i.paidShare > 0).map((i) => ({ key: i.id, label: b(i.name), pct: i.paidShare })),
-  ].sort((a, z) => z.pct - a.pct)
-  const top = Math.max(...payers.map((p) => p.pct))
-  return (
-    <section aria-labelledby="bill-money" className="@container/mi flex flex-col gap-4 rounded-xl border bg-card p-4 @xl/mi:p-5">
-      <header className="flex flex-col gap-1">
-        <h2 id="bill-money" className="text-lg font-semibold text-foreground">
-          {t("title")}
-        </h2>
-        <p className="text-xs text-muted-foreground">{t("text")}</p>
-      </header>
-      <div className="flex flex-col gap-6 @2xl/mi:flex-row">
-        <div className="flex min-w-0 flex-1 gap-3" role="img" aria-label={t("chartLabel")}>
-          <div className="flex h-45 w-7 shrink-0 flex-col justify-between text-xs text-muted-foreground tabular-nums">
-            {[50, 40, 30, 20, 10, 0].map((v) => (
-              <span key={v} className="leading-4">
-                {v}
-              </span>
-            ))}
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <div className="relative flex h-45 items-end">
-              {[0, 1, 2, 3, 4, 5].map((i) => (
-                <span key={i} aria-hidden className="absolute inset-x-0 h-px bg-border" style={{ bottom: `${(i * 100) / 5}%` }} />
-              ))}
-              {days.map((d, i) => (
-                <div key={d.day} className="relative flex h-full flex-1 items-end justify-center">
-                  <span
-                    className={cn("w-[18px] rounded-t-[4px]", i === days.length - 1 ? "bg-primary" : "bg-blue-200 dark:bg-blue-900")}
-                    style={{ height: `${Math.min(100, (d.value / max) * 100)}%` }}
-                    title={`${d.day} · ${formatMoney(d.value * 1000, locale, { whole: true })}`}
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="flex text-xs text-muted-foreground">
-              {days.map((d) => (
-                <span key={d.day} className="flex-1 text-center">
-                  {wd.format(new Date(`${d.day}T12:00`))}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className="flex flex-col gap-2.5 @2xl/mi:w-[300px] @2xl/mi:shrink-0">
-          <p className="text-xs text-foreground">{t("who")}</p>
-          <ul className="flex flex-col gap-3.5">
-            {payers.map((p, i) => (
-              <li key={p.key} className="flex flex-col gap-1.5">
-                <div className="flex items-center gap-2 text-sm text-foreground">
-                  <span className="min-w-0 flex-1 truncate">{p.label}</span>
-                  <span className="tabular-nums">
-                    <bdi>{ltrRun(`${p.pct}%`)}</bdi>
-                  </span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full rounded-full" style={{ width: `${(p.pct / top) * 95}%`, background: PAYER_COLORS[i % PAYER_COLORS.length] }} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
   )
 }
 

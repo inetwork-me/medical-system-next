@@ -63,6 +63,16 @@ export const PARTNER_ORGS = {
     city: RIYADH,
     contract: "CTR-26-022",
   },
+  sgh: {
+    id: "sgh",
+    initials: "SG",
+    name: bi("Saudi German Hospital", "المستشفى السعودي الألماني"),
+    short: bi("Saudi German Hospital", "السعودي الألماني"),
+    role: bi("Patient transfer", "نقل المرضى"),
+    cr: "1010092291",
+    city: RIYADH,
+    contract: "CTR-25-095",
+  },
 } satisfies Record<string, PartnerOrg>
 
 export type PartnerOrgId = keyof typeof PARTNER_ORGS

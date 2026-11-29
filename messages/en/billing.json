@@ -794,10 +794,17 @@
     },
     "money": {
       "title": "Money in",
-      "text": "Last 2 weeks · patients and insurers · SAR thousands",
-      "chartLabel": "Money in per working day, SAR thousands; today highlighted",
-      "who": "Who paid this month",
-      "patients": "Patients · cash and cards"
+      "text": "Last 2 weeks · working days · SAR thousands",
+      "chartLabel": "Money in per working day, patients and insurers, SAR thousands; today is lighter",
+      "total": "Collected in the last 2 weeks",
+      "up": "+{pct}% vs the 2 weeks before",
+      "down": "−{pct}% vs the 2 weeks before",
+      "patients": "Patients",
+      "insurers": "Insurers",
+      "today": "Today so far",
+      "todayTick": "Today",
+      "tipTotal": "Total",
+      "foot": "{month} · today isn't finished yet, so its bar is lighter"
     },
     "attention": {
       "title": "Needs attention",
@@ -823,6 +830,31 @@
       "refund": "Refund to approve · {name}",
       "refundText": "{amount} {to} · asked by {name}",
       "review": "Review"
+    },
+    "payers": {
+      "title": "Who paid this month",
+      "text": "{range} · {total} in total",
+      "unit": "SAR · this month",
+      "chartLabel": "Who paid this month, share per payer",
+      "patients": "Patients · cash and cards",
+      "other": "Other insurers"
+    },
+    "glance": {
+      "title": "Contracts",
+      "text": "{n} partner and insurer contracts",
+      "all": "All contracts",
+      "stand": "Where they stand",
+      "active": "Active",
+      "toSign": "To sign",
+      "ending": "Ending in {days} days",
+      "drafts": "Drafts",
+      "renewals": "Renewals coming up",
+      "ends": "{type} · ends {date}",
+      "days": "{n, plural, one {# day} other {# days}}",
+      "months": "{n, plural, one {# month} other {# months}}",
+      "renew": "Renew",
+      "renewLabel": "Renew {name}",
+      "none": "Nothing to renew in the next year"
     }
   },
   "templates": {

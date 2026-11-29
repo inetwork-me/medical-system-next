@@ -2,6 +2,7 @@ import {
   BILL_TODAY,
   REFUND_APPROVAL_LIMIT,
   type BillUserKey,
+  CONTRACT_ENDING_DAYS,
   ENDING_DAYS,
   daysBetween,
   type Claim,
@@ -359,7 +360,7 @@ export function contractStatus(c: Pick<Contract, "sent" | "signers" | "end">, to
   if (next) return next.side === "center" && next.userId != null && next.userId === me ? "awaitingYou" : "awaitingThem"
   const left = daysBetween(today, c.end)
   if (left < 0) return "ended"
-  return left <= ENDING_DAYS ? "ending" : "signed"
+  return left <= CONTRACT_ENDING_DAYS ? "ending" : "signed"
 }
 
 export const toSign = (s: ContractStatus) => s === "awaitingYou" || s === "awaitingThem"

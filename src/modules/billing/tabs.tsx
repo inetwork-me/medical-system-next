@@ -15,7 +15,8 @@ import { FixClaimDialog, SubmitClaimsDialog } from "./claim-dialogs"
 import { BillingFrame } from "./frame"
 import { ContractsList } from "./contracts"
 import { InsurersGrid } from "./insurers"
-import { MoneyIn, NeedsAttention, OverviewKpis } from "./overview"
+import { NeedsAttention, OverviewKpis } from "./overview"
+import { ContractsGlance, MoneyIn, PayerMix } from "./overview-charts"
 import { SignDialog } from "./sign-dialog"
 import { ApproveRefundDialog } from "./refund-approval"
 import { InvoicesList } from "./invoices"
@@ -97,13 +98,25 @@ export function OverviewTab() {
       }
     >
       <OverviewKpis />
-      {/* Desktop: Money in beside Needs attention; tablet / mobile: Needs attention first (as drawn). */}
+      {/*
+        Desktop: Money in + Needs attention, then Contracts + Who paid (mirrored in RTL by the grid). Tablet / mobile, one
+        column: Needs attention → Money in → Who paid → Contracts. Contracts goes with the Contracts tab (off for the
+        branch → no card).
+      */}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:gap-6">
-        <div className="order-2 xl:order-1">
+        <div className="order-2 min-w-0 xl:order-1">
           <MoneyIn />
         </div>
-        <div className="order-1 xl:order-2">
+        <div className="order-1 min-w-0 xl:order-2">
           <NeedsAttention onFix={setFixing} onSign={setSigning} onReview={setReviewing} />
+        </div>
+        {isTabEnabled("billing", "contracts") && (
+          <div className="order-4 min-w-0 xl:order-3">
+            <ContractsGlance />
+          </div>
+        )}
+        <div className="order-3 min-w-0 xl:order-4">
+          <PayerMix />
         </div>
       </div>
       {fixing && <FixClaimDialog claimNo={fixing} onOpenChange={(o) => !o && setFixing(null)} />}

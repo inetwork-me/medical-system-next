@@ -291,6 +291,8 @@ export const insurerOf = (id: string) => INSURERS.find((i) => i.id === id)
 
 /** "Ending" shows from 60 days before validTo (brief §4). */
 export const ENDING_DAYS = 60
+/** A contract is "ending" when it runs out within this many days (Overview · Contracts: "Ending in 90 days"). */
+export const CONTRACT_ENDING_DAYS = 90
 
 /* ------------------------------------------------------------------ patients (core entity refs) */
 
@@ -1523,18 +1525,32 @@ export const OTHER_CONTRACTS = {
   /** Of those, waiting for the other side's signature (To sign · 3 = 2 sample + 1 here). */
   awaitingThem: 1,
   awaitingYou: 0,
-  /** Ending within 60 days (KPI "2 ending" = MedGulf + 1 here). */
+  /** Ending within 90 days (KPI "2 ending" = MedGulf + Saudi German Hospital here). */
   ending: 1,
 }
 
 /* ------------------------------------------------------------------ overview */
 
 /**
- * Money in · the last 2 working weeks (Sun–Thu) ending today, SAR thousands. The design's bars fill the 9 working days
- * before today (derived from BILL_TODAY, so the chart always ends on the demo clock's day); today's bar is the live
- * "Collected today".
+ * Money in · the last 2 working weeks (Sun–Thu) ending today, SAR thousands, split patients / insurers (design v9.6).
+ * The design's values fill the 9 working days before today (derived from BILL_TODAY, so the chart always ends on the
+ * demo clock's day); today's bar is the live "Collected today", split like the design's today (8.6 / 16.3).
  */
-const MONEY_IN_VALUES = [38.1, 41.1, 36.1, 43.9, 31.1, 40, 46.1, 38.9, 43.1]
+const MONEY_IN_SPLIT: [number, number][] = [
+  [14.2, 24.0],
+  [16.1, 25.2],
+  [13.4, 22.9],
+  [17.0, 27.1],
+  [11.3, 19.8],
+  [15.2, 24.9],
+  [18.1, 28.0],
+  [14.0, 25.1],
+  [16.3, 26.8],
+]
+/** Today's patients share of what's collected so far (design: 8.6 of 24.9). */
+export const MONEY_IN_TODAY_PATIENTS = 8.6 / 24.9
+/** The 10 working days before the chart, SAR (the "+8% vs the 2 weeks before" badge). */
+export const MONEY_IN_PREVIOUS = 355_000
 
 /** The `n` working days (Sun–Thu; Fri–Sat weekend) before `iso`, oldest first. */
 export function workingDaysBefore(iso: string, n: number) {
@@ -1548,9 +1564,15 @@ export function workingDaysBefore(iso: string, n: number) {
   return out
 }
 
-export const MONEY_IN_DAYS: { day: string; value: number }[] = workingDaysBefore(BILL_TODAY, MONEY_IN_VALUES.length).map((day, i) => ({ day, value: MONEY_IN_VALUES[i] }))
-/** "Who paid this month": patients (cash and cards) share, percent; insurers carry their own paidShare. */
+export const MONEY_IN_DAYS: { day: string; patients: number; insurers: number }[] = workingDaysBefore(BILL_TODAY, MONEY_IN_SPLIT.length).map((day, i) => ({
+  day,
+  patients: MONEY_IN_SPLIT[i][0],
+  insurers: MONEY_IN_SPLIT[i][1],
+}))
+/** "Who paid this month": patients (cash and cards) share, percent; insurers carry their own paidShare; the rest is other insurers. */
 export const PATIENTS_PAID_SHARE = 38
+/** Collected this month so far (1st → today), SAR. */
+export const MONTH_PAID_TOTAL = 612_800
 
 /* ------------------------------------------------------------------ new contract */
 

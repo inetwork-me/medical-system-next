@@ -190,6 +190,8 @@ const SOURCE: Record<ContractKind, Contract> = {
 
 /** Gulf Medical Supplies' service contract — the one Messages › Partners shows (shared partner record). */
 const GULF = PARTNER_ORGS.gulfmed
+/** Saudi German Hospital's patient-transfer contract, ending 15 Feb 2027 (Overview · Renewals coming up). */
+const SGH = PARTNER_ORGS.sgh
 
 /** An older contract, signed by both sides (or waiting for the other side / ending soon), copied from a drawn one. */
 function olderContract(kind: ContractKind, i: number, no: string, state: "signed" | "awaitingThem" | "ending", org?: PartnerOrg): Contract {
@@ -198,11 +200,11 @@ function olderContract(kind: ContractKind, i: number, no: string, state: "signed
   const party: Contract["party"] = org
     ? { initials: org.initials, name: org.name, short: org.short, role: org.role, cr: org.cr, city: org.city, ref: org.id }
     : { initials: initialsOf(en), name: bi(en, ar), role, cr: `1010${pad((kind === "partner" ? 300000 : 200000) + i * 4111, 6)}`, city: bi("Riyadh", "الرياض") }
-  const years = kind === "partner" ? 1 : 2
-  // Signed in the last two years; "ending" runs out within the 60-day window.
-  const startY = state === "ending" ? 2025 : 2025 + (i % 2)
-  const start = state === "ending" ? "2025-01-01" : `${startY}-${pad(1 + (i % 12), 2)}-01`
-  const end = state === "ending" ? "2026-12-31" : `${startY + years}-${pad(1 + (i % 12), 2)}-01`
+  // Signed Jul–Dec 2025 for 2 years, so they all run past Rawabi's 30 Jun 2027 (the design's renewals list); the one
+  // ending is Saudi German Hospital (15 Feb 2027, inside the 90-day window); waiting ones start next year.
+  const month = pad(7 + (i % 6), 2)
+  const start = state === "ending" ? "2025-02-16" : state === "awaitingThem" ? "2027-01-01" : `2025-${month}-01`
+  const end = state === "ending" ? "2027-02-15" : state === "awaitingThem" ? "2028-12-31" : `2027-${month}-01`
   const signedAt = `${start.slice(0, 8)}0${1 + (i % 8)}T10:${pad((i * 13) % 60, 2)}`
   const signers = src.signers.map((s) => {
     const isParty = s.side === "party"
@@ -215,7 +217,7 @@ function olderContract(kind: ContractKind, i: number, no: string, state: "signed
   return {
     ...src,
     no,
-    kindDetail: org ? bi("medical supplies", "مستلزمات طبية") : kind === "partner" ? bi(role.en.toLowerCase(), role.ar) : src.kindDetail,
+    kindDetail: org ? bi(org.role.en.toLowerCase(), org.role.ar) : kind === "partner" ? bi(role.en.toLowerCase(), role.ar) : src.kindDetail,
     party,
     start,
     end,
@@ -232,24 +234,23 @@ function olderContract(kind: ContractKind, i: number, no: string, state: "signed
 }
 
 function buildContracts(): Contract[] {
-  const taken = new Set([...CONTRACTS.map((c) => c.no), GULF.contract])
+  const taken = new Set([...CONTRACTS.map((c) => c.no), GULF.contract, SGH.contract])
   const nos: string[] = []
-  // Gulf Medical's contract is one of the partners; the rest are numbered down from CTR-25-120.
-  const others = OTHER_CONTRACTS.partner - 1 + OTHER_CONTRACTS.insurer
+  // Gulf Medical's and Saudi German Hospital's contracts are two of the partners; the rest are numbered down from CTR-25-120.
+  const others = OTHER_CONTRACTS.partner - 2 + OTHER_CONTRACTS.insurer
   for (let n = 120; nos.length < others && n > 0; n--) {
     const no = `CTR-25-${pad(n, 3)}`
     if (!taken.has(no)) nos.push(no)
   }
-  const kinds: ContractKind[] = [...Array<ContractKind>(OTHER_CONTRACTS.partner - 1).fill("partner"), ...Array<ContractKind>(OTHER_CONTRACTS.insurer).fill("insurer")]
-  // Interleave the types so pages mix them; the first partner waits for the other side, the first insurer ends soon.
+  const kinds: ContractKind[] = [...Array<ContractKind>(OTHER_CONTRACTS.partner - 2).fill("partner"), ...Array<ContractKind>(OTHER_CONTRACTS.insurer).fill("insurer")]
+  // Interleave the types so pages mix them; the first partner waits for the other side.
   const order = kinds.map((k, i) => [k, i] as const).sort((a, b) => ((a[1] * 7) % kinds.length) - ((b[1] * 7) % kinds.length))
   let waiting = OTHER_CONTRACTS.awaitingThem
-  let ending = OTHER_CONTRACTS.ending
   const rest = order.map(([kind, i], k) => {
-    const state = kind === "partner" && waiting > 0 ? (waiting--, "awaitingThem" as const) : kind === "insurer" && ending > 0 ? (ending--, "ending" as const) : ("signed" as const)
+    const state = kind === "partner" && waiting > 0 ? (waiting--, "awaitingThem" as const) : ("signed" as const)
     return olderContract(kind, i, nos[k], state)
   })
-  return [olderContract("partner", 3, GULF.contract!, "signed", GULF), ...rest]
+  return [olderContract("partner", 3, GULF.contract!, "signed", GULF), olderContract("partner", 5, SGH.contract!, "ending", SGH), ...rest]
 }
 
 export const ARCHIVE_CONTRACTS: Contract[] = buildContracts()

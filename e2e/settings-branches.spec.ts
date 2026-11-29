@@ -18,8 +18,8 @@ for (const [locale, t] of [
       // The mobile app bar repeats the page title as h1; the card title is the h2.
       await expect(page.getByRole("heading", { name: t.title, level: 2 })).toBeVisible()
       await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr")
-      // The sample data has a draft branch: it shows "Opening ..." and the Draft badge.
-      await expect(page.getByText(t.draft, { exact: true }).first()).toBeVisible()
+      // The sample data has a draft branch: it shows "Opening ..." and the Draft badge (the hidden desktop table is skipped on phones).
+      await expect(page.getByText(t.draft, { exact: true }).filter({ visible: true }).first()).toBeVisible()
     })
 
     test("Add branch refuses an empty name", async ({ page, baseURL }, testInfo) => {

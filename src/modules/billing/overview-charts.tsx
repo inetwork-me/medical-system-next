@@ -22,7 +22,8 @@ import { COLLECTED } from "./data"
 
 /*
  * Billing › Overview cards (design v9.6 — "one chart per card"): Widget / Bill Money In (stacked daily income),
- * Widget / Bill Payer Mix (who paid this month, donut) and Widget / Bill Contracts Glance (status split + renewals).
+ * Widget / Bill Payer Mix (who paid this month, donut), Widget / Bill Contracts Status (split bar + counts) and
+ * Widget / Bill Renewals (next contracts to end) — v9.6.1 split the old Contracts glance in two.
  */
 
 /** Card shell shared by the three widgets. */
@@ -108,7 +109,7 @@ export function MoneyIn() {
   const money = (k: number) => formatMoney(Math.round(k * 1000), locale, { whole: true })
 
   return (
-    <Card id="bill-money" title={t("title")} text={t("text")}>
+    <Card id="bill-money" title={t("title")} text={t("text")} className="xl:h-full">
       <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <p className="text-2xl font-semibold text-foreground tabular-nums">{formatMoney(total, locale, { whole: true })}</p>
@@ -130,8 +131,8 @@ export function MoneyIn() {
           </li>
         ))}
       </ul>
-      <div role="img" aria-label={t("chartLabel")}>
-        <ChartContainer config={MONEY_CONFIG} className="aspect-auto h-60 w-full">
+      <div role="img" aria-label={t("chartLabel")} className="relative h-60 xl:h-auto xl:min-h-[200px] xl:flex-1">
+        <ChartContainer config={MONEY_CONFIG} className="absolute inset-0 aspect-auto h-full w-full">
           <BarChart data={data} margin={{ top: 4, right: ar ? 0 : 16, bottom: 0, left: ar ? 16 : 0 }} barCategoryGap={wide ? "28%" : "22%"} accessibilityLayer>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="day" tickLine={false} axisLine={false} interval={0} height={wide ? 40 : 24} reversed={ar} tick={<DayTick wide={wide} weekday={weekday} todayLabel={t("todayTick")} />} />
@@ -229,9 +230,9 @@ export function PayerMix() {
         {rows.map((r) => (
           <li key={r.key} className="flex items-center gap-2 text-sm">
             <span aria-hidden className="size-2.5 shrink-0 rounded-[3px]" style={{ background: r.color }} />
-            <span className="min-w-0 flex-1 truncate text-foreground">{r.label}</span>
+            <span className="min-w-0 flex-1 text-foreground">{r.label}</span>
             <span className="text-xs text-muted-foreground tabular-nums">{formatMoney(r.amount, locale, { whole: true })}</span>
-            <span className="w-10 text-end text-foreground tabular-nums">
+            <span className="w-9 shrink-0 text-end text-foreground tabular-nums">
               <bdi>{ltrRun(`${r.pct}%`)}</bdi>
             </span>
           </li>
@@ -249,12 +250,16 @@ export function PayerMix() {
  * the 90-day window, months after) and Renew (New contract with the same type) for the ones ending. Built from the
  * contracts' statuses and end dates.
  */
-export function ContractsGlance() {
-  const t = useTranslations("billing.overview.glance")
-  const { b, date } = useBillText()
-  const role = useBillRole()
+/** Live contracts with their status (ended ones left out) — shared by the Contracts and Renewals cards. */
+function useLiveContracts() {
   const all = useAllContracts()
-  const live = all.map((c) => ({ c, s: contractStatus(c) })).filter((x) => x.s !== "ended")
+  return all.map((c) => ({ c, s: contractStatus(c) })).filter((x) => x.s !== "ended")
+}
+
+/** Widget / Bill Contracts Status: where the contracts stand — split bar, then the 4 counts. */
+export function ContractsStatus() {
+  const t = useTranslations("billing.overview.glance")
+  const live = useLiveContracts()
   const count = (pick: (s: string) => boolean) => live.filter((x) => pick(x.s)).length
   const parts = [
     { key: "active", n: count((s) => s === "signed"), color: "bg-success", label: t("active") },
@@ -262,64 +267,69 @@ export function ContractsGlance() {
     { key: "ending", n: count((s) => s === "ending"), color: "bg-destructive", label: t("ending", { days: CONTRACT_ENDING_DAYS }) },
     { key: "drafts", n: count((s) => s === "draft"), color: "bg-muted-foreground", label: t("drafts") },
   ]
-  const total = live.length
-  const renewals = live
-    .filter((x) => x.s === "signed" || x.s === "ending")
-    .map((x) => ({ c: x.c, left: daysBetween(BILL_TODAY, x.c.end) }))
-    .sort((a, z) => a.left - z.left)
-    .slice(0, 3)
-  const leftText = (left: number) => (left <= CONTRACT_ENDING_DAYS ? t("days", { n: left }) : t("months", { n: Math.round(left / 30.44) }))
-  const tone = (left: number) => (left <= 60 ? "destructive" : left <= CONTRACT_ENDING_DAYS ? "warning" : "neutral")
 
   return (
     <Card
-      id="bill-glance"
-      className="@container/cg"
+      id="bill-contracts"
       title={t("title")}
-      text={t("text", { n: total })}
+      text={t("text", { n: live.length })}
       action={
         <Button variant="outline" size="sm" asChild className="shrink-0">
           <Link href={CONTRACTS_HREF}>{t("all")}</Link>
         </Button>
       }
     >
-      <div className="grid gap-5 @xl/cg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] @xl/cg:gap-8">
-        <div className="flex flex-col gap-3">
-          <p className="text-xs text-foreground">{t("stand")}</p>
-          <div className="flex h-2 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={parts.map((p) => `${p.label} ${p.n}`).join(" · ")}>
-            {parts
-              .filter((p) => p.n > 0)
-              .map((p) => (
-                <span key={p.key} className={cn("h-full", p.color)} style={{ flexGrow: p.n }} />
-              ))}
-          </div>
-          <ul className="flex flex-col gap-2">
-            {parts.map((p) => (
-              <li key={p.key} className="flex items-center gap-2 text-sm text-foreground">
-                <span aria-hidden className={cn("size-2.5 shrink-0 rounded-[3px]", p.color)} />
-                <span className="min-w-0 flex-1">{p.label}</span>
-                <span className="tabular-nums">{p.n}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="flex min-w-0 flex-col gap-2">
-          <p className="text-xs text-foreground">{t("renewals")}</p>
-          {renewals.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("none")}</p>
-          ) : (
-            <ul className="flex flex-col">
-              {renewals.map(({ c, left }) => (
-                <RenewalRow key={c.no} c={c} left={left} leftText={leftText(left)} tone={tone(left)} canRenew={left <= CONTRACT_ENDING_DAYS && canDraft(role, c.kind)} label={t("renew")} aria={t("renewLabel", { name: b(c.party.name) })} ends={t("ends", { type: b(c.party.role), date: date(c.end) })} name={b(c.party.name)} />
-              ))}
-            </ul>
-          )}
-        </div>
+      <div className="flex h-2 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={parts.map((p) => `${p.label} ${p.n}`).join(" · ")}>
+        {parts
+          .filter((p) => p.n > 0)
+          .map((p) => (
+            <span key={p.key} className={cn("h-full", p.color)} style={{ flexGrow: p.n }} />
+          ))}
       </div>
+      <ul className="flex flex-col">
+        {parts.map((p) => (
+          <li key={p.key} className="flex items-center gap-2 border-b py-2.5 text-sm text-foreground first:pt-0 last:border-b-0 last:pb-0">
+            <span aria-hidden className={cn("size-2.5 shrink-0 rounded-[3px]", p.color)} />
+            <span className="min-w-0 flex-1">{p.label}</span>
+            <span className="tabular-nums">{p.n}</span>
+          </li>
+        ))}
+      </ul>
     </Card>
   )
 }
 
+const RENEWALS_SHOWN = 3
+
+/** Widget / Bill Renewals: the next contracts to end, from their end dates; Renew only inside the ending window. */
+export function Renewals() {
+  const t = useTranslations("billing.overview.glance")
+  const { b, date } = useBillText()
+  const role = useBillRole()
+  const renewals = useLiveContracts()
+    .filter((x) => x.s === "signed" || x.s === "ending")
+    .map((x) => ({ c: x.c, left: daysBetween(BILL_TODAY, x.c.end) }))
+    .sort((a, z) => a.left - z.left)
+    .slice(0, RENEWALS_SHOWN)
+  const leftText = (left: number) => (left <= CONTRACT_ENDING_DAYS ? t("days", { n: left }) : t("months", { n: Math.round(left / 30.44) }))
+  const tone = (left: number) => (left <= 60 ? "destructive" : left <= CONTRACT_ENDING_DAYS ? "warning" : "neutral")
+
+  return (
+    <Card id="bill-renewals" title={t("renewals")} text={t("renewalsText", { n: RENEWALS_SHOWN })}>
+      {renewals.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("none")}</p>
+      ) : (
+        <ul className="flex flex-col">
+          {renewals.map(({ c, left }) => (
+            <RenewalRow key={c.no} c={c} leftText={leftText(left)} tone={tone(left)} canRenew={left <= CONTRACT_ENDING_DAYS && canDraft(role, c.kind)} label={t("renew")} aria={t("renewLabel", { name: b(c.party.name) })} ends={t("ends", { type: b(c.party.role), date: date(c.end) })} name={b(c.party.name)} />
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
+/** Logo · name, "type · ends <date>" and the time-left badge under them · Renew at the end. */
 function RenewalRow({
   c,
   name,
@@ -331,7 +341,6 @@ function RenewalRow({
   aria,
 }: {
   c: Contract
-  left: number
   name: string
   ends: string
   leftText: string
@@ -341,15 +350,15 @@ function RenewalRow({
   aria: string
 }) {
   return (
-    <li className="flex items-center gap-3 border-b py-3 first:pt-1 last:border-b-0 last:pb-0">
+    <li className="flex items-start gap-3 border-b py-3 first:pt-0 last:border-b-0 last:pb-0">
       <InitialsTile initials={c.party.initials} />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
         <span className="text-sm text-foreground">{name}</span>
         <span className="text-xs text-muted-foreground">{ends}</span>
+        <StatusBadge tone={tone} className="mt-0.5">
+          {leftText}
+        </StatusBadge>
       </div>
-      <StatusBadge tone={tone} className="shrink-0">
-        {leftText}
-      </StatusBadge>
       {canRenew && (
         <Button variant="outline" size="sm" asChild className="shrink-0">
           <Link href={newContractHref(c.kind)} aria-label={aria}>

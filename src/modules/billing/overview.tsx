@@ -262,7 +262,7 @@ export function NeedsAttention({
     }
 
   return (
-    <section aria-labelledby="bill-attention" className="flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-5">
+    <section aria-labelledby="bill-attention" className="flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-5 xl:h-full">
       <header className="flex flex-col gap-1">
         <h2 id="bill-attention" className="text-lg font-semibold text-foreground">
           {t("title")}

@@ -7,6 +7,7 @@ import { Icon } from "@/components/ds/icon"
 import { usePageTitle } from "@/components/shell/page-title"
 import { Link } from "@/i18n/navigation"
 import { isTabEnabled } from "@/lib/modules"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { NEW_INVOICE_HREF, newContractHref } from "./href"
 import { readyBatch } from "./counts"
@@ -16,7 +17,7 @@ import { BillingFrame } from "./frame"
 import { ContractsList } from "./contracts"
 import { InsurersGrid } from "./insurers"
 import { NeedsAttention, OverviewKpis } from "./overview"
-import { ContractsGlance, MoneyIn, PayerMix } from "./overview-charts"
+import { ContractsStatus, MoneyIn, PayerMix, Renewals } from "./overview-charts"
 import { SignDialog } from "./sign-dialog"
 import { ApproveRefundDialog } from "./refund-approval"
 import { InvoicesList } from "./invoices"
@@ -87,6 +88,7 @@ export function OverviewTab() {
   const [fixing, setFixing] = React.useState<string | null>(null)
   const [signing, setSigning] = React.useState<string | null>(null)
   const [reviewing, setReviewing] = React.useState<string | null>(null)
+  const contractsOn = isTabEnabled("billing", "contracts")
   return (
     <BillingFrame
       tab="overview"
@@ -99,25 +101,33 @@ export function OverviewTab() {
     >
       <OverviewKpis />
       {/*
-        Desktop: Money in + Needs attention, then Contracts + Who paid (mirrored in RTL by the grid). Tablet / mobile, one
-        column: Needs attention → Money in → Who paid → Contracts. Contracts goes with the Contracts tab (off for the
-        branch → no card).
+        Desktop row 2 (v9.6.2): Money in + Needs attention, equal height — Money in's chart grows to fill. Desktop row 3
+        (v9.6.3, approved): Who paid · Contracts · Renewals, three equal columns at their natural heights, top-aligned
+        (mirrored in RTL by the grid). Tablet / mobile, one column: Needs attention → Money in → Who paid → Contracts →
+        Renewals. Contracts and Renewals go with the Contracts tab (off for the branch → Who paid takes the row).
       */}
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:gap-6">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-6">
         <div className="order-2 min-w-0 xl:order-1">
           <MoneyIn />
         </div>
         <div className="order-1 min-w-0 xl:order-2">
           <NeedsAttention onFix={setFixing} onSign={setSigning} onReview={setReviewing} />
         </div>
-        {isTabEnabled("billing", "contracts") && (
-          <div className="order-4 min-w-0 xl:order-3">
-            <ContractsGlance />
-          </div>
-        )}
-        <div className="order-3 min-w-0 xl:order-4">
+      </div>
+      <div className={cn("grid gap-4 xl:items-start xl:gap-6", contractsOn && "xl:grid-cols-3")}>
+        <div className="min-w-0">
           <PayerMix />
         </div>
+        {contractsOn && (
+          <>
+            <div className="min-w-0">
+              <ContractsStatus />
+            </div>
+            <div className="min-w-0">
+              <Renewals />
+            </div>
+          </>
+        )}
       </div>
       {fixing && <FixClaimDialog claimNo={fixing} onOpenChange={(o) => !o && setFixing(null)} />}
       {signing && <SignDialog contractNo={signing} onOpenChange={(o) => !o && setSigning(null)} />}

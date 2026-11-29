@@ -843,7 +843,6 @@
       "title": "Contracts",
       "text": "{n} partner and insurer contracts",
       "all": "All contracts",
-      "stand": "Where they stand",
       "active": "Active",
       "toSign": "To sign",
       "ending": "Ending in {days} days",
@@ -854,7 +853,8 @@
       "months": "{n, plural, one {# month} other {# months}}",
       "renew": "Renew",
       "renewLabel": "Renew {name}",
-      "none": "Nothing to renew in the next year"
+      "none": "Nothing to renew in the next year",
+      "renewalsText": "Next {n} contracts to end"
     }
   },
   "templates": {

@@ -534,7 +534,13 @@
     "errPhone": "Like 0112345678",
     "errOpens": "Choose when it opens",
     "errCloses": "Choose when it closes",
-    "errOrder": "Closes after it opens"
+    "errOrder": "Closes after it opens",
+    "loading": "Loading branches",
+    "loadError": "We couldn't load the branches",
+    "errStatus": "This status change isn't allowed",
+    "errLimit": "Your plan allows {n} branches.",
+    "limitLink": "See Plan to add more",
+    "errSave": "We couldn't save. Try again."
   },
   "numbering": {
     "title": "Numbering",

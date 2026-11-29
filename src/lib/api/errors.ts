@@ -21,6 +21,7 @@ export type ApiErrorCode =
   | "password_reused"
   | "branch_forbidden"
   | "branch_inactive"
+  | "branch_limit_reached"
   | "validation"
   | "unauthenticated"
   | "forbidden"
@@ -47,6 +48,7 @@ const KNOWN: readonly string[] = [
   "password_reused",
   "branch_forbidden",
   "branch_inactive",
+  "branch_limit_reached",
 ]
 
 export class ApiError extends Error {

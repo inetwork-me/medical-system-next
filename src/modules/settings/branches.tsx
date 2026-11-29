@@ -13,20 +13,16 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { org } from "@/lib/org"
+import { useTranslations } from "next-intl"
+
+import { statusMoves, type ApiBranchStatus } from "@/lib/api"
+import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { canEditSection } from "./access"
-import { CITIES, type Branch, type BranchModules, type FridayRule } from "./data"
+import { useBranchSource, type BranchRow, type BranchSource, type SaveResult } from "./branches-source"
+import { CITIES, type FridayRule } from "./data"
 import { SettingsFrame } from "./frame"
 import { Note, SetCard, useUserText } from "./parts"
-import { addBranch, updateBranch, useBranches, useBranchModules, useUsers, writeAudit } from "./store"
-
-/** The 11 rows of Modules per branch (Eyes and dental counts as one). */
-const MODULE_ROWS = ["dashboard", "patients", "appointments", "doctors", "clinics", "lab", "billing", "records", "reports", "messages"]
-export function modulesOn(cfg?: BranchModules) {
-  if (!cfg) return 0
-  const eyes = !cfg.hiddenTabs.includes("patients.eyes") || !cfg.hiddenTabs.includes("patients.dental")
-  return MODULE_ROWS.filter((m) => !cfg.hiddenModules.includes(m)).length + (eyes ? 1 : 0)
-}
+import { writeAudit } from "./store"
 
 /** Times for Opens / Closes (every half hour, 06:00–24:00). */
 const TIMES = Array.from({ length: 37 }, (_, i) => `${String(6 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`)
@@ -40,27 +36,25 @@ const PHONE = /^(01\d{8}|05\d{8}|9200\d{5})$/
 export function BranchesPage() {
   const x = useUserText()
   const { t, b, l, dates } = x
-  const branches = useBranches()
-  const modules = useBranchModules()
-  const users = useUsers()
+  const tc = useTranslations("common.actions")
+  const source = useBranchSource()
+  const { rows: branches, state } = source
   const edit = canEditSection("branches")
   const [adding, setAdding] = React.useState(false)
-  const [editing, setEditing] = React.useState<Branch | null>(null)
-  const main = org().mainBranch
+  const [editing, setEditing] = React.useState<string | null>(null)
+  const editRow = branches.find((br) => br.key === editing)
 
-  // Staff: active people by home branch (people across all branches count at the main branch).
-  const staff = (key: string) => users.filter((u) => u.status === "active" && (u.branches === "all" ? main : u.branches[0]) === key).length
   // Today is a Wednesday: Saturday–Thursday hours.
-  const hours = (br: Branch) => (br.opens && br.closes && br.status === "open" ? l(`${br.opens}–${br.closes}`) : "—")
-  const where = (br: Branch) => (br.status === "draft" && br.opening ? t("branches.opening", { date: l(dates.monthYear(br.opening)) }) : `${b(br.address)} · ${b(br.city)}`)
-  const badge = (br: Branch) =>
+  const hours = (br: BranchRow) => (br.opens && br.closes && br.status === "open" ? l(`${br.opens}–${br.closes}`) : "—")
+  const where = (br: BranchRow) => (br.status === "draft" && br.opening ? t("branches.opening", { date: l(dates.monthYear(br.opening)) }) : `${b(br.address)} · ${b(br.city)}`)
+  const badge = (br: BranchRow) =>
     br.status === "open" ? <StatusBadge tone="success">{t("branches.open")}</StatusBadge> : br.status === "draft" ? <StatusBadge tone="neutral">{t("branches.draft")}</StatusBadge> : <StatusBadge tone="neutral">{t("branches.closed")}</StatusBadge>
 
   return (
     <SettingsFrame
       section="branches"
       actions={
-        edit ? (
+        edit && state === "ready" ? (
           <Button onClick={() => setAdding(true)}>
             <Icon name="add" size={20} />
             {t("branches.add")}
@@ -69,6 +63,22 @@ export function BranchesPage() {
       }
     >
       <SetCard title={t("branches.title")} sub={t("branches.sub")}>
+        {state === "loading" && (
+          <div className="overflow-hidden rounded-lg border" role="status" aria-busy="true" aria-label={t("branches.loading")}>
+            {[0, 1, 2].map((i) => (
+              <SkeletonRow key={i} cells={[90, 70, 40, 64]} className={i === 2 ? "border-b-0" : undefined} />
+            ))}
+          </div>
+        )}
+        {state === "error" && (
+          <EmptyState
+            icon="danger"
+            title={t("branches.loadError")}
+            actions={<Button onClick={source.reload}>{tc("tryAgain")}</Button>}
+          />
+        )}
+        {state === "ready" && (
+          <>
         <div className="hidden overflow-hidden rounded-lg border xl:block">
           <table className="w-full table-fixed text-sm">
             <thead className="bg-muted/60 text-xs text-muted-foreground">
@@ -93,8 +103,8 @@ export function BranchesPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2.5 text-foreground tabular-nums">{hours(br)}</td>
-                  <td className="px-3 py-2.5 text-foreground tabular-nums">{l(`${modulesOn(modules[br.key])} / 11`)}</td>
-                  <td className="px-3 py-2.5 text-foreground tabular-nums">{staff(br.key)}</td>
+                  <td className="px-3 py-2.5 text-foreground tabular-nums">{l(`${br.modulesOn} / 11`)}</td>
+                  <td className="px-3 py-2.5 text-foreground tabular-nums">{br.staff}</td>
                   <td className="px-3 py-2.5">{badge(br)}</td>
                   <td className="px-4 py-2.5">
                     <div className="flex items-center justify-end gap-2">
@@ -102,7 +112,7 @@ export function BranchesPage() {
                         <Link href={`/settings/modules?branch=${br.key}`}>{t("sections.modules")}</Link>
                       </Button>
                       {edit && (
-                        <Button variant="outline" size="sm" onClick={() => setEditing(br)}>
+                        <Button variant="outline" size="sm" onClick={() => setEditing(br.key)}>
                           {t("branches.edit")}
                         </Button>
                       )}
@@ -119,7 +129,7 @@ export function BranchesPage() {
               <button
                 type="button"
                 disabled={!edit}
-                onClick={() => setEditing(br)}
+                onClick={() => setEditing(br.key)}
                 className="flex w-full cursor-pointer items-center gap-3 py-3 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-default"
               >
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-accent text-primary">
@@ -128,7 +138,7 @@ export function BranchesPage() {
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="text-sm font-medium text-foreground">{b(br.name)}</span>
                   <span className="text-xs text-muted-foreground">
-                    {where(br)} · {t("branches.staff", { n: staff(br.key) })}
+                    {where(br)} · {t("branches.staff", { n: br.staff })}
                   </span>
                   {badge(br)}
                 </span>
@@ -137,9 +147,11 @@ export function BranchesPage() {
             </li>
           ))}
         </ul>
+          </>
+        )}
       </SetCard>
-      {adding && <AddBranchDialog onOpenChange={setAdding} />}
-      {editing && <EditBranchDialog branch={editing} onOpenChange={(o) => !o && setEditing(null)} />}
+      {adding && <AddBranchDialog source={source} onOpenChange={setAdding} />}
+      {editRow && <EditBranchDialog source={source} branch={editRow} onOpenChange={(o) => !o && setEditing(null)} />}
     </SettingsFrame>
   )
 }
@@ -174,49 +186,74 @@ function CitySelect({ value, onChange, ...c }: { value: string; onChange: (v: st
   )
 }
 
+/** What the dialogs show for a refused save: the field messages, or the plan limit, or a general failure. */
+function useSaveErrors() {
+  const { t } = useUserText()
+  return (r: Exclude<SaveResult, { ok: true }>, limit: number | null) => {
+    const f = r.kind === "fields" ? r.fields : {}
+    const known = ["name", "name_en", "name_ar", "phone", "opens", "closes", "status"]
+    return {
+      name: f.name?.length || f.name_en?.length || f.name_ar?.length ? t("branches.errNameUsed") : undefined,
+      phone: f.phone?.length ? t("branches.errPhone") : undefined,
+      opens: f.opens?.length ? t("branches.errOpens") : undefined,
+      closes: f.closes?.length ? t("branches.errOrder") : undefined,
+      status: f.status?.length ? t("branches.errStatus") : undefined,
+      limit: r.kind === "limit" ? t("branches.errLimit", { n: r.limit ?? limit ?? 0 }) : undefined,
+      failed: r.kind === "failed" || (r.kind === "fields" && !Object.keys(f).some((k) => known.includes(k))) ? t("branches.errSave") : undefined,
+    }
+  }
+}
+type ServerErrors = ReturnType<ReturnType<typeof useSaveErrors>>
+
 /**
  * Overlay · Add a branch: name, city, address, phone, copy hours from, "Copy modules and tabs from Olaya". It stays a draft
- * patients don't see until it's opened. → `branch-added`.
+ * patients don't see until it's opened. → `branch-added`. Past the plan limit (D19) the dialog says so and links to Plan.
  */
-function AddBranchDialog({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
+function AddBranchDialog({ source, onOpenChange }: { source: BranchSource; onOpenChange: (o: boolean) => void }) {
   const x = useUserText()
   const { t, b } = x
-  const branches = useBranches()
-  const main = branches.find((y) => y.key === org().mainBranch) ?? branches[0]
+  const explain = useSaveErrors()
+  const branches = source.rows
+  const main = source.main
   const [name, setName] = React.useState("")
   const [city, setCity] = React.useState("Riyadh")
   const [address, setAddress] = React.useState("")
   const [phone, setPhone] = React.useState("")
-  const [hoursFrom, setHoursFrom] = React.useState(main.key)
+  const [hoursFrom, setHoursFrom] = React.useState(main?.key ?? "")
   const [copy, setCopy] = React.useState(true)
   const [tried, setTried] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
+  const [server, setServer] = React.useState<ServerErrors | null>(null)
   const clean = name.trim()
   const key = clean.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
   const errors = {
-    name: !clean ? t("branches.errName") : branches.some((y) => y.name.en.toLowerCase() === clean.toLowerCase() || y.name.ar === clean || y.key === key) ? t("branches.errNameUsed") : undefined,
-    phone: phone && !PHONE.test(phone.replace(/[\s-]/g, "")) ? t("branches.errPhone") : undefined,
+    name: !clean ? t("branches.errName") : branches.some((y) => y.name.en.toLowerCase() === clean.toLowerCase() || y.name.ar === clean || y.key === key) ? t("branches.errNameUsed") : server?.name,
+    phone: phone && !PHONE.test(phone.replace(/[\s-]/g, "")) ? t("branches.errPhone") : server?.phone,
   }
   const invalid = Object.values(errors).some(Boolean)
 
-  const save = () => {
+  const save = async () => {
     setTried(true)
-    if (invalid) return
-    const src = branches.find((y) => y.key === hoursFrom)
-    const c = CITIES.find((y) => y.en === city)!
-    const br: Branch = {
-      key: key || `branch-${branches.length + 1}`,
-      name: { en: clean, ar: clean },
-      city: c,
-      address: { en: address.trim(), ar: address.trim() },
-      phone: phone.replace(/[\s-]/g, ""),
-      status: "draft",
-      opens: src?.opens,
-      closes: src?.closes,
-      friday: src?.friday ?? "closed",
-      booking: false,
+    setServer(null)
+    if (invalid || busy) return
+    setBusy(true)
+    const res = await source.add({
+      name: clean,
+      city,
+      address: address.trim() || undefined,
+      phone: phone.replace(/[\s-]/g, "") || undefined,
+      copy_hours_from: hoursFrom || undefined,
+      copy_modules: copy,
+      mockKey: key || `branch-${branches.length + 1}`,
+    })
+    setBusy(false)
+    if (!res.ok) {
+      setServer(explain(res, source.limit))
+      return
     }
-    addBranch(br, copy ? main.key : undefined)
-    writeAudit({ what: { en: `Added the branch ${clean} (draft)${copy ? ` · modules copied from ${main.name.en}` : ""}`, ar: `أضاف فرع ${clean} (مسودة)` }, where: "branches" })
+    if (!source.live) {
+      writeAudit({ what: { en: `Added the branch ${clean} (draft)${copy && main ? ` · modules copied from ${main.name.en}` : ""}`, ar: `أضاف فرع ${clean} (مسودة)` }, where: "branches" })
+    }
     toast.success(t("toasts.branchAdded"), { description: t("toasts.branchAddedText", { name: clean }) })
     onOpenChange(false)
   }
@@ -234,8 +271,25 @@ function AddBranchDialog({ onOpenChange }: { onOpenChange: (o: boolean) => void 
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("branches.saveDraft")}</Button>}
+      primary={
+        <Button onClick={save} disabled={busy}>
+          {t("branches.saveDraft")}
+        </Button>
+      }
     >
+      {server?.limit && (
+        <Note tone="destructive" icon="danger">
+          {server.limit}{" "}
+          <Link href="/settings/plan" className="font-medium underline">
+            {t("branches.limitLink")}
+          </Link>
+        </Note>
+      )}
+      {server?.failed && (
+        <Note tone="destructive" icon="danger">
+          {server.failed}
+        </Note>
+      )}
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         <Field label={t("branches.name")} required error={tried ? errors.name : undefined}>
@@ -276,22 +330,26 @@ function AddBranchDialog({ onOpenChange }: { onOpenChange: (o: boolean) => void 
           )}
         </Field>
       </div>
-      <CheckRow checked={copy} onChange={setCopy}>
-        {t("branches.copyModules", { branch: b(main.name) })}
-      </CheckRow>
+      {main && (
+        <CheckRow checked={copy} onChange={setCopy}>
+          {t("branches.copyModules", { branch: b(main.name) })}
+        </CheckRow>
+      )}
       <Note>{t("branches.draftNote")}</Note>
     </ResponsiveDialog>
   )
 }
 
 /**
- * Overlay · Edit branch: name, city, opens, closes, Fridays (Closed / Evening only / Open), show on patient booking; a draft
- * can be opened here. Amber note: new hours start tomorrow and bookings outside them are flagged for reception. → `branch-saved`.
+ * Overlay · Edit branch: name, city, opens, closes, Fridays (Closed / Evening only / Open), show on patient booking, and the
+ * status: a draft can be opened, an open branch closed (never the main branch), a closed branch reopened. Amber note: new hours
+ * start tomorrow and bookings outside them are flagged for reception. → `branch-saved`.
  */
-function EditBranchDialog({ branch, onOpenChange }: { branch: Branch; onOpenChange: (o: boolean) => void }) {
+function EditBranchDialog({ source, branch, onOpenChange }: { source: BranchSource; branch: BranchRow; onOpenChange: (o: boolean) => void }) {
   const x = useUserText()
   const { t, b, locale } = x
-  const branches = useBranches()
+  const explain = useSaveErrors()
+  const branches = source.rows
   const lang = locale === "ar" ? "ar" : "en"
   const [name, setName] = React.useState(branch.name[lang])
   const [city, setCity] = React.useState(branch.city.en)
@@ -299,38 +357,50 @@ function EditBranchDialog({ branch, onOpenChange }: { branch: Branch; onOpenChan
   const [closes, setCloses] = React.useState(branch.closes ?? "")
   const [friday, setFriday] = React.useState<FridayRule>(branch.friday)
   const [booking, setBooking] = React.useState(branch.booking)
-  const [status, setStatus] = React.useState(branch.status)
+  const [status, setStatus] = React.useState<ApiBranchStatus>(branch.status)
   const [tried, setTried] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
+  const [server, setServer] = React.useState<ServerErrors | null>(null)
   const clean = name.trim()
   const needHours = status === "open"
+  const moves = statusMoves(branch.status, !!branch.main)
   const errors = {
-    name: !clean ? t("branches.errName") : branches.some((y) => y.key !== branch.key && (y.name.en.toLowerCase() === clean.toLowerCase() || y.name.ar === clean)) ? t("branches.errNameUsed") : undefined,
-    opens: needHours && !opens ? t("branches.errOpens") : undefined,
-    closes: needHours && !closes ? t("branches.errCloses") : opens && closes && closes <= opens ? t("branches.errOrder") : undefined,
+    name: !clean ? t("branches.errName") : branches.some((y) => y.key !== branch.key && (y.name.en.toLowerCase() === clean.toLowerCase() || y.name.ar === clean)) ? t("branches.errNameUsed") : server?.name,
+    opens: needHours && !opens ? t("branches.errOpens") : server?.opens,
+    closes: needHours && !closes ? t("branches.errCloses") : opens && closes && closes <= opens ? t("branches.errOrder") : server?.closes,
   }
   const invalid = Object.values(errors).some(Boolean)
   const hoursChanged = opens !== (branch.opens ?? "") || closes !== (branch.closes ?? "") || friday !== branch.friday
 
-  const save = () => {
+  const save = async () => {
     setTried(true)
-    if (invalid) return
-    updateBranch(branch.key, {
-      name: { ...branch.name, [lang]: clean },
-      city: CITIES.find((y) => y.en === city)!,
-      opens: opens || undefined,
-      closes: closes || undefined,
-      friday,
-      booking,
-      status,
+    setServer(null)
+    if (invalid || busy) return
+    setBusy(true)
+    const res = await source.save(branch, {
+      ...(clean !== branch.name[lang] ? { [lang === "ar" ? "name_ar" : "name_en"]: clean } : {}),
+      ...(city !== branch.city.en ? { city } : {}),
+      ...(opens !== (branch.opens ?? "") ? { opens: opens || null } : {}),
+      ...(closes !== (branch.closes ?? "") ? { closes: closes || null } : {}),
+      ...(friday !== branch.friday ? { friday_rule: friday } : {}),
+      ...(booking !== branch.booking ? { show_on_booking: booking } : {}),
+      ...(status !== branch.status ? { status } : {}),
     })
-    const parts = [
-      hoursChanged && `hours ${opens || "—"}–${closes || "—"}, Fridays ${friday}`,
-      booking !== branch.booking && (booking ? "shown on patient booking" : "hidden from patient booking"),
-      status !== branch.status && `status ${status}`,
-    ].filter(Boolean)
-    writeAudit({ what: { en: `Changed the ${branch.name.en} branch${parts.length ? `: ${parts.join(", ")}` : ""}`, ar: `عدّل فرع ${branch.name.ar}` }, where: "branches" })
+    setBusy(false)
+    if (!res.ok) {
+      setServer(explain(res, source.limit))
+      return
+    }
+    if (!source.live) {
+      const parts = [
+        hoursChanged && `hours ${opens || "—"}–${closes || "—"}, Fridays ${friday}`,
+        booking !== branch.booking && (booking ? "shown on patient booking" : "hidden from patient booking"),
+        status !== branch.status && `status ${status}`,
+      ].filter(Boolean)
+      writeAudit({ what: { en: `Changed the ${branch.name.en} branch${parts.length ? `: ${parts.join(", ")}` : ""}`, ar: `عدّل فرع ${branch.name.ar}` }, where: "branches" })
+    }
     toast.success(t("toasts.branchSaved"), {
-      description: status === "open" && branch.status === "draft" ? t("toasts.branchOpened", { name: clean }) : hoursChanged ? t("toasts.branchSavedText", { name: clean }) : clean,
+      description: status === "open" && branch.status !== "open" ? t("toasts.branchOpened", { name: clean }) : hoursChanged ? t("toasts.branchSavedText", { name: clean }) : clean,
     })
     onOpenChange(false)
   }
@@ -350,6 +420,8 @@ function EditBranchDialog({ branch, onOpenChange }: { branch: Branch; onOpenChan
     </Select>
   )
 
+  const statusLabel: Record<ApiBranchStatus, string> = { open: t("branches.open"), draft: t("branches.draft"), closed: t("branches.closed") }
+
   return (
     <ResponsiveDialog
       open
@@ -363,8 +435,22 @@ function EditBranchDialog({ branch, onOpenChange }: { branch: Branch; onOpenChan
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("branches.save")}</Button>}
+      primary={
+        <Button onClick={save} disabled={busy}>
+          {t("branches.save")}
+        </Button>
+      }
     >
+      {server?.failed && (
+        <Note tone="destructive" icon="danger">
+          {server.failed}
+        </Note>
+      )}
+      {server?.status && (
+        <Note tone="destructive" icon="danger">
+          {server.status}
+        </Note>
+      )}
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         <Field label={t("branches.name")} required error={tried ? errors.name : undefined}>
@@ -394,22 +480,19 @@ function EditBranchDialog({ branch, onOpenChange }: { branch: Branch; onOpenChan
           />
         )}
       </Field>
-      {branch.status === "draft" && (
+      {moves.length > 1 && (
         <Field label={t("branches.status")}>
           {(c) => (
-            <Segmented
+            <Segmented<ApiBranchStatus>
               {...c}
               value={status}
               onValueChange={setStatus}
-              options={[
-                { value: "draft", label: t("branches.draft") },
-                { value: "open", label: t("branches.open") },
-              ]}
+              options={moves.map((m) => ({ value: m, label: statusLabel[m] }))}
             />
           )}
         </Field>
       )}
-      <CheckRow checked={booking} onChange={setBooking}>
+      <CheckRow checked={booking && status !== "closed"} onChange={setBooking}>
         {t("branches.booking")}
       </CheckRow>
       <Note tone="warning">{t("branches.hoursNote")}</Note>

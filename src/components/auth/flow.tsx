@@ -22,6 +22,8 @@ type FlowState = {
   resetTarget: string
   /** Sign in on the API: the temp tokens live here, in memory only (never storage, cookie or URL). A reload drops them. */
   twoFactorToken: string | null
+  /** Reset on the API: the challenge the code step uses, in memory only (never storage, cookie or URL). A reload drops it. */
+  resetChallenge: string | null
   /** The code step, from the API: masked email the code went to, tries left, seconds before a resend. */
   codeSentTo: string | null
   codeTriesLeft: number
@@ -43,6 +45,7 @@ const initial: FlowState = {
   signupMobile: "0554182290",
   resetTarget: DEMO_ACCOUNT.email,
   twoFactorToken: null,
+  resetChallenge: null,
   codeSentTo: null,
   codeTriesLeft: CODE_ATTEMPTS,
   resendIn: 0,

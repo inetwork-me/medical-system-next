@@ -16,6 +16,9 @@ export type ApiErrorCode =
   | "resend_wait"
   | "resend_unavailable"
   | "send_failed"
+  | "code_expired"
+  | "reset_expired"
+  | "password_reused"
   | "branch_forbidden"
   | "branch_inactive"
   | "validation"
@@ -39,6 +42,9 @@ const KNOWN: readonly string[] = [
   "resend_wait",
   "resend_unavailable",
   "send_failed",
+  "code_expired",
+  "reset_expired",
+  "password_reused",
   "branch_forbidden",
   "branch_inactive",
 ]

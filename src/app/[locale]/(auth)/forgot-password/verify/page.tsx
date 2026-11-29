@@ -2,6 +2,7 @@ import { setLocaleFrom } from "@/i18n/set-locale"
 import { getTranslations } from "next-intl/server"
 
 import { VerifyForm } from "@/components/auth/verify-form"
+import { authMode } from "@/lib/auth-mode"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
@@ -10,5 +11,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
-  return <VerifyForm kind="reset" />
+  return <VerifyForm kind="reset" mode={authMode()} />
 }

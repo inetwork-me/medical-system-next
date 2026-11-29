@@ -170,5 +170,14 @@
     "failedText": "ما انوقّع شي. جرّب بعد دقيقة.",
     "sending": "جاري الإرسال…",
     "send": "أرسل لنفاذ"
+  },
+  "selection": {
+    "label": "الصفوف المحددة",
+    "clear": "امسح التحديد",
+    "selected": "{n, plural, one {# محدد} other {# محددين}}",
+    "selectAll": "حدد الكل {total}",
+    "selectAllShort": "حدد الكل",
+    "allSelected": "كلهم محددين {total}",
+    "clearLink": "امسح"
   }
 }

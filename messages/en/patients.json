@@ -1394,5 +1394,89 @@
       "noPhone": "No mobile number on this file.",
       "dayAt": "{day} at {time}"
     }
+  },
+  "bulk": {
+    "selected": "{n, plural, one {# patient selected} other {# patients selected}}",
+    "hint": "Tap patients to add or remove them",
+    "sendMessage": "Send message",
+    "message": "Message",
+    "export": "Export",
+    "more": "More actions",
+    "menu": {
+      "vip": "Mark as VIP",
+      "print": "Print patient cards",
+      "merge": "Merge files",
+      "mergeHint": "Merge files · pick exactly 2",
+      "archive": "{n, plural, one {Archive # file} other {Archive # files}}",
+      "ban": "{n, plural, one {Ban # patient} other {Ban # patients}}"
+    },
+    "msg": {
+      "title": "{n, plural, one {Message # patient} other {Message # patients}}",
+      "description": "Each patient gets their own copy. Replies land in Messages › Patient messages.",
+      "to": "To",
+      "noMobile": "No mobile · skipped",
+      "warnOne": "{name} has no mobile number, so {g, select, female {she} other {he}} won't get this message.",
+      "warnMany": "{n} patients have no mobile number, so they won't get this message.",
+      "noneReachable": "None of them has a mobile number.",
+      "sendBy": "Send by",
+      "sms": "SMS",
+      "whatsapp": "WhatsApp",
+      "template": "Template",
+      "tplFlu": "Flu vaccine reminder",
+      "tplFollow": "Follow-up reminder",
+      "tplNone": "No template",
+      "body": "Message",
+      "bodyError": "Write the message",
+      "helperSms": "{ph} is filled in for each patient · 1 SMS each",
+      "helperWa": "{ph} is filled in for each patient · 1 WhatsApp message each",
+      "send": "Send to {n}",
+      "sent": "{n, plural, one {Message sent to # patient} other {Message sent to # patients}}",
+      "skippedOne": "{name} was skipped · no mobile number.",
+      "skippedMany": "{n} were skipped · no mobile number.",
+      "allGot": "Everyone on the list got it."
+    },
+    "exp": {
+      "title": "Export selected",
+      "description": "{n, plural, one {# patient} other {# patients}} · only the rows you selected",
+      "logged": "The export is saved in the activity log with your name.",
+      "confirm": "{n, plural, one {Export # row} other {Export # rows}}",
+      "ready": "Export ready",
+      "readyText": "{file} was downloaded."
+    },
+    "vip": {
+      "done": "{n, plural, one {# patient marked VIP} other {# patients marked VIP}}",
+      "textOne": "{name} already was · {changed} changed.",
+      "textMany": "{already} already were · {changed} changed.",
+      "textNone": "All {changed} changed.",
+      "textAll": "They all were already."
+    },
+    "print": {
+      "done": "{n, plural, one {Printing # patient card} other {Printing # patient cards}}",
+      "text": "Sent to Reception printer."
+    },
+    "archive": {
+      "title": "{n, plural, one {Archive # file?} other {Archive # files?}}",
+      "description": "They're hidden from lists and search. Records are kept as required by MOH.",
+      "patients": "Patients",
+      "upcoming": "Upcoming visits",
+      "upcomingValue": "{n, plural, =0 {None} other {# · will be cancelled}}",
+      "balance": "Balance due",
+      "understand": "I understand upcoming visits will be cancelled",
+      "done": "{n, plural, one {# file archived} other {# files archived}}",
+      "doneText": "{n, plural, =0 {No upcoming visits to cancel.} one {# upcoming visit was cancelled.} other {# upcoming visits were cancelled.}}"
+    },
+    "ban": {
+      "title": "{n, plural, one {Ban # patient?} other {Ban # patients?}}",
+      "description": "They won't be able to book online. Staff can still see their files.",
+      "reason": "Reason (same for all)",
+      "notify": "Notify the patients by SMS",
+      "done": "{n, plural, one {# patient banned} other {# patients banned}}",
+      "doneText": "They were told by SMS.",
+      "doneTextQuiet": "They weren't told."
+    },
+    "undo": "Undo",
+    "view": "View",
+    "undone": "Undone",
+    "undoneText": "Everything is back as it was."
   }
 }

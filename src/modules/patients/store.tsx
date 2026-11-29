@@ -2,7 +2,8 @@
 
 import * as React from "react"
 
-import { allPatients, type Patient, type Tag } from "./data"
+import type { Bi } from "@/lib/mock/bi"
+import { TODAY, allPatients, type Patient, type Tag } from "./data"
 import type { EditForm } from "./edit/form"
 import type { ActivityItem, Medication, Note, PatientFile, Visit } from "./profile/record"
 
@@ -46,7 +47,18 @@ type Store = {
   /** Last saved edit form for a patient (this session). */
   savedForm: (id: string) => EditForm | undefined
   get: (id: string) => Patient | undefined
+  /** Bulk actions: what the given files look like now (tags, archived), to put back with `restore` (Undo). */
+  snapshot: (ids: string[]) => Snapshot
+  restore: (snap: Snapshot) => void
+  /** One activity-log entry per patient (bulk actions log every patient they touch). */
+  log: (ids: string[], text: Bi, kind?: "added" | "edited" | "flagged") => void
 }
+
+export type Snapshot = Record<string, Override | undefined>
+
+/** The signed-in user, who the activity log names (session mock). */
+const SESSION_USER: Bi = { en: "Dr. Khaled Mansour", ar: "د. خالد منصور" }
+const nowTime = () => new Date().toTimeString().slice(0, 5)
 
 const Ctx = React.createContext<Store | null>(null)
 const NONE: Collection[] = []
@@ -103,6 +115,24 @@ export function PatientsStoreProvider({ children }: { children: React.ReactNode 
         return mrn
       },
       get: (id) => patients.find((p) => p.id === id),
+      snapshot: (ids) => Object.fromEntries(ids.map((id) => [id, overrides[id]])),
+      restore: (snap) =>
+        setOverrides((o) => {
+          const next = { ...o }
+          for (const [id, v] of Object.entries(snap)) {
+            if (v) next[id] = v
+            else delete next[id]
+          }
+          return next
+        }),
+      log: (ids, text, kind = "edited") => {
+        const item = { date: TODAY, time: nowTime(), initials: "KM", by: SESSION_USER, kind, text }
+        setEdits((e) => {
+          const next = { ...e }
+          for (const id of ids) next[id] = { ...(next[id] ?? NO_CHANGES), activity: [item, ...(next[id] ?? NO_CHANGES).activity] }
+          return next
+        })
+      },
     }),
     [patients, overrides, added.length, paid, edits]
   )

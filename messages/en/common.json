@@ -170,5 +170,14 @@
     "failedText": "Nothing was signed. Try again in a minute.",
     "sending": "Sending…",
     "send": "Send to Nafath"
+  },
+  "selection": {
+    "label": "Selected rows",
+    "clear": "Clear selection",
+    "selected": "{n, plural, one {# selected} other {# selected}}",
+    "selectAll": "Select all {total}",
+    "selectAllShort": "Select all",
+    "allSelected": "All {total} selected",
+    "clearLink": "Clear"
   }
 }

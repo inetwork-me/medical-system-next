@@ -24,9 +24,24 @@ type Col = "name" | "contact" | "lastVisit" | "tags"
  * Overlay · Export (centred dialog; mobile bottom sheet): format (Excel / PDF / CSV), period, columns.
  * The file (Excel workbook / PDF / CSV) is generated in the browser from the current (filtered) list, then a DS
  * success toast confirms it (server-side exports later).
+ * `selected` (bulk actions, design v9.5): "Export selected" — only the selected rows, no period, the activity-log note,
+ * "Export 3 rows", file patients-selected-3.xlsx; `onExported` gets the file name (the caller logs and clears).
  */
-export function ExportDialog({ open, onOpenChange, rows }: { open: boolean; onOpenChange: (o: boolean) => void; rows: Patient[] }) {
+export function ExportDialog({
+  open,
+  onOpenChange,
+  rows,
+  selected,
+  onExported,
+}: {
+  open: boolean
+  onOpenChange: (o: boolean) => void
+  rows: Patient[]
+  selected?: boolean
+  onExported?: (file: string) => void
+}) {
   const t = useTranslations("patients.exportDialog")
+  const tb = useTranslations("patients.bulk.exp")
   const tTags = useTranslations("patients.tags")
   const tc = useTranslations("common.actions")
   const format = useFormatter()
@@ -51,7 +66,7 @@ export function ExportDialog({ open, onOpenChange, rows }: { open: boolean; onOp
       if (cols.tags) r.push(p.tags.map((x) => tTags(x)).join(" | "))
       return r
     })
-    const base = `patients-${stamp()}`
+    const base = selected ? `patients-selected-${rows.length}` : `patients-${stamp()}`
     const label = { excel: "Excel", pdf: "PDF", csv: "CSV" }[fmt]
     setBusy(true)
     try {
@@ -73,7 +88,10 @@ export function ExportDialog({ open, onOpenChange, rows }: { open: boolean; onOp
           `${base}.pdf`,
         )
       onOpenChange(false)
-      toast.success(t("downloaded"), { description: t("downloadedText", { count: format.number(rows.length, "integer"), format: label }) })
+      const file = `${base}.${{ excel: "xlsx", pdf: "pdf", csv: "csv" }[fmt]}`
+      if (selected) toast.success(tb("ready"), { description: tb("readyText", { file }) })
+      else toast.success(t("downloaded"), { description: t("downloadedText", { count: format.number(rows.length, "integer"), format: label }) })
+      onExported?.(file)
     } catch {
       toast.error(t("failed"), { description: t("failedText"), retry: () => void run() })
     } finally {
@@ -86,8 +104,8 @@ export function ExportDialog({ open, onOpenChange, rows }: { open: boolean; onOp
       open={open}
       onOpenChange={onOpenChange}
       icon="export"
-      title={t("title")}
-      description={t("description", { count: format.number(rows.length, "integer") })}
+      title={selected ? tb("title") : t("title")}
+      description={selected ? tb("description", { n: rows.length }) : t("description", { count: format.number(rows.length, "integer") })}
       width="sm:max-w-125"
       secondary={
         <Button variant="outline" onClick={() => onOpenChange(false)}>
@@ -97,7 +115,7 @@ export function ExportDialog({ open, onOpenChange, rows }: { open: boolean; onOp
       primary={
         <Button onClick={run} loading={busy}>
           {!busy && <Icon name="export" size={20} />}
-          {t("confirm")}
+          {selected ? tb("confirm", { n: rows.length }) : t("confirm")}
         </Button>
       }
     >
@@ -109,7 +127,7 @@ export function ExportDialog({ open, onOpenChange, rows }: { open: boolean; onOp
           <RadioOption value="csv" title={t("csv")} />
         </RadioGroup>
       </div>
-      <Field label={t("period")}>{(c) => <DateRangePicker {...c} value={period} onChange={setPeriod} placeholder="—" daysLabel={(n) => String(n)} />}</Field>
+      {!selected && <Field label={t("period")}>{(c) => <DateRangePicker {...c} value={period} onChange={setPeriod} placeholder="—" daysLabel={(n) => String(n)} />}</Field>}
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-xs font-medium">{t("columns")}</legend>
         {(
@@ -126,6 +144,12 @@ export function ExportDialog({ open, onOpenChange, rows }: { open: boolean; onOp
           </label>
         ))}
       </fieldset>
+      {selected && (
+        <p className="flex items-start gap-2 rounded-lg bg-info-soft p-3 text-xs text-info-soft-foreground">
+          <Icon name="shield-tick" size={18} className="shrink-0" />
+          <span>{tb("logged")}</span>
+        </p>
+      )}
     </ResponsiveDialog>
   )
 }

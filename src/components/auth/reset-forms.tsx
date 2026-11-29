@@ -5,6 +5,9 @@ import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import { useRouter } from "@/i18n/navigation"
+import { requestReset, resetPassword } from "@/lib/api"
+import type { AuthMode } from "@/lib/auth-mode"
+import { resetRequestProblem, resetSaveProblem } from "@/lib/auth-code"
 import { isEmail, normalizeSaudiMobile } from "@/lib/auth-utils"
 import { mockSend } from "@/lib/mock/auth"
 import { Field } from "@/components/ds/field"
@@ -15,8 +18,16 @@ import { Input } from "@/components/ui/input"
 import { useAuthFlow } from "./flow"
 import { AuthTitle, BackLink, SubmitButton } from "./parts"
 
-/** Auth · Reset · Forgot password: e-mail or mobile → Send code → reset code. */
-export function ForgotForm() {
+/** Seconds in the API's "try again in" answers, as the sign-in page shows them. */
+const wait = (seconds: number) => (seconds <= 60 ? { unit: "seconds", count: Math.max(1, seconds) } : { unit: "minutes", count: Math.ceil(seconds / 60) })
+
+/**
+ * Auth · Reset · Forgot password: e-mail or mobile → Send code → reset code.
+ * mode "api": POST /api/auth/password/forgot. The answer is the same for every account, so the page always goes on; the code goes to
+ * the account's email. The challenge stays in memory (flow provider). An hourly cap on codes comes back as "too many attempts".
+ * mode "mock": the old demo behaviour.
+ */
+export function ForgotForm({ mode = "mock" }: { mode?: AuthMode }) {
   const t = useTranslations("auth")
   const router = useRouter()
   const { state, set } = useAuthFlow()
@@ -30,6 +41,18 @@ export function ForgotForm() {
     if (!v) return setError(t("errors.required"))
     if (!isEmail(v) && !normalizeSaudiMobile(v)) return setError(t("errors.identifier"))
     setLoading(true)
+    if (mode === "api") {
+      try {
+        const step = await requestReset(v)
+        set({ resetTarget: v, resetChallenge: step.challenge, codeTriesLeft: step.triesLeft, resendIn: step.resendIn })
+        router.push("/forgot-password/verify")
+      } catch (e) {
+        const p = resetRequestProblem(e)
+        setError(p.kind === "invalid" ? t("errors.identifier") : p.kind === "tooMany" ? t("login.tooMany", wait(p.seconds)) : t("login.network"))
+        setLoading(false)
+      }
+      return
+    }
     await mockSend()
     setLoading(false)
     set({ resetTarget: v })
@@ -56,10 +79,16 @@ export function ForgotForm() {
   )
 }
 
-/** Auth · Reset · New password: new password + strength, rules checklist, confirm → Password updated. */
-export function NewPasswordForm() {
+/**
+ * Auth · Reset · New password: new password + strength, rules checklist, confirm → Password updated.
+ * mode "api": POST /api/auth/password/reset; the reset token is the HttpOnly cookie the code step set, never seen here. The API ends every
+ * session and does not sign the user in. "Used in your last 3" turns red when the API refuses with password_reused. A reset that is
+ * not in progress (or has run out) is refused by the API and the page goes back to /forgot-password.
+ */
+export function NewPasswordForm({ mode = "mock" }: { mode?: AuthMode }) {
   const t = useTranslations("auth")
   const router = useRouter()
+  const [reused, setReused] = React.useState(false)
   const [pw, setPw] = React.useState("")
   const [confirm, setConfirm] = React.useState("")
   const [errors, setErrors] = React.useState<{ pw?: string; confirm?: string }>({})
@@ -71,7 +100,7 @@ export function NewPasswordForm() {
     { key: "case", ok: /[a-z]/.test(pw) && /[A-Z]/.test(pw) },
     { key: "number", ok: /\d/.test(pw) },
     // Password history is checked by the server; shown as pending until then.
-    { key: "history", ok: false },
+    { key: "history", ok: false, bad: reused },
   ] as const
 
   async function submit(e: React.FormEvent) {
@@ -84,6 +113,22 @@ export function NewPasswordForm() {
     setErrors(errs)
     if (Object.keys(errs).length) return
     setLoading(true)
+    if (mode === "api") {
+      try {
+        await resetPassword(pw, confirm)
+        router.push("/forgot-password/done")
+      } catch (e) {
+        const p = resetSaveProblem(e)
+        if (p.kind === "expired") return router.replace("/forgot-password")
+        setLoading(false)
+        if (p.kind === "reused") {
+          setReused(true)
+          setErrors({ pw: t("newPassword.reused") })
+        } else if (p.kind === "weak") setErrors({ pw: t("errors.weak") })
+        else setErrors({ pw: p.kind === "tooMany" ? t("login.tooMany", wait(p.seconds)) : t("login.network") })
+      }
+      return
+    }
     await mockSend()
     setLoading(false)
     router.push("/forgot-password/done")
@@ -95,14 +140,22 @@ export function NewPasswordForm() {
       <AuthTitle icon="lock" title={t("newPassword.title")} subtitle={t("newPassword.subtitle")} />
       <div className="flex flex-col gap-1.5">
         <Field label={t("newPassword.label")} error={errors.pw}>
-          <PasswordInput value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" autoFocus />
+          <PasswordInput
+            value={pw}
+            onChange={(e) => {
+              setPw(e.target.value)
+              setReused(false)
+            }}
+            autoComplete="new-password"
+            autoFocus
+          />
         </Field>
         <PasswordStrength level={level} />
       </div>
       <ul className="flex flex-col gap-1.5 rounded-lg bg-muted p-3" aria-label={t("newPassword.label")}>
         {rules.map((r) => (
-          <li key={r.key} className={cn("flex items-center gap-2 text-xs", r.ok ? "text-foreground" : "text-muted-foreground")}>
-            <Icon name={r.ok ? "tick-circle" : "close-circle"} size={16} className={r.ok ? "text-success" : "text-muted-foreground"} />
+          <li key={r.key} className={cn("flex items-center gap-2 text-xs", r.ok ? "text-foreground" : "bad" in r && r.bad ? "text-destructive" : "text-muted-foreground")}>
+            <Icon name={r.ok ? "tick-circle" : "close-circle"} size={16} className={r.ok ? "text-success" : "bad" in r && r.bad ? "text-destructive" : "text-muted-foreground"} />
             {t(`newPassword.rules.${r.key}`)}
           </li>
         ))}

@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { BILL_TODAY, STAFF, type ContractKind, type ContractTemplate, type TemplateVersion } from "./data"
+import { BILL_TODAY, BILL_USERS, type ContractKind, type ContractTemplate, type TemplateVersion } from "./data"
 import { CONTRACTS_HREF, newContractHref, templateEditHref, templatesHref } from "./href"
 import { KindChip } from "./parts"
 import { canDraft } from "./roles"
@@ -29,7 +29,7 @@ import { clausesOfVersion, createTemplate, duplicateTemplate, newVersion, publis
 import { useBillText } from "./text"
 
 type Filter = "all" | ContractKind
-const FILTERS: Filter[] = ["all", "staff", "partner", "insurer"]
+const FILTERS: Filter[] = ["all", "partner", "insurer"]
 
 /**
  * A library row is one version of a template: the published one, and a draft next to it when one exists
@@ -48,14 +48,14 @@ const rowsOf = (list: ContractTemplate[]): Row[] =>
 function useEdited() {
   const t = useTranslations("billing.templates")
   const { b, date } = useBillText()
-  return (v: TemplateVersion) => t("edited", { date: v.at === BILL_TODAY ? t("today") : date(v.at).replace(/\s\d{4}$/, ""), name: b(STAFF[v.by].name) })
+  return (v: TemplateVersion) => t("edited", { date: v.at === BILL_TODAY ? t("today") : date(v.at).replace(/\s\d{4}$/, ""), name: b(BILL_USERS[v.by].name) })
 }
 
 /* ------------------------------------------------------------------ library */
 
 /**
  * Widget / Bill Templates: "Templates" · "Every new contract starts from one · signed contracts keep their version";
- * search + filter (All · Staff · Partners · Insurers); table Template (icon + "name · v4" + "Edited date · person") ·
+ * search + filter (All · Partners · Insurers); table Template (icon + "name · v4" + "Edited date · person") ·
  * Type chip · Clauses · Used in · Status (Published / Draft). The selected row is tinted. Compact: a list with the type,
  * clauses and use count, the status and a chevron.
  */
@@ -235,7 +235,7 @@ function Fact({ label, children, last }: { label: string; children: React.ReactN
 }
 
 /**
- * Widget / Bill Template Preview: name, "Staff · version 4 · published 3 Nov", Languages, Who signs, Used in; Use template
+ * Widget / Bill Template Preview: name, "Partner · version 3 · published 18 Oct", Languages, Who signs, Used in; Use template
  * (New contract with that type, prefilled), New version (version-created), Duplicate (template-duplicated). Then the
  * clauses in paper order, the placeholders filled from the form, and the versions (current + archived).
  */
@@ -273,9 +273,9 @@ export function TemplatePreview({ rowKey }: { rowKey: string }) {
 
   const statusLine = (x: TemplateVersion) =>
     x.status === "published"
-      ? t("published", { date: dm(x.at), name: b(STAFF[x.by].name) })
+      ? t("published", { date: dm(x.at), name: b(BILL_USERS[x.by].name) })
       : x.status === "draft"
-        ? t("started", { date: x.at === BILL_TODAY ? tt("today") : dm(x.at), name: b(STAFF[x.by].name) })
+        ? t("started", { date: x.at === BILL_TODAY ? tt("today") : dm(x.at), name: b(BILL_USERS[x.by].name) })
         : x.signedOn
           ? t("signedOn", { n: x.signedOn })
           : t("replaced", { date: date(x.at).replace(/^\d+\s/, "") })
@@ -368,7 +368,7 @@ export function TemplatePreview({ rowKey }: { rowKey: string }) {
 /* ------------------------------------------------------------------ new template */
 
 /**
- * Overlay · New template: name, Type (Staff / Partner / Insurer — the types the user owns), Start from (a copy of an
+ * Overlay · New template: name, Type (Partner / Insurer — the types the user owns), Start from (a copy of an
  * existing template or blank), "Arabic and English side by side", the draft note → template-created.
  */
 export function NewTemplateDialog({ onOpenChange, onCreated }: { onOpenChange: (open: boolean) => void; onCreated?: (key: string) => void }) {
@@ -378,10 +378,12 @@ export function NewTemplateDialog({ onOpenChange, onCreated }: { onOpenChange: (
   const { b } = useBillText()
   const role = useBillRole()
   const list = useTemplates()
-  const kinds = (["staff", "partner", "insurer"] as ContractKind[]).filter((k) => canDraft(role, k))
+  const kinds = (["partner", "insurer"] as ContractKind[]).filter((k) => canDraft(role, k))
   const [name, setName] = React.useState("")
-  const [kind, setKind] = React.useState<ContractKind>(kinds[0] ?? "staff")
-  const [from, setFrom] = React.useState("blank")
+  const [kind, setKind] = React.useState<ContractKind>(kinds[0] ?? "partner")
+  // Starts from a copy of the type's first published template (as drawn: "Copy of Reference lab services · v3").
+  const firstOf = (k: ContractKind) => list.find((x) => x.kind === k && publishedVersion(x))?.id ?? "blank"
+  const [from, setFrom] = React.useState(() => firstOf(kinds[0] ?? "partner"))
   const [bilingual, setBilingual] = React.useState(true)
   const [tried, setTried] = React.useState(false)
   const bothId = React.useId()
@@ -390,7 +392,7 @@ export function NewTemplateDialog({ onOpenChange, onCreated }: { onOpenChange: (
   const create = () => {
     setTried(true)
     if (!name.trim() || !kinds.length) return
-    const tpl = createTemplate({ name, kind, from: from === "blank" ? undefined : from, bilingual }, currentUser()?.key ?? "nora")
+    const tpl = createTemplate({ name, kind, from: from === "blank" ? undefined : from, bilingual }, currentUser()?.key ?? "abeer")
     onOpenChange(false)
     toast.success(tt("createdToast"), { description: tt("createdToastText", { name: b(tpl.name) }) })
     onCreated?.(`${tpl.id}@1`)
@@ -412,7 +414,7 @@ export function NewTemplateDialog({ onOpenChange, onCreated }: { onOpenChange: (
       primary={<Button onClick={create}>{t("create")}</Button>}
     >
       <Field label={t("name")} required error={tried && !name.trim() ? t("nameError") : undefined}>
-        <Input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePh")} autoFocus />
       </Field>
       <Field label={t("type")} required>
         {(fp) => (
@@ -421,7 +423,7 @@ export function NewTemplateDialog({ onOpenChange, onCreated }: { onOpenChange: (
             value={kind}
             onValueChange={(k) => {
               setKind(k)
-              setFrom("blank")
+              setFrom(firstOf(k))
             }}
             aria-label={t("type")}
             className="w-full *:flex-1"
@@ -439,7 +441,7 @@ export function NewTemplateDialog({ onOpenChange, onCreated }: { onOpenChange: (
               <SelectItem value="blank">{t("blank")}</SelectItem>
               {sources.map((s) => (
                 <SelectItem key={s.id} value={s.id}>
-                  {t("copyOf", { name: b(s.name) })}
+                  {t("copyOf", { name: b(s.name), v: (publishedVersion(s) ?? s.versions[0]).version })}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -461,7 +463,7 @@ export function NewTemplateDialog({ onOpenChange, onCreated }: { onOpenChange: (
 /* ------------------------------------------------------------------ page */
 
 /**
- * Templates (`/billing/contracts/templates[?id=staff-doctors@4]`): inner page of Contracts — header Back · "Billing /
+ * Templates (`/billing/contracts/templates[?id=partner-reference-lab@3]`): inner page of Contracts — header Back · "Billing /
  * Contracts" over "Templates"; action New template. Desktop: the library beside the preview (360); tablet and mobile:
  * stacked (selecting a row scrolls to its preview).
  */
@@ -478,7 +480,7 @@ export function TemplatesPage() {
   const selected = rows.find((r) => r.key === asked)?.key ?? rows[0]?.key
   const [creating, setCreating] = React.useState(false)
   const previewRef = React.useRef<HTMLDivElement>(null)
-  const canCreate = (["staff", "partner", "insurer"] as ContractKind[]).some((k) => canDraft(role, k))
+  const canCreate = (["partner", "insurer"] as ContractKind[]).some((k) => canDraft(role, k))
 
   const select = (key: string) => {
     router.replace(templatesHref(key), { scroll: false })
@@ -488,7 +490,7 @@ export function TemplatesPage() {
   return (
     <>
       <PageTitle
-        title={t("title")}
+        title={t("pageTitle")}
         crumbs={[
           { label: tn("billing"), href: "/billing" },
           { label: tt("contracts"), href: CONTRACTS_HREF },
@@ -501,7 +503,7 @@ export function TemplatesPage() {
             <Icon name="arrow-left" size={24} />
           </Link>
         </Button>
-        <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{t("title")}</h1>
+        <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{t("pageTitle")}</h1>
         {canCreate && (
           <Button variant="ghost" size="icon" onClick={() => setCreating(true)} aria-label={t("newTemplate")}>
             <Icon name="add" size={24} />

@@ -1,17 +1,15 @@
 import type { Bi } from "@/lib/mock/bi"
 import { CENTER, type Clause, type Contract } from "./data"
 import { formatMoney } from "./money"
-import { monthlyPay } from "./rules"
 
 /*
  * Contract templates: the clause text each kind of contract prints, filled from the contract's own terms. Only
- * CTR-26-031's clauses are drawn (they're stored as written); the others are built here so every contract page reads
- * as a full paper. Wording follows the drawn employment contract; partner and insurer wording is ours (reported gap).
+ * CTR-26-030's clauses are drawn (they're stored as written); the others are built here so every contract page reads
+ * as a full paper (our wording, in the drawn contract's style).
  */
 
 const bi = (en: string, ar: string): Bi => ({ en, ar })
 const sar = (n: number) => bi(formatMoney(n, "en", { whole: true }), formatMoney(n, "ar", { whole: true }))
-const num = (n: number) => new Intl.NumberFormat("en-US").format(n)
 
 function yearsBetween(start: string, end: string) {
   const m = (Number(end.slice(0, 4)) - Number(start.slice(0, 4))) * 12 + (Number(end.slice(5, 7)) - Number(start.slice(5, 7))) + 1
@@ -31,39 +29,9 @@ function termText(c: Contract): Bi {
   const ar = years >= 1 && months % 12 === 0 ? (years === 1 ? "سنة" : years === 2 ? "سنتين" : `${years} سنوات`) : `${months} شهر`
   const renew = c.autoRenew
   return bi(
-    `${en} from ${dateEn(c.start)}${c.terms.staff ? `, with a ${c.terms.staff.probationDays}-day probation` : ""}.${renew ? " Renews for the same term unless either side gives notice." : ""}`,
-    `${ar} من ${dateAr(c.start)}${c.terms.staff ? `، وفترة تجربة ${c.terms.staff.probationDays} يوم` : ""}.${renew ? " يتجدد لنفس المدة إلا إذا أشعر أحد الطرفين." : ""}`
+    `${en} from ${dateEn(c.start)}.${renew ? " Renews for the same term unless either side gives notice." : ""}`,
+    `${ar} من ${dateAr(c.start)}.${renew ? " يتجدد لنفس المدة إلا إذا أشعر أحد الطرفين." : ""}`
   )
-}
-
-function staffClauses(c: Contract): Clause[] {
-  const s = c.terms.staff!
-  const pay = monthlyPay(s)
-  const extra = s.allowances.map((a) => ({ en: ` and ${a.label.en} ${num(a.amount)}`, ar: ` و${a.label.ar} ${num(a.amount)}` }))
-  const dept = c.department ?? bi("the center", "المجمع")
-  return [
-    { key: "job", title: bi("The job", "الوظيفة"), text: bi(`${c.party.role.en} at ${dept.en}, reporting to the medical director.`, `${c.party.role.ar} في ${dept.ar}، ويرجع للمدير الطبي.`) },
-    { key: "term", title: bi("Term", "المدة"), text: termText(c) },
-    {
-      key: "pay",
-      title: bi("Pay", "الراتب"),
-      text: bi(
-        `${sar(pay).en} a month: basic ${num(s.basic)}${s.housing ? `, housing ${num(s.housing)}` : ""}${s.transport ? `, transport ${num(s.transport)}` : ""}${extra.map((x) => x.en).join("")}. Paid on the ${s.payDay}th.`,
-        `${sar(pay).ar} بالشهر: أساسي ${num(s.basic)}${s.housing ? ` وسكن ${num(s.housing)}` : ""}${s.transport ? ` ونقل ${num(s.transport)}` : ""}${extra.map((x) => x.ar).join("")}. ينصرف يوم ${s.payDay}.`
-      ),
-    },
-    {
-      key: "hours",
-      title: bi("Hours and leave", "الدوام والإجازات"),
-      text: bi(`${s.hoursPerWeek} hours a week, ${s.leaveDays} days of annual leave and the official holidays.`, `${s.hoursPerWeek} ساعة بالأسبوع، و${s.leaveDays} يوم إجازة سنوية مع الإجازات الرسمية.`),
-    },
-    { key: "pdpl", title: bi("Patient data", "بيانات المرضى"), text: bi("Keeps patient information private under the PDPL and the center's policies.", "يحافظ على سرية بيانات المرضى حسب نظام حماية البيانات الشخصية وسياسات المجمع.") },
-    {
-      key: "end",
-      title: bi("Ending the contract", "إنهاء العقد"),
-      text: bi(`${c.noticeDays} days' written notice from either side, as the Labor Law sets out.`, `إشعار كتابي قبل ${c.noticeDays} يوم من أي طرف، حسب نظام العمل.`),
-    },
-  ]
 }
 
 const PARTNER_TEXT: Record<string, Bi> = {
@@ -118,13 +86,6 @@ function insurerClauses(c: Contract): Clause[] {
   ]
 }
 
-/** Optional staff clauses (New contract checklist) — text printed when ticked. */
-const STAFF_OPTIONAL: Record<string, Bi> = {
-  licenceValid: bi("Keeps the SCFHS licence valid for the whole term and sends HR the renewal before it ends.", "يحافظ على رخصة الهيئة سارية طول مدة العقد ويرسل التجديد للموارد البشرية قبل ما تخلص."),
-  malpractice: bi("The center pays the medical malpractice insurance for the whole term.", "يتحمل المجمع تأمين الأخطاء الطبية طول مدة العقد."),
-  nonCompete: bi("Doesn't work at other clinics in Riyadh for one year after the contract ends.", "ما يشتغل بعيادات ثانية في الرياض لمدة سنة بعد نهاية العقد."),
-}
-
 /** Optional insurer clauses — text printed when ticked. */
 const INSURER_OPTIONAL: Record<string, Bi> = {
   pdpl: bi("Member data is shared only for claims, kept in the Kingdom and protected under the PDPL.", "بيانات المشتركين ما تنشارك إلا للمطالبات، وتنحفظ داخل المملكة حسب نظام حماية البيانات الشخصية."),
@@ -143,7 +104,6 @@ export function clausesOf(c: Contract): Clause[] {
     ...c.clauses.filter((x) => texts[x.key] && !skip.includes(x.key)).map((x) => ({ ...x, text: texts[x.key] })),
     ...c.clauses.filter((x) => x.key.startsWith("custom-") || x.key.startsWith("lib-")),
   ]
-  if (c.kind === "staff" && c.terms.staff) return [...staffClauses(c), ...optional(STAFF_OPTIONAL)]
   if (c.kind === "partner" && c.terms.partner) return partnerClauses(c)
   if (c.kind === "insurer" && c.terms.insurer) return [...insurerClauses(c), ...optional(INSURER_OPTIONAL)]
   return c.clauses

@@ -150,5 +150,25 @@
     "summaryStaff": "{date} · {age} years old",
     "age": "{age} years old",
     "outOfRange": "Before 1900 · check the year"
+  },
+  "nafath": {
+    "approveTitle": "Approve it in Nafath",
+    "approveText": "We sent a request to your phone",
+    "check": "Check again",
+    "pick": "Pick this number in Nafath",
+    "expires": "Expires in {time}",
+    "step1": "Open the Nafath app on your phone",
+    "step2": "Tap the request from {center}",
+    "step3": "Pick {n} and confirm with your face or fingerprint",
+    "waiting": "Waiting for your approval… this updates by itself.",
+    "again": "Send a new request",
+    "expired": "The request expired",
+    "expiredText": "Nothing was signed. Send a new request to Nafath.",
+    "rejected": "The request was declined in Nafath",
+    "rejectedText": "Nothing was signed. Send a new request if that was a mistake.",
+    "failed": "Nafath isn't answering",
+    "failedText": "Nothing was signed. Try again in a minute.",
+    "sending": "Sending…",
+    "send": "Send to Nafath"
   }
 }

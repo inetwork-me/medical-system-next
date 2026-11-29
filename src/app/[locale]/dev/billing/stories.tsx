@@ -17,10 +17,10 @@ import { CreditNoteDialog, CreditNotePaper, CreditNoteSide } from "@/modules/bil
 import { issueCreditNote, rejectRefund } from "@/modules/billing/rules"
 import { ApproveRefundDialog } from "@/modules/billing/refund-approval"
 import { useCreditNote, useInvoice } from "@/modules/billing/store"
-import { STAFF as BILL_STAFF } from "@/modules/billing/data"
+import { BILL_USERS } from "@/modules/billing/data"
 import { applyZatca, readZatcaQr, zatcaQrPayload, zatcaRequest, zatcaStub } from "@/modules/billing/zatca"
 import { QrCode } from "@/components/ds/qr-code"
-import { PARTY_CANDIDATES, type Invoice } from "@/modules/billing/data"
+import type { Invoice } from "@/modules/billing/data"
 import { ClaimsList, ClaimsSummary } from "@/modules/billing/claims"
 import { FixClaimDialog, SubmitClaimsDialog } from "@/modules/billing/claim-dialogs"
 import { toBundle } from "@/modules/billing/nphies"
@@ -83,7 +83,7 @@ const DESIGN_INVOICES: Record<string, { total: number; patient: number; status: 
   "INV-2611-0234": { total: 160, patient: 160, status: "paid" },
 }
 
-const ACTIONS: BillAction[] = ["viewMoney", "collect", "sendInvoice", "claims", "insurers", "upload", "draftStaff", "draftPartner", "draftInsurer", "sign", "allContracts", "export"]
+const ACTIONS: BillAction[] = ["viewMoney", "collect", "sendInvoice", "claims", "insurers", "upload", "draftPartner", "draftInsurer", "sign", "allContracts", "export"]
 
 export function BillingStories() {
   const b = useB()
@@ -106,11 +106,10 @@ export function BillingStories() {
     ["Claims · Rejected", cl.rejected, 7],
     ["Claims · To fix (tab count)", cl.toFix, 8],
     ["Claims · Paid (SAR)", cl.paidAmount, 212300],
-    ["Contracts · All", ct.all, 64],
-    ["Contracts · Staff", ct.staff, 38],
+    ["Contracts · All", ct.all, 26],
     ["Contracts · Partners", ct.partner, 17],
     ["Contracts · Insurers", ct.insurer, 9],
-    ["Contracts · To sign (tab count)", ct.toSign, 4],
+    ["Contracts · To sign (tab count)", ct.toSign, 3],
     ["Contracts · For you", ct.awaitingYou, 1],
     ["Contracts · Ending", ct.ending, 2],
     ["Contracts · To act on (KPI)", ct.toAct, 6],
@@ -196,7 +195,7 @@ export function BillingStories() {
 
       <Box title="Type chip · initials tile · avatar · signature dots">
         <div className="flex flex-wrap items-center gap-3">
-          {(["staff", "partner", "insurer"] as ContractKind[]).map((k) => (
+          {(["partner", "insurer"] as ContractKind[]).map((k) => (
             <KindChip key={k} kind={k} />
           ))}
           {INSURERS.map((i) => (
@@ -366,8 +365,8 @@ function drawnCredit() {
     method: "cash",
     receipt: true,
     at: "2026-11-20T09:14",
-    by: BILL_STAFF.nora.id,
-    byName: BILL_STAFF.nora.name,
+    by: BILL_USERS.nora.id,
+    byName: BILL_USERS.nora.name,
     uuid: "2b71e0c4-6d3a-4f19-9b52-7e8a1d04c90f",
   })
   const cn = {
@@ -433,7 +432,7 @@ function RefundApprovalStories() {
   const [open, setOpen] = React.useState<null | "over" | "approve">(null)
   const cn = useCreditNote("CN-2611-0013")
   const inv = useInvoice("INV-2611-0229")
-  const rejected = React.useMemo(() => (cn ? rejectRefund(cn, { at: `${cn.issuedAt.slice(0, 10)}T11:20`, byName: BILL_STAFF.abeer.name, note: ar ? "سجل الجهاز ما يبيّن عطل." : "The scanner log shows no outage." }) : undefined), [cn, ar])
+  const rejected = React.useMemo(() => (cn ? rejectRefund(cn, { at: `${cn.issuedAt.slice(0, 10)}T11:20`, byName: BILL_USERS.abeer.name, note: ar ? "سجل الجهاز ما يبيّن عطل." : "The scanner log shows no outage." }) : undefined), [cn, ar])
   const toasts: [string, () => void][] = [
     ["approval-requested", () => toast.success(t("creditNote.dialog.approvalToast"), { description: t("creditNote.dialog.approvalToastText", { name: ar ? "عبير السلمي" : "Abeer Al-Sulami", g: "female" }) })],
     ["refund-approved", () => toast.success(t("refundApproval.approvedToast"), { description: t("refundApproval.approvedText", { amount: ar ? "920.00 ر.س" : "SAR 920.00", to: t("refundApproval.backTo.card", { brand: "mada" }) }) })],
@@ -663,7 +662,7 @@ function InsurerStories() {
   )
 }
 
-/** Step 5 · Contracts: the list (wide / compact), the paper + side (staff as drawn; partner and insurer from templates), signing. */
+/** Step 5 · Contracts: the list (wide / compact), the paper + side (CTR-26-030 as drawn; others from templates), signing. */
 function ContractStories() {
   const [sign, setSign] = React.useState<null | 1 | 2>(null)
   const c = (no: string) => CONTRACTS.find((x) => x.no === no)!
@@ -688,15 +687,15 @@ function ContractStories() {
         </div>
         <p className="text-xs text-muted-foreground">Step 1 → Send to Nafath swaps to step 2, which polls until approved (contract-signed toast) or expired.</p>
       </Box>
-      <Box title="Widget / Bill Contract + Side · Wide — CTR-26-031 (staff, your turn)" className="lg:col-span-2">
+      <Box title="Widget / Bill Contract + Side · Wide — CTR-26-030 (Al Borg, reference lab, your turn)" className="lg:col-span-2">
         <div className="@container/cp grid gap-6 xl:grid-cols-[736px_360px]">
-          <ContractPaper c={c("CTR-26-031")} />
-          <ContractSide c={c("CTR-26-031")} onSign={() => setSign(1)} />
+          <ContractPaper c={c("CTR-26-030")} />
+          <ContractSide c={c("CTR-26-030")} onSign={() => setSign(1)} />
         </div>
       </Box>
-      <Box title="Widget / Bill Contract · Compact (358) — CTR-26-030 (partner draft, template clauses)">
+      <Box title="Widget / Bill Contract · Compact (358) — CTR-26-028 (Nahdi, partner draft, template clauses)">
         <div className="w-[358px] max-w-full">
-          <ContractPaper c={c("CTR-26-030")} />
+          <ContractPaper c={c("CTR-26-028")} />
         </div>
       </Box>
       <Box title="Widget / Bill Contract · Compact (358) — CTR-26-029 (insurer, waiting for them)">
@@ -704,23 +703,12 @@ function ContractStories() {
           <ContractPaper c={c("CTR-26-029")} />
         </div>
       </Box>
-      {sign && <SignDialog contractNo="CTR-26-031" initialStep={sign === 2 ? 2 : undefined} onOpenChange={(o) => !o && setSign(null)} />}
+      {sign && <SignDialog contractNo="CTR-26-030" initialStep={sign === 2 ? 2 : undefined} onOpenChange={(o) => !o && setSign(null)} />}
     </>
   )
 }
 
-/** The drawn Partner state: Al Borg, Majed signs first, two papers. */
-const DRAWN: Partial<ContractForm> = {
-  partyId: "co-alborg",
-  mobile: "+966 55 310 2290",
-  signers: ["party", "center"],
-  papers: [
-    { id: "p1", kind: "priceList", title: { en: "Al Borg price list 2026", ar: "قائمة أسعار البرج 2026" }, file: "x.xlsx", format: "XLSX", detail: { en: "1.2 MB", ar: "1.2 MB" }, status: "valid", version: 1 },
-    { id: "p2", kind: "accreditation", title: { en: "CAP accreditation", ar: "اعتماد CAP" }, file: "x.pdf", format: "PDF", detail: { en: "840 KB", ar: "840 KB" }, validTo: "2027-08-31", status: "valid", version: 1 },
-  ],
-}
-
-function FormStory({ kind, initial, title, compact }: { kind: "staff" | "partner" | "insurer"; initial?: Partial<ContractForm>; title: string; compact?: boolean }) {
+function FormStory({ kind, initial, title, compact }: { kind: "partner" | "insurer"; initial?: Partial<ContractForm>; title: string; compact?: boolean }) {
   const role = useBillRole()
   const { f, patch, setKind } = useContractForm(kind, initial)
   return (
@@ -734,38 +722,23 @@ function FormStory({ kind, initial, title, compact }: { kind: "staff" | "partner
   )
 }
 
-/** The drawn Staff state: Dr. Yousef Al-Harbi, eyes clinic, SAR 24,000 + 6,000 + 2,400 = 32,400, from 1 Jan 2027. */
-const DRAWN_STAFF: Partial<ContractForm> = {
-  partyId: "emp-yousef",
-  jobTitle: "Specialist ophthalmologist",
-  clinic: "eyes",
-  start: "2027-01-01",
-  end: "2028-12-31",
-  basic: "24,000",
-  housing: "6,000",
-  transport: "2,400",
-  signers: ["party", "center"],
-  papers: PARTY_CANDIDATES.staff.find((p) => p.id === "emp-yousef")!.papers,
-}
 /** The drawn Insurer state: Walaa, 12% discount, 20% co-pay up to SAR 100, over SAR 500 + all dental, from 1 Jan 2027. */
 const DRAWN_INSURER: Partial<ContractForm> = { partyId: "ins-walaa", mobile: "+966 53 640 1187", start: "2027-01-01", end: "2028-12-31", signers: ["party", "center"] }
 
-/** v5.1 · New contract: Type (Staff / Partner / Insurer) × Layout (Two / One); switch the language for Dir. */
+/** v9.3 · New contract: Type (Partner / Insurer) × Layout (Two / One); Partner opens as drawn (Delta Medical Labs). */
 function NewContractStories() {
   return (
     <>
-      <FormStory kind="staff" initial={DRAWN_STAFF} title="Widget / New Contract Form + Summary · Type=Staff, Layout=Two" />
-      <FormStory kind="partner" initial={DRAWN} title="Widget / New Contract Form + Summary · Type=Partner, Layout=Two" />
+      <FormStory kind="partner" title="Widget / New Contract Form + Summary · Type=Partner, Layout=Two" />
       <FormStory kind="insurer" initial={DRAWN_INSURER} title="Widget / New Contract Form + Summary · Type=Insurer, Layout=Two" />
-      <FormStory kind="staff" initial={DRAWN_STAFF} title="Type=Staff, Layout=One (358)" compact />
-      <FormStory kind="partner" initial={DRAWN} title="Type=Partner, Layout=One (358)" compact />
+      <FormStory kind="partner" title="Type=Partner, Layout=One (358)" compact />
       <FormStory kind="insurer" initial={DRAWN_INSURER} title="Type=Insurer, Layout=One (358)" compact />
     </>
   )
 }
 
 /**
- * v5.2 · New contract pickers: Choose party × Staff / Partner / Insurer (the drawn searches), Add clauses (library with
+ * v5.2 · New contract pickers: Choose party × Partner / Insurer (the drawn searches), Add clauses (library with
  * two ticked · write my own), Add a signer (Abeer Al-Sulami, 3rd), and the toasts they fire.
  */
 function NewContractDialogStories() {
@@ -774,11 +747,10 @@ function NewContractDialogStories() {
   const [open, setOpen] = React.useState<string | null>(null)
   const close = (o: boolean) => !o && setOpen(null)
   // The drawn searches and names, in the frame's language.
-  const party = ar ? ({ staff: "يوسف", partner: "مختبر", insurer: "ولا" } as const) : ({ staff: "Yousef", partner: "lab", insurer: "Wa" } as const)
+  const party = ar ? ({ partner: "مختبر", insurer: "ولا" } as const) : ({ partner: "lab", insurer: "Wa" } as const)
   const nm = (en: string, a: string) => (ar ? a : en)
   const toasts: [string, () => void][] = [
-    ["sent-for-signature", () => toast.success(t("sentToast"), { description: t("sentToastText", { name: nm("Majed Al-Ghamdi", "ماجد الغامدي") }) })],
-    ["sent-staff", () => toast.success(t("sentToast"), { description: t("sentToastText", { name: nm("Dr. Yousef Al-Harbi", "د. يوسف الحربي") }) })],
+    ["sent-for-signature", () => toast.success(t("sentToast"), { description: t("sentToastText", { name: nm("Rami Al-Sayed", "رامي السيد") }) })],
     ["sent-insurer", () => toast.success(t("sentInsurerToast", { insurer: nm("Walaa", "ولاء") }), { description: t("sentToastText", { name: nm("Khalid Al-Mansour", "خالد المنصور") }) })],
     ["clause-added", () => toast.success(t("clausesAddedToast", { n: 2 }), { description: t("clausesAddedText") })],
     ["signer-added", () => toast.success(t("signerAddedToast"), { description: t("signerAddedText", { name: nm("Abeer Al-Sulami", "عبير السلمي"), n: t("signerDialog.ordinalWord", { n: 3 }) }) })],
@@ -786,9 +758,9 @@ function NewContractDialogStories() {
   ]
   return (
     <>
-      <Box title="Overlay · Choose party · Staff / Partner / Insurer · Add clause · Add signer (v5.2)">
+      <Box title="Overlay · Choose party · Partner / Insurer · Add clause · Add signer (v5.2 · v9.3)">
         <div className="flex flex-wrap gap-2">
-          {(["staff", "partner", "insurer"] as const).map((k) => (
+          {(["partner", "insurer"] as const).map((k) => (
             <Button key={k} size="sm" variant="outline" onClick={() => setOpen(`party-${k}`)}>
               Choose party · {k}
             </Button>
@@ -818,28 +790,28 @@ function NewContractDialogStories() {
       </Box>
       {open?.startsWith("party-") && (() => {
         const k = open.slice(6) as keyof typeof party
-        const first = { staff: "emp-yousef", partner: "co-alborg", insurer: "ins-walaa" }[k]
+        const first = { partner: "co-deltalabs", insurer: "ins-walaa" }[k]
         return <ChoosePartyDialog kind={k} current={first} initialQuery={party[k]} onOpenChange={close} onPick={() => {}} />
       })()}
       {open === "clauses" && <AddClausesDialog have={[]} initial={{ ticked: ["noPoaching", "continuity"] }} onOpenChange={close} onAdd={() => {}} />}
       {open === "clauses-own" && <AddClausesDialog have={[]} initial={{ from: "own" }} onOpenChange={close} onAdd={() => {}} />}
       {open === "signer" && (
         <AddSignerDialog
-          order={[nm("Dr. Yousef Al-Harbi", "د. يوسف الحربي"), nm("Faisal Al-Qahtani", "فيصل القحطاني")]}
-          partyName={nm("Dr. Yousef Al-Harbi", "د. يوسف الحربي")}
+          order={[nm("Rami Al-Sayed", "رامي السيد"), nm("Faisal Al-Qahtani", "فيصل القحطاني")]}
+          partyName={nm("Delta Medical Labs", "مختبرات دلتا الطبية")}
           initial={{ name: nm("Abeer Al-Sulami", "عبير السلمي"), role: nm("Finance manager", "المدير المالي"), mobile: "+966 55 902 1146", side: "center", does: "signs", at: 2 }}
           onOpenChange={close}
           onAdd={() => {}}
         />
       )}
-      {open === "signer-empty" && <AddSignerDialog order={[nm("Dr. Yousef Al-Harbi", "د. يوسف الحربي"), nm("Faisal Al-Qahtani", "فيصل القحطاني")]} onOpenChange={close} onAdd={() => {}} />}
+      {open === "signer-empty" && <AddSignerDialog order={[nm("Rami Al-Sayed", "رامي السيد"), nm("Faisal Al-Qahtani", "فيصل القحطاني")]} onOpenChange={close} onAdd={() => {}} />}
     </>
   )
 }
 
-/** v5.1 · Templates: the library (wide · compact) and the preview, for the published v4 and a draft (CCHI v3). */
+/** v9.3 · Templates: the library (wide · compact) and the preview, for the published v3 and a draft (CCHI v3). */
 function TemplatesStories() {
-  const [sel, setSel] = React.useState("staff-doctors@4")
+  const [sel, setSel] = React.useState("partner-reference-lab@3")
   return (
     <>
       <Box title="Widget / Bill Templates · Layout=Wide" className="lg:col-span-2">
@@ -865,23 +837,33 @@ function TemplatesStories() {
   )
 }
 
-/** The drawn draft v5 of Employment · doctors: payday moved to the 27th, notice 60 days, Training and CME hours added. */
+/**
+ * The drawn draft v4 of Reference lab services (design v9.3): Prices and payment moved up to clause 2 and now pays
+ * within {payment_days} (30, not 45), notice 60 days, Business continuity added as clause 7.
+ */
 function drawnTemplateDraft(): TemplateClause[] {
-  const tpl = TEMPLATE_LIBRARY.find((x) => x.id === "staff-doctors")!
+  const tpl = TEMPLATE_LIBRARY.find((x) => x.id === "partner-reference-lab")!
+  const v3 = versionClauses(tpl, 3)
+  const byKey = (k: string) => v3.find((c) => c.key === k)!
   return [
-    ...versionClauses(tpl, 4).map((c) =>
-      c.key === "pay-and-benefits"
-        ? { ...c, text: { en: c.text.en.replace("25th", "27th"), ar: c.text.ar.replace("25", "27") } }
-        : c.key === "ending-the-contract"
-          ? { ...c, text: { en: c.text.en.replace("30 days", "60 days"), ar: c.text.ar.replace("30 يوم", "60 يوم") } }
-          : c
-    ),
+    byKey("services"),
     {
-      key: "training-cme",
-      title: { en: "Training and CME hours", ar: "التدريب وساعات التعليم الطبي" },
+      ...byKey("prices-and-payment"),
       text: {
-        en: "The center gives {employee_name} 5 paid days a year for training and counts the CME hours SCFHS asks for.",
-        ar: "يعطي المجمع {employee_name} 5 أيام مدفوعة بالسنة للتدريب، ويحسب ساعات التعليم الطبي المستمر اللي تطلبها الهيئة.",
+        en: "Prices follow {price_list} less {discount}. We pay within {payment_days} days of the monthly invoice.",
+        ar: "الأسعار حسب {price_list} ناقص {discount}، وندفع خلال {payment_days} يوم من الفاتورة الشهرية.",
+      },
+    },
+    byKey("term"),
+    byKey("turnaround-and-quality"),
+    byKey("patient-data"),
+    { ...byKey("ending-the-contract"), text: { en: byKey("ending-the-contract").text.en.replace("30 days", "60 days"), ar: byKey("ending-the-contract").text.ar.replace("30 يوم", "60 يوم") } },
+    {
+      key: "continuity",
+      title: { en: "Business continuity", ar: "استمرار الخدمة" },
+      text: {
+        en: "{partner_name} keeps a backup plan so the tests carry on if they can't deliver, and tells the center straight away.",
+        ar: "عند {partner_name} خطة بديلة عشان تستمر التحاليل إذا ما قدروا يقدمونها، ويبلغون المجمع على طول.",
       },
       locked: false,
       isNew: true,
@@ -889,16 +871,16 @@ function drawnTemplateDraft(): TemplateClause[] {
   ]
 }
 
-/** v5.2 · Template editor: Widget / Bill Template Clauses + Clause Editor (wide / compact), Publish version 5?, toasts. */
+/** v9.3 · Template editor: Widget / Bill Template Clauses + Clause Editor (wide / compact), Publish version 4?, toasts. */
 function TemplateEditorStories() {
   const t = useTranslations("billing")
   const { b } = useBillText()
-  const tpl = TEMPLATE_LIBRARY.find((x) => x.id === "staff-doctors")!
-  const draftTpl = React.useMemo(() => ({ ...tpl, versions: [{ version: 5, status: "draft" as const, at: "2026-11-22", by: "nora" as const, basedOn: 4 }, ...tpl.versions] }), [tpl])
+  const tpl = TEMPLATE_LIBRARY.find((x) => x.id === "partner-reference-lab")!
+  const draftTpl = React.useMemo(() => ({ ...tpl, versions: [{ version: 4, status: "draft" as const, at: "2026-11-22", by: "faisal" as const, basedOn: 3 }, ...tpl.versions] }), [tpl])
   const [clauses, setClauses] = React.useState(drawnTemplateDraft)
-  const [sel, setSel] = React.useState("pay-and-benefits")
+  const [sel, setSel] = React.useState("prices-and-payment")
   const [publishing, setPublishing] = React.useState(false)
-  const changes = changesFrom(versionClauses(tpl, 4), clauses)
+  const changes = changesFrom(versionClauses(tpl, 3), clauses)
   const i = clauses.findIndex((c) => c.key === sel)
   const update = (c: TemplateClause) => setClauses((xs) => xs.map((x) => (x.key === c.key ? c : x)))
   const move = (from: number, to: number) =>
@@ -908,31 +890,31 @@ function TemplateEditorStories() {
       n.splice(to, 0, it)
       return n
     })
-  const status = t("templateEditor.status.draft", { v: 5, name: b(tpl.name), base: 4, saved: t("templateEditor.status.savedAgo", { n: 2 }) })
+  const status = t("templateEditor.status.draft", { v: 4, name: b(tpl.name), base: 3, saved: t("templateEditor.status.savedAgo", { n: 2 }) })
   const toasts: [string, () => void][] = [
     ["template-created", () => toast.success(t("templates.createdToast"), { description: t("templates.createdToastText", { name: "" }) })],
     ["template-duplicated", () => toast.success(t("templates.duplicateToast"), { description: t("templates.duplicateToastText", { name: "" }) })],
-    ["template-saved", () => toast.success(t("templateEditor.savedToast"), { description: t("templateEditor.savedToastText", { v: 4 }) })],
-    ["template-published", () => toast.success(t("templateEditor.publishedToast", { v: 5 }), { description: t("templateEditor.publishedToastText") })],
+    ["template-saved", () => toast.success(t("templateEditor.savedToast"), { description: t("templateEditor.savedToastText", { v: 3 }) })],
+    ["template-published", () => toast.success(t("templateEditor.publishedToast", { v: 4 }), { description: t("templateEditor.publishedToastText") })],
   ]
   return (
     <>
-      <Box title="Widget / Bill Template Clauses + Clause Editor · Wide (draft v5, the drawn state)" className="lg:col-span-2">
+      <Box title="Widget / Bill Template Clauses + Clause Editor · Wide (draft v4, the drawn state)" className="lg:col-span-2">
         <div className="grid gap-6 xl:grid-cols-[300px_796px] xl:items-start">
           <TemplateClausesList clauses={clauses} selected={sel} onSelect={setSel} onMove={move} onAdd={() => undefined} />
-          <ClauseEditor tpl={draftTpl} version={5} clause={clauses[i]} index={i} changes={changes} baseVersion={4} status={status} onChange={update} onRemove={() => undefined} />
+          <ClauseEditor tpl={draftTpl} version={4} clause={clauses[i]} index={i} changes={changes} baseVersion={3} status={status} onChange={update} onRemove={() => undefined} />
         </div>
       </Box>
       <Box title="Widget / Bill Template Clauses + Clause Editor · Compact (358)">
         <div className="flex w-[358px] max-w-full flex-col gap-4">
           <TemplateClausesList clauses={clauses} selected={sel} onSelect={setSel} onMove={move} onAdd={() => undefined} />
-          <ClauseEditor tpl={draftTpl} version={5} clause={clauses[i]} index={i} changes={changes} baseVersion={4} status={status} onChange={update} onRemove={() => undefined} />
+          <ClauseEditor tpl={draftTpl} version={4} clause={clauses[i]} index={i} changes={changes} baseVersion={3} status={status} onChange={update} onRemove={() => undefined} />
         </div>
       </Box>
-      <Box title="Overlay · Publish version 5? · toasts (v5.2)">
+      <Box title="Overlay · Publish version 4? · toasts (v9.3)">
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setPublishing(true)}>
-            Publish version 5?
+            Publish version 4?
           </Button>
           {toasts.map(([k, fire]) => (
             <Button key={k} size="sm" variant="outline" onClick={fire}>
@@ -941,7 +923,7 @@ function TemplateEditorStories() {
           ))}
         </div>
       </Box>
-      {publishing && <PublishTemplateDialog tpl={draftTpl} version={5} changes={changes} onOpenChange={setPublishing} onPublish={() => setPublishing(false)} />}
+      {publishing && <PublishTemplateDialog tpl={draftTpl} version={4} changes={changes} onOpenChange={setPublishing} onPublish={() => setPublishing(false)} />}
     </>
   )
 }

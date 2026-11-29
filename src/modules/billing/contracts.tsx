@@ -10,32 +10,36 @@ import { Segmented } from "@/components/ds/segmented"
 import { EmptyState } from "@/components/ds/states"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import type { Contract, ContractKind } from "./data"
+import { ARCHIVE_CONTRACTS } from "./archive"
+import { CONTRACTS, type Contract, type ContractKind } from "./data"
 import { contractCounts } from "./counts"
 import { contractHref, newContractHref, TEMPLATES_HREF } from "./href"
 import { ContractStatusBadge, InitialsAvatar, KindChip, Latin, SignatureDots, ltrRun, useShowMore } from "./parts"
-import { billCan, canDraft, DEMO_DOCTOR_KEY, type BillRole } from "./roles"
+import { billCan, canDraft } from "./roles"
 import { contractStatus, daysLeft, signedCount, toSign } from "./rules"
 import { useAllContracts, useBillRole, useContracts } from "./store"
 import { usePublishListView } from "./list-view"
 import { useBillText } from "./text"
 
 export type ContractFilter = "all" | ContractKind | "toSign"
-const FILTERS: ContractFilter[] = ["all", "staff", "partner", "insurer", "toSign"]
-const FILTERS_COMPACT: ContractFilter[] = ["all", "staff", "partner", "insurer"]
+const FILTERS: ContractFilter[] = ["all", "partner", "insurer", "toSign"]
+const FILTERS_COMPACT: ContractFilter[] = ["all", "partner", "insurer", "toSign"]
 const PAGE_WIDE = 8
 const PAGE_COMPACT = 6
-
-/** Contracts a role may open: doctors only their own (party = their Doctors key); everyone else all. */
-export function visibleContracts(list: Contract[], role: BillRole) {
-  return role === "doctor" ? list.filter((c) => c.party.ref === DEMO_DOCTOR_KEY) : list
-}
 
 export const inContractFilter = (c: Contract, f: ContractFilter) => f === "all" || (f === "toSign" ? toSign(contractStatus(c)) : c.kind === f)
 
 /** Waiting for you first, then the other signing ones, ending, drafts, signed; newest start first. */
 const RANK = { awaitingYou: 0, awaitingThem: 1, draft: 2, ending: 3, signed: 4, ended: 5 } as const
-const byPriority = (a: Contract, b: Contract) => RANK[contractStatus(a)] - RANK[contractStatus(b)] || b.start.localeCompare(a.start)
+const byStatus = (a: Contract, b: Contract) => RANK[contractStatus(a)] - RANK[contractStatus(b)] || b.start.localeCompare(a.start)
+/**
+ * List order: contracts made this session first, then the design's rows in their drawn order (Contracts · "Showing 8
+ * of 26"), then the older ones from the archive, each group by status.
+ */
+const SAMPLE = new Map(CONTRACTS.map((c, i) => [c.no, i]))
+const ARCHIVED = new Set(ARCHIVE_CONTRACTS.map((c) => c.no))
+const group = (c: Contract) => (SAMPLE.has(c.no) ? 1 : ARCHIVED.has(c.no) ? 2 : 0)
+const byPriority = (a: Contract, b: Contract) => group(a) - group(b) || (group(a) === 1 ? SAMPLE.get(a.no)! - SAMPLE.get(b.no)! : byStatus(a, b))
 
 /** The row's action: Sign (your turn, signatory) · Renew (ending) · Open. */
 function RowAction({ c, onSign }: { c: Contract; onSign: (no: string) => void }) {
@@ -63,23 +67,21 @@ function RowAction({ c, onSign }: { c: Contract; onSign: (no: string) => void })
 }
 
 /**
- * Widget / Bill Contracts: "Contracts" · "Staff, partners and insurers · signed with Nafath" · Templates; search +
- * filter (All 64 · Staff 38 · Partners 17 · Insurers 9 · To sign 4); table Contract · Party (avatar + role) · Type chip ·
+ * Widget / Bill Contracts: "Contracts" · "Partners and insurers · signed with Nafath" · Templates; search + filter
+ * (All 26 · Partners 17 · Insurers 9 · To sign 3); table Contract · Party (avatar + role) · Type chip ·
  * Period · Signed (dots + "1 of 2") · Status · action (Sign / Open / Renew). "Waiting for you" rows are tinted warning.
  * Compact: card list, 4 filters, "Show 58 more".
  */
 export function ContractsList({ onSign }: { onSign: (no: string) => void }) {
   const t = useTranslations("billing.contracts")
-  const role = useBillRole()
-  const all = visibleContracts(useContracts(), role)
-  const listed = visibleContracts(useAllContracts(), role)
+  const all = useContracts()
+  const listed = useAllContracts()
   const [query, setQuery] = React.useState("")
   const [filter, setFilter] = React.useState<ContractFilter>("all")
   usePublishListView("contracts", { filter, query: query.trim() })
   const { extra, more } = useShowMore(`${filter}|${query.trim()}`)
   const c = contractCounts(all)
-  const own = role === "doctor"
-  const count = (f: ContractFilter) => (own ? all.filter((x) => inContractFilter(x, f)).length : f === "all" ? c.all : f === "toSign" ? c.toSign : c[f])
+  const count = (f: ContractFilter) => (f === "all" ? c.all : f === "toSign" ? c.toSign : c[f])
   const q = query.trim().toLowerCase()
   const matches = (x: Contract) => !q || [x.no, x.party.name.en, x.party.role.en].some((v) => v.toLowerCase().includes(q)) || [x.party.name.ar, x.party.role.ar].some((v) => v.includes(query.trim()))
   const rows = listed.filter((x) => matches(x) && inContractFilter(x, filter)).sort(byPriority)
@@ -97,14 +99,12 @@ export function ContractsList({ onSign }: { onSign: (no: string) => void }) {
           </h2>
           <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
         </div>
-        {!own && (
-          <Button variant="ghost" size="sm" asChild>
-            <Link href={TEMPLATES_HREF}>
-              <Icon name="note-2" size={24} />
-              {t("templates")}
-            </Link>
-          </Button>
-        )}
+        <Button variant="ghost" size="sm" asChild>
+          <Link href={TEMPLATES_HREF}>
+            <Icon name="note-2" size={24} />
+            {t("templates")}
+          </Link>
+        </Button>
       </header>
 
       <div className="flex flex-col gap-2 @4xl/ct:flex-row @4xl/ct:items-center">

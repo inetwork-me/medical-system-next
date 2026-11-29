@@ -16,23 +16,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import type { Bi } from "@/lib/mock/bi"
 import { CENTER, CLAUSE_LIBRARY, PARTY_CANDIDATES, type ContractKind, type LibraryClause, type PartyCandidate } from "./data"
-import { InitialsAvatar, InitialsTile, ltrRun } from "./parts"
+import { InitialsTile, ltrRun } from "./parts"
 import { useBillText } from "./text"
 
 /* ------------------------------------------------------------------ shared */
 
-/** "Specialist ophthalmologist · SCFHS 22R0041871" / "Reference lab · CR 1010234567 · Riyadh" / "CCHI licence 44 · Al Khobar". */
+/** "Reference lab · CR 1010234567 · Riyadh" / "CCHI licence 44 · Al Khobar". */
 export function usePartyLine() {
   const t = useTranslations("billing.newContract")
   const { b } = useBillText()
   return (p: PartyCandidate, { short }: { short?: boolean } = {}) =>
-    p.kind === "employee"
-      ? t("employeeLine", { role: b(p.role), licence: ltrRun(p.licence?.no ?? "—") })
-      : p.cchiLicence
-        ? short
-          ? t("insurerLineShort", { licence: ltrRun(p.cchiLicence), city: p.city ? b(p.city) : "" })
-          : t("insurerLine", { role: b(p.role), licence: ltrRun(p.cchiLicence), city: p.city ? b(p.city) : "" })
-        : t("companyLine", { role: b(p.role), cr: ltrRun(p.cr ?? "—"), city: p.city ? b(p.city) : "" })
+    p.cchiLicence
+      ? short
+        ? t("insurerLineShort", { licence: ltrRun(p.cchiLicence), city: p.city ? b(p.city) : "" })
+        : t("insurerLine", { role: b(p.role), licence: ltrRun(p.cchiLicence), city: p.city ? b(p.city) : "" })
+      : t("companyLine", { role: b(p.role), cr: ltrRun(p.cr ?? "—"), city: p.city ? b(p.city) : "" })
 }
 
 /** The info note at the foot of the pickers (blue, with the info icon). */
@@ -49,18 +47,18 @@ const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim()
 
 /* ------------------------------------------------------------------ Choose party */
 
-/** Which candidates match: name (both languages), role, CR, CCHI licence, national ID or SCFHS no. */
+/** Which candidates match: name (both languages), role, CR or CCHI licence. */
 export function matchParties(kind: ContractKind, query: string) {
   const q = norm(query)
   if (!q) return PARTY_CANDIDATES[kind]
   return PARTY_CANDIDATES[kind].filter((c) =>
-    [c.name.en, c.name.ar, c.role.en, c.role.ar, c.cr, c.cchiLicence, c.nationalId, c.licence?.no].some((v) => v && norm(v).includes(q))
+    [c.name.en, c.name.ar, c.role.en, c.role.ar, c.cr, c.cchiLicence].some((v) => v && norm(v).includes(q))
   )
 }
 
 /**
- * Choose party · Staff / Partner / Insurer (✕ on the selected party card, or the empty party field): search, radio
- * result cards (employee: avatar + job + SCFHS; partner: initials tile + CR; insurer: initials tile + CCHI licence) and
+ * Choose party · Partner / Insurer (✕ on the selected party card, or the empty party field): search, radio result
+ * cards (partner: initials tile + CR; insurer: initials tile + CCHI licence) and
  * the hint. "Use this …" closes the dialog and swaps the party.
  */
 export function ChoosePartyDialog({
@@ -130,7 +128,7 @@ export function ChoosePartyDialog({
               <span className="flex size-4 shrink-0 items-center justify-center rounded-full border border-input bg-card group-data-[state=checked]/radio:border-primary">
                 <RadioGroupPrimitive.Indicator className="size-2 rounded-full bg-primary" />
               </span>
-              {c.kind === "company" ? <InitialsTile initials={c.initials} className="bg-muted group-data-[state=checked]/radio:bg-card" /> : <InitialsAvatar initials={c.initials} />}
+              <InitialsTile initials={c.initials} className="bg-muted group-data-[state=checked]/radio:bg-card" />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-sm text-foreground">{b(c.name)}</span>
                 <span className="text-xs text-muted-foreground">

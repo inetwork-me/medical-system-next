@@ -1,7 +1,7 @@
 import {
   BILL_TODAY,
   REFUND_APPROVAL_LIMIT,
-  type StaffKey,
+  type BillUserKey,
   ENDING_DAYS,
   daysBetween,
   type Claim,
@@ -67,7 +67,7 @@ export type InvoiceTotals = {
 /** The patient's share of a total under the invoice's co-pay rule (cash: all of it; else the %, capped per visit). */
 export const patientShareOf = (inv: Pick<Invoice, "payer" | "copay" | "company">, total: number) =>
   inv.payer === "cash"
-    ? // A company account pays its staff's invoices in full; otherwise cash patients pay everything.
+    ? // A company account pays its people's invoices in full; otherwise cash patients pay everything.
       inv.company
       ? 0
       : round2(total)
@@ -189,7 +189,7 @@ export function issueCreditNote(
     byName: Bi
     uuid: string
     /** Over the limit: send the refund for approval (the credit note is issued now; the money waits). */
-    approval?: { approver: StaffKey; askedRole: Bi; note: string }
+    approval?: { approver: BillUserKey; askedRole: Bi; note: string }
   }
 ): { cn: CreditNote; invoice: Invoice; claim?: Claim } {
   const a = creditPreview(inv, input.lines)
@@ -364,16 +364,8 @@ export function contractStatus(c: Pick<Contract, "sent" | "signers" | "end">, to
 
 export const toSign = (s: ContractStatus) => s === "awaitingYou" || s === "awaitingThem"
 
-/** National IDs show only their last 3 digits: "10•••••417" (EN) / "الهوية تنتهي بـ 417" (AR, in the copy). */
-export const idTail = (id: string) => id.slice(-3)
+/** A signer's national ID shows only its first 2 and last 3 digits: "10•••••482". */
 export const maskId = (id: string) => `${id.slice(0, 2)}•••••${id.slice(-3)}`
-
-/** Monthly pay from a staff contract's breakdown. */
-export const monthlyPay = (t: { basic: number; housing: number; transport: number; allowances: { amount: number }[] }) =>
-  t.basic + t.housing + t.transport + t.allowances.reduce((s, a) => s + a.amount, 0)
-
-/** Labor Law: at most 48 working hours a week. */
-export const MAX_WEEK_HOURS = 48
 
 /* ------------------------------------------------------------------ payments */
 
@@ -439,7 +431,7 @@ export function canSignNow(c: Pick<Contract, "sent" | "locked" | "signers">, sig
 /**
  * Record a Nafath signature on the next signer: time, Nafath transaction id and the signed PDF's hash are stored with
  * the (stored, never shown) national ID. After the last signature the document locks; the caller sends the copies and
- * files it with the party (HR file for staff, the partner / insurer record for companies) — logged as events.
+ * files it with the party (the partner's record or the insurer page) — logged as events.
  */
 export function signContract(c: Contract, order: number, proof: { at: string; nafathTxn: string; pdfHash: string }): Contract {
   const who = c.signers.find((s) => s.order === order)?.name

@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { CLAIMS, CONTRACTS, CREDIT_NOTES, INSURERS, INVOICES, type Claim, type Contract, type CreditNote, type Insurer, type Invoice } from "./data"
 import { ARCHIVE_CONTRACTS, ARCHIVE_CREDIT_NOTES, ARCHIVE_INVOICES } from "./archive"
-import type { BillRole } from "./roles"
+import { BILL_ROLES, type BillRole } from "./roles"
 import type { ManualInvoiceInput } from "./rules"
 
 /**
@@ -48,6 +48,9 @@ function load() {
     const raw = sessionStorage.getItem(KEY)
     if (raw) state = { ...state, ...(JSON.parse(raw) as Partial<State>) }
   } catch {}
+  // Sessions saved before v9.3 can hold a removed role or a contract type Billing no longer has.
+  if (!BILL_ROLES.includes(state.role)) state = { ...state, role: "lead" }
+  state = { ...state, addedContracts: state.addedContracts.filter((c) => c.kind === "partner" || c.kind === "insurer") }
 }
 function commit(next: State) {
   state = next

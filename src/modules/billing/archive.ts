@@ -1,11 +1,13 @@
 /*
- * The rest of November behind the drawn rows: the lists say "Showing 8 of 214 invoices" and "8 of 64 contracts", and
+ * The rest of November behind the drawn rows: the lists say "Showing 8 of 214 invoices" and "8 of 26 contracts", and
  * Show more pages through these. Generated deterministically (same rows every load) to match the module's aggregates
- * exactly — OTHER_INVOICES (7 unpaid · 3 partly paid · 194 paid · 1 refunded) and OTHER_CONTRACTS (35 staff · 14
- * partners · 7 insurers; 2 waiting for the other side, 1 ending) — so filters, counters and pages agree. The counts
+ * exactly — OTHER_INVOICES (7 unpaid · 3 partly paid · 194 paid · 1 refunded) and OTHER_CONTRACTS (12 partners incl.
+ * Gulf Medical Supplies' CTR-25-097 · 6 insurers; 1 waiting for the other side, 1 ending) — so filters, counters and
+ * pages agree. The counts
  * keep using the aggregates; these records exist so the rows can be listed, opened and acted on.
  */
 import type { Bi } from "@/lib/mock/bi"
+import { PARTNER_ORGS, type PartnerOrg } from "@/lib/mock/partners"
 import {
   CONTRACTS,
   OTHER_CONTRACTS,
@@ -151,23 +153,7 @@ if (process.env.NODE_ENV !== "production") {
 
 /* ------------------------------------------------------------------ contracts */
 
-const FIRST = ["Ahmed", "Faisal", "Mohammed", "Abdullah", "Saud", "Turki", "Nawaf", "Bandar", "Majed", "Hassan", "Ali", "Khalid"]
-const FIRST_AR = ["أحمد", "فيصل", "محمد", "عبدالله", "سعود", "تركي", "نواف", "بندر", "ماجد", "حسن", "علي", "خالد"]
-const FIRST_F = ["Noura", "Sara", "Reem", "Hessa", "Lama", "Dalal", "Abeer", "Hind"]
-const FIRST_F_AR = ["نورة", "سارة", "ريم", "حصة", "لمى", "دلال", "عبير", "هند"]
-const LAST = ["Al-Qahtani", "Al-Otaibi", "Al-Shammari", "Al-Ghamdi", "Al-Zahrani", "Al-Dossary", "Al-Mutairi", "Al-Harthi", "Al-Anazi", "Al-Subaie", "Al-Shehri", "Al-Juhani"]
-const LAST_AR = ["القحطاني", "العتيبي", "الشمري", "الغامدي", "الزهراني", "الدوسري", "المطيري", "الحارثي", "العنزي", "السبيعي", "الشهري", "الجهني"]
-const JOBS: Bi[] = [
-  bi("Staff nurse", "ممرضة"),
-  bi("Specialist dentist", "أخصائي أسنان"),
-  bi("Lab technician", "فني مختبر"),
-  bi("General practitioner", "طبيب عام"),
-  bi("Receptionist", "موظف استقبال"),
-  bi("Pharmacist", "صيدلي"),
-  bi("Radiology technician", "فني أشعة"),
-]
 const PARTNERS: [string, string, Bi][] = [
-  ["Nahdi Medical", "النهدي الطبية", bi("Pharmacy supplies", "مستلزمات صيدلية")],
   ["Al Mokhtabar Labs", "المختبر للتحاليل", bi("Reference lab", "مختبر مرجعي")],
   ["Gulf Medical Waste", "الخليج للنفايات الطبية", bi("Medical waste", "النفايات الطبية")],
   ["Riyadh Linen Services", "الرياض لخدمات المفروشات", bi("Linen and laundry", "المفروشات والغسيل")],
@@ -179,7 +165,6 @@ const PARTNERS: [string, string, Bi][] = [
   ["Vision Optics", "فيجن للبصريات", bi("Optical lab", "مختبر بصريات")],
   ["Dental Art Lab", "فن الأسنان", bi("Dental lab", "مختبر أسنان")],
   ["Najd Oxygen", "نجد للأكسجين", bi("Medical gases", "الغازات الطبية")],
-  ["Care Ambulance", "كير للإسعاف", bi("Ambulance transport", "النقل الإسعافي")],
   ["Sahara Couriers", "صحارى للتوصيل", bi("Sample courier", "توصيل العينات")],
 ]
 const INSURERS_X: [string, string][] = [
@@ -193,32 +178,26 @@ const INSURERS_X: [string, string][] = [
 ]
 
 const initialsOf = (en: string) => {
-  const w = en.replace(/^Dr\.\s*/, "").split(/\s+/)
+  const w = en.split(/\s+/)
   const last = (w.at(-1) ?? "").replace(/^Al-/, "")
   return `${w[0][0]}${w.length > 1 ? last[0] : ""}`.toUpperCase()
 }
 
 const SOURCE: Record<ContractKind, Contract> = {
-  staff: CONTRACTS.find((c) => c.kind === "staff")!,
-  partner: CONTRACTS.find((c) => c.kind === "partner")!,
+  partner: CONTRACTS.find((c) => c.kind === "partner" && c.no === "CTR-26-022")!,
   insurer: CONTRACTS.find((c) => c.kind === "insurer")!,
 }
 
+/** Gulf Medical Supplies' service contract — the one Messages › Partners shows (shared partner record). */
+const GULF = PARTNER_ORGS.gulfmed
+
 /** An older contract, signed by both sides (or waiting for the other side / ending soon), copied from a drawn one. */
-function olderContract(kind: ContractKind, i: number, no: string, state: "signed" | "awaitingThem" | "ending"): Contract {
+function olderContract(kind: ContractKind, i: number, no: string, state: "signed" | "awaitingThem" | "ending", org?: PartnerOrg): Contract {
   const src = SOURCE[kind]
-  const female = kind === "staff" && i % 3 === 1
-  const f = female ? FIRST_F[i % FIRST_F.length] : FIRST[i % FIRST.length]
-  const fAr = female ? FIRST_F_AR[i % FIRST_F_AR.length] : FIRST_AR[i % FIRST_AR.length]
-  const l = LAST[(i * 5) % LAST.length]
-  const lAr = LAST_AR[(i * 5) % LAST_AR.length]
-  const job = JOBS[i % JOBS.length]
-  const party: Contract["party"] =
-    kind === "staff"
-      ? { kind: "employee", initials: initialsOf(`${f} ${l}`), name: bi(`${f} ${l}`, `${fAr} ${lAr}`), role: job, female, nationalId: `10${pad(48213000 + i * 7919, 8)}`, licence: { no: `2${i % 6}R${pad(1000 + i * 37, 4)}`, validTo: "2028-06-30" } }
-      : kind === "partner"
-        ? { kind: "company", initials: initialsOf(PARTNERS[i % PARTNERS.length][0]), name: bi(PARTNERS[i % PARTNERS.length][0], PARTNERS[i % PARTNERS.length][1]), role: PARTNERS[i % PARTNERS.length][2], cr: `1010${pad(300000 + i * 4111, 6)}`, city: bi("Riyadh", "الرياض") }
-        : { kind: "company", initials: initialsOf(INSURERS_X[i % INSURERS_X.length][0]), name: bi(INSURERS_X[i % INSURERS_X.length][0], INSURERS_X[i % INSURERS_X.length][1]), role: bi("Insurer", "شركة تأمين"), cr: `1010${pad(200000 + i * 3001, 6)}`, city: bi("Riyadh", "الرياض") }
+  const [en, ar, role] = kind === "partner" ? PARTNERS[i % PARTNERS.length] : [...INSURERS_X[i % INSURERS_X.length], bi("Insurer", "شركة تأمين")]
+  const party: Contract["party"] = org
+    ? { initials: org.initials, name: org.name, short: org.short, role: org.role, cr: org.cr, city: org.city, ref: org.id }
+    : { initials: initialsOf(en), name: bi(en, ar), role, cr: `1010${pad((kind === "partner" ? 300000 : 200000) + i * 4111, 6)}`, city: bi("Riyadh", "الرياض") }
   const years = kind === "partner" ? 1 : 2
   // Signed in the last two years; "ending" runs out within the 60-day window.
   const startY = state === "ending" ? 2025 : 2025 + (i % 2)
@@ -227,7 +206,7 @@ function olderContract(kind: ContractKind, i: number, no: string, state: "signed
   const signedAt = `${start.slice(0, 8)}0${1 + (i % 8)}T10:${pad((i * 13) % 60, 2)}`
   const signers = src.signers.map((s) => {
     const isParty = s.side === "party"
-    const base = isParty ? { ...s, initials: party.initials, name: party.name, female: party.female, role: party.role } : s
+    const base = isParty ? { ...s, initials: party.initials, name: party.name, role: party.role } : s
     const waiting = state === "awaitingThem" && isParty
     return waiting ? { ...base, status: "waiting" as const, signedAt: undefined, nafathTxn: undefined, pdfHash: undefined } : { ...base, status: "signed" as const, signedAt }
   })
@@ -236,8 +215,8 @@ function olderContract(kind: ContractKind, i: number, no: string, state: "signed
   return {
     ...src,
     no,
+    kindDetail: org ? bi("medical supplies", "مستلزمات طبية") : kind === "partner" ? bi(role.en.toLowerCase(), role.ar) : src.kindDetail,
     party,
-    department: kind === "staff" ? bi("General practice · Riyadh", "الطب العام · الرياض") : undefined,
     start,
     end,
     signers: ordered,
@@ -253,25 +232,30 @@ function olderContract(kind: ContractKind, i: number, no: string, state: "signed
 }
 
 function buildContracts(): Contract[] {
-  const taken = new Set(CONTRACTS.map((c) => c.no))
+  const taken = new Set([...CONTRACTS.map((c) => c.no), GULF.contract])
   const nos: string[] = []
-  for (let n = 120; nos.length < OTHER_CONTRACTS.staff + OTHER_CONTRACTS.partner + OTHER_CONTRACTS.insurer && n > 0; n--) {
+  // Gulf Medical's contract is one of the partners; the rest are numbered down from CTR-25-120.
+  const others = OTHER_CONTRACTS.partner - 1 + OTHER_CONTRACTS.insurer
+  for (let n = 120; nos.length < others && n > 0; n--) {
     const no = `CTR-25-${pad(n, 3)}`
     if (!taken.has(no)) nos.push(no)
   }
-  const kinds: ContractKind[] = [
-    ...Array<ContractKind>(OTHER_CONTRACTS.staff).fill("staff"),
-    ...Array<ContractKind>(OTHER_CONTRACTS.partner).fill("partner"),
-    ...Array<ContractKind>(OTHER_CONTRACTS.insurer).fill("insurer"),
-  ]
-  // Interleave the types so pages mix them; the first two partners wait for the other side, one staff contract ends soon.
+  const kinds: ContractKind[] = [...Array<ContractKind>(OTHER_CONTRACTS.partner - 1).fill("partner"), ...Array<ContractKind>(OTHER_CONTRACTS.insurer).fill("insurer")]
+  // Interleave the types so pages mix them; the first partner waits for the other side, the first insurer ends soon.
   const order = kinds.map((k, i) => [k, i] as const).sort((a, b) => ((a[1] * 7) % kinds.length) - ((b[1] * 7) % kinds.length))
   let waiting = OTHER_CONTRACTS.awaitingThem
   let ending = OTHER_CONTRACTS.ending
-  return order.map(([kind, i], k) => {
-    const state = kind === "partner" && waiting > 0 ? (waiting--, "awaitingThem" as const) : kind === "staff" && ending > 0 ? (ending--, "ending" as const) : ("signed" as const)
+  const rest = order.map(([kind, i], k) => {
+    const state = kind === "partner" && waiting > 0 ? (waiting--, "awaitingThem" as const) : kind === "insurer" && ending > 0 ? (ending--, "ending" as const) : ("signed" as const)
     return olderContract(kind, i, nos[k], state)
   })
+  return [olderContract("partner", 3, GULF.contract!, "signed", GULF), ...rest]
 }
 
 export const ARCHIVE_CONTRACTS: Contract[] = buildContracts()
+
+// Dev check: the generated contracts must match the aggregates.
+if (process.env.NODE_ENV !== "production") {
+  const n = (k: ContractKind) => ARCHIVE_CONTRACTS.filter((c) => c.kind === k).length
+  if (n("partner") !== OTHER_CONTRACTS.partner || n("insurer") !== OTHER_CONTRACTS.insurer) console.warn("[billing] archive contracts don't match OTHER_CONTRACTS")
+}

@@ -48,7 +48,6 @@
     }
   },
   "kind": {
-    "staff": "موظف",
     "partner": "شريك",
     "insurer": "تأمين"
   },
@@ -418,13 +417,12 @@
   },
   "contracts": {
     "title": "العقود",
-    "subtitle": "الموظفين والشركاء والتأمين · التوقيع عبر نفاذ",
+    "subtitle": "الشركاء وشركات التأمين · التوقيع عبر نفاذ",
     "templates": "النماذج",
     "search": "دوّر اسم أو رقم عقد…",
     "filter": {
       "label": "نوع العقد",
       "all": "الكل · {n}",
-      "staff": "الموظفين · {n}",
       "partner": "الشركاء · {n}",
       "insurer": "التأمين · {n}",
       "toSign": "للتوقيع · {n}"
@@ -462,7 +460,6 @@
     "signNafath": "وقّع عبر نفاذ",
     "letterhead": "السجل التجاري {cr} · {city} · {email}",
     "kindTitle": {
-      "staff": "عقد عمل",
       "partner": "عقد شراكة",
       "insurer": "اتفاقية مقدم خدمة"
     },
@@ -477,16 +474,11 @@
     },
     "firstParty": "الطرف الأول",
     "secondParty": "الطرف الثاني",
-    "firstRole": "الطرف الأول · صاحب العمل",
-    "firstRoleCompany": "الطرف الأول · مقدم الخدمة",
+    "firstRole": "الطرف الأول · المجمع",
     "secondRole": {
-      "staff": "الطرف الثاني · {female, select, yes {الموظفة} other {الموظف}}",
-      "partner": "الطرف الثاني · الشريك",
       "insurer": "الطرف الثاني · شركة التأمين"
     },
     "represented": "يمثله {name}، {role}",
-    "employeeIds": "الهيئة {licence} · الهوية تنتهي بـ {tail}",
-    "employeeId": "الهوية تنتهي بـ {tail}",
     "companyIds": "السجل التجاري {cr} · {city}",
     "clause": "البند {n} · {title}",
     "box": {
@@ -504,23 +496,23 @@
     "d": {
       "type": "النوع",
       "typeValue": "{kind} · {detail}",
-      "department": "القسم",
       "starts": "يبدأ",
       "ends": "ينتهي",
       "endsRenews": "{date} · يتجدد",
-      "pay": "الراتب",
-      "payValue": "{amount} بالشهر",
       "pricing": "التسعير",
       "discount": "الخصم",
       "preparedBy": "جهّزته",
-      "preparedValue": "{name} · {role}"
+      "preparedValue": "{name} · {role}",
+      "payWithin": "ندفع خلال",
+      "days": "{n} يوم"
     },
     "attached": "المرفقات",
     "noFiles": "ما فيه ملفات مرفقة",
     "fileMeta": {
       "pages": "{format} · {n, plural, one {صفحة} two {صفحتين} few {# صفحات} other {# صفحة}}",
-      "ends": "{format} · تخلص {year}",
-      "plain": "{format}"
+      "ends": "{format} · تخلص {until}",
+      "plain": "{format}",
+      "sized": "{format} · {size}"
     },
     "downloadFile": "حمّل {name}",
     "activity": "النشاط",
@@ -534,44 +526,30 @@
       "sent": "انرسل لـ {name} برسالة"
     },
     "filedIn": {
-      "staff": "ملف الموارد البشرية",
       "partner": "سجل الشريك",
       "insurer": "صفحة شركة التأمين"
     },
-    "copiesTo": {
-      "staff": "{party} والموارد البشرية",
-      "partner": "{party} والمالية",
-      "insurer": "{party} والمالية"
-    },
-    "print": "اطبع"
+    "print": "اطبع",
+    "secondRoleDetail": "الطرف الثاني · {detail}",
+    "kindTitleDetail": "عقد {detail}",
+    "representedCr": "يمثله {name}، {role} · السجل {cr}"
   },
   "sign": {
     "title": "التوقيع عبر نفاذ",
-    "text": "{no} · {kind}",
+    "text": "{kind} · {no}",
     "kindLower": {
-      "staff": "عقد عمل",
-      "partner": "عقد شراكة",
       "insurer": "اتفاقية مقدم خدمة"
     },
     "contract": "العقد",
     "contractValue": "{kind} · {no}",
     "kindShort": {
-      "staff": "عقد عمل",
-      "partner": "عقد شراكة",
       "insurer": "اتفاقية مقدم خدمة"
-    },
-    "otherSide": {
-      "staff": "الموظف",
-      "partner": "الشريك",
-      "insurer": "شركة التأمين"
     },
     "otherSigned": "{name} · {female, select, yes {وقّعت} other {وقّع}} {date}",
     "otherWaiting": "{name} · يوقّع بعدك",
     "term": "المدة",
     "termValue": "{n, plural, one {سنة} two {سنتين} few {# سنوات} other {# سنة}} من {date}",
     "termMonths": "{n, plural, one {شهر} two {شهرين} few {# شهور} other {# شهر}} من {date}",
-    "pay": "الراتب",
-    "payValue": "{amount} بالشهر",
     "pricing": "التسعير",
     "read": "قريت العقد كامل ({clauses, plural, one {بند واحد} two {بندين} few {# بنود} other {# بند}}، {pages, plural, one {صفحة} two {صفحتين} few {# صفحات} other {# صفحة}})",
     "readError": "أشّر عليها بعد ما تقرا العقد",
@@ -579,27 +557,9 @@
     "idHint": "من ملفك",
     "info": "نفاذ يرسل طلب لجوالك، والتوقيع ينحفظ مع الوقت ورقم هويتك.",
     "cancel": "إلغاء",
-    "send": "أرسل لنفاذ",
-    "sending": "جاري الإرسال…",
     "notYourTurn": "مو دورك توقّع للحين.",
-    "approveTitle": "وافق من تطبيق نفاذ",
-    "approveText": "أرسلنا طلب لجوالك",
-    "pick": "اختر هالرقم في نفاذ",
-    "expires": "ينتهي بعد {time}",
-    "step1": "افتح تطبيق نفاذ في جوالك",
-    "step2": "اضغط على الطلب من {center}",
-    "step3": "اختر {n} وأكّد بوجهك أو بصمتك",
-    "waiting": "ننتظر موافقتك… الصفحة تتحدث لحالها.",
-    "check": "تحقق",
-    "expired": "انتهت مدة الطلب",
-    "expiredText": "ما انوقّع شي. أرسل طلب جديد لنفاذ.",
-    "rejected": "انرفض الطلب في نفاذ",
-    "rejectedText": "ما انوقّع شي. أرسل طلب جديد لو كان بالغلط.",
-    "again": "أرسل طلب جديد",
-    "failed": "نفاذ ما يرد",
-    "failedText": "ما انوقّع شي. جرّب بعد دقيقة.",
     "toast": "انوقّع العقد",
-    "toastAll": "{n, plural, =2 {وقّع الطرفين} other {وقّع الكل}} · وانرسلت نسخة لـ {to}",
+    "toastAll": "{n, plural, =2 {وقّع الطرفين} other {وقّع الكل}} · وانرسلت نسخة {to}",
     "toastNext": "الدور على {name}",
     "toastNextText": "توقيعك انحفظ · ويوصله رابط برسالة الحين"
   },
@@ -613,20 +573,16 @@
     "type": "نوع العقد",
     "typeText": "يحدد النموذج والحقول ومين يوقّع",
     "kind": {
-      "staff": "موظف",
-      "staffText": "عقد عمل أو تعاقد مؤقت",
       "partner": "شريك",
       "partnerText": "مختبرات وموردين وخدمات",
       "insurer": "شركة تأمين",
       "insurerText": "اتفاقية مقدم خدمة"
     },
     "party": {
-      "staff": "الموظف",
       "partner": "الشريك",
       "insurer": "شركة التأمين"
     },
     "partySearch": {
-      "staff": "دوّر بالاسم أو الهوية أو رقم الهيئة",
       "partner": "دوّر بالاسم أو رقم السجل التجاري",
       "insurer": "دوّر بالاسم أو رخصة مجلس الضمان"
     },
@@ -634,11 +590,9 @@
     "partyPick": "اختر…",
     "change": "غيّر {name}",
     "companyLine": "{role} · السجل {cr} · {city}",
-    "employeeLine": "{role} · الهيئة {licence}",
     "contact": "مسؤول التواصل عندهم",
     "mobile": "الجوال",
     "nationalId": "الهوية الوطنية",
-    "licence": "رخصة الهيئة",
     "licenceValue": "{no} · تخلص {date}",
     "terms": "الشروط",
     "termsText": "معبّاة من النموذج · تقدر تعدّلها",
@@ -650,17 +604,10 @@
     "payWithin": "ندفع خلال",
     "payWithinValue": "{n} يوم من فاتورتهم",
     "resultsWithin": "النتائج خلال",
-    "jobTitle": "المسمى الوظيفي",
     "department": "القسم",
-    "basic": "الأساسي",
-    "housing": "السكن",
-    "transport": "النقل",
     "allowance": "بدلات ثانية",
     "monthly": "{amount} بالشهر",
-    "probation": "فترة التجربة",
     "hours": "ساعات الأسبوع",
-    "leave": "الإجازة السنوية",
-    "daysUnit": "{n} يوم",
     "discount": "الخصم على أسعارنا",
     "copay": "نسبة تحمل المريض",
     "cap": "الحد الأقصى للزيارة",
@@ -690,12 +637,10 @@
     "summary": {
       "title": "قبل ما ترسل",
       "kind": {
-        "staff": "عقد عمل",
         "partner": "عقد شريك",
         "insurer": "اتفاقية تأمين"
       },
       "party": {
-        "staff": "الموظف",
         "partner": "الشريك",
         "insurer": "الشركة"
       },
@@ -703,7 +648,6 @@
       "termValue": "{n, plural, one {سنة} two {سنتين} few {# سنوات} other {# سنة}}{renews, select, yes { · يتجدد} other {}}",
       "termMonths": "{n, plural, one {شهر} two {شهرين} few {# شهور} other {# شهر}}{renews, select, yes { · يتجدد} other {}}",
       "pricing": "التسعير",
-      "pay": "الراتب",
       "discount": "الخصم",
       "clauses": "البنود",
       "papers": "الأوراق",
@@ -713,19 +657,12 @@
       "first": "{name} {g, select, female {توقّع أول، وبتشوف متى تفتحه وتوقّع} other {يوقّع أول، وبتشوف متى يفتحه ويوقّع}}.",
       "firstYou": "أنت توقّع أول، وبعدها يوصل الرابط لـ{name}.",
       "none": "—",
-      "job": "الوظيفة",
-      "jobValue": "{job} · {employment}",
-      "years": "{n, plural, one {سنة} two {سنتين} few {# سنوات} other {# سنة}}",
-      "months": "{n, plural, one {شهر} two {شهرين} few {# شهور} other {# شهر}}",
-      "termProbation": "{length} · تجربة {n} يوم",
-      "payValue": "{amount} بالشهر",
       "discountValue": "{pct} من أسعارنا",
       "copay": "نسبة المريض",
       "copayCapped": "{pct} · بحد {cap}",
       "preauth": "الموافقة المسبقة",
       "payWithin": "يدفعون خلال",
       "days": "{n} يوم",
-      "firstStaff": "{name} {g, select, female {توقّع أول، والموارد البشرية تضيفها للرواتب بعد ما يوقّع الطرفين} other {يوقّع أول، والموارد البشرية تضيفه للرواتب بعد ما يوقّع الطرفين}}.",
       "firstInsurer": "{name} يوقّع أول، وبعد ما يوقّع الطرفين تطلع {insurer} في شركات التأمين وتقدر ترسل لهم مطالبات."
     },
     "error": {
@@ -736,12 +673,8 @@
       "pricing": "اختر التسعير",
       "starts": "اختر تاريخ البداية",
       "ends": "لازم يكون بعد تاريخ البداية",
-      "basic": "اكتب الراتب الأساسي",
-      "hours": "نظام العمل يسمح بـ48 ساعة بالأسبوع كحد أقصى",
       "signers": "أضف الطرف الثاني والمفوّض بالتوقيع عن المجمع",
       "summary": "عبّ الحقول المحددة قبل الإرسال",
-      "jobTitle": "اختر المسمى الوظيفي",
-      "clinic": "اختر العيادة",
       "priceList": "اختر قائمة الأسعار",
       "percent": "اكتب نسبة من 0 إلى 100",
       "preauth": "اختر قاعدة الموافقة المسبقة"
@@ -752,31 +685,12 @@
     "sentToastText": "{name} يوصله الرابط أول",
     "noKind": "ما تقدر تكتب هالنوع من العقود",
     "insurerLine": "{role} · رخصة المجلس {licence} · {city}",
-    "clinic": "العيادة",
-    "employment": "نوع التوظيف",
-    "employmentType": {
-      "full": "دوام كامل",
-      "part": "دوام جزئي",
-      "locum": "تعاقد مؤقت"
-    },
-    "employmentLower": {
-      "full": "دوام كامل",
-      "part": "دوام جزئي",
-      "locum": "تعاقد مؤقت"
-    },
     "termsBasis": "{basis} · تقدر تعدّله",
     "versionShort": "النسخة {v}",
-    "workingHours": "ساعات العمل",
-    "renewsOff": "مقفل · الموارد البشرية يوصلها تذكير قبل النهاية بـ {n} يوم",
     "priceList": "قائمة الأسعار",
     "discountPct": "الخصم (%)",
     "discountHint": "من قائمة أسعارنا",
     "claimValue": "{n} يوم من المطالبة",
-    "payTitle": "الراتب الشهري",
-    "payText": "ينضاف للرواتب بعد توقيع الطرفين",
-    "totalMonth": "الإجمالي بالشهر",
-    "gosi": "تسجيل في التأمينات الاجتماعية",
-    "gosiText": "من تاريخ المباشرة",
     "shareTitle": "نسبة المريض والموافقات",
     "shareText": "تنطبق على كل فاتورة لمشتركينهم",
     "copayPct": "نسبة المريض (%)",
@@ -785,10 +699,8 @@
     "preauth": "الموافقة المسبقة",
     "nphies": "إرسال المطالبات عبر نفيس",
     "nphiesText": "دفعة وحدة كل مساء",
-    "papersStaff": "الرخصة والشهادات · تراجعها الموارد البشرية",
     "papersInsurer": "{insurer} تطلبها قبل ما توقّع",
     "paperEnds": "تخلص {date}",
-    "employeeSigner": "{role} · {mobile}",
     "backInsurers": "ارجع لشركات التأمين",
     "sentInsurerToast": "انرسلت ل{insurer} للتوقيع",
     "insurerLineShort": "رخصة المجلس {licence} · {city}",
@@ -804,18 +716,15 @@
     "signerAddedCopy": "{name} توصله نسخة بعد ما يوقّع الكل",
     "choose": {
       "title": {
-        "staff": "اختر الموظف",
         "partner": "اختر الشريك",
         "insurer": "اختر شركة التأمين"
       },
       "search": "دوّر",
       "use": {
-        "staff": "اختر هالموظف",
         "partner": "اختر هالشركة",
         "insurer": "اختر هالشركة"
       },
       "hint": {
-        "staff": "ما لقيته؟ أضفه من الأطباء أو الموارد البشرية أول.",
         "partner": "شركة جديدة؟ اكتب رقم سجلها التجاري ونعبّي الباقي من السجل.",
         "insurer": "تطلع هنا شركات التأمين المرخصة من مجلس الضمان بس."
       },
@@ -899,7 +808,7 @@
       "rejectedText": "{insurer} · {reason} · {amount}",
       "fix": "صلّحها",
       "sign": "توقيعك · {name}",
-      "signText": "{kind} · {g, select, female {هي وقّعت} other {هو وقّع}} {date}",
+      "signText": "{kind} · وقّعوا {date}",
       "signTextNone": "{kind} · دورك",
       "signBtn": "وقّع",
       "ending": "اتفاقية {insurer} تخلص بعد {n} يوم",
@@ -918,13 +827,13 @@
   },
   "templates": {
     "title": "النماذج",
+    "pageTitle": "نماذج العقود",
     "text": "كل عقد جديد يبدأ من نموذج · والعقود الموقعة تبقى على نسختها",
     "back": "ارجع للعقود",
     "search": "دوّر نموذج…",
     "filter": {
       "label": "نوع النموذج",
       "all": "الكل · {n}",
-      "staff": "الموظفين · {n}",
       "partner": "الشركاء · {n}",
       "insurer": "التأمين · {n}"
     },
@@ -959,7 +868,6 @@
       },
       "whoSigns": "مين يوقّع",
       "first": {
-        "staff": "الموظف أول",
         "partner": "الشريك أول",
         "insurer": "شركة التأمين أول",
         "center": "نوقّع إحنا أول"
@@ -994,17 +902,18 @@
     "createdToastText": "أضف بنوده، بعدين انشره",
     "dialog": {
       "title": "نموذج جديد",
-      "text": "يبدأ كمسودة",
+      "text": "نماذج العقود",
       "name": "اسم النموذج",
       "nameError": "اكتب اسم النموذج",
       "type": "النوع",
       "from": "ابدأ من",
       "blank": "فاضي",
-      "copyOf": "نسخة من {name}",
+      "copyOf": "نسخة من {name} · النسخة {v}",
       "bilingual": "عربي وإنجليزي جنب بعض",
-      "note": "يبدأ كمسودة، وما ينشره إلا الموارد البشرية أو المدير المالي.",
+      "note": "يبدأ كمسودة، وما ينشره إلا المدير المالي.",
       "cancel": "إلغاء",
-      "create": "أنشئ مسودة"
+      "create": "أنشئ مسودة",
+      "namePh": "سحب العينات من البيت"
     }
   },
   "creditNote": {
@@ -1398,7 +1307,7 @@
       "draftsOn": "المسودات على النسخة {v}",
       "draftsValue": "{n} · بنسأل نحدّثها",
       "draftsNone": "ما فيه",
-      "email": "أرسل إيميل للموارد البشرية ومدراء العيادات",
+      "email": "أرسل إيميل للمالية ومدير المختبر",
       "archived": "النسخة {v} تنأرشف بس تنحفظ، مع كل العقود الموقعة عليها.",
       "cancel": "إلغاء",
       "publish": "انشر"
@@ -1455,7 +1364,6 @@
       },
       "contracts": {
         "all": "الكل",
-        "staff": "الموظفين",
         "partner": "الشركاء",
         "insurer": "التأمين",
         "toSign": "للتوقيع"

@@ -10,7 +10,7 @@ import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import type { Bi } from "@/lib/mock/bi"
-import { BILL_NOW, STAFF, userById, type Invoice, type PayMethod, type RefundMethod } from "./data"
+import { BILL_NOW, BILL_USERS, userById, type Invoice, type PayMethod, type RefundMethod } from "./data"
 import { useMoney } from "./money"
 import { ltrRun } from "./parts"
 import { billCan, type BillRole } from "./roles"
@@ -49,9 +49,7 @@ export const ROLE_LABEL: Record<BillRole, Bi> = {
   billing: { en: "billing", ar: "الفوترة" },
   finance: { en: "finance", ar: "المالية" },
   lead: { en: "billing lead", ar: "مسؤول الفوترة" },
-  hr: { en: "HR", ar: "الموارد البشرية" },
   signatory: { en: "management", ar: "الإدارة" },
-  doctor: { en: "doctor", ar: "طبيب" },
 }
 
 /** "Nora" from "Nora Al-Fahad" (the toast names the requester by first name). */
@@ -81,7 +79,7 @@ export function ApproveRefundDialog({ cnNo, onOpenChange, initialNote = "" }: { 
   const dm = date(inv.issuedAt).replace(/\s\d{4}$/, "")
   const allowed = billCan(role, "approveRefund")
   const card = c.refund.method === "card"
-  const me = currentUser() ?? { ...STAFF[c.approval.approver], key: c.approval.approver }
+  const me = currentUser() ?? { ...BILL_USERS[c.approval.approver], key: c.approval.approver }
 
   const decide = (approve: boolean) => {
     if (!allowed) return

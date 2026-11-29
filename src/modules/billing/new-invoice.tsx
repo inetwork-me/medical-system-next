@@ -454,7 +454,7 @@ export function NewInvoiceSummary({ f, className }: { f: NewInvoiceForm; classNa
  * New invoice (`/billing/invoices/new`, New invoice on the Invoices tab): for anything that didn't come from a visit.
  * Desktop: the form beside the summary (320); tablet and mobile: the summary on top, a fixed action bar on mobile.
  * Save draft keeps it in this session, not reported (`invoice-draft`). Issue invoice reports it to ZATCA and, for insured
- * patients, creates the claim (`invoice-issued`). Only billing staff and the finance manager can issue by hand.
+ * patients, creates the claim (`invoice-issued`). Only the billing team and the finance manager can issue by hand.
  */
 export function NewInvoicePage() {
   const t = useTranslations("billing.newInvoice")

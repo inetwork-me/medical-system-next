@@ -29,6 +29,12 @@ export function Latin({ children, className }: { children: React.ReactNode; clas
 /** A Latin run inside a translated string: a Unicode left-to-right isolate, so it never reorders in Arabic. */
 export const ltrRun = (s: string) => `⁦${s}⁩`
 
+/** Arabic "to / of" before a name: لـ + البرج → للبرج, لـ + ملاذ → لـملاذ. */
+export const arabicLam = (name: string) => (name.startsWith("ال") ? `لل${name.slice(2)}` : `لـ${name}`)
+
+/** "Their price list less 10%" → "Their list less 10%" (contract details and the New contract summary, as drawn). */
+export const shortPricing = (s: string) => s.replace(/^Their price list/, "Their list").replace(/^قائمة أسعارهم/, "أسعارهم")
+
 /** Known gaps (Templates, New invoice, Credit note, Export, Show more): a "coming soon" toast. */
 export function useSoon() {
   const t = useTranslations("billing.soon")
@@ -151,7 +157,7 @@ export function SignerBadge({ signer, yourTurn, className }: { signer: Pick<Sign
 
 /* ------------------------------------------------------------------ chips, tiles, dots */
 
-/** Contract type chip: pill 22, 12 Regular; Insurer in accent (primary text), Staff / Partner outlined. */
+/** Contract type chip: pill 22, 12 Regular; Insurer in accent (primary text), Partner outlined. */
 export function KindChip({ kind, className }: { kind: ContractKind; className?: string }) {
   const t = useTranslations("billing.kind")
   return (

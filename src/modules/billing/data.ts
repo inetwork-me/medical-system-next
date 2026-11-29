@@ -1,5 +1,7 @@
 import { org } from "@/lib/org"
 import type { Bi } from "@/lib/mock/bi"
+import { PARTNER_ORGS, type PartnerOrg } from "@/lib/mock/partners"
+import type { ContractTemplate as EngineTemplate, TemplateClause, TemplateVersion as EngineVersion } from "@/lib/contract-templates/engine"
 
 const bi = (en: string, ar: string): Bi => ({ en, ar })
 
@@ -48,7 +50,8 @@ export const CENTER = {
   },
   city: bi("Riyadh", "الرياض"),
   billingEmail: "billing@alnoor.sa",
-  hrEmail: "hr@alnoor.sa",
+  /** Contract letterhead (contract page, signed copies). */
+  contractsEmail: "contracts@alnoor.sa",
   verifyUrl: "alnoor.sa/verify",
   refundDays: 14,
   /** The authorized signatory new contracts route to (center settings); the signed-in user when they are one. */
@@ -340,6 +343,8 @@ export type BillUser = {
   name: Bi
   /** Job title, shown as the signer's role ("CEO", "Medical director"). */
   role: Bi
+  /** The team they work in, where a line names it ("Prepared by Abeer Al-Sulami · finance"). */
+  team?: Bi
   nationalId: string
   mobile: string
   signatory: boolean
@@ -347,16 +352,16 @@ export type BillUser = {
   female?: boolean
 }
 
-export const STAFF = {
-  nora: { id: "u-nora", email: "nora.f@clinic.sa", initials: "NF", name: bi("Nora Al-Fahad", "نورة الفهد"), role: bi("HR", "الموارد البشرية"), nationalId: "1066102338", mobile: "+966 55 410 2338", signatory: false, female: true },
+export const BILL_USERS = {
+  nora: { id: "u-nora", email: "nora.f@clinic.sa", initials: "NF", name: bi("Nora Al-Fahad", "نورة الفهد"), role: bi("Reception", "الاستقبال"), nationalId: "1066102338", mobile: "+966 55 410 2338", signatory: false, female: true },
   faisal: { id: "u-faisal", email: "faisal.q@clinic.sa", initials: "FQ", name: bi("Faisal Al-Qahtani", "فيصل القحطاني"), role: bi("CEO", "الرئيس التنفيذي"), nationalId: "1029384482", mobile: "+966 50 100 2482", signatory: true, female: false },
   // Finance manager: approves refunds over REFUND_APPROVAL_LIMIT (Needs attention · Refund to approve).
-  abeer: { id: "u-abeer", email: "abeer.s@clinic.sa", initials: "AS", name: bi("Abeer Al-Sulami", "عبير السلمي"), role: bi("Finance manager", "المدير المالي"), nationalId: "1052907714", mobile: "+966 55 902 1146", signatory: false, female: true },
+  abeer: { id: "u-abeer", email: "abeer.s@clinic.sa", initials: "AS", name: bi("Abeer Al-Sulami", "عبير السلمي"), role: bi("Finance manager", "المدير المالي"), team: bi("finance", "المالية"), nationalId: "1052907714", mobile: "+966 55 902 1146", signatory: false, female: true },
   khaled: { id: "u-khaled", email: "khaled.m@clinic.sa", initials: "KM", name: bi("Dr. Khaled Mansour", "د. خالد منصور"), role: bi("Medical director", "المدير الطبي"), nationalId: "1031457726", mobile: "+966 55 123 4287", signatory: true, female: false },
 } satisfies Record<string, BillUser>
-export type StaffKey = keyof typeof STAFF
+export type BillUserKey = keyof typeof BILL_USERS
 
-export const userById = (id: string | undefined): BillUser | undefined => Object.values(STAFF).find((u) => u.id === id)
+export const userById = (id: string | undefined): BillUser | undefined => Object.values(BILL_USERS).find((u) => u.id === id)
 
 /* ------------------------------------------------------------------ invoices */
 
@@ -484,7 +489,7 @@ const pay = (invoiceNo: string, amount: number, method: PayMethod, at: string, e
   method,
   at,
   by: "nora",
-  byName: STAFF.nora.name,
+  byName: BILL_USERS.nora.name,
   ...extra,
 })
 
@@ -686,7 +691,7 @@ export const PRICE_LIST: PriceItem[] = [
   { code: "LAB-IGE", item: bi("Allergy panel (IgE)", "تحليل الحساسية (IgE)"), price: 1000, kind: "lab" },
 ]
 
-/** Company accounts that pay for their staff (payer "Company" on New invoice). */
+/** Company accounts that pay for their people (payer "Company" on New invoice). */
 export const COMPANY_ACCOUNTS: { id: string; name: Bi }[] = [
   { id: "sec", name: bi("Saudi Electricity Company", "الشركة السعودية للكهرباء") },
   { id: "almarai", name: bi("Almarai", "المراعي") },
@@ -722,7 +727,7 @@ export type RefundMethod = "card" | "cash" | "transfer" | "visitCredit"
  */
 export const REFUND_APPROVAL_LIMIT = 500
 /** Who approves refunds over the limit (the finance manager). */
-export const REFUND_APPROVER: StaffKey = "abeer"
+export const REFUND_APPROVER: BillUserKey = "abeer"
 
 /** The money of a credit note, fixed when it is issued. */
 export type CreditAmounts = {
@@ -770,7 +775,7 @@ export type CreditNote = {
    */
   approval?: {
     status: "pending" | "approved" | "rejected"
-    approver: StaffKey
+    approver: BillUserKey
     askedAt: string
     askedBy: Bi
     /** The requester's role when they asked ("reception"). */
@@ -795,7 +800,7 @@ export const CREDIT_NOTES: CreditNote[] = [
     lines: [0],
     reason: "billedTwice",
     by: "u-nora",
-    byName: STAFF.nora.name,
+    byName: BILL_USERS.nora.name,
     amounts: {
       subtotal: 240,
       vat: 0,
@@ -807,11 +812,11 @@ export const CREDIT_NOTES: CreditNote[] = [
       paid: 240,
       refund: 240,
     },
-    refund: { amount: 240, method: "cash", receipt: true, at: "2026-11-18T12:42", byName: STAFF.nora.name },
+    refund: { amount: 240, method: "cash", receipt: true, at: "2026-11-18T12:42", byName: BILL_USERS.nora.name },
     zatca: zatca("9c2d7e41-5b08-4a6f-8e13-0f4b6a2d0011", "2026-11-18T12:40", "simplified"),
     events: [
-      { at: "2026-11-18T12:40", kind: "issued", byName: STAFF.nora.name },
-      { at: "2026-11-18T12:42", kind: "refunded", byName: STAFF.nora.name, refund: { amount: 240, method: "cash", receipt: true } },
+      { at: "2026-11-18T12:40", kind: "issued", byName: BILL_USERS.nora.name },
+      { at: "2026-11-18T12:42", kind: "refunded", byName: BILL_USERS.nora.name, refund: { amount: 240, method: "cash", receipt: true } },
     ],
   },
   {
@@ -821,7 +826,7 @@ export const CREDIT_NOTES: CreditNote[] = [
     lines: [1],
     reason: "notGiven",
     by: "u-nora",
-    byName: STAFF.nora.name,
+    byName: BILL_USERS.nora.name,
     amounts: {
       subtotal: 920,
       vat: 0,
@@ -833,19 +838,19 @@ export const CREDIT_NOTES: CreditNote[] = [
       paid: 1380,
       refund: 920,
     },
-    refund: { amount: 920, method: "card", receipt: false, at: `${BILL_TODAY}T09:42`, byName: STAFF.nora.name },
+    refund: { amount: 920, method: "card", receipt: false, at: `${BILL_TODAY}T09:42`, byName: BILL_USERS.nora.name },
     approval: {
       status: "pending",
       approver: "abeer",
       askedAt: `${BILL_TODAY}T09:42`,
-      askedBy: STAFF.nora.name,
+      askedBy: BILL_USERS.nora.name,
       askedRole: bi("reception", "الاستقبال"),
       note: bi("CBCT scan not done · scanner down", "ما انسوّت أشعة CBCT · الجهاز معطل"),
     },
     zatca: zatca("e3b81f5c-6a20-4d97-b1c4-58f2a9c00013", `${BILL_TODAY}T09:42`, "simplified"),
     events: [
-      { at: `${BILL_TODAY}T09:42`, kind: "issued", byName: STAFF.nora.name },
-      { at: `${BILL_TODAY}T09:42`, kind: "approvalRequested", byName: STAFF.nora.name },
+      { at: `${BILL_TODAY}T09:42`, kind: "issued", byName: BILL_USERS.nora.name },
+      { at: `${BILL_TODAY}T09:42`, kind: "approvalRequested", byName: BILL_USERS.nora.name },
     ],
   },
 ]
@@ -1031,7 +1036,12 @@ export const REJECTION_CODES: Record<string, Bi> = {
 
 /* ------------------------------------------------------------------ contracts */
 
-export type ContractKind = "staff" | "partner" | "insurer"
+/**
+ * Billing contracts are with companies only: partners (labs, suppliers, services) and insurers (design v9.3). Contracts
+ * with the people the center hires belong to the HR module, which reuses the shared Nafath signing (sign-dialog /
+ * nafath) and template engine (templates-store).
+ */
+export type ContractKind = "partner" | "insurer"
 export type ContractStatus = "draft" | "awaitingYou" | "awaitingThem" | "signed" | "ending" | "ended"
 export type SignerStatus = "waiting" | "signed"
 
@@ -1064,48 +1074,22 @@ export type Clause = { key: string; title: Bi; text: Bi }
 /** Contract activity: the design's lines carry their text; session events carry facts, worded in the reader's language. */
 export type ContractEvent = { at: string; text?: Bi; kind?: "signed" | "locked" | "copies" | "filed" | "sent" | "drafted"; who?: Bi }
 
+/** The other side of a contract: a company (partner or insurer). */
 export type Party = {
-  kind: "employee" | "company"
   initials: string
   name: Bi
-  /** Arabic agreement for an employee ("الموظفة"). */
-  female?: boolean
-  /** How sentences name the party ("Dr. Lama", "Al Borg"). */
+  /** How sentences name the party ("Al Borg"). */
   short?: Bi
-  /** List subtitle: job title or what the company does. */
+  /** List subtitle: what the company does. */
   role: Bi
-  /** Company CR, or the employee's national ID (masked in the UI). */
+  /** Company CR. */
   cr?: string
-  nationalId?: string
-  /** SCFHS licence (staff). */
-  licence?: { no: string; validTo: string }
   city?: Bi
   contact?: { name: Bi; role: Bi; mobile: string; female?: boolean }
-  /** Insurer partner id or Doctors key, where the party exists elsewhere. */
+  /** Billing insurer id, or the shared partner record id (lib/mock/partners), where the party exists elsewhere. */
   ref?: string
 }
 
-export type StaffTerms = {
-  /** Full time / part time / locum (Employment segmented). */
-  employment?: "full" | "part" | "locum"
-  jobTitle?: Bi
-  /** Clinic key (Clinics core entity). */
-  clinic?: string
-  /** "48 h a week · Sun to Thu" as typed. */
-  workingHours?: string
-  /** Register with GOSI from the start date. */
-  gosi?: boolean
-  /** HR is reminded this many days before the end when the contract doesn't renew itself. */
-  reminderDays?: number
-  basic: number
-  housing: number
-  transport: number
-  allowances: { label: Bi; amount: number }[]
-  probationDays: number
-  hoursPerWeek: number
-  leaveDays: number
-  payDay: number
-}
 export type PartnerTerms = { pricing: Bi; paymentDays: number; serviceLevel?: Bi; accreditation?: Bi; liabilityInsurance?: boolean }
 export type InsurerTerms = {
   discountPct: number
@@ -1127,7 +1111,7 @@ export type InsurerTerms = {
 export type Contract = {
   no: string
   kind: ContractKind
-  /** Detail line under the type ("employment", "provider agreement", …). */
+  /** Detail line under the type ("reference lab", "provider agreement", …). */
   kindDetail: Bi
   party: Party
   /** The template (library id) and its version this contract was made from; signed contracts never change. */
@@ -1135,13 +1119,12 @@ export type Contract = {
   templateVersion: number
   version: number
   draftedAt: string
-  draftedBy: StaffKey
-  department?: Bi
+  draftedBy: BillUserKey
   start: string
   end: string
   autoRenew: boolean
   noticeDays: number
-  terms: { staff?: StaffTerms; partner?: PartnerTerms; insurer?: InsurerTerms }
+  terms: { partner?: PartnerTerms; insurer?: InsurerTerms }
   clauses: Clause[]
   files: BillDocument[]
   signers: Signer[]
@@ -1161,8 +1144,8 @@ export type Contract = {
 
 const signer = (order: number, s: Omit<Signer, "order" | "method">): Signer => ({ order, method: "nafath", ...s })
 /** A center signature by one of the center's users (an authorized signatory). */
-export const centerSigner = (key: StaffKey, order: number, status: SignerStatus = "waiting", signedAt?: string): Signer => {
-  const u = STAFF[key]
+export const centerSigner = (key: BillUserKey, order: number, status: SignerStatus = "waiting", signedAt?: string): Signer => {
+  const u = BILL_USERS[key]
   return signer(order, {
     initials: u.initials,
     name: u.name,
@@ -1186,13 +1169,6 @@ const signedBy = (s: Omit<Signer, "order" | "method" | "status">, order: number,
  * added when ticked). Stored in Arabic and English.
  */
 export const CLAUSES: Record<ContractKind, Clause[]> = {
-  staff: [
-    { key: "pdpl", title: bi("Patient data protection (PDPL)", "حماية بيانات المرضى (نظام حماية البيانات)"), text: bi("", "") },
-    { key: "confidentiality", title: bi("Confidentiality", "السرية"), text: bi("", "") },
-    { key: "licenceValid", title: bi("SCFHS licence kept valid", "رخصة الهيئة تبقى سارية"), text: bi("", "") },
-    { key: "malpractice", title: bi("Malpractice insurance paid by the center", "تأمين الأخطاء الطبية على المجمع"), text: bi("", "") },
-    { key: "nonCompete", title: bi("No working at other clinics · 1 year, Riyadh", "عدم العمل بعيادات ثانية · سنة، الرياض"), text: bi("", "") },
-  ],
   partner: [
     { key: "pdpl", title: bi("Patient data protection (PDPL)", "حماية بيانات المرضى (نظام حماية البيانات)"), text: bi("", "") },
     { key: "confidentiality", title: bi("Confidentiality", "السرية"), text: bi("", "") },
@@ -1242,85 +1218,109 @@ export const CLAUSE_LIBRARY: LibraryClause[] = [
   },
 ]
 
+const ALBORG = PARTNER_ORGS.alborg
+const SMILE = PARTNER_ORGS.smile
+
+/** Al Borg's CEO (the party signer on CTR-26-030 and their registered contact). */
+const MAJED = { initials: "MG", name: bi("Majed Al-Ghamdi", "ماجد الغامدي"), mobile: "+966 55 310 2290", nationalId: "1033829105" }
+
+/** The design's 8 contracts, in the list's order (Contracts · "Showing 8 of 26"). */
 export const CONTRACTS: Contract[] = [
   {
-    no: "CTR-26-031",
-    kind: "staff",
-    kindDetail: bi("employment", "عقد عمل"),
+    no: "CTR-26-030",
+    kind: "partner",
+    kindDetail: bi("reference lab", "مختبر مرجعي"),
     party: {
-      kind: "employee",
-      initials: "LS",
-      name: bi("Dr. Lama Al-Saud", "د. لمى آل سعود"),
-      short: bi("Dr. Lama", "د. لمى"),
-      female: true,
-      role: bi("Consultant pediatrician", "استشارية أطفال"),
-      nationalId: "1048213417",
-      licence: { no: "22RM0417", validTo: "2028-06-30" },
-      ref: "saud",
+      initials: ALBORG.initials,
+      name: ALBORG.name,
+      short: ALBORG.short,
+      role: ALBORG.role,
+      cr: ALBORG.cr,
+      city: ALBORG.city,
+      contact: { name: MAJED.name, role: bi("CEO", "الرئيس التنفيذي"), mobile: MAJED.mobile },
+      ref: ALBORG.id,
     },
-    template: "staff-doctors",
-    templateVersion: 4,
+    template: "partner-reference-lab",
+    templateVersion: 3,
     version: 2,
-    draftedAt: "2026-11-18",
-    draftedBy: "nora",
-    department: bi("Pediatrics · Riyadh", "الأطفال · الرياض"),
+    draftedAt: "2026-11-14",
+    draftedBy: "abeer",
     start: "2026-12-01",
-    end: "2028-11-30",
+    end: "2027-11-30",
     autoRenew: true,
     noticeDays: 60,
-    terms: {
-      staff: {
-        basic: 30000,
-        housing: 7500,
-        transport: 3000,
-        allowances: [{ label: bi("on-call", "مناوبات"), amount: 1500 }],
-        probationDays: 90,
-        hoursPerWeek: 48,
-        leaveDays: 30,
-        payDay: 27,
-      },
-    },
+    terms: { partner: { pricing: bi("Their price list less 10%", "قائمة أسعارهم ناقص 10%"), paymentDays: 30, serviceLevel: bi("48 h for routine tests", "48 ساعة للتحاليل العادية"), accreditation: bi("CAP", "CAP"), liabilityInsurance: true } },
     clauses: [
-      { key: "job", title: bi("The job", "الوظيفة"), text: bi("Consultant pediatrician at the Pediatrics clinic, Riyadh branch, reporting to the medical director.", "استشارية أطفال في عيادة الأطفال بفرع الرياض، وترجع للمدير الطبي.") },
-      { key: "term", title: bi("Term", "المدة"), text: bi("2 years from 1 Dec 2026, with a 90-day probation. Renews for the same term unless either side gives notice.", "سنتين من 1 ديسمبر 2026، وفترة تجربة 90 يوم. يتجدد لنفس المدة إلا إذا أشعر أحد الطرفين.") },
-      { key: "pay", title: bi("Pay", "الراتب"), text: bi("SAR 42,000 a month: basic 30,000, housing 7,500, transport 3,000 and on-call 1,500. Paid on the 27th.", "42,000 ر.س بالشهر: أساسي 30,000 وسكن 7,500 ونقل 3,000 ومناوبات 1,500. ينصرف يوم 27.") },
-      { key: "hours", title: bi("Hours and leave", "الدوام والإجازات"), text: bi("48 hours a week, 30 days of annual leave and the official holidays.", "48 ساعة بالأسبوع، و30 يوم إجازة سنوية مع الإجازات الرسمية.") },
-      { key: "pdpl", title: bi("Patient data", "بيانات المرضى"), text: bi("Keeps patient information private under the PDPL and the center's policies.", "تحافظ على سرية بيانات المرضى حسب نظام حماية البيانات الشخصية وسياسات المجمع.") },
-      { key: "end", title: bi("Ending the contract", "إنهاء العقد"), text: bi("60 days' written notice from either side, as the Labor Law sets out.", "إشعار كتابي قبل 60 يوم من أي طرف، حسب نظام العمل.") },
+      {
+        key: "services",
+        title: bi("Services", "الخدمات"),
+        text: bi(
+          "The reference tests we send out: special chemistry, hormones, genetics and pathology, as listed in Annex A.",
+          "التحاليل المرجعية اللي نرسلها: الكيمياء الخاصة والهرمونات والجينات والأنسجة، حسب الملحق أ."
+        ),
+      },
+      {
+        key: "term",
+        title: bi("Term", "المدة"),
+        text: bi("1 year from 1 Dec 2026. Renews for the same term unless either side gives notice.", "سنة من 1 ديسمبر 2026، ويتجدد لنفس المدة إلا إذا أشعر أحد الطرفين."),
+      },
+      {
+        key: "prices",
+        title: bi("Prices and payment", "الأسعار والدفع"),
+        text: bi("Al Borg's 2026 price list less 10%. We pay within 30 days of their monthly invoice.", "قائمة أسعار البرج 2026 ناقص 10%، وندفع خلال 30 يوم من فاتورتهم الشهرية."),
+      },
+      {
+        key: "turnaround",
+        title: bi("Turnaround and quality", "مدة النتائج والجودة"),
+        text: bi(
+          "Routine results within 48 hours, critical values phoned in within 1 hour. CAP accreditation kept valid.",
+          "النتائج العادية خلال 48 ساعة، والقيم الحرجة يبلّغون عنها بالجوال خلال ساعة، ويبقى اعتماد CAP ساري."
+        ),
+      },
+      {
+        key: "pdpl",
+        title: bi("Patient data", "بيانات المرضى"),
+        text: bi(
+          "Al Borg keeps patient information private under the PDPL and uses it only to run the tests.",
+          "البرج يحافظ على سرية بيانات المرضى حسب نظام حماية البيانات الشخصية، وما يستخدمها إلا للتحاليل."
+        ),
+      },
+      {
+        key: "end",
+        title: bi("Ending the contract", "إنهاء العقد"),
+        text: bi(
+          "60 days' written notice from either side. Samples already received are still tested and reported.",
+          "إشعار كتابي قبل 60 يوم من أي طرف، والعينات اللي وصلت تنفحص وتطلع نتايجها."
+        ),
+      },
     ],
     files: [
-      { id: "031-scfhs", kind: "licence", title: bi("SCFHS licence", "رخصة الهيئة"), file: "SCFHS-22RM0417.pdf", format: "PDF", validTo: "2028-06-30", status: "valid", version: 1 },
-      { id: "031-offer", kind: "offerLetter", title: bi("Signed offer letter", "خطاب العرض الموقع"), file: "Offer-letter-Lama.pdf", format: "PDF", pages: 2, status: "valid", version: 1 },
+      { id: "030-price", kind: "priceList", title: bi("Al Borg price list 2026", "قائمة أسعار البرج 2026"), file: "AlBorg-price-list-2026.xlsx", format: "XLSX", detail: bi("1.2 MB", "1.2 MB"), status: "valid", version: 1 },
+      { id: "030-cap", kind: "accreditation", title: bi("CAP accreditation", "اعتماد CAP"), file: "CAP-accreditation.pdf", format: "PDF", detail: bi("840 KB", "840 KB"), validTo: "2027-08-31", status: "valid", version: 1 },
     ],
-    signers: [
-      signedBy(
-        { initials: "LS", name: bi("Dr. Lama Al-Saud", "د. لمى آل سعود"), role: bi("Employee", "الموظفة"), female: true, side: "party", mobile: "+966 55 870 3417", nationalId: "1048213417" },
-        1,
-        "2026-11-20T09:14"
-      ),
-      centerSigner(CENTER.signatory, 2),
-    ],
+    signers: [signedBy({ ...MAJED, role: bi("Al Borg · CEO", "البرج · الرئيس التنفيذي"), side: "party" }, 1, "2026-11-20T09:14"), centerSigner(CENTER.signatory, 2)],
     sent: true,
+    sentAt: "2026-11-14",
     locked: false,
     pages: 4,
     verifyCode: "CTR-7KQ2",
     events: [
-      { at: "2026-11-18", text: bi("Drafted by Nora Al-Fahad", "كتبته نورة الفهد") },
-      { at: "2026-11-18", text: bi("Sent to Dr. Lama by SMS", "انرسل لـ د. لمى برسالة") },
-      { at: "2026-11-19", text: bi("Opened by Dr. Lama", "فتحته د. لمى") },
-      { at: "2026-11-20", text: bi("Signed by Dr. Lama with Nafath", "وقّعته د. لمى عبر نفاذ") },
+      { at: "2026-11-14", text: bi("Drafted by Abeer Al-Sulami", "كتبته عبير السلمي") },
+      { at: "2026-11-14", text: bi("Sent to Majed Al-Ghamdi by SMS", "انرسل لماجد الغامدي برسالة") },
+      { at: "2026-11-19", text: bi("Opened by Majed", "فتحه ماجد") },
+      { at: "2026-11-20", text: bi("Signed by Majed with Nafath", "وقّعه ماجد عبر نفاذ") },
     ],
   },
   {
     no: "CTR-26-029",
     kind: "insurer",
     kindDetail: bi("provider agreement", "اتفاقية مقدم خدمة"),
-    party: { kind: "company", initials: "ML", name: bi("Malath", "ملاذ"), role: bi("Provider agreement", "اتفاقية مقدم خدمة"), cr: "1010156711", city: bi("Riyadh", "الرياض"), ref: "malath" },
+    party: { initials: "ML", name: bi("Malath", "ملاذ"), role: bi("Provider agreement", "اتفاقية مقدم خدمة"), cr: "1010156711", city: bi("Riyadh", "الرياض"), ref: "malath" },
     template: "insurer-cchi",
     templateVersion: 2,
     version: 1,
     draftedAt: "2026-11-15",
-    draftedBy: "nora",
+    draftedBy: "abeer",
     start: "2027-01-01",
     end: "2028-12-31",
     autoRenew: true,
@@ -1344,53 +1344,50 @@ export const CONTRACTS: Contract[] = [
     ],
   },
   {
-    no: "CTR-26-030",
+    no: "CTR-26-028",
     kind: "partner",
-    kindDetail: bi("reference lab", "مختبر مرجعي"),
+    kindDetail: bi("outpatient prescriptions", "الوصفات الخارجية"),
     party: {
-      kind: "company",
-      initials: "AB",
-      name: bi("Al Borg Diagnostics", "البرج للمختبرات"),
-      role: bi("Reference lab", "مختبر مرجعي"),
-      cr: "1010234567",
-      city: bi("Riyadh", "الرياض"),
-      contact: { name: bi("Majed Al-Ghamdi", "ماجد الغامدي"), role: bi("CEO", "الرئيس التنفيذي"), mobile: "+966 55 310 2290" },
+      initials: "NH",
+      name: bi("Nahdi Pharmacies", "صيدليات النهدي"),
+      short: bi("Nahdi", "النهدي"),
+      role: bi("Outpatient prescriptions", "الوصفات الخارجية"),
+      cr: "4030034110",
+      city: bi("Jeddah", "جدة"),
+      contact: { name: bi("Waleed Al-Harbi", "وليد الحربي"), role: bi("Corporate sales", "مبيعات الشركات"), mobile: "+966 55 270 4418" },
     },
-    template: "partner-reference-lab",
-    templateVersion: 3,
+    template: "partner-supplies",
+    templateVersion: 2,
     version: 1,
-    draftedAt: "2026-11-20",
-    draftedBy: "nora",
-    start: "2026-12-01",
-    end: "2027-11-30",
+    draftedAt: "2026-11-21",
+    draftedBy: "abeer",
+    start: "2027-01-01",
+    end: "2027-12-31",
     autoRenew: true,
     noticeDays: 60,
-    terms: { partner: { pricing: bi("Their price list less 10%", "قائمة أسعارهم ناقص 10%"), paymentDays: 30, serviceLevel: bi("48 h for routine tests", "48 ساعة للتحاليل العادية"), accreditation: bi("CBAHI or CAP", "سباهي أو CAP"), liabilityInsurance: true } },
-    clauses: CLAUSES.partner.slice(0, 4),
-    files: [
-      { id: "030-price", kind: "priceList", title: bi("Al Borg price list 2026", "قائمة أسعار البرج 2026"), file: "AlBorg-price-list-2026.xlsx", format: "XLSX", detail: bi("1.2 MB", "1.2 MB"), status: "valid", version: 1 },
-      { id: "030-cap", kind: "accreditation", title: bi("CAP accreditation", "اعتماد CAP"), file: "CAP-accreditation.pdf", format: "PDF", detail: bi("840 KB", "840 KB"), validTo: "2027-08-31", status: "valid", version: 1 },
-    ],
+    terms: { partner: { pricing: bi("Fixed price list", "قائمة أسعار ثابتة"), paymentDays: 30 } },
+    clauses: CLAUSES.partner.slice(0, 2),
+    files: [],
     signers: [
-      signer(1, { initials: "MG", name: bi("Majed Al-Ghamdi", "ماجد الغامدي"), role: bi("Al Borg · CEO", "البرج · الرئيس التنفيذي"), side: "party", mobile: "+966 55 310 2290", nationalId: "1033829105", status: "waiting" }),
+      signer(1, { initials: "WH", name: bi("Waleed Al-Harbi", "وليد الحربي"), role: bi("Nahdi · Corporate sales", "النهدي · مبيعات الشركات"), side: "party", mobile: "+966 55 270 4418", nationalId: "1068820413", status: "waiting" }),
       centerSigner(CENTER.signatory, 2),
     ],
     sent: false,
     locked: false,
-    pages: 6,
-    verifyCode: "CTR-9BT4",
-    events: [{ at: "2026-11-20", text: bi("Drafted by Nora Al-Fahad", "كتبته نورة الفهد") }],
+    pages: 5,
+    verifyCode: "CTR-4NH2",
+    events: [{ at: "2026-11-21", text: bi("Drafted by Abeer Al-Sulami", "كتبته عبير السلمي") }],
   },
   {
     no: "CTR-25-118",
     kind: "insurer",
     kindDetail: bi("provider agreement", "اتفاقية مقدم خدمة"),
-    party: { kind: "company", initials: "MG", name: bi("MedGulf", "ميدغلف"), role: bi("Provider agreement", "اتفاقية مقدم خدمة"), cr: "1010174630", city: bi("Riyadh", "الرياض"), ref: "medgulf" },
+    party: { initials: "MG", name: bi("MedGulf", "ميدغلف"), role: bi("Provider agreement", "اتفاقية مقدم خدمة"), cr: "1010174630", city: bi("Riyadh", "الرياض"), ref: "medgulf" },
     template: "insurer-cchi",
     templateVersion: 2,
     version: 1,
     draftedAt: "2024-12-01",
-    draftedBy: "nora",
+    draftedBy: "abeer",
     start: "2025-01-01",
     end: "2026-12-31",
     autoRenew: false,
@@ -1409,43 +1406,43 @@ export const CONTRACTS: Contract[] = [
     events: [],
   },
   {
-    no: "CTR-26-027",
-    kind: "staff",
-    kindDetail: bi("employment", "عقد عمل"),
-    party: { kind: "employee", initials: "HO", name: bi("Hanan Al-Otaibi", "حنان العتيبي"), short: bi("Hanan", "حنان"), female: true, role: bi("Phlebotomist", "أخصائية سحب دم"), nationalId: "1090472216", licence: { no: "23RL1182", validTo: "2027-10-31" } },
-    template: "staff-nurses",
-    templateVersion: 3,
+    no: "CTR-26-019",
+    kind: "insurer",
+    kindDetail: bi("provider agreement", "اتفاقية مقدم خدمة"),
+    party: { initials: "TW", name: bi("Tawuniya", "التعاونية"), role: bi("Provider agreement", "اتفاقية مقدم خدمة"), cr: "1010061695", city: bi("Riyadh", "الرياض"), ref: "tawuniya" },
+    template: "insurer-cchi",
+    templateVersion: 2,
     version: 1,
-    draftedAt: "2026-10-20",
-    draftedBy: "nora",
-    department: bi("Lab · Riyadh", "المختبر · الرياض"),
-    start: "2026-11-01",
-    end: "2027-10-31",
+    draftedAt: "2025-11-20",
+    draftedBy: "abeer",
+    start: "2026-01-01",
+    end: "2027-12-31",
     autoRenew: true,
-    noticeDays: 60,
-    terms: { staff: { basic: 7000, housing: 1750, transport: 700, allowances: [], probationDays: 90, hoursPerWeek: 48, leaveDays: 21, payDay: 27 } },
+    noticeDays: 90,
+    terms: { insurer: { discountPct: 12, copayPct: 20, preauthAbove: 1000, preauthImaging: true, paymentDays: 45, claimDeadlineDays: 30 } },
     clauses: [],
     files: [],
     signers: [
-      signedBy({ initials: "HO", name: bi("Hanan Al-Otaibi", "حنان العتيبي"), role: bi("Employee", "الموظفة"), female: true, side: "party", mobile: "+966 54 771 2216", nationalId: "1090472216" }, 1, "2026-10-22T10:10"),
-      faisal(2, "signed", "2026-10-22T14:45"),
+      faisal(1, "signed", "2025-12-02T10:40"),
+      signedBy({ initials: "TW", name: bi("Tawuniya provider relations", "علاقات مقدمي الخدمة · التعاونية"), role: bi("Tawuniya", "التعاونية"), side: "party", mobile: "+966 11 252 5800", nationalId: "1059902117" }, 2, "2025-12-09T12:15"),
     ],
     sent: true,
     locked: true,
-    pages: 4,
-    verifyCode: "CTR-5HN1",
+    pages: 20,
+    verifyCode: "CTR-9TW5",
     events: [],
   },
   {
     no: "CTR-26-022",
     kind: "partner",
     kindDetail: bi("crowns and bridges", "التيجان والجسور"),
-    party: { kind: "company", initials: "SD", name: bi("Smile Dental Lab", "مختبر سمايل للأسنان"), role: bi("Crowns and bridges", "التيجان والجسور"), cr: "1010398812", city: bi("Riyadh", "الرياض") },
+    // The list names what the contract covers (crowns and bridges); the company record says what Smile is (a dental lab).
+    party: { initials: SMILE.initials, name: SMILE.name, short: SMILE.short, role: bi("Crowns and bridges", "التيجان والجسور"), cr: SMILE.cr, city: SMILE.city, ref: SMILE.id },
     template: "partner-supplies",
     templateVersion: 2,
     version: 1,
     draftedAt: "2026-09-15",
-    draftedBy: "nora",
+    draftedBy: "abeer",
     start: "2026-10-01",
     end: "2027-09-30",
     autoRenew: true,
@@ -1454,7 +1451,7 @@ export const CONTRACTS: Contract[] = [
     clauses: CLAUSES.partner.slice(0, 2),
     files: [],
     signers: [
-      signedBy({ initials: "SD", name: bi("Smile Dental Lab", "مختبر سمايل للأسنان"), role: bi("Owner", "المالك"), side: "party", mobile: "+966 55 600 1820", nationalId: "1055418820" }, 1, "2026-09-20T12:00"),
+      signedBy({ initials: "SD", name: SMILE.name, role: bi("Owner", "المالك"), side: "party", mobile: "+966 55 600 1820", nationalId: "1055418820" }, 1, "2026-09-20T12:00"),
       faisal(2, "signed", "2026-09-21T09:30"),
     ],
     sent: true,
@@ -1467,12 +1464,12 @@ export const CONTRACTS: Contract[] = [
     no: "CTR-25-090",
     kind: "partner",
     kindDetail: bi("cleaning and waste", "النظافة والنفايات الطبية"),
-    party: { kind: "company", initials: "RF", name: bi("Rawabi Facility Services", "روابي للخدمات"), role: bi("Cleaning and waste", "النظافة والنفايات الطبية"), cr: "1010287744", city: bi("Riyadh", "الرياض") },
+    party: { initials: "RF", name: bi("Rawabi Facility Services", "روابي للخدمات"), role: bi("Cleaning and waste", "النظافة والنفايات الطبية"), cr: "1010287744", city: bi("Riyadh", "الرياض") },
     template: "partner-services",
     templateVersion: 1,
     version: 1,
     draftedAt: "2025-06-10",
-    draftedBy: "nora",
+    draftedBy: "abeer",
     start: "2025-07-01",
     end: "2027-06-30",
     autoRenew: true,
@@ -1491,44 +1488,42 @@ export const CONTRACTS: Contract[] = [
     events: [],
   },
   {
-    no: "CTR-25-071",
-    kind: "staff",
-    kindDetail: bi("employment", "عقد عمل"),
-    party: { kind: "employee", initials: "AZ", name: bi("Dr. Ahmed Zaki", "د. أحمد زكي"), short: bi("Dr. Ahmed", "د. أحمد"), role: bi("Consultant pediatrician", "استشاري أطفال"), nationalId: "2381920571", licence: { no: "19RM2210", validTo: "2027-02-28" }, ref: "zaki" },
-    template: "staff-doctors",
-    templateVersion: 3,
+    no: "CTR-25-102",
+    kind: "partner",
+    kindDetail: bi("patient transfer", "نقل المرضى"),
+    party: { initials: "HA", name: bi("Hala Ambulance", "هلا للإسعاف"), short: bi("Hala", "هلا"), role: bi("Patient transfer", "نقل المرضى"), cr: "1010462281", city: bi("Riyadh", "الرياض") },
+    template: "partner-transfer",
+    templateVersion: 1,
     version: 1,
-    draftedAt: "2025-02-10",
-    draftedBy: "nora",
-    department: bi("Pediatrics · Riyadh", "الأطفال · الرياض"),
-    start: "2025-03-01",
-    end: "2027-02-28",
+    draftedAt: "2025-08-12",
+    draftedBy: "abeer",
+    start: "2025-09-01",
+    end: "2027-08-31",
     autoRenew: true,
     noticeDays: 60,
-    terms: { staff: { basic: 28000, housing: 7000, transport: 3000, allowances: [{ label: bi("on-call", "مناوبات"), amount: 1500 }], probationDays: 90, hoursPerWeek: 48, leaveDays: 30, payDay: 27 } },
-    clauses: [],
+    terms: { partner: { pricing: bi("Monthly fee", "رسوم شهرية"), paymentDays: 30, serviceLevel: bi("Ambulance within 30 min", "الإسعاف خلال 30 دقيقة") } },
+    clauses: CLAUSES.partner.slice(0, 2),
     files: [],
     signers: [
-      signedBy({ initials: "AZ", name: bi("Dr. Ahmed Zaki", "د. أحمد زكي"), role: bi("Employee", "الموظف"), side: "party", mobile: "+966 50 812 0571", nationalId: "2381920571" }, 1, "2025-02-14T09:00"),
-      faisal(2, "signed", "2025-02-15T10:20"),
+      signedBy({ initials: "HA", name: bi("Hala Ambulance", "هلا للإسعاف"), role: bi("Operations manager", "مدير العمليات"), side: "party", mobile: "+966 55 818 2290", nationalId: "1050662281" }, 1, "2025-08-20T10:30"),
+      faisal(2, "signed", "2025-08-21T09:15"),
     ],
     sent: true,
     locked: true,
-    pages: 4,
-    verifyCode: "CTR-6ZK9",
+    pages: 5,
+    verifyCode: "CTR-5HL8",
     events: [],
   },
 ]
 
-/** Contracts beyond the design's rows (64 in all: 38 staff, 17 partners, 9 insurers). */
+/** Contracts beyond the design's rows (26 in all: 17 partners, 9 insurers). */
 export const OTHER_CONTRACTS = {
-  staff: 35,
-  partner: 14,
-  insurer: 7,
-  /** Of those, waiting for the other side's signature (To sign · 4 = 2 sample + 2 here). */
-  awaitingThem: 2,
+  partner: 12,
+  insurer: 6,
+  /** Of those, waiting for the other side's signature (To sign · 3 = 2 sample + 1 here). */
+  awaitingThem: 1,
   awaitingYou: 0,
-  /** Ending within 60 days (KPI "2 ending" = 1 sample + 1 here). */
+  /** Ending within 60 days (KPI "2 ending" = MedGulf + 1 here). */
   ending: 1,
 }
 
@@ -1560,162 +1555,49 @@ export const PATIENTS_PAID_SHARE = 38
 /* ------------------------------------------------------------------ new contract */
 
 /**
- * The contract templates library (brief §4 · Templates). A template has versions; only one is published at a time and
- * new contracts use it. Editing a published template makes a new draft version; publishing it archives the old one.
- * Clauses are stored in Arabic and English. HR owns Staff templates; the finance manager owns Partner and Insurer.
+ * The contract templates library (brief §4 · Templates), on the shared template engine (lib/contract-templates): a
+ * template has versions; only one is published at a time and new contracts use it. Editing a published template makes
+ * a new draft version; publishing it archives the old one. The finance manager owns the Partner and Insurer templates.
  */
-export type TemplateVersion = {
-  version: number
-  status: "published" | "draft" | "archived"
-  at: string
-  by: StaffKey
-  /** Signed contracts that stay on this (archived) version. */
-  signedOn?: number
-  /** Clauses added in this version (a draft can add to the published list). */
-  extraClauses?: Bi[]
-  /**
-   * The version's clauses as the template editor keeps them (title + text in Arabic and English, lock, flags). Missing
-   * on versions never opened in the editor: they're built from the template's clause titles.
-   */
-  clauses?: TemplateClause[]
-  /** Drafts: the version it started from, and when it was last saved (ISO, this session). */
-  basedOn?: number
-  savedAt?: string
-}
-
-/** A clause in a template version (template editor). Placeholders like {basic_salary} are filled from New contract. */
-export type TemplateClause = {
-  key: string
-  title: Bi
-  text: Bi
-  /** Locked in every contract: people drafting a contract can't remove or edit it. */
-  locked: boolean
-  /** Added in this version ("New" chip). */
-  isNew?: boolean
-  /** Highlight what changed since the previous version when the other side opens it. */
-  showChanges?: boolean
-}
-
-export type ContractTemplate = {
-  id: string
-  kind: ContractKind
-  name: Bi
-  /** The Terms card's subtitle in New contract ("Saudi Labor Law template · you can edit"). */
-  basis?: Bi
-  clauses: Bi[]
-  placeholders: string[]
-  languages: "both" | "ar" | "en"
-  firstSigner: "party" | "center"
-  /** Contracts made from the published version. */
-  usedIn: number
-  versions: TemplateVersion[]
-  /** Staff: a locum template (New contract preselects Locum). */
-  locum?: boolean
-  /** Copied from another template (Duplicate / New template "start from"). */
-  copyOf?: string
-}
-
-const STAFF_CORE = [
-  bi("The job", "الوظيفة"),
-  bi("Pay and benefits", "الراتب والمزايا"),
-  bi("Hours and leave", "الدوام والإجازات"),
-  bi("Probation", "فترة التجربة"),
-  bi("Confidentiality and patient data", "السرية وبيانات المرضى"),
-  bi("Ending the contract", "إنهاء العقد"),
-]
-const STAFF_PH = ["{employee_name}", "{national_id}", "{job_title}", "{clinic}", "{basic_salary}", "{start_date}"]
+export type TemplateVersion = EngineVersion<BillUserKey>
+export type { TemplateClause }
+export type ContractTemplate = EngineTemplate<ContractKind, BillUserKey>
 
 /**
- * Template editor · "Insert a blank": the blanks New contract fills, per type (staff as drawn; partner / insurer: their
- * template placeholders).
+ * Template editor · "Insert a blank": the blanks New contract fills, per type (partner as drawn in the v9.3 editor;
+ * insurer: its template placeholders).
  */
 export const INSERTABLE: Record<ContractKind, string[]> = {
-  staff: ["{employee_name}", "{job_title}", "{basic_salary}", "{housing}", "{transport}", "{start_date}", "{probation_days}"],
-  partner: ["{company_name}", "{cr_number}", "{contact_name}", "{pricing}", "{start_date}", "{end_date}"],
+  partner: ["{partner_name}", "{price_list}", "{discount}", "{payment_days}", "{start_date}", "{results_hours}"],
   insurer: ["{insurer_name}", "{cchi_licence}", "{discount}", "{copay}", "{preauth_rule}", "{start_date}"],
 }
 
 /** Clause text as written in the published templates (keyed by the English title; others start empty). */
 export const TEMPLATE_TEXTS: Record<string, Bi> = {
-  "The job": bi("{employee_name} works as {job_title} at {clinic}, reporting to the medical director.", "يشتغل {employee_name} {job_title} في {clinic}، ويرجع للمدير الطبي."),
-  "Pay and benefits": bi(
-    "The basic salary is {basic_salary} a month, plus {housing} for housing and {transport} for transport, paid by the 25th.",
-    "الراتب الأساسي {basic_salary} بالشهر، مع بدل سكن {housing} ومواصلات {transport}، وينزل قبل يوم 25."
+  Services: bi("The reference tests we send to {partner_name}, as listed in Annex A.", "التحاليل المرجعية اللي نرسلها لـ {partner_name}، حسب الملحق أ."),
+  Term: bi("1 year from {start_date}. Renews for the same term unless either side gives notice.", "سنة من {start_date}، ويتجدد لنفس المدة إلا إذا أشعر أحد الطرفين."),
+  "Prices and payment": bi("Prices follow {price_list} less {discount}. We pay within 45 days of the monthly invoice.", "الأسعار حسب {price_list} ناقص {discount}، وندفع خلال 45 يوم من الفاتورة الشهرية."),
+  "Turnaround and quality": bi(
+    "Routine results within {results_hours} hours, critical values phoned in within 1 hour. Accreditation kept valid.",
+    "النتائج العادية خلال {results_hours} ساعة، والقيم الحرجة يبلّغون عنها بالجوال خلال ساعة، ويبقى الاعتماد ساري."
   ),
-  "Hours and leave": bi("48 hours a week, Sunday to Thursday, with 30 days of annual leave and the official holidays.", "48 ساعة بالأسبوع من الأحد للخميس، مع 30 يوم إجازة سنوية والإجازات الرسمية."),
-  Probation: bi("A probation of {probation_days} days from {start_date}; either side can end the contract during it.", "فترة تجربة {probation_days} يوم من {start_date}، ويقدر أي طرف ينهي العقد خلالها."),
-  "Confidentiality and patient data": bi(
-    "Keeps patient information private under the PDPL and the center's policies, during and after the contract.",
-    "يحافظ على سرية بيانات المرضى حسب نظام حماية البيانات الشخصية وسياسات المجمع، خلال العقد وبعده."
-  ),
-  "Ending the contract": bi("30 days' written notice from either side, as the Labor Law sets out.", "إشعار كتابي قبل 30 يوم من أي طرف، حسب نظام العمل."),
+  "Patient data": bi("{partner_name} keeps patient information private under the PDPL and uses it only to run the tests.", "{partner_name} يحافظ على سرية بيانات المرضى حسب نظام حماية البيانات الشخصية، وما يستخدمها إلا للتحاليل."),
+  "Ending the contract": bi("30 days' written notice from either side. Samples already received are still tested and reported.", "إشعار كتابي قبل 30 يوم من أي طرف، والعينات اللي وصلت تنفحص وتطلع نتايجها."),
 }
-const PARTNER_PH = ["{company_name}", "{cr_number}", "{contact_name}", "{pricing}", "{start_date}", "{end_date}"]
+const PARTNER_PH = ["{partner_name}", "{cr_number}", "{price_list}", "{discount}", "{payment_days}", "{start_date}"]
 const INSURER_PH = ["{insurer_name}", "{cchi_licence}", "{discount}", "{copay}", "{preauth_rule}", "{start_date}"]
 
 export const TEMPLATE_LIBRARY: ContractTemplate[] = [
-  {
-    id: "staff-doctors",
-    kind: "staff",
-    name: bi("Employment · doctors", "عقد عمل · الأطباء"),
-    basis: bi("Saudi Labor Law template", "نموذج نظام العمل السعودي"),
-    clauses: STAFF_CORE,
-    placeholders: STAFF_PH,
-    languages: "both",
-    firstSigner: "party",
-    usedIn: 14,
-    versions: [
-      { version: 4, status: "published", at: "2026-11-03", by: "nora" },
-      { version: 3, status: "archived", at: "2025-09-10", by: "nora", signedOn: 9 },
-      { version: 2, status: "archived", at: "2025-03-01", by: "nora" },
-    ],
-  },
-  {
-    id: "staff-nurses",
-    kind: "staff",
-    name: bi("Employment · nurses and technicians", "عقد عمل · التمريض والفنيين"),
-    basis: bi("Saudi Labor Law template", "نموذج نظام العمل السعودي"),
-    clauses: STAFF_CORE,
-    placeholders: STAFF_PH,
-    languages: "both",
-    firstSigner: "party",
-    usedIn: 22,
-    versions: [
-      { version: 3, status: "published", at: "2026-09-12", by: "nora" },
-      { version: 2, status: "archived", at: "2025-06-01", by: "nora", signedOn: 17 },
-    ],
-  },
-  {
-    id: "staff-locum",
-    kind: "staff",
-    name: bi("Locum doctor", "تعاقد مؤقت · طبيب"),
-    basis: bi("Saudi Labor Law template", "نموذج نظام العمل السعودي"),
-    clauses: [
-      bi("The job", "الوظيفة"),
-      bi("Sessions and fees", "الجلسات والأتعاب"),
-      bi("Licence and insurance", "الرخصة والتأمين"),
-      bi("Confidentiality and patient data", "السرية وبيانات المرضى"),
-      bi("Ending the contract", "إنهاء العقد"),
-    ],
-    placeholders: STAFF_PH,
-    languages: "both",
-    firstSigner: "party",
-    usedIn: 4,
-    versions: [
-      { version: 2, status: "published", at: "2026-07-30", by: "nora" },
-      { version: 1, status: "archived", at: "2025-11-15", by: "nora", signedOn: 3 },
-    ],
-    locum: true,
-  },
   {
     id: "partner-reference-lab",
     kind: "partner",
     name: bi("Reference lab services", "خدمات المختبر المرجعي"),
     clauses: [
-      bi("The service", "الخدمة"),
+      bi("Services", "الخدمات"),
+      bi("Term", "المدة"),
       bi("Prices and payment", "الأسعار والدفع"),
-      bi("Results and turnaround", "النتائج ومدة الإنجاز"),
-      bi("Patient data protection", "حماية بيانات المرضى"),
+      bi("Turnaround and quality", "مدة النتائج والجودة"),
+      bi("Patient data", "بيانات المرضى"),
       bi("Ending the contract", "إنهاء العقد"),
     ],
     placeholders: PARTNER_PH,
@@ -1725,6 +1607,7 @@ export const TEMPLATE_LIBRARY: ContractTemplate[] = [
     versions: [
       { version: 3, status: "published", at: "2026-10-18", by: "faisal" },
       { version: 2, status: "archived", at: "2025-10-01", by: "faisal", signedOn: 2 },
+      { version: 1, status: "archived", at: "2025-01-15", by: "faisal" },
     ],
   },
   {
@@ -1753,6 +1636,34 @@ export const TEMPLATE_LIBRARY: ContractTemplate[] = [
     versions: [{ version: 1, status: "published", at: "2026-01-15", by: "faisal" }],
   },
   {
+    id: "partner-transfer",
+    kind: "partner",
+    name: bi("Patient transfer", "نقل المرضى"),
+    clauses: [bi("The service", "الخدمة"), bi("Response times", "أوقات الاستجابة"), bi("Prices and payment", "الأسعار والدفع"), bi("Ending the contract", "إنهاء العقد")],
+    placeholders: PARTNER_PH,
+    languages: "both",
+    firstSigner: "party",
+    usedIn: 1,
+    versions: [{ version: 1, status: "published", at: "2026-09-09", by: "abeer" }],
+  },
+  {
+    id: "partner-pharmacy",
+    kind: "partner",
+    name: bi("Outpatient pharmacy", "الصيدلية الخارجية"),
+    clauses: [
+      bi("The service", "الخدمة"),
+      bi("E-prescriptions through Wasfaty", "الوصفات الإلكترونية عبر وصفتي"),
+      bi("Prices and payment", "الأسعار والدفع"),
+      bi("Patient data", "بيانات المرضى"),
+      bi("Ending the contract", "إنهاء العقد"),
+    ],
+    placeholders: PARTNER_PH,
+    languages: "both",
+    firstSigner: "party",
+    usedIn: 0,
+    versions: [{ version: 1, status: "draft", at: BILL_TODAY, by: "abeer" }],
+  },
+  {
     id: "insurer-cchi",
     kind: "insurer",
     name: bi("Provider agreement · CCHI", "اتفاقية مقدم خدمة · المجلس"),
@@ -1772,7 +1683,7 @@ export const TEMPLATE_LIBRARY: ContractTemplate[] = [
     usedIn: 5,
     versions: [
       // The draft adds an eighth clause (the library shows 8 clauses for v3).
-      { version: 3, status: "draft", at: "2026-11-22", by: "faisal", extraClauses: [bi("Appeals on rejections", "الاعتراض على الرفض")] },
+      { version: 3, status: "draft", at: BILL_TODAY, by: "faisal", extraClauses: [bi("Appeals on rejections", "الاعتراض على الرفض")] },
       { version: 2, status: "published", at: "2026-08-20", by: "faisal" },
       { version: 1, status: "archived", at: "2024-11-01", by: "faisal", signedOn: 4 },
     ],
@@ -1794,18 +1705,6 @@ export const CLASS_OPTIONS: { key: string; label: Bi; classes: InsurerClass[] }[
   { key: "abc", label: bi("Classes A, B and C", "الفئات A و B و C"), classes: ["A", "B", "C"] },
   { key: "bc", label: bi("Classes B and C", "الفئتين B و C"), classes: ["B", "C"] },
 ]
-/** Staff: job titles HR offers (the HR job catalogue once it exists). */
-export const JOB_TITLES: Bi[] = [
-  bi("Specialist ophthalmologist", "أخصائي عيون"),
-  bi("Consultant cardiologist", "استشاري قلب"),
-  bi("Specialist dermatologist", "أخصائية جلدية"),
-  bi("Consultant pediatrician", "استشاري أطفال"),
-  bi("Staff nurse", "ممرضة"),
-  bi("Phlebotomist", "أخصائي سحب دم"),
-  bi("Lab technician", "فني مختبر"),
-  bi("Locum dentist", "طبيب أسنان متعاقد"),
-]
-
 export const PRICING_OPTIONS: { key: string; label: Bi }[] = [
   { key: "less10", label: bi("Their price list less 10%", "قائمة أسعارهم ناقص 10%") },
   { key: "less15", label: bi("Their price list less 15%", "قائمة أسعارهم ناقص 15%") },
@@ -1813,7 +1712,7 @@ export const PRICING_OPTIONS: { key: string; label: Bi }[] = [
   { key: "monthly", label: bi("Monthly fee", "رسوم شهرية") },
 ]
 
-/** People and companies the party picker searches (HR records and supplier / insurer registers, mocked). */
+/** Companies the party picker searches (the supplier / insurer registers, mocked). */
 export type PartyCandidate = Party & {
   id: string
   mobile: string
@@ -1822,149 +1721,48 @@ export type PartyCandidate = Party & {
   cchiLicence?: string
   /** Who signs for the company when it isn't the contact (insurers: the network director). */
   signatory?: { initials: string; name: Bi; role: Bi; mobile: string; nationalId: string; female?: boolean }
-  /** Papers on file that New contract attaches (SCFHS licence, BLS certificate). */
+  /** Papers on file that New contract attaches (price list, accreditation). */
   papers?: BillDocument[]
-  /** Staff: the clinic key they work in (Clinics core entity). */
-  clinic?: string
 }
 
+/** A partner from the shared partner record (lib/mock/partners), with who they sign through. */
+const fromOrg = (o: PartnerOrg, extra: Omit<PartyCandidate, keyof Party | "id"> & { contact?: Party["contact"] }): PartyCandidate => ({
+  id: `co-${o.id}`,
+  initials: o.initials,
+  name: o.name,
+  short: o.short,
+  role: o.role,
+  cr: o.cr,
+  city: o.city,
+  ref: o.id,
+  ...extra,
+})
+
 export const PARTY_CANDIDATES: Record<ContractKind, PartyCandidate[]> = {
-  staff: [
-    {
-      id: "emp-yousef",
-      kind: "employee",
-      initials: "YH",
-      name: bi("Dr. Yousef Al-Harbi", "د. يوسف الحربي"),
-      short: bi("Dr. Yousef", "د. يوسف"),
-      role: bi("Specialist ophthalmologist", "أخصائي عيون"),
-      nationalId: "1045528831",
-      licence: { no: "22R0041871", validTo: "2028-03-31" },
-      mobile: "+966 50 771 3204",
-      contactNationalId: "1045528831",
-      clinic: "eyes",
-      papers: [
-        { id: "yh-scfhs", kind: "licence", title: bi("SCFHS licence", "رخصة الهيئة"), file: "SCFHS-22R0041871.pdf", format: "PDF", detail: bi("410 KB", "410 KB"), validTo: "2028-03-31", status: "valid", version: 1 },
-        { id: "yh-bls", kind: "other", title: bi("BLS certificate", "شهادة الإنعاش BLS"), file: "BLS-Yousef.pdf", format: "PDF", detail: bi("220 KB", "220 KB"), validTo: "2027-06-30", status: "valid", version: 1 },
-      ],
-    },
-    {
-      id: "emp-amri",
-      kind: "employee",
-      initials: "YA",
-      name: bi("Yousef Al-Amri", "يوسف العمري"),
-      short: bi("Yousef", "يوسف"),
-      role: bi("Lab technician", "فني مختبر"),
-      nationalId: "1062281904",
-      licence: { no: "19R0087120", validTo: "2027-08-31" },
-      mobile: "+966 54 118 2203",
-      contactNationalId: "1062281904",
-    },
-    {
-      id: "emp-saleh",
-      kind: "employee",
-      initials: "YS",
-      name: bi("Dr. Yousef Al-Saleh", "د. يوسف الصالح"),
-      short: bi("Dr. Yousef", "د. يوسف"),
-      role: bi("Locum dentist", "طبيب أسنان متعاقد"),
-      nationalId: "1058830217",
-      licence: { no: "21R0033458", validTo: "2027-11-30" },
-      mobile: "+966 56 330 9182",
-      contactNationalId: "1058830217",
-    },
-    {
-      id: "emp-haddad",
-      kind: "employee",
-      initials: "OH",
-      name: bi("Dr. Omar Haddad", "د. عمر حداد"),
-      short: bi("Dr. Omar", "د. عمر"),
-      role: bi("Consultant cardiologist", "استشاري قلب"),
-      nationalId: "1056230118",
-      licence: { no: "21RC1102", validTo: "2028-03-31" },
-      mobile: "+966 50 611 2218",
-      contactNationalId: "1056230118",
-    },
-    {
-      id: "emp-harbi",
-      kind: "employee",
-      initials: "RH",
-      name: bi("Reem Al-Harbi", "ريم الحربي"),
-      short: bi("Reem", "ريم"),
-      female: true,
-      role: bi("Staff nurse", "ممرضة"),
-      nationalId: "1077410392",
-      licence: { no: "24RN3391", validTo: "2027-09-30" },
-      mobile: "+966 55 902 1176",
-      contactNationalId: "1077410392",
-    },
-    {
-      id: "emp-mutlaq",
-      kind: "employee",
-      initials: "SM",
-      name: bi("Dr. Sara Al-Mutlaq", "د. سارة المطلق"),
-      short: bi("Dr. Sara", "د. سارة"),
-      female: true,
-      role: bi("Specialist dermatologist", "أخصائية جلدية"),
-      nationalId: "1049920571",
-      licence: { no: "22RS0915", validTo: "2027-12-31" },
-      mobile: "+966 53 440 8812",
-      contactNationalId: "1049920571",
-    },
-  ],
   partner: [
-    {
-      id: "co-alborg",
-      kind: "company",
-      initials: "AB",
-      name: bi("Al Borg Diagnostics", "البرج للمختبرات"),
-      short: bi("Al Borg", "البرج"),
-      role: bi("Reference lab", "مختبر مرجعي"),
-      cr: "1010234567",
-      city: bi("Riyadh", "الرياض"),
+    fromOrg(PARTNER_ORGS.alborg, {
       contact: { name: bi("Majed Al-Ghamdi", "ماجد الغامدي"), role: bi("CEO", "الرئيس التنفيذي"), mobile: "+966 55 310 2290" },
       mobile: "+966 55 310 2290",
       contactNationalId: "1033829105",
-    },
-    // Choose the partner (drawn): Delta Medical Labs and Smile Dental Lab with these CRs.
-    {
-      id: "co-deltalabs",
-      kind: "company",
-      initials: "DL",
-      name: bi("Delta Medical Labs", "مختبرات دلتا الطبية"),
-      short: bi("Delta Labs", "مختبرات دلتا"),
-      role: bi("Reference lab", "مختبر مرجعي"),
-      cr: "1010778812",
-      city: bi("Riyadh", "الرياض"),
-      mobile: "",
-      contactNationalId: "",
-    },
-    {
-      id: "co-smile",
-      kind: "company",
-      initials: "SD",
-      name: bi("Smile Dental Lab", "مختبر سمايل للأسنان"),
-      short: bi("Smile Dental Lab", "مختبر سمايل"),
-      role: bi("Dental lab", "مختبر أسنان"),
-      cr: "1010551290",
-      city: bi("Riyadh", "الرياض"),
-      mobile: "",
-      contactNationalId: "",
-    },
-    {
-      id: "co-delta",
-      kind: "company",
-      initials: "DM",
-      name: bi("Delta Medical Supplies", "دلتا للمستلزمات الطبية"),
-      short: bi("Delta", "دلتا"),
-      role: bi("Medical supplies", "مستلزمات طبية"),
-      cr: "1010455120",
-      city: bi("Riyadh", "الرياض"),
-      contact: { name: bi("Sami Al-Otaibi", "سامي العتيبي"), role: bi("Sales manager", "مدير المبيعات"), mobile: "+966 50 220 4410" },
+    }),
+    // Choose the partner lists Al Borg, Delta, Smile (as drawn). New contract · Partner (drawn): Delta Medical Labs, Rami Al-Sayed signs first, two papers.
+    fromOrg(PARTNER_ORGS.deltalabs, {
+      contact: { name: bi("Rami Al-Sayed", "رامي السيد"), role: bi("CEO", "الرئيس التنفيذي"), mobile: "+966 55 418 7702" },
+      mobile: "+966 55 418 7702",
+      contactNationalId: "1047721093",
+      papers: [
+        { id: "dl-price", kind: "priceList", title: bi("Delta price list 2027", "قائمة أسعار دلتا 2027"), file: "Delta-price-list-2027.xlsx", format: "XLSX", detail: bi("980 KB", "980 KB"), status: "valid", version: 1 },
+        { id: "dl-cap", kind: "accreditation", title: bi("CAP accreditation", "اعتماد CAP"), file: "Delta-CAP-accreditation.pdf", format: "PDF", detail: bi("760 KB", "760 KB"), validTo: "2028-05-31", status: "valid", version: 1 },
+      ],
+    }),
+    fromOrg(PARTNER_ORGS.smile, { mobile: "", contactNationalId: "" }),
+    fromOrg(PARTNER_ORGS.gulfmed, {
+      contact: { name: bi("Omar Haddad", "عمر حداد"), role: bi("Service manager", "مدير الصيانة"), mobile: "+966 50 220 4410" },
       mobile: "+966 50 220 4410",
       contactNationalId: "1061183027",
-    },
+    }),
     {
       id: "co-radiology",
-      kind: "company",
       initials: "RR",
       name: bi("Riyadh Radiology Center", "مركز الرياض للأشعة"),
       short: bi("Riyadh Radiology", "مركز الرياض للأشعة"),
@@ -1979,7 +1777,6 @@ export const PARTY_CANDIDATES: Record<ContractKind, PartyCandidate[]> = {
   insurer: [
     {
       id: "ins-walaa",
-      kind: "company",
       initials: "WL",
       name: bi("Walaa Cooperative Insurance", "ولاء للتأمين التعاوني"),
       short: bi("Walaa", "ولاء"),
@@ -1995,7 +1792,6 @@ export const PARTY_CANDIDATES: Record<ContractKind, PartyCandidate[]> = {
     },
     {
       id: "ins-wataniya",
-      kind: "company",
       initials: "WT",
       name: bi("Wataniya Insurance", "الوطنية للتأمين"),
       short: bi("Wataniya", "الوطنية"),
@@ -2008,7 +1804,6 @@ export const PARTY_CANDIDATES: Record<ContractKind, PartyCandidate[]> = {
     },
     {
       id: "ins-gig",
-      kind: "company",
       initials: "GS",
       name: bi("GIG Saudi", "جي آي جي السعودية"),
       short: bi("GIG", "جي آي جي"),

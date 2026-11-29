@@ -48,7 +48,6 @@
     }
   },
   "kind": {
-    "staff": "Staff",
     "partner": "Partner",
     "insurer": "Insurer"
   },
@@ -418,13 +417,12 @@
   },
   "contracts": {
     "title": "Contracts",
-    "subtitle": "Staff, partners and insurers · signed with Nafath",
+    "subtitle": "Partners and insurers · signed with Nafath",
     "templates": "Templates",
     "search": "Search name or contract no…",
     "filter": {
       "label": "Contract type",
       "all": "All · {n}",
-      "staff": "Staff · {n}",
       "partner": "Partners · {n}",
       "insurer": "Insurers · {n}",
       "toSign": "To sign · {n}"
@@ -462,7 +460,6 @@
     "signNafath": "Sign with Nafath",
     "letterhead": "CR {cr} · {city} · {email}",
     "kindTitle": {
-      "staff": "Employment contract",
       "partner": "Partner contract",
       "insurer": "Provider agreement"
     },
@@ -477,16 +474,11 @@
     },
     "firstParty": "First party",
     "secondParty": "Second party",
-    "firstRole": "First party · employer",
-    "firstRoleCompany": "First party · provider",
+    "firstRole": "First party · the center",
     "secondRole": {
-      "staff": "Second party · employee",
-      "partner": "Second party · partner",
       "insurer": "Second party · insurer"
     },
     "represented": "Represented by {name}, {role}",
-    "employeeIds": "National ID {id} · SCFHS {licence}",
-    "employeeId": "National ID {id}",
     "companyIds": "CR {cr} · {city}",
     "clause": "{n}. {title}",
     "box": {
@@ -504,23 +496,23 @@
     "d": {
       "type": "Type",
       "typeValue": "{kind} · {detail}",
-      "department": "Department",
       "starts": "Starts",
       "ends": "Ends",
       "endsRenews": "{date} · renews",
-      "pay": "Pay",
-      "payValue": "{amount} a month",
       "pricing": "Pricing",
       "discount": "Discount",
       "preparedBy": "Prepared by",
-      "preparedValue": "{name} · {role}"
+      "preparedValue": "{name} · {role}",
+      "payWithin": "We pay within",
+      "days": "{n} days"
     },
     "attached": "Attached",
     "noFiles": "No files attached",
     "fileMeta": {
       "pages": "{format} · {n, plural, one {# page} other {# pages}}",
-      "ends": "{format} · ends {year}",
-      "plain": "{format}"
+      "ends": "{format} · ends {until}",
+      "plain": "{format}",
+      "sized": "{format} · {size}"
     },
     "downloadFile": "Download {name}",
     "activity": "Activity",
@@ -528,50 +520,36 @@
     "event": {
       "signed": "Signed by {name} with Nafath",
       "locked": "All signed · the document is locked",
-      "copies": "Copies sent to {to}",
+      "copies": "A copy went to {to}",
       "filed": "Filed in {place}",
       "drafted": "Drafted by {name}",
       "sent": "Sent to {name} by SMS"
     },
     "filedIn": {
-      "staff": "the HR file",
       "partner": "the partner's record",
       "insurer": "the insurer page"
     },
-    "copiesTo": {
-      "staff": "{party} and HR",
-      "partner": "{party} and finance",
-      "insurer": "{party} and finance"
-    },
-    "print": "Print"
+    "print": "Print",
+    "secondRoleDetail": "Second party · {detail}",
+    "kindTitleDetail": "{detail} contract",
+    "representedCr": "Represented by {name}, {role} · CR {cr}"
   },
   "sign": {
     "title": "Sign with Nafath",
     "text": "{no} · {kind}",
     "kindLower": {
-      "staff": "employment contract",
-      "partner": "partner contract",
       "insurer": "provider agreement"
     },
     "contract": "Contract",
     "contractValue": "{kind} · {no}",
     "kindShort": {
-      "staff": "Employment",
-      "partner": "Partner",
       "insurer": "Provider agreement"
-    },
-    "otherSide": {
-      "staff": "Employee",
-      "partner": "Partner",
-      "insurer": "Insurer"
     },
     "otherSigned": "{name} · signed {date}",
     "otherWaiting": "{name} · signs after you",
     "term": "Term",
     "termValue": "{n, plural, one {# year} other {# years}} from {date}",
     "termMonths": "{n, plural, one {# month} other {# months}} from {date}",
-    "pay": "Pay",
-    "payValue": "{amount} a month",
     "pricing": "Pricing",
     "read": "I read the whole contract ({clauses, plural, one {# clause} other {# clauses}}, {pages, plural, one {# page} other {# pages}})",
     "readError": "Tick this after reading the contract",
@@ -579,27 +557,9 @@
     "idHint": "From your profile",
     "info": "Nafath sends a request to your phone. The signature is saved with the time and your ID.",
     "cancel": "Cancel",
-    "send": "Send to Nafath",
-    "sending": "Sending…",
     "notYourTurn": "It isn't your turn to sign yet.",
-    "approveTitle": "Approve it in Nafath",
-    "approveText": "We sent a request to your phone",
-    "pick": "Pick this number in Nafath",
-    "expires": "Expires in {time}",
-    "step1": "Open the Nafath app on your phone",
-    "step2": "Tap the request from {center}",
-    "step3": "Pick {n} and confirm with your face or fingerprint",
-    "waiting": "Waiting for your approval… this updates by itself.",
-    "check": "Check again",
-    "expired": "The request expired",
-    "expiredText": "Nothing was signed. Send a new request to Nafath.",
-    "rejected": "The request was declined in Nafath",
-    "rejectedText": "Nothing was signed. Send a new request if that was a mistake.",
-    "again": "Send a new request",
-    "failed": "Nafath isn't answering",
-    "failedText": "Nothing was signed. Try again in a minute.",
     "toast": "Contract signed",
-    "toastAll": "{n, plural, =2 {Both sides signed} other {All # signed}} · copies sent to {to}",
+    "toastAll": "{n, plural, =2 {Both sides signed} other {All # signed}} · a copy went to {to}",
     "toastNext": "{name} signs next",
     "toastNextText": "Your signature is saved · they get the SMS link now"
   },
@@ -613,20 +573,16 @@
     "type": "Contract type",
     "typeText": "Picks the template, the fields and who signs",
     "kind": {
-      "staff": "Staff",
-      "staffText": "Employment or locum",
       "partner": "Partner",
       "partnerText": "Labs, suppliers, services",
       "insurer": "Insurer",
       "insurerText": "Provider agreement"
     },
     "party": {
-      "staff": "Employee",
       "partner": "Partner",
       "insurer": "Insurance company"
     },
     "partySearch": {
-      "staff": "Search by name, national ID or SCFHS number",
       "partner": "Search by name or CR number",
       "insurer": "Search by name or CCHI licence"
     },
@@ -634,11 +590,9 @@
     "partyPick": "Choose…",
     "change": "Change {name}",
     "companyLine": "{role} · CR {cr} · {city}",
-    "employeeLine": "{role} · SCFHS {licence}",
     "contact": "Their contact",
     "mobile": "Mobile",
     "nationalId": "National ID",
-    "licence": "SCFHS licence",
     "licenceValue": "{no} · ends {date}",
     "terms": "Terms",
     "termsText": "Filled from the template · you can edit",
@@ -650,17 +604,10 @@
     "payWithin": "We pay within",
     "payWithinValue": "{n} days of their invoice",
     "resultsWithin": "Results within",
-    "jobTitle": "Job title",
     "department": "Department",
-    "basic": "Basic",
-    "housing": "Housing",
-    "transport": "Transport",
     "allowance": "Other allowances",
     "monthly": "{amount} a month",
-    "probation": "Probation",
     "hours": "Hours a week",
-    "leave": "Annual leave",
-    "daysUnit": "{n} days",
     "discount": "Discount on our price list",
     "copay": "Patient co-pay",
     "cap": "Co-pay cap a visit",
@@ -690,12 +637,10 @@
     "summary": {
       "title": "Before you send",
       "kind": {
-        "staff": "Employment contract",
         "partner": "Partner contract",
         "insurer": "Insurer agreement"
       },
       "party": {
-        "staff": "Employee",
         "partner": "Partner",
         "insurer": "Insurer"
       },
@@ -703,7 +648,6 @@
       "termValue": "{n, plural, one {# year} other {# years}}{renews, select, yes { · renews} other {}}",
       "termMonths": "{n, plural, one {# month} other {# months}}{renews, select, yes { · renews} other {}}",
       "pricing": "Pricing",
-      "pay": "Pay",
       "discount": "Discount",
       "clauses": "Clauses",
       "papers": "Papers",
@@ -713,19 +657,12 @@
       "first": "{name} signs first. You'll see when {g, select, female {she opens it and signs} other {he opens it and signs}}.",
       "firstYou": "You sign first, then {name} gets the SMS link.",
       "none": "—",
-      "job": "Job",
-      "jobValue": "{job} · {employment}",
-      "years": "{n, plural, one {# year} other {# years}}",
-      "months": "{n, plural, one {# month} other {# months}}",
-      "termProbation": "{length} · {n}-day probation",
-      "payValue": "{amount} a month",
       "discountValue": "{pct} off our prices",
       "copay": "Co-pay",
       "copayCapped": "{pct} · up to {cap}",
       "preauth": "Pre-authorization",
       "payWithin": "They pay within",
       "days": "{n} days",
-      "firstStaff": "{name} signs first. HR adds {g, select, female {her} other {him}} to payroll once both sign.",
       "firstInsurer": "{name} signs first. Once both sign, {insurer} shows in Insurers and claims can go to them."
     },
     "error": {
@@ -736,12 +673,8 @@
       "pricing": "Choose the pricing",
       "starts": "Choose the start date",
       "ends": "Must be after the start date",
-      "basic": "Enter the basic salary",
-      "hours": "The Labor Law allows at most 48 hours a week",
       "signers": "Add at least the other side and the center's signatory",
       "summary": "Fill in the highlighted fields before sending",
-      "jobTitle": "Choose the job title",
-      "clinic": "Choose the clinic",
       "priceList": "Choose the price list",
       "percent": "Enter a percent from 0 to 100",
       "preauth": "Choose the pre-authorization rule"
@@ -752,31 +685,12 @@
     "sentToastText": "{name} gets the SMS link first",
     "noKind": "You can't draft this kind of contract",
     "insurerLine": "{role} · CCHI licence {licence} · {city}",
-    "clinic": "Clinic",
-    "employment": "Employment",
-    "employmentType": {
-      "full": "Full time",
-      "part": "Part time",
-      "locum": "Locum"
-    },
-    "employmentLower": {
-      "full": "full time",
-      "part": "part time",
-      "locum": "locum"
-    },
     "termsBasis": "{basis} · you can edit",
     "versionShort": "v{v}",
-    "workingHours": "Working hours",
-    "renewsOff": "Off · HR gets a reminder {n} days before the end",
     "priceList": "Price list",
     "discountPct": "Discount (%)",
     "discountHint": "Off our price list",
     "claimValue": "{n} days of the claim",
-    "payTitle": "Monthly pay",
-    "payText": "Goes to payroll after both sign",
-    "totalMonth": "Total a month",
-    "gosi": "Register with GOSI",
-    "gosiText": "From the start date",
     "shareTitle": "Patient share and approvals",
     "shareText": "Used on every invoice for their members",
     "copayPct": "Co-pay (%)",
@@ -785,10 +699,8 @@
     "preauth": "Pre-authorization",
     "nphies": "Send claims through NPHIES",
     "nphiesText": "In one batch every evening",
-    "papersStaff": "Licence and certificates · checked by HR",
     "papersInsurer": "{insurer} asks for these before they sign",
     "paperEnds": "ends {date}",
-    "employeeSigner": "{role} · {mobile}",
     "backInsurers": "Back to insurers",
     "sentInsurerToast": "Sent to {insurer} for signature",
     "insurerLineShort": "CCHI licence {licence} · {city}",
@@ -804,18 +716,15 @@
     "signerAddedCopy": "{name} gets a copy once everyone signs",
     "choose": {
       "title": {
-        "staff": "Choose the employee",
         "partner": "Choose the partner",
         "insurer": "Choose the insurer"
       },
       "search": "Search",
       "use": {
-        "staff": "Use this employee",
         "partner": "Use this company",
         "insurer": "Use this insurer"
       },
       "hint": {
-        "staff": "Not listed? Add them from Doctors or HR first.",
         "partner": "New company? Type its CR number and we fill the rest from the commercial register.",
         "insurer": "Only insurers licensed by CCHI show here."
       },
@@ -899,8 +808,8 @@
       "rejectedText": "{insurer} · {reason} · {amount}",
       "fix": "Fix",
       "sign": "Your signature · {name}",
-      "signText": "{kind} contract · {g, select, female {she signed} other {he signed}} {date}",
-      "signTextNone": "{kind} contract · your turn",
+      "signText": "{kind} · they signed {date}",
+      "signTextNone": "{kind} · your turn",
       "signBtn": "Sign",
       "ending": "{insurer} agreement ends in {n} days",
       "endingText": "Ends {date} · start the renewal",
@@ -918,13 +827,13 @@
   },
   "templates": {
     "title": "Templates",
+    "pageTitle": "Contract templates",
     "text": "Every new contract starts from one · signed contracts keep their version",
     "back": "Back to contracts",
     "search": "Search templates…",
     "filter": {
       "label": "Template type",
       "all": "All · {n}",
-      "staff": "Staff · {n}",
       "partner": "Partners · {n}",
       "insurer": "Insurers · {n}"
     },
@@ -959,7 +868,6 @@
       },
       "whoSigns": "Who signs",
       "first": {
-        "staff": "Employee first",
         "partner": "Partner first",
         "insurer": "Insurer first",
         "center": "We sign first"
@@ -994,17 +902,18 @@
     "createdToastText": "Add its clauses, then publish it",
     "dialog": {
       "title": "New template",
-      "text": "Starts as a draft",
+      "text": "Contract templates",
       "name": "Template name",
       "nameError": "Enter the template's name",
       "type": "Type",
       "from": "Start from",
       "blank": "Blank",
-      "copyOf": "A copy of {name}",
+      "copyOf": "Copy of {name} · v{v}",
       "bilingual": "Arabic and English side by side",
-      "note": "It starts as a draft. Only HR or the finance manager can publish it.",
+      "note": "It starts as a draft. Only the finance manager can publish it.",
       "cancel": "Cancel",
-      "create": "Create draft"
+      "create": "Create draft",
+      "namePh": "Home sample collection"
     }
   },
   "creditNote": {
@@ -1239,7 +1148,7 @@
     "back": "Back to invoices",
     "saveDraft": "Save draft",
     "issue": "Issue invoice",
-    "onlyBilling": "Only billing staff and the finance manager can issue invoices by hand. You can still save a draft.",
+    "onlyBilling": "Only the billing team and the finance manager can issue invoices by hand. You can still save a draft.",
     "patientTitle": "Patient and visit",
     "patientText": "Most invoices come from visits · use this for anything else",
     "patient": "Patient",
@@ -1398,7 +1307,7 @@
       "draftsOn": "Drafts on v{v}",
       "draftsValue": "{n} · we'll ask to update them",
       "draftsNone": "None",
-      "email": "Email HR and the clinic managers",
+      "email": "Email finance and the lab manager",
       "archived": "Version {v} is archived but kept, with every contract signed on it.",
       "cancel": "Cancel",
       "publish": "Publish"
@@ -1455,7 +1364,6 @@
       },
       "contracts": {
         "all": "All",
-        "staff": "Staff",
         "partner": "Partners",
         "insurer": "Insurers",
         "toSign": "To sign"

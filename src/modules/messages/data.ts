@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import { PARTNER_ORGS } from "@/lib/mock/partners"
 import type {
   AuditEvent,
   ChatMessage,
@@ -28,6 +29,8 @@ import type {
  */
 
 const bi = (en: string, ar: string): Bi => ({ en, ar })
+/** "Contract CTR-26-030" / "العقد CTR-26-030" — the number comes from the shared partner record (lib/mock/partners). */
+const contractLabel = (no: string): Bi => bi(`Contract ${no}`, `العقد ${no}`)
 
 /** Messages demo clock: Wednesday 25 Nov 2026 (the design's "today"; mail from 24 Nov reads as yesterday). */
 export const MSG_TODAY = "2026-11-25"
@@ -415,7 +418,7 @@ export const THREADS: Thread[] = [
     mailbox: "cardiology",
     folder: "inbox",
     subject: bi("Send-out results ready · 2 patients", "نتائج العينات الخارجية جاهزة · مريضين"),
-    sender: { name: bi("Al Borg Laboratories", "مختبرات البرج"), initials: "AB", tone: "success" },
+    sender: { name: PARTNER_ORGS.alborg.name, initials: PARTNER_ORGS.alborg.initials, tone: "success" },
     snippet: bi("Both are on the portal now.", "الثنتين موجودة في البوابة الحين."),
     partner: "alborg",
     unread: true,
@@ -426,7 +429,7 @@ export const THREADS: Thread[] = [
     messages: [
       {
         id: "m-alborg-1",
-        from: { name: bi("Send-out desk", "مكتب العينات الخارجية"), email: "sendout@alborg.example", org: bi("Al Borg Laboratories", "مختبرات البرج"), partner: "alborg" },
+        from: { name: bi("Send-out desk", "مكتب العينات الخارجية"), email: "sendout@alborg.example", org: PARTNER_ORGS.alborg.name, partner: "alborg" },
         to: [CARDIO],
         at: "2026-11-25T09:15",
         summary: bi("Send-out results ready · 2 patients", "نتائج العينات الخارجية جاهزة · مريضين"),
@@ -516,20 +519,20 @@ export const THREADS: Thread[] = [
     mailbox: "cardiology",
     folder: "inbox",
     subject: bi("Holter recorders due for service", "أجهزة الهولتر عليها صيانة"),
-    sender: { name: bi("Gulf Medical Supplies", "الخليج للمستلزمات الطبية"), initials: "GM", tone: "warning" },
+    sender: { name: PARTNER_ORGS.gulfmed.name, initials: PARTNER_ORGS.gulfmed.initials, tone: "warning" },
     snippet: bi("Two recorders are due on 1 Dec. Can we collect them Sunday?", "جهازين صيانتهم 1 ديسمبر. نقدر ناخذهم الأحد؟"),
     partner: "gulfmed",
     unread: true,
     flagged: true,
     assignee: { to: "khaled", by: "amal", at: "2026-11-21T09:30" },
-    links: [{ kind: "contract", ref: "CTR-26-022", label: bi("Contract CTR-26-022", "العقد CTR-26-022"), sub: bi("Gulf Medical Supplies · service", "الخليج للمستلزمات الطبية · الصيانة"), auto: true }],
+    links: [{ kind: "contract", ref: PARTNER_ORGS.gulfmed.contract, label: contractLabel(PARTNER_ORGS.gulfmed.contract), sub: bi("Gulf Medical Supplies · service", "الخليج للمستلزمات الطبية · الصيانة"), auto: true }],
     status: "waitingUs",
     lastAt: "2026-11-21T09:12",
     files: 0,
     messages: [
       {
         id: "m-gulf-1",
-        from: { name: bi("Omar Haddad", "عمر حداد"), email: "service@gulfmed.example", org: bi("Gulf Medical Supplies", "الخليج للمستلزمات الطبية"), partner: "gulfmed" },
+        from: { name: bi("Omar Haddad", "عمر حداد"), email: "service@gulfmed.example", org: PARTNER_ORGS.gulfmed.name, partner: "gulfmed" },
         to: [CARDIO],
         at: "2026-11-21T09:12",
         summary: bi("Holter recorders due for service", "أجهزة الهولتر عليها صيانة"),
@@ -1041,27 +1044,29 @@ export const PARTNERS: Partner[] = [
     id: "alborg",
     lastAt: "2026-11-25T09:15",
     openCount: 1,
-    initials: "AB",
+    initials: PARTNER_ORGS.alborg.initials,
     tone: "success",
-    name: bi("Al Borg Laboratories", "مختبرات البرج"),
+    name: PARTNER_ORGS.alborg.name,
     type: "lab",
     domains: ["alborg.example"],
     since: 2020,
     mainContact: bi("Send-out desk", "مكتب العينات الخارجية"),
-    linked: bi("Contract CTR-26-018", "العقد CTR-26-018"),
+    linked: contractLabel(PARTNER_ORGS.alborg.contract),
+    contract: PARTNER_ORGS.alborg.contract,
   },
   {
     id: "gulfmed",
     lastAt: "2026-11-24T14:10",
     openCount: 1,
-    initials: "GM",
+    initials: PARTNER_ORGS.gulfmed.initials,
     tone: "warning",
-    name: bi("Gulf Medical Supplies", "الخليج للمستلزمات الطبية"),
+    name: PARTNER_ORGS.gulfmed.name,
     type: "supplier",
     domains: ["gulfmed.example"],
     since: 2022,
     mainContact: bi("Omar Haddad · service", "عمر حداد · الصيانة"),
-    linked: bi("Contract CTR-26-022", "العقد CTR-26-022"),
+    linked: contractLabel(PARTNER_ORGS.gulfmed.contract),
+    contract: PARTNER_ORGS.gulfmed.contract,
   },
   {
     id: "moh",

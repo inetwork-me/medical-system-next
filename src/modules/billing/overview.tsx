@@ -16,10 +16,11 @@ import { contractHref, INVOICES_HREF, newContractHref } from "./href"
 import { formatMoney, round2, useMoney } from "./money"
 import { ltrRun } from "./parts"
 import { billCan } from "./roles"
-import { contractStatus, daysLeft, insurerStatus, nextSigner } from "./rules"
+import { contractStatus, daysLeft, insurerStatus } from "./rules"
 import { useBatchSent, useBillRole, useClaims, useContracts, useCreditNotes, useInsurers, useInvoices } from "./store"
 import { useRefundTo } from "./refund-approval"
 import { useBillText } from "./text"
+import { useContractTitle } from "./contract-title"
 
 /** Collected today = the day's takings before this session + the payments recorded in it today. */
 function useCollectedToday() {
@@ -223,7 +224,7 @@ export function NeedsAttention({
   onReview?: (cnNo: string) => void
 }) {
   const t = useTranslations("billing.overview.attention")
-  const tk = useTranslations("billing.sign.kindShort")
+  const titleOf = useContractTitle()
   const { b, date, locale, patient, insurerShort } = useBillText()
   const role = useBillRole()
   const money = useMoney()
@@ -290,8 +291,8 @@ export function NeedsAttention({
         tone: "warning",
         title: t("sign", { name: b(c.party.name) }),
         text: other?.signedAt
-          ? t("signText", { kind: tk(c.kind), g: other.female ? "female" : "male", date: dm(other.signedAt) })
-          : t("signTextNone", { kind: tk(c.kind) }),
+          ? t("signText", { kind: titleOf(c).title, date: dm(other.signedAt) })
+          : t("signTextNone", { kind: titleOf(c).title }),
         action: (
           <Button size="sm" variant="outline" onClick={() => onSign(c.no)}>
             {t("signBtn")}
@@ -331,12 +332,11 @@ export function NeedsAttention({
 
   if (on("contracts") && billCan(role, "allContracts"))
     for (const c of contracts.filter((x: Contract) => contractStatus(x) === "awaitingThem" && x.sentAt)) {
-      const next = nextSigner(c)
       items.push({
         key: `them-${c.no}`,
         icon: "clock",
         tone: "info",
-        title: t("them", { name: b(c.party.short ?? c.party.name), g: c.party.kind === "company" ? "female" : next?.female ? "female" : "male" }),
+        title: t("them", { name: b(c.party.short ?? c.party.name), g: "female" }),
         text: t("themText", { sent: dm(c.sentAt!), reminded: c.remindedAt ? dm(c.remindedAt) : "none" }),
         action: (
           <Button size="sm" variant="outline" asChild>

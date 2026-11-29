@@ -30,7 +30,7 @@ import {
   CREDIT_REASONS,
   REFUND_APPROVAL_LIMIT,
   REFUND_APPROVER,
-  STAFF,
+  BILL_USERS,
   insurerOf,
   type CreditEvent,
   type CreditNote,
@@ -182,7 +182,7 @@ export function CreditNoteDialog({
   const how = methods.includes(method as RefundMethod) ? (method as RefundMethod) : methods[0]
   // Over the limit the money always waits for the finance manager (nobody approves their own refund on the way out).
   const overLimit = a.refund > 0 && needsApproval(a.refund)
-  const approver = STAFF[REFUND_APPROVER]
+  const approver = BILL_USERS[REFUND_APPROVER]
   const limit = formatMoney(REFUND_APPROVAL_LIMIT, locale, { whole: true })
   const errors = { lines: lines.length === 0, reason: !reason }
   const invalid = errors.lines || errors.reason
@@ -558,7 +558,7 @@ function useCreditEventText(zatcaDone: boolean, c: CreditNote) {
     const name = e.byName ? b(e.byName) : ""
     if (e.kind === "issued") return t(zatcaDone ? "issued" : "issuedPending", { name })
     if (e.kind === "claimAdjusted") return t("claimAdjusted", { insurer: insurerShort(e.insurer ?? "") })
-    if (e.kind === "approvalRequested") return t("approvalRequested", { name, amount: money(c.refund?.amount ?? 0), approver: c.approval ? b(STAFF[c.approval.approver].name) : "" })
+    if (e.kind === "approvalRequested") return t("approvalRequested", { name, amount: money(c.refund?.amount ?? 0), approver: c.approval ? b(BILL_USERS[c.approval.approver].name) : "" })
     if (e.kind === "refundApproved") return t("refundApproved", { name })
     if (e.kind === "refundRejected") return t("refundRejected", { name })
     if (e.refund) return t(e.refund.receipt ? "refundedReceipt" : "refunded", { amount: money(e.refund.amount), how: t(`how.${e.refund.method}`) })
@@ -594,7 +594,7 @@ export function CreditNoteSide({ cn: c, inv }: { cn: CreditNote; inv: Invoice })
   const ap = c.approval
   const methodLabel = (m: RefundMethod) => (m === "card" ? t("dialog.method.cardTo", { brand: refundCard(inv)?.brand ?? "card" }) : t(`dialog.method.${m}`))
   const roleText = (r: { en: string; ar: string }) => (ar ? r.ar : r.en.toLowerCase())
-  const approver = ap ? STAFF[ap.approver] : undefined
+  const approver = ap ? BILL_USERS[ap.approver] : undefined
   const upTo = new Set([...(inv.credits ?? []).filter((x) => x.cn <= c.no).flatMap((x) => x.lines)])
   const pdf = () => toast.success(tp("done"), { description: tp("doneText") })
 

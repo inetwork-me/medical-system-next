@@ -422,9 +422,9 @@ function useSavedText() {
 }
 
 /**
- * Template editor (New version in the template preview): header "Employment · doctors · draft v5" with Save draft and
+ * Template editor (New version in the template preview): header "Reference lab services · draft v4" with Save draft and
  * Publish (mobile: fixed action bar); the clause list (300) beside the clause editor; tablet and mobile stacked.
- * A published or archived version opens read-only. HR owns Staff templates; the finance manager Partner and Insurer.
+ * A published or archived version opens read-only. The finance manager owns the Partner and Insurer templates.
  */
 export function TemplateEditorPage() {
   const t = useTranslations("billing.templateEditor")

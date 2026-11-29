@@ -27,7 +27,7 @@ import { useBatchSent, useBillRole, useClaims } from "./store"
 /*
  * Billing module tabs. Each tab is its frame (tabs + the header actions the design gives it) and its widgets.
  * Header actions follow the role: Export (billing, finance, signatory), New contract (whoever drafts contracts),
- * Send claims (billing staff).
+ * Send claims (the billing team).
  */
 
 /** Export (Overview, Invoices, Claims, Contracts): the dialog opens on the current tab's data. */
@@ -46,7 +46,7 @@ function ExportButton({ what }: { what: ExportWhat }) {
   )
 }
 
-/** New invoice (by hand): billing staff and the finance manager. */
+/** New invoice (by hand): the billing team and the finance manager. */
 function NewInvoiceButton() {
   const t = useTranslations("billing.actions")
   if (!billCan(useBillRole(), "newInvoice")) return null
@@ -63,15 +63,9 @@ function NewInvoiceButton() {
 function NewContractButton({ label = "newContract" }: { label?: "newContract" | "newAgreement" }) {
   const t = useTranslations("billing.actions")
   const role = useBillRole()
-  // New agreement → Insurer; New contract → Partner, or the first type this role drafts (HR: Staff).
+  // New agreement → Insurer; New contract → Partner, or Insurer when the role only drafts insurer agreements.
   const kind =
-    label === "newAgreement"
-      ? billCan(role, "draftInsurer") && "insurer"
-      : billCan(role, "draftPartner")
-        ? "partner"
-        : billCan(role, "draftStaff")
-          ? "staff"
-          : billCan(role, "draftInsurer") && "insurer"
+    label === "newAgreement" ? billCan(role, "draftInsurer") && "insurer" : billCan(role, "draftPartner") ? "partner" : billCan(role, "draftInsurer") && "insurer"
   if (!kind) return null
   if (!isTabEnabled("billing", "contracts")) return null
   return (

@@ -21,7 +21,7 @@ export function useLocaleSwitch() {
       const query = typeof window !== "undefined" ? window.location.search : ""
       // Signed in on the API: the choice is also saved on the account (D30). The address and the language cookie already
       // remember it in this browser, so a failed save is ignored.
-      if (mode === "api") void api.put("/api/language", { language: other }).catch(() => {})
+      if (mode === "api") void api.put("/api/me/language", { language: other }).catch(() => {})
       router.replace(`${pathname}${query}`, { locale: other })
     },
   }

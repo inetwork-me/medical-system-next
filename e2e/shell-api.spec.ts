@@ -94,7 +94,7 @@ for (const [locale, t] of [
 test("the language button keeps the page and the query, and saves the language on the account", async ({ page }) => {
   await signIn(page)
   await page.goto("/en/dashboard?x=1")
-  const save = page.waitForResponse((r) => r.url().endsWith("/api/language") && r.request().method() === "PUT")
+  const save = page.waitForResponse((r) => r.url().endsWith("/api/me/language") && r.request().method() === "PUT")
   await page.locator("header").first().getByRole("button", { name: en.language.switchLabel }).click()
   expect((await save).status()).toBe(200)
   await expect(page).toHaveURL(/\/ar\/dashboard\?x=1$/)

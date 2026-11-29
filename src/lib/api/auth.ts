@@ -74,3 +74,37 @@ export async function signOut() {
   await publicApi.post("/api/logout")
 }
 
+/** The reset code step (AUTH-06): the challenge the later calls use (kept in memory only), the tries and the wait, all from the API. */
+export type ResetStep = { challenge: string; triesLeft: number; resendIn: number }
+
+/**
+ * POST /api/auth/password/forgot. The reply is the same whether or not the account exists, so the page learns nothing about it.
+ * The code goes to the account's email (the queue sends it). Errors: too_many_requests (+ retryAfter: the hourly cap), validation.
+ */
+export async function requestReset(identifier: string): Promise<ResetStep> {
+  const raw = await publicApi.post<{ challenge?: string; tries_left?: number; resend_in?: number }>("/api/auth/password/forgot", { identifier })
+  if (!raw.challenge) throw new Error("Unexpected reset reply")
+  return { challenge: raw.challenge, triesLeft: raw.tries_left ?? 3, resendIn: raw.resend_in ?? 0 }
+}
+
+/**
+ * POST /api/auth/password/verify. A right code makes the API set the single-use reset token as an HttpOnly cookie; nothing comes back
+ * to keep. Errors: invalid_code (422, triesLeft), code_tries_exhausted (422, the code is dead: resend), code_expired (422), step_expired (401).
+ */
+export async function verifyResetCode(challenge: string, code: string): Promise<void> {
+  await publicApi.post("/api/auth/password/verify", { challenge, code })
+}
+
+/** POST /api/auth/password/resend. Errors: resend_wait (429, retryAfter), too_many_requests, step_expired. */
+export async function resendResetCode(challenge: string): Promise<{ triesLeft: number; resendIn: number }> {
+  const raw = await publicApi.post<{ tries_left?: number; resend_in?: number }>("/api/auth/password/resend", { challenge })
+  return { triesLeft: raw.tries_left ?? 3, resendIn: raw.resend_in ?? 0 }
+}
+
+/**
+ * POST /api/auth/password/reset. The reset token travels in the HttpOnly cookie from the code step, never through this code.
+ * The API does not sign the user in. Errors: reset_expired (401), password_reused (422), validation (422), too_many_requests.
+ */
+export async function resetPassword(password: string, confirmation: string): Promise<void> {
+  await publicApi.post("/api/auth/password/reset", { password, password_confirmation: confirmation })
+}

@@ -146,7 +146,7 @@ export function PlanCompact({ rec, addHref, className }: { rec: DentalRecord; ad
       }
       className={cn("max-md:p-4", className)}
       action={
-        <Button variant="ghost" size="sm" asChild className="max-md:hidden">
+        <Button variant="outline" size="sm" asChild className="max-md:hidden">
           <Link href={addHref}>
             <Icon name="add" size={16} />
             {t("add")}

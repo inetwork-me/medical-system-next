@@ -277,7 +277,7 @@ export function AppointmentsWidget({ className }: { className?: string }) {
       action={
         <>
           <IfModule id="appointments">
-            <Button variant="ghost" size="sm" asChild className="hidden md:inline-flex">
+            <Button variant="outline" size="sm" asChild className="hidden md:inline-flex">
               <Link href="/appointments">
                 {t("viewAll")}
                 <Icon name="arrow-right-1" size={16} />

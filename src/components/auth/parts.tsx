@@ -106,7 +106,7 @@ export function TextLink({ href, onClick, children }: { href?: string; onClick?:
 /** Ghost sm back link with a straight arrow (mirrors in Arabic), at the start of the column. */
 export function BackLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Button variant="ghost" size="sm" asChild className="-ms-3 self-start">
+    <Button variant="outline" size="sm" asChild className="self-start">
       <Link href={href}>
         <Icon name="arrow-left" size={20} />
         {children}

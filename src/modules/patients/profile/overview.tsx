@@ -350,7 +350,7 @@ export function FilesMini({ className }: { className?: string }) {
       title={t("filesMini.title")}
       description={t("filesMini.count", { count: record.files.length })}
       action={
-        <Button variant="ghost" size="sm" asChild>
+        <Button variant="outline" size="sm" asChild>
           <Link href={patientHref(patient.id, "files")}>
             {t("filesMini.all")}
             <Icon name="arrow-right-1" size={16} />
@@ -403,7 +403,7 @@ export function Notes({ className }: { className?: string }) {
       title={t("title")}
       description={notes.length ? t("description") : undefined}
       action={
-        <Button variant="ghost" size="sm" onClick={() => overlay.open({ kind: "note" })}>
+        <Button variant="outline" size="sm" onClick={() => overlay.open({ kind: "note" })}>
           <Icon name="add" size={16} />
           {t("add")}
         </Button>

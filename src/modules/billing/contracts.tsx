@@ -99,7 +99,7 @@ export function ContractsList({ onSign }: { onSign: (no: string) => void }) {
           </h2>
           <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
         </div>
-        <Button variant="ghost" size="sm" asChild>
+        <Button variant="outline" size="sm" asChild>
           <Link href={TEMPLATES_HREF}>
             <Icon name="note-2" size={24} />
             {t("templates")}

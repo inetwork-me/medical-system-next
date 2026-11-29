@@ -68,7 +68,7 @@ export function NotificationsButton() {
           ))}
         </ul>
         <div className="flex justify-center p-2.5">
-          <Button variant="ghost" size="sm">
+          <Button variant="outline" size="sm">
             {t("notifications.viewAll")}
           </Button>
         </div>

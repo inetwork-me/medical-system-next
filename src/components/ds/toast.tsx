@@ -216,7 +216,7 @@ export function ToastCard({
                 </Button>
               )}
               {secondaryAction && (
-                <Button variant="ghost" size="sm" onClick={secondaryAction.onClick}>
+                <Button variant="outline" size="sm" onClick={secondaryAction.onClick}>
                   {secondaryAction.label}
                 </Button>
               )}
@@ -224,7 +224,7 @@ export function ToastCard({
           )}
         </div>
         {compact && action && (
-          <Button variant="ghost" size="sm" className="shrink-0" onClick={action.onClick}>
+          <Button variant="outline" size="sm" className="shrink-0" onClick={action.onClick}>
             {action.label}
           </Button>
         )}

@@ -186,7 +186,7 @@ export function SecurityPage() {
         sub={t("security.networksSub")}
         end={
           edit ? (
-            <Button variant="ghost" size="sm" onClick={() => setAdding(true)}>
+            <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
               <Icon name="add" size={16} />
               {t("security.add")}
             </Button>

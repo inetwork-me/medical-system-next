@@ -65,7 +65,7 @@ export function OrderSide({ order: o }: { order: LabOrder }) {
         text={t("historyText")}
         action={
           linked && (
-            <Button variant="ghost" size="sm" asChild>
+            <Button variant="outline" size="sm" asChild>
               <Link href={patientHref(o.patient.patientId!)}>
                 {t("all")}
                 <Icon name="arrow-right-1" size={20} />

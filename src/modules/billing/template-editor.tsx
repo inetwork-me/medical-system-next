@@ -65,7 +65,7 @@ export function TemplateClausesList({
           <p className="text-xs text-muted-foreground">{t("text", { n: clauses.length })}</p>
         </div>
         {!readOnly && (
-          <Button variant="ghost" size="sm" onClick={onAdd}>
+          <Button variant="outline" size="sm" onClick={onAdd}>
             <Icon name="add" size={16} />
             {t("add")}
           </Button>

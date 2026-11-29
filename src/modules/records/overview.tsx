@@ -111,7 +111,7 @@ export function NotesToSign() {
           </h2>
           <p className="text-xs text-muted-foreground">{t("notesText")}</p>
         </div>
-        <Button variant="ghost" size="sm" asChild>
+        <Button variant="outline" size="sm" asChild>
           <Link href={notesHref("mine")}>{t("allNotes")}</Link>
         </Button>
       </header>

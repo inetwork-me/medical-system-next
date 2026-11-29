@@ -287,7 +287,7 @@ export function DiagnosesCard({ n, editable, onAdd }: { n: VisitNote; editable: 
       labelledBy="rec-dx"
       end={
         editable && (
-          <Button variant="ghost" size="sm" onClick={onAdd}>
+          <Button variant="outline" size="sm" onClick={onAdd}>
             <Icon name="add" size={18} />
             {t("addDiagnosis")}
           </Button>

@@ -181,7 +181,7 @@ function Today({ doctor: d, className }: { doctor: Doctor; className?: string })
       className={cn("gap-2 p-4 md:p-5", className)}
       action={
         <IfModule id="appointments">
-          <Button variant="ghost" size="sm" className="-me-2 shrink-0" asChild>
+          <Button variant="outline" size="sm" className="shrink-0" asChild>
             <Link href={`/appointments?view=day&date=${DOCTORS_TODAY}`}>
               {t("dayView")}
               <Icon name="arrow-right-1" size={16} />
@@ -320,7 +320,7 @@ function WorksIn({ doctor: d, className }: { doctor: Doctor; className?: string 
       className={cn("gap-2 p-5", className)}
       action={
         clinicsOn && (
-          <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => setAssigning(true)}>
+          <Button variant="outline" size="sm" className="shrink-0" onClick={() => setAssigning(true)}>
             <Icon name="add" size={16} />
             {tx("assign")}
           </Button>
@@ -409,7 +409,7 @@ function CredSummary({ doctor: d, className }: { doctor: Doctor; className?: str
       description={t("text", { n: due.length })}
       className={cn("gap-2 p-5", className)}
       action={
-        <Button variant="ghost" size="sm" className="-me-2 shrink-0" asChild>
+        <Button variant="outline" size="sm" className="shrink-0" asChild>
           <Link href={doctorHref(d.key, "credentials")}>
             {t("viewAll")}
             <Icon name="arrow-right-1" size={16} />
@@ -450,7 +450,7 @@ export function LeaveCard({ doctor: d, className }: { doctor: Doctor; className?
   return (
     <Widget title={t("title")} description={t("text", { year: DOCTORS_TODAY.slice(0, 4) })} className={cn("gap-3 p-5", className)}
       action={
-        <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => setRequesting(true)}>
+        <Button variant="outline" size="sm" className="shrink-0" onClick={() => setRequesting(true)}>
           <Icon name="add" size={16} />
           {tr("open")}
         </Button>

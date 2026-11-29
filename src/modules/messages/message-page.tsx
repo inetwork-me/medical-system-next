@@ -320,7 +320,7 @@ function ReplyCard({ th }: { th: Thread }) {
         <ActionMenu
           title={t("message.partnerTemplates")}
           trigger={
-            <Button variant="ghost">
+            <Button variant="outline">
               <Icon name="document-text" size={18} />
               {t("message.useTemplate")}
             </Button>
@@ -434,7 +434,7 @@ function WhoSees({ th }: { th: Thread }) {
         ]}
       />
       {shared && msgCan(role, "admin") && (
-        <Button variant="ghost" className={cn("w-fit")} asChild>
+        <Button variant="outline" className={cn("w-fit")} asChild>
           <Link href={mailboxHref(box.id)}>{t("message.mailboxAccess")}</Link>
         </Button>
       )}

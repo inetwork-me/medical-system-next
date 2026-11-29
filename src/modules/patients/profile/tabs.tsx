@@ -146,7 +146,7 @@ export function VisitsTab() {
       })}
       action={
         <IfModule id="appointments">
-          <Button variant="ghost" size="sm" onClick={() => overlay.open({ kind: "book" })}>
+          <Button variant="outline" size="sm" onClick={() => overlay.open({ kind: "book" })}>
             <Icon name="calendar-add" size={16} />
             {t("visits.book")}
           </Button>
@@ -318,7 +318,7 @@ export function PaymentsTab() {
           date: dates.monthYear(patient.registered),
         })}
         action={
-          <Button variant="ghost" size="sm" onClick={() => setDialog("statement")}>
+          <Button variant="outline" size="sm" onClick={() => setDialog("statement")}>
             <Icon name="printer" size={16} />
             {t("payments.statement")}
           </Button>
@@ -514,7 +514,7 @@ export function MedicalTab() {
             : undefined
         }
         action={
-          <Button variant="ghost" size="sm" onClick={() => overlay.open({ kind: "rx" })}>
+          <Button variant="outline" size="sm" onClick={() => overlay.open({ kind: "rx" })}>
             <Icon name="note-2" size={16} />
             {t("medical.prescribe")}
           </Button>
@@ -586,7 +586,7 @@ export function MedicalTab() {
           }
           action={
             r.labs && (
-              <Button variant="ghost" size="sm" onClick={() => overlay.open({ kind: "viewer", file: "__labs" })}>
+              <Button variant="outline" size="sm" onClick={() => overlay.open({ kind: "viewer", file: "__labs" })}>
                 <Icon name="document-download" size={16} />
                 PDF
               </Button>
@@ -791,7 +791,7 @@ export function ActivityTab() {
         name: b(patient.name).split(" ")[0],
       })}
       action={
-        <Button variant="ghost" size="sm" loading={exports.busy} onClick={() => exports.activityCsv(patient, shown, (k) => t(`status.${k}`))}>
+        <Button variant="outline" size="sm" loading={exports.busy} onClick={() => exports.activityCsv(patient, shown, (k) => t(`status.${k}`))}>
           {!exports.busy && <Icon name="export" size={16} />}
           {t("activity.export")}
         </Button>

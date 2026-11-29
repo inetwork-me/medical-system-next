@@ -688,7 +688,7 @@ function ClausesSection({ f, patch }: { f: ContractForm; patch: (p: Partial<Cont
       title={t("clauses")}
       description={t("clausesText", { n: on, total: f.clauses.length })}
       action={
-        <Button variant="ghost" size="sm" onClick={() => setAdding(true)}>
+        <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
           <Icon name="add" size={20} />
           {t("addClause")}
         </Button>
@@ -838,7 +838,7 @@ function SignersSection({ f, patch, errors }: { f: ContractForm; patch: (p: Part
       title={t("signers")}
       description={t("signersText")}
       action={
-        <Button variant="ghost" size="sm" onClick={() => setAdding(true)}>
+        <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
           <Icon name="user-add" size={24} />
           {t("addSigner")}
         </Button>

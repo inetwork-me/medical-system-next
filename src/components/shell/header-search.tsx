@@ -55,7 +55,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
           className="flex-1"
           aria-label={tc("search")}
         />
-        <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+        <Button type="button" variant="outline" size="sm" onClick={onClose}>
           {tc("close")}
         </Button>
       </form>

@@ -154,7 +154,7 @@ function Members({ box, onEdit, onAdd }: { box: Mailbox; onEdit: (staff: string)
       title={t("mailbox.people")}
       sub={t("mailbox.peopleSub", { address: box.address, n: rows.length })}
       action={
-        <Button variant="ghost" onClick={onAdd}>
+        <Button variant="outline" onClick={onAdd}>
           <Icon name="user-add" size={18} />
           {t("actions.addPeople")}
         </Button>

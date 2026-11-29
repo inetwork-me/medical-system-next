@@ -160,13 +160,13 @@ export function RequestProgress({ r, onRelease }: { r: RecordsRequest; onRelease
                 </span>
               </span>
               {isCur && canWork && s !== "released" && (
-                <Button variant="ghost" size="sm" onClick={() => markDone(s)}>
+                <Button variant="outline" size="sm" onClick={() => markDone(s)}>
                   <Icon name="tick-circle" size={18} />
                   {t("markDone")}
                 </Button>
               )}
               {isCur && s === "released" && onRelease && canRelease(r) && recCan(role, "release") && (
-                <Button variant="ghost" size="sm" onClick={onRelease}>
+                <Button variant="outline" size="sm" onClick={onRelease}>
                   <Icon name="send-2" size={18} />
                   {t("releaseNow")}
                 </Button>

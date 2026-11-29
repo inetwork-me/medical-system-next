@@ -163,7 +163,7 @@ function Members({ room, onAdd }: { room: ChatRoom; onAdd?: () => void }) {
       sub={t("conv.membersSub", { n: room.memberCount, roles: rolesText })}
       action={
         onAdd && (
-          <Button variant="ghost" onClick={onAdd}>
+          <Button variant="outline" onClick={onAdd}>
             <Icon name="user-add" size={18} />
             {t("actions.add")}
           </Button>

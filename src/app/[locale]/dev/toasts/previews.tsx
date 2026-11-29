@@ -111,7 +111,7 @@ export function ToastPreviews() {
           <Button variant="outline" size="sm" onClick={() => promise(true)}>
             promise → error
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => toast.dismiss()}>
+          <Button variant="outline" size="sm" onClick={() => toast.dismiss()}>
             dismiss all
           </Button>
         </div>

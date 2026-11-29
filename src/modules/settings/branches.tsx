@@ -98,7 +98,7 @@ export function BranchesPage() {
                   <td className="px-3 py-2.5">{badge(br)}</td>
                   <td className="px-4 py-2.5">
                     <div className="flex items-center justify-end gap-2">
-                      <Button variant="ghost" size="sm" asChild>
+                      <Button variant="outline" size="sm" asChild>
                         <Link href={`/settings/modules?branch=${br.key}`}>{t("sections.modules")}</Link>
                       </Button>
                       {edit && (

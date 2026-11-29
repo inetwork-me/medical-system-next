@@ -400,7 +400,7 @@ export function Gallery() {
               <PopoverDescription>{L("Short content tied to the trigger; closes on outside click.", "محتوى قصير مرتبط بالزر، يتسكّر لما تضغط برّا.")}</PopoverDescription>
             </PopoverContent>
           </Popover>
-          <Button variant="ghost" asChild>
+          <Button variant="outline" asChild>
             <a href={`/${ar ? "ar" : "en"}/dev/toasts`}>Toasts (sheet 12) →</a>
           </Button>
         </div>

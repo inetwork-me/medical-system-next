@@ -113,7 +113,7 @@ export function InvoicesList({ onCollect }: { onCollect: (no: string) => void })
           </h2>
           <p className="text-xs text-muted-foreground">{pending ? t("subtitlePending", { month, n: pending }) : t("subtitle", { month })}</p>
         </div>
-        <Button variant="ghost" size="sm" onClick={() => void pdf(rows)}>
+        <Button variant="outline" size="sm" onClick={() => void pdf(rows)}>
           <Icon name="document-download" size={24} />
           {t("downloadAll")}
         </Button>

@@ -203,7 +203,7 @@ function SharedBoxes({ onNew }: { onNew: () => void }) {
       title={t("accounts.shared")}
       sub={t("accounts.sharedSub")}
       action={
-        <Button variant="ghost" onClick={onNew}>
+        <Button variant="outline" onClick={onNew}>
           <Icon name="add" size={18} />
           {t("actions.new")}
         </Button>

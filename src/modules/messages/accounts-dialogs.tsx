@@ -648,7 +648,7 @@ export function EditAccessDialog({ mailbox, staff, onOpenChange }: { mailbox: Ma
       <CheckRow label={p ? t("editAccess.tell", { name: firstName(p.key) }) : t("editAccess.tellAnyone")} checked={tell} onChange={setTell} />
       {current && p && (
         <div className="flex flex-col gap-1.5 border-t pt-3">
-          <Button variant="ghost" className="w-fit text-destructive hover:text-destructive" onClick={remove} disabled={lastManager}>
+          <Button variant="outline" className="w-fit text-destructive hover:text-destructive" onClick={remove} disabled={lastManager}>
             <Icon name="trash" size={18} />
             {t("editAccess.remove")}
           </Button>

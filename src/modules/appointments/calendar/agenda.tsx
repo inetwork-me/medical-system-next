@@ -81,7 +81,7 @@ export function Agenda({ date, doctors, onPick }: { date: string; doctors: Docto
       ) : (
         <>
           {done.length > 0 && !earlier && (
-            <Button variant="ghost" size="sm" className="w-fit self-center text-muted-foreground" onClick={() => setEarlier(true)}>
+            <Button variant="outline" size="sm" className="w-fit self-center text-muted-foreground" onClick={() => setEarlier(true)}>
               {t("earlier", { count: done.length })}
             </Button>
           )}

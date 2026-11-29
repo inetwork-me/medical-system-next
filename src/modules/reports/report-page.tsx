@@ -229,7 +229,7 @@ export function ReportViewer({ report: r }: { report: SavedReport }) {
                     </td>
                     <td className="py-3 pe-4 text-end">
                       {href && (
-                        <Button size="sm" variant="ghost" asChild>
+                        <Button size="sm" variant="outline" asChild>
                           <Link href={href} aria-label={t("openLabel", { group: b(x.label) })}>
                             {t("open")}
                           </Link>

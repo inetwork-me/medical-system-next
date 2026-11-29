@@ -272,12 +272,12 @@ function DetailsSheet({ a, open: isOpen, onOpenChange, onAction }: { a: LiveAppo
           </Button>
         )}
         {(open(a) || a.status === "arrived") && (
-          <Button variant="ghost" size="sm" onClick={() => onAction("cancel")}>
+          <Button variant="outline" size="sm" onClick={() => onAction("cancel")}>
             {t("details.cancelAppt")}
           </Button>
         )}
         {f.p && (
-          <Button variant="ghost" size="sm" asChild>
+          <Button variant="outline" size="sm" asChild>
             <Link href={patientHref(f.p.id)}>{t("details.openFile")}</Link>
           </Button>
         )}

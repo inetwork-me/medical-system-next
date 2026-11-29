@@ -50,7 +50,7 @@ function DoctorsCard({ clinic: c }: { clinic: Clinic }) {
       description={t("text", { n: c.doctors.length })}
       className="gap-4 p-4 md:p-5"
       action={
-        <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => setAdding(true)}>
+        <Button variant="outline" size="sm" className="shrink-0" onClick={() => setAdding(true)}>
           <Icon name="add" size={16} />
           {t("add")}
         </Button>

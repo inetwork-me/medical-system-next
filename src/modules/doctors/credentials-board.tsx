@@ -112,7 +112,7 @@ export function CredentialsBoard() {
         className="gap-4 p-4 md:p-5"
         action={
           due.length > 0 && (
-            <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={remindAll}>
+            <Button variant="outline" size="sm" className="shrink-0" onClick={remindAll}>
               <Icon name="sms" size={16} />
               {t("remindAll")}
             </Button>
@@ -150,7 +150,7 @@ export function CredentialsBoard() {
                       <td className="pe-4">
                         {credStatus(r.c) !== "valid" && (
                           <div className="flex items-center justify-end gap-2">
-                            <Button variant="ghost" size="sm" onClick={remind}>
+                            <Button variant="outline" size="sm" onClick={remind}>
                               <Icon name="sms" size={16} />
                               {t("remind")}
                             </Button>

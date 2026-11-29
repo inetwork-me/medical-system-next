@@ -225,7 +225,7 @@ export function HoursEditorBody({
         <Field label={t("appliesFrom")} required error={appliesError} className="min-w-0 flex-1">
           {(p) => <DatePicker {...p} value={e.applies ? fromIso(e.applies) : undefined} onChange={(v) => e.setApplies(v ? isoOf(v) : "")} placeholder="dd/mm/yyyy" />}
         </Field>
-        <Button variant="ghost" onClick={e.copySunday} className="self-start @xl/eh:self-end">
+        <Button variant="outline" onClick={e.copySunday} className="self-start @xl/eh:self-end">
           <Icon name="copy" size={24} />
           {t("copy")}
         </Button>

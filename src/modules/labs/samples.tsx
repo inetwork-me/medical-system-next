@@ -103,7 +103,7 @@ export function CollectionQueue({ onCollect }: { onCollect: (no: string) => void
       text={t("text", { n: queue.length, rooms })}
       action={
         labCan(role, "collect") && (
-          <Button variant="ghost" size="sm" onClick={callNext} disabled={!queue.length}>
+          <Button variant="outline" size="sm" onClick={callNext} disabled={!queue.length}>
             <Icon name="call-calling" size={24} />
             {t("callNext")}
           </Button>
@@ -222,7 +222,7 @@ export function SampleTracker() {
       text={t("text", c)}
       action={
         labCan(role, "receive") && (
-          <Button variant="ghost" size="sm" onClick={() => setScanning(true)}>
+          <Button variant="outline" size="sm" onClick={() => setScanning(true)}>
             <Icon name="scan-barcode" size={24} />
             {t("scan")}
           </Button>

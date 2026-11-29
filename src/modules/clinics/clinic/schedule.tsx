@@ -71,7 +71,7 @@ function Hours({ clinic: c, className }: { clinic: Clinic; className?: string })
       description={t("text")}
       className={cn("gap-2 p-4 md:p-5", className)}
       action={
-        <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={copyAll}>
+        <Button variant="outline" size="sm" className="shrink-0" onClick={copyAll}>
           <Icon name="copy" size={16} />
           {t("copy")}
         </Button>
@@ -169,7 +169,7 @@ function AddShift({ shifts, onAdd }: { shifts: string[]; onAdd: (s: string) => v
       }}
     >
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="sm">
+        <Button variant="outline" size="sm">
           <Icon name="add" size={16} />
           {t("addShift")}
         </Button>
@@ -247,7 +247,7 @@ function Closures({ clinic: c, className }: { clinic: Clinic; className?: string
       description={t("text")}
       className={cn("gap-2 p-4 md:p-5", className)}
       action={
-        <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => setAdding(true)}>
+        <Button variant="outline" size="sm" className="shrink-0" onClick={() => setAdding(true)}>
           <Icon name="add" size={16} />
           {t("add")}
         </Button>

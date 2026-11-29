@@ -106,7 +106,7 @@ function PatientsCard({ doctor: d }: { doctor: Doctor }) {
       description={t(d.female ? "textF" : "text")}
       className="gap-4 p-4 md:p-5"
       action={
-        <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={exportList}>
+        <Button variant="outline" size="sm" className="shrink-0" onClick={exportList}>
           <Icon name="export" size={16} />
           {t("export")}
         </Button>

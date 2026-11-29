@@ -283,7 +283,7 @@ function People({ p, onAdd }: { p: Partner; onAdd: () => void }) {
       title={t("partner.people", { name: short })}
       sub={people.length ? t("partner.contactsN", { n: people.length }) : t("partner.noContacts")}
       action={
-        <Button variant="ghost" onClick={onAdd}>
+        <Button variant="outline" onClick={onAdd}>
           <Icon name="user-add" size={18} />
           {t("actions.add")}
         </Button>

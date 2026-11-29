@@ -191,7 +191,7 @@ function Queue({ clinic: c, className }: { clinic: Clinic; className?: string })
       className={cn("gap-2 p-5", className)}
       action={
         <IfModule id="appointments">
-          <Button variant="ghost" size="sm" className="-me-2 shrink-0" asChild>
+          <Button variant="outline" size="sm" className="shrink-0" asChild>
             <Link href="/appointments/waiting-room">
               {t("waitingRoom")}
               <Icon name="arrow-right-1" size={16} />

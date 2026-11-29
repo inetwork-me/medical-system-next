@@ -293,7 +293,7 @@ export function NewPatientWizard() {
         <div ref={top} className="hidden scroll-mt-24 items-center justify-end gap-3 md:flex">
           {!done && (
             <div className="flex items-center gap-2">
-              <Button variant="ghost" onClick={saveDraft}>
+              <Button variant="outline" onClick={saveDraft}>
                 <Icon name="document-download" size={20} />
                 {t("saveDraft")}
               </Button>
@@ -728,7 +728,7 @@ function Review({ onEdit }: { onEdit: (s: Step) => void }) {
               </h2>
               <p className="text-xs text-muted-foreground">{t("new.step", { n: c.n })}</p>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => onEdit(c.n)}>
+            <Button variant="outline" size="sm" onClick={() => onEdit(c.n)}>
               <Icon name="edit-2" size={16} />
               {t("new.review.edit")}
             </Button>
@@ -845,7 +845,7 @@ function Success({ mrn, name, sms, onAnother }: { mrn: string; name: string; sms
             <Icon name="user-add" size={20} />
             {t("done.another")}
           </Button>
-          <Button size="lg" variant="ghost" asChild>
+          <Button size="lg" variant="outline" asChild>
             <Link href="/patients">
               <Icon name="arrow-left" size={20} />
               {t("done.list")}

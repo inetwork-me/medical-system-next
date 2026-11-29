@@ -226,7 +226,7 @@ export function BuilderSteps({
         {statusOff ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="w-fit">
+              <Button variant="outline" size="sm" className="w-fit">
                 <Icon name="add" size={16} />
                 {t("filter.add")}
               </Button>
@@ -237,7 +237,7 @@ export function BuilderSteps({
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (
-          <Button variant="ghost" size="sm" className="w-fit" onClick={onFilters}>
+          <Button variant="outline" size="sm" className="w-fit" onClick={onFilters}>
             <Icon name="add" size={16} />
             {t("filter.add")}
           </Button>

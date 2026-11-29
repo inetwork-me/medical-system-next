@@ -178,7 +178,7 @@ export function TodaysOrders({ onCollect }: { onCollect: (no: string) => void })
           <p className="text-xs text-muted-foreground">{t("subtitle", { date: `${dates.weekdayShort(LAB_TODAY)} ${dates.dayMonth(LAB_TODAY)}` })}</p>
         </div>
         {labCan(role, "print") && (
-          <Button variant="ghost" size="sm" onClick={printLabels}>
+          <Button variant="outline" size="sm" onClick={printLabels}>
             <Icon name="printer" size={24} />
             {t("printLabels")}
           </Button>

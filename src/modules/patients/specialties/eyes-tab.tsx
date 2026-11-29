@@ -318,7 +318,7 @@ function ExamHistory({ id, exams }: { id: string; exams: EyeExam[] }) {
       description={t("description", { count: exams.length, doctor: b(exams[0].doctor) })}
       action={
         exams.length > 1 && (
-          <Button variant="ghost" size="sm" asChild className="max-md:hidden">
+          <Button variant="outline" size="sm" asChild className="max-md:hidden">
             <Link href={specialtyHref.eyeCompare(id)}>
               <Icon name="presention-chart" size={16} />
               {t("compare")}

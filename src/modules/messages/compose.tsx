@@ -400,7 +400,7 @@ export function ComposePage() {
             ))}
             <div>
               {attachMenu(
-                <Button variant="ghost" className="-ms-2">
+                <Button variant="outline">
                   <Icon name="paperclip-2" size={18} />
                   {t("compose.attach")}
                 </Button>

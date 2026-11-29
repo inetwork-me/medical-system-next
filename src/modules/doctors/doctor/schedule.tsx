@@ -80,7 +80,7 @@ function WeekHours({ doctor: d, className }: { doctor: Doctor; className?: strin
       description={t("text", { h: totalHours(week) })}
       className={cn("gap-2 p-4 md:p-5", className)}
       action={
-        <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => setEditing(true)}>
+        <Button variant="outline" size="sm" className="shrink-0" onClick={() => setEditing(true)}>
           <Icon name="edit-2" size={16} />
           {t("edit")}
         </Button>

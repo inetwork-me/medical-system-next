@@ -105,7 +105,7 @@ function Cards({ col, items }: { col: Col; items: LiveAppointment[] }) {
         ))}
       </ul>
       {col === "done" && items.length > DONE_FIRST && (
-        <Button variant="ghost" size="sm" className="self-center" onClick={() => setAll((v) => !v)}>
+        <Button variant="outline" size="sm" className="self-center" onClick={() => setAll((v) => !v)}>
           {all ? t("showLess") : t("showAll", { count: items.length })}
         </Button>
       )}

@@ -86,7 +86,7 @@ export function DentalChartWorkspace() {
                 options={(["permanent", "mixed", "baby"] as const).map((k) => ({ value: k, label: t(`dentition.${k}`) }))}
                 className="max-xl:hidden"
               />
-              <Button variant="ghost" onClick={() => setHistory(true)} className="ms-auto max-xl:hidden">
+              <Button variant="outline" onClick={() => setHistory(true)} className="ms-auto max-xl:hidden">
                 <Icon name="clock" size={20} />
                 {t("history")}
               </Button>

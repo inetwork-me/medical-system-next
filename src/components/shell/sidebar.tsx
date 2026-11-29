@@ -8,10 +8,9 @@ import { Link } from "@/i18n/navigation"
 import { NAV_GROUPS, type ModuleDef } from "@/config/modules"
 import { activeTab, visibleModules, moduleHome, moduleTabs } from "@/lib/modules"
 import { bi } from "@/lib/mock/bi"
-import { NAV_BADGES } from "@/lib/mock/shell"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { useSessionUser } from "./session"
+import { useNavBadges, useSessionUser } from "./session"
 import { useNav } from "./use-shell"
 
 /**
@@ -118,6 +117,7 @@ function NavRow({
 
 function SidebarModule({ m, active, onNavigate }: { m: ModuleDef; active: boolean; onNavigate?: () => void }) {
   const { label, tabLabel, pathname } = useNav()
+  const badges = useNavBadges()
   const tabs = moduleTabs(m)
   // Expanded by default while the module is active; the user's own toggle wins after that.
   const [override, setOverride] = React.useState<boolean | null>(null)
@@ -126,7 +126,7 @@ function SidebarModule({ m, active, onNavigate }: { m: ModuleDef; active: boolea
   const id = React.useId()
 
   if (tabs.length < 2) {
-    return <NavRow href={moduleHome(m)} icon={m.icon} label={label(m)} active={active} count={NAV_BADGES[m.id]} onNavigate={onNavigate} />
+    return <NavRow href={moduleHome(m)} icon={m.icon} label={label(m)} active={active} count={badges[m.id]} onNavigate={onNavigate} />
   }
 
   const current = active ? activeTab(m, pathname) : undefined
@@ -142,7 +142,7 @@ function SidebarModule({ m, active, onNavigate }: { m: ModuleDef; active: boolea
       >
         <Icon name={m.icon} size={20} variant={active ? "bold" : "linear"} />
         <span className="min-w-0 flex-1 truncate text-start">{label(m)}</span>
-        <CountPill count={NAV_BADGES[m.id]} />
+        <CountPill count={badges[m.id]} />
         <Icon name={open ? "arrow-down" : "arrow-right-1"} size={16} />
       </button>
       <div id={id} hidden={!open} className="ps-5.5">

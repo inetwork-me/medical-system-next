@@ -16,7 +16,7 @@ import { SESSION_COOKIE, isPublicPath } from "./lib/session"
  *  2. Pages: the /en · /ar prefix (next-intl).
  *  3. Route protection: HIS_AUTH_MODE=api (the default) checks the signed `his_session` cookie (HMAC + expiry, no network call);
  *     "mock" keeps the old `ms_session` check, for working without the API. A signed-in visitor of a sign-in page goes to
- *     the dashboard.
+ *     the dashboard; the entry route `/en` does the same without a page in between.
  *  4. Security headers on every page: a Content-Security-Policy with a fresh nonce, and HSTS on https.
  * Variables (server only): HIS_API_URL, HIS_SESSION_COOKIE_KEY, HIS_AUTH_MODE. See .env.example.
  */
@@ -67,6 +67,13 @@ export default async function proxy(req: NextRequest) {
   if ((routing.locales as readonly string[]).includes(maybeLocale)) {
     const path = "/" + rest.join("/")
     const signedIn = await isSignedIn(req)
+    // Entry route (DASH-02): `/en` goes straight to the dashboard when signed in, to sign in when not; no page flashes in between.
+    if (path === "/" && authMode() === "api") {
+      const url = req.nextUrl.clone()
+      url.pathname = `/${maybeLocale}/${signedIn ? "dashboard" : "login"}`
+      url.search = ""
+      return withSecurityHeaders(NextResponse.redirect(url), csp, https)
+    }
     if (!isPublicPath(path) && !signedIn) {
       const url = req.nextUrl.clone()
       url.pathname = `/${maybeLocale}/login`

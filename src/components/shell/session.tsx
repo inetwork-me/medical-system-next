@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl"
 
 import { getCurrentUser, onSessionEnded, setForbiddenHandler, type CurrentUser } from "@/lib/api"
 import type { AuthMode } from "@/lib/auth-mode"
-import { SESSION_USER } from "@/lib/mock/shell"
+import type { ModuleId } from "@/config/modules"
+import { NAV_BADGES, SESSION_USER } from "@/lib/mock/shell"
 import { clearSignedIn, writeSignedIn } from "@/lib/permissions"
 import { toSessionUser, type SessionUser } from "@/lib/session-user"
 import { accessFor } from "@/modules/settings/access"
@@ -13,6 +14,20 @@ import { EmptyState, LoadingState } from "@/components/ds/states"
 import { Button } from "@/components/ui/button"
 
 const Ctx = React.createContext<SessionUser>(SESSION_USER)
+const ModeCtx = React.createContext<AuthMode>("mock")
+
+/** `api` when the shell runs on the real session; `mock` for the sample build (and outside the app shell). */
+export const useAuthMode = () => React.useContext(ModeCtx)
+
+/**
+ * Sample data in the shell (patients, notifications, count pills) shows in `mock` mode only. In `api` mode those modules
+ * are not built yet, so their controls stay visible and switched off (D49) instead of showing made-up numbers as real.
+ */
+export const useSampleData = () => useAuthMode() === "mock"
+
+/** Count pills and dots on Appointments and Messages: the sample numbers in `mock` mode, none in `api` mode (their modules are not built yet). */
+export const useNavBadges = (): Partial<Record<ModuleId, number>> => (useSampleData() ? NAV_BADGES : NO_BADGES)
+const NO_BADGES: Partial<Record<ModuleId, number>> = {}
 
 /** The signed-in user the shell shows: the API's answer in `api` mode, the design's sample user in `mock` mode. */
 export const useSessionUser = () => React.useContext(Ctx)
@@ -24,8 +39,18 @@ export const useSessionUser = () => React.useContext(Ctx)
  * In `mock` mode it does nothing and the sample user stays.
  */
 export function SessionProvider({ mode, children }: { mode: AuthMode; children: React.ReactNode }) {
-  if (mode === "mock") return <Ctx.Provider value={SESSION_USER}>{children}</Ctx.Provider>
-  return <ApiSession>{children}</ApiSession>
+  if (mode === "mock") {
+    return (
+      <ModeCtx.Provider value="mock">
+        <Ctx.Provider value={SESSION_USER}>{children}</Ctx.Provider>
+      </ModeCtx.Provider>
+    )
+  }
+  return (
+    <ModeCtx.Provider value="api">
+      <ApiSession>{children}</ApiSession>
+    </ModeCtx.Provider>
+  )
 }
 
 /** GET /api/user, and take the permission snapshot the app enforces (the role matrix by role name). */

@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
+import { useSampleData } from "./session"
+import { UnavailableTip } from "./unavailable-tip"
 
 /**
  * Header quick search (prototype: Input → "Search results", anchored bottomLeft on desktop/tablet,
@@ -119,7 +121,25 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
 /** Desktop / tablet: input-looking trigger in the header; results drop down under it. */
 export function HeaderSearch({ className }: { className?: string }) {
   const th = useTranslations("shell.header")
+  const ta = useTranslations("common.availability")
   const [open, setOpen] = React.useState(false)
+  // Patient search waits for the Patients module on the API (D49): the box stays, switched off, with no sample patients.
+  if (!useSampleData()) {
+    return (
+      <UnavailableTip className={cn("flex cursor-not-allowed rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", className)}>
+        <button
+          type="button"
+          disabled
+          aria-label={`${th("searchPlaceholder")} · ${ta("notAvailable")}`}
+          className="flex h-9 w-full items-center gap-2 rounded-md border border-input bg-card px-3 text-start text-sm text-muted-foreground opacity-50 shadow-xs"
+        >
+          <Icon name="search-normal-1" size={16} />
+          <span className="truncate lg:hidden">{th("searchShort")}</span>
+          <span className="hidden truncate lg:inline">{th("searchPlaceholder")}</span>
+        </button>
+      </UnavailableTip>
+    )
+  }
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverAnchor asChild>

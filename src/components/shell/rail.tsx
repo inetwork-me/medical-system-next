@@ -7,12 +7,11 @@ import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { NAV_GROUPS, type ModuleDef } from "@/config/modules"
 import { activeTab, visibleModules, moduleHome, moduleTabs } from "@/lib/modules"
-import { NAV_BADGES } from "@/lib/mock/shell"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { useSessionUser } from "./session"
+import { useNavBadges, useSessionUser } from "./session"
 import { useNav } from "./use-shell"
 
 /**
@@ -88,12 +87,13 @@ function RailLink({ href, icon, label, active, dot, destructive }: { href: strin
 
 function RailModule({ m, active }: { m: ModuleDef; active: boolean }) {
   const { label, tabLabel, pathname } = useNav()
+  const badges = useNavBadges()
   const side = useEndSide()
   const tabs = moduleTabs(m)
   const [open, setOpen] = React.useState(false)
 
   if (tabs.length < 2) {
-    return <RailLink href={moduleHome(m)} icon={m.icon} label={label(m)} active={active} dot={!!NAV_BADGES[m.id]} />
+    return <RailLink href={moduleHome(m)} icon={m.icon} label={label(m)} active={active} dot={!!badges[m.id]} />
   }
 
   const current = active ? activeTab(m, pathname) : undefined
@@ -102,7 +102,7 @@ function RailModule({ m, active }: { m: ModuleDef; active: boolean }) {
       <PopoverTrigger asChild>
         <button type="button" aria-label={label(m)} data-active={active || undefined} className={railItem}>
           <Icon name={m.icon} size={20} variant={active ? "bold" : "linear"} />
-          <Dot show={!!NAV_BADGES[m.id]} />
+          <Dot show={!!badges[m.id]} />
         </button>
       </PopoverTrigger>
       <PopoverContent side={side} align="start" sideOffset={12} className="w-55 gap-0.5 rounded-lg p-1 shadow-md">

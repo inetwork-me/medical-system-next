@@ -10,6 +10,8 @@ import { Icon } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
 import { Drawer, DrawerBody, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { useSampleData } from "./session"
+import { UnavailableTip } from "./unavailable-tip"
 
 const TONE: Record<NotificationItem["tone"], string> = {
   info: "bg-info-soft text-info-soft-foreground",
@@ -46,7 +48,19 @@ function NotificationRow({ n, shaded }: { n: NotificationItem; shaded: boolean }
 /** Desktop / tablet: bell → anchored panel (380 wide, rounded-xl, shadow-lg) with header, list, footer. */
 export function NotificationsButton() {
   const t = useTranslations("shell")
+  const ta = useTranslations("common.availability")
+  const sample = useSampleData()
   const { items, unread, markAll } = useNotifications()
+  // Notifications wait for their own module on the API (D49): the bell stays, switched off, with no sample items or dot.
+  if (!sample) {
+    return (
+      <UnavailableTip>
+        <Button variant="ghost" size="icon" disabled aria-label={`${t("header.notifications")} · ${ta("notAvailable")}`}>
+          <Icon name="notification" size={24} />
+        </Button>
+      </UnavailableTip>
+    )
+  }
   return (
     <Popover>
       <PopoverTrigger asChild>

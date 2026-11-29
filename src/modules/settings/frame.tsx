@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import { MobileActionBar, PageContainer } from "@/components/shell/page"
 import { usePageTitle } from "@/components/shell/page-title"
 import { canOpenSection } from "./access"
+import { useSampleData } from "@/components/shell/session"
 import { attentionDots } from "./checks"
 import { INNER_PARENT, SECTION_GROUPS, SECTIONS, sectionById, type InnerPage, type SectionDef, type SectionId } from "./sections"
 import { useUsers, useZatcaUnits } from "./store"
@@ -64,7 +65,10 @@ function Dot({ className }: { className?: string }) {
 function SettingsMenu({ active, className }: { active: SectionId; className?: string }) {
   const { t } = useSetText()
   const allowed = useAllowedSections()
-  const dots = attentionDots(useUsers(), useZatcaUnits())
+  const sample = useSampleData()
+  const counted = attentionDots(useUsers(), useZatcaUnits())
+  // The dots count sample users and sample ZATCA units: in api mode no dot (D49).
+  const dots: ReturnType<typeof attentionDots> = sample ? counted : {}
   const item = (s: SectionDef) => {
     const on = s.id === active
     return (

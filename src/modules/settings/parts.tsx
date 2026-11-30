@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import type { Scope } from "@/lib/permissions"
@@ -88,6 +89,13 @@ const MIN = 60_000
 const toMs = (iso: string) => Date.parse(`${iso}:00Z`)
 
 /** User labels: role line, branches, last active ("Now", "5 min ago", "Yesterday"), 2-step badge, gender for ICU selects. */
+/** SMS is not connected yet (D49): texts that mention it carry this label. */
+export function useSmsOff() {
+  const { t } = useSetText()
+  const common = useTranslations("common")
+  return t("invite.smsOff", { reason: common("availability.thirdParty") })
+}
+
 export function useUserText() {
   const x = useSetText()
   const { t, b, dates, l } = x

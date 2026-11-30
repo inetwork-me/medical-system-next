@@ -3,27 +3,29 @@
 import * as React from "react"
 import { useSearchParams } from "next/navigation"
 
+import { useTranslations } from "next-intl"
+
 import { cn } from "@/lib/utils"
 import { Link, useRouter } from "@/i18n/navigation"
-import { csvBlob, saveBlob } from "@/lib/export/files"
 import { Icon } from "@/components/ds/icon"
 import { Segmented } from "@/components/ds/segmented"
+import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
+import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { canEditSection } from "./access"
-import { inviteExpires, userCounts } from "./checks"
+import { inviteExpires } from "./checks"
 import { ORG, SET_TODAY } from "./data"
 import { SettingsFrame } from "./frame"
 import { Initials, SetCard, TwoStepBadge, useUserText } from "./parts"
 import { InviteDialog } from "./people-dialogs"
-import { nowStamp, updateUser, useUsers, writeAudit } from "./store"
+import { nowStamp, updateUser, writeAudit } from "./store"
 import type { SetUser } from "./users-data"
+import { useUserSource } from "./users-source"
 
 export type UserFilter = "all" | "active" | "invited" | "no2fa"
-const FIRST = 7
-const MORE = 20
 
 export const userHref = (id: string) => `/settings/users/user?id=${encodeURIComponent(id)}`
 
@@ -40,45 +42,43 @@ export function resendInvite(u: SetUser) {
 export function UsersPage() {
   const x = useUserText()
   const { t, b, n, l } = x
+  const tc = useTranslations("common.actions")
   const router = useRouter()
   const params = useSearchParams()
-  const users = useUsers()
-  const c = userCounts(users)
   const edit = canEditSection("users")
   const [filter, setFilter] = React.useState<UserFilter>(() => (["active", "invited", "no2fa"].includes(params.get("filter") ?? "") ? (params.get("filter") as UserFilter) : "all"))
   const [q, setQ] = React.useState("")
-  const [shown, setShown] = React.useState(FIRST)
   const [invite, setInvite] = React.useState(false)
-
-  const words = q.trim().toLowerCase().replace(/\s+/g, "")
-  const rows = users.filter((u) => {
-    if (filter === "active" && u.status !== "active") return false
-    if (filter === "invited" && u.status !== "invited") return false
-    if (filter === "no2fa" && !(u.status === "active" && !u.twoStep)) return false
-    if (!words) return true
-    return [u.name.en, u.name.ar, u.email, u.mobile].join(" ").toLowerCase().replace(/\s+/g, "").includes(words)
-  })
-  const visible = rows.slice(0, shown)
+  const source = useUserSource(filter, q)
+  const c = source.counts
+  const visible = source.rows
+  // The user page is not on the API yet: on the real session a row cannot be opened (never a link that bounces).
+  const canOpen = !source.live
 
   const pick = (f: UserFilter) => {
     setFilter(f)
-    setShown(FIRST)
     router.replace(f === "all" ? "/settings/users" : `/settings/users?filter=${f}`, { scroll: false })
   }
-  const exportRows = () => {
-    const head = ["Name", "Email", "Mobile", "Role", "Branches", "2-step", "Status", "Last active"]
-    const body = rows.map((u) => [u.name.en, u.email, u.mobile, u.roles.join(" + ") + (u.title ? ` · ${u.title.en}` : ""), u.branches === "all" ? "All branches" : u.branches.join(", "), u.twoStep ? "On" : "Off", u.status, u.lastActive ?? ""])
-    saveBlob(csvBlob(head, body), `users-${SET_TODAY}.csv`)
-    writeAudit({ kind: "export", what: { en: `Exported ${rows.length} users`, ar: `صدّر ${rows.length} مستخدم` }, where: "users" })
+  const exportRows = async () => {
+    if (!(await source.exportCsv())) {
+      toast.error(t("users.errExport"), { retry: () => void exportRows() })
+      return
+    }
     toast.info(t("toasts.exported"), { description: t("toasts.exportedText") })
   }
-  const more = () => {
-    const add = Math.min(MORE, rows.length - shown)
-    setShown((s) => s + MORE)
+  const more = async () => {
+    const add = await source.more()
+    if (add === null) {
+      toast.error(t("users.errMore"), { retry: () => void more() })
+      return
+    }
     toast.info(t("toasts.moreLoaded", { n: add }), { description: t("toasts.moreLoadedText") })
   }
-  const resend = (u: SetUser) => {
-    resendInvite(u)
+  const resend = async (u: SetUser) => {
+    if (!(await source.resend(u))) {
+      toast.error(t("users.errResend"), { retry: () => void resend(u) })
+      return
+    }
     toast.success(t("toasts.inviteSent"), { description: t("toasts.inviteSentText") })
   }
 
@@ -94,12 +94,12 @@ export function UsersPage() {
       section="users"
       actions={
         <>
-          <Button variant="outline" onClick={exportRows}>
+          <Button variant="outline" onClick={() => void exportRows()} disabled={source.state !== "ready"}>
             <Icon name="export" size={20} />
             {t("users.export")}
           </Button>
           {edit && (
-            <Button onClick={() => setInvite(true)}>
+            <Button onClick={() => setInvite(true)} disabled={source.state !== "ready"}>
               <Icon name="user-add" size={20} />
               {t("users.invite")}
             </Button>
@@ -119,10 +119,7 @@ export function UsersPage() {
             <Icon name="search-normal-1" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={q}
-              onChange={(e) => {
-                setQ(e.target.value)
-                setShown(FIRST)
-              }}
+              onChange={(e) => setQ(e.target.value)}
               placeholder={t("users.search")}
               aria-label={t("users.search")}
               className="ps-9"
@@ -139,10 +136,18 @@ export function UsersPage() {
           />
         </div>
 
-        {visible.length === 0 ? (
+        {source.state === "error" ? (
+          <EmptyState icon="danger" title={t("users.loadError")} actions={<Button onClick={source.reload}>{tc("tryAgain")}</Button>} />
+        ) : source.state === "loading" ? (
+          <div className="overflow-hidden rounded-lg border" role="status" aria-busy="true" aria-label={t("users.loading")}>
+            {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+              <SkeletonRow key={i} cells={[120, 80, 60, 40]} className={i === 6 ? "border-b-0" : undefined} />
+            ))}
+          </div>
+        ) : visible.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">{t("users.none")}</p>
         ) : (
-          <>
+          <div aria-busy={source.busy} className={cn("flex flex-col gap-4", source.busy && "opacity-60 transition-opacity")}>
             {/* Desktop table */}
             <div className="hidden overflow-hidden rounded-lg border xl:block">
               <table className="w-full table-fixed text-sm">
@@ -165,9 +170,13 @@ export function UsersPage() {
                         <div className="flex min-w-0 items-center gap-3">
                           <Initials user={u} />
                           <div className="flex min-w-0 flex-col">
-                            <Link href={userHref(u.id)} className="truncate font-medium text-foreground hover:underline">
-                              {b(u.name)}
-                            </Link>
+                            {canOpen ? (
+                              <Link href={userHref(u.id)} className="truncate font-medium text-foreground hover:underline">
+                                {b(u.name)}
+                              </Link>
+                            ) : (
+                              <span className="truncate font-medium text-foreground">{b(u.name)}</span>
+                            )}
                             <span className="truncate text-xs text-muted-foreground">{l(u.email)}</span>
                           </div>
                         </div>
@@ -182,13 +191,19 @@ export function UsersPage() {
                       </td>
                       <td className="px-4 py-3 text-end">
                         {u.status === "invited" && edit ? (
-                          <Button variant="outline" size="sm" onClick={() => resend(u)}>
+                          <Button variant="outline" size="sm" onClick={() => void resend(u)}>
                             {t("users.resend")}
                           </Button>
-                        ) : (
+                        ) : canOpen ? (
                           <Button variant="outline" size="sm" asChild>
                             <Link href={userHref(u.id)}>{t("users.open")}</Link>
                           </Button>
+                        ) : (
+                          <UnavailableTip>
+                            <Button variant="outline" size="sm" disabled>
+                              {t("users.open")}
+                            </Button>
+                          </UnavailableTip>
                         )}
                       </td>
                     </tr>
@@ -201,7 +216,7 @@ export function UsersPage() {
             <ul className="flex flex-col divide-y xl:hidden">
               {visible.map((u) => (
                 <li key={u.id}>
-                  <Link href={userHref(u.id)} className="flex items-center gap-3 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                  <RowLink open={canOpen} href={userHref(u.id)}>
                     <Initials user={u} />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="truncate text-sm font-medium text-foreground">{b(u.name)}</span>
@@ -224,25 +239,36 @@ export function UsersPage() {
                         )
                       )}
                     </span>
-                    <Icon name="arrow-right-1" size={20} className="shrink-0 text-foreground" />
-                  </Link>
+                    {canOpen && <Icon name="arrow-right-1" size={20} className="shrink-0 text-foreground" />}
+                  </RowLink>
                 </li>
               ))}
             </ul>
 
             <div className="flex items-center gap-3 max-xl:flex-col xl:justify-between">
-              <p className="hidden text-xs text-muted-foreground xl:block">{t("users.showing", { shown: n(visible.length), total: n(rows.length) })}</p>
-              {shown < rows.length && (
-                <Button variant="outline" onClick={more} className="max-xl:w-full">
+              <p className="hidden text-xs text-muted-foreground xl:block">{t("users.showing", { shown: n(visible.length), total: n(source.total) })}</p>
+              {source.hasMore && (
+                <Button variant="outline" onClick={() => void more()} className="max-xl:w-full">
                   {t("users.showMore")}
                 </Button>
               )}
             </div>
-          </>
+          </div>
         )}
       </SetCard>
-      {invite && <InviteDialog onOpenChange={setInvite} />}
+      {invite && <InviteDialog source={source} onOpenChange={setInvite} />}
     </SettingsFrame>
+  )
+}
+
+/** A mobile row: a link to the user page, or plain content while that page is not on the API. */
+function RowLink({ open, href, children }: { open: boolean; href: string; children: React.ReactNode }) {
+  return open ? (
+    <Link href={href} className="flex items-center gap-3 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+      {children}
+    </Link>
+  ) : (
+    <div className="flex items-center gap-3 py-3">{children}</div>
   )
 }
 

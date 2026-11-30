@@ -172,7 +172,12 @@
     "open": "Open",
     "showing": "Showing {shown} of {total} users",
     "showMore": "Show more",
-    "none": "No one matches. Try another name, email or mobile."
+    "none": "No one matches. Try another name, email or mobile.",
+    "loading": "Loading users",
+    "loadError": "We couldn't load the users",
+    "errMore": "We couldn't load more users. Try again.",
+    "errExport": "We couldn't export the users. Try again.",
+    "errResend": "We couldn't send the invite again. Try again."
   },
   "user": {
     "notFound": "We couldn't find that user",
@@ -228,7 +233,8 @@
     "errEmail": "Enter a work email",
     "errEmailUsed": "Someone already uses this email",
     "errRole": "Choose a role",
-    "errBranch": "Choose a branch"
+    "errBranch": "Choose a branch",
+    "errSend": "We couldn't send the invite. Try again."
   },
   "deactivate": {
     "title": "Deactivate {name}?",

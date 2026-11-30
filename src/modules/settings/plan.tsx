@@ -255,6 +255,7 @@ function PlanBody({
 function ChangePlanDialog({ source, view, onOpenChange }: { source: PlanSource; view: PlanView; onOpenChange: (o: boolean) => void }) {
   const x = useUserText()
   const { t, b, n } = x
+  const ta = useTranslations("common.availability")
   const [pick, setPick] = React.useState<PlanId>(view.id === "hospital" ? "pro" : "hospital")
   const [billing, setBilling] = React.useState(view.billing)
   const [tried, setTried] = React.useState(false)
@@ -350,7 +351,7 @@ function ChangePlanDialog({ source, view, onOpenChange }: { source: PlanSource; 
           </Select>
         )}
       </Field>
-      {!error && <Note>{diff > 0 ? t("plan.prorated", { amount: sar(diff) }) : diff < 0 ? t("plan.credit", { amount: sar(-diff) }) : t("plan.noDiff")}</Note>}
+      {!error && <Note>{diff > 0 ? t("plan.prorated", { amount: sar(diff) }) : diff < 0 ? `${t("plan.credit", { amount: sar(-diff) })}${source.live ? ` · ${ta("notAvailable")}` : ""}` : t("plan.noDiff")}</Note>}
     </ResponsiveDialog>
   )
 }

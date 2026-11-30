@@ -22,6 +22,10 @@ export type ApiErrorCode =
   | "branch_forbidden"
   | "branch_inactive"
   | "branch_limit_reached"
+  | "user_limit_reached"
+  | "plan_does_not_fit"
+  | "same_plan"
+  | "addon_already_on"
   | "last_admin"
   | "self_action"
   | "not_active"
@@ -54,6 +58,10 @@ const KNOWN: readonly string[] = [
   "branch_forbidden",
   "branch_inactive",
   "branch_limit_reached",
+  "user_limit_reached",
+  "plan_does_not_fit",
+  "same_plan",
+  "addon_already_on",
   "last_admin",
   "self_action",
   "not_active",

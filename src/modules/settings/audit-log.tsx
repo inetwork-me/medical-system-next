@@ -5,9 +5,9 @@ import { useSearchParams } from "next/navigation"
 
 import { cn } from "@/lib/utils"
 import { useRouter } from "@/i18n/navigation"
-import { csvBlob, saveBlob } from "@/lib/export/files"
 import { Icon } from "@/components/ds/icon"
 import { Segmented } from "@/components/ds/segmented"
+import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
@@ -15,11 +15,11 @@ import { Input } from "@/components/ui/input"
 import { SET_TODAY } from "./data"
 import { SettingsFrame } from "./frame"
 import { SetCard, useUserText } from "./parts"
-import { useAuditLog, writeAudit, type AuditEntry, type AuditKind } from "./store"
+import { useTranslations } from "next-intl"
+import { useAuditSource, type AuditFilter } from "./audit-source"
+import type { AuditEntry } from "./store"
 
-type Filter = "all" | AuditKind
-const FIRST = 6
-const MORE = 20
+type Filter = AuditFilter
 
 /** The "where" column: a Settings section or a module. */
 function useWhere() {
@@ -27,9 +27,13 @@ function useWhere() {
   return (w: AuditEntry["where"]) => {
     if (w === "signin") return t("audit.signin")
     if (["reports", "billing", "records", "messages", "patients"].includes(w)) return t(`modules.${w as "billing"}`)
-    return t(`sections.${w as "users"}`)
+    if (SECTION_KEYS.includes(w)) return t(`sections.${w as "users"}`)
+    // A place this build does not name yet: show its key rather than a missing text.
+    return w
   }
 }
+
+const SECTION_KEYS: string[] = ["general", "branches", "plan", "users", "roles", "modules", "integrations", "security", "audit", "notifications", "numbering"]
 
 /**
  * Settings · Audit log: search and filter (All / Settings / Sign-ins / Failed · n / Exports), columns time, who, what, where
@@ -38,45 +42,36 @@ function useWhere() {
 export function AuditLogPage() {
   const x = useUserText()
   const { t, b, l, n } = x
+  const tc = useTranslations("common.actions")
   const where = useWhere()
   const router = useRouter()
   const params = useSearchParams()
-  const log = useAuditLog()
   const [filter, setFilter] = React.useState<Filter>(() => (["settings", "signin", "failed", "export"].includes(params.get("filter") ?? "") ? (params.get("filter") as Filter) : "all"))
   const [q, setQ] = React.useState("")
-  const [shown, setShown] = React.useState(FIRST)
-
-  const failed = log.filter((e) => e.kind === "failed").length
-  const words = q.trim().toLowerCase()
-  const rows = log.filter((e) => {
-    if (filter !== "all" && e.kind !== filter) return false
-    if (!words) return true
-    return [e.who.en, e.who.ar, e.what.en, e.what.ar, e.ip, where(e.where)].join(" ").toLowerCase().includes(words)
-  })
-  const visible = rows.slice(0, shown)
-  const time = (iso: string) => (iso.slice(0, 10) === SET_TODAY ? l(iso.slice(11, 16)) : x.ago(iso) === t("time.yesterday") ? t("time.yesterday") : l(x.dates.dayMonth(iso)))
-  const timeTable = (iso: string) => (iso.slice(0, 10) === SET_TODAY ? l(iso.slice(11, 16)) : l(x.dates.dayMonth(iso)))
+  const source = useAuditSource(filter, q, where)
+  const failed = source.failed
+  const visible = source.rows
+  const today = source.live ? new Date().toLocaleDateString("sv-SE") : SET_TODAY
+  const time = (iso: string) => (iso.slice(0, 10) === today ? l(iso.slice(11, 16)) : x.ago(iso) === t("time.yesterday") ? t("time.yesterday") : l(x.dates.dayMonth(iso)))
+  const timeTable = (iso: string) => (iso.slice(0, 10) === today ? l(iso.slice(11, 16)) : l(x.dates.dayMonth(iso)))
 
   const pick = (f: Filter) => {
     setFilter(f)
-    setShown(FIRST)
     router.replace(f === "all" ? "/settings/audit-log" : `/settings/audit-log?filter=${f}`, { scroll: false })
   }
-  const exportRows = () => {
-    saveBlob(
-      csvBlob(
-        ["Time", "Who", "What", "Where", "IP", "Type"],
-        rows.map((e) => [e.at.replace("T", " "), e.who.en, e.what.en, where(e.where), e.ip, e.kind])
-      ),
-      `audit-log-${SET_TODAY}.csv`
-    )
-    // The export itself is logged.
-    writeAudit({ kind: "export", what: { en: `Exported the audit log · ${rows.length} rows`, ar: `صدّر سجل التغييرات · ${rows.length} سطر` }, where: "audit" })
+  const exportRows = async () => {
+    if (!(await source.exportCsv())) {
+      toast.error(t("audit.errExport"), { retry: () => void exportRows() })
+      return
+    }
     toast.info(t("toasts.exported"), { description: t("toasts.exportedText") })
   }
-  const more = () => {
-    const add = Math.min(MORE, rows.length - shown)
-    setShown((s) => s + MORE)
+  const more = async () => {
+    const add = await source.more()
+    if (add === null) {
+      toast.error(t("audit.errMore"), { retry: () => void more() })
+      return
+    }
     toast.info(t("toasts.moreLoaded", { n: add }), { description: t("toasts.moreLoadedText") })
   }
 
@@ -97,7 +92,7 @@ export function AuditLogPage() {
     <SettingsFrame
       section="audit"
       actions={
-        <Button variant="outline" onClick={exportRows}>
+        <Button variant="outline" onClick={() => void exportRows()} disabled={source.state !== "ready"}>
           <Icon name="export" size={20} />
           {t("users.export")}
         </Button>
@@ -109,10 +104,7 @@ export function AuditLogPage() {
             <Icon name="search-normal-1" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={q}
-              onChange={(e) => {
-                setQ(e.target.value)
-                setShown(FIRST)
-              }}
+              onChange={(e) => setQ(e.target.value)}
               placeholder={t("audit.search")}
               aria-label={t("audit.search")}
               className="ps-9"
@@ -129,10 +121,18 @@ export function AuditLogPage() {
           />
         </div>
 
-        {visible.length === 0 ? (
+        {source.state === "error" ? (
+          <EmptyState icon="danger" title={t("audit.loadError")} actions={<Button onClick={source.reload}>{tc("tryAgain")}</Button>} />
+        ) : source.state === "loading" ? (
+          <div className="overflow-hidden rounded-lg border" role="status" aria-busy="true" aria-label={t("audit.loading")}>
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <SkeletonRow key={i} cells={[60, 120, 160, 80, 70]} className={i === 5 ? "border-b-0" : undefined} />
+            ))}
+          </div>
+        ) : visible.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">{t("audit.none")}</p>
         ) : (
-          <>
+          <div aria-busy={source.busy} className={cn("flex flex-col gap-4", source.busy && "opacity-60 transition-opacity")}>
             <div className="hidden overflow-hidden rounded-lg border xl:block">
               <table className="w-full table-fixed text-sm">
                 <thead className="bg-muted/60 text-xs text-muted-foreground">
@@ -181,14 +181,16 @@ export function AuditLogPage() {
               ))}
             </ul>
             <div className="flex items-center gap-3 max-xl:flex-col xl:justify-between">
-              <p className="text-xs text-muted-foreground max-xl:hidden">{t("audit.showing", { shown: n(visible.length), total: n(rows.length) })}</p>
-              {shown < rows.length && (
-                <Button variant="outline" onClick={more} className="max-xl:w-full">
+              <p className="text-xs text-muted-foreground max-xl:hidden">
+                {t("audit.showing", { shown: n(visible.length), total: source.totalCapped ? `${n(source.total)}+` : n(source.total) })}
+              </p>
+              {source.hasMore && (
+                <Button variant="outline" onClick={() => void more()} className="max-xl:w-full">
                   {t("users.showMore")}
                 </Button>
               )}
             </div>
-          </>
+          </div>
         )}
       </SetCard>
     </SettingsFrame>

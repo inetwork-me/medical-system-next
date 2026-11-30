@@ -46,7 +46,7 @@ const allSettings = (): Partial<Record<SettingsPerm, SettingsGrant>> =>
   Object.fromEntries(SETTINGS_PERMS.map((s) => [s, s === "audit" ? "view" : "edit"])) as Partial<Record<SettingsPerm, SettingsGrant>>
 
 type Modules = Access["modules"]
-const full = (): Modules => Object.fromEntries(["patients", "appointments", "doctors", "clinics", "billing", "records", "lab", "messages", "reports"].map((m) => [m, { ...ALL }])) as Modules
+const full = (): Modules => Object.fromEntries(["patients", "appointments", "doctors", "clinics", "billing", "stock", "records", "lab", "messages", "reports"].map((m) => [m, { ...ALL }])) as Modules
 
 export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
   admin: { modules: full(), settings: allSettings() },
@@ -88,9 +88,9 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
     settings: {},
   },
   pharmacy: {
-    modules: { patients: g("v"), records: g("v"), lab: g("v"), billing: g("v"), messages: g("VCE") },
+    modules: { patients: g("v"), records: g("v"), lab: g("v"), billing: g("v"), stock: g("VCEaX"), messages: g("VCE") },
     settings: {},
   },
 }
 
-export const ROW_MODULES: Exclude<PermModule, "settings">[] = ["patients", "appointments", "doctors", "clinics", "billing", "records", "lab", "messages", "reports"]
+export const ROW_MODULES: Exclude<PermModule, "settings">[] = ["patients", "appointments", "doctors", "clinics", "billing", "stock", "records", "lab", "messages", "reports"]

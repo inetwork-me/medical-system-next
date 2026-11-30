@@ -1,0 +1,630 @@
+import type { Bi } from "@/lib/mock/bi"
+
+/*
+ * Stock (design v11.0) — sample records as drawn in FigCraft (page "Stock"). The listed rows are the design's; the
+ * catalogue-wide figures (2,418 products, 6,912 batches, stock value per branch …) are design constants that the session's
+ * changes move (see rules.ts → withDelta). Demo clock: Wed 25 Nov 2026; the viewer is Dr. Khaled Mansour (admin), at Olaya.
+ */
+
+export const STOCK_TODAY = "2026-11-25"
+/** The viewer's working branch: Adjust stock and the product page's "System" figure use it. */
+export const HOME_BRANCH: BranchId = "olaya"
+
+export type BranchId = "olaya" | "malaz" | "jeddah"
+export const BRANCHES: BranchId[] = ["olaya", "malaz", "jeddah"]
+export const BRANCH_NAME: Record<BranchId, Bi> = {
+  olaya: { en: "Olaya", ar: "العليا" },
+  malaz: { en: "Malaz", ar: "الملز" },
+  jeddah: { en: "Jeddah", ar: "جدة" },
+}
+
+/* ------------------------------------------------------------------ products */
+
+export type Category = "medicines" | "diabetes" | "optical" | "skin" | "supplies" | "vitamins"
+export const CATEGORIES: Category[] = ["medicines", "diabetes", "vitamins", "optical", "skin", "supplies"]
+
+export type Reorder = { point: number; qty: number }
+export type ProductSupplier = { supplierId: string; cost: number; leadDays: number; main?: boolean }
+
+export type Product = {
+  id: string
+  sku: string
+  gtin?: string
+  sfdaCode?: string
+  /** List name ("Amlodipine 5 mg · 30 tabs"). */
+  name: Bi
+  /** Product page title ("Amlodipine 5 mg · 30 tablets"); defaults to `name`. */
+  fullName?: Bi
+  /** Header / menu title ("Amlodipine 5 mg"). */
+  short: Bi
+  /** Badge word ("Insulin · Jeddah" on the Out of stock KPI); defaults to `short`. */
+  tag?: Bi
+  /** Plural used in sentences ("Insulin pens out at Jeddah"). */
+  plural?: Bi
+  category: Category
+  sub?: Bi
+  rxOnly: boolean
+  controlled: boolean
+  coldChain: boolean
+  /** 0 (medicines) or 15. */
+  vatRate: 0 | 15
+  prices: { counter: number; online: number; business: number; cost: number }
+  sfdaMaxPrice?: number
+  reorder: Record<BranchId, Reorder>
+  suppliers: ProductSupplier[]
+  /** Units sold in the last 30 days, all branches. */
+  sold30: number
+}
+
+const R = (o: [number, number], m: [number, number], j: [number, number]): Record<BranchId, Reorder> => ({
+  olaya: { point: o[0], qty: o[1] },
+  malaz: { point: m[0], qty: m[1] },
+  jeddah: { point: j[0], qty: j[1] },
+})
+
+export const PRODUCTS: Product[] = [
+  {
+    id: "amlodipine-5",
+    sku: "100231",
+    gtin: "6281234500231",
+    sfdaCode: "1405222",
+    name: { en: "Amlodipine 5 mg · 30 tabs", ar: "أملوديبين 5 ملغ · 30 حبة" },
+    fullName: { en: "Amlodipine 5 mg · 30 tablets", ar: "أملوديبين 5 ملغ · 30 حبة" },
+    short: { en: "Amlodipine 5 mg", ar: "أملوديبين 5 ملغ" },
+    category: "medicines",
+    sub: { en: "Heart", ar: "القلب" },
+    rxOnly: true,
+    controlled: false,
+    coldChain: false,
+    vatRate: 0,
+    prices: { counter: 18.5, online: 18.5, business: 16, cost: 11.2 },
+    sfdaMaxPrice: 21,
+    reorder: R([40, 120], [30, 90], [30, 90]),
+    suppliers: [
+      { supplierId: "gulf", cost: 11.2, leadDays: 2, main: true },
+      { supplierId: "medico", cost: 11.6, leadDays: 4 },
+    ],
+    sold30: 1284,
+  },
+  {
+    id: "glucose-strips-50",
+    sku: "300118",
+    gtin: "6281234300118",
+    name: { en: "Glucose strips · 50", ar: "شرائط السكر · 50" },
+    short: { en: "Glucose strips", ar: "شرائط السكر" },
+    category: "diabetes",
+    rxOnly: false,
+    controlled: false,
+    coldChain: false,
+    vatRate: 15,
+    prices: { counter: 79, online: 75, business: 68, cost: 52 },
+    reorder: R([20, 60], [30, 60], [20, 40]),
+    suppliers: [{ supplierId: "medico", cost: 52, leadDays: 4, main: true }],
+    sold30: 236,
+  },
+  {
+    id: "insulin-glargine-5",
+    sku: "100877",
+    gtin: "6281234100877",
+    sfdaCode: "1302871",
+    name: { en: "Insulin glargine pen · 5", ar: "قلم إنسولين جلارجين · 5" },
+    short: { en: "Insulin glargine pen", ar: "قلم إنسولين جلارجين" },
+    plural: { en: "Insulin pens", ar: "أقلام الإنسولين" },
+    tag: { en: "Insulin", ar: "الإنسولين" },
+    category: "medicines",
+    sub: { en: "Diabetes", ar: "السكري" },
+    rxOnly: true,
+    controlled: false,
+    coldChain: true,
+    vatRate: 0,
+    prices: { counter: 168, online: 168, business: 155, cost: 121 },
+    sfdaMaxPrice: 186,
+    reorder: R([10, 30], [10, 30], [10, 30]),
+    suppliers: [{ supplierId: "gulf", cost: 121, leadDays: 2, main: true }],
+    sold30: 92,
+  },
+  {
+    id: "tramadol-50",
+    sku: "100940",
+    gtin: "6281234100940",
+    sfdaCode: "1108843",
+    name: { en: "Tramadol 50 mg · 20 caps", ar: "ترامادول 50 ملغ · 20 كبسولة" },
+    short: { en: "Tramadol 50 mg", ar: "ترامادول 50 ملغ" },
+    category: "medicines",
+    sub: { en: "Pain", ar: "الألم" },
+    rxOnly: true,
+    controlled: true,
+    coldChain: false,
+    vatRate: 0,
+    prices: { counter: 22, online: 22, business: 20, cost: 13 },
+    sfdaMaxPrice: 24.5,
+    reorder: R([15, 40], [15, 40], [10, 30]),
+    suppliers: [{ supplierId: "gulf", cost: 13, leadDays: 2, main: true }],
+    sold30: 61,
+  },
+  {
+    id: "lenses-monthly-6",
+    sku: "500210",
+    gtin: "6281234500210",
+    name: { en: "Monthly contact lenses · 6", ar: "عدسات شهرية · 6" },
+    short: { en: "Monthly contact lenses", ar: "عدسات شهرية" },
+    category: "optical",
+    rxOnly: false,
+    controlled: false,
+    coldChain: false,
+    vatRate: 15,
+    prices: { counter: 120, online: 115, business: 104, cost: 72 },
+    reorder: R([10, 30], [10, 20], [10, 20]),
+    suppliers: [{ supplierId: "vision", cost: 72, leadDays: 5, main: true }],
+    sold30: 48,
+  },
+  {
+    id: "sunscreen-spf50",
+    sku: "700045",
+    gtin: "6281234700045",
+    name: { en: "Sunscreen SPF 50 · 50 ml", ar: "واقي شمس SPF 50 · 50 مل" },
+    short: { en: "Sunscreen SPF 50", ar: "واقي شمس SPF 50" },
+    category: "skin",
+    rxOnly: false,
+    controlled: false,
+    coldChain: false,
+    vatRate: 15,
+    prices: { counter: 89, online: 85, business: 76, cost: 55 },
+    reorder: R([10, 30], [15, 30], [10, 20]),
+    suppliers: [{ supplierId: "derma", cost: 55, leadDays: 3, main: true }],
+    sold30: 57,
+  },
+  {
+    id: "nitrile-gloves-100",
+    sku: "800012",
+    gtin: "6281234800012",
+    name: { en: "Nitrile gloves · 100", ar: "قفازات نتريل · 100" },
+    short: { en: "Nitrile gloves", ar: "قفازات نتريل" },
+    category: "supplies",
+    rxOnly: false,
+    controlled: false,
+    coldChain: false,
+    vatRate: 15,
+    prices: { counter: 24, online: 24, business: 20, cost: 9.5 },
+    reorder: R([100, 300], [80, 200], [60, 200]),
+    suppliers: [{ supplierId: "medico", cost: 9.5, leadDays: 4, main: true }],
+    sold30: 410,
+  },
+  // Rows the list loads with Show more, and the products the other screens name.
+  {
+    id: "vitamin-c-1000",
+    sku: "600311",
+    gtin: "6281234600311",
+    name: { en: "Vitamin C 1000 mg · 20", ar: "فيتامين سي 1000 ملغ · 20" },
+    short: { en: "Vitamin C 1000 mg", ar: "فيتامين سي 1000 ملغ" },
+    category: "vitamins",
+    rxOnly: false,
+    controlled: false,
+    coldChain: false,
+    vatRate: 15,
+    prices: { counter: 32, online: 30, business: 27, cost: 18 },
+    reorder: R([20, 60], [20, 60], [15, 40]),
+    suppliers: [{ supplierId: "gulf", cost: 18, leadDays: 2, main: true }],
+    sold30: 118,
+  },
+  {
+    id: "saline-nasal",
+    sku: "100512",
+    gtin: "6281234100512",
+    sfdaCode: "1204417",
+    name: { en: "Saline nasal spray", ar: "بخاخ أنف ملحي" },
+    short: { en: "Saline nasal spray", ar: "بخاخ أنف ملحي" },
+    category: "medicines",
+    sub: { en: "Cold and flu", ar: "الزكام" },
+    rxOnly: false,
+    controlled: false,
+    coldChain: false,
+    vatRate: 0,
+    prices: { counter: 14, online: 14, business: 12, cost: 9 },
+    sfdaMaxPrice: 16,
+    reorder: R([10, 30], [10, 30], [10, 30]),
+    suppliers: [{ supplierId: "gulf", cost: 9, leadDays: 2, main: true }],
+    sold30: 74,
+  },
+  {
+    id: "omega-3-60",
+    sku: "600402",
+    gtin: "6281234600402",
+    name: { en: "Omega-3 · 60 caps", ar: "أوميغا 3 · 60 كبسولة" },
+    short: { en: "Omega-3", ar: "أوميغا 3" },
+    category: "vitamins",
+    rxOnly: false,
+    controlled: false,
+    coldChain: false,
+    vatRate: 15,
+    prices: { counter: 65, online: 62, business: 55, cost: 40 },
+    reorder: R([10, 30], [10, 30], [10, 20]),
+    suppliers: [{ supplierId: "derma", cost: 40, leadDays: 3, main: true }],
+    sold30: 39,
+  },
+  {
+    id: "vitamin-d3",
+    sku: "600120",
+    gtin: "6281234600120",
+    name: { en: "Vitamin D3 · 5000 IU · 30", ar: "فيتامين د · 5000 وحدة · 30" },
+    short: { en: "Vitamin D3", ar: "فيتامين د" },
+    category: "vitamins",
+    rxOnly: false,
+    controlled: false,
+    coldChain: false,
+    vatRate: 15,
+    prices: { counter: 45, online: 42, business: 38, cost: 24 },
+    reorder: R([20, 60], [20, 60], [15, 40]),
+    suppliers: [{ supplierId: "gulf", cost: 24, leadDays: 2, main: true }],
+    sold30: 142,
+  },
+  {
+    id: "lancets-100",
+    sku: "300120",
+    gtin: "6281234300120",
+    name: { en: "Lancets · 100", ar: "إبر وخز · 100" },
+    short: { en: "Lancets", ar: "إبر وخز" },
+    category: "diabetes",
+    rxOnly: false,
+    controlled: false,
+    coldChain: false,
+    vatRate: 15,
+    prices: { counter: 29, online: 27, business: 24, cost: 18 },
+    reorder: R([20, 40], [20, 40], [15, 30]),
+    suppliers: [{ supplierId: "medico", cost: 18, leadDays: 4, main: true }],
+    sold30: 96,
+  },
+  {
+    id: "pen-needles-100",
+    sku: "300125",
+    gtin: "6281234300125",
+    name: { en: "Insulin pen needles · 100", ar: "إبر قلم الإنسولين · 100" },
+    short: { en: "Insulin pen needles", ar: "إبر قلم الإنسولين" },
+    category: "diabetes",
+    rxOnly: false,
+    controlled: false,
+    coldChain: false,
+    vatRate: 15,
+    prices: { counter: 75, online: 72, business: 64, cost: 49 },
+    reorder: R([10, 30], [10, 30], [10, 20]),
+    suppliers: [{ supplierId: "medico", cost: 49, leadDays: 4, main: true }],
+    sold30: 54,
+  },
+]
+
+/** Rows shown before Show more (the design's 7). */
+export const FIRST_PAGE = 7
+
+/* ------------------------------------------------------------------ batches */
+
+export type Batch = { id: string; productId: string; branch: BranchId; batchNo: string; expiry: string; qty: number }
+
+const B = (productId: string, branch: BranchId, batchNo: string, expiry: string, qty: number): Batch => ({
+  id: `${batchNo}@${branch}`,
+  productId,
+  branch,
+  batchNo,
+  expiry,
+  qty,
+})
+
+export const BATCHES: Batch[] = [
+  // Amlodipine — as drawn on its product page (344 in all).
+  B("amlodipine-5", "olaya", "B-24117", "2027-08-31", 46),
+  B("amlodipine-5", "malaz", "B-23655", "2027-02-10", 120),
+  B("amlodipine-5", "malaz", "B-24117", "2027-08-31", 90),
+  B("amlodipine-5", "jeddah", "B-24390", "2027-11-30", 88),
+  B("glucose-strips-50", "olaya", "B-23980", "2027-06-30", 9),
+  B("glucose-strips-50", "malaz", "B-23980", "2027-06-30", 64),
+  B("glucose-strips-50", "jeddah", "B-24012", "2027-07-31", 30),
+  B("insulin-glargine-5", "olaya", "B-24288", "2027-04-30", 14),
+  B("insulin-glargine-5", "malaz", "B-24288", "2027-04-30", 22),
+  B("tramadol-50", "olaya", "B-23710", "2027-09-30", 40),
+  B("tramadol-50", "malaz", "B-23710", "2027-09-30", 35),
+  B("tramadol-50", "jeddah", "B-23744", "2027-10-31", 20),
+  B("lenses-monthly-6", "olaya", "L-5521", "2028-03-31", 31),
+  B("lenses-monthly-6", "malaz", "L-5521", "2028-03-31", 12),
+  B("lenses-monthly-6", "jeddah", "L-5530", "2028-05-31", 18),
+  B("sunscreen-spf50", "olaya", "B-23402", "2027-12-31", 22),
+  B("sunscreen-spf50", "malaz", "B-23402", "2027-12-31", 40),
+  B("sunscreen-spf50", "jeddah", "B-23415", "2028-01-31", 15),
+  B("nitrile-gloves-100", "olaya", "B-24466", "2029-06-30", 300),
+  B("nitrile-gloves-100", "malaz", "B-24310", "2029-02-28", 180),
+  B("nitrile-gloves-100", "jeddah", "B-24310", "2029-02-28", 120),
+  // Batches and expiry (as drawn).
+  B("vitamin-c-1000", "olaya", "B-22810", "2026-12-15", 34),
+  B("vitamin-c-1000", "malaz", "B-23820", "2027-08-31", 50),
+  B("vitamin-c-1000", "jeddah", "B-23820", "2027-08-31", 26),
+  B("saline-nasal", "jeddah", "B-22104", "2026-11-20", 6),
+  B("saline-nasal", "olaya", "B-23560", "2027-09-30", 25),
+  B("saline-nasal", "malaz", "B-23560", "2027-09-30", 18),
+  B("omega-3-60", "olaya", "B-23011", "2027-01-20", 18),
+  B("omega-3-60", "malaz", "B-23940", "2027-10-31", 24),
+  B("omega-3-60", "jeddah", "B-23940", "2027-10-31", 12),
+  B("vitamin-d3", "olaya", "B-24020", "2027-12-31", 70),
+  B("vitamin-d3", "malaz", "B-24020", "2027-12-31", 85),
+  B("vitamin-d3", "jeddah", "B-24055", "2028-01-31", 40),
+  B("lancets-100", "olaya", "B-24120", "2029-01-31", 48),
+  B("lancets-100", "malaz", "B-24120", "2029-01-31", 36),
+  B("lancets-100", "jeddah", "B-24120", "2029-01-31", 30),
+  B("pen-needles-100", "olaya", "B-24200", "2028-08-31", 26),
+  B("pen-needles-100", "malaz", "B-24200", "2028-08-31", 6),
+  B("pen-needles-100", "jeddah", "B-24200", "2028-08-31", 14),
+]
+
+/* ------------------------------------------------------------------ catalogue-wide figures (design constants) */
+
+export const CATALOG = {
+  products: 2418,
+  low: 12,
+  out: 3,
+  batches: 6912,
+  expired: 1,
+  in30: 6,
+  in90: 38,
+  in90Value: 9840,
+  /** Stock value at cost per branch (SAR 1,284,300 in all). */
+  value: { olaya: 612900, malaz: 401200, jeddah: 270200 } as Record<BranchId, number>,
+  turnsDays: 38,
+}
+
+/* ------------------------------------------------------------------ transfers */
+
+export type TransferStatus = "requested" | "onTheWay" | "received"
+export type Transfer = {
+  id: string
+  from: BranchId
+  to: BranchId
+  productId: string
+  batchNo?: string
+  qty: number
+  status: TransferStatus
+  coldBox: boolean
+  driver?: Bi
+  receivedBy?: Bi
+  at: string
+}
+
+export const TRANSFERS: Transfer[] = [
+  { id: "TR-2611-031", from: "malaz", to: "jeddah", productId: "insulin-glargine-5", batchNo: "B-24288", qty: 10, status: "onTheWay", coldBox: true, driver: { en: "Saeed", ar: "سعيد" }, at: "2026-11-25T08:40" },
+  { id: "TR-2611-030", from: "olaya", to: "malaz", productId: "vitamin-d3", batchNo: "B-24020", qty: 40, status: "received", coldBox: false, receivedBy: { en: "Majed", ar: "ماجد" }, at: "2026-11-24T13:10" },
+  { id: "TR-2611-029", from: "malaz", to: "olaya", productId: "glucose-strips-50", qty: 30, status: "requested", coldBox: false, at: "2026-11-24T10:05" },
+]
+export const NEXT_TRANSFER = 32
+
+/* ------------------------------------------------------------------ counts */
+
+export type CountLine = { productId: string; system: number; counted?: number; damaged?: number }
+export type CountStatus = "running" | "paused" | "awaitingApproval" | "finished"
+export type StockCount = {
+  id: string
+  branch: BranchId
+  area: Bi
+  /** Title form of the area ("Olaya pharmacy shelves A1–A9"). */
+  areaTitle: Bi
+  blind: boolean
+  counters: string[]
+  total: number
+  counted: number
+  lines: CountLine[]
+  /** Differences in the counted items the page doesn't list (design: 4 items, SAR 312 net short in all). */
+  hidden: { items: number; value: number }
+  status: CountStatus
+  startedAt: string
+}
+
+export const COUNTERS: Record<string, Bi> = {
+  nora: { en: "Nora", ar: "نورة" },
+  majed: { en: "Majed", ar: "ماجد" },
+  saeed: { en: "Saeed", ar: "سعيد" },
+  huda: { en: "Huda", ar: "هدى" },
+}
+
+export const AREAS: { id: string; name: Bi; title: (b: Bi) => Bi; items: number }[] = [
+  {
+    id: "pharmacy-a",
+    name: { en: "Pharmacy shelves A1–A9", ar: "رفوف الصيدلية A1–A9" },
+    title: (b) => ({ en: `${b.en} pharmacy shelves A1–A9`, ar: `رفوف صيدلية ${b.ar} A1–A9` }),
+    items: 400,
+  },
+  {
+    id: "pharmacy-b",
+    name: { en: "Pharmacy shelves B1–B6", ar: "رفوف الصيدلية B1–B6" },
+    title: (b) => ({ en: `${b.en} pharmacy shelves B1–B6`, ar: `رفوف صيدلية ${b.ar} B1–B6` }),
+    items: 260,
+  },
+  {
+    id: "store",
+    name: { en: "Store room", ar: "المستودع" },
+    title: (b) => ({ en: `${b.en} store room`, ar: `مستودع ${b.ar}` }),
+    items: 180,
+  },
+  {
+    id: "optical",
+    name: { en: "Optical shelves", ar: "رفوف البصريات" },
+    title: (b) => ({ en: `${b.en} optical shelves`, ar: `رفوف بصريات ${b.ar}` }),
+    items: 90,
+  },
+]
+
+export const COUNTS: StockCount[] = [
+  {
+    id: "CNT-2611-014",
+    branch: "olaya",
+    area: AREAS[0].name,
+    areaTitle: AREAS[0].title(BRANCH_NAME.olaya),
+    blind: true,
+    counters: ["nora", "majed"],
+    total: 400,
+    counted: 248,
+    lines: [
+      { productId: "amlodipine-5", system: 46, counted: 46 },
+      { productId: "glucose-strips-50", system: 11, counted: 9 },
+      { productId: "tramadol-50", system: 40, counted: 40 },
+      { productId: "sunscreen-spf50", system: 24, counted: 22, damaged: 1 },
+      { productId: "omega-3-60", system: 18, counted: 19 },
+    ],
+    hidden: { items: 1, value: 138 },
+    status: "running",
+    startedAt: "2026-11-25T07:00",
+  },
+]
+export const NEXT_COUNT = 15
+/** Differences above this value (SAR, at cost) need the branch manager to approve the count. */
+export const COUNT_APPROVAL_OVER = 500
+
+/* ------------------------------------------------------------------ suppliers */
+
+export type Supplier = {
+  id: string
+  name: string
+  about: Bi
+  products?: number
+  cr: string
+  vat: string
+  ordersEmail: string
+  payDays: number
+  leadDays: number
+  fillRate90d: number
+  owed: number
+}
+
+export const SUPPLIERS: Supplier[] = [
+  { id: "gulf", name: "Gulf Pharma Distribution", about: { en: "Medicines", ar: "أدوية" }, products: 1120, cr: "1010445566", vat: "300112233400003", ordersEmail: "orders@gulfpharma.example", payDays: 30, leadDays: 2, fillRate90d: 98, owed: 42300 },
+  { id: "medico", name: "Medico Supplies", about: { en: "Supplies and diabetes", ar: "مستلزمات وسكري" }, cr: "1010778899", vat: "300445566700003", ordersEmail: "po@medico.example", payDays: 45, leadDays: 4, fillRate90d: 91, owed: 6410 },
+  { id: "vision", name: "Vision Optics Trading", about: { en: "Lenses and frames", ar: "عدسات وإطارات" }, cr: "4030112233", vat: "300998877600003", ordersEmail: "sales@visionoptics.example", payDays: 30, leadDays: 5, fillRate90d: 96, owed: 0 },
+  { id: "derma", name: "DermaCare Arabia", about: { en: "Skin care", ar: "عناية بالبشرة" }, cr: "1010334455", vat: "300667788900003", ordersEmail: "orders@dermacare.example", payDays: 30, leadDays: 3, fillRate90d: 99, owed: 3880 },
+]
+/** Fill rates under this are shown in the warning colour. */
+export const FILL_RATE_WARN = 95
+
+/* ------------------------------------------------------------------ purchase orders */
+
+export type POStatus = "draft" | "awaitingApproval" | "sent" | "partlyReceived" | "received"
+export type POLine = {
+  /** A product in the catalogue, or a named line for items outside the sample catalogue. */
+  productId?: string
+  name?: Bi
+  ordered: number
+  received?: number
+  cost: number
+  batchNo?: string
+  expiry?: string
+}
+export type PurchaseOrder = {
+  id: string
+  supplierId: string
+  branch: BranchId
+  status: POStatus
+  /** The draft was filled from reorder points. */
+  suggested?: boolean
+  /** Items line for lists when the order isn't per product ("Contact lenses"). */
+  itemsLabel?: Bi
+  lines: POLine[]
+  deliveryNote?: string
+  /** A delivery is scanned in (received numbers, batches) and waits for Confirm receipt before stock goes in. */
+  pendingDelivery?: boolean
+  /** The supplier bill was paid in Billing (the order then counts as closed). */
+  billPaid?: boolean
+  supplierBill?: { no: string; due: string; matches: boolean }
+  createdAt: string
+  eta?: string
+}
+
+const L = (name: Bi, ordered: number, cost: number): POLine => ({ name, ordered, cost })
+
+export const PURCHASE_ORDERS: PurchaseOrder[] = [
+  {
+    id: "PO-2611-022",
+    supplierId: "gulf",
+    branch: "olaya",
+    status: "draft",
+    suggested: true,
+    createdAt: "2026-11-25T06:00",
+    // 12 items below reorder point at Olaya: SAR 18,240.
+    lines: [
+      { productId: "amlodipine-5", ordered: 120, cost: 11.2 },
+      { productId: "insulin-glargine-5", ordered: 50, cost: 121 },
+      { productId: "vitamin-c-1000", ordered: 60, cost: 18 },
+      { productId: "saline-nasal", ordered: 30, cost: 9 },
+      L({ en: "Metformin 500 mg · 50 tabs", ar: "ميتفورمين 500 ملغ · 50 حبة" }, 240, 8.5),
+      L({ en: "Atorvastatin 20 mg · 30 tabs", ar: "أتورفاستاتين 20 ملغ · 30 حبة" }, 90, 21),
+      L({ en: "Omeprazole 20 mg · 14 caps", ar: "أوميبرازول 20 ملغ · 14 كبسولة" }, 100, 9.6),
+      L({ en: "Paracetamol 500 mg · 24 tabs", ar: "باراسيتامول 500 ملغ · 24 حبة" }, 200, 3.2),
+      L({ en: "Amoxicillin 500 mg · 21 caps", ar: "أموكسيسيلين 500 ملغ · 21 كبسولة" }, 80, 11.5),
+      L({ en: "Losartan 50 mg · 30 tabs", ar: "لوسارتان 50 ملغ · 30 حبة" }, 90, 23),
+      L({ en: "Salbutamol inhaler", ar: "بخاخ سالبيوتامول" }, 40, 14.5),
+      L({ en: "Cetirizine 10 mg · 20 tabs", ar: "سيتريزين 10 ملغ · 20 حبة" }, 66, 6),
+    ],
+  },
+  {
+    id: "PO-2611-021",
+    supplierId: "medico",
+    branch: "malaz",
+    status: "partlyReceived",
+    createdAt: "2026-11-19T11:20",
+    deliveryNote: "DN-77412",
+    pendingDelivery: true,
+    supplierBill: { no: "MS-INV-88213", due: "2026-12-25", matches: true },
+    // 8 items, 250 units, SAR 6,410 — 238 received (SAR 5,822), 12 pen needles on back-order (SAR 588).
+    lines: [
+      { productId: "glucose-strips-50", ordered: 60, received: 60, cost: 52, batchNo: "B-24501", expiry: "2028-06-30" },
+      { productId: "lancets-100", ordered: 40, received: 40, cost: 18, batchNo: "B-24498", expiry: "2029-03-31" },
+      { productId: "pen-needles-100", ordered: 30, received: 18, cost: 49, batchNo: "B-24470", expiry: "2028-09-30" },
+      { productId: "nitrile-gloves-100", ordered: 100, received: 100, cost: 9.5, batchNo: "B-24466" },
+      { name: { en: "Alcohol swabs · 100", ar: "مسحات كحول · 100" }, ordered: 10, received: 10, cost: 6, batchNo: "B-24480", expiry: "2029-01-31" },
+      { name: { en: "Syringes 5 ml · 100", ar: "حقن 5 مل · 100" }, ordered: 5, received: 5, cost: 10, batchNo: "B-24477", expiry: "2030-05-31" },
+      { name: { en: "Sterile gauze · 10", ar: "شاش معقم · 10" }, ordered: 3, received: 3, cost: 8, batchNo: "B-24459", expiry: "2029-10-31" },
+      { name: { en: "Thermometer covers · 50", ar: "أغطية ميزان الحرارة · 50" }, ordered: 2, received: 2, cost: 8, batchNo: "B-24440" },
+    ],
+  },
+  {
+    id: "PO-2611-019",
+    supplierId: "gulf",
+    branch: "jeddah",
+    status: "sent",
+    createdAt: "2026-11-23T09:15",
+    eta: "2026-11-26",
+    // 20 items, SAR 24,980.
+    lines: [
+      { productId: "insulin-glargine-5", ordered: 40, cost: 121 },
+      { productId: "amlodipine-5", ordered: 90, cost: 11.2 },
+      { productId: "tramadol-50", ordered: 30, cost: 13 },
+      { productId: "vitamin-c-1000", ordered: 40, cost: 18 },
+      { productId: "saline-nasal", ordered: 30, cost: 9 },
+      { productId: "vitamin-d3", ordered: 40, cost: 24 },
+      L({ en: "Metformin 500 mg · 50 tabs", ar: "ميتفورمين 500 ملغ · 50 حبة" }, 120, 8.5),
+      L({ en: "Atorvastatin 20 mg · 30 tabs", ar: "أتورفاستاتين 20 ملغ · 30 حبة" }, 90, 21),
+      L({ en: "Omeprazole 20 mg · 14 caps", ar: "أوميبرازول 20 ملغ · 14 كبسولة" }, 100, 9.6),
+      L({ en: "Paracetamol 500 mg · 24 tabs", ar: "باراسيتامول 500 ملغ · 24 حبة" }, 200, 3.2),
+      L({ en: "Amoxicillin 500 mg · 21 caps", ar: "أموكسيسيلين 500 ملغ · 21 كبسولة" }, 80, 11.5),
+      L({ en: "Losartan 50 mg · 30 tabs", ar: "لوسارتان 50 ملغ · 30 حبة" }, 90, 23),
+      L({ en: "Salbutamol inhaler", ar: "بخاخ سالبيوتامول" }, 50, 14.5),
+      L({ en: "Cetirizine 10 mg · 20 tabs", ar: "سيتريزين 10 ملغ · 20 حبة" }, 80, 6),
+      L({ en: "Ibuprofen 400 mg · 20 tabs", ar: "إيبوبروفين 400 ملغ · 20 حبة" }, 120, 5.5),
+      L({ en: "Insulin aspart pen · 5", ar: "قلم إنسولين أسبارت · 5" }, 30, 132),
+      L({ en: "Azithromycin 250 mg · 6 tabs", ar: "أزيثرومايسين 250 ملغ · 6 حبات" }, 60, 16),
+      L({ en: "Bisoprolol 5 mg · 30 tabs", ar: "بيسوبرولول 5 ملغ · 30 حبة" }, 60, 14),
+      L({ en: "Pantoprazole 40 mg · 14 tabs", ar: "بانتوبرازول 40 ملغ · 14 حبة" }, 80, 12.4),
+      L({ en: "Oral rehydration salts · 10", ar: "أملاح الإرواء · 10" }, 135, 5),
+    ],
+  },
+  {
+    id: "PO-2611-015",
+    supplierId: "vision",
+    branch: "olaya",
+    status: "received",
+    itemsLabel: { en: "Contact lenses", ar: "عدسات" },
+    createdAt: "2026-11-12T10:00",
+    deliveryNote: "DN-30871",
+    supplierBill: { no: "VOT-INV-5512", due: "2026-12-17", matches: true },
+    // SAR 9,600 · received in full.
+    lines: [
+      { productId: "lenses-monthly-6", ordered: 80, received: 80, cost: 72, batchNo: "L-5521", expiry: "2028-03-31" },
+      L({ en: "Daily contact lenses · 30", ar: "عدسات يومية · 30" }, 40, 96),
+    ].map((l) => ({ ...l, received: l.received ?? l.ordered, batchNo: l.batchNo ?? "L-5544", expiry: l.expiry ?? "2028-07-31" })),
+  },
+]
+export const NEXT_PO = 23
+/** Purchase orders over this total (SAR) need the pharmacy manager to approve before they're sent. */
+export const PO_APPROVAL_OVER = 15000

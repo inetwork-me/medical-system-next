@@ -16,6 +16,7 @@ export type ModuleId =
   | "records"
   | "lab"
   | "billing"
+  | "stock"
   | "reports"
   | "messages"
 
@@ -172,6 +173,26 @@ export const MODULES: ModuleDef[] = [
       { key: "contracts", href: "/billing/contracts", ownTitle: true },
     ],
   },
+  // Stock (design v11.0): opens Overview. Products, batches and expiry, transfers between branches, counts, purchasing and
+  // suppliers. Its own module, so a branch without a pharmacy or shop turns it off without breaking Sales.
+  {
+    id: "stock",
+    icon: "box",
+    href: "/stock",
+    group: "admin",
+    labelKey: "stock",
+    mobile: "more",
+    built: true,
+    tabs: [
+      { key: "overview", href: "/stock" },
+      { key: "products", href: "/stock/products", ownTitle: true },
+      { key: "batches", href: "/stock/batches", ownTitle: true },
+      { key: "transfers", href: "/stock/transfers", ownTitle: true },
+      { key: "counts", href: "/stock/counts", ownTitle: true },
+      { key: "purchasing", href: "/stock/purchasing", ownTitle: true },
+      { key: "suppliers", href: "/stock/suppliers", ownTitle: true },
+    ],
+  },
   // Reports (design v7.0): opens Overview. Each tab can be hidden per branch ("reports.returns", …); hiding one removes
   // its tab, its count and every link into it.
   {
@@ -234,6 +255,8 @@ export const MODULE_FALLBACKS: Record<ModuleId, ModuleFallback> = {
   lab: { href: "/patients", via: "patients" },
   // Invoices are issued by the main branch.
   billing: {},
+  // No stock kept at this branch: its supplies come from the main branch.
+  stock: {},
   // Notes stay on the patient file.
   records: { href: "/patients", via: "patients" },
   // Reports come from the main branch.

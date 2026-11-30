@@ -39,6 +39,12 @@ const ICONS = {
   "record-circle": Iconsax.RecordCircle,
   "send-2": Iconsax.Send2,
   layer: Iconsax.Layer,
+  // Sales and Stock (design v11.0)
+  box: Iconsax.Box,
+  "box-add": Iconsax.BoxAdd,
+  shop: Iconsax.Shop,
+  truck: Iconsax.Truck,
+  "clipboard-tick": Iconsax.ClipboardTick,
   // Doctors (Design System · "Added icons · Doctors")
   teacher: Iconsax.Teacher,
   "user-remove": Iconsax.UserRemove,

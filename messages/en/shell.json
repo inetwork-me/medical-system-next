@@ -11,6 +11,7 @@
     "lab": "Lab",
     "labShort": "Lab",
     "billing": "Billing",
+    "stock": "Stock",
     "reports": "Reports",
     "messages": "Messages",
     "settings": "Settings",
@@ -62,6 +63,15 @@
       "claims": "Claims",
       "insurers": "Insurers",
       "contracts": "Contracts"
+    },
+    "stock": {
+      "overview": "Overview",
+      "products": "Products",
+      "batches": "Batches and expiry",
+      "transfers": "Transfers",
+      "counts": "Counts",
+      "purchasing": "Purchasing",
+      "suppliers": "Suppliers"
     },
     "records": {
       "overview": "Overview",
@@ -145,6 +155,7 @@
     "clinics": "This branch lists its clinics through Doctors: each doctor shows the clinic they work in.",
     "lab": "This branch sends lab orders to Al Borg. Results come back to each patient's file.",
     "billing": "The main branch issues this branch's invoices and claims.",
+    "stock": "This branch gets its supplies from the main branch.",
     "records": "Notes and documents stay on each patient's file.",
     "reports": "This branch's reports come from the main branch.",
     "messages": "This branch reaches patients by phone and SMS."

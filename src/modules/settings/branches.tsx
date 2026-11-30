@@ -21,7 +21,7 @@ import { Note, SetCard, useUserText } from "./parts"
 import { addBranch, updateBranch, useBranches, useBranchModules, useUsers, writeAudit } from "./store"
 
 /** The 11 rows of Modules per branch (Eyes and dental counts as one). */
-const MODULE_ROWS = ["dashboard", "patients", "appointments", "doctors", "clinics", "lab", "billing", "records", "reports", "messages"]
+const MODULE_ROWS = ["dashboard", "patients", "appointments", "doctors", "clinics", "lab", "billing", "stock", "records", "reports", "messages"]
 export function modulesOn(cfg?: BranchModules) {
   if (!cfg) return 0
   const eyes = !cfg.hiddenTabs.includes("patients.eyes") || !cfg.hiddenTabs.includes("patients.dental")

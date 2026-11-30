@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { Unavailable } from "@/components/auth/parts"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { DatePicker } from "@/components/ds/pickers"
@@ -22,11 +23,11 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
-function CheckRow({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {
+function CheckRow({ checked, onChange, disabled, children }: { checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; children: React.ReactNode }) {
   const id = React.useId()
   return (
     <div className="flex items-center gap-2.5">
-      <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} />
+      <Checkbox id={id} checked={checked} disabled={disabled} onCheckedChange={(v) => onChange(v === true)} />
       <label htmlFor={id} className="cursor-pointer text-sm text-foreground">
         {children}
       </label>
@@ -48,7 +49,6 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
   const [branch, setBranch] = React.useState<string>("")
   const [clinic, setClinic] = React.useState("none")
   const [start, setStart] = React.useState<Date | undefined>(new Date(2026, 11, 1))
-  const [nafath, setNafath] = React.useState(true)
   const [tried, setTried] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
   const [server, setServer] = React.useState<InviteField[]>([])
@@ -80,7 +80,7 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
     if (invalid || busy) return
     setBusy(true)
     const c = CLINIC_LIST.find((x) => x.en === clinic)
-    const res = await source.invite({ name, mobile: mob, email: mail, role, branch, clinic: c, start: start ? iso(start) : "", nafath })
+    const res = await source.invite({ name, mobile: mob, email: mail, role, branch, clinic: c, start: start ? iso(start) : "", nafath: false })
     setBusy(false)
     if (res.ok) {
       toast.success(t("toasts.inviteSent"), { description: t("toasts.inviteSentText") })
@@ -185,9 +185,12 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
           {(c) => <DatePicker {...c} value={start} onChange={setStart} placeholder={t("invite.pick")} />}
         </Field>
       </div>
-      <CheckRow checked={nafath} onChange={setNafath}>
-        {t("invite.nafath")}
-      </CheckRow>
+      {/* Nafath is not connected (D49): the choice stays on the screen, switched off, with its reason. */}
+      <Unavailable reason="thirdParty" align="start">
+        <CheckRow checked={false} onChange={() => undefined} disabled>
+          {t("invite.nafath")}
+        </CheckRow>
+      </Unavailable>
       <Note>{t("invite.note")}</Note>
     </ResponsiveDialog>
   )

@@ -208,7 +208,38 @@
     "noDevices": "Not signed in on any device.",
     "signOut": "Sign out",
     "activity": "Recent activity",
-    "noActivity": "Nothing yet."
+    "noActivity": "Nothing yet.",
+    "loadError": "We couldn't load this user. Try again.",
+    "device": "{browser} on {os}",
+    "deviceUnknown": "Unknown device",
+    "os": {
+      "windows": "Windows",
+      "mac": "Mac",
+      "linux": "Linux",
+      "android": "Android",
+      "ios": "iPhone",
+      "ipad": "iPad",
+      "other": "another system"
+    },
+    "browser": {
+      "chrome": "Chrome",
+      "edge": "Edge",
+      "firefox": "Firefox",
+      "safari": "Safari",
+      "opera": "Opera",
+      "other": "another browser"
+    },
+    "activityKinds": {
+      "signedIn": "Signed in",
+      "signedOut": "Signed out",
+      "passwordReset": "Password reset"
+    },
+    "errResend": "We couldn't send the invite again. Try again.",
+    "errReactivate": "We couldn't turn the account back on. Try again.",
+    "errSignOut": "We couldn't sign that device out. Try again.",
+    "extraOwn": " · own branch",
+    "extraSetting": "Settings · {section}{view, select, yes { · view only} other {}}",
+    "notYet": "{text} ({reason})"
   },
   "invite": {
     "title": "Invite a user",
@@ -251,13 +282,14 @@
     "confirm": "Deactivate",
     "strip": "Choose who takes the open items.",
     "errMove": "Choose who takes {g, select, f {her} other {his}} open items",
-    "lastAdmin": "This is the last active admin. Make someone else an admin first."
+    "lastAdmin": "This is the last active admin. Make someone else an admin first.",
+    "errSave": "We couldn't deactivate the account. Try again."
   },
   "reset": {
     "title": "Reset 2-step verification",
     "person": "Person",
     "current": "2-step",
-    "method": "{m, select, sms {SMS code} other {Authenticator app}} · since {since}",
+    "method": "{m, select, email {Email code} sms {SMS code} other {Authenticator app}}",
     "methodNone": "Not set up",
     "how": "How you checked it's {g, select, f {her} other {him}}",
     "inPerson": "In person",
@@ -265,7 +297,9 @@
     "nafath": "Nafath",
     "warn": "{g, select, f {She sets up 2-step again at her next sign-in. Do this only after you've checked it's really her.} other {He sets up 2-step again at his next sign-in. Do this only after you've checked it's really him.}}",
     "confirm": "Reset",
-    "errHow": "Choose how you checked it's {g, select, f {her} other {him}}"
+    "errHow": "Choose how you checked it's {g, select, f {her} other {him}}",
+    "sinceSuffix": " · since {since}",
+    "errSave": "We couldn't reset 2-step. Try again."
   },
   "roles": {
     "new": "New role",

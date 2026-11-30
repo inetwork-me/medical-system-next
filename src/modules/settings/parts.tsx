@@ -96,6 +96,13 @@ export function useSmsOff() {
   return t("invite.smsOff", { reason: common("availability.thirdParty") })
 }
 
+/** A text that promises something not built yet (D49): the same words, plus the common "Not available yet" label. */
+export function useNotYet() {
+  const { t } = useSetText()
+  const common = useTranslations("common")
+  return (text: string) => t("user.notYet", { text, reason: common("availability.notAvailable") })
+}
+
 export function useUserText() {
   const x = useSetText()
   const { t, b, dates, l } = x

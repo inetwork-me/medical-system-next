@@ -84,7 +84,8 @@ export function sectionGrant(section: string): SettingsGrant | null {
 /* ------------------------------------------------------------------ signed-in snapshot */
 
 /** The snapshot also carries the branch the user is working at (the modules and tabs that branch runs). */
-export type SignedIn = { user: string; roles: string[]; access: Access; at: string; branch?: string }
+/** `held` is the list of named permissions the API gave this session (api mode only); the pages on the API read it with useHolds. */
+export type SignedIn = { user: string; roles: string[]; access: Access; at: string; branch?: string; held?: string[] }
 
 const KEY = "ms.session.access"
 let cache: SignedIn | null | undefined
@@ -119,6 +120,11 @@ export function clearSignedIn() {
     sessionStorage.removeItem(KEY)
   } catch {}
   for (const l of listeners) l()
+}
+
+/** Does the API session hold this named permission (for example "lab.catalog.edit")? False in the sample build. */
+export function holdsPermission(name: string): boolean {
+  return readSignedIn()?.held?.includes(name) ?? false
 }
 
 export function subscribeSignedIn(l: () => void) {

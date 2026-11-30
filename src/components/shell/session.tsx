@@ -63,7 +63,7 @@ async function fetchSession(): Promise<SessionUser> {
   const roles = held.has("settings.roles.edit") ? "edit" : held.has("settings.roles.view") ? "view" : undefined
   if (roles) access.settings.roles = roles
   else delete access.settings.roles
-  writeSignedIn({ user: String(cur.user.id), roles: cur.user.roles, access, at: new Date().toISOString() })
+  writeSignedIn({ user: String(cur.user.id), roles: cur.user.roles, access, at: new Date().toISOString(), held: cur.user.permissions })
   return toSessionUser(cur)
 }
 

@@ -610,7 +610,14 @@
     "offText": "It won't show in New lab order.",
     "empty": "No test matches",
     "emptyText": "Try another name or code.",
-    "clear": "Clear search"
+    "clear": "Clear search",
+    "loadFailed": "The catalog didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "switchFailed": "{test} wasn't changed",
+    "switchFailedText": "Nothing was saved. Try again.",
+    "exportFailed": "The catalog didn't export",
+    "exportFailedText": "Nothing was downloaded. Try again.",
+    "loading": "Loading the catalog"
   },
   "reports": {
     "export": "Export",
@@ -736,7 +743,9 @@
     },
     "toast": "{name} added to the catalog",
     "toastOn": "Code {code} · doctors can order it now",
-    "toastOff": "Code {code} · off until you switch it on"
+    "toastOff": "Code {code} · off until you switch it on",
+    "addFailed": "{name} wasn't added",
+    "addFailedText": "Nothing was saved. Try again."
   },
   "receive": {
     "title": "Receive samples",

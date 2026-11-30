@@ -356,7 +356,7 @@ export function ResetTwoStepDialog({ user, source, onOpenChange }: { user: SetUs
       toast.error(t("reset.errSave"), { retry: () => void go() })
       return
     }
-    toast.success(notYet(t("toasts.twofaReset")), { description: notYet(t("toasts.twofaResetText", { name: x.first(user), g })) })
+    toast.success(t("toasts.twofaReset"), { description: notYet(t("toasts.twofaResetText", { name: x.first(user), g })) })
     onOpenChange(false)
   }
 

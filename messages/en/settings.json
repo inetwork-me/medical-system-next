@@ -834,7 +834,12 @@
     "save": "Save rule",
     "errWho": "Choose who hears about it",
     "errChannels": "Choose at least one way",
-    "errTo": "Choose who to tell"
+    "errTo": "Choose who to tell",
+    "loading": "Loading the notification rules",
+    "loadError": "We couldn't load the notification rules",
+    "empty": "No notification rules yet",
+    "errSave": "We couldn't save. Try again.",
+    "delivery": "Nothing is sent yet. Alerts in the app and escalation: {app}. SMS and Email: {outside}."
   },
   "plan": {
     "sar": "SAR {v}",

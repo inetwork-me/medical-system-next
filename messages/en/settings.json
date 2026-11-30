@@ -631,7 +631,10 @@
     "zatcaNote": "Old {doc}s keep their numbers. ZATCA needs every number to be unique per branch.",
     "oldNote": "Old numbers stay as they are.",
     "errPrefix": "1–5 letters, A–Z",
-    "errReset": "The date part must include the period, or numbers repeat"
+    "errReset": "The date part must include the period, or numbers repeat",
+    "loading": "Loading the numbering settings",
+    "loadError": "We couldn't load the numbering settings",
+    "errSave": "We couldn't save. Try again."
   },
   "security": {
     "signIn": "Sign-in",

@@ -97,6 +97,7 @@ export function toUser(r: ApiUserRow): SetUser {
     nafath: r.nafath_required || undefined,
     lastActive: r.last_active_at ?? undefined,
     invitedAt: r.invited_at ?? undefined,
+    inviteExpiresAt: r.invite_expires_at ?? undefined,
     live: true,
   }
 }

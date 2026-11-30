@@ -70,3 +70,52 @@ export const exportUsers = (q: UserQuery) => api.blob("/api/settings/users/expor
 /** POST /api/auth/invite/accept: the first password from the link in the email. Errors: reset_expired (401), validation (422). */
 export const acceptInvite = (token: string, password: string, confirmation: string) =>
   publicApi.post<{ message: string }>("/api/auth/invite/accept", { token, password, password_confirmation: confirmation })
+
+/* ---- One user (SET-05): GET /api/settings/users/{id} and the account actions ---- */
+
+export type ApiTwoStepMethod = "email" | "sms" | "authenticator"
+export type ApiDeviceKind = "pc" | "phone" | "tablet"
+export type ApiDeviceOs = "windows" | "mac" | "linux" | "android" | "ios" | "ipad" | "other"
+export type ApiDeviceBrowser = "chrome" | "edge" | "firefox" | "safari" | "opera" | "other"
+
+export type ApiDevice = {
+  id: number
+  kind: ApiDeviceKind
+  os: ApiDeviceOs
+  browser: ApiDeviceBrowser
+  ip: string | null
+  last_seen_at: string | null
+  current: boolean
+}
+
+export type ApiActivity = { at: string; kind: string; summary: string | null }
+export type ApiTaker = { id: number; name_en: string; name_ar: string; role_en: string | null; role_ar: string | null }
+
+/** Effective access from the user's roles as saved (the union; the wider scope wins). */
+export type ApiAccess = {
+  modules: Record<string, Partial<Record<"view" | "create" | "edit" | "approve" | "export", "all" | "own">>>
+  settings: Record<string, "edit" | "view">
+}
+
+export type ApiUserDetail = ApiUserRow & {
+  two_step_method: ApiTwoStepMethod | null
+  two_step_since: string | null
+  deactivated_at: string | null
+  is_me: boolean
+  extra: { en: string; ar: string }[]
+  last_admin: boolean
+  open_items: number
+  takers: ApiTaker[]
+  access: ApiAccess
+  devices: ApiDevice[]
+  activity: ApiActivity[]
+}
+
+export type UserDetailAnswer = { data: ApiUserDetail }
+export type IdentityCheck = "in_person" | "video" | "nafath"
+
+export const getUser = (id: number, signal?: AbortSignal) => api.get<UserDetailAnswer>(`/api/settings/users/${id}`, { signal })
+export const resetUserTwoStep = (id: number, method: IdentityCheck) => api.post<UserDetailAnswer>(`/api/settings/users/${id}/reset-two-step`, { method })
+export const deactivateUser = (id: number, body: { move_to?: number; remove_shared?: boolean } = {}) => api.post<UserDetailAnswer>(`/api/settings/users/${id}/deactivate`, body)
+export const reactivateUser = (id: number) => api.post<UserDetailAnswer>(`/api/settings/users/${id}/reactivate`)
+export const endUserSession = (id: number, sessionId: number) => api.delete<{ data: { id: number; current: boolean } }>(`/api/settings/users/${id}/sessions/${sessionId}`)

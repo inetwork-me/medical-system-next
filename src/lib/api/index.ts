@@ -14,3 +14,5 @@ export { acceptInvite, deactivateUser, endUserSession, exportUsers, getUser, inv
 export type { ApiAccess, ApiActivity, ApiDevice, ApiDeviceBrowser, ApiDeviceKind, ApiDeviceOs, ApiTaker, ApiTwoStepMethod, ApiUserDetail, IdentityCheck, UserDetailAnswer, ApiInviteBranch, ApiInviteRole, ApiUserBranch, ApiUserCounts, ApiUserFilter, ApiUserOptions, ApiUserRole, ApiUserRow, ApiUserStatus, ApiUserTiles, InviteUserInput, UserList, UserOne, UserQuery, UserSummary } from "./users.ts"
 export { addLabTest, exportLabTests, listLabTests, setLabTestActive } from "./lab-tests.ts"
 export type { ApiLabRange, ApiLabResultType, ApiLabSampleType, ApiLabSection, ApiLabTestRow, ApiLabTube, LabCatalogMeta, LabTestList, LabTestOne, LabTestQuery, NewLabTestInput } from "./lab-tests.ts"
+export { getNumbering, putNumberFormat, putPreferences } from "./numbering.ts"
+export type { ApiDatePart, ApiDocKey, ApiNumberFormat, ApiNumberingDoc, ApiPreferences, ApiReset, NumberFormatInput, NumberingDocOne, NumberingPage, PreferencesOne } from "./numbering.ts"

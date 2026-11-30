@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import { useRouter } from "@/i18n/navigation"
-import { requestReset, resetPassword } from "@/lib/api"
+import { acceptInvite, requestReset, resetPassword } from "@/lib/api"
 import type { AuthMode } from "@/lib/auth-mode"
 import { resetRequestProblem, resetSaveProblem } from "@/lib/auth-code"
 import { isEmail, normalizeSaudiMobile } from "@/lib/auth-utils"
@@ -84,6 +84,8 @@ export function ForgotForm({ mode = "mock" }: { mode?: AuthMode }) {
  * mode "api": POST /api/auth/password/reset; the reset token is the HttpOnly cookie the code step set, never seen here. The API ends every
  * session and does not sign the user in. "Used in your last 3" turns red when the API refuses with password_reused. A reset that is
  * not in progress (or has run out) is refused by the API and the page goes back to /forgot-password.
+ * An invitation link (SET-04) opens this same page as /forgot-password/new#invite=<token>: the token is read from the address, removed from
+ * it at once, and the password is saved with POST /api/auth/invite/accept instead. The page looks and reads the same.
  */
 export function NewPasswordForm({ mode = "mock" }: { mode?: AuthMode }) {
   const t = useTranslations("auth")
@@ -94,6 +96,14 @@ export function NewPasswordForm({ mode = "mock" }: { mode?: AuthMode }) {
   const [errors, setErrors] = React.useState<{ pw?: string; confirm?: string }>({})
   const [loading, setLoading] = React.useState(false)
   const level = scorePassword(pw)
+  // The invitation token (one-time link from the email). A ref, so a second run of the effect in development does not lose it.
+  const invite = React.useRef<string | null>(null)
+  React.useEffect(() => {
+    const m = /^#invite=([A-Za-z0-9_-]{16,128})$/.exec(window.location.hash)
+    if (!m) return
+    invite.current = m[1]
+    window.history.replaceState(null, "", window.location.pathname + window.location.search)
+  }, [])
 
   const rules = [
     { key: "length", ok: pw.length >= 8 },
@@ -115,7 +125,8 @@ export function NewPasswordForm({ mode = "mock" }: { mode?: AuthMode }) {
     setLoading(true)
     if (mode === "api") {
       try {
-        await resetPassword(pw, confirm)
+        if (invite.current) await acceptInvite(invite.current, pw, confirm)
+        else await resetPassword(pw, confirm)
         router.push("/forgot-password/done")
       } catch (e) {
         const p = resetSaveProblem(e)

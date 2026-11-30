@@ -2,8 +2,11 @@
 
 import * as React from "react"
 
+import { useTranslations } from "next-intl"
+
 import { ActionMenu } from "@/components/ds/action-menu"
 import { Field } from "@/components/ds/field"
+import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { Icon } from "@/components/ds/icon"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { toast } from "@/components/ds/toast"
@@ -15,26 +18,22 @@ import { Switch } from "@/components/ui/switch"
 import { canEditSection } from "./access"
 import { SettingsFrame } from "./frame"
 import { Note, SetCard, useUserText } from "./parts"
-import { DEMO_IP, VALID_RANGE, ipInRange, saveSecurity, useRoles, useSecurity, useUsers, writeAudit, type Network, type Security } from "./store"
+import { useSecuritySource, type SecuritySource } from "./security-source"
+import { VALID_RANGE, type Network, type Security } from "./store"
 
 /** Bordered switch row (sign-in methods, sessions, admin pages). */
-function SwitchRow({ label, hint, checked, onChange, disabled }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+function SwitchRow({ label, hint, note, checked, onChange, disabled }: { label: string; hint?: string; note?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   const id = React.useId()
   return (
     <div className="flex items-center gap-3 rounded-[10px] border p-3">
       <label htmlFor={id} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5">
         <span className="text-sm text-foreground">{label}</span>
         {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+        {note && <span className="text-xs text-muted-foreground">{note}</span>}
       </label>
       <Switch id={id} checked={checked} onCheckedChange={onChange} disabled={disabled} />
     </div>
   )
-}
-
-const LABELS: Partial<Record<keyof Security, string>> = {
-  nafath: "Nafath sign-in", password: "password sign-in", minLength: "password length", changeDays: "password change interval", lockout: "lockout",
-  twoStepRoles: "2-step roles", idleShared: "idle sign-out on shared PCs", personalHours: "personal device sessions", oneSession: "one session on reception PCs",
-  adminOnlyTrusted: "admin pages from trusted networks only",
 }
 
 /**
@@ -45,43 +44,77 @@ const LABELS: Partial<Record<keyof Security, string>> = {
  */
 export function SecurityPage() {
   const x = useUserText()
-  const { t, b, l } = x
-  const saved = useSecurity()
-  const roles = useRoles()
-  const users = useUsers()
+  const { t } = x
+  const tc = useTranslations("common.actions")
+  const source = useSecuritySource()
   const edit = canEditSection("security")
+  // The page shell shows at once; the cards fill in when the policy arrives.
+  if (source.state === "loading") {
+    return (
+      <SettingsFrame section="security">
+        {[0, 1, 2, 3].map((i) => (
+          <SetCard key={i}>
+            <SkeletonRow cells={[40, 70, 50]} className="border-b-0" />
+            <SkeletonRow cells={[60, 40, 30]} className="border-b-0" />
+          </SetCard>
+        ))}
+      </SettingsFrame>
+    )
+  }
+  if (source.state === "error") {
+    return (
+      <SettingsFrame section="security">
+        <EmptyState icon="danger" title={t("security.loadError")} actions={<Button onClick={source.reload}>{tc("tryAgain")}</Button>} />
+      </SettingsFrame>
+    )
+  }
+  return <SecurityBody source={source} edit={edit} />
+}
+
+function SecurityBody({ source, edit }: { source: SecuritySource; edit: boolean }) {
+  const x = useUserText()
+  const { t, b, l } = x
+  const ta = useTranslations("common.availability")
+  const { saved, roles } = source
   const [f, setF] = React.useState<Security>(saved)
   const [tried, setTried] = React.useState(false)
   const [adding, setAdding] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
   const set = <K extends keyof Security>(k: K, v: Security[K]) => setF((o) => ({ ...o, [k]: v }))
 
-  const missing = users.filter((u) => u.status === "active" && !u.twoStep && u.roles.some((r) => f.twoStepRoles.includes(r))).length
-  const onTrusted = saved.networks.some((n) => n.admin && ipInRange(DEMO_IP, n.range))
+  const missing = source.missing(f.twoStepRoles)
+  const onTrusted = saved.networks.some((n) => n.admin && source.here(n))
   const errors = {
     method: !f.nafath && !f.password ? t("security.errMethod") : undefined,
-    trusted: f.adminOnlyTrusted && !onTrusted ? t("security.errTrusted", { ip: l(DEMO_IP) }) : undefined,
+    trusted: f.adminOnlyTrusted && !onTrusted ? t("security.errTrusted", { ip: l(source.yourIp) }) : undefined,
   }
   const invalid = Object.values(errors).some(Boolean)
 
-  const save = () => {
+  const save = async () => {
+    if (busy) return
     setTried(true)
     if (invalid) return
-    const next = { ...f, networks: saved.networks }
-    const changed = (Object.keys(LABELS) as (keyof Security)[]).filter((k) => JSON.stringify(next[k]) !== JSON.stringify(saved[k]))
-    saveSecurity(next)
-    if (changed.length) writeAudit({ what: { en: `Changed ${changed.map((k) => LABELS[k]).join(", ")}`, ar: `غيّر إعدادات الأمان (${changed.length})` }, where: "security" })
+    setBusy(true)
+    const res = await source.save(f)
+    setBusy(false)
+    if (!res.ok) {
+      if (res.kind === "failed") toast.error(t("security.errSave"), { retry: () => void save() })
+      return
+    }
+    setTried(false)
     toast.success(t("toasts.saved"), { description: t("toasts.savedText") })
   }
 
-  const removeNetwork = (n: Network) => {
-    // Never lock yourself out: the network you're on stays while admin pages are limited to trusted networks.
-    if (saved.adminOnlyTrusted && n.admin && ipInRange(DEMO_IP, n.range) && saved.networks.filter((y) => y.admin && ipInRange(DEMO_IP, y.range)).length === 1) {
-      toast.warning(t("security.keepYours"), { description: t("security.keepYoursText", { ip: l(DEMO_IP) }) })
-      return
+  const removeNetwork = async (n: Network) => {
+    const res = await source.removeNetwork(n)
+    if (res.ok) {
+      toast.info(t("toasts.removed"), { description: t("toasts.removedText") })
+    } else if (res.kind === "own") {
+      // Never lock yourself out: the network you're on stays while admin pages are limited to trusted networks.
+      toast.warning(t("security.keepYours"), { description: t("security.keepYoursText", { ip: l(source.yourIp) }) })
+    } else {
+      toast.error(t("security.errRemove"))
     }
-    saveSecurity({ ...saved, networks: saved.networks.filter((y) => y.id !== n.id) })
-    writeAudit({ what: { en: `Removed the trusted network ${n.name.en} (${n.range})`, ar: `شال الشبكة الموثوقة ${n.name.ar} (${n.range})` }, where: "security" })
-    toast.info(t("toasts.removed"), { description: t("toasts.removedText") })
   }
 
   const sel = (k: "minLength" | "changeDays" | "idleShared" | "personalHours", opts: [number, string][], c: object) => (
@@ -101,16 +134,16 @@ export function SecurityPage() {
   const others = roles.filter((r) => !f.twoStepRoles.includes(r.id))
 
   return (
-    <SettingsFrame section="security" actions={edit ? <Button onClick={save}>{t("general.save")}</Button> : undefined}>
+    <SettingsFrame section="security" actions={edit ? <Button onClick={save} disabled={busy}>{t("general.save")}</Button> : undefined}>
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <SetCard title={t("security.signIn")}>
         <div className="flex flex-col gap-4">
-          <SwitchRow label={t("security.nafath")} hint={t("security.nafathHint")} checked={f.nafath} onChange={(v) => set("nafath", v)} disabled={!edit} />
-          <SwitchRow label={t("security.password")} checked={f.password} onChange={(v) => set("password", v)} disabled={!edit} />
+          <SwitchRow label={t("security.nafath")} hint={t("security.nafathHint")} note={ta("thirdParty")} checked={f.nafath} onChange={(v) => set("nafath", v)} disabled={!edit} />
+          <SwitchRow label={t("security.password")} note={ta("notAvailable")} checked={f.password} onChange={(v) => set("password", v)} disabled={!edit} />
           {tried && errors.method && <p className="-mt-2 text-xs text-destructive">{errors.method}</p>}
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
             <Field label={t("security.length")}>{(c) => sel("minLength", [8, 10, 12, 14, 16].map((n) => [n, t("security.lengthN", { n })]), c)}</Field>
-            <Field label={t("security.change")}>{(c) => sel("changeDays", [[90, t("security.days", { n: 90 })], [180, t("security.days", { n: 180 })], [365, t("security.days", { n: 365 })], [0, t("security.never")]], c)}</Field>
+            <Field label={t("security.change")} helper={ta("notAvailable")}>{(c) => sel("changeDays", [[90, t("security.days", { n: 90 })], [180, t("security.days", { n: 180 })], [365, t("security.days", { n: 365 })], [0, t("security.never")]], c)}</Field>
             <Field label={t("security.lockout")} className="md:col-span-2">
               {(c) => (
                 <Select value={f.lockout} onValueChange={(v) => set("lockout", v as Security["lockout"])} disabled={!edit}>
@@ -134,7 +167,7 @@ export function SecurityPage() {
         </div>
       </SetCard>
 
-      <SetCard title={t("security.twoStep")} sub={t("security.twoStepSub")}>
+      <SetCard title={t("security.twoStep")} sub={`${t("security.twoStepSub")} · ${ta("notAvailable")}`}>
         <div className="flex flex-wrap gap-1.5">
           {f.twoStepRoles.map((id) => {
             const r = roles.find((y) => y.id === id)
@@ -173,7 +206,7 @@ export function SecurityPage() {
         {missing > 0 && <Note tone="warning">{t("security.missing", { n: missing })}</Note>}
       </SetCard>
 
-      <SetCard title={t("security.sessions")}>
+      <SetCard title={t("security.sessions")} sub={ta("notAvailable")}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
           <Field label={t("security.idle")}>{(c) => sel("idleShared", [5, 10, 15, 30].map((n) => [n, t("security.idleN", { n })]), c)}</Field>
           <Field label={t("security.personal")}>{(c) => sel("personalHours", [[4, t("security.hours", { n: 4 })], [8, t("security.hours", { n: 8 })], [12, t("security.hours", { n: 12 })], [168, t("security.days", { n: 7 })]], c)}</Field>
@@ -204,47 +237,55 @@ export function SecurityPage() {
                 <span className="text-xs text-muted-foreground">
                   {l(n.range)}
                   {!n.admin && ` · ${t("security.noAdmin")}`}
-                  {ipInRange(DEMO_IP, n.range) && ` · ${t("security.youAreHere")}`}
+                  {source.here(n) && ` · ${t("security.youAreHere")}`}
                 </span>
               </span>
               {edit && (
-                <Button variant="ghost" size="icon" aria-label={t("security.remove", { name: b(n.name) })} onClick={() => removeNetwork(n)}>
+                <Button variant="ghost" size="icon" aria-label={t("security.remove", { name: b(n.name) })} onClick={() => void removeNetwork(n)}>
                   <Icon name="trash" size={20} />
                 </Button>
               )}
             </li>
           ))}
         </ul>
-        <SwitchRow label={t("security.adminOnly")} checked={f.adminOnlyTrusted} onChange={(v) => set("adminOnlyTrusted", v)} disabled={!edit} />
+        <SwitchRow label={t("security.adminOnly")} note={ta("notAvailable")} checked={f.adminOnlyTrusted} onChange={(v) => set("adminOnlyTrusted", v)} disabled={!edit} />
         {tried && errors.trusted && <p className="-mt-2 text-xs text-destructive">{errors.trusted}</p>}
       </SetCard>
-      {adding && <AddNetworkDialog onOpenChange={setAdding} />}
+      {adding && <AddNetworkDialog source={source} onOpenChange={setAdding} />}
     </SettingsFrame>
   )
 }
 
 /** Overlay · Add a trusted network: name, IPv4 range, allow admin pages from here. → `network-added`. */
-function AddNetworkDialog({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
+function AddNetworkDialog({ source, onOpenChange }: { source: SecuritySource; onOpenChange: (o: boolean) => void }) {
   const { t, l } = useUserText()
-  const saved = useSecurity()
+  const saved = source.saved
   const [name, setName] = React.useState("")
   const [range, setRange] = React.useState("")
   const [admin, setAdmin] = React.useState(true)
   const [tried, setTried] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
+  const [refused, setRefused] = React.useState<"invalid" | "used" | null>(null)
   const id = React.useId()
   const r = range.trim()
   const errors = {
     name: !name.trim() ? t("security.errName") : undefined,
-    range: !VALID_RANGE(r) ? t("security.errRange") : saved.networks.some((n) => n.range === r) ? t("security.errRangeUsed") : undefined,
+    range: !VALID_RANGE(r) || refused === "invalid" ? t("security.errRange") : saved.networks.some((n) => n.range === r) || refused === "used" ? t("security.errRangeUsed") : undefined,
   }
   const invalid = Object.values(errors).some(Boolean)
 
-  const add = () => {
+  const add = async () => {
+    if (busy) return
     setTried(true)
     if (invalid) return
-    const n: Network = { id: `n-${saved.networks.length + 1}-${r}`, name: { en: name.trim(), ar: name.trim() }, range: r, admin }
-    saveSecurity({ ...saved, networks: [...saved.networks, n] })
-    writeAudit({ what: { en: `Added the trusted network ${n.name.en} (${r})${admin ? " · admin pages allowed" : ""}`, ar: `أضاف الشبكة الموثوقة ${n.name.ar} (${r})` }, where: "security" })
+    setBusy(true)
+    const res = await source.addNetwork({ name, range: r, admin })
+    setBusy(false)
+    if (!res.ok) {
+      if (res.kind === "failed") toast.error(t("security.errAdd"), { retry: () => void add() })
+      else setRefused(res.kind)
+      return
+    }
     toast.success(t("toasts.networkAdded"), { description: `${name.trim()} · ${l(r)}` })
     onOpenChange(false)
   }
@@ -262,14 +303,14 @@ function AddNetworkDialog({ onOpenChange }: { onOpenChange: (o: boolean) => void
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={add}>{t("security.add")}</Button>}
+      primary={<Button onClick={() => void add()} disabled={busy}>{t("security.add")}</Button>}
     >
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <Field label={t("security.name")} required error={tried ? errors.name : undefined}>
         <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("security.namePh")} autoComplete="off" />
       </Field>
       <Field label={t("security.range")} required helper={t("security.rangeHint")} error={tried ? errors.range : undefined}>
-        <Input dir="ltr" className="text-start" value={range} onChange={(e) => setRange(e.target.value)} placeholder="10.50.0.0/16" />
+        <Input dir="ltr" className="text-start" value={range} onChange={(e) => { setRange(e.target.value); setRefused(null) }} placeholder="10.50.0.0/16" />
       </Field>
       <div className="flex items-center gap-2.5">
         <Checkbox id={id} checked={admin} onCheckedChange={(v) => setAdmin(v === true)} />

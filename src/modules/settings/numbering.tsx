@@ -39,6 +39,7 @@ export function NumberingPage() {
   const x = useUserText()
   const { t, l, dates } = x
   const tc = useTranslations("common.actions")
+  const ta = useTranslations("common.availability")
   const source = useNumberingSource()
   const { docs, state, today } = source
   const edit = canEditSection("numbering")
@@ -153,7 +154,7 @@ export function NumberingPage() {
         )}
       </SetCard>
 
-      <SetCard title={t("numbering.formats")}>
+      <SetCard title={t("numbering.formats")} sub={ta("notAvailable")}>
         <fieldset disabled={!edit || state !== "ready"} className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
           {(Object.keys(PREF_OPTIONS) as (keyof Prefs)[]).map((k) => (
             <Field key={k} label={t(`numbering.prefs.${k}.label`)}>
@@ -164,8 +165,9 @@ export function NumberingPage() {
                   </SelectTrigger>
                   <SelectContent>
                     {PREF_OPTIONS[k].map((v) => (
-                      <SelectItem key={v} value={v}>
+                      <SelectItem key={v} value={v} disabled={k === "digits" && v === "arabic"}>
                         {sample(k, v)}
+                        {k === "digits" && v === "arabic" ? ` · ${ta("notAvailable")}` : ""}
                       </SelectItem>
                     ))}
                   </SelectContent>

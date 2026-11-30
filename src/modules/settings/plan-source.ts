@@ -19,7 +19,7 @@ import { useAuthMode } from "@/components/shell/session"
 import { daysBetween, userCounts } from "./checks"
 import { ADDONS, PAYMENT, PLAN, PLANS, SET_TODAY, SUB_INVOICES, YEARLY_MONTHS, type AddonId, type PlanId, type SubInvoice } from "./data"
 import { savePlan, useBranches, usePlan, useUsers, writeAudit } from "./store"
-import type { Bi } from "./data"
+import type { Bi } from "@/lib/mock/bi"
 
 /** What a plan is (name, price, what it holds). `branches` empty means any number. */
 export type PlanDef = { name: Bi; monthly: number; branches: number | null; users: number; inpatients?: boolean }

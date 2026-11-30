@@ -11,7 +11,6 @@ import { Icon } from "@/components/ds/icon"
 import { Segmented } from "@/components/ds/segmented"
 import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -19,7 +18,7 @@ import { canEditSection } from "./access"
 import { inviteExpires } from "./checks"
 import { ORG, SET_TODAY } from "./data"
 import { SettingsFrame } from "./frame"
-import { Initials, SetCard, TwoStepBadge, useSmsOff, useUserText } from "./parts"
+import { Initials, SetCard, TwoStepBadge, useNotYet, useSmsOff, useUserText } from "./parts"
 import { InviteDialog } from "./people-dialogs"
 import { nowStamp, updateUser, writeAudit } from "./store"
 import type { SetUser } from "./users-data"
@@ -44,6 +43,7 @@ export function UsersPage() {
   const { t, b, n, l } = x
   const tc = useTranslations("common.actions")
   const smsOff = useSmsOff()
+  const notYet = useNotYet()
   const router = useRouter()
   const params = useSearchParams()
   const edit = canEditSection("users")
@@ -53,8 +53,6 @@ export function UsersPage() {
   const source = useUserSource(filter, q)
   const c = source.counts
   const visible = source.rows
-  // The user page is not on the API yet: on the real session a row cannot be opened (never a link that bounces).
-  const canOpen = !source.live
 
   const pick = (f: UserFilter) => {
     setFilter(f)
@@ -112,7 +110,7 @@ export function UsersPage() {
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <Tile label={t("users.active")} value={n(c.active)} />
           <Tile label={t("users.invitedTile")} value={n(c.invited)} hint={c.invitesSoon ? t("users.invitesSoon", { n: c.invitesSoon }) : undefined} />
-          <Tile label={t("users.no2fa")} value={n(c.noTwoStep)} hint={c.noTwoStep ? t("users.no2faHint") : undefined} warn />
+          <Tile label={t("users.no2fa")} value={n(c.noTwoStep)} hint={c.noTwoStep ? notYet(t("users.no2faHint")) : undefined} warn />
           <Tile label={t("users.deactivated")} value={n(c.deactivated)} />
         </div>
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
@@ -171,13 +169,9 @@ export function UsersPage() {
                         <div className="flex min-w-0 items-center gap-3">
                           <Initials user={u} />
                           <div className="flex min-w-0 flex-col">
-                            {canOpen ? (
-                              <Link href={userHref(u.id)} className="truncate font-medium text-foreground hover:underline">
-                                {b(u.name)}
-                              </Link>
-                            ) : (
-                              <span className="truncate font-medium text-foreground">{b(u.name)}</span>
-                            )}
+                            <Link href={userHref(u.id)} className="truncate font-medium text-foreground hover:underline">
+                              {b(u.name)}
+                            </Link>
                             <span className="truncate text-xs text-muted-foreground">{l(u.email)}</span>
                           </div>
                         </div>
@@ -195,16 +189,10 @@ export function UsersPage() {
                           <Button variant="outline" size="sm" onClick={() => void resend(u)}>
                             {t("users.resend")}
                           </Button>
-                        ) : canOpen ? (
+                        ) : (
                           <Button variant="outline" size="sm" asChild>
                             <Link href={userHref(u.id)}>{t("users.open")}</Link>
                           </Button>
-                        ) : (
-                          <UnavailableTip>
-                            <Button variant="outline" size="sm" disabled>
-                              {t("users.open")}
-                            </Button>
-                          </UnavailableTip>
                         )}
                       </td>
                     </tr>
@@ -217,7 +205,7 @@ export function UsersPage() {
             <ul className="flex flex-col divide-y xl:hidden">
               {visible.map((u) => (
                 <li key={u.id}>
-                  <RowLink open={canOpen} href={userHref(u.id)}>
+                  <RowLink href={userHref(u.id)}>
                     <Initials user={u} />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="truncate text-sm font-medium text-foreground">{b(u.name)}</span>
@@ -240,7 +228,7 @@ export function UsersPage() {
                         )
                       )}
                     </span>
-                    {canOpen && <Icon name="arrow-right-1" size={20} className="shrink-0 text-foreground" />}
+                    <Icon name="arrow-right-1" size={20} className="shrink-0 text-foreground" />
                   </RowLink>
                 </li>
               ))}
@@ -262,14 +250,12 @@ export function UsersPage() {
   )
 }
 
-/** A mobile row: a link to the user page, or plain content while that page is not on the API. */
-function RowLink({ open, href, children }: { open: boolean; href: string; children: React.ReactNode }) {
-  return open ? (
+/** A mobile row: a link to the user page. */
+function RowLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
     <Link href={href} className="flex items-center gap-3 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
       {children}
     </Link>
-  ) : (
-    <div className="flex items-center gap-3 py-3">{children}</div>
   )
 }
 

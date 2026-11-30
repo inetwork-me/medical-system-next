@@ -22,6 +22,11 @@ export type ApiErrorCode =
   | "branch_forbidden"
   | "branch_inactive"
   | "branch_limit_reached"
+  | "last_admin"
+  | "self_action"
+  | "not_active"
+  | "already_deactivated"
+  | "not_deactivated"
   | "validation"
   | "unauthenticated"
   | "forbidden"
@@ -49,6 +54,11 @@ const KNOWN: readonly string[] = [
   "branch_forbidden",
   "branch_inactive",
   "branch_limit_reached",
+  "last_admin",
+  "self_action",
+  "not_active",
+  "already_deactivated",
+  "not_deactivated",
 ]
 
 export class ApiError extends Error {

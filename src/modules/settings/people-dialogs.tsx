@@ -2,6 +2,8 @@
 
 import * as React from "react"
 
+import { useTranslations } from "next-intl"
+
 import { Unavailable } from "@/components/auth/parts"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
@@ -13,9 +15,9 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { KvRows, Note, useSmsOff, useUserText } from "./parts"
-import { nowStamp, updateUser, useUsers, writeAudit } from "./store"
+import { KvRows, Note, useNotYet, useSmsOff, useUserText } from "./parts"
 import { CLINIC_LIST, ME_USER, type SetUser } from "./users-data"
+import type { CheckMethod, UserPageSource } from "./user-source"
 import type { InviteField, UserSource } from "./users-source"
 
 const MOBILE = /^05\d{8}$/
@@ -205,40 +207,43 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
 /**
  * Overlay · Deactivate (Deactivate): red note (can't sign in, sessions end now), open items + access, "Move her open items
  * to" (required when there are any), remove from shared mailboxes and chats; records and signatures stay and the account
- * can be turned back on. → `user-deactivated`.
+ * can be turned back on. → `user-deactivated`. "Cancel invite" opens this same dialog.
  */
-export function DeactivateDialog({ user, onOpenChange }: { user: SetUser; onOpenChange: (open: boolean) => void }) {
+export function DeactivateDialog({ user, source, onOpenChange }: { user: SetUser; source: UserPageSource; onOpenChange: (open: boolean) => void }) {
   const x = useUserText()
-  const { t, b } = x
-  const users = useUsers()
+  const { t, b, n } = x
   const g = x.g(user)
   const first = x.first(user)
   const [to, setTo] = React.useState("")
   const [remove, setRemove] = React.useState(true)
   const [tried, setTried] = React.useState(false)
-  const items = user.openItems
-  // Someone in the same role who's active (the design moves Nora's patient messages to Huda at reception).
-  const takers = users.filter((u) => u.status === "active" && u.id !== user.id && u.roles.some((r) => user.roles.includes(r)))
-  const lastAdmin = user.roles.includes("admin") && users.filter((u) => u.status === "active" && u.roles.includes("admin")).length <= 1
-  const error = items && !to ? t("deactivate.errMove", { g }) : undefined
+  const [busy, setBusy] = React.useState(false)
+  const [refused, setRefused] = React.useState(false)
+  const items = source.openItems
+  const takers = source.takers
+  const lastAdmin = source.lastAdmin
+  const error = items > 0 && !to ? t("deactivate.errMove", { g }) : refused ? t("deactivate.errMove", { g }) : undefined
 
-  const go = () => {
+  const go = async () => {
     setTried(true)
-    if (error || lastAdmin) return
-    const taker = users.find((u) => u.id === to)
-    updateUser(user.id, { status: "deactivated", deactivatedAt: nowStamp(), devices: [], sharedAccess: remove ? undefined : user.sharedAccess, openItems: undefined })
-    writeAudit({
-      what: {
-        en: `Deactivated ${user.name.en}${taker ? ` · open items moved to ${taker.name.en}` : ""}${remove ? " · removed from shared mailboxes and chats" : ""}`,
-        ar: `أوقف حساب ${user.name.ar}${taker ? ` · الأشغال انتقلت لـ ${taker.name.ar}` : ""}${remove ? " · انشال من الصناديق المشتركة والمحادثات" : ""}`,
-      },
-      where: "users",
-    })
+    if (error || lastAdmin || busy) return
+    setBusy(true)
+    // Shared mailboxes and chats do not exist yet on the real session, so the box is off and nothing is sent for it.
+    const res = await source.deactivate(to, source.live ? false : remove)
+    setBusy(false)
+    if (!res.ok) {
+      if (res.code === "move_to") setRefused(true)
+      else toast.error(t("deactivate.errSave"), { retry: () => void go() })
+      return
+    }
+    const taker = takers.find((u) => u.id === to)
     toast.success(t("toasts.deactivated", { name: first }), {
       description: taker ? t("toasts.deactivatedMoved", { g, to: x.first(taker) }) : t("toasts.deactivatedNoItems"),
     })
     onOpenChange(false)
   }
+
+  const openItems = items > 0 ? (user.openItems ? b(user.openItems.what) : n(items)) : t("deactivate.noItems")
 
   return (
     <ResponsiveDialog
@@ -255,7 +260,7 @@ export function DeactivateDialog({ user, onOpenChange }: { user: SetUser; onOpen
         </Button>
       }
       primary={
-        <Button onClick={go} disabled={lastAdmin}>
+        <Button onClick={() => void go()} disabled={lastAdmin} loading={busy}>
           {t("deactivate.confirm")}
         </Button>
       }
@@ -266,14 +271,20 @@ export function DeactivateDialog({ user, onOpenChange }: { user: SetUser; onOpen
       <KvRows
         boxed
         rows={[
-          [t("deactivate.openItems"), items ? b(items.what) : t("deactivate.noItems"), items ? "warning" : undefined],
+          [t("deactivate.openItems"), openItems, items > 0 ? "warning" : undefined],
           [t("deactivate.access"), user.sharedAccess ? b(user.sharedAccess) : t("deactivate.noShared")],
         ]}
       />
-      {items && (
+      {items > 0 && (
         <Field label={t("deactivate.moveTo", { g })} required error={tried ? error : undefined}>
           {(c) => (
-            <Select value={to} onValueChange={setTo}>
+            <Select
+              value={to}
+              onValueChange={(v) => {
+                setTo(v)
+                setRefused(false)
+              }}
+            >
               <SelectTrigger {...c} className="w-full">
                 <SelectValue placeholder={t("invite.pick")} />
               </SelectTrigger>
@@ -288,38 +299,64 @@ export function DeactivateDialog({ user, onOpenChange }: { user: SetUser; onOpen
           )}
         </Field>
       )}
-      <CheckRow checked={remove} onChange={setRemove}>
-        {t("deactivate.remove", { g })}
-      </CheckRow>
+      {/* Shared mailboxes and chats are not built yet (D49): on the real session the choice stays on the screen, switched off. */}
+      {source.live ? (
+        <Unavailable reason="notAvailable" align="start">
+          <CheckRow checked={false} onChange={() => undefined} disabled>
+            {t("deactivate.remove", { g })}
+          </CheckRow>
+        </Unavailable>
+      ) : (
+        <CheckRow checked={remove} onChange={setRemove}>
+          {t("deactivate.remove", { g })}
+        </CheckRow>
+      )}
       <Note>{t("deactivate.stays", { g })}</Note>
     </ResponsiveDialog>
   )
 }
 
-type CheckMethod = "person" | "video" | "nafath"
+type CheckRowMethod = CheckMethod
 
 /**
  * Overlay · Reset 2-step (Reset 2-step): person + current method, "How you checked it's her" (In person / Video call /
  * Nafath, required), warning note. → `twofa-reset`; she sets it up again at her next sign-in. The check is logged.
  */
-export function ResetTwoStepDialog({ user, onOpenChange }: { user: SetUser; onOpenChange: (open: boolean) => void }) {
+export function ResetTwoStepDialog({ user, source, onOpenChange }: { user: SetUser; source: UserPageSource; onOpenChange: (open: boolean) => void }) {
   const x = useUserText()
   const { t, b, dates, l } = x
+  const tc = useTranslations("common.availability")
+  const notYet = useNotYet()
   const g = x.g(user)
-  const [how, setHow] = React.useState<CheckMethod | "">("")
+  const [how, setHow] = React.useState<CheckRowMethod | "">("")
   const [tried, setTried] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
   const error = !how ? t("reset.errHow", { g }) : undefined
-  const method = user.twoStep
-    ? t("reset.method", { m: user.twoStepMethod === "sms" ? "sms" : "app", since: l(dates.monthYear(user.since)) })
-    : t("reset.methodNone")
+  // The date 2-step was turned on: stored from now on, so people who turned it on before have none and the line leaves it out.
+  const sinceDate = source.live ? user.twoStepSince?.slice(0, 10) : user.since
+  const m = user.twoStepMethod === "sms" ? "sms" : user.twoStepMethod === "email" ? "email" : "app"
+  const method = user.twoStep ? (
+    <>
+      {t("reset.method", { m })}
+      {sinceDate ? t("reset.sinceSuffix", { since: l(dates.monthYear(sinceDate)) }) : ""}
+      {/* SMS is not connected (D49): if it is ever stored, the line says so. */}
+      {m === "sms" && <span className="block text-xs text-muted-foreground">{tc("thirdParty")}</span>}
+    </>
+  ) : (
+    t("reset.methodNone")
+  )
 
-  const go = () => {
+  const go = async () => {
     setTried(true)
-    if (error) return
-    updateUser(user.id, { twoStep: false })
-    const checked = { person: ["in person", "حضورياً"], video: ["by video call", "بمكالمة فيديو"], nafath: ["with Nafath", "بنفاذ"] }[how as CheckMethod]
-    writeAudit({ what: { en: `Reset 2-step for ${user.name.en} · identity checked ${checked[0]}`, ar: `أعاد ضبط التحقق لـ ${user.name.ar} · تأكد من هويته ${checked[1]}` }, where: "users" })
-    toast.success(t("toasts.twofaReset"), { description: t("toasts.twofaResetText", { name: x.first(user), g }) })
+    if (error || busy) return
+    setBusy(true)
+    const res = await source.resetTwoStep(how as CheckRowMethod)
+    setBusy(false)
+    if (!res.ok) {
+      toast.error(t("reset.errSave"), { retry: () => void go() })
+      return
+    }
+    toast.success(t("toasts.twofaReset"), { description: notYet(t("toasts.twofaResetText", { name: x.first(user), g })) })
     onOpenChange(false)
   }
 
@@ -337,7 +374,7 @@ export function ResetTwoStepDialog({ user, onOpenChange }: { user: SetUser; onOp
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={go}>{t("reset.confirm")}</Button>}
+      primary={<Button onClick={() => void go()} loading={busy}>{t("reset.confirm")}</Button>}
     >
       {tried && error && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <KvRows
@@ -349,7 +386,7 @@ export function ResetTwoStepDialog({ user, onOpenChange }: { user: SetUser; onOp
       />
       <Field label={t("reset.how", { g })} required error={tried ? error : undefined}>
         {(c) => (
-          <Segmented<CheckMethod | "">
+          <Segmented<CheckRowMethod | "">
             {...c}
             value={how}
             onValueChange={setHow}
@@ -361,7 +398,7 @@ export function ResetTwoStepDialog({ user, onOpenChange }: { user: SetUser; onOp
           />
         )}
       </Field>
-      <Note tone="warning">{t("reset.warn", { g })}</Note>
+      <Note tone="warning">{notYet(t("reset.warn", { g }))}</Note>
     </ResponsiveDialog>
   )
 }

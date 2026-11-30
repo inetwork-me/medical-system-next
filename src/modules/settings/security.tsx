@@ -113,7 +113,7 @@ function SecurityBody({ source, edit }: { source: SecuritySource; edit: boolean 
       // Never lock yourself out: the network you're on stays while admin pages are limited to trusted networks.
       toast.warning(t("security.keepYours"), { description: t("security.keepYoursText", { ip: l(source.yourIp) }) })
     } else {
-      toast.error(t("security.errRemove"))
+      toast.error(t("security.errRemove"), { retry: () => void removeNetwork(n) })
     }
   }
 

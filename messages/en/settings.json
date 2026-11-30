@@ -236,7 +236,10 @@
     },
     "errResend": "We couldn't send the invite again. Try again.",
     "errReactivate": "We couldn't turn the account back on. Try again.",
-    "errSignOut": "We couldn't sign that device out. Try again."
+    "errSignOut": "We couldn't sign that device out. Try again.",
+    "extraOwn": " · own branch",
+    "extraSetting": "Settings · {section}{view, select, yes { · view only} other {}}",
+    "notYet": "{text} ({reason})"
   },
   "invite": {
     "title": "Invite a user",

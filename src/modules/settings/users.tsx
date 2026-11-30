@@ -18,7 +18,7 @@ import { canEditSection } from "./access"
 import { inviteExpires } from "./checks"
 import { ORG, SET_TODAY } from "./data"
 import { SettingsFrame } from "./frame"
-import { Initials, SetCard, TwoStepBadge, useSmsOff, useUserText } from "./parts"
+import { Initials, SetCard, TwoStepBadge, useNotYet, useSmsOff, useUserText } from "./parts"
 import { InviteDialog } from "./people-dialogs"
 import { nowStamp, updateUser, writeAudit } from "./store"
 import type { SetUser } from "./users-data"
@@ -43,6 +43,7 @@ export function UsersPage() {
   const { t, b, n, l } = x
   const tc = useTranslations("common.actions")
   const smsOff = useSmsOff()
+  const notYet = useNotYet()
   const router = useRouter()
   const params = useSearchParams()
   const edit = canEditSection("users")
@@ -109,7 +110,7 @@ export function UsersPage() {
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <Tile label={t("users.active")} value={n(c.active)} />
           <Tile label={t("users.invitedTile")} value={n(c.invited)} hint={c.invitesSoon ? t("users.invitesSoon", { n: c.invitesSoon }) : undefined} />
-          <Tile label={t("users.no2fa")} value={n(c.noTwoStep)} hint={c.noTwoStep ? t("users.no2faHint") : undefined} warn />
+          <Tile label={t("users.no2fa")} value={n(c.noTwoStep)} hint={c.noTwoStep ? notYet(t("users.no2faHint")) : undefined} warn />
           <Tile label={t("users.deactivated")} value={n(c.deactivated)} />
         </div>
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">

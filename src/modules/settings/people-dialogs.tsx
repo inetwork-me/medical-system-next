@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { KvRows, Note, useSmsOff, useUserText } from "./parts"
+import { KvRows, Note, useNotYet, useSmsOff, useUserText } from "./parts"
 import { CLINIC_LIST, ME_USER, type SetUser } from "./users-data"
 import type { CheckMethod, UserPageSource } from "./user-source"
 import type { InviteField, UserSource } from "./users-source"
@@ -326,6 +326,7 @@ export function ResetTwoStepDialog({ user, source, onOpenChange }: { user: SetUs
   const x = useUserText()
   const { t, b, dates, l } = x
   const tc = useTranslations("common.availability")
+  const notYet = useNotYet()
   const g = x.g(user)
   const [how, setHow] = React.useState<CheckRowMethod | "">("")
   const [tried, setTried] = React.useState(false)
@@ -355,7 +356,7 @@ export function ResetTwoStepDialog({ user, source, onOpenChange }: { user: SetUs
       toast.error(t("reset.errSave"), { retry: () => void go() })
       return
     }
-    toast.success(t("toasts.twofaReset"), { description: t("toasts.twofaResetText", { name: x.first(user), g }) })
+    toast.success(notYet(t("toasts.twofaReset")), { description: notYet(t("toasts.twofaResetText", { name: x.first(user), g })) })
     onOpenChange(false)
   }
 
@@ -397,7 +398,7 @@ export function ResetTwoStepDialog({ user, source, onOpenChange }: { user: SetUs
           />
         )}
       </Field>
-      <Note tone="warning">{t("reset.warn", { g })}</Note>
+      <Note tone="warning">{notYet(t("reset.warn", { g }))}</Note>
     </ResponsiveDialog>
   )
 }

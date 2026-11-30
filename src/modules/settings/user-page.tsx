@@ -119,6 +119,17 @@ function UserBody({ user, source }: { user: SetUser; source: UserPageSource }) {
   const [dialog, setDialog] = React.useState<null | "reset" | "deactivate">(null)
   const [busy, setBusy] = React.useState(false)
   const roleHref = `/settings/roles?role=${user.roles[0]}`
+  /** A permission given directly, by its readable name (module and action from the role matrix); an unknown name stays as stored. */
+  const extraName = (e: { en: string; ar: string }) => {
+    const raw = b(e)
+    const p = e.en.split(".")
+    const mod = ROW_MODULES.find((m) => m === p[0])
+    const act = PERM_ACTIONS.find((a) => a === p[1])
+    if (mod && act && (p.length === 2 || (p.length === 3 && p[2] === "own"))) return `${t(`modules.${mod}`)} · ${t(`actionsMatrix.${act}`)}${p[2] === "own" ? t("user.extraOwn") : ""}`
+    const sec = SETTINGS_PERMS.find((s) => s === p[1])
+    if (p[0] === "settings" && sec && p.length === 3 && (p[2] === "view" || p[2] === "edit")) return t("user.extraSetting", { section: t(`sections.${sec}`), view: p[2] === "view" ? "yes" : "no" })
+    return raw
+  }
   const smsOff = useSmsOff()
   const daysLeft = source.live ? liveDaysLeft(user) : inviteDaysLeft(user)
 
@@ -234,7 +245,7 @@ function UserBody({ user, source }: { user: SetUser; source: UserPageSource }) {
         <KvRows
           rows={[
             [t("user.role"), (user.roleNames ? user.roleNames.map((y) => b(y)) : user.roles.map(x.roleName)).join(" + ")],
-            ...(user.extra?.length ? [[t("user.extra"), user.extra.map(b).join(", ")] as [string, string]] : []),
+            ...(user.extra?.length ? [[t("user.extra"), user.extra.map(extraName).join(", ")] as [string, string]] : []),
             [t("user.branches"), x.branchNames(user)],
             [t("user.clinics"), user.clinics ? b(user.clinics) : t("user.noClinic")],
           ]}

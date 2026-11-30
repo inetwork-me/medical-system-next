@@ -26,7 +26,7 @@ function useWhere() {
   const { t } = useUserText()
   return (w: AuditEntry["where"]) => {
     if (w === "signin") return t("audit.signin")
-    if (["reports", "billing", "records", "messages", "patients"].includes(w)) return t(`modules.${w as "billing"}`)
+    if (["reports", "billing", "records", "messages", "patients", "lab"].includes(w)) return t(`modules.${w as "billing"}`)
     if (SECTION_KEYS.includes(w)) return t(`sections.${w as "users"}`)
     // A place this build does not name yet: show its key rather than a missing text.
     return w

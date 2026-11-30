@@ -2,8 +2,11 @@
 
 import * as React from "react"
 
-import { DOC_KEYS, FORMATS_DEFAULT, formatNumber, nextReset, pattern, resetCovered, type DatePart, type DocKey, type NumberFormat, type Reset } from "@/lib/numbering"
+import { useTranslations } from "next-intl"
+
+import { formatNumber, nextReset, pattern, resetCovered, type DatePart, type DocKey, type NumberFormat, type Reset } from "@/lib/numbering"
 import { Field } from "@/components/ds/field"
+import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { Icon } from "@/components/ds/icon"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { toast } from "@/components/ds/toast"
@@ -11,24 +14,10 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { canEditSection } from "./access"
-import { SET_TODAY } from "./data"
 import { SettingsFrame } from "./frame"
 import { KvRows, Note, SetCard, useUserText } from "./parts"
-import { saveFormat, savePrefs, useFormats, usePrefs, writeAudit, type Prefs } from "./store"
-
-/** The next counter per document today (design: MRN-25103, V-2611-08420, INV-2611-0242 …; Billing's last invoice is 0241). */
-const NEXT: Record<DocKey, number> = { mrn: 25103, visit: 8420, invoice: 242, credit: 13, rx: 389, lab: 143, request: 20, contract: 32 }
-
-/** Is a document's saved format waiting for its start day? */
-function useDocs() {
-  const saved = useFormats()
-  return DOC_KEYS.map((key) => {
-    const s = saved[key]
-    const pending = s && s.from > SET_TODAY ? s : undefined
-    const current = s && !pending ? s.format : FORMATS_DEFAULT[key]
-    return { key, current, pending, next: formatNumber(current, SET_TODAY, NEXT[key]) }
-  })
-}
+import { useNumberingSource, type DocRow, type NumberingSource } from "./numbering-source"
+import type { Prefs } from "./store"
 
 const PREF_OPTIONS: { [K in keyof Prefs]: Prefs[K][] } = {
   date: ["dMonY", "dmy", "iso"],
@@ -49,28 +38,48 @@ const PREF_OPTIONS: { [K in keyof Prefs]: Prefs[K][] } = {
 export function NumberingPage() {
   const x = useUserText()
   const { t, l, dates } = x
-  const docs = useDocs()
-  const saved = usePrefs()
+  const tc = useTranslations("common.actions")
+  const ta = useTranslations("common.availability")
+  const source = useNumberingSource()
+  const { docs, state, today } = source
   const edit = canEditSection("numbering")
-  const [prefs, setPrefs] = React.useState<Prefs>(saved)
+  const [draft, setDraft] = React.useState<Partial<Prefs>>({})
+  const prefs: Prefs = { ...source.prefs, ...draft }
   const [editing, setEditing] = React.useState<DocKey | null>(null)
+  const [busy, setBusy] = React.useState(false)
 
-  const save = () => {
-    const changed = (Object.keys(prefs) as (keyof Prefs)[]).filter((k) => prefs[k] !== saved[k])
-    savePrefs(prefs)
-    if (changed.length) writeAudit({ what: { en: `Changed dates and formats: ${changed.map((k) => `${k} → ${prefs[k]}`).join(", ")}`, ar: `غيّر التواريخ والصيغ (${changed.length})` }, where: "numbering" })
+  const save = async () => {
+    if (busy) return
+    setBusy(true)
+    const res = await source.savePrefs(prefs)
+    setBusy(false)
+    if (!res.ok) {
+      toast.error(t("numbering.errSave"), { retry: () => void save() })
+      return
+    }
+    setDraft({})
     toast.success(t("toasts.saved"), { description: t("toasts.savedText") })
   }
 
   const reset = (r: Reset) => t(`numbering.reset.${r}`)
   const sample = (k: keyof Prefs, v: string) => {
-    if (k === "date") return v === "dMonY" ? l(dates.short(SET_TODAY).replace(/^0/, "")) : v === "dmy" ? l("25/11/2026") : l("2026-11-25")
+    if (k === "date") return v === "dMonY" ? l(dates.short(today).replace(/^0/, "")) : v === "dmy" ? l("25/11/2026") : l("2026-11-25")
     return t(`numbering.prefs.${k}.${v}` as "numbering.prefs.time.24")
   }
 
   return (
-    <SettingsFrame section="numbering" actions={edit ? <Button onClick={save}>{t("general.save")}</Button> : undefined}>
+    <SettingsFrame section="numbering" actions={edit && state === "ready" ? <Button onClick={save} disabled={busy}>{t("general.save")}</Button> : undefined}>
       <SetCard title={t("numbering.title")} sub={t("numbering.sub")}>
+        {state === "loading" && (
+          <div className="overflow-hidden rounded-lg border" role="status" aria-busy="true" aria-label={t("numbering.loading")}>
+            {[0, 1, 2, 3].map((i) => (
+              <SkeletonRow key={i} cells={[90, 70, 60, 40]} className={i === 3 ? "border-b-0" : undefined} />
+            ))}
+          </div>
+        )}
+        {state === "error" && <EmptyState icon="danger" title={t("numbering.loadError")} actions={<Button onClick={source.reload}>{tc("tryAgain")}</Button>} />}
+        {state === "ready" && (
+          <>
         <div className="hidden overflow-hidden rounded-lg border xl:block">
           <table className="w-full table-fixed text-sm">
             <thead className="bg-muted/60 text-xs text-muted-foreground">
@@ -141,21 +150,24 @@ export function NumberingPage() {
           ))}
         </ul>
         <Note>{t("numbering.tokens")}</Note>
+          </>
+        )}
       </SetCard>
 
-      <SetCard title={t("numbering.formats")}>
-        <fieldset disabled={!edit} className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+      <SetCard title={t("numbering.formats")} sub={ta("notAvailable")}>
+        <fieldset disabled={!edit || state !== "ready"} className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
           {(Object.keys(PREF_OPTIONS) as (keyof Prefs)[]).map((k) => (
             <Field key={k} label={t(`numbering.prefs.${k}.label`)}>
               {(c) => (
-                <Select value={prefs[k]} onValueChange={(v) => setPrefs((p) => ({ ...p, [k]: v }))} disabled={!edit}>
+                <Select value={prefs[k]} onValueChange={(v) => setDraft((p) => ({ ...p, [k]: v }))} disabled={!edit || state !== "ready"}>
                   <SelectTrigger {...c} className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {PREF_OPTIONS[k].map((v) => (
-                      <SelectItem key={v} value={v}>
+                      <SelectItem key={v} value={v} disabled={k === "digits" && v === "arabic"}>
                         {sample(k, v)}
+                        {k === "digits" && v === "arabic" ? ` · ${ta("notAvailable")}` : ""}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -165,7 +177,7 @@ export function NumberingPage() {
           ))}
         </fieldset>
       </SetCard>
-      {editing && <FormatDialog doc={editing} onOpenChange={(o) => !o && setEditing(null)} />}
+      {editing && <FormatDialog source={source} doc={editing} onOpenChange={(o) => !o && setEditing(null)} />}
     </SettingsFrame>
   )
 }
@@ -174,32 +186,41 @@ export function NumberingPage() {
  * Overlay · Invoice numbers (Edit on a format): prefix, date part, digits, starts again, live preview of the next number.
  * Amber note: old numbers stay (and ZATCA needs invoice numbers unique per branch). → `format-saved`.
  */
-function FormatDialog({ doc, onOpenChange }: { doc: DocKey; onOpenChange: (o: boolean) => void }) {
+function FormatDialog({ source, doc, onOpenChange }: { source: NumberingSource; doc: DocKey; onOpenChange: (o: boolean) => void }) {
   const x = useUserText()
   const { t, l, dates } = x
-  const docs = useDocs()
-  const d = docs.find((y) => y.key === doc)!
+  const today = source.today
+  const d = source.docs.find((y) => y.key === doc) as DocRow
   const base = d.pending?.format ?? d.current
   const [prefix, setPrefix] = React.useState(base.prefix)
   const [date, setDate] = React.useState<DatePart>(base.date)
   const [digits, setDigits] = React.useState(String(base.digits))
   const [resetP, setResetP] = React.useState<Reset>(base.reset)
   const [tried, setTried] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
+  const [serverErr, setServerErr] = React.useState<{ prefix?: string; reset?: string; other?: boolean }>({})
   const f: NumberFormat = { prefix, date, digits: Number(digits), reset: resetP }
-  const from = nextReset(resetP, SET_TODAY)
-  const preview = from ? formatNumber(f, from, 1) : formatNumber(f, SET_TODAY, NEXT[doc])
+  const from = nextReset(resetP, today)
+  const preview = from ? formatNumber(f, from, 1) : formatNumber(f, today, d.nextCounter)
   const name = t(`numbering.docs.${doc}`)
   const errors = {
-    prefix: !/^[A-Z]{1,5}$/.test(prefix) ? t("numbering.errPrefix") : undefined,
-    reset: !resetCovered(f) ? t("numbering.errReset") : undefined,
+    prefix: !/^[A-Z]{1,5}$/.test(prefix) ? t("numbering.errPrefix") : serverErr.prefix,
+    reset: !resetCovered(f) ? t("numbering.errReset") : serverErr.reset,
   }
   const invalid = Object.values(errors).some(Boolean)
 
-  const save = () => {
+  const save = async () => {
     setTried(true)
-    if (invalid) return
-    const start = saveFormat(doc, f)
-    writeAudit({ what: { en: `Changed ${name.toLowerCase()} numbers to ${pattern(f)}, starting again ${resetP} (from ${start})`, ar: `غيّر صيغة ${name} إلى ${pattern(f)}` }, where: "numbering" })
+    setServerErr({})
+    if (invalid || busy) return
+    setBusy(true)
+    const res = await source.saveFormat(doc, f)
+    setBusy(false)
+    if (!res.ok) {
+      const fe = res.fields
+      setServerErr({ prefix: fe.prefix ? t("numbering.errPrefix") : undefined, reset: fe.reset ? t("numbering.errReset") : undefined, other: !fe.prefix && !fe.reset })
+      return
+    }
     toast.success(t("toasts.formatSaved"), { description: t("toasts.formatSavedText", { doc: name.toLowerCase(), no: l(preview) }) })
     onOpenChange(false)
   }
@@ -232,9 +253,10 @@ function FormatDialog({ doc, onOpenChange }: { doc: DocKey; onOpenChange: (o: bo
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("branches.save")}</Button>}
+      primary={<Button onClick={save} disabled={busy}>{t("branches.save")}</Button>}
     >
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
+      {serverErr.other && <Note tone="destructive" icon="danger">{t("numbering.errSave")}</Note>}
       <KvRows boxed rows={[[t("numbering.colDoc"), name]]} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         <Field label={t("numbering.prefix")} required error={tried ? errors.prefix : undefined}>

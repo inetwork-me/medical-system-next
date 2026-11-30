@@ -10,6 +10,8 @@ export { createBranch, listBranches, patchBranch, statusMoves } from "./branches
 export type { ApiBranchRow, ApiBranchStatus, ApiFridayRule, BranchList, BranchOne, BranchPatch, NewBranchInput } from "./branches.ts"
 export { createRole, listRoles, saveRoleGrants } from "./roles.ts"
 export type { ApiGrantAction, ApiModuleGrants, ApiRoleRow, ApiScope, ApiSectionGrant, NewRoleInput, RoleGrantsInput, RoleList, RoleOne } from "./roles.ts"
+export { exportAudit, listAudit } from "./audit.ts"
+export type { ApiAuditFilter, ApiAuditKind, ApiAuditRow, AuditList, AuditQuery } from "./audit.ts"
 export { acceptInvite, deactivateUser, endUserSession, exportUsers, getUser, inviteUser, listUsers, reactivateUser, resendUserInvite, resetUserTwoStep } from "./users.ts"
 export type { ApiAccess, ApiActivity, ApiDevice, ApiDeviceBrowser, ApiDeviceKind, ApiDeviceOs, ApiTaker, ApiTwoStepMethod, ApiUserDetail, IdentityCheck, UserDetailAnswer, ApiInviteBranch, ApiInviteRole, ApiUserBranch, ApiUserCounts, ApiUserFilter, ApiUserOptions, ApiUserRole, ApiUserRow, ApiUserStatus, ApiUserTiles, InviteUserInput, UserList, UserOne, UserQuery, UserSummary } from "./users.ts"
 export { addLabTest, exportLabTests, listLabTests, setLabTestActive } from "./lab-tests.ts"

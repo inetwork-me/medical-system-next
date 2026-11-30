@@ -110,7 +110,11 @@
     "colWhere": "Where",
     "colIp": "IP",
     "showing": "Showing {shown} of {total} this week",
-    "none": "Nothing matches. Try another name, action or IP."
+    "none": "Nothing matches. Try another name, action or IP.",
+    "loadError": "We couldn't load the audit log",
+    "loading": "Loading the audit log",
+    "errExport": "We couldn't export the audit log. Try again.",
+    "errMore": "We couldn't load more entries. Try again."
   },
   "modules": {
     "patients": "Patients",

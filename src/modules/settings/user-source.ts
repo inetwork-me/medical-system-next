@@ -94,7 +94,7 @@ export function toUserDetail(d: ApiUserDetail): SetUser {
     os: x.os,
     browserKey: x.browser,
   }))
-  const activity: Activity[] = d.activity.map((x) => ({ at: localStamp(x.at), kind: x.kind, what: { en: x.summary ?? "", ar: x.summary ?? "" } }))
+  const activity: Activity[] = d.activity.map((x) => ({ at: localStamp(x.at), kind: x.kind, what: { en: x.summary ?? "", ar: x.summary_ar ?? x.summary ?? "" } }))
   return {
     ...base,
     twoStepMethod: d.two_step_method === "authenticator" ? "app" : (d.two_step_method ?? undefined),

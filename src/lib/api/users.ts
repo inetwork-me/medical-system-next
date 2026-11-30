@@ -88,7 +88,7 @@ export type ApiDevice = {
   current: boolean
 }
 
-export type ApiActivity = { at: string; kind: string; summary: string | null }
+export type ApiActivity = { at: string; kind: string; summary: string | null; summary_ar: string | null }
 export type ApiTaker = { id: number; name_en: string; name_ar: string; role_en: string | null; role_ar: string | null }
 
 /** Effective access from the user's roles as saved (the union; the wider scope wins). */

@@ -17,6 +17,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch"
 import { ANALYZERS, TUBES, type RefBand, type ResultType, type SampleType, type Section, type Sex, type TestDef, type TubeKey } from "./data"
 import { ltrRun } from "./parts"
+import { useAuthMode } from "@/components/shell/session"
+import type { NewLabTestInput } from "@/lib/api"
+import type { SaveResult } from "./catalog-source"
 import { addCatalogTest, useCatalog } from "./store"
 import { useLabText } from "./text"
 
@@ -133,7 +136,7 @@ const isNum = (v: string) => v.trim() !== "" && Number.isFinite(num(v))
 export type Errors = Partial<Record<keyof AddTestForm | "rangesList", string>> & { range?: Record<number, { low?: string; high?: string; row?: string }> }
 
 /** Step 1: names, code (unique), section, tube, volume, turnaround, price ≥ 0. */
-export function validateDetails(f: AddTestForm, catalog: TestDef[], t: (k: string, v?: Record<string, string | number>) => string): Errors {
+export function validateDetails(f: AddTestForm, isUsed: (code: string) => boolean, t: (k: string, v?: Record<string, string | number>) => string): Errors {
   const e: Errors = {}
   const req = (k: keyof AddTestForm, v: string) => {
     if (!v.trim()) e[k] = t("required")
@@ -141,7 +144,7 @@ export function validateDetails(f: AddTestForm, catalog: TestDef[], t: (k: strin
   req("nameEn", f.nameEn)
   req("nameAr", f.nameAr)
   req("code", f.code)
-  if (f.code.trim() && catalog.some((x) => x.code === f.code.trim())) e.code = t("codeUsed", { code: f.code.trim() })
+  if (f.code.trim() && isUsed(f.code.trim())) e.code = t("codeUsed", { code: f.code.trim() })
   if (!f.tube) e.tube = t("required")
   if (!f.volume.trim()) e.volume = t("required")
   else if (!isNum(f.volume)) e.volume = t("number")
@@ -244,6 +247,45 @@ export function toTest(f: AddTestForm): TestDef {
   }
 }
 
+/** The request body of Add test on the real session: the same form, the age groups as months. */
+export function toApiInput(f: AddTestForm): NewLabTestInput {
+  const optional = (v: string) => (isNum(v) ? num(v)! : undefined)
+  return {
+    name_en: f.nameEn.trim(),
+    name_ar: f.nameAr.trim(),
+    code: f.code.trim(),
+    section: f.section,
+    type: f.type,
+    tube: f.tube!,
+    volume_ml: num(f.volume) ?? 0,
+    analyzer: f.analyzer,
+    sample_type: f.sampleType,
+    fasting_required: f.fasting,
+    tat_routine_h: Number(f.tatRoutine),
+    tat_stat_h: Number(f.tatStat),
+    price_sar: num(f.price) ?? 0,
+    sbs_code: f.sbs.trim() || undefined,
+    unit: f.unit.trim(),
+    result_type: f.resultType,
+    decimals: Number(f.decimals),
+    ranges: f.ranges.map((r) => {
+      const [min, max] = GROUP_MONTHS[r.group]
+      return { sex: r.sex === "both" ? null : r.sex, min_months: min === 0 ? null : min, max_months: max === Infinity ? null : max, low: num(r.low) ?? 0, high: num(r.high) ?? 0 }
+    }),
+    crit_low: optional(f.critLow),
+    crit_high: optional(f.critHigh),
+    delta_pct: optional(f.delta),
+    active: f.active,
+  }
+}
+
+/** What the dialog needs on the real session: the server's next codes, the code check and the save (see catalog-source.ts). */
+export type AddTestApi = {
+  nextCodes: Record<Section, string> | null
+  codeTaken: (code: string) => Promise<boolean>
+  save: (input: NewLabTestInput) => Promise<SaveResult>
+}
+
 /* ------------------------------------------------------------------ dialog */
 
 /**
@@ -258,6 +300,7 @@ export function AddTestDialog({
   initial,
   initialStep = 1,
   showErrors = false,
+  api,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -265,28 +308,49 @@ export function AddTestDialog({
   initial?: AddTestForm
   initialStep?: 1 | 2
   showErrors?: boolean
+  /** The real session: codes, the code check and the save come from the API. Without it the sample catalog is used. */
+  api?: AddTestApi
 }) {
   const t = useTranslations("labs.addTest")
   const te = useTranslations("labs.addTest.err")
   const catalog = useCatalog()
   const { ar } = useLabText()
-  const [f, setF] = React.useState<AddTestForm>(() => initial ?? blankForm(catalog))
+  const codeFor = (section: Section) => api?.nextCodes?.[section] ?? nextCode(section, api ? [] : catalog)
+  const [f, setF] = React.useState<AddTestForm>(() => initial ?? (api ? { ...blankForm([]), code: codeFor("chemistry") } : blankForm(catalog)))
+  /** Codes the server said are used (found when Next was pressed or when the save was refused). */
+  const [taken, setTaken] = React.useState<string[]>([])
+  const [working, setWorking] = React.useState(false)
   const [step, setStep] = React.useState<1 | 2>(initialStep)
   const [tried, setTried] = React.useState<{ 1: boolean; 2: boolean }>({ 1: showErrors, 2: showErrors && initialStep === 2 })
   const errT = (k: string, v?: Record<string, string | number>) => te(k as "required", v as never)
-  const e1 = validateDetails(f, catalog, errT)
+  const e1 = validateDetails(f, (code) => (api ? taken.includes(code) : catalog.some((x) => x.code === code)), errT)
   const e2 = validateResults(f, errT)
   const errs: Errors = step === 1 ? (tried[1] ? e1 : {}) : tried[2] ? e2 : {}
 
   const set = <K extends keyof AddTestForm>(k: K, v: AddTestForm[K]) => setF((s) => ({ ...s, [k]: v }))
-  const setSection = (section: Section) => setF((s) => ({ ...s, section, code: s.codeEdited ? s.code : nextCode(section, catalog) }))
+  const setSection = (section: Section) => setF((s) => ({ ...s, section, code: s.codeEdited ? s.code : codeFor(section) }))
 
-  const next = () => {
+  const next = async () => {
     setTried((x) => ({ ...x, 1: true }))
     if (hasErrors(e1)) return focusFirstError()
+    if (api) {
+      setWorking(true)
+      try {
+        const used = await api.codeTaken(f.code.trim())
+        if (used) {
+          setTaken((c) => [...c, f.code.trim()])
+          return focusFirstError()
+        }
+      } catch {
+        toast.error(t("addFailed", { name: f.nameEn.trim() }), { description: t("addFailedText"), retry: () => void next() })
+        return
+      } finally {
+        setWorking(false)
+      }
+    }
     setStep(2)
   }
-  const add = () => {
+  const add = async () => {
     setTried({ 1: true, 2: true })
     if (hasErrors(e1)) {
       setStep(1)
@@ -294,7 +358,23 @@ export function AddTestDialog({
     }
     if (hasErrors(e2)) return focusFirstError()
     const test = toTest(f)
-    addCatalogTest(test)
+    if (api) {
+      setWorking(true)
+      const res = await api.save(toApiInput(f))
+      setWorking(false)
+      if (!res.ok) {
+        // The dialog stays open with the values (a refused code sends the person back to step 1).
+        if (res.kind === "code") {
+          setTaken((c) => [...c, f.code.trim()])
+          setStep(1)
+          return focusFirstError()
+        }
+        toast.error(t("addFailed", { name: test.name.en }), { description: t("addFailedText"), retry: () => void add() })
+        return
+      }
+    } else {
+      addCatalogTest(test)
+    }
     onOpenChange(false)
     toast.success(t("toast", { name: ar ? test.name.ar : test.name.en }), { description: <bdi>{t(test.active ? "toastOn" : "toastOff", { code: ltrRun(test.code) })}</bdi> })
   }
@@ -318,7 +398,17 @@ export function AddTestDialog({
           </Button>
         )
       }
-      primary={step === 1 ? <Button onClick={next}>{t("next")}</Button> : <Button onClick={add}>{t("add")}</Button>}
+      primary={
+        step === 1 ? (
+          <Button onClick={next} disabled={working}>
+            {t("next")}
+          </Button>
+        ) : (
+          <Button onClick={add} disabled={working}>
+            {t("add")}
+          </Button>
+        )
+      }
     >
       <Stepper step={step} />
       {step === 1 ? <DetailsStep f={f} set={set} setSection={setSection} errs={errs} /> : <ResultsStep f={f} set={set} errs={errs} />}
@@ -428,6 +518,8 @@ function DetailsStep({
   const { b, ar } = useLabText()
   const tat = useTat()
   const mobile = useIsMobile()
+  const tcm = useTranslations("common")
+  const live = useAuthMode() === "api"
   return (
     <>
       <Group icon="document-text" title={t("basics")}>
@@ -521,7 +613,7 @@ function DetailsStep({
               />
             )}
           </Field>
-          <Field label={t("analyzer")}>
+          <Field label={t("analyzer")} helper={live ? tcm("availability.thirdParty") : undefined}>
             {(p) => (
               <Pick
                 p={p}
@@ -574,7 +666,7 @@ function DetailsStep({
               )
             }
           </Field>
-          <Field label={t("sbs")}>{(p) => <Input {...p} dir="ltr" value={f.sbs} onChange={(e) => set("sbs", e.target.value)} className={latin} />}</Field>
+          <Field label={t("sbs")} helper={live ? tcm("availability.thirdParty") : undefined}>{(p) => <Input {...p} dir="ltr" value={f.sbs} onChange={(e) => set("sbs", e.target.value)} className={latin} />}</Field>
         </div>
       </Group>
     </>

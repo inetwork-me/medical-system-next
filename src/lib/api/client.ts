@@ -85,7 +85,7 @@ function dropToken(body: unknown) {
   return body
 }
 
-async function send<T>(method: Method, path: string, opts: RequestOptions, isPublic: boolean): Promise<T> {
+async function send<T>(method: Method, path: string, opts: RequestOptions, isPublic: boolean, asBlob = false): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json", "X-Auth-Mode": "cookie" }
   const init: RequestInit = { method, headers, credentials: "same-origin", cache: "no-store", signal: opts.signal }
   if (opts.body !== undefined) {
@@ -99,6 +99,15 @@ async function send<T>(method: Method, path: string, opts: RequestOptions, isPub
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e
     throw networkError()
+  }
+
+  if (res.ok && asBlob) {
+    try {
+      return (await res.blob()) as T
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") throw e
+      throw networkError()
+    }
   }
 
   const body = await readBody(res)
@@ -119,6 +128,8 @@ function make(isPublic: boolean) {
     put: <T>(path: string, body?: unknown, opts: Omit<RequestOptions, "body"> = {}) => send<T>("PUT", path, { ...opts, body }, isPublic),
     patch: <T>(path: string, body?: unknown, opts: Omit<RequestOptions, "body"> = {}) => send<T>("PATCH", path, { ...opts, body }, isPublic),
     delete: <T>(path: string, opts: Omit<RequestOptions, "body"> = {}) => send<T>("DELETE", path, opts, isPublic),
+    /** A GET whose answer is a file (a CSV export). Errors are typed like any other call. */
+    blob: (path: string, opts: Omit<RequestOptions, "body"> = {}) => send<Blob>("GET", path, opts, isPublic, true),
   }
 }
 

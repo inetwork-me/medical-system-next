@@ -10,3 +10,5 @@ export { createBranch, listBranches, patchBranch, statusMoves } from "./branches
 export type { ApiBranchRow, ApiBranchStatus, ApiFridayRule, BranchList, BranchOne, BranchPatch, NewBranchInput } from "./branches.ts"
 export { createRole, listRoles, saveRoleGrants } from "./roles.ts"
 export type { ApiGrantAction, ApiModuleGrants, ApiRoleRow, ApiScope, ApiSectionGrant, NewRoleInput, RoleGrantsInput, RoleList, RoleOne } from "./roles.ts"
+export { acceptInvite, exportUsers, inviteUser, listUsers, resendUserInvite } from "./users.ts"
+export type { ApiInviteBranch, ApiInviteRole, ApiUserBranch, ApiUserCounts, ApiUserFilter, ApiUserOptions, ApiUserRole, ApiUserRow, ApiUserStatus, ApiUserTiles, InviteUserInput, UserList, UserOne, UserQuery, UserSummary } from "./users.ts"

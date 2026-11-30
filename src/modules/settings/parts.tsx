@@ -6,9 +6,11 @@ import { cn } from "@/lib/utils"
 import type { Scope } from "@/lib/permissions"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { StatusBadge } from "@/components/ds/status-badge"
+import { useAuthMode } from "@/components/shell/session"
 import { SET_NOW, SET_TODAY } from "./data"
 import { useSetText } from "./frame"
 import { useBranches, useRoles } from "./store"
+import type { Bi } from "@/lib/mock/bi"
 import type { SetUser } from "./users-data"
 
 /* ------------------------------------------------------------------ atoms */
@@ -91,16 +93,30 @@ export function useUserText() {
   const { t, b, dates, l } = x
   const roles = useRoles()
   const branches = useBranches()
+  // Real sessions show times against the real clock; the sample build keeps its fixed one.
+  const live = useAuthMode() === "api"
+  const agoLive = (iso: string) => {
+    const m = Math.round((Date.now() - Date.parse(iso)) / MIN)
+    if (m < 2) return t("time.now")
+    if (m < 60) return t("time.min", { n: m })
+    const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())
+    const days = Math.round((day(new Date()) - day(new Date(iso))) / 86_400_000)
+    if (days === 0) return t("time.hours", { n: Math.round(m / 60) })
+    if (days === 1) return t("time.yesterday")
+    if (days < 30) return t("time.days", { n: days })
+    return l(dates.short(iso.slice(0, 10)))
+  }
   const roleName = (id: string) => {
     const r = roles.find((y) => y.id === id)
     return r ? b(r.name) : id
   }
-  const branchNames = (u: Pick<SetUser, "branches">) =>
-    u.branches === "all" ? t("users.allBranches") : u.branches.map((k) => { const br = branches.find((y) => y.key === k); return br ? b(br.name) : k }).join(x.locale === "ar" ? "، " : ", ")
+  const branchNames = (u: Pick<SetUser, "branches"> & { branchLabels?: Bi[] }) =>
+    u.branches === "all" ? t("users.allBranches") : u.branchLabels ? u.branchLabels.map((y) => b(y)).join(x.locale === "ar" ? "، " : ", ") : u.branches.map((k) => { const br = branches.find((y) => y.key === k); return br ? b(br.name) : k }).join(x.locale === "ar" ? "، " : ", ")
   /** "Doctor · cardiology", "Medical director · admin". */
-  const roleLine = (u: SetUser) => [u.roles.map(roleName).join(x.locale === "ar" ? " و" : " + "), u.title ? b(u.title) : ""].filter(Boolean).join(" · ")
+  const roleLine = (u: SetUser) => [(u.roleNames ? u.roleNames.map((y) => b(y)) : u.roles.map(roleName)).join(x.locale === "ar" ? " و" : " + "), u.title ? b(u.title) : ""].filter(Boolean).join(" · ")
   const ago = (iso?: string) => {
     if (!iso) return "—"
+    if (live) return agoLive(iso)
     const m = Math.round((toMs(SET_NOW) - toMs(iso)) / MIN)
     if (m < 2) return t("time.now")
     if (m < 60) return t("time.min", { n: m })

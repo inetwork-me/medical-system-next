@@ -41,6 +41,10 @@ export type SetUser = {
   openItems?: { count: number; what: Bi }
   /** Shared mailbox / chat access (Messages). */
   sharedAccess?: Bi
+  /** From the API (SET-04): the role and branch names as the API sends them, and a marker that this row is real. */
+  roleNames?: Bi[]
+  branchLabels?: Bi[]
+  live?: true
 }
 
 const bi = (en: string, ar: string): Bi => ({ en, ar })

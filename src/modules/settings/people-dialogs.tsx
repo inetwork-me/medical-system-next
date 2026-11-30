@@ -12,10 +12,10 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import type { BranchKey } from "./data"
 import { KvRows, Note, useUserText } from "./parts"
-import { addUser, nowStamp, updateUser, useBranches, useRoles, useUsers, writeAudit } from "./store"
+import { nowStamp, updateUser, useUsers, writeAudit } from "./store"
 import { CLINIC_LIST, ME_USER, type SetUser } from "./users-data"
+import type { InviteField, UserSource } from "./users-source"
 
 const MOBILE = /^05\d{8}$/
 const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i
@@ -38,58 +38,58 @@ function CheckRow({ checked, onChange, children }: { checked: boolean; onChange:
  * Overlay · Invite a user (Invite user): name, mobile, work email, role, branches, clinic, start date, "Sign in with Nafath
  * the first time". The invite goes by SMS and email and expires in 7 days. → `invite-sent`; the person shows as Invited.
  */
-export function InviteDialog({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
+export function InviteDialog({ source, onOpenChange }: { source: UserSource; onOpenChange: (open: boolean) => void }) {
   const { t, b } = useUserText()
-  const roles = useRoles()
-  const users = useUsers()
-  const branches = useBranches()
+  const { roles, branches } = source
   const [name, setName] = React.useState("")
   const [mobile, setMobile] = React.useState("")
   const [email, setEmail] = React.useState("")
   const [role, setRole] = React.useState("")
-  const [branch, setBranch] = React.useState<BranchKey | "all" | "">("")
+  const [branch, setBranch] = React.useState<string>("")
   const [clinic, setClinic] = React.useState("none")
   const [start, setStart] = React.useState<Date | undefined>(new Date(2026, 11, 1))
   const [nafath, setNafath] = React.useState(true)
   const [tried, setTried] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
+  const [server, setServer] = React.useState<InviteField[]>([])
 
   const mob = mobile.replace(/[\s-]/g, "")
   const mail = email.trim().toLowerCase()
+  const picked = roles.find((r) => r.id === role)
+  // "All branches" is a choice only for a role that carries the all-branches permission (the API refuses it otherwise).
+  const allowAll = !source.live || picked?.allBranches !== false
   const errors = {
-    name: name.trim().split(/\s+/).length < 2 ? t("invite.errName") : undefined,
-    mobile: !MOBILE.test(mob) ? t("invite.errMobile") : undefined,
-    email: !EMAIL.test(mail) ? t("invite.errEmail") : users.some((u) => u.email === mail) ? t("invite.errEmailUsed") : undefined,
-    role: !role ? t("invite.errRole") : undefined,
-    branch: !branch ? t("invite.errBranch") : undefined,
+    name: name.trim().split(/\s+/).length < 2 ? t("invite.errName") : server.includes("name") ? t("invite.errName") : undefined,
+    mobile: !MOBILE.test(mob) ? t("invite.errMobile") : server.includes("mobile") ? t("invite.errMobile") : undefined,
+    email: !EMAIL.test(mail) ? t("invite.errEmail") : server.includes("email") ? t("invite.errEmailUsed") : !source.live && source.rows.some((u) => u.email === mail) ? t("invite.errEmailUsed") : undefined,
+    role: !role || server.includes("role") ? t("invite.errRole") : undefined,
+    branch: !branch || server.includes("branch") ? t("invite.errBranch") : undefined,
   }
   const invalid = Object.values(errors).some(Boolean)
 
-  const send = () => {
+  const chooseRole = (id: string) => {
+    setRole(id)
+    setServer((f) => f.filter((x) => x !== "role"))
+    // The role changed: "All branches" may no longer be allowed.
+    const next = roles.find((r) => r.id === id)
+    if (branch === "all" && source.live && next?.allBranches === false) setBranch("")
+  }
+
+  const send = async () => {
     setTried(true)
-    if (invalid) return
-    const parts = name.trim().split(/\s+/)
+    if (invalid || busy) return
+    setBusy(true)
     const c = CLINIC_LIST.find((x) => x.en === clinic)
-    const u: SetUser = {
-      id: `inv-${users.length + 1}`,
-      initials: (parts[0][0] + (parts[parts.length - 1].replace(/^Al-/i, "")[0] ?? "")).toUpperCase(),
-      name: { en: name.trim(), ar: name.trim() },
-      email: mail,
-      mobile: mob,
-      roles: [role],
-      branches: branch === "all" ? "all" : [branch as BranchKey],
-      clinics: c,
-      title: c ? { en: c.en.toLowerCase(), ar: c.ar } : undefined,
-      status: "invited",
-      twoStep: false,
-      since: start ? iso(start) : "2026-12-01",
-      nafath,
-      invitedAt: nowStamp(),
+    const res = await source.invite({ name, mobile: mob, email: mail, role, branch, clinic: c, start: start ? iso(start) : "", nafath })
+    setBusy(false)
+    if (res.ok) {
+      toast.success(t("toasts.inviteSent"), { description: t("toasts.inviteSentText") })
+      onOpenChange(false)
+    } else if (res.kind === "fields") {
+      setServer(res.fields)
+    } else {
+      toast.error(t("invite.errSend"), { retry: () => void send() })
     }
-    addUser(u)
-    const r = roles.find((x) => x.id === role)!
-    writeAudit({ what: { en: `Invited ${u.name.en} as ${r.name.en}`, ar: `دعا ${u.name.ar} بدور ${r.name.ar}` }, where: "users" })
-    toast.success(t("toasts.inviteSent"), { description: t("toasts.inviteSentText") })
-    onOpenChange(false)
   }
 
   return (
@@ -105,18 +105,18 @@ export function InviteDialog({ onOpenChange }: { onOpenChange: (open: boolean) =
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={send}>{t("invite.send")}</Button>}
+      primary={<Button onClick={() => void send()} loading={busy}>{t("invite.send")}</Button>}
     >
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         <Field label={t("invite.name")} required error={tried ? errors.name : undefined}>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("invite.namePh")} autoComplete="off" />
+          <Input value={name} onChange={(e) => { setName(e.target.value); setServer((f) => f.filter((x) => x !== "name")) }} placeholder={t("invite.namePh")} autoComplete="off" />
         </Field>
         <Field label={t("invite.mobile")} required error={tried ? errors.mobile : undefined}>
           {(c) => (
             <div className="relative" dir="ltr">
               <Icon name="call" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input {...c} dir="ltr" inputMode="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="05XXXXXXXX" className="ps-9 text-start" />
+              <Input {...c} dir="ltr" inputMode="tel" value={mobile} onChange={(e) => { setMobile(e.target.value); setServer((f) => f.filter((x) => x !== "mobile")) }} placeholder="05XXXXXXXX" className="ps-9 text-start" />
             </div>
           )}
         </Field>
@@ -125,14 +125,14 @@ export function InviteDialog({ onOpenChange }: { onOpenChange: (open: boolean) =
         {(c) => (
           <div className="relative" dir="ltr">
             <Icon name="sms" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <Input {...c} dir="ltr" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@alnoor.sa" className="ps-9 text-start" />
+            <Input {...c} dir="ltr" type="email" value={email} onChange={(e) => { setEmail(e.target.value); setServer((f) => f.filter((x) => x !== "email")) }} placeholder="name@alnoor.sa" className="ps-9 text-start" />
           </div>
         )}
       </Field>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         <Field label={t("invite.role")} required error={tried ? errors.role : undefined}>
           {(c) => (
-            <Select value={role} onValueChange={setRole}>
+            <Select value={role} onValueChange={chooseRole}>
               <SelectTrigger {...c} className="w-full">
                 <SelectValue placeholder={t("invite.pick")} />
               </SelectTrigger>
@@ -148,18 +148,18 @@ export function InviteDialog({ onOpenChange }: { onOpenChange: (open: boolean) =
         </Field>
         <Field label={t("invite.branches")} required error={tried ? errors.branch : undefined}>
           {(c) => (
-            <Select value={branch} onValueChange={(v) => setBranch(v as BranchKey | "all")}>
+            <Select value={branch} onValueChange={(v) => { setBranch(v); setServer((f) => f.filter((x) => x !== "branch")) }}>
               <SelectTrigger {...c} className="w-full">
                 <SelectValue placeholder={t("invite.pick")} />
               </SelectTrigger>
               <SelectContent>
                 {branches.map((x) => (
-                  <SelectItem key={x.key} value={x.key}>
+                  <SelectItem key={x.id} value={x.id}>
                     {b(x.name)}
-                    {x.status === "draft" ? ` · ${t("invite.draft")}` : ""}
+                    {x.draft ? ` · ${t("invite.draft")}` : ""}
                   </SelectItem>
                 ))}
-                <SelectItem value="all">{t("users.allBranches")}</SelectItem>
+                {allowAll && <SelectItem value="all">{t("users.allBranches")}</SelectItem>}
               </SelectContent>
             </Select>
           )}

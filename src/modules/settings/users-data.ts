@@ -10,8 +10,24 @@ import type { RoleKey } from "./roles-data"
  */
 export type UserStatus = "active" | "invited" | "deactivated"
 export type DeviceKind = "pc" | "phone" | "tablet"
-export type Device = { id: string; kind: DeviceKind; name: Bi; browser?: Bi; place?: Bi; ip?: string; at: string }
-export type Activity = { at: string; what: Bi }
+export type Device = {
+  id: string
+  kind: DeviceKind
+  name: Bi
+  browser?: Bi
+  place?: Bi
+  ip?: string
+  at: string
+  /** From the API: the system and browser as keys, translated on screen (the sample devices carry their names instead). */
+  os?: string
+  browserKey?: string
+}
+export type Activity = {
+  at: string
+  what: Bi
+  /** From the API: the log kind (sign-ins are translated on screen; other kinds show their summary line). */
+  kind?: string
+}
 
 export type SetUser = {
   id: string
@@ -29,7 +45,11 @@ export type SetUser = {
   extra?: Bi[]
   status: UserStatus
   twoStep: boolean
-  twoStepMethod?: "app" | "sms"
+  twoStepMethod?: "app" | "sms" | "email"
+  /** When 2-step was turned on (ISO). Empty for people who turned it on before it was stored. */
+  /** When the invite link ends (the real session). */
+  inviteExpiresAt?: string
+  twoStepSince?: string
   since: string
   nafath?: boolean
   lastActive?: string
@@ -45,6 +65,8 @@ export type SetUser = {
   roleNames?: Bi[]
   branchLabels?: Bi[]
   live?: true
+  /** From the API: the page is the signed-in person's own. */
+  me?: boolean
 }
 
 const bi = (en: string, ar: string): Bi => ({ en, ar })

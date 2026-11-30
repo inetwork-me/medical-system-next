@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { KvRows, Note, useUserText } from "./parts"
+import { KvRows, Note, useSmsOff, useUserText } from "./parts"
 import { nowStamp, updateUser, useUsers, writeAudit } from "./store"
 import { CLINIC_LIST, ME_USER, type SetUser } from "./users-data"
 import type { InviteField, UserSource } from "./users-source"
@@ -41,6 +41,7 @@ function CheckRow({ checked, onChange, disabled, children }: { checked: boolean;
  */
 export function InviteDialog({ source, onOpenChange }: { source: UserSource; onOpenChange: (open: boolean) => void }) {
   const { t, b } = useUserText()
+  const smsOff = useSmsOff()
   const { roles, branches } = source
   const [name, setName] = React.useState("")
   const [mobile, setMobile] = React.useState("")
@@ -60,7 +61,7 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
   const allowAll = !source.live || picked?.allBranches !== false
   const errors = {
     name: name.trim().split(/\s+/).length < 2 ? t("invite.errName") : server.includes("name") ? t("invite.errName") : undefined,
-    mobile: !MOBILE.test(mob) ? t("invite.errMobile") : server.includes("mobile") ? t("invite.errMobile") : undefined,
+    mobile: !MOBILE.test(mob) ? t("invite.errMobile") : server.includes("mobile") ? t("invite.errMobileUsed") : !source.live && source.rows.some((u) => u.mobile && u.mobile.replace(/[\s-]/g, "") === mob) ? t("invite.errMobileUsed") : undefined,
     email: !EMAIL.test(mail) ? t("invite.errEmail") : server.includes("email") ? t("invite.errEmailUsed") : !source.live && source.rows.some((u) => u.email === mail) ? t("invite.errEmailUsed") : undefined,
     role: !role || server.includes("role") ? t("invite.errRole") : undefined,
     branch: !branch || server.includes("branch") ? t("invite.errBranch") : undefined,
@@ -83,7 +84,7 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
     const res = await source.invite({ name, mobile: mob, email: mail, role, branch, clinic: c, start: start ? iso(start) : "", nafath: false })
     setBusy(false)
     if (res.ok) {
-      toast.success(t("toasts.inviteSent"), { description: t("toasts.inviteSentText") })
+      toast.success(t("toasts.inviteSent"), { description: `${t("toasts.inviteSentText")} · ${smsOff}` })
       onOpenChange(false)
     } else if (res.kind === "fields") {
       setServer(res.fields)
@@ -191,7 +192,12 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
           {t("invite.nafath")}
         </CheckRow>
       </Unavailable>
-      <Note>{t("invite.note")}</Note>
+      <Note>
+        <span>
+          {t("invite.note")}
+          <span className="mt-1 block opacity-80">{smsOff}</span>
+        </span>
+      </Note>
     </ResponsiveDialog>
   )
 }

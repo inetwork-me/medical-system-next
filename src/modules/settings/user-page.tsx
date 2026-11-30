@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button"
 import { canEditSection, accessFor } from "./access"
 import { SET_BRANCHES, SET_TODAY } from "./data"
 import { SettingsFrame } from "./frame"
-import { ActionChip, IconChip, KvRows, SetCard, useUserText } from "./parts"
+import { ActionChip, IconChip, KvRows, SetCard, useSmsOff, useUserText } from "./parts"
 import { DeactivateDialog, ResetTwoStepDialog, isMe } from "./people-dialogs"
 import { ROW_MODULES, SETTINGS_PERMS } from "./roles-data"
 import { nowStamp, updateUser, useRoleAccess, useUser, writeAudit } from "./store"
@@ -68,10 +68,11 @@ function UserBody({ user }: { user: SetUser }) {
   const edit = canEditSection("users") && !isMe(user)
   const [dialog, setDialog] = React.useState<null | "reset" | "deactivate">(null)
   const roleHref = `/settings/roles?role=${user.roles[0]}`
+  const smsOff = useSmsOff()
 
   const resend = () => {
     resendInvite(user)
-    toast.success(t("toasts.inviteSent"), { description: t("toasts.inviteSentText") })
+    toast.success(t("toasts.inviteSent"), { description: `${t("toasts.inviteSentText")} · ${smsOff}` })
   }
   const turnOn = () => {
     updateUser(user.id, { status: "active", deactivatedAt: undefined })

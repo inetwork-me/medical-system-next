@@ -19,7 +19,7 @@ import { canEditSection } from "./access"
 import { inviteExpires } from "./checks"
 import { ORG, SET_TODAY } from "./data"
 import { SettingsFrame } from "./frame"
-import { Initials, SetCard, TwoStepBadge, useUserText } from "./parts"
+import { Initials, SetCard, TwoStepBadge, useSmsOff, useUserText } from "./parts"
 import { InviteDialog } from "./people-dialogs"
 import { nowStamp, updateUser, writeAudit } from "./store"
 import type { SetUser } from "./users-data"
@@ -43,6 +43,7 @@ export function UsersPage() {
   const x = useUserText()
   const { t, b, n, l } = x
   const tc = useTranslations("common.actions")
+  const smsOff = useSmsOff()
   const router = useRouter()
   const params = useSearchParams()
   const edit = canEditSection("users")
@@ -79,7 +80,7 @@ export function UsersPage() {
       toast.error(t("users.errResend"), { retry: () => void resend(u) })
       return
     }
-    toast.success(t("toasts.inviteSent"), { description: t("toasts.inviteSentText") })
+    toast.success(t("toasts.inviteSent"), { description: `${t("toasts.inviteSentText")} · ${smsOff}` })
   }
 
   const filters: { value: UserFilter; label: string }[] = [

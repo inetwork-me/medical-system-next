@@ -47,6 +47,8 @@ export type PlanView = {
   prices: Record<AddonId, number>
   payment: { method: Bi; email: string | null; vat: string | null }
   invoices: SubInvoice[]
+  /** How many invoices there are in all (the list shows the newest; the PDF holds every one). */
+  invoicesTotal: number
 }
 
 export type ChangeResult = { ok: true; invoiceNo: string | null } | { ok: false; kind: "fit" | "same" | "failed" }
@@ -96,6 +98,7 @@ function toView(res: PlanPage): PlanView {
     prices,
     payment: { method: PAYMENT_METHODS[d.payment.method] ?? { en: d.payment.method, ar: d.payment.method }, email: d.payment.invoice_email, vat: d.payment.vat },
     invoices: d.invoices.map(toInvoice),
+    invoicesTotal: meta.invoices_total,
   }
 }
 
@@ -107,9 +110,18 @@ const nextSubNo = (list: SubInvoice[]) => {
   return `SUB-2611-${String(top + 1).padStart(3, "0")}`
 }
 
-/** Prorated difference to pay (positive) or to take off the next invoice (negative), in whole SAR. The server makes the same sum. */
+/**
+ * What the change costs (positive) or leaves over to take off the next invoice (zero or negative), in whole SAR. The server
+ * makes the same sum. Same billing period: the prorated price difference for the rest of the term. A new billing period
+ * starts a new term today: its price less the unused part of the old term.
+ */
 export function planDifference(view: PlanView, target: PlanDef, billing: "yearly" | "monthly"): number {
   const price = (monthly: number, b: "yearly" | "monthly") => (b === "yearly" ? monthly * view.yearlyMonths : monthly)
+  if (billing !== view.billing) {
+    const oldDays = view.termDays[view.billing]
+    const unused = Math.round((price(view.def.monthly, view.billing) * Math.min(Math.max(0, view.daysLeft), oldDays)) / oldDays)
+    return price(target.monthly, billing) - unused
+  }
   const termDays = view.termDays[billing]
   const left = Math.min(Math.max(0, view.daysLeft), termDays)
   return Math.round(((price(target.monthly, billing) - price(view.def.monthly, view.billing)) * left) / termDays)
@@ -178,6 +190,7 @@ export function usePlanSource(): PlanSource {
       prices: Object.fromEntries(ADDONS.map((a) => [a.id, a.price])) as Record<AddonId, number>,
       payment: { method: PAYMENT.method, email: PAYMENT.email, vat: null },
       invoices: mock.invoices,
+      invoicesTotal: mock.invoices.length,
     }
   }, [mock, users, branches])
 

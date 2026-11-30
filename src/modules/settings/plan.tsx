@@ -45,7 +45,7 @@ export function PlanPage() {
     if (!view) return
     if (live) {
       const ok = await source.download(one)
-      if (ok) toast.info(t("toasts.pdf"), { description: t("toasts.pdfText", { n: one ? 1 : view.invoices.length }) })
+      if (ok) toast.info(t("toasts.pdf"), { description: t("toasts.pdfText", { n: one ? 1 : view.invoicesTotal }) })
       else toast.error(t("plan.errDownload"), { retry: () => void download(list, one) })
       return
     }

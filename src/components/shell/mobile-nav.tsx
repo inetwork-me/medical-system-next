@@ -17,6 +17,7 @@ import { MobileSearch } from "./header-search"
 import { MobileNotifications } from "./notifications"
 import { MobileUserMenu } from "./user-menu"
 import { useLocaleSwitch, useNav } from "./use-shell"
+import { HelpButton } from "@/modules/help/panel"
 
 /**
  * DS sheet 08 · App Bar Mobile (56px, card, border-b): avatar (→ user menu sheet) · page title (18 SemiBold) ·
@@ -53,6 +54,7 @@ export function MobileAppBar({ className }: { className?: string }) {
         <Button variant="ghost" size="icon" aria-label={tc("language.switchLabel")} onClick={switchLocale} lang={other}>
           <Icon name="language-square" size={24} />
         </Button>
+        <HelpButton />
         <Button variant="ghost" size="icon" aria-label={t("header.notifications")} onClick={() => setSheet("notifications")}>
           <Icon name="notification" size={24} />
         </Button>
@@ -70,10 +72,10 @@ export function MobileAppBar({ className }: { className?: string }) {
  * dot badge for unread. Hidden on form pages (they render a <MobileActionBar>).
  */
 export function BottomNav({ className }: { className?: string }) {
-  const { current, label, t, inSettings } = useNav()
+  const { current, label, t, inSettings, inHelp } = useNav()
   const [more, setMore] = React.useState(false)
   const slots = visibleModules().filter((m) => m.mobile === "bottom")
-  const moreActive = current?.mobile === "more" || inSettings
+  const moreActive = current?.mobile === "more" || inSettings || inHelp
 
   return (
     <>
@@ -186,6 +188,11 @@ function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
               <span lang={other} className="font-normal text-muted-foreground">{tc("other")}</span>
               <Icon name="arrow-right-1" size={16} className="text-muted-foreground" />
             </button>
+            <Link href="/help" onClick={close} className={row}>
+              <Icon name="message-question" size={20} />
+              <span className="flex-1">{t("nav.help")}</span>
+              <Icon name="arrow-right-1" size={16} className="text-muted-foreground" />
+            </Link>
             <Link href="/settings" onClick={close} className={row}>
               <Icon name="setting-2" size={20} />
               <span className="flex-1">{t("nav.settings")}</span>

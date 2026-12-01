@@ -30,7 +30,9 @@ export function useNav() {
   const tabLabel = (m: ModuleDef, key: string) => t(`tabs.${m.id}.${key}` as "tabs.patients.list")
   /** Settings pages (not a branch module): the sidebar / rail footer item and the mobile More slot show as active. */
   const inSettings = pathname === "/settings" || pathname.startsWith("/settings/")
-  return { pathname, current, label, tabLabel, t, inSettings }
+  /** Help & support pages (not a branch module, can't be turned off): the sidebar footer item and More show as active. */
+  const inHelp = pathname === "/help" || pathname.startsWith("/help/")
+  return { pathname, current, label, tabLabel, t, inSettings, inHelp }
 }
 
 export const isRtl = (locale: string) => locale === "ar"

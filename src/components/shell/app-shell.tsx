@@ -15,6 +15,7 @@ import { Rail } from "./rail"
 import { SidebarPanel } from "./sidebar"
 import { useLocaleSwitch } from "./use-shell"
 import { UserMenuButton } from "./user-menu"
+import { HelpButton } from "@/modules/help/panel"
 
 import { SIDEBAR_COOKIE } from "./constants"
 
@@ -108,6 +109,7 @@ function Header({ onToggle, className }: { onToggle: () => void; className?: str
         <Icon name="language-square" size={24} />
         <span lang={other}>{tc("other")}</span>
       </Button>
+      <HelpButton />
       <NotificationsButton />
       <UserMenuButton />
     </header>

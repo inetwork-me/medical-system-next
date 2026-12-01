@@ -12,6 +12,7 @@ import type doctors from "../messages/en/doctors.json";
 import type labs from "../messages/en/labs.json";
 import type billing from "../messages/en/billing.json";
 import type sales from "../messages/en/sales.json";
+import type help from "../messages/en/help.json";
 import type stock from "../messages/en/stock.json";
 import type records from "../messages/en/records.json";
 import type reports from "../messages/en/reports.json";
@@ -22,7 +23,7 @@ import type settings from "../messages/en/settings.json";
 declare module "next-intl" {
   interface AppConfig {
     Locale: (typeof routing.locales)[number];
-    Messages: { common: typeof common; shell: typeof shell; auth: typeof auth; dashboard: typeof dashboard; patients: typeof patients; appointments: typeof appointments; specialties: typeof specialties; clinics: typeof clinics; doctors: typeof doctors; labs: typeof labs; billing: typeof billing; sales: typeof sales; stock: typeof stock; records: typeof records; reports: typeof reports; messages: typeof messages; settings: typeof settings };
+    Messages: { common: typeof common; shell: typeof shell; auth: typeof auth; dashboard: typeof dashboard; patients: typeof patients; appointments: typeof appointments; specialties: typeof specialties; clinics: typeof clinics; doctors: typeof doctors; labs: typeof labs; billing: typeof billing; sales: typeof sales; stock: typeof stock; records: typeof records; reports: typeof reports; messages: typeof messages; settings: typeof settings; help: typeof help };
     Formats: typeof formats;
   }
 }

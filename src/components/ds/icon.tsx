@@ -45,6 +45,15 @@ const ICONS = {
   shop: Iconsax.Shop,
   truck: Iconsax.Truck,
   "clipboard-tick": Iconsax.ClipboardTick,
+  // Help & support (v10.0)
+  flash: Iconsax.Flash,
+  "message-question": Iconsax.MessageQuestion,
+  "video-play": Iconsax.VideoPlay,
+  text: Iconsax.Text,
+  "task-square": Iconsax.TaskSquare,
+  "arrow-up-2": Iconsax.ArrowUp2,
+  "arrow-down-2": Iconsax.ArrowDown2,
+  "attach-circle": Iconsax.AttachCircle,
   // Sales (v11.0)
   repeat: Iconsax.Repeat,
   "ticket-discount": Iconsax.TicketDiscount,

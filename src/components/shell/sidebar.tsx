@@ -20,7 +20,7 @@ import { useNav } from "./use-shell"
  * Used on desktop (≥1024) and inside the tablet overlay.
  */
 export function SidebarPanel({ onNavigate }: { onNavigate?: () => void }) {
-  const { current, t, inSettings } = useNav()
+  const { current, t, inSettings, inHelp } = useNav()
   const mods = visibleModules()
 
   return (
@@ -41,6 +41,7 @@ export function SidebarPanel({ onNavigate }: { onNavigate?: () => void }) {
         })}
       </nav>
       <div className="flex flex-col gap-0.5">
+        <NavRow href="/help" icon="message-question" label={t("nav.help")} active={inHelp} onNavigate={onNavigate} />
         <NavRow href="/settings" icon="setting-2" label={t("nav.settings")} active={inSettings} onNavigate={onNavigate} />
         <NavRow href="/logout" icon="logout" label={t("nav.logout")} onNavigate={onNavigate} destructive />
       </div>

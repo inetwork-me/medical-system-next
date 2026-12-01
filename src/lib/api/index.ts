@@ -18,6 +18,8 @@ export { addLabTest, exportLabTests, listLabTests, setLabTestActive } from "./la
 export type { ApiLabRange, ApiLabResultType, ApiLabSampleType, ApiLabSection, ApiLabTestRow, ApiLabTube, LabCatalogMeta, LabTestList, LabTestOne, LabTestQuery, NewLabTestInput } from "./lab-tests.ts"
 export { getNumbering, putNumberFormat, putPreferences } from "./numbering.ts"
 export type { ApiDatePart, ApiDocKey, ApiNumberFormat, ApiNumberingDoc, ApiPreferences, ApiReset, NumberFormatInput, NumberingDocOne, NumberingPage, PreferencesOne } from "./numbering.ts"
+export { exportClinics, getClinicsSummary, listClinics } from "./clinics.ts"
+export type { ApiClinicCounts, ApiClinicRow, ApiClinicStatus, ClinicList, ClinicQuery, ClinicsSummary } from "./clinics.ts"
 export { addTrustedNetwork, getSecurity, putSecurity, removeTrustedNetwork } from "./security.ts"
 export type { ApiNetwork, ApiPolicy, ApiSecurityPage, ApiSecurityRole, NetworkInput, NetworkOne, SecurityInput, SecurityPageAnswer } from "./security.ts"
 export { getNotificationRules, putNotificationRule, putQuietHours } from "./notifications.ts"

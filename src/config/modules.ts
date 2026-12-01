@@ -16,6 +16,7 @@ export type ModuleId =
   | "records"
   | "lab"
   | "billing"
+  | "sales"
   | "stock"
   | "reports"
   | "messages"
@@ -29,6 +30,8 @@ export type ModuleTab = {
   icon?: IconName
   /** Header shows "module / tab" for this tab (design: reports, payments); other tabs show "Home / module". */
   ownTitle?: boolean
+  /** The tab only exists while that module is on for the branch (Sales › Pharmacy needs Stock). */
+  needs?: ModuleId
 }
 
 export type ModuleDef = {
@@ -173,6 +176,27 @@ export const MODULES: ModuleDef[] = [
       { key: "contracts", href: "/billing/contracts", ownTitle: true },
     ],
   },
+  // Sales (design v11.0): opens Overview. Counter (POS), pharmacy dispensing, orders from every channel, subscriptions,
+  // business accounts, offers and loyalty. Pharmacy needs Stock: at a branch without Stock it hides and the counter sells
+  // services and packages only.
+  {
+    id: "sales",
+    icon: "shop",
+    href: "/sales",
+    group: "admin",
+    labelKey: "sales",
+    mobile: "more",
+    built: true,
+    tabs: [
+      { key: "overview", href: "/sales" },
+      { key: "counter", href: "/sales/counter", ownTitle: true },
+      { key: "pharmacy", href: "/sales/pharmacy", ownTitle: true, needs: "stock" },
+      { key: "orders", href: "/sales/orders", ownTitle: true },
+      { key: "subscriptions", href: "/sales/subscriptions", ownTitle: true },
+      { key: "accounts", href: "/sales/accounts", ownTitle: true },
+      { key: "offers", href: "/sales/offers", ownTitle: true },
+    ],
+  },
   // Stock (design v11.0): opens Overview. Products, batches and expiry, transfers between branches, counts, purchasing and
   // suppliers. Its own module, so a branch without a pharmacy or shop turns it off without breaking Sales.
   {
@@ -255,6 +279,8 @@ export const MODULE_FALLBACKS: Record<ModuleId, ModuleFallback> = {
   lab: { href: "/patients", via: "patients" },
   // Invoices are issued by the main branch.
   billing: {},
+  // No sales at this branch: Stock still works for internal use (clinic supplies).
+  sales: {},
   // No stock kept at this branch: its supplies come from the main branch.
   stock: {},
   // Notes stay on the patient file.

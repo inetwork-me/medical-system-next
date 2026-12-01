@@ -4,11 +4,12 @@
     "patients": 15,
     "appointments": 14,
     "clinics": 2,
-    "records": 4,
+    "records": 5,
     "billing": 15,
-    "messages": 2,
+    "messages": 4,
     "reports": 2,
-    "doctors": 1
+    "doctors": 1,
+    "stock": 6
   },
   "tabs": {
     "patients.eyes": 2,
@@ -19,6 +20,7 @@
     "billing.invoices": 2,
     "records.completion": 1,
     "records.visits": 1,
+    "stock.products": 2,
     "messages.accounts": 1
   }
 }

@@ -34,7 +34,7 @@ import { addDays, branchStock, countNeedsApproval, fefo, isBlocked, needsPoAppro
  * Sales and Reports read one history.
  */
 
-export type MoveType = "sale" | "dispense" | "receive" | "transfer-out" | "transfer-in" | "adjust" | "writeoff" | "count"
+export type MoveType = "sale" | "dispense" | "return" | "receive" | "transfer-out" | "transfer-in" | "adjust" | "writeoff" | "count"
 export type StockMove = { type: MoveType; productId: string; batchId: string; branch: BranchId; qty: number; reason?: string; by: string; at: string; ref?: string }
 
 type State = {
@@ -384,3 +384,23 @@ export function addSupplier(sp: Supplier) {
   load()
   commit({ ...state, addedSuppliers: [sp, ...state.addedSuppliers] })
 }
+
+/* ------------------------------------------------------------------ Sales (counter, pharmacy, online orders) */
+
+/** Takes sold or dispensed items off a branch, nearest expiry first; expired batches are never used. */
+export function takeStock(lines: { productId: string; qty: number }[], branch: BranchId, type: "sale" | "dispense", ref: string) {
+  load()
+  let s = state
+  for (const l of lines) if (l.qty > 0) s = applyQty(s, l.productId, branch, -l.qty, type, { ref })
+  commit(s)
+}
+
+/** A returned, unopened item goes back on the shelf (logged against its receipt). */
+export function returnStock(productId: string, branch: BranchId, qty: number, ref: string) {
+  load()
+  commit(applyQty(state, productId, branch, qty, "return", { ref }))
+}
+
+/** Sellable units at a branch: batches that are not expired. */
+export const sellable = (batches: Batch[], productId: string, branch: BranchId) =>
+  batches.filter((b) => b.productId === productId && b.branch === branch && !isBlocked(b)).reduce((n, b) => n + b.qty, 0)

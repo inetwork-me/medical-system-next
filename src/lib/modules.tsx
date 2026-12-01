@@ -25,7 +25,7 @@ export function visibleModules(): ModuleDef[] {
 /** Enabled tabs of a module ("patients.payments" can be hidden per branch). */
 export function moduleTabs(m: ModuleDef): ModuleTab[] {
   const hidden = branchConfig().hiddenTabs
-  return (m.tabs ?? []).filter((t) => !hidden.includes(`${m.id}.${t.key}`))
+  return (m.tabs ?? []).filter((t) => !hidden.includes(`${m.id}.${t.key}`) && (!t.needs || isModuleEnabled(t.needs)))
 }
 
 /** Where a module's nav item goes: its home tab, or the first tab left on when the home tab is off for the branch. */
@@ -37,7 +37,8 @@ export function moduleHome(m: ModuleDef): string {
 
 /** Is a module tab or record tab ("patients.eyes") on for the active branch? Off with its module, too. */
 export function isTabEnabled(id: ModuleId, key: string) {
-  return isModuleEnabled(id) && !branchConfig().hiddenTabs.includes(`${id}.${key}`)
+  const needs = MODULES.find((m) => m.id === id)?.tabs?.find((t) => t.key === key)?.needs
+  return isModuleEnabled(id) && !branchConfig().hiddenTabs.includes(`${id}.${key}`) && (!needs || isModuleEnabled(needs))
 }
 
 /** Renders children only when that tab is on — wrap every button that opens a specialty tab or workspace. */

@@ -45,6 +45,11 @@ const ICONS = {
   shop: Iconsax.Shop,
   truck: Iconsax.Truck,
   "clipboard-tick": Iconsax.ClipboardTick,
+  // Sales (v11.0)
+  repeat: Iconsax.Repeat,
+  "ticket-discount": Iconsax.TicketDiscount,
+  scan: Iconsax.Scan,
+  "truck-fast": Iconsax.TruckFast,
   // Doctors (Design System · "Added icons · Doctors")
   teacher: Iconsax.Teacher,
   "user-remove": Iconsax.UserRemove,

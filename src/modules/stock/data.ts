@@ -96,7 +96,7 @@ export const PRODUCTS: Product[] = [
     rxOnly: false,
     controlled: false,
     coldChain: false,
-    vatRate: 15,
+    vatRate: 0,
     prices: { counter: 79, online: 75, business: 68, cost: 52 },
     reorder: R([20, 60], [30, 60], [20, 40]),
     suppliers: [{ supplierId: "medico", cost: 52, leadDays: 4, main: true }],
@@ -268,7 +268,7 @@ export const PRODUCTS: Product[] = [
     rxOnly: false,
     controlled: false,
     coldChain: false,
-    vatRate: 15,
+    vatRate: 0,
     prices: { counter: 29, online: 27, business: 24, cost: 18 },
     reorder: R([20, 40], [20, 40], [15, 30]),
     suppliers: [{ supplierId: "medico", cost: 18, leadDays: 4, main: true }],
@@ -284,13 +284,54 @@ export const PRODUCTS: Product[] = [
     rxOnly: false,
     controlled: false,
     coldChain: false,
-    vatRate: 15,
+    vatRate: 0,
     prices: { counter: 75, online: 72, business: 64, cost: 49 },
     reorder: R([10, 30], [10, 30], [10, 20]),
     suppliers: [{ supplierId: "medico", cost: 49, leadDays: 4, main: true }],
     sold30: 54,
   },
+  // Sold at the counter and dispensed in Pharmacy (Sales v11.0).
+  P("paracetamol-500", "100105", "1101052", ["Paracetamol 500 mg · 24", "باراسيتامول 500 ملغ · 24"], ["Paracetamol 500 mg", "باراسيتامول 500 ملغ"], "medicines", { counter: 6, online: 6, business: 5, cost: 3.2 }, { sub: { en: "Pain", ar: "الألم" }, sfdaMaxPrice: 7, sold30: 640, reorder: R([30, 120], [30, 120], [30, 120]) }),
+  P("vitamin-d3-50000", "200412", "1203304", ["Vitamin D3 50,000 IU · 4", "فيتامين د 50,000 · 4"], ["Vitamin D3 50,000 IU", "فيتامين د 50,000 وحدة"], "vitamins", { counter: 39, online: 37, business: 33, cost: 21 }, { sfdaMaxPrice: 44, sold30: 962, reorder: R([40, 120], [30, 90], [20, 60]) }),
+  P("bandage-roll-10", "400210", undefined, ["Bandage roll · 10 cm", "رباط ضاغط · 10 سم"], ["Bandage roll", "رباط ضاغط"], "supplies", { counter: 8.5, online: 8.5, business: 7, cost: 3.6 }, { vatRate: 15, supplier: "medico", sold30: 180, reorder: R([60, 200], [40, 120], [40, 120]) }),
+  P("aspocid-81", "100318", "1406118", ["Aspocid 81 mg · 30 tabs", "أسبوسيد 81 ملغ · 30 حبة"], ["Aspocid 81 mg", "أسبوسيد 81 ملغ"], "medicines", { counter: 9.5, online: 9.5, business: 8.5, cost: 6.1 }, { rx: true, full: ["Aspocid 81 mg tablets", "أسبوسيد 81 ملغ حبوب"], sub: { en: "Heart", ar: "القلب" }, sfdaMaxPrice: 10.5, sold30: 310 }),
+  P("aspirin-81", "100319", "1406119", ["Aspirin 81 mg · 30 tabs", "أسبرين 81 ملغ · 30 حبة"], ["Aspirin 81 mg", "أسبرين 81 ملغ"], "medicines", { counter: 6.2, online: 6.2, business: 5.5, cost: 3.4 }, { rx: true, full: ["Aspirin 81 mg tablets", "أسبرين 81 ملغ حبوب"], sub: { en: "Heart", ar: "القلب" }, sfdaMaxPrice: 7, sold30: 240 }),
+  P("atorvastatin-20", "100402", "1407402", ["Atorvastatin 20 mg · 30 tabs", "أتورفاستاتين 20 ملغ · 30 حبة"], ["Atorvastatin 20 mg", "أتورفاستاتين 20 ملغ"], "medicines", { counter: 46.25, online: 46.25, business: 41, cost: 29 }, { rx: true, full: ["Atorvastatin 20 mg tablets", "أتورفاستاتين 20 ملغ حبوب"], sub: { en: "Heart", ar: "القلب" }, sfdaMaxPrice: 52, sold30: 280 }),
+  P("pregabalin-75", "100955", "1108955", ["Pregabalin 75 mg · 28 caps", "بريجابالين 75 ملغ · 28 كبسولة"], ["Pregabalin 75 mg", "بريجابالين 75 ملغ"], "medicines", { counter: 64, online: 64, business: 58, cost: 41 }, { rx: true, controlled: true, sub: { en: "Pain", ar: "الألم" }, sfdaMaxPrice: 70, sold30: 38, reorder: R([10, 30], [10, 30], [10, 30]) }),
 ]
+
+/** A plain catalogue product (Sales additions): GTIN = 628123 + SKU, Gulf Pharma as the main supplier. */
+function P(
+  id: string,
+  sku: string,
+  sfdaCode: string | undefined,
+  name: [string, string],
+  short: [string, string],
+  category: Category,
+  prices: Product["prices"],
+  o: { rx?: boolean; controlled?: boolean; full?: [string, string]; sub?: Bi; vatRate?: 0 | 15; sfdaMaxPrice?: number; sold30: number; reorder?: Record<BranchId, Reorder>; supplier?: string }
+): Product {
+  return {
+    id,
+    sku,
+    gtin: `6281234${sku}`,
+    sfdaCode,
+    name: { en: name[0], ar: name[1] },
+    fullName: o.full && { en: o.full[0], ar: o.full[1] },
+    short: { en: short[0], ar: short[1] },
+    category,
+    sub: o.sub,
+    rxOnly: !!o.rx,
+    controlled: !!o.controlled,
+    coldChain: false,
+    vatRate: o.vatRate ?? 0,
+    prices,
+    sfdaMaxPrice: o.sfdaMaxPrice,
+    reorder: o.reorder ?? R([20, 60], [20, 60], [20, 60]),
+    suppliers: [{ supplierId: o.supplier ?? "gulf", cost: prices.cost, leadDays: o.supplier === "medico" ? 4 : 2, main: true }],
+    sold30: o.sold30,
+  }
+}
 
 /** Rows shown before Show more (the design's 7). */
 export const FIRST_PAGE = 7
@@ -350,6 +391,27 @@ export const BATCHES: Batch[] = [
   B("pen-needles-100", "olaya", "B-24200", "2028-08-31", 26),
   B("pen-needles-100", "malaz", "B-24200", "2028-08-31", 6),
   B("pen-needles-100", "jeddah", "B-24200", "2028-08-31", 14),
+  // Counter and Pharmacy (Sales v11.0): Olaya stock as the counter grid shows it.
+  B("omega-3-60", "olaya", "B-23940", "2027-10-31", 22),
+  B("paracetamol-500", "olaya", "B-24150", "2028-04-30", 84),
+  B("paracetamol-500", "malaz", "B-24150", "2028-04-30", 96),
+  B("paracetamol-500", "jeddah", "B-24162", "2028-05-31", 70),
+  B("vitamin-d3-50000", "olaya", "B-24071", "2028-02-29", 120),
+  B("vitamin-d3-50000", "malaz", "B-24071", "2028-02-29", 64),
+  B("vitamin-d3-50000", "jeddah", "B-24088", "2028-03-31", 40),
+  B("bandage-roll-10", "olaya", "B-24300", "2030-01-31", 210),
+  B("bandage-roll-10", "malaz", "B-24300", "2030-01-31", 150),
+  B("bandage-roll-10", "jeddah", "B-24300", "2030-01-31", 130),
+  B("aspocid-81", "olaya", "B-23975", "2027-05-31", 40),
+  B("aspocid-81", "malaz", "B-23975", "2027-05-31", 36),
+  B("aspirin-81", "olaya", "B-23980", "2027-03-31", 60),
+  B("aspirin-81", "malaz", "B-23980", "2027-03-31", 45),
+  B("aspirin-81", "jeddah", "B-24010", "2027-06-30", 30),
+  B("atorvastatin-20", "olaya", "B-24302", "2028-01-31", 38),
+  B("atorvastatin-20", "malaz", "B-24302", "2028-01-31", 30),
+  B("atorvastatin-20", "jeddah", "B-24310", "2028-02-29", 24),
+  B("pregabalin-75", "olaya", "B-23890", "2027-07-31", 28),
+  B("pregabalin-75", "malaz", "B-23890", "2027-07-31", 20),
 ]
 
 /* ------------------------------------------------------------------ catalogue-wide figures (design constants) */

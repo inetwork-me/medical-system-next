@@ -118,6 +118,7 @@
     "doctors": "Doctors",
     "clinics": "Clinics",
     "billing": "Billing",
+    "sales": "Sales",
     "stock": "Stock",
     "records": "Records",
     "lab": "Lab",
@@ -380,6 +381,7 @@
     "clinics": "Clinic lists come from Doctors",
     "lab": "Lab orders go to Al Borg send-out",
     "billing": "Invoices issued by the main branch",
+    "sales": "Stock stays for clinic supplies",
     "stock": "Supplies come from the main branch",
     "records": "Notes stay on the patient file",
     "reports": "Reports from the main branch",
@@ -392,6 +394,7 @@
     "clinics": "clinic lists from Doctors",
     "lab": "orders go to Al Borg",
     "billing": "invoices from the main branch",
+    "sales": "stock stays for clinic supplies",
     "stock": "supplies from the main branch",
     "records": "notes stay on the patient file",
     "reports": "reports from the main branch",
@@ -418,6 +421,10 @@
     "billing": {
       "route": "Invoices and claims for {branch} are issued by the main branch",
       "file": "Patient files show invoices from the main branch"
+    },
+    "sales": {
+      "route": "{branch} doesn't sell: no counter, pharmacy or online orders",
+      "file": "Patient files keep past receipts and points"
     },
     "stock": {
       "route": "{branch} gets its supplies from the main branch",

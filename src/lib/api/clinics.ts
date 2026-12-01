@@ -44,9 +44,9 @@ export type ClinicsSummary = {
   avg_wait_min: number | null
 }
 
-export type ClinicQuery = { search: string; status: ApiClinicStatus | null }
+export type ClinicQuery = { search: string; status: ApiClinicStatus | null; /** Rows per page (the API default is 50, at most 100). */ perPage?: number }
 
-const query = (q: ClinicQuery) => ({ q: q.search.trim() || undefined, status: q.status ?? undefined })
+const query = (q: ClinicQuery) => ({ q: q.search.trim() || undefined, status: q.status ?? undefined, per_page: q.perPage })
 
 export const listClinics = (q: ClinicQuery, signal?: AbortSignal) => api.get<ClinicList>("/api/clinics", { query: query(q), signal })
 export const getClinicsSummary = (signal?: AbortSignal) => api.get<{ data: ClinicsSummary }>("/api/clinics/summary", { signal })

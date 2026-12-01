@@ -71,6 +71,10 @@
   },
   "exported": "Doctors list exported",
   "exportedText": "{file} is in your downloads.",
+  "loading": "Loading doctors",
+  "loadFailed": "Doctors could not be loaded",
+  "loadFailedText": "Check your connection and try again.",
+  "exportFailed": "The doctors list could not be exported",
   "room": "Room {n}",
   "place": "{clinic} · Room {room}",
   "page": {

@@ -12,86 +12,121 @@ import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { IfCan } from "@/components/shell/permissions"
+import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useIsMobile } from "@/hooks/use-media-query"
-import { useClinics } from "@/modules/clinics/store"
-import { DOCTORS_TODAY, doctorKpis, isAway, isInClinic, type Doctor } from "../data"
+import { DOCTORS_TODAY } from "../data"
 import { DoctorsFrame } from "../frame"
-import { useDoctors } from "../store"
 import { useDoctorText } from "../text"
 import { DoctorCard } from "./doctor-card"
+import { useClinicOptions, useDoctorActions, useDoctorsSource, type CardDoctor, type Chip } from "./source"
 
-type Chip = "all" | "in" | "later" | "away"
 const CHIPS: Chip[] = ["all", "in", "later", "away"]
-const matches = (d: Doctor, c: Chip) => c === "all" || (c === "in" ? isInClinic(d) : c === "later" ? d.status === "later" : isAway(d))
-/** Desktop / tablet show 9 cards a page ("Showing 9 of 23 doctors" · Show more); mobile shows 5, then all. */
-const PAGE = 9
+/** Mobile shows the first 5 cards, then "Show n more doctors". */
 const MOBILE_FIRST = 5
 
 /**
  * Doctors · Doctors (module tab 1): 4 KPI cards (2 per row on mobile); search · clinic · status chips (mobile: search,
- * then chips); doctor cards 3 / 2 / 1 per row; "Showing n of N" + Show more. Actions: Export, Add doctor.
+ * then chips); doctor cards 3 / 2 / 1 per row; "Showing n of N" + Show more (9 a page, on the server). Actions: Export, Add doctor.
+ * On the real session the doctor count, the credential figures, the clinic and room and the credential alerts come from the API;
+ * every figure that has no source yet (status, today's patients, next free, rating, month visits, on duty, booked, away) says
+ * "Not available yet" instead of showing a number, and the three status chips are switched off (D49).
  */
 export function DoctorsList() {
-  const { t, b, nextFree, dates, locale, clinicName } = useDoctorText()
+  const { t, b, locale, dates, nextFreeText } = useDoctorText()
   const tn = useTranslations("shell.nav")
-  const doctors = useDoctors().filter((d) => d.active)
-  const clinics = useClinics()
+  const na = useTranslations("common.availability")("notAvailable")
+  const tr = useTranslations("common.actions")("tryAgain")
   const mobile = useIsMobile()
   const [query, setQuery] = React.useState("")
   const [chip, setChip] = React.useState<Chip>("all")
   const [clinic, setClinic] = React.useState("all")
-  const [pages, setPages] = React.useState(1)
   const [expanded, setExpanded] = React.useState(false)
 
-  const k = doctorKpis(doctors)
-  const q = query.trim().toLowerCase()
-  const searched = doctors.filter(
-    (d) =>
-      (clinic === "all" || d.clinic === clinic) &&
-      (!q || [d.name, d.title].some((v) => v.en.toLowerCase().includes(q) || v.ar.includes(query.trim())) || clinicName(d.clinic).toLowerCase().includes(q))
-  )
-  const rows = searched.filter((d) => matches(d, chip))
-  const shown = mobile ? (expanded ? rows : rows.slice(0, MOBILE_FIRST)) : rows.slice(0, pages * PAGE)
+  const src = useDoctorsSource(query, chip, clinic)
+  const act = useDoctorActions(query, clinic)
+  const clinics = useClinicOptions()
+  const live = src.live
+  const k = src.kpi
+  const rows = src.cards
+  const shown = mobile && !expanded ? rows.slice(0, MOBILE_FIRST) : rows
 
-  const exportList = () => {
+  // A new search, clinic or chip closes the phone's expanded list again.
+  const filterKey = `${query.trim()}|${chip}|${clinic}`
+  const [seenKey, setSeenKey] = React.useState(filterKey)
+  if (seenKey !== filterKey) {
+    setSeenKey(filterKey)
+    setExpanded(false)
+  }
+
+  const clear = () => {
+    setQuery("")
+    setChip("all")
+    setClinic("all")
+  }
+
+  const exportList = async () => {
     const file = `doctors-${stamp()}.xlsx`
+    if (live) {
+      const ok = await act.exportXlsx()
+      if (ok) toast.success(t("exported"), { description: t("exportedText", { file }) })
+      else toast.error(t("exportFailed"), { description: t("loadFailedText"), retry: () => void exportList() })
+      return
+    }
     const head = (["doctor", "title", "clinic", "room", "status", "seen", "booked", "nextFree", "rating", "month"] as const).map((c) => t(`col.${c}`))
-    const body = rows.map((d) => [
+    const body = src.allCards.map((d: CardDoctor) => [
       b(d.name),
       b(d.title),
-      clinicName(d.clinic),
-      d.room,
-      b(d.statusLabel),
-      String(d.today.seen),
-      String(d.today.booked),
-      nextFree(d),
-      d.month.rating,
-      String(d.month.visits),
+      d.clinic ? b(d.clinic) : "",
+      d.room ?? "",
+      d.statusLabel ? b(d.statusLabel) : na,
+      d.today ? String(d.today.seen) : na,
+      d.today ? String(d.today.booked) : na,
+      d.nextFree === null ? na : nextFreeText(d.nextFree),
+      d.rating ?? na,
+      d.visits === null ? na : String(d.visits),
     ])
     saveBlob(xlsxBlob(head, body, { sheet: tn("doctors"), rtl: locale === "ar" }), file)
     toast.success(t("exported"), { description: t("exportedText", { file }) })
   }
 
+  // A figure with no source yet: the dash and the common label in the badge place (D49).
+  const dash = "—"
+  const loadingValue = <Skeleton className="h-8 w-12" />
+
+  const exportButton = (
+    <Button variant="outline" onClick={exportList}>
+      <Icon name="export" size={24} />
+      {t("export")}
+    </Button>
+  )
+  // Add doctor (its own page) is not on the API yet: on the real session the button stays, switched off and labelled (D49).
+  const addButton = live ? (
+    <UnavailableTip>
+      <Button disabled>
+        <Icon name="add" size={24} />
+        {t("addDoctor")}
+      </Button>
+    </UnavailableTip>
+  ) : (
+    <Button asChild>
+      <Link href="/doctors/new">
+        <Icon name="add" size={24} />
+        {t("addDoctor")}
+      </Link>
+    </Button>
+  )
+
+  const remaining = src.total - shown.length
+
   return (
     <DoctorsFrame
       actions={
         <>
-          <IfCan module="doctors" action="export">
-            <Button variant="outline" onClick={exportList}>
-              <Icon name="export" size={24} />
-              {t("export")}
-            </Button>
-          </IfCan>
-          <IfCan module="doctors" action="create">
-            <Button asChild>
-              <Link href="/doctors/new">
-                <Icon name="add" size={24} />
-                {t("addDoctor")}
-              </Link>
-            </Button>
-          </IfCan>
+          {live ? act.canExport && exportButton : <IfCan module="doctors" action="export">{exportButton}</IfCan>}
+          {live ? act.canCreate && addButton : <IfCan module="doctors" action="create">{addButton}</IfCan>}
         </>
       }
     >
@@ -100,8 +135,9 @@ export function DoctorsList() {
           icon="people"
           tile="accent"
           label={t("kpi.doctors")}
-          value={k.doctors}
-          delta={t("kpi.onDuty", { n: k.onDuty })}
+          value={k ? k.doctors : loadingValue}
+          delta={!k ? undefined : k.onDuty === null ? na : t("kpi.onDuty", { n: k.onDuty })}
+          deltaTone={k && k.onDuty === null ? "neutral" : "success"}
           caption={t("kpi.today")}
           className="max-md:p-4"
         />
@@ -109,28 +145,28 @@ export function DoctorsList() {
           icon="calendar-2"
           tile="info"
           label={t("kpi.booked")}
-          value={k.booked}
-          delta={`+${k.bookedDelta}%`}
-          deltaTone="info"
-          caption={t("kpi.vsLast", { day: dates.weekdayShort(DOCTORS_TODAY) })}
+          value={!k ? loadingValue : (k.booked ?? dash)}
+          delta={!k ? undefined : k.booked === null || k.bookedDelta === null ? na : `+${k.bookedDelta}%`}
+          deltaTone={k && (k.booked === null || k.bookedDelta === null) ? "neutral" : "info"}
+          caption={t("kpi.vsLast", { day: dates.weekdayShort(live ? new Date() : DOCTORS_TODAY) })}
           className="max-md:p-4"
         />
         <StatCard
           icon="clock"
           tile="warning"
           label={t("kpi.away")}
-          value={k.away}
-          delta={t("kpi.onLeave", { n: k.onLeave })}
-          deltaTone="warning"
-          caption={t("kpi.offToday", { n: k.offToday })}
+          value={!k ? loadingValue : (k.away ?? dash)}
+          delta={!k ? undefined : k.away === null ? na : t("kpi.onLeave", { n: k.onLeave ?? 0 })}
+          deltaTone={k && k.away === null ? "neutral" : "warning"}
+          caption={k && k.away !== null ? t("kpi.offToday", { n: k.offToday ?? 0 }) : undefined}
           className="max-md:p-4"
         />
         <StatCard
           icon="shield-tick"
           tile="destructive"
           label={t("kpi.due")}
-          value={k.due}
-          delta={k.expired ? t("kpi.expired", { n: k.expired }) : undefined}
+          value={k ? k.due : loadingValue}
+          delta={k && k.expired ? t("kpi.expired", { n: k.expired }) : undefined}
           deltaTone="destructive"
           caption={t("kpi.next60")}
           className="max-md:p-4"
@@ -161,15 +197,49 @@ export function DoctorsList() {
           </SelectContent>
         </Select>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("filters.status")}>
-          {CHIPS.map((c) => (
-            <FilterChip key={c} selected={chip === c} count={searched.filter((d) => matches(d, c)).length} onClick={() => setChip(c)}>
-              {t(`filters.${c}`)}
-            </FilterChip>
-          ))}
+          {CHIPS.map((c) => {
+            // In clinic, Later today and Away need check-in, hours and leave: switched off on the real session (D49).
+            const off = live && c !== "all"
+            return (
+              <FilterChip
+                key={c}
+                selected={chip === c}
+                count={src.counts?.[c] ?? undefined}
+                onClick={() => setChip(c)}
+                disabled={off}
+                title={off ? na : undefined}
+                className={off ? "cursor-not-allowed opacity-60" : undefined}
+              >
+                {t(`filters.${c}`)}
+              </FilterChip>
+            )
+          })}
         </div>
       </div>
 
-      {rows.length === 0 ? (
+      {src.state === "loading" ? (
+        <div className="@container" role="status" aria-label={t("loading")}>
+          <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2 @5xl:grid-cols-3 @5xl:gap-6">
+            {Array.from({ length: mobile ? 2 : 9 }, (_, i) => (
+              <Skeleton key={i} className="h-72 w-full rounded-xl" />
+            ))}
+          </div>
+        </div>
+      ) : src.state === "error" ? (
+        <div className="rounded-xl border bg-card">
+          <EmptyState
+            icon="danger"
+            title={t("loadFailed")}
+            description={t("loadFailedText")}
+            className="py-16"
+            actions={
+              <Button variant="outline" onClick={src.reload}>
+                {tr}
+              </Button>
+            }
+          />
+        </div>
+      ) : rows.length === 0 ? (
         <div className="rounded-xl border bg-card">
           <EmptyState
             icon="people"
@@ -177,14 +247,7 @@ export function DoctorsList() {
             description={t("emptyText")}
             className="py-16"
             actions={
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setQuery("")
-                  setChip("all")
-                  setClinic("all")
-                }}
-              >
+              <Button variant="outline" onClick={clear}>
                 {t("clearFilters")}
               </Button>
             }
@@ -192,23 +255,33 @@ export function DoctorsList() {
         </div>
       ) : (
         <div className="@container">
-          <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2 @5xl:grid-cols-3 @5xl:gap-6">
-            {shown.map((d) => (
+          <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2 @5xl:grid-cols-3 @5xl:gap-6" aria-busy={src.busy}>
+            {shown.map((d: CardDoctor) => (
               <DoctorCard key={d.key} doctor={d} />
             ))}
           </div>
         </div>
       )}
 
-      {shown.length < rows.length &&
+      {src.state === "ready" &&
+        remaining > 0 &&
         (mobile ? (
-          <Button variant="outline" size="lg" className="w-full" onClick={() => setExpanded(true)}>
-            {t("showMoreN", { n: rows.length - shown.length })}
+          <Button
+            variant="outline"
+            size="lg"
+            className="w-full"
+            disabled={src.loadingMore}
+            onClick={() => {
+              setExpanded(true)
+              if (src.hasMore) src.showAll()
+            }}
+          >
+            {t("showMoreN", { n: remaining })}
           </Button>
         ) : (
           <div className="flex items-center gap-3">
-            <p className="flex-1 text-xs text-muted-foreground tabular-nums">{t("showing", { shown: shown.length, total: rows.length })}</p>
-            <Button variant="outline" onClick={() => setPages((p) => p + 1)}>
+            <p className="flex-1 text-xs text-muted-foreground tabular-nums">{t("showing", { shown: shown.length, total: src.total })}</p>
+            <Button variant="outline" disabled={src.loadingMore} onClick={src.showMore}>
               {t("showMore")}
             </Button>
           </div>

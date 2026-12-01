@@ -86,48 +86,52 @@ function ByChannel() {
 }
 
 const TICKS = [30, 22, 15, 8, 0]
-/** Sales per day: last 14 days in SAR thousands; today is the darker bar. */
+/**
+ * Sales per day: last 14 days in SAR thousands; today is the darker bar. At xl the card fills the row (as tall as
+ * Sales by channel beside it) and the plot takes the spare height (min 180); below xl it keeps h-44 (v11.2).
+ */
 function PerDay() {
   const t = useTranslations("sales.perDay")
   const { money, date } = useSalesText()
   const today = useToday().total / 1000
   const days = [...OVERVIEW.perDay, today].map((v, i) => ({ iso: addDays(SALES_TODAY, i - 13), v }))
   return (
-    <Card title={t("title")} description={t("sub")}>
-      <div className="flex gap-2" dir="ltr">
-        <div className="flex h-44 flex-col justify-between pb-0 text-end text-xs text-muted-foreground tabular-nums">
+    <Card title={t("title")} description={t("sub")} className="h-full">
+      {/* Grid: Y axis | plot on row 1, day labels under the plot on row 2, so the axis is always as tall as the plot.
+          The Y labels sit on their own grid lines (the ticks aren't evenly spaced); the hidden "30" sets the column width. */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[11rem_auto] gap-x-2 gap-y-2 xl:min-h-[204px] xl:flex-1 xl:grid-rows-[minmax(180px,1fr)_auto]" dir="ltr">
+        <div className="relative text-end text-xs text-muted-foreground tabular-nums">
+          <span className="invisible leading-none">30</span>
           {TICKS.map((v) => (
-            <span key={v} className="-translate-y-1/2 leading-none first:translate-y-0 last:translate-y-0">
+            <span key={v} className="absolute end-0 translate-y-1/2 leading-none" style={{ bottom: `${(v / 30) * 100}%` }}>
               {v}
             </span>
           ))}
         </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="relative h-44">
-            {TICKS.map((v) => (
-              <div key={v} className="absolute inset-x-0 border-t border-border/70" style={{ bottom: `${(v / 30) * 100}%` }} />
-            ))}
-            <ul className="absolute inset-0 flex items-end justify-between gap-1.5 md:gap-2.5">
-              {days.map((d, i) => (
-                <li key={d.iso} className="flex h-full flex-1 items-end">
-                  <span
-                    role="img"
-                    aria-label={t("bar", { date: date(d.iso), amount: money(Math.round(d.v * 1000), { whole: true }) })}
-                    className={cn("w-full rounded-t-[3px]", i === days.length - 1 ? "bg-primary" : "bg-primary/25")}
-                    style={{ height: `${Math.min(100, (d.v / 30) * 100)}%` }}
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
-          <ul className="flex justify-between gap-1.5 text-xs text-muted-foreground tabular-nums md:gap-2.5" aria-hidden>
-            {days.map((d) => (
-              <li key={d.iso} className="flex-1 text-center">
-                {Number(d.iso.slice(8))}
+        <div className="relative">
+          {TICKS.map((v) => (
+            <div key={v} className="absolute inset-x-0 border-t border-border/70" style={{ bottom: `${(v / 30) * 100}%` }} />
+          ))}
+          <ul className="absolute inset-0 flex items-end justify-between gap-1.5 md:gap-2.5">
+            {days.map((d, i) => (
+              <li key={d.iso} className="flex h-full flex-1 items-end">
+                <span
+                  role="img"
+                  aria-label={t("bar", { date: date(d.iso), amount: money(Math.round(d.v * 1000), { whole: true }) })}
+                  className={cn("w-full rounded-t-[3px]", i === days.length - 1 ? "bg-primary" : "bg-primary/25")}
+                  style={{ height: `${Math.min(100, (d.v / 30) * 100)}%` }}
+                />
               </li>
             ))}
           </ul>
         </div>
+        <ul className="col-start-2 flex justify-between gap-1.5 text-xs text-muted-foreground tabular-nums md:gap-2.5" aria-hidden>
+          {days.map((d) => (
+            <li key={d.iso} className="flex-1 text-center">
+              {Number(d.iso.slice(8))}
+            </li>
+          ))}
+        </ul>
       </div>
       <p className="text-xs text-muted-foreground">{t("note")}</p>
     </Card>
@@ -268,7 +272,7 @@ export function OverviewTab() {
       }
     >
       <Kpis />
-      <div className="grid gap-4 xl:grid-cols-2 xl:items-start xl:gap-6">
+      <div className="grid gap-4 xl:grid-cols-2 xl:gap-6">
         <ByChannel />
         <PerDay />
       </div>

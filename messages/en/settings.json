@@ -540,7 +540,15 @@
     "errPhone": "Like 920000000 or 0112345678",
     "errEmail": "Enter an email",
     "errWebsite": "Like alnoor.sa",
-    "errLogoType": "Use an SVG or PNG file"
+    "errLogoType": "Use an SVG or PNG file",
+    "loadError": "We couldn't load the center's details",
+    "errSave": "We couldn't save the center's details. Try again.",
+    "errLogoUpload": "We couldn't upload the logo. Try again.",
+    "errLogoSmall": "Use an image of at least 512 px",
+    "errMohExpires": "Pick the licence expiry date",
+    "mohPast": "Expired {n} days ago · renew with MOH",
+    "logoChosen": "Logo chosen",
+    "logoPending": "It is saved when you press Save changes"
   },
   "branches": {
     "title": "Branches",

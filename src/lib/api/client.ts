@@ -89,8 +89,13 @@ async function send<T>(method: Method, path: string, opts: RequestOptions, isPub
   const headers: Record<string, string> = { Accept: "application/json", "X-Auth-Mode": "cookie" }
   const init: RequestInit = { method, headers, credentials: "same-origin", cache: "no-store", signal: opts.signal }
   if (opts.body !== undefined) {
-    headers["Content-Type"] = "application/json"
-    init.body = JSON.stringify(opts.body)
+    // A file upload goes as a form; the browser adds the boundary to the content type itself.
+    if (opts.body instanceof FormData) {
+      init.body = opts.body
+    } else {
+      headers["Content-Type"] = "application/json"
+      init.body = JSON.stringify(opts.body)
+    }
   }
 
   let res: Response

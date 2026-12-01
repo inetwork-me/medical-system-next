@@ -16,12 +16,12 @@ import { useNav } from "./use-shell"
 
 /**
  * DS sheet 08 · Sidebar Rail (64px): brand mark · groups of 40px Rail Items separated by 32px dividers ·
- * spacer · Settings / Log out · avatar. Active = sidebar-accent + Bold icon; dot badge for unread.
+ * spacer · Help & support / Settings / Log out · avatar (v11.2: Help joins the footer, active on /help…). Active = sidebar-accent + Bold icon; dot badge for unread.
  * Labels show as tooltips on the inline-end side; modules with tabs open the Rail Flyout (tree) instead
  * (prototype: rail "Patients" → "collapsed + tree flyout").
  */
 export function Rail() {
-  const { current, t, inSettings } = useNav()
+  const { current, t, inSettings, inHelp } = useNav()
   const mods = visibleModules()
   const groups = NAV_GROUPS.map((g) => mods.filter((m) => m.group === g)).filter((g) => g.length)
 
@@ -47,6 +47,7 @@ export function Rail() {
         ))}
       </nav>
       <div className="flex flex-col gap-1">
+        <RailLink href="/help" icon="message-question" label={t("nav.help")} active={inHelp} />
         <RailLink href="/settings" icon="setting-2" label={t("nav.settings")} active={inSettings} />
         <RailLink href="/logout" icon="logout" label={t("nav.logout")} destructive />
       </div>

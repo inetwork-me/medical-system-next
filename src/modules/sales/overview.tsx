@@ -35,7 +35,7 @@ function Kpis() {
   const failed = withDelta(SUBSCRIBERS.failed, useSubscriptions().filter((x) => x.status === "paymentFailed").length, SEED_FAILED)
   const lastWed = ar ? "الأربعاء اللي فات" : "Wed"
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
+    <div className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
       <StatCard
         icon="receipt-2"
         tile="accent"

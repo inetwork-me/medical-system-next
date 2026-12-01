@@ -20,7 +20,7 @@ import { dispenseSplit, rxMoney } from "./rules"
 import { scanSerial, usePrescription, usePrescriptions } from "./store"
 import { DispenseDialog, RegisterDialog, SwapDialog } from "./dialogs"
 import { MobilePageBar, PHARMACY_HREF, SalesFrame, rxHref, salesCan, usePharmacyFigures } from "./frame"
-import { Bar, Card, CodeLine, KvRows, Latin, MiniStat, MobileList, MobileRow, Note, RxStatusBadge, Table, TD, ltr, num, useSalesText } from "./parts"
+import { Bar, Card, CodeLine, KvRows, Latin, MiniStat, StatGrid, MobileList, MobileRow, Note, RxStatusBadge, Table, TD, ltr, num, useSalesText } from "./parts"
 
 /* ================================================================== Queue */
 
@@ -59,12 +59,12 @@ export function PharmacyTab() {
       }
     >
       <Card title={t("title")} description={t("sub", { branch: branch(HOME_BRANCH) })}>
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <StatGrid wide>
           <MiniStat label={t("waiting")} value={num(f.waiting)} caption={f.waiting ? t("longest", { n: 14 }) : undefined} tone="warning" />
           <MiniStat label={t("ready")} value={num(f.ready)} />
           <MiniStat label={t("dispensed")} value={num(f.dispensed)} />
           <MiniStat label={t("approvals")} value={num(f.approvals)} caption={f.approvals ? t("waitingFor", { insurer }) : undefined} tone="warning" />
-        </div>
+        </StatGrid>
         {list.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">{t("empty")}</p>
         ) : (

@@ -159,8 +159,9 @@ function Tile({ icon, name, price, stock, chip, dim, onClick }: { icon: IconName
         </span>
         {chip}
       </span>
-      <span className="text-sm text-foreground">{name}</span>
-      <span className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+      {/* The name takes the spare height, so the price row sits at the bottom of every card in the row. */}
+      <span className="flex-1 text-sm text-foreground">{name}</span>
+      <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
         <span className="text-sm text-primary tabular-nums">
           <bdi>{price}</bdi>
         </span>

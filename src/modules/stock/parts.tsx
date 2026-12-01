@@ -143,6 +143,15 @@ export function IconTile({ icon, tone = "accent", size = 36, className }: { icon
   )
 }
 
+/**
+ * Row of MiniStat tiles (v11.2 rule: tiles side by side are always the same height). 2 columns, 4 at xl when `wide`.
+ * auto-rows-fr gives every row the tallest tile's height, so a 2×2 wrap shares one height too; tiles fill their cell and
+ * a tile without a caption keeps the space empty at the bottom. A plain block in the card's stack, so nothing overlaps.
+ */
+export function StatGrid({ wide, className, children }: { wide?: boolean; className?: string; children: React.ReactNode }) {
+  return <div className={cn("grid auto-rows-fr grid-cols-2 gap-3", wide && "xl:grid-cols-4", className)}>{children}</div>
+}
+
 /** Muted figure tile (Prices, Sold, Differences, Batches tiles): 12 muted label, 18 SemiBold value, optional coloured caption. */
 export function MiniStat({
   label,
@@ -158,7 +167,7 @@ export function MiniStat({
   className?: string
 }) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-1 rounded-lg bg-muted p-3", className)}>
+    <div className={cn("flex h-full min-w-0 flex-col gap-1 rounded-lg bg-muted p-3", className)}>
       <span className="text-xs text-muted-foreground">{label}</span>
       <span className="text-lg font-semibold tabular-nums text-foreground">
         <bdi>{value}</bdi>

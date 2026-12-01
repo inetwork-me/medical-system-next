@@ -40,7 +40,7 @@ function Kpis() {
   const outAt = outP && BRANCHES.find((br) => branchStock(batches, outP.id, br) === 0)
   const partly = pos.filter((p) => p.status === "partlyReceived").length
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
+    <div className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
       <StatCard icon="box" tile="accent" label={t("value")} value={millions(f.totalValue)} delta={ts("branches", { n: BRANCHES.length })} deltaTone="info" caption={t("atCost")} />
       <StatCard
         icon="danger"

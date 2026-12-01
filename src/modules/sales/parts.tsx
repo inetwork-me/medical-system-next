@@ -16,7 +16,7 @@ import { useCustomers } from "./store"
 
 /* Shared Sales atoms (Widgets page "Sales widgets · components"). Cards, notes, tables and rows come from Stock's atoms. */
 
-export { Card, IconTile, KvRows, Latin, MiniStat, MobileList, MobileRow, Note, Table, TD, TH, ltr } from "@/modules/stock/parts"
+export { Card, IconTile, KvRows, Latin, MiniStat, MobileList, MobileRow, Note, StatGrid, Table, TD, TH, ltr } from "@/modules/stock/parts"
 export { num }
 
 const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]

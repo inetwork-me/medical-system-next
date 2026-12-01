@@ -17,7 +17,7 @@ import { accountState, creditBlock, orderTotal } from "./rules"
 import { useAccount, useAccounts, useOrders } from "./store"
 import { AddAccountDialog, PricesDialog, QuoteDialog } from "./dialogs"
 import { ACCOUNTS_HREF, MobilePageBar, SalesFrame, accountHref, orderHref, salesCan } from "./frame"
-import { AccountBadge, Bar, Card, Initials, KvRows, Latin, MiniStat, MobileList, MobileRow, Note, OrderStatusBadge, QuoteBadge, Table, TD, ltr, num, useSalesText } from "./parts"
+import { AccountBadge, Bar, Card, Initials, KvRows, Latin, MiniStat, StatGrid, MobileList, MobileRow, Note, OrderStatusBadge, QuoteBadge, Table, TD, ltr, num, useSalesText } from "./parts"
 
 /* ================================================================== List */
 
@@ -46,12 +46,12 @@ export function AccountsTab() {
       }
     >
       <Card title={tt("accounts")} description={t("sub")}>
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <StatGrid wide>
           <MiniStat label={t("accounts")} value={num(ACCOUNT_FIGURES.accounts + added)} />
           <MiniStat label={t("owed")} value={money(ACCOUNT_FIGURES.owed, { whole: true })} />
           <MiniStat label={t("overdue")} value={money(overdue.reduce((n, a) => n + a.balance, 0), { whole: true })} caption={overdue.length ? t("overdueN", { n: overdue.length }) : undefined} tone="destructive" />
           <MiniStat label={t("quotes")} value={num(ACCOUNT_FIGURES.openQuotes + quotesNow - quotesSeed)} />
-        </div>
+        </StatGrid>
         <Table head={[t("account"), t("limit"), t("balance"), t("status"), <span key="a" className="sr-only">{ta("open")}</span>]} cols={[undefined, "w-[15%]", "w-[15%]", "w-[18%]", "w-[96px]"]}>
           {accounts.map((a) => (
             <tr key={a.id}>

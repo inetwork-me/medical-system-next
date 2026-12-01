@@ -32,6 +32,7 @@ import {
   KvRows,
   Latin,
   MiniStat,
+  StatGrid,
   MobileList,
   MobilePageBar,
   MobileRow,
@@ -94,12 +95,12 @@ export function RequestsTab() {
       }
     >
       <Card title={t("title")} description={t("sub")}>
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <StatGrid wide>
           <MiniStat label={t("open")} value={num(open.length)} />
           <MiniStat label={t("waiting")} value={num(waiting.length)} caption={waiting[0] ? b(waiting[0].subject).split(" ").slice(0, 2).join(" ") : undefined} tone="warning" />
           <MiniStat label={t("firstReply")} value={ar ? REQUEST_FIGURES.firstReplyAr : REQUEST_FIGURES.firstReply} caption={t("avg")} />
           <MiniStat label={t("solved")} value={num(REQUEST_FIGURES.solvedThisMonth)} />
-        </div>
+        </StatGrid>
         <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
           <Input type="search" value={q} onChange={(e) => (setQ(e.target.value), setExtra(0))} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="xl:w-64" />
           <div className="-mx-1 overflow-x-auto px-1 xl:ms-auto">

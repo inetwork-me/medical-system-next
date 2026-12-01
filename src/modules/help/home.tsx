@@ -19,6 +19,7 @@ import {
   HelpFrame,
   LinkRow,
   MiniStat,
+  StatGrid,
   NEWS_HREF,
   NEW_REQUEST_HREF,
   Note,
@@ -149,10 +150,10 @@ function Support() {
   const { b } = useHelpText()
   return (
     <Card title={t("support")} description={t("supportSub")} className="h-full">
-      <div className="grid grid-cols-2 gap-3">
+      <StatGrid>
         <MiniStat label={t("open")} value={num(open.length)} />
         <MiniStat label={t("waitingYou")} value={num(waiting.length)} caption={waiting[0] ? b(waiting[0].subject).split(" ").slice(0, 2).join(" ") : undefined} tone="warning" />
-      </div>
+      </StatGrid>
       <div className="grid grid-cols-2 gap-2">
         <Button asChild>
           <Link href={NEW_REQUEST_HREF}>{t("newRequest")}</Link>
@@ -173,7 +174,8 @@ function News() {
   const ta = useTranslations("help.actions")
   const { b, date } = useHelpText()
   const r = RELEASES[0]
-  const changes = [RELEASES[0].changes[0], RELEASES[0].changes[1], RELEASES[1].changes[0]]
+  // The three highlights, then the two v11.2 items (Sales and Stock, Help in the collapsed sidebar).
+  const changes = [RELEASES[0].changes[0], RELEASES[0].changes[1], RELEASES[1].changes[0], RELEASES[0].changes[3], RELEASES[0].changes[4]]
   return (
     <Card
       title={t("news")}
@@ -240,7 +242,7 @@ export function HelpHome() {
     <HelpFrame>
       <Hero />
       <Topics />
-      <div className="grid gap-4 xl:grid-cols-2 xl:items-start xl:gap-6">
+      <div className="grid gap-4 xl:grid-cols-2 xl:gap-6">
         <Card title={t("mostRead")} description={t("mostReadSub")}>
           <ul className="flex flex-col">
             {MOST_READ.map(articleBySlug).map(
@@ -259,7 +261,7 @@ export function HelpHome() {
         </Card>
         <AlNoorGuidesCard />
       </div>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 xl:items-start xl:gap-6">
+      <div className="grid gap-4 md:auto-rows-fr md:grid-cols-2 xl:grid-cols-3 xl:gap-6">
         <Support />
         <News />
         <Status />

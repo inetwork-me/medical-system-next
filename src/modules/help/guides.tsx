@@ -31,6 +31,7 @@ import {
   KvRows,
   LinkRow,
   MiniStat,
+  StatGrid,
   MobileList,
   MobilePageBar,
   MobileRow,
@@ -103,12 +104,12 @@ export function GuidesTab() {
       }
     >
       <Card title={t("title")} description={t("sub")}>
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <StatGrid wide>
           <MiniStat label={t("published")} value={num(count("published"))} />
           <MiniStat label={t("drafts")} value={num(count("draft"))} />
           <MiniStat label={t("reviewDue")} value={num(count("reviewDue"))} caption={t("olderThan", { n: 6 })} tone="warning" />
           <MiniStat label={t("read")} value={num(GUIDE_FIGURES.readThisMonth)} />
-        </div>
+        </StatGrid>
         <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
           <Input type="search" value={q} onChange={(e) => (setQ(e.target.value), setExtra(0))} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="xl:w-64" />
           <div className="-mx-1 overflow-x-auto px-1 xl:ms-auto">

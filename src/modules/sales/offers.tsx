@@ -9,7 +9,7 @@ import { LOYALTY } from "./data"
 import { useLoyalty, useOffers } from "./store"
 import { LoyaltyDialog, OfferDialog } from "./dialogs"
 import { SalesFrame, salesCan } from "./frame"
-import { Bar, Card, IconTile, MiniStat, Note, OfferBadge, num, useSalesText } from "./parts"
+import { Bar, Card, IconTile, MiniStat, StatGrid, Note, OfferBadge, num, useSalesText } from "./parts"
 
 /** Offers and loyalty: offers and coupons (never on prescription medicines) | Noor points (earn / burn, tiers). */
 export function OffersTab() {
@@ -64,10 +64,10 @@ export function OffersTab() {
               )
             }
           >
-            <div className="grid grid-cols-2 gap-3">
+            <StatGrid>
               <MiniStat label={t("members")} value={num(LOYALTY.members)} />
               <MiniStat label={t("pointsUsed")} value={t("million", { n: (LOYALTY.usedThisMonth / 1_000_000).toFixed(1) })} caption={t("thisMonth")} />
-            </div>
+            </StatGrid>
             <ul className="flex flex-col gap-4">
               {LOYALTY.tiers.map((p) => (
                 <li key={p.id} className="flex flex-col gap-2">

@@ -20,7 +20,7 @@ import { branchStock, fefo, lastsDays, margin, perDay, productStatus, stockFigur
 import { useBatches, useProduct, useProducts } from "./store"
 import { AddProductDialog, AdjustDialog, PoDialog, PricesDialog, ReorderDialog, TransferDialog } from "./dialogs"
 import { MobilePageBar, PRODUCTS_HREF, StockFrame, productHref, stockCan } from "./frame"
-import { BatchBadge, Card, IconTile, KvRows, Latin, MiniStat, MobileList, MobileRow, ProductCell, ProductStatusBadge, Table, TD, num, useShowMore, useStockText } from "./parts"
+import { BatchBadge, Card, IconTile, KvRows, Latin, MiniStat, StatGrid, MobileList, MobileRow, ProductCell, ProductStatusBadge, Table, TD, num, useShowMore, useStockText } from "./parts"
 
 type Filter = "all" | "medicines" | "low" | "out" | "controlled"
 const FILTERS: Filter[] = ["all", "medicines", "low", "out", "controlled"]
@@ -283,12 +283,12 @@ function Prices({ p, onEdit }: { p: Product; onEdit?: () => void }) {
         )
       }
     >
-      <div className="grid grid-cols-2 items-start gap-3 xl:grid-cols-4">
+      <StatGrid wide>
         <MiniStat label={t("price.counter")} value={v(p.prices.counter)} />
         <MiniStat label={t("price.online")} value={v(p.prices.online)} />
         <MiniStat label={t("price.business")} value={v(p.prices.business)} />
         <MiniStat label={t("price.cost")} value={v(p.prices.cost)} caption={t("margin", { n: margin(p) })} tone="success" />
-      </div>
+      </StatGrid>
     </Card>
   )
 }
@@ -319,10 +319,10 @@ function Sold({ p }: { p: Product }) {
   const lasts = lastsDays(p, useBatches())
   return (
     <Card title={t("sold")} description={t("last30")}>
-      <div className="grid grid-cols-2 items-start gap-3">
+      <StatGrid>
         <MiniStat label={t("unitsLabel")} value={num(p.sold30)} />
         <MiniStat label={t("perDay")} value={num(perDay(p))} caption={lasts !== undefined ? t("lasts", { n: lasts }) : undefined} tone={lasts !== undefined && lasts <= 14 ? "warning" : undefined} />
-      </div>
+      </StatGrid>
     </Card>
   )
 }

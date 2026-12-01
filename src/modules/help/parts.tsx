@@ -15,7 +15,7 @@ import { can } from "@/lib/permissions"
 import { HELP_TODAY, OWNERS, type ChangeKind, type GuideStatus, type Priority, type ReqStatus, type RoadmapStatus } from "./data"
 import { useRequests } from "./store"
 
-export { Card, IconTile, KvRows, Latin, MiniStat, MobileList, MobileRow, Note, Table, TD, TH, ltr } from "@/modules/stock/parts"
+export { Card, IconTile, KvRows, Latin, MiniStat, MobileList, MobileRow, Note, StatGrid, Table, TD, TH, ltr } from "@/modules/stock/parts"
 export { MobilePageBar } from "@/modules/stock/frame"
 export { num } from "@/modules/billing/money"
 

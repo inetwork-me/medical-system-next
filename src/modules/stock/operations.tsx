@@ -22,7 +22,7 @@ import { assignRecount, confirmTransfer, pauseCount, sendRequestedTransfer, star
 import { FinishCountDialog, PoDialog, ReceiptDialog, StartCountDialog, TransferDialog, WriteOffDialog, AddSupplierDialog, type PoInit, type TransferInit } from "./dialogs"
 import { PoList } from "./overview"
 import { MobilePageBar, PURCHASING_HREF, StockFrame, stockCan } from "./frame"
-import { Card, ExpiryBadge, IconTile, KvRows, Latin, ltr, MiniStat, MobileList, MobileRow, Note, Table, TD, TransferBadge, num, useNames, useStockText } from "./parts"
+import { Card, ExpiryBadge, IconTile, KvRows, Latin, ltr, MiniStat, StatGrid, MobileList, MobileRow, Note, Table, TD, TransferBadge, num, useNames, useStockText } from "./parts"
 
 /* ================================================================== Batches and expiry */
 
@@ -80,12 +80,12 @@ export function BatchesTab() {
       }
     >
       <Card title={t("title")} description={t("sub")}>
-        <div className="grid grid-cols-2 items-start gap-3 xl:grid-cols-4">
+        <StatGrid wide>
           <MiniStat label={t("tile.expired")} value={num(f.expired)} caption={expiredAt ? t("blockedAt", { branch: branch(expiredAt.branch) }) : undefined} tone="destructive" />
           <MiniStat label={t("tile.in30")} value={num(f.in30)} />
           <MiniStat label={t("tile.in90")} value={num(f.in90)} caption={t("atCost", { value: money(f.in90Value, { whole: true }) })} tone="warning" />
           <MiniStat label={t("tile.batches")} value={num(f.batches)} />
-        </div>
+        </StatGrid>
         {rows.length ? (
           <>
             <Table
@@ -340,7 +340,7 @@ export function CountsTab() {
         </Card>
         <div className="flex min-w-0 flex-col gap-4 xl:gap-6">
           <Card title={t("diffs")}>
-            <div className="grid grid-cols-2 items-start gap-3">
+            <StatGrid>
               <MiniStat label={t("diffItems")} value={num(d.items)} />
               <MiniStat
                 label={t("diffValue")}
@@ -348,7 +348,7 @@ export function CountsTab() {
                 caption={d.value > 0 ? t("netShort") : d.value < 0 ? t("netExtra") : t("even")}
                 tone={d.value === 0 ? undefined : "warning"}
               />
-            </div>
+            </StatGrid>
             <Note>{t("rule", { amount: money(COUNT_APPROVAL_OVER, { whole: true }) })}</Note>
           </Card>
           {open && d.items > 0 && (

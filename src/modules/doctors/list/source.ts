@@ -306,7 +306,9 @@ export function useDoctorsSource(query: string, chip: Chip, clinic: string): Doc
   const [failed, setFailed] = React.useState<string | null>(null)
   const [loadingMore, setLoadingMore] = React.useState(false)
   const latest = React.useRef(key)
-  latest.current = key
+  React.useEffect(() => {
+    latest.current = key
+  }, [key])
 
   React.useEffect(() => {
     if (!live) return

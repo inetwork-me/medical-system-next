@@ -5,6 +5,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import { Unavailable } from "@/components/auth/parts"
+import { Link } from "@/i18n/navigation"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { DatePicker } from "@/components/ds/pickers"
@@ -54,6 +55,7 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
   const [start, setStart] = React.useState<Date | undefined>(new Date(2026, 11, 1))
   const [tried, setTried] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
+  const [limit, setLimit] = React.useState(false)
   const [server, setServer] = React.useState<InviteField[]>([])
 
   const mob = mobile.replace(/[\s-]/g, "")
@@ -82,6 +84,7 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
     setTried(true)
     if (invalid || busy) return
     setBusy(true)
+    setLimit(false)
     const c = CLINIC_LIST.find((x) => x.en === clinic)
     const res = await source.invite({ name, mobile: mob, email: mail, role, branch, clinic: c, start: start ? iso(start) : "", nafath: false })
     setBusy(false)
@@ -90,6 +93,8 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
       onOpenChange(false)
     } else if (res.kind === "fields") {
       setServer(res.fields)
+    } else if (res.kind === "limit") {
+      setLimit(true)
     } else {
       toast.error(t("invite.errSend"), { retry: () => void send() })
     }
@@ -110,6 +115,14 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
       }
       primary={<Button onClick={() => void send()} loading={busy}>{t("invite.send")}</Button>}
     >
+      {limit && (
+        <Note tone="destructive" icon="danger">
+          {t("invite.errLimit")}{" "}
+          <Link href="/settings/plan" className="font-medium underline">
+            {t("invite.limitLink")}
+          </Link>
+        </Note>
+      )}
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         <Field label={t("invite.name")} required error={tried ? errors.name : undefined}>

@@ -24,3 +24,5 @@ export { addTrustedNetwork, getSecurity, putSecurity, removeTrustedNetwork } fro
 export type { ApiNetwork, ApiPolicy, ApiSecurityPage, ApiSecurityRole, NetworkInput, NetworkOne, SecurityInput, SecurityPageAnswer } from "./security.ts"
 export { getNotificationRules, putNotificationRule, putQuietHours } from "./notifications.ts"
 export type { ApiChannel, ApiEventKey, ApiNotificationRule, ApiQuietHours, ApiRecipient, NotificationRuleInput, NotificationRuleOne, NotificationRulesPage, QuietHoursOne } from "./notifications.ts"
+export { buyAddon, changePlan, getPlan, invoicesPdf } from "./plan.ts"
+export type { ApiAddonId, ApiBilling, ApiPlanCurrent, ApiPlanDef, ApiPlanId, ApiPlanUsage, ApiSubInvoice, PlanData, PlanMeta, PlanPage } from "./plan.ts"

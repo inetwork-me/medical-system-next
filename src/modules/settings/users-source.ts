@@ -46,7 +46,7 @@ export type InviteInput = {
   nafath: boolean
 }
 export type InviteField = "name" | "mobile" | "email" | "role" | "branch"
-export type InviteResult = { ok: true } | { ok: false; kind: "fields"; fields: InviteField[] } | { ok: false; kind: "failed" }
+export type InviteResult = { ok: true } | { ok: false; kind: "fields"; fields: InviteField[] } | { ok: false; kind: "limit" } | { ok: false; kind: "failed" }
 
 export type UserSource = {
   rows: SetUser[]
@@ -289,6 +289,7 @@ export function useUserSource(filter: ApiUserFilter, q: string): UserSource {
         })
         return { ok: true }
       } catch (e) {
+        if (e instanceof ApiError && e.code === "user_limit_reached") return { ok: false, kind: "limit" }
         if (e instanceof ApiError && e.status === 422) {
           const fields = fieldsOf(e)
           if (fields.length) return { ok: false, kind: "fields", fields }

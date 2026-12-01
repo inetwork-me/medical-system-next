@@ -23,6 +23,7 @@ export type ApiErrorCode =
   | "branch_inactive"
   | "branch_limit_reached"
   | "last_admin"
+  | "own_network"
   | "self_action"
   | "not_active"
   | "already_deactivated"
@@ -55,6 +56,7 @@ const KNOWN: readonly string[] = [
   "branch_inactive",
   "branch_limit_reached",
   "last_admin",
+  "own_network",
   "self_action",
   "not_active",
   "already_deactivated",

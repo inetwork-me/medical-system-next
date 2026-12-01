@@ -18,3 +18,5 @@ export { addLabTest, exportLabTests, listLabTests, setLabTestActive } from "./la
 export type { ApiLabRange, ApiLabResultType, ApiLabSampleType, ApiLabSection, ApiLabTestRow, ApiLabTube, LabCatalogMeta, LabTestList, LabTestOne, LabTestQuery, NewLabTestInput } from "./lab-tests.ts"
 export { getNumbering, putNumberFormat, putPreferences } from "./numbering.ts"
 export type { ApiDatePart, ApiDocKey, ApiNumberFormat, ApiNumberingDoc, ApiPreferences, ApiReset, NumberFormatInput, NumberingDocOne, NumberingPage, PreferencesOne } from "./numbering.ts"
+export { getNotificationRules, putNotificationRule, putQuietHours } from "./notifications.ts"
+export type { ApiChannel, ApiEventKey, ApiNotificationRule, ApiQuietHours, ApiRecipient, NotificationRuleInput, NotificationRuleOne, NotificationRulesPage, QuietHoursOne } from "./notifications.ts"

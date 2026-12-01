@@ -1,11 +1,13 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
+import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
@@ -16,7 +18,7 @@ import { canEditSection } from "./access"
 import { SettingsFrame } from "./frame"
 import { KvRows, Note, SetCard, useUserText } from "./parts"
 import { CHANNELS, ESCALATE_AFTER, RECIPIENTS, REMINDER_PLANS, type Channel, type RecipientKey, type Rule } from "./notify-data"
-import { saveQuiet, saveRule, useQuiet, useRules, writeAudit } from "./store"
+import { useNotificationsSource, type NotificationsSource } from "./notifications-source"
 
 /** Rule text helpers: recipients, channels, escalation ("Head of dept after 15 min", "30 and 7 days before"). */
 function useRuleText() {
@@ -43,24 +45,33 @@ function useRuleText() {
 export function NotificationsPage() {
   const x = useRuleText()
   const { t, b, l } = x
-  const rules = useRules()
-  const saved = useQuiet()
+  const tc = useTranslations("common.actions")
+  const ta = useTranslations("common.availability")
+  const source = useNotificationsSource()
+  const { rules, state, quiet: saved } = source
   const edit = canEditSection("notifications")
-  const [quietOn, setQuietOn] = React.useState(saved.on)
+  const [draft, setDraft] = React.useState<boolean | null>(null)
+  const quietOn = draft ?? saved.on
+  const [busy, setBusy] = React.useState(false)
   const [editing, setEditing] = React.useState<Rule | null>(null)
 
-  const save = () => {
-    if (quietOn !== saved.on) {
-      saveQuiet({ ...saved, on: quietOn })
-      writeAudit({ what: { en: `Turned quiet hours ${quietOn ? "on" : "off"} (${saved.from}–${saved.to})`, ar: `${quietOn ? "فعّل" : "قفل"} ساعات الهدوء (${saved.from}–${saved.to})` }, where: "notifications" })
+  const save = async () => {
+    if (busy) return
+    setBusy(true)
+    const res = await source.saveQuiet(quietOn)
+    setBusy(false)
+    if (!res.ok) {
+      toast.error(t("notify.errSave"), { retry: () => void save() })
+      return
     }
+    setDraft(null)
     toast.success(t("toasts.saved"), { description: t("toasts.savedText") })
   }
 
   const chips = (r: Rule) => (
     <span className="flex flex-wrap gap-1">
       {r.channels.map((c) => (
-        <span key={c} className="inline-flex h-5 items-center rounded-full bg-info-soft px-2 text-xs text-info-soft-foreground">
+        <span key={c} title={c === "app" ? ta("notAvailable") : ta("thirdParty")} className="inline-flex h-5 items-center rounded-full bg-info-soft px-2 text-xs text-info-soft-foreground">
           {x.channel(c)}
         </span>
       ))}
@@ -69,8 +80,19 @@ export function NotificationsPage() {
   const urgent = <StatusBadge tone="destructive">{t("notify.urgent")}</StatusBadge>
 
   return (
-    <SettingsFrame section="notifications" actions={edit ? <Button onClick={save}>{t("general.save")}</Button> : undefined}>
+    <SettingsFrame section="notifications" actions={edit && state === "ready" ? <Button onClick={() => void save()} disabled={busy}>{t("general.save")}</Button> : undefined}>
       <SetCard title={t("pageTitles.notifications")} sub={t("notify.sub")}>
+        {state === "loading" && (
+          <div className="overflow-hidden rounded-lg border" role="status" aria-busy="true" aria-label={t("notify.loading")}>
+            {Array.from({ length: 7 }).map((_, i) => (
+              <SkeletonRow key={i} cells={[90, 70, 60, 40]} className={i === 6 ? "border-b-0" : undefined} />
+            ))}
+          </div>
+        )}
+        {state === "error" && <EmptyState icon="danger" title={t("notify.loadError")} actions={<Button onClick={source.reload}>{tc("tryAgain")}</Button>} />}
+        {state === "ready" && rules.length === 0 && <EmptyState icon="notification" title={t("notify.empty")} />}
+        {state === "ready" && rules.length > 0 && (
+          <>
         <div className="hidden overflow-hidden rounded-lg border xl:block">
           <table className="w-full table-fixed text-sm">
             <thead className="bg-muted/60 text-xs text-muted-foreground">
@@ -132,32 +154,38 @@ export function NotificationsPage() {
             </li>
           ))}
         </ul>
+        <Note>{t("notify.delivery", { app: ta("notAvailable"), outside: ta("thirdParty") })}</Note>
         <div className="flex flex-col gap-1.5 rounded-lg bg-muted/70 p-3.5">
           <div className="flex items-center gap-3">
             <Icon name="timer-1" size={18} className="shrink-0 text-muted-foreground" />
             <label htmlFor="quiet" className="min-w-0 flex-1 cursor-pointer text-sm text-foreground">
               {t("notify.quiet", { from: l(saved.from), to: l(saved.to) })}
             </label>
-            <Switch id="quiet" checked={quietOn} onCheckedChange={setQuietOn} disabled={!edit} />
+            <Switch id="quiet" checked={quietOn} onCheckedChange={setDraft} disabled={!edit || busy} />
           </div>
-          <p className="text-xs text-muted-foreground">{t("notify.quietHint")}</p>
+          <p className="text-xs text-muted-foreground">
+            {t("notify.quietHint")} · {ta("notAvailable")}
+          </p>
         </div>
+          </>
+        )}
       </SetCard>
-      {editing && <EditRuleDialog rule={editing} onOpenChange={(o) => !o && setEditing(null)} />}
+      {editing && <EditRuleDialog source={source} rule={editing} onOpenChange={(o) => !o && setEditing(null)} />}
     </SettingsFrame>
   )
 }
 
-function CheckList<T extends string>({ options, value, onChange, label }: { options: [T, string][]; value: T[]; onChange: (v: T[]) => void; label: string }) {
+function CheckList<T extends string>({ options, value, onChange, label }: { options: [T, string, string?][]; value: T[]; onChange: (v: T[]) => void; label: string }) {
   const id = React.useId()
   return (
     <div role="group" aria-label={label} className="flex flex-col gap-2 rounded-[10px] border px-3 py-2.5">
-      {options.map(([k, text]) => (
+      {options.map(([k, text, hint]) => (
         <div key={k} className="flex items-center gap-2.5">
           <Checkbox id={`${id}-${k}`} checked={value.includes(k)} onCheckedChange={(v) => onChange(v === true ? [...value, k] : value.filter((y) => y !== k))} />
           <label htmlFor={`${id}-${k}`} className="cursor-pointer text-sm text-foreground">
             {text}
           </label>
+          {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
         </div>
       ))}
     </div>
@@ -168,9 +196,12 @@ function CheckList<T extends string>({ options, value, onChange, label }: { opti
  * Overlay · Edit rule: event, who (checklist), how (App / SMS / Email), if no one acts in … then tell … (a reminder plan for
  * expiring credentials), ignore quiet hours (always on for urgent rules). → `rule-saved`.
  */
-function EditRuleDialog({ rule, onOpenChange }: { rule: Rule; onOpenChange: (o: boolean) => void }) {
+function EditRuleDialog({ source, rule, onOpenChange }: { source: NotificationsSource; rule: Rule; onOpenChange: (o: boolean) => void }) {
   const x = useRuleText()
   const { t, b } = x
+  const ta = useTranslations("common.availability")
+  const [busy, setBusy] = React.useState(false)
+  const [failed, setFailed] = React.useState(false)
   const [who, setWho] = React.useState<RecipientKey[]>(rule.who)
   const [channels, setChannels] = React.useState<Channel[]>(rule.channels)
   const [after, setAfter] = React.useState(String(rule.escalateAfter ?? 0))
@@ -189,9 +220,9 @@ function EditRuleDialog({ rule, onOpenChange }: { rule: Rule; onOpenChange: (o: 
   // Escalate to a role that isn't already told (Head of department, Medical director, Billing manager …).
   const escalateOptions = (Object.keys(RECIPIENTS) as RecipientKey[]).filter((k) => !who.includes(k) && k !== "orderingDoctor" && k !== "theDoctor")
 
-  const save = () => {
+  const save = async () => {
     setTried(true)
-    if (invalid) return
+    if (invalid || busy) return
     const next: Rule = {
       ...rule,
       who,
@@ -201,14 +232,14 @@ function EditRuleDialog({ rule, onOpenChange }: { rule: Rule; onOpenChange: (o: 
       reminder: rule.reminder ? plan : undefined,
       ignoreQuiet: rule.urgent ? true : ignoreQuiet,
     }
-    saveRule(next)
-    writeAudit({
-      what: {
-        en: `Changed the "${rule.event.en}" rule: ${next.who.map((k) => RECIPIENTS[k].en).join(", ")} · ${next.channels.join(", ")}${next.escalateTo ? ` · escalate to ${RECIPIENTS[next.escalateTo].en} after ${next.escalateAfter} min` : ""}`,
-        ar: `عدّل قاعدة "${rule.event.ar}"`,
-      },
-      where: "notifications",
-    })
+    setBusy(true)
+    setFailed(false)
+    const res = await source.saveRule(next)
+    setBusy(false)
+    if (!res.ok) {
+      setFailed(true)
+      return
+    }
     toast.success(t("toasts.ruleSaved"), { description: t("toasts.ruleSavedText", { event: b(rule.event), n: who.length }) })
     onOpenChange(false)
   }
@@ -226,15 +257,16 @@ function EditRuleDialog({ rule, onOpenChange }: { rule: Rule; onOpenChange: (o: 
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("notify.save")}</Button>}
+      primary={<Button onClick={() => void save()} disabled={busy}>{t("notify.save")}</Button>}
     >
+      {failed && <Note tone="destructive" icon="danger">{t("notify.errSave")}</Note>}
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <KvRows boxed rows={[[t("notify.colEvent"), b(rule.event), rule.urgent ? "warning" : undefined]]} />
       <Field label={t("notify.colWho")} error={tried ? errors.who : undefined}>
         <CheckList options={rule.options.map((k) => [k, b(RECIPIENTS[k])] as [RecipientKey, string])} value={who} onChange={setWho} label={t("notify.colWho")} />
       </Field>
       <Field label={t("notify.how")} error={tried ? errors.channels : undefined}>
-        <CheckList options={CHANNELS.map((c) => [c, x.channel(c)] as [Channel, string])} value={channels} onChange={setChannels} label={t("notify.how")} />
+        <CheckList options={CHANNELS.map((c) => [c, x.channel(c), c === "app" ? ta("notAvailable") : ta("thirdParty")] as [Channel, string, string])} value={channels} onChange={setChannels} label={t("notify.how")} />
       </Field>
       {rule.reminder ? (
         <Field label={t("notify.remind")}>
@@ -289,6 +321,7 @@ function EditRuleDialog({ rule, onOpenChange }: { rule: Rule; onOpenChange: (o: 
           </Field>
         </div>
       )}
+      <p className="text-xs text-muted-foreground">{ta("notAvailable")}</p>
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-2.5">
           <Checkbox id={id} checked={ignoreQuiet} onCheckedChange={(v) => setIgnoreQuiet(v === true)} disabled={rule.urgent} />

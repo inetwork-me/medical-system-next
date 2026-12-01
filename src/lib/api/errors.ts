@@ -27,6 +27,7 @@ export type ApiErrorCode =
   | "same_plan"
   | "addon_already_on"
   | "last_admin"
+  | "own_network"
   | "self_action"
   | "not_active"
   | "already_deactivated"
@@ -63,6 +64,7 @@ const KNOWN: readonly string[] = [
   "same_plan",
   "addon_already_on",
   "last_admin",
+  "own_network",
   "self_action",
   "not_active",
   "already_deactivated",

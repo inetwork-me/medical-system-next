@@ -718,7 +718,11 @@
     "errTrusted": "Your PC ({ip}) isn't on a trusted network yet",
     "errName": "Enter a name",
     "errRange": "Like 10.50.0.0/16",
-    "errRangeUsed": "This range is already trusted"
+    "errRangeUsed": "This range is already trusted",
+    "loadError": "We couldn't load the security settings",
+    "errSave": "We couldn't save the security settings. Try again.",
+    "errAdd": "We couldn't add the network. Try again.",
+    "errRemove": "We couldn't remove the network. Try again."
   },
   "integrations": {
     "sub": "Government platforms, payments, mail and devices",
@@ -836,7 +840,12 @@
     "save": "Save rule",
     "errWho": "Choose who hears about it",
     "errChannels": "Choose at least one way",
-    "errTo": "Choose who to tell"
+    "errTo": "Choose who to tell",
+    "loading": "Loading the notification rules",
+    "loadError": "We couldn't load the notification rules",
+    "empty": "No notification rules yet",
+    "errSave": "We couldn't save. Try again.",
+    "delivery": "Nothing is sent yet. Alerts in the app and escalation: {app}. SMS and Email: {outside}."
   },
   "plan": {
     "sar": "SAR {v}",

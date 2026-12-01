@@ -39,7 +39,8 @@
     "search": "Search clinics or doctors…",
     "branch": "Branch",
     "status": "Status",
-    "all": "All"
+    "all": "All",
+    "searchNote": "Doctor and head of clinic names are not searched yet · {reason}"
   },
   "showMore": "Show {n} more clinics",
   "empty": "No clinics match",
@@ -502,5 +503,9 @@
     "exported": "Clinics report exported",
     "exportedText": "{file} is in your downloads.",
     "sheet": "Clinics report"
-  }
+  },
+  "loading": "Loading clinics",
+  "loadFailed": "Clinics could not be loaded",
+  "loadFailedText": "Check your connection and try again.",
+  "exportFailed": "The clinics list could not be exported"
 }

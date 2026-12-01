@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { bi, type Bi } from "@/lib/mock/bi"
 import { useDates } from "@/i18n/dates"
 import { useClinics } from "@/modules/clinics/store"
-import { credStatus, daysUntil, type Credential, type Doctor } from "./data"
+import { credStatus, daysUntil, type Credential, type CredentialType, type Doctor } from "./data"
 
 /** Locale helpers shared by the Doctors screens. */
 export function useDoctorText() {
@@ -35,6 +35,13 @@ export function useDoctorText() {
       const name = t(`cred.short.${c.type}`)
       return credStatus(c) === "expired" ? t("cred.expiredAgo", { name, n: -n }) : t("cred.expiresIn", { name, n })
     },
+    /** The same text from a card's alert (days is negative once expired). */
+    alertText: (type: CredentialType, days: number) => {
+      const name = t(`cred.short.${type}`)
+      return days < 0 ? t("cred.expiredAgo", { name, n: -days }) : t("cred.expiresIn", { name, n: days })
+    },
+    /** A next-free value of the sample data: a time, or the day they are back. */
+    nextFreeText: (v: string) => (!v ? "–" : v.includes(":") ? v : `${dates.weekdayShort(v)} ${dates.dayMonth(v)}`),
   }
 }
 

@@ -125,7 +125,7 @@ export function ChannelBadge({ channel, className }: { channel: Channel; classNa
   )
 }
 
-const SUB_TONE: Record<SubStatus, StatusTone> = { active: "success", paused: "neutral", paymentFailed: "destructive" }
+const SUB_TONE: Record<SubStatus, StatusTone> = { active: "success", paused: "neutral", paymentFailed: "destructive", ended: "neutral" }
 export function SubStatusBadge({ status, className }: { status: SubStatus; className?: string }) {
   const t = useTranslations("sales.status.sub")
   return (

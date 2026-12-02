@@ -2,6 +2,8 @@
 
 import * as React from "react"
 
+import type { Bi } from "@/lib/mock/bi"
+
 import { takeStock, returnStock } from "@/modules/stock/store"
 import { cashierOf, postPayment } from "@/modules/treasury/store"
 import {
@@ -26,6 +28,7 @@ import {
   type Customer,
   type Offer,
   type Order,
+  type EndReason,
   type Plan,
   type PriceItem,
   type Quote,
@@ -58,6 +61,10 @@ type State = {
   offers: Record<string, Offer>
   addedOffers: Offer[]
   addedPlans: Plan[]
+  /** v12.3: edits to plans (seed or added), plans deleted (no subscribers), and subscribers added. */
+  planEdits: Record<string, Plan>
+  deletedPlans: string[]
+  addedSubs: Subscription[]
   loyalty: { earnPerSar: number; pointsPerSar: number }
   /** Today's sales added this session (counter + dispensing), for the overview. */
   soldToday: number
@@ -82,6 +89,9 @@ const EMPTY: State = {
   offers: {},
   addedOffers: [],
   addedPlans: [],
+  planEdits: {},
+  deletedPlans: [],
+  addedSubs: [],
   loyalty: { earnPerSar: LOYALTY.earnPerSar, pointsPerSar: LOYALTY.pointsPerSar },
   soldToday: 0,
   receiptsToday: 0,
@@ -132,10 +142,19 @@ function merged<T>(base: T[], key: (x: T) => string, pick: (s: State) => Record<
 }
 const rxOf = merged(PRESCRIPTIONS, (x) => x.id, (s) => s.rx, () => [])
 const ordersOf = merged(ORDERS, (x) => x.id, (s) => s.orders, (s) => s.addedOrders)
-const subsOf = merged(SUBSCRIPTIONS, (x) => x.id, (s) => s.subs, () => [])
+const subsOf = merged(SUBSCRIPTIONS, (x) => x.id, (s) => s.subs, (s) => s.addedSubs ?? [])
 const accountsOf = merged(ACCOUNTS, (x) => x.id, (s) => s.accounts, (s) => s.addedAccounts)
 const offersOf = merged(OFFERS, (x) => x.id, (s) => s.offers, (s) => s.addedOffers)
-const plansOf = merged(PLANS, (x) => x.id, () => ({}), (s) => s.addedPlans)
+const allPlansOf = merged(PLANS, (x) => x.id, (s) => s.planEdits ?? {}, (s) => [...s.addedPlans].reverse())
+let plansCache: { s: State; list: Plan[] } | null = null
+/** Plans with this session's edits; deleted plans are gone. Ended plans stay in the list (reports, old orders). */
+function plansOf(s: State) {
+  if (plansCache?.s === s) return plansCache.list
+  const gone = new Set(s.deletedPlans ?? [])
+  const list = allPlansOf(s).filter((p) => !gone.has(p.id))
+  plansCache = { s, list }
+  return list
+}
 let custCache: { s: State; list: Customer[] } | null = null
 function customersOf(s: State) {
   if (custCache?.s === s) return custCache.list
@@ -390,8 +409,9 @@ export function cancelOrder(id: string) {
 /* ------------------------------------------------------------------ subscriptions */
 
 const getSub = (id: string) => subsOf(read()).find((x) => x.id === id)
-function saveSub(x: Subscription) {
-  commit({ ...state, subs: { ...state.subs, [x.id]: x } })
+function saveSub(x: Subscription, extra: Partial<State> = {}) {
+  const added = (state.addedSubs ?? []).some((a) => a.id === x.id)
+  commit(added ? { ...state, ...extra, addedSubs: state.addedSubs.map((a) => (a.id === x.id ? x : a)) } : { ...state, ...extra, subs: { ...state.subs, [x.id]: x } })
 }
 /** Refill now: an order goes out tomorrow, one refill comes off the prescription, the next date moves a month on. */
 export function refillNow(id: string) {
@@ -524,4 +544,116 @@ export function applyCancelledReceipt(requestId: string, receiptId: string, item
   if (state.cancelApplied.includes(requestId)) return
   for (const i of items) returnStock(i.productId, HOME_BRANCH, i.qty, receiptId)
   commit({ ...state, cancelApplied: [...state.cancelApplied, requestId] })
+}
+
+/* ------------------------------------------------------------------ v12.3 · plans and subscribers */
+
+/** A subscription still counts toward its plan until it's ended. */
+export const isLive = (x: Subscription) => x.status !== "ended"
+const seedLive = (planId: string) => SUBSCRIPTIONS.filter((x) => x.planId === planId && isLive(x)).length
+
+/**
+ * A plan's subscribers right now: the design's figure ("412 active") moved by this session's adds, ends and plan
+ * changes. Plans created this session start at 0.
+ */
+export function useSubscriberCounts() {
+  const plans = usePlans()
+  const subs = useSubscriptions()
+  return Object.fromEntries(plans.map((p) => [p.id, Math.max(0, p.active + subs.filter((x) => x.planId === p.id && isLive(x)).length - seedLive(p.id))])) as Record<string, number>
+}
+/** Plans you can sign new subscribers up to (not ended, open for sign-ups). */
+export const isOpenPlan = (p: Plan) => p.status !== "ended" && p.openForSignups !== false
+
+function savePlan(p: Plan) {
+  const added = state.addedPlans.some((x) => x.id === p.id)
+  commit(added ? { ...state, addedPlans: state.addedPlans.map((x) => (x.id === p.id ? p : x)) } : { ...state, planEdits: { ...(state.planEdits ?? {}), [p.id]: p } })
+}
+const getPlan = (id: string) => plansOf(read()).find((p) => p.id === id)
+
+/** Edit plan: name and description apply now; price and discount from each subscriber's next renewal. */
+export function updatePlan(id: string, patch: Partial<Plan>) {
+  load()
+  const p = getPlan(id)
+  if (p) savePlan({ ...p, ...patch })
+}
+
+/** Delete plan: only a plan with no subscriptions in any status (otherwise it's ended instead). Returns false if refused. */
+export function deletePlan(id: string, subscribers: number) {
+  load()
+  const anySub = subsOf(state).some((x) => x.planId === id)
+  if (subscribers > 0 || anySub) return false
+  commit({ ...state, addedPlans: state.addedPlans.filter((p) => p.id !== id), deletedPlans: [...new Set([...(state.deletedPlans ?? []), id])] })
+  return true
+}
+
+/**
+ * End plan (it has subscribers): move them to another open plan now, or end each subscription at its next renewal.
+ * The plan becomes `ended`; its known subscriptions move or end, and the plan's count goes to the target plan.
+ */
+export function endPlan(id: string, how: { moveTo: string } | { atRenewal: true }, subscribers: number) {
+  load()
+  const p = getPlan(id)
+  if (!p) return
+  const subs = subsOf(state).filter((x) => x.planId === id && isLive(x))
+  const subsEdits = { ...state.subs }
+  let addedSubs = state.addedSubs ?? []
+  const put = (x: Subscription) => {
+    if (addedSubs.some((a) => a.id === x.id)) addedSubs = addedSubs.map((a) => (a.id === x.id ? x : a))
+    else subsEdits[x.id] = x
+  }
+  let planEdits = { ...(state.planEdits ?? {}) }
+  let addedPlans = state.addedPlans
+  const putPlan = (pl: Plan) => {
+    if (addedPlans.some((a) => a.id === pl.id)) addedPlans = addedPlans.map((a) => (a.id === pl.id ? pl : a))
+    else planEdits = { ...planEdits, [pl.id]: pl }
+  }
+  if ("moveTo" in how) {
+    for (const x of subs) put({ ...x, planId: how.moveTo, planChanges: [{ from: id, to: how.moveTo, on: SALES_TODAY }, ...(x.planChanges ?? [])] })
+    const target = getPlan(how.moveTo)
+    // The design-figure part of the count moves too (the subscriptions not listed here).
+    if (target) putPlan({ ...target, active: target.active + Math.max(0, subscribers - subs.length) })
+  } else {
+    for (const x of subs) put({ ...x, status: "ended", endReason: "other", endedAt: x.next })
+  }
+  putPlan({ ...p, status: "ended", endedAt: SALES_TODAY, active: 0 })
+  commit({ ...state, subs: subsEdits, addedSubs, planEdits, addedPlans })
+}
+
+/** Add subscriber: one live subscription per patient per plan (the dialog checks first). */
+export function addSubscriber(o: { customerId: string; planId: string; starts: string; how: "delivery" | "pickup"; paysWith: Bi; eachMonth: number }) {
+  load()
+  const n = (state.addedSubs ?? []).length + 1
+  const x: Subscription = {
+    id: `SUB-NEW-${String(n).padStart(3, "0")}`,
+    customerId: o.customerId,
+    planId: o.planId,
+    detail: { en: "New", ar: "جديد" },
+    items: [],
+    next: o.starts,
+    how: o.how,
+    pickupBranch: o.how === "pickup" ? HOME_BRANCH : undefined,
+    status: "active",
+    since: o.starts.slice(0, 7),
+    refills: 0,
+    eachMonth: o.eachMonth,
+    paysWith: o.paysWith,
+    history: [],
+  }
+  commit({ ...state, addedSubs: [x, ...(state.addedSubs ?? [])] })
+  return x.id
+}
+export const hasLiveSub = (subs: Subscription[], customerId: string, planId: string) => subs.some((x) => x.customerId === customerId && x.planId === planId && isLive(x))
+
+/** Change plan: the medicines carry over; the new price starts on the chosen date. */
+export function changePlan(id: string, planId: string, on: string) {
+  load()
+  const x = getSub(id)
+  if (x) saveSub({ ...x, planId, planChanges: [{ from: x.planId, to: planId, on }, ...(x.planChanges ?? [])] })
+}
+
+/** End subscription: never deleted; no more refills or charges after the chosen date. */
+export function endSubscription(id: string, on: string, reason: EndReason) {
+  load()
+  const x = getSub(id)
+  if (x) saveSub({ ...x, status: "ended", endReason: reason, endedAt: on, pausedTill: undefined })
 }

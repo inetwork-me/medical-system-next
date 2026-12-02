@@ -434,7 +434,8 @@
     "sub": {
       "active": "Active",
       "paused": "Paused",
-      "paymentFailed": "Payment failed"
+      "paymentFailed": "Payment failed",
+      "ended": "Ended"
     },
     "account": {
       "good": "Good standing",
@@ -838,5 +839,128 @@
     "resumedDiscount": "Sale resumed with the discount",
     "resumedNoDiscount": "Sale resumed without the discount",
     "resumedWaiting": "The discount is still waiting"
+  },
+  "manage": {
+    "planMenu": "Plan actions",
+    "more": "More actions",
+    "editPlan": "Edit plan",
+    "endPlan": "End plan",
+    "deletePlan": "Delete plan",
+    "open": "Open",
+    "changePlan": "Change plan",
+    "pause": "Pause",
+    "endSub": {
+      "title": "End {name}'s subscription?",
+      "when": "When",
+      "after": "After this month · {date}",
+      "today": "Today",
+      "reason": "Reason",
+      "sms": "Send {sex, select, f {her} other {him}} an SMS",
+      "note": "No more refills or charges. {sex, select, f {Her} other {His}} past refills stay on {sex, select, f {her} other {his}} record.",
+      "submit": "End subscription",
+      "reasons": {
+        "asked": "{sex, select, f {She} other {He}} asked to stop",
+        "moved": "Moved away",
+        "doctor": "Doctor stopped the medicine",
+        "failing": "Payment kept failing",
+        "other": "Other"
+      }
+    },
+    "addSubscriber": "Add subscriber",
+    "noActive": "{n} active",
+    "edit": {
+      "title": "Edit plan",
+      "sub": "{plan} · {n, plural, one {# subscriber} other {# subscribers}}",
+      "open": "Open for new sign-ups",
+      "note": "Price and discount changes start at each subscriber's next renewal. We SMS all {n} a week before.",
+      "noteNone": "Changes apply now; this plan has no subscribers yet.",
+      "save": "Save changes"
+    },
+    "del": {
+      "title": "Delete this plan?",
+      "sub": "{plan} · no subscribers",
+      "subscribers": "Subscribers",
+      "none": "None yet",
+      "created": "Created",
+      "createdValue": "{when} · {who}",
+      "today": "Today",
+      "seed": "Before this month",
+      "warn": "It's removed for good. A plan with subscribers can't be deleted, so end it instead.",
+      "submit": "Delete plan",
+      "refused": "This plan has subscribers now. End it instead."
+    },
+    "end": {
+      "title": "End {plan}?",
+      "sub": "{n, plural, one {# subscriber} other {# subscribers}} · {price}",
+      "what": "What happens to its subscribers",
+      "move": "Move to another plan",
+      "renewal": "End at next renewal",
+      "moveTo": "Move them to",
+      "noOther": "There's no other open plan to move them to. End at next renewal instead.",
+      "sms": "Tell them by SMS",
+      "note": "No new sign-ups from today. The plan stays in reports, marked ended.",
+      "submit": "End plan",
+      "errTarget": "Pick the plan to move them to"
+    },
+    "add": {
+      "title": "Add subscriber",
+      "sub": "Sign a patient up to a plan",
+      "patient": "Patient",
+      "patientPh": "Search by name, MRN or phone",
+      "noMatch": "No patient matches",
+      "change": "Change",
+      "plan": "Plan",
+      "starts": "Starts",
+      "todayDate": "Today, {date}",
+      "how": "Gets it by",
+      "delivery": "Delivery",
+      "pickup": "Pick up at {branch}",
+      "pays": "Pays with",
+      "card": "{card} · on file",
+      "counter": "Pay at the counter",
+      "free": "Free plan · nothing to pay",
+      "sms": "Send the welcome SMS",
+      "submit": "Add subscriber",
+      "errPatient": "Pick a patient",
+      "errDup": "{name} already has an active {plan} subscription",
+      "errPlan": "Pick a plan",
+      "noPlans": "No plan is open for new sign-ups right now.",
+      "errFix": "Fix the fields marked in red"
+    },
+    "change": {
+      "title": "Move {name} to another plan?",
+      "sub": "{plan} · since {since}",
+      "plan": "New plan",
+      "starts": "Starts",
+      "next": "Next renewal · {date}",
+      "today": "Today",
+      "note": "{sex, select, f {Her} other {His}} {items} carry over. {sex, select, f {She pays} other {He pays}} the new price from {date}.",
+      "noteNone": "{sex, select, f {She pays} other {He pays}} the new price from {date}.",
+      "noOther": "There's no other open plan right now.",
+      "submit": "Move plan"
+    },
+    "toast": {
+      "planUpdated": "Plan updated",
+      "planUpdatedText": "Changes start at each next renewal",
+      "planUpdatedNow": "The changes apply now",
+      "planDeleted": "Plan deleted",
+      "planDeletedText": "{plan} is gone",
+      "planEnded": "Plan ended",
+      "planEndedMoved": "{n, plural, one {# subscriber} other {# subscribers}} moved to {plan}",
+      "planEndedRenewal": "Each subscription ends at its next renewal",
+      "added": "Subscriber added",
+      "addedText": "{name} joins {plan} {when}",
+      "addedToday": "today",
+      "addedOn": "on {date}",
+      "changed": "Plan changed",
+      "changedText": "{name} moves to {plan} on {date}",
+      "ended": "Subscription ended",
+      "endedText": "{sex, select, f {Her} other {His}} last refill was {date}",
+      "endedNoRefill": "No refills were made",
+      "endedOn": "It ends on {date}"
+    },
+    "endedBadge": "Ended",
+    "endedOn": "Ended {date}",
+    "endSubscription": "End subscription"
   }
 }

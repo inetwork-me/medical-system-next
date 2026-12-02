@@ -20,12 +20,13 @@ import { CATEGORIES, type Category } from "@/modules/stock/data"
 import { useBatches, useProducts } from "@/modules/stock/store"
 import { person } from "@/modules/treasury/data"
 import { CancelReceiptDialog } from "./request-dialogs"
-import { HOME_BRANCH, NURSES_FEE, PAST_RECEIPTS, REGISTER, PRICE_LISTS, QUOTE_VALID_DAYS, SALES_TODAY, type Account, type Customer, type Offer, type Order, type Rx, type Subscription } from "./data"
+import { HOME_BRANCH, NURSES_FEE, PAST_RECEIPTS, REGISTER, PRICE_LISTS, QUOTE_VALID_DAYS, SALES_TODAY, type Account, type Customer, type Offer, type Order, type Plan, type Rx, type Subscription } from "./data"
 import { addDays, addMonths, dispenseSplit, offerState, orderTotal, pointsUsable, pointsValue, rxMoney, tierOf, creditBlock } from "./rules"
 import {
   addAccount,
   addOffer,
   addPlan,
+  updatePlan,
   cancelOrder,
   dispenseRx,
   pauseSub,
@@ -763,10 +764,18 @@ export function OfferDialog({ onOpenChange }: Open) {
 
 /* ------------------------------------------------------------------ New plan */
 
-export function PlanDialog({ onOpenChange }: Open) {
+/** New plan, or Edit plan (v12.3) when `plan` is given: the same form filled in, plus Open for new sign-ups. */
+export function PlanDialog({ onOpenChange, plan, subscribers = 0 }: Open & { plan?: Plan; subscribers?: number }) {
   const t = useTranslations("sales.dialog.plan")
   const tt = useTranslations("sales.toast")
-  const [f, setF] = React.useState({ name: "", repeats: "month" as "month" | "year", price: "", discount: "10", delivery: true, reminder: true })
+  const tm = useTranslations("sales.manage")
+  const { b } = useSalesText()
+  const editing = !!plan
+  const [f, setF] = React.useState(() =>
+    plan
+      ? { name: b(plan.name), repeats: plan.repeats, price: plan.price === null ? "" : String(plan.price), discount: String(plan.itemDiscount), delivery: plan.freeDelivery, reminder: plan.reminder, open: plan.openForSignups !== false }
+      : { name: "", repeats: "month" as "month" | "year", price: "", discount: "10", delivery: true, reminder: true, open: true }
+  )
   const [tried, setTried] = React.useState(false)
   const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }))
   const price = f.price.trim() ? parseMoney(f.price) : null
@@ -781,6 +790,22 @@ export function PlanDialog({ onOpenChange }: Open) {
     setTried(true)
     if (invalid) return
     const name = f.name.trim()
+    if (plan) {
+      // A name typed in one language replaces only that language's name.
+      const sameName = name === b(plan.name)
+      updatePlan(plan.id, {
+        name: sameName ? plan.name : { en: name, ar: name },
+        price,
+        repeats: f.repeats,
+        itemDiscount: disc,
+        freeDelivery: f.delivery,
+        reminder: f.reminder,
+        openForSignups: f.open,
+      })
+      toast.success(tm("toast.planUpdated"), { description: subscribers ? tm("toast.planUpdatedText") : tm("toast.planUpdatedNow") })
+      onOpenChange(false)
+      return
+    }
     addPlan({
       id: `plan-${Date.now()}`,
       name: { en: name, ar: name },
@@ -792,13 +817,24 @@ export function PlanDialog({ onOpenChange }: Open) {
       freeDelivery: f.delivery,
       reminder: f.reminder,
       active: 0,
+      openForSignups: true,
+      status: "active",
+      createdAt: SALES_TODAY,
     })
     toast.success(tt("planCreated"), { description: tt("planCreatedText") })
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: create, label: t("create") })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: create, label: editing ? tm("edit.save") : t("create") })
   return (
-    <ResponsiveDialog open onOpenChange={onOpenChange} icon="repeat" title={t("title")} description={t("sub")} width="sm:max-w-140" {...a}>
+    <ResponsiveDialog
+      open
+      onOpenChange={onOpenChange}
+      icon={editing ? "edit-2" : "repeat"}
+      title={editing ? tm("edit.title") : t("title")}
+      description={plan ? tm("edit.sub", { plan: b(plan.name), n: subscribers }) : t("sub")}
+      width="sm:max-w-140"
+      {...a}
+    >
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("name")} required error={tried ? errs.name : undefined}>
           <Input value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder={t("name")} />
@@ -829,7 +865,12 @@ export function PlanDialog({ onOpenChange }: Open) {
       <CheckRow checked={f.reminder} onChange={(v) => set({ reminder: v })}>
         {t("reminder")}
       </CheckRow>
-      {tried && invalid && <Note tone="destructive">{t("errFix")}</Note>}
+      {editing && (
+        <CheckRow checked={f.open} onChange={(v) => set({ open: v })}>
+          {tm("edit.open")}
+        </CheckRow>
+      )}
+      {tried && invalid ? <Note tone="destructive">{t("errFix")}</Note> : editing && <Note>{subscribers ? tm("edit.note", { n: num(subscribers) }) : tm("edit.noteNone")}</Note>}
     </ResponsiveDialog>
   )
 }

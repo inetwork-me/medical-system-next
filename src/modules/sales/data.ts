@@ -444,6 +444,13 @@ export type Plan = {
   freeDelivery: boolean
   reminder: boolean
   active: number
+  /** v12.3: off = keeps its subscribers but can't be picked for new ones. */
+  openForSignups?: boolean
+  /** v12.3: an ended plan leaves the cards and pickers but stays in reports and old orders. */
+  status?: "active" | "ended"
+  endedAt?: string
+  createdAt?: string
+  createdBy?: Bi
 }
 export const PLANS: Plan[] = [
   { id: "monthly", name: { en: "Monthly refill", ar: "التعبئة الشهرية" }, about: { en: "Your regular medicines, every month", ar: "أدويتك الثابتة كل شهر" }, icon: "repeat", price: null, repeats: "month", itemDiscount: 10, freeDelivery: true, reminder: true, active: 412 },
@@ -453,7 +460,8 @@ export const PLANS: Plan[] = [
 /** Subscribers list tabs (design figures; this session's changes move them). */
 export const SUBSCRIBERS = { all: 612, renewWeek: 96, failed: 3, paused: 11 }
 
-export type SubStatus = "active" | "paused" | "paymentFailed"
+export type SubStatus = "active" | "paused" | "paymentFailed" | "ended"
+export type EndReason = "asked" | "moved" | "doctor" | "failing" | "other"
 export type Refill = { date: string; how: "delivered" | "pickedUp"; order: string; amount: number; afterInsurer?: boolean; branch?: BranchId }
 export type Subscription = {
   id: string
@@ -476,6 +484,11 @@ export type Subscription = {
   afterInsurer?: Bi
   paysWith: Bi
   history: Refill[]
+  /** v12.3: ended subscriptions are kept (never deleted); refills stay on the patient's record. */
+  endReason?: EndReason
+  endedAt?: string
+  /** v12.3: plan changes, newest first. */
+  planChanges?: { from: string; to: string; on: string }[]
 }
 export const SUBSCRIPTIONS: Subscription[] = [
   {

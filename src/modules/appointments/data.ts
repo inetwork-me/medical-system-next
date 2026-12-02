@@ -1,6 +1,6 @@
 import type { Bi } from "@/lib/mock/bi"
 import { clinicByKey } from "@/modules/clinics/data"
-import { APPT_DOCTOR_KEY, doctorByKey } from "@/modules/doctors/data"
+import { APPT_DOCTOR_KEY, DOCTORS as ROSTER, doctorByKey, type Doctor as RosterDoctor } from "@/modules/doctors/data"
 
 /**
  * Appointments mock data (FigCraft · Appointments). "Today" is Mon 16 Nov 2026 and "now" is 10:40, like the design.
@@ -15,12 +15,17 @@ export const NOW_LABEL = "10:40"
 export const DAY_START = 8 * 60
 export const DAY_END = 16 * 60
 
-/** The 4 board doctors, plus the home-care nurse ("nh") and physiotherapist ("pt") who do home visits (v13.0). */
-export type DoctorId = "km" | "az" | "so" | "hf" | "nh" | "pt"
+/**
+ * v13.2: a bookable staff id. The 4 board doctors keep their short ids (km, az, so, hf); everyone else in the shared
+ * roster (Doctors module) — every clinic's doctors, the home-care nurse "nh", the physiotherapists "pt"… — is booked
+ * by their roster key.
+ */
+export type DoctorId = string
+type BoardId = "km" | "az" | "so" | "hf"
 export type Doctor = { id: DoctorId; initials: string; name: Bi; clinic: Bi; color: string; room: number }
 
 /** The Appointments board's 4 doctors, from the shared roster (Doctors module). */
-const BOARD_LOOK: { id: Exclude<DoctorId, "nh" | "pt">; color: string; room: number }[] = [
+const BOARD_LOOK: { id: BoardId; color: string; room: number }[] = [
   { id: "km", color: "var(--chart-1)", room: 3 },
   { id: "az", color: "var(--chart-2)", room: 1 },
   { id: "so", color: "var(--chart-3)", room: 5 },
@@ -30,17 +35,35 @@ export const DOCTORS: Doctor[] = BOARD_LOOK.map(({ id, color, room }) => {
   const d = doctorByKey(APPT_DOCTOR_KEY[id])!
   return { id, initials: d.initials, name: d.name, clinic: clinicByKey(d.clinic)!.name, color, room }
 })
+/** Roster key → booking id (the board doctors keep their short ids). */
+const BOARD_ID = Object.fromEntries(Object.entries(APPT_DOCTOR_KEY).map(([id, key]) => [key, id])) as Record<string, BoardId>
+export const apptIdOf = (rosterKey: string): DoctorId => BOARD_ID[rosterKey] ?? rosterKey
+/** Booking id → roster key. */
+export const rosterKeyOf = (id: DoctorId): string => APPT_DOCTOR_KEY[id as BoardId] ?? id
+const LOOK_COLORS = ["var(--chart-5)", "var(--chart-2)", "var(--chart-3)", "var(--chart-1)", "var(--chart-4)"]
+/** A roster member as an Appointments doctor (no board column, no room number). */
+export function apptDoctorOf(d: RosterDoctor): Doctor {
+  const board = DOCTORS.find((x) => x.id === apptIdOf(d.key))
+  if (board) return board
+  const n = [...d.key].reduce((a, ch) => a + ch.charCodeAt(0), 0)
+  return { id: d.key, initials: d.initials, name: d.name, clinic: clinicByKey(d.clinic)?.name ?? d.title, color: LOOK_COLORS[n % LOOK_COLORS.length], room: 0 }
+}
 /**
- * Home care staff (v13.0): flagged "does home visits". They aren't in the Doctors roster; Appointments books them for
- * home visits only (clinic "Home care").
+ * Home care staff (v13.0 → v13.2): roster members flagged "does home visits" (role nurse / therapist), from the shared
+ * roster (Doctors module). Their clinic stays their own: the nurse is Home care, the physiotherapist is Physiotherapy.
  */
-const HOME_CARE: Bi = { en: "Home care", ar: "الرعاية المنزلية" }
-export const HOME_STAFF: Doctor[] = [
-  { id: "nh", initials: "HQ", name: { en: "Nurse Huda Al-Qahtani", ar: "الممرضة هدى القحطاني" }, clinic: HOME_CARE, color: "var(--chart-5)", room: 0 },
-  { id: "pt", initials: "BH", name: { en: "Physiotherapist Bandar Al-Harbi", ar: "أخصائي العلاج الطبيعي بندر الحربي" }, clinic: HOME_CARE, color: "var(--chart-2)", room: 0 },
-]
-export const isHomeStaff = (id: DoctorId) => id === "nh" || id === "pt"
-export const doctorById = (id: DoctorId) => DOCTORS.find((d) => d.id === id) ?? HOME_STAFF.find((d) => d.id === id)!
+export const HOME_STAFF: Doctor[] = ROSTER.filter((d) => d.doesHomeVisits).map(apptDoctorOf)
+/** The board's 4 doctors (fixed columns); everyone else gets a column only on days they have bookings. */
+export const isBoardDoctor = (id: DoctorId) => DOCTORS.some((d) => d.id === id)
+/** v13.2: every bookable staff id (board doctors first, then the rest of the shared roster). */
+export const ALL_STAFF_IDS: DoctorId[] = [...DOCTORS.map((d) => d.id), ...ROSTER.map((d) => apptIdOf(d.key)).filter((id) => !DOCTORS.some((d) => d.id === id))]
+export const isHomeStaff = (id: DoctorId) => !!doctorByKey(rosterKeyOf(id))?.doesHomeVisits
+export const doctorById = (id: DoctorId): Doctor => {
+  const board = DOCTORS.find((d) => d.id === id)
+  if (board) return board
+  const d = doctorByKey(id)
+  return d ? apptDoctorOf(d) : { id, initials: "—", name: { en: id, ar: id }, clinic: { en: "—", ar: "—" }, color: "var(--chart-5)", room: 0 }
+}
 
 export type ApptStatus = "booked" | "confirmed" | "arrived" | "withDoctor" | "completed" | "noShow" | "cancelled"
 export const STATUSES: ApptStatus[] = ["booked", "confirmed", "arrived", "withDoctor", "completed", "noShow", "cancelled"]
@@ -334,13 +357,34 @@ export function monthCells(date: string) {
 
 /** Working hours Sunday → Saturday: "08–16", "off" (day off this week) or null (not a working day). */
 export type DayHours = string | "off" | null
-export const SCHEDULES: Record<DoctorId, { slot: number; week: DayHours[]; load: [number, number] }> = {
+export type Schedule = { slot: number; week: DayHours[]; load: [number, number] }
+export const SCHEDULES: Record<DoctorId, Schedule> = {
   km: { slot: 30, week: ["08–16", "08–16", "08–16", "08–14", "08–16", null, "09–13"], load: [14, 16] },
   az: { slot: 20, week: ["08–16", "08–16", "off", "08–16", "08–16", null, null], load: [18, 20] },
   so: { slot: 45, week: ["09–17", "09–17", "09–17", "09–17", "09–13", null, "09–13"], load: [8, 12] },
   hf: { slot: 30, week: ["08–16", "08–16", "08–16", "08–16", "08–16", null, null], load: [10, 14] },
   nh: { slot: 20, week: ["08–16", "08–16", "08–16", "08–16", "08–16", null, null], load: [6, 10] },
   pt: { slot: 45, week: ["08–16", "08–16", "08–16", "08–16", "08–16", null, null], load: [4, 6] },
+}
+
+/**
+ * v13.2: any bookable staff member's schedule. Board doctors and the home staff use SCHEDULES; every other clinic's
+ * doctor gets one from their roster hours (Clinic page › Schedule / Doctor › Hours): Sun → Sat, slot = clinic visit
+ * length + gap.
+ */
+export function scheduleOf(id: DoctorId): Schedule {
+  if (SCHEDULES[id]) return SCHEDULES[id]
+  const d = doctorByKey(rosterKeyOf(id))
+  const rules = d ? clinicByKey(d.clinic)?.rules : undefined
+  const days = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const
+  const week: DayHours[] = days.map((wd) => {
+    const shifts = d?.week[wd] ?? []
+    if (!shifts.length) return null
+    const from = Math.min(...shifts.map((s) => Number(s.from.slice(0, 2))))
+    const to = Math.max(...shifts.map((s) => Math.ceil(Number(s.to.slice(0, 2)) + Number(s.to.slice(3, 5)) / 60)))
+    return `${String(from).padStart(2, "0")}–${String(to).padStart(2, "0")}`
+  })
+  return { slot: (d?.booking.visitMin ?? rules?.slotMin ?? 15) + (rules?.gapMin ?? 5), week, load: [d?.today.booked ?? 0, d?.booking.maxPerDay ?? 16] }
 }
 
 export type TimeOffReason = "annual" | "sick" | "training" | "personal" | "other"
@@ -390,6 +434,18 @@ export const SERVICES: Record<DoctorId, Service[]> = {
   pt: [{ key: "physio", name: { en: "Physiotherapy session", ar: "جلسة علاج طبيعي" }, minutes: 45, fee: 300 }],
 }
 
+/**
+ * v13.2: services a staff member can book. Board doctors and the home staff keep their own lists; every other clinic's
+ * doctor books their clinic's services (Clinic page › Services & prices, cash price).
+ */
+export function servicesFor(id: DoctorId, clinic?: { services: { id: string; name: Bi; minutes: number; active: boolean; prices: { cash: number } }[] }): Service[] {
+  // Home staff keep their home-service list for home visits; booked in clinic (a clinic passed) they book its services.
+  if (SERVICES[id] && (!clinic || DOCTORS.some((d) => d.id === id))) return SERVICES[id]
+  const d = doctorByKey(rosterKeyOf(id))
+  const c = clinic ?? (d ? clinicByKey(d.clinic) : undefined)
+  return (c?.services ?? []).filter((s) => s.active).map((s) => ({ key: s.id, name: s.name, minutes: s.minutes, fee: s.prices.cash }))
+}
+
 export type Slot = { start: number; held: boolean; past: boolean }
 
 /**
@@ -423,14 +479,15 @@ export function slotsFor(doctor: DoctorId, date: string, clinic?: ClinicLimits |
   const day = new Date(`${date}T12:00:00Z`).getUTCDay()
   if (clinic?.closed) return []
   const own = clinic && clinic.own
-  const hours = own ? `${clinic.from / 60}–${clinic.to / 60}` : SCHEDULES[doctor].week[day]
+  const sched = scheduleOf(doctor)
+  const hours = own ? `${clinic.from / 60}–${clinic.to / 60}` : sched.week[day]
   if (!hours || hours === "off") return []
   let [open, close] = own ? [clinic.from, clinic.to] : hours.split("–").map((h) => Number(h) * 60)
   if (clinic && !own) {
     open = Math.max(open, clinic.from)
     close = Math.min(close, clinic.to)
   }
-  const step = clinic?.step ?? SCHEDULES[doctor].slot
+  const step = clinic?.step ?? sched.slot
   const lunch = breaksFor(doctor)
   const out: Slot[] = []
   for (let m = open; m + step <= close; m += step) {

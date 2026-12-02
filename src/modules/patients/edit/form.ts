@@ -3,6 +3,7 @@ import type { IconName } from "@/components/ds/icon"
 import { TODAY, type Gender, type Patient, type RegionKey } from "../data"
 import type { PatientRecord } from "../profile/record"
 import { hijriIsoOf } from "@/lib/hijri"
+import { CLINICS as CLINIC_LIST } from "@/modules/clinics/data"
 
 /**
  * Edit patient form (Patients · Patient edit). Plain state + a pure validator; the same model will back the
@@ -119,13 +120,8 @@ export const OPTIONS = {
   guardianRelation: [o("father", "Father", "الأب"), o("mother", "Mother", "الأم"), o("brother", "Brother", "الأخ"), o("sister", "Sister", "الأخت"), o("other", "Other", "أخرى")],
   bloodType: ["A+", "A−", "B+", "B−", "AB+", "AB−", "O+", "O−"].map((v) => o(v, v, v)),
   bloodTypeOrUnknown: [o("unknown", "Unknown", "ما نعرف"), ...["A+", "A−", "B+", "B−", "AB+", "AB−", "O+", "O−"].map((v) => o(v, v, v))],
-  clinic: [
-    o("pediatrics", "Pediatrics", "الأطفال"),
-    o("family", "Family medicine", "طب الأسرة"),
-    o("dental", "Dental", "الأسنان"),
-    o("cardiology", "Cardiology", "القلب"),
-    o("dermatology", "Dermatology", "الجلدية"),
-  ],
+  // v13.2: the Clinics module's clinics (one clinic list), in Clinics-page order.
+  clinic: CLINIC_LIST.filter((c) => !c.archived).map((c) => o(c.key, c.name.en, c.name.ar)),
 } satisfies Record<string, Opt[]>
 
 export type OptionKey = keyof typeof OPTIONS
@@ -218,7 +214,7 @@ export function initialForm(p: Patient, r: PatientRecord, locale: string): EditF
     guardianMobile: !minor ? "" : fahad ? "+966 50 771 2045" : toIntl(p.mobile),
     guardianId: !minor ? "" : fahad ? "1022 456 781" : "",
     bloodType: d.bloodType ?? "",
-    clinic: fahad ? "pediatrics" : minor ? "pediatrics" : "family",
+    clinic: fahad || minor ? "peds" : "internal",
     allergies: r.allergies.map((a) => L(a.name)),
     conditions: fahad ? [L({ en: "Asthma · mild", ar: "الربو · خفيف" })] : [],
     notes: fahad ? L({ en: "Uses his inhaler before sports. Prefers morning visits.", ar: "يستخدم البخاخ قبل الرياضة. يفضّل مواعيد الصبح." }) : "",

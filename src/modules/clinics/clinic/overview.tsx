@@ -19,6 +19,7 @@ import { CLINICS_TODAY, checklistOf, isSettingUp, FLOW_HOURS, MONTH_FROM, NOW_HO
 import { ClinicTile } from "../parts"
 import { statusTone, useClinicText } from "../text"
 import { ClinicPage, OverviewActions, useCurrentClinic } from "./frame"
+import { HomeVisitsToday } from "./home-visits-today"
 
 /**
  * Clinic page · Overview. One DOM order, arranged by the content width:
@@ -40,8 +41,13 @@ export function ClinicOverview() {
           </div>
           <div className="contents @5xl/ov:flex @5xl/ov:flex-col @5xl/ov:gap-6">
             <OnDuty clinic={c} className="order-2 @xl/ov:order-3 @xl/ov:self-start @5xl/ov:self-stretch" />
-            <Queue clinic={c} className="order-1 @xl/ov:order-4 @xl/ov:self-start @5xl/ov:self-stretch" />
-            <RoomsNow clinic={c} className="order-5 @xl/ov:col-span-2" />
+            {/* v13.2: Home care lists today's visits (district + status) instead of the waiting queue, and has no rooms. */}
+            {c.kind === "homecare" ? (
+              <HomeVisitsToday clinic={c} className="order-1 @xl/ov:order-4 @xl/ov:self-start @5xl/ov:self-stretch" />
+            ) : (
+              <Queue clinic={c} className="order-1 @xl/ov:order-4 @xl/ov:self-start @5xl/ov:self-stretch" />
+            )}
+            {c.hasRooms && <RoomsNow clinic={c} className="order-5 @xl/ov:col-span-2" />}
           </div>
         </div>
       </div>
@@ -54,8 +60,8 @@ export function ClinicHeader({ clinic: c }: { clinic: Clinic }) {
   const t = useTranslations("clinics.header")
   const { b, status } = useClinicText()
   const facts = [
-    t("doctors", { n: c.doctors.length }),
-    t("rooms", { n: c.rooms.length }),
+    c.kind === "homecare" ? t("staff", { n: c.doctors.length }) : t("doctors", { n: c.doctors.length }),
+    c.hasRooms ? t("rooms", { n: c.rooms.length }) : null,
     !c.ages ? t("allAges") : c.ages[1] >= 120 ? t("agesFrom", { from: c.ages[0] }) : t("ages", { from: c.ages[0], to: c.ages[1] }),
     c.rules.online ? t("online") : t("onlineOff"),
   ]
@@ -75,7 +81,7 @@ export function ClinicHeader({ clinic: c }: { clinic: Clinic }) {
           </div>
         </div>
         <ul className="flex flex-wrap gap-1.5">
-          {facts.map((f) => (
+          {facts.filter((f): f is string => !!f).map((f) => (
             <li key={f} className="inline-flex h-6 items-center rounded-full border bg-card px-2.5 text-xs font-medium text-foreground">
               {f}
             </li>
@@ -153,7 +159,7 @@ function OnDuty({ clinic: c, className }: { clinic: Clinic; className?: string }
   const { b } = useClinicText()
   const on = c.status === "paused" ? 0 : c.doctors.length
   return (
-    <Widget title={t("title")} description={t("text", { on, all: c.doctors.length })} className={cn("gap-2 p-5", className)}>
+    <Widget title={c.kind === "homecare" ? t("titleStaff") : t("title")} description={t("text", { on, all: c.doctors.length })} className={cn("gap-2 p-5", className)}>
       {c.doctors.length === 0 ? (
         <EmptyState icon="people" title={t("empty")} className="py-6" />
       ) : (

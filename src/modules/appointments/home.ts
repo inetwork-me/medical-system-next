@@ -4,7 +4,7 @@ import * as React from "react"
 
 import type { Bi } from "@/lib/mock/bi"
 import { feeFor, type HomeVisitSettings } from "@/lib/home-visits"
-import { breaksFor, isClosed, NOW_MIN, SCHEDULES, TODAY, type Appointment, type DoctorId, type Slot } from "./data"
+import { breaksFor, isClosed, NOW_MIN, scheduleOf, TODAY, type Appointment, type DoctorId, type Slot } from "./data"
 
 /**
  * Home visits (v13.0): patients' saved addresses, the area check (distance from the branch → fee band), and the
@@ -147,10 +147,10 @@ export const mapsHref = (p: { lat: number; lng: number }) => `https://maps.googl
  */
 export function homeSlotsFor(staff: DoctorId, date: string, minutes: number, booked: Appointment[], bufferMin: number, exceptId?: string): Slot[] {
   const day = new Date(`${date}T12:00:00Z`).getUTCDay()
-  const hours = SCHEDULES[staff].week[day]
+  const hours = scheduleOf(staff).week[day]
   if (!hours || hours === "off" || isClosed(date)) return []
   const [open, close] = hours.split("–").map((h) => Number(h) * 60)
-  const step = SCHEDULES[staff].slot
+  const step = scheduleOf(staff).slot
   const lunch = breaksFor(staff)
   const mine = booked.filter((a) => a.doctor === staff && a.status !== "cancelled" && a.id !== exceptId && a.home?.status !== "notHome")
   const out: Slot[] = []
@@ -171,7 +171,7 @@ export function homeSlotsFor(staff: DoctorId, date: string, minutes: number, boo
 /** Is this exact time free for them (Book the next session · same time): a working day, inside hours, not over lunch, clear of the travel buffer. */
 export function homeTimeFree(staff: DoctorId, date: string, start: number, minutes: number, booked: Appointment[], bufferMin: number) {
   const day = new Date(`${date}T12:00:00Z`).getUTCDay()
-  const hours = SCHEDULES[staff].week[day]
+  const hours = scheduleOf(staff).week[day]
   if (!hours || hours === "off" || isClosed(date) || date < TODAY) return false
   const [open, close] = hours.split("–").map((h) => Number(h) * 60)
   if (start < open || start + minutes > close) return false

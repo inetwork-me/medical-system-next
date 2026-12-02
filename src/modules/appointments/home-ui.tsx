@@ -13,7 +13,8 @@ import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import type { Appointment, DoctorId } from "./data"
+import { doctorByKey } from "@/modules/doctors/data"
+import { rosterKeyOf, type Appointment, type DoctorId } from "./data"
 import { addAddress, areaCheck, BRANCH_PIN, parsePin, pinText, useAllAddresses, type AddressLabel, type PatientAddress } from "./home"
 
 /**
@@ -21,7 +22,8 @@ import { addAddress, areaCheck, BRANCH_PIN, parsePin, pinText, useAllAddresses, 
  * dialog (label, district, street and building, how to get in, map pin with a map picker or the patient's location link).
  */
 
-export const roleOf = (id: DoctorId) => (id === "pt" ? "therapist" : "nurse")
+/** v13.2: from the shared roster's role flag (therapist → "Therapist", anyone else on a home visit → "Nurse"). */
+export const roleOf = (id: DoctorId) => (doctorByKey(rosterKeyOf(id))?.staffRole === "therapist" ? "therapist" : "nurse")
 
 /** Drive time we allow for a distance (≈ 40 km/h in the city): Al Malqa, 12 km → 18 min. */
 export const travelMin = (km: number) => Math.round(km * 1.5)

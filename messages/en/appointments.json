@@ -241,7 +241,9 @@
       "serviceOption": "{name} · {n} min · SAR {fee}",
       "visitType": "Visit type",
       "inPerson": "In person",
-      "telehealth": "Telehealth"
+      "telehealth": "Telehealth",
+      "homeToo": "In clinic · home visits",
+      "homeOnly": "Home visits only"
     },
     "when": {
       "title": "Date & time",

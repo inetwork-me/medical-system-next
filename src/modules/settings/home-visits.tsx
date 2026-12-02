@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { setHomeVisits, useHomeVisits, type HomeVisitSettings } from "@/lib/home-visits"
-import { HOME_STAFF, SERVICES } from "@/modules/appointments/data"
+import { HOME_STAFF, servicesFor } from "@/modules/appointments/data"
 import { canEditSection } from "./access"
 import { useSetText } from "./frame"
 import { Note, SetCard } from "./parts"
@@ -19,7 +19,7 @@ import { useBranches, writeAudit } from "./store"
 
 const BUFFERS = [15, 20, 30, 45, 60]
 const ARRIVAL = [15, 30, 45, 60]
-const HOME_SERVICES = HOME_STAFF.flatMap((d) => SERVICES[d.id].map((s) => ({ ...s, staff: d.id })))
+const HOME_SERVICES = HOME_STAFF.flatMap((d) => servicesFor(d.id).map((s) => ({ ...s, staff: d.id })))
 
 /**
  * Settings › Branches · Home visits (v13.0, not drawn yet: a simple card with our standard inputs and Select). Per branch:

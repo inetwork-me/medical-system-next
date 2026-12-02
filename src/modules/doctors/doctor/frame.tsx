@@ -104,12 +104,7 @@ export function OverviewActions() {
   const d = useCurrentDoctor()
   return (
     <>
-      <Button variant="outline" asChild>
-        <Link href={doctorHref(d.key, "settings")}>
-          <Icon name="edit-2" size={24} />
-          {t("edit")}
-        </Link>
-      </Button>
+      {/* Primary first: a component passed as `actions` can't be re-ordered by the header (v12.5 / v13.1 rule). */}
       <IfModule id="appointments">
         <Button asChild className={cn((isBlocked(d) || !setupDone(d) || !employedOn(d, DOCTORS_TODAY)) && "hidden")}>
           <Link href={bookHref(d.key)}>
@@ -118,6 +113,12 @@ export function OverviewActions() {
           </Link>
         </Button>
       </IfModule>
+      <Button variant="outline" asChild>
+        <Link href={doctorHref(d.key, "settings")}>
+          <Icon name="edit-2" size={24} />
+          {t("edit")}
+        </Link>
+      </Button>
     </>
   )
 }

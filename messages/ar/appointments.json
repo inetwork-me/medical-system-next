@@ -241,7 +241,9 @@
       "serviceOption": "{name} · {n} دقيقة · {fee} ر.س",
       "visitType": "نوع الزيارة",
       "inPerson": "حضوري",
-      "telehealth": "عن بُعد"
+      "telehealth": "عن بُعد",
+      "homeToo": "في العيادة · وزيارات منزلية",
+      "homeOnly": "زيارات منزلية بس"
     },
     "when": {
       "title": "اليوم والوقت",

@@ -29,6 +29,10 @@ import { TODAY, type Patient } from "../data"
 import { printArea } from "../payments/overlays"
 import { save } from "./download"
 import { usePatientsStore } from "../store"
+import { isSettingUp } from "@/modules/clinics/data"
+import { useClinics } from "@/modules/clinics/store"
+import { staffIn } from "@/modules/doctors/data"
+import { useDoctors } from "@/modules/doctors/store"
 import { type Appointment, type FileCategory, type PatientFile, type PatientRecord, type Visit } from "./record"
 import { usePatient, useText } from "./use-patient"
 
@@ -538,21 +542,25 @@ function CancelAppt({ patient, record, date, onClose }: { patient: Patient; reco
 
 /* ================================================================== book visit */
 
-const CLINICS: { key: string; name: Bi; doctors: Bi[]; price: number }[] = [
-  { key: "pediatrics", name: { en: "Pediatrics", ar: "الأطفال" }, doctors: [{ en: "Dr. Ahmed Zaki", ar: "د. أحمد زكي" }], price: 350 },
-  { key: "family", name: { en: "Family medicine", ar: "طب الأسرة" }, doctors: [{ en: "Dr. Reem Alotaibi", ar: "د. ريم العتيبي" }], price: 250 },
-  {
-    key: "cardiology",
-    name: { en: "Cardiology", ar: "القلب" },
-    doctors: [
-      { en: "Dr. Khaled Mansour", ar: "د. خالد منصور" },
-      { en: "Dr. Reem Alotaibi", ar: "د. ريم العتيبي" },
-    ],
-    price: 450,
-  },
-  { key: "dental", name: { en: "Dental", ar: "الأسنان" }, doctors: [{ en: "Dr. Sami Odeh", ar: "د. سامي عودة" }], price: 300 },
-  { key: "dermatology", name: { en: "Dermatology", ar: "الجلدية" }, doctors: [{ en: "Dr. Lama Nasser", ar: "د. لمى ناصر" }], price: 300 },
-]
+/**
+ * v13.2 · One clinic list: the Clinics module's clinics (Clinics-page order) with their roster doctors and the first
+ * service's cash price. This dialog books in clinic / telehealth, so Home care (home visits only) isn't offered here;
+ * paused clinics show disabled.
+ */
+function useBookClinics(): { key: string; name: Bi; doctors: Bi[]; price: number; paused: boolean }[] {
+  const clinics = useClinics()
+  const roster = useDoctors()
+  return clinics
+    .filter((c) => !isSettingUp(c) && c.visitTypes.some((v) => v !== "home"))
+    .map((c) => ({
+      key: c.key,
+      name: c.name,
+      doctors: staffIn(c.key, roster).filter((d) => d.active).map((d) => d.name),
+      price: c.services.find((x) => x.active)?.prices.cash ?? 0,
+      paused: c.status === "paused",
+    }))
+    .filter((c) => c.doctors.length > 0)
+}
 
 function BookVisit({ patient, record, onClose }: { patient: Patient; record: PatientRecord; onClose: () => void }) {
   const t = useTranslations("patients.ov.book")
@@ -560,8 +568,9 @@ function BookVisit({ patient, record, onClose }: { patient: Patient; record: Pat
   const { b } = useText()
   const day = useDay()
   const { change } = usePatientsStore()
-  const [clinic, setClinic] = React.useState(patient.age < 18 ? "pediatrics" : "family")
-  const c = CLINICS.find((x) => x.key === clinic)!
+  const CLINICS = useBookClinics()
+  const [clinic, setClinic] = React.useState(patient.age < 18 ? "peds" : "internal")
+  const c = CLINICS.find((x) => x.key === clinic && !x.paused) ?? CLINICS.find((x) => !x.paused) ?? CLINICS[0]
   const [doctor, setDoctor] = React.useState(0)
   const [type, setType] = React.useState<"inPerson" | "telehealth">("inPerson")
   const [service, setService] = React.useState<"followup" | "consult" | "checkup">("followup")
@@ -607,7 +616,7 @@ function BookVisit({ patient, record, onClose }: { patient: Patient; record: Pat
         <Field label={t("clinic")} required>
           {(f) => (
             <Select
-              value={clinic}
+              value={c.key}
               onValueChange={(v) => {
                 setClinic(v)
                 setDoctor(0)
@@ -619,7 +628,7 @@ function BookVisit({ patient, record, onClose }: { patient: Patient; record: Pat
               </SelectTrigger>
               <SelectContent>
                 {CLINICS.map((x) => (
-                  <SelectItem key={x.key} value={x.key}>
+                  <SelectItem key={x.key} value={x.key} disabled={x.paused}>
                     {b(x.name)}
                   </SelectItem>
                 ))}

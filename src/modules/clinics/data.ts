@@ -1,6 +1,6 @@
 import type { IconName } from "@/components/ds/icon"
 import type { Bi } from "@/lib/mock/bi"
-import { DOCTORS, doctorByName, doctorsIn, headOf } from "@/modules/doctors/data"
+import { DOCTORS, doctorByName, headOf, staffIn } from "@/modules/doctors/data"
 
 /**
  * Clinics module mock data — figures from design-scripts/clinic_widgets.py (CLINICS, DOCS, QUEUE, ROOMS, PRICES,
@@ -12,6 +12,10 @@ export const CLINICS_NOW = "10:40"
 export const MONTH_FROM = "2026-11-01"
 
 export type ClinicStatus = "open" | "busy" | "paused"
+/** v13.2: how a clinic can be booked. Home care is home visits only; Physiotherapy is in clinic and at home. */
+export type VisitType = "inPerson" | "telehealth" | "home"
+/** A regular clinic, or Home care (no rooms; its card counts visits, the nurse on the way and visits left). */
+export type ClinicKind = "clinic" | "homecare"
 export type TileTone = "info" | "accent" | "success" | "destructive" | "warning" | "muted"
 export type Weekday = "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"
 export const WEEKDAYS: Weekday[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
@@ -86,6 +90,11 @@ export type Clinic = {
   closures: Closure[]
   services: Service[]
   specialtyTools: { eyes: boolean; dental: boolean }
+  /** v13.2: visit types booking offers for this clinic (Home visit also needs Home visits on for the branch). */
+  visitTypes: VisitType[]
+  /** v13.2: false for Home care (no Rooms tab, not on the Rooms board). */
+  hasRooms: boolean
+  kind: ClinicKind
 }
 
 export const BRANCHES: { key: string; name: Bi }[] = [{ key: "malqa", name: { en: "Riyadh · Al Malqa", ar: "الرياض · الملقا" } }]
@@ -203,6 +212,8 @@ export const BOARD: { floor: number; rooms: BoardRoom[] }[] = [
       ["113", "inUse", "internal"],
       ["120", "inUse", "ortho"],
       ["121", "free", "ortho"],
+      ["130", "inUse", "physio"],
+      ["131", "free", "physio"],
     ]),
   },
   {
@@ -237,7 +248,7 @@ export const BOARD: { floor: number; rooms: BoardRoom[] }[] = [
 /* ---------------------------------------------------------------- other clinics' details (derived; the design details Pediatrics only) */
 /** Each clinic's doctors after the head, from the shared roster (Doctors module). */
 const OTHER_DOCTORS: Record<string, Bi[]> = Object.fromEntries(
-  [...new Set(DOCTORS.map((d) => d.clinic))].map((k) => [k, doctorsIn(k).filter((d) => d.headOf !== k).map((d) => d.name)])
+  [...new Set([...DOCTORS.map((d) => d.clinic), "homecare"])].map((k) => [k, staffIn(k).filter((d) => d.headOf !== k).map((d) => d.name)])
 )
 
 function doctorsOf(key: string, head: Bi, status: ClinicStatus): ClinicDoctor[] {
@@ -253,10 +264,19 @@ function doctorsOf(key: string, head: Bi, status: ClinicStatus): ClinicDoctor[] 
           : i % 3 === 1
             ? { tone: "success", label: bi("Available", she ? "متاحة" : "متاح") }
             : { tone: "neutral", label: bi("On break · back 1:30 PM", she ? "استراحة · ترجع 1:30 م" : "استراحة · يرجع 1:30 م") }
+    const roster = doctorByName(name.en)
+    // Nurses and therapists keep their own title ("Home-care nurse", "Physiotherapist").
+    const staffTitle = roster?.staffRole && roster.staffRole !== "doctor" ? roster.title : null
     return {
-      initials: initialsOf(name.en),
+      initials: roster?.initials ?? initialsOf(name.en),
       name,
-      role: i === 0 ? bi("Consultant · head of clinic", she ? "استشارية · رئيسة العيادة" : "استشاري · رئيس العيادة") : bi("Specialist", she ? "أخصائية" : "أخصائي"),
+      role: staffTitle
+        ? i === 0
+          ? bi(`${staffTitle.en} · head of clinic`, `${staffTitle.ar} · ${she ? "رئيسة العيادة" : "رئيس العيادة"}`)
+          : staffTitle
+        : i === 0
+          ? bi("Consultant · head of clinic", she ? "استشارية · رئيسة العيادة" : "استشاري · رئيس العيادة")
+          : bi("Specialist", she ? "أخصائية" : "أخصائي"),
       days: i % 2 ? bi("Sat–Wed", "السبت–الأربعاء") : bi("Sun–Thu", "الأحد–الخميس"),
       hours: i % 2 ? "14:00–22:00" : "08:00–16:00",
       today,
@@ -299,7 +319,21 @@ const SERVICES_BY_CLINIC: Record<string, Service[]> = {
     svc("cardio-echo", bi("Echocardiogram", "إيكو القلب"), "93306", 40, 950, 800, 780, 820),
   ],
 }
+/** v13.2: Physiotherapy and Home care have their own services (no generic consultation). Home visits add the distance fee band. */
+const OWN_SERVICES: Record<string, Service[]> = {
+  physio: [
+    svc("physio-assess", bi("Physio assessment", "تقييم علاج طبيعي"), "97161", 60, 300, 260, 250, 260),
+    svc("physio-session", bi("Physio session", "جلسة علاج طبيعي"), "97110", 45, 250, 220, 210, 220),
+  ],
+  homecare: [
+    svc("homecare-flu", bi("Flu vaccine at home", "لقاح الإنفلونزا بالبيت"), "90688", 15, 90, 90, 90, 90),
+    svc("homecare-child-vacc", bi("Child vaccines at home", "تطعيمات الأطفال بالبيت"), "90460", 15, 70, 70, 70, 70),
+    svc("homecare-wound", bi("Wound dressing", "غيار جروح"), "97597", 30, 150, 130, 125, 130),
+    svc("homecare-physio", bi("Physio session at home", "جلسة علاج طبيعي بالبيت"), "97110", 45, 300, 260, 250, 260),
+  ],
+}
 function servicesOf(key: string): Service[] {
+  if (OWN_SERVICES[key]) return OWN_SERVICES[key]
   return [
     svc(`${key}-new`, bi("New patient consultation", "كشف مريض جديد"), "99203", 20, 350, 300, 290, 310),
     svc(`${key}-fu`, bi("Follow-up visit", "زيارة متابعة"), "99213", 15, 250, 220, 210, 220),
@@ -342,7 +376,16 @@ const ROWS: Row[] = [
   ["ortho", "activity", bi("Orthopedics", "العظام"), bi("Ortho", "عظام"), bi("Orthopedics", "جراحة العظام"), "info", HEAD("ortho"), 2, 3, 14, 20, 2, 12, "open", 1, "C", "1160", [330, 68, 6.8, 190]],
   ["obgyn", "lovely", bi("Obstetrics & gynecology", "النساء والولادة"), bi("OB/GYN", "نساء"), bi("Obstetrics & gynecology", "النساء والولادة"), "destructive", HEAD("obgyn"), 3, 4, 25, 30, 3, 10, "open", 2, "C", "1250", [590, 81, 4.4, 260]],
   ["ent", "sound", bi("Ear, nose & throat", "الأنف والأذن والحنجرة"), bi("ENT", "أنف"), bi("Otolaryngology", "الأنف والأذن والحنجرة"), "muted", HEAD("ent"), 1, 2, 0, 0, 0, 0, "paused", 3, "C", "1350", [96, 22, 0, 31]],
+  // v13.2 (Figma · Clinics list): Physiotherapy (in clinic and at home) and Home care (home visits only, no rooms).
+  // Home care's "today" counts visits: seen = done 6 of 9, waiting = the nurse on the way (1), avgWait = visits left (3).
+  ["physio", "weight", bi("Physiotherapy", "العلاج الطبيعي"), bi("Physio", "علاج طبيعي"), bi("Physiotherapy", "العلاج الطبيعي"), "info", HEAD("physio"), 2, 2, 12, 18, 2, 7, "open", 1, "C", "1170", [384, 83, 4.6, 104]],
+  ["homecare", "house-2", bi("Home care", "الرعاية المنزلية"), bi("Home care", "منزلية"), bi("Home care", "الرعاية المنزلية"), "info", HEAD("homecare"), 2, 0, 6, 9, 1, 3, "open", 0, "", "1180", [168, 72, 2.4, 41]],
 ]
+/** v13.2: visit types each clinic offers (Dental is in clinic only). */
+const VISIT_TYPES: Record<string, VisitType[]> = { dental: ["inPerson"], physio: ["inPerson", "home"], homecare: ["home"] }
+/** Home care runs visits 8 AM–8 PM, Sunday to Thursday. */
+const VISIT_DAY = ["08:00–20:00"]
+const HOMECARE_HOURS: Record<Weekday, string[]> = { sun: VISIT_DAY, mon: VISIT_DAY, tue: VISIT_DAY, wed: VISIT_DAY, thu: VISIT_DAY, fri: [], sat: [] }
 
 const initialsOf = (name: string) =>
   name
@@ -363,7 +406,8 @@ export const CLINICS: Clinic[] = ROWS.map(([key, icon, name, short, specialty, t
     icon,
     tone,
     head,
-    headInitials: initialsOf(head.en),
+    // Nurses and therapists use their roster initials (Figma: HQ, BH); doctors keep the card's initials.
+    headInitials: (doctorByName(head.en)?.staffRole ?? "doctor") !== "doctor" ? doctorByName(head.en)!.initials : initialsOf(head.en),
     floor,
     wing,
     ext,
@@ -377,7 +421,7 @@ export const CLINICS: Clinic[] = ROWS.map(([key, icon, name, short, specialty, t
           pauseNote: bi("Dr. Tariq is on leave. 12 bookings moved to 20–24 Nov.", "د. طارق في إجازة، وانتقلت 12 حجوزات لـ 20–24 نوفمبر."),
         }
       : {}),
-    closesAt: "22:00",
+    closesAt: key === "homecare" ? "20:00" : "22:00",
     doctorCount: docs,
     roomCount: roomsOf(key).length || rooms,
     today: { seen, booked, waiting, avgWait: wait },
@@ -394,11 +438,14 @@ export const CLINICS: Clinic[] = ROWS.map(([key, icon, name, short, specialty, t
     },
     doctors: peds ? PEDS_DOCTORS : doctorsOf(key, head, status),
     rooms: peds ? PEDS_ROOMS : roomsOf(key),
-    hours: peds ? PEDS_HOURS : STD_HOURS,
+    hours: peds ? PEDS_HOURS : key === "homecare" ? HOMECARE_HOURS : STD_HOURS,
     rules: { ...STD_RULES, ...RULES[key] },
     closures: STD_CLOSURES,
     services: peds ? PEDS_SERVICES : servicesOf(key),
     specialtyTools: { eyes: key === "eyes", dental: key === "dental" },
+    visitTypes: VISIT_TYPES[key] ?? ["inPerson", "telehealth"],
+    hasRooms: key !== "homecare",
+    kind: key === "homecare" ? "homecare" : "clinic",
   }
 })
 
@@ -463,7 +510,9 @@ export const PATIENTS_LAST_WEEK = 203
 export function clinicKpis(list: Clinic[] = CLINICS) {
   const running = list.filter((c) => c.status !== "paused")
   const seen = list.reduce((s, c) => s + c.today.seen, 0)
-  const longest = [...running].sort((a, b) => b.today.avgWait - a.today.avgWait)[0]
+  // Home care has no waiting room (its "avgWait" counts visits left), so waits come from the clinics.
+  const waits = running.filter((c) => c.kind !== "homecare")
+  const longest = [...waits].sort((a, b) => b.today.avgWait - a.today.avgWait)[0]
   return {
     clinics: list.length,
     open: running.length,
@@ -471,7 +520,7 @@ export function clinicKpis(list: Clinic[] = CLINICS) {
     onDuty: DOCTORS_ON_DUTY,
     seen,
     seenDelta: Math.round(((seen - PATIENTS_LAST_WEEK) / PATIENTS_LAST_WEEK) * 100),
-    avgWait: Math.floor(running.reduce((s, c) => s + c.today.avgWait, 0) / Math.max(1, running.length)),
+    avgWait: Math.floor(waits.reduce((s, c) => s + c.today.avgWait, 0) / Math.max(1, waits.length)),
     longest,
   }
 }
@@ -529,6 +578,9 @@ export function blankClinic(key: string, fields: Partial<Clinic>): Clinic {
     closures: [],
     services: [],
     specialtyTools: { eyes: false, dental: false },
+    visitTypes: ["inPerson", "telehealth"],
+    hasRooms: true,
+    kind: "clinic",
     isNew: true,
     ...fields,
   }

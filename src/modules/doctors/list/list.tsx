@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useIsMobile } from "@/hooks/use-media-query"
 import { useClinics } from "@/modules/clinics/store"
-import { DOCTORS_TODAY, doctorKpis, isAway, isInClinic, type Doctor } from "../data"
+import { DOCTORS_TODAY, STAFF_ROLES, doctorKpis, isAway, isInClinic, staffIn, staffRoleOf, type Doctor, type StaffRole } from "../data"
 import { DoctorsFrame } from "../frame"
 import { useDoctors } from "../store"
 import { useDoctorText } from "../text"
@@ -42,6 +42,9 @@ export function DoctorsList() {
   const [query, setQuery] = React.useState("")
   const [chip, setChip] = React.useState<Chip>("all")
   const [clinic, setClinic] = React.useState("all")
+  // v13.2: nurses and therapists share the roster; filter by role.
+  const [role, setRole] = React.useState<"all" | StaffRole>("all")
+  const inClinic = new Set(clinic === "all" ? [] : staffIn(clinic, doctors).map((d) => d.key))
   const [pages, setPages] = React.useState(1)
   const [expanded, setExpanded] = React.useState(false)
 
@@ -49,7 +52,8 @@ export function DoctorsList() {
   const q = query.trim().toLowerCase()
   const searched = doctors.filter(
     (d) =>
-      (clinic === "all" || d.clinic === clinic) &&
+      (clinic === "all" || inClinic.has(d.key)) &&
+      (role === "all" || staffRoleOf(d) === role) &&
       (!q || [d.name, d.title].some((v) => v.en.toLowerCase().includes(q) || v.ar.includes(query.trim())) || clinicName(d.clinic).toLowerCase().includes(q))
   )
   const rows = searched.filter((d) => matches(d, chip))
@@ -160,6 +164,19 @@ export function DoctorsList() {
             ))}
           </SelectContent>
         </Select>
+        <Select value={role} onValueChange={(v) => setRole(v as "all" | StaffRole)}>
+          <SelectTrigger className="hidden w-40 md:flex" aria-label={t("filters.role")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t("filters.allRoles")}</SelectItem>
+            {STAFF_ROLES.map((r) => (
+              <SelectItem key={r} value={r}>
+                {t(`filters.roles.${r}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("filters.status")}>
           {CHIPS.map((c) => (
             <FilterChip key={c} selected={chip === c} count={searched.filter((d) => matches(d, c)).length} onClick={() => setChip(c)}>
@@ -183,6 +200,7 @@ export function DoctorsList() {
                   setQuery("")
                   setChip("all")
                   setClinic("all")
+                  setRole("all")
                 }}
               >
                 {t("clearFilters")}

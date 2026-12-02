@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import { clinicByKey } from "@/modules/clinics/data"
 import type { AreaId } from "./overview-data"
 import type { MeasureId, SourceId } from "./measures"
 import type { ReportFilters } from "./data"
@@ -50,6 +51,8 @@ export type SavedReport = {
 }
 
 const clinic = (key: string, en: string, ar: string, now: number, before: number, base?: number, count?: number): ReportRow => ({ key, label: bi(en, ar), now, before, base, count })
+/** v13.2: a clinic row — key and name come from the Clinics module (the only place a clinic is defined). */
+const clinicRow = (key: string, now: number, before: number, base?: number, count?: number): ReportRow => ({ key, label: clinicByKey(key)?.name ?? bi(key, key), now, before, base, count })
 
 export const LIBRARY: SavedReport[] = [
   {
@@ -71,12 +74,12 @@ export const LIBRARY: SavedReport[] = [
       { kind: "role", id: "frontOffice", access: "view" },
     ],
     rows: [
-      clinic("dental", "Dental", "الأسنان", 13.6, 10.1, 1712, 233),
-      clinic("dermatology", "Dermatology", "الجلدية", 10.9, 11.4, 1100, 120),
-      clinic("eyes", "Eyes", "العيون", 9.4, 9.9, 1148, 108),
-      clinic("family", "Family medicine", "طب الأسرة", 8.8, 9.6, 1954, 172),
-      clinic("cardiology", "Cardiology", "القلب", 8.1, 8.7, 1317, 107),
-      clinic("pediatrics", "Pediatrics", "الأطفال", 7.2, 8.0, 2069, 149),
+      clinicRow("dental", 13.6, 10.1, 1712, 233),
+      clinicRow("derma", 10.9, 11.4, 1100, 120),
+      clinicRow("eyes", 9.4, 9.9, 1148, 108),
+      clinicRow("internal", 8.8, 9.6, 1954, 172),
+      clinicRow("cardio", 8.1, 8.7, 1317, 107),
+      clinicRow("peds", 7.2, 8.0, 2069, 149),
     ],
     cause: bi("The reminder SMS moved from 24 h to 2 h before the visit on 3 Nov.", "رسالة التذكير صارت قبل الموعد بساعتين بدل 24 ساعة من 3 نوفمبر."),
     drill: "appointmentsNoShows",
@@ -250,12 +253,12 @@ export const LIBRARY: SavedReport[] = [
     schedule: { freq: "monthly", day: 1, time: "08:00", format: "xlsx", recipients: ["sulami", "qahtani"] },
     shares: [{ kind: "role", id: "financeTeam", access: "view" }],
     rows: [
-      clinic("cardiology", "Cardiology", "القلب", 128_400, 119_700, undefined, 412),
-      clinic("dental", "Dental", "الأسنان", 96_250, 101_300, undefined, 538),
-      clinic("eyes", "Eyes", "العيون", 74_900, 70_200, undefined, 351),
-      clinic("dermatology", "Dermatology", "الجلدية", 51_600, 48_900, undefined, 296),
-      clinic("family", "Family medicine", "طب الأسرة", 42_350, 44_800, undefined, 611),
-      clinic("pediatrics", "Pediatrics", "الأطفال", 38_700, 36_100, undefined, 584),
+      clinicRow("cardio", 128_400, 119_700, undefined, 412),
+      clinicRow("dental", 96_250, 101_300, undefined, 538),
+      clinicRow("eyes", 74_900, 70_200, undefined, 351),
+      clinicRow("derma", 51_600, 48_900, undefined, 296),
+      clinicRow("internal", 42_350, 44_800, undefined, 611),
+      clinicRow("peds", 38_700, 36_100, undefined, 584),
     ],
     drill: "none",
     refresh: bi("Today 08:00 · every month", "اليوم 08:00 · كل شهر"),
@@ -423,9 +426,9 @@ export const LIBRARY: SavedReport[] = [
       sharedWithMe: i >= 16 && i < 24,
       shares: [],
       rows: [
-        clinic("pediatrics", "Pediatrics", "الأطفال", 40 + (i % 7), 38 + (i % 5)),
-        clinic("dental", "Dental", "الأسنان", 31 + (i % 4), 33),
-        clinic("cardiology", "Cardiology", "القلب", 27, 25 + (i % 3)),
+        clinicRow("peds", 40 + (i % 7), 38 + (i % 5)),
+        clinicRow("dental", 31 + (i % 4), 33),
+        clinicRow("cardio", 27, 25 + (i % 3)),
       ],
       drill: "none",
       refresh: bi("When opened", "لما ينفتح"),

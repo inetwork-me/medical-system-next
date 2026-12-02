@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import { CLINICS } from "@/modules/clinics/data"
 import type { BranchKey } from "./data"
 import type { RoleKey } from "./roles-data"
 
@@ -302,8 +303,5 @@ export const ME_USER = "khaled"
 /** Invites expire 7 days after they're sent. */
 export const INVITE_DAYS = 7
 
-/** Clinics a new user can be put in (Invite a user · Clinic). */
-export const CLINIC_LIST: Bi[] = [
-  bi("Cardiology", "القلب"), bi("Dermatology", "الجلدية"), bi("Pediatrics", "الأطفال"), bi("Family medicine", "طب الأسرة"), bi("Internal medicine", "الباطنة"),
-  bi("ENT", "الأنف والأذن"), bi("Ophthalmology", "العيون"), bi("Dental", "الأسنان"), bi("Orthopedics", "العظام"), bi("OB/GYN", "النساء والولادة"),
-]
+/** Clinics a new user can be put in (Invite a user · Clinic): the Clinics module's clinics (v13.2 · one clinic list). */
+export const CLINIC_LIST: Bi[] = CLINICS.filter((c) => !c.archived).map((c) => c.name)

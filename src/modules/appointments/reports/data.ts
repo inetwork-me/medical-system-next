@@ -1,5 +1,6 @@
 import type { Bi } from "@/lib/mock/bi"
 import type { IconName } from "@/components/ds/icon"
+import { CLINICS as CLINIC_LIST } from "@/modules/clinics/data"
 
 /**
  * Appointments reports (FigCraft · Appointments · Reports tab + 6 reports). The design's figures are the
@@ -26,21 +27,17 @@ export const PERIODS: { key: Period; from: string; to: string; factor: number }[
   { key: "oct2", from: "2026-10-16", to: "2026-10-31", factor: 1.04 },
   { key: "oct1", from: "2026-10-01", to: "2026-10-15", factor: 0.95 },
 ]
-export type ClinicKey = "cardiology" | "pediatrics" | "orthopedics" | "dental"
-export const CLINICS: { key: ClinicKey; name: Bi }[] = [
-  { key: "cardiology", name: { en: "Cardiology", ar: "القلب" } },
-  { key: "pediatrics", name: { en: "Pediatrics", ar: "الأطفال" } },
-  { key: "orthopedics", name: { en: "Orthopedics", ar: "العظام" } },
-  { key: "dental", name: { en: "Dental", ar: "الأسنان" } },
-]
+/** v13.2: a Clinics module key (one clinic list: the filter shows the Clinics page's clinics, in its order). */
+export type ClinicKey = string
+export const CLINICS: { key: ClinicKey; name: Bi }[] = CLINIC_LIST.filter((c) => !c.archived).map((c) => ({ key: c.key, name: c.name }))
 
 export type ReportDoctor = { key: string; name: Bi; clinic: ClinicKey }
 export const RDOCTORS: ReportDoctor[] = [
-  { key: "km", name: { en: "Dr. Khaled Mansour", ar: "د. خالد منصور" }, clinic: "cardiology" },
-  { key: "az", name: { en: "Dr. Ahmed Zaki", ar: "د. أحمد زكي" }, clinic: "pediatrics" },
+  { key: "km", name: { en: "Dr. Khaled Mansour", ar: "د. خالد منصور" }, clinic: "cardio" },
+  { key: "az", name: { en: "Dr. Ahmed Zaki", ar: "د. أحمد زكي" }, clinic: "peds" },
   { key: "so", name: { en: "Dr. Sami Odeh", ar: "د. سامي عودة" }, clinic: "dental" },
-  { key: "hf", name: { en: "Dr. Huda Fares", ar: "د. هدى فارس" }, clinic: "orthopedics" },
-  { key: "ra", name: { en: "Dr. Reem Alotaibi", ar: "د. ريم العتيبي" }, clinic: "cardiology" },
+  { key: "hf", name: { en: "Dr. Huda Fares", ar: "د. هدى فارس" }, clinic: "ortho" },
+  { key: "ra", name: { en: "Dr. Reem Alotaibi", ar: "د. ريم العتيبي" }, clinic: "cardio" },
 ]
 
 export type Filters = { period: Period; clinic: "all" | ClinicKey; doctor: string }

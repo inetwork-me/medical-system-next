@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { useAppointmentsOn } from "../store"
 import { useHomeVisits } from "@/lib/home-visits"
-import { addMonths, DOCTORS, HOME_STAFF, isClosed, monthCells, STATUSES, TODAY, type ApptStatus, type DoctorId } from "../data"
+import { addMonths, doctorById, DOCTORS, HOME_STAFF, isBoardDoctor, isClosed, monthCells, STATUSES, TODAY, type ApptStatus, type DoctorId } from "../data"
 
 /** Legend swatches (design · Side Panel · Status). */
 const SWATCH: Record<ApptStatus, string> = {
@@ -44,8 +44,11 @@ export function SidePanel({
   const locale = useLocale()
   const list = useAppointmentsOn()(date)
   const hv = useHomeVisits()
-  // Home care staff (v13.0) under the doctors when home visits are on for the branch.
-  const people = [...DOCTORS, ...(hv.enabled ? HOME_STAFF.filter((d) => hv.staff.includes(d.id)) : [])]
+  // Home care staff (v13.0) under the doctors when home visits are on for the branch, then (v13.2) any other clinic's
+  // doctor booked that day.
+  const home = hv.enabled ? HOME_STAFF.filter((d) => hv.staff.includes(d.id)) : []
+  const others = [...new Set(list.map((a) => a.doctor))].filter((id) => !isBoardDoctor(id) && !home.some((d) => d.id === id)).map(doctorById)
+  const people = [...DOCTORS, ...home, ...others]
   return (
     <aside className={cn("flex flex-col gap-4", className)}>
       <MiniMonth date={date} onPick={onPick} />

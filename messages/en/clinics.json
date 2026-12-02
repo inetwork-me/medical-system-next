@@ -6,7 +6,8 @@
   "status": {
     "open": "Open · until {time}",
     "busy": "Busy · long wait",
-    "paused": "Paused · back {date}"
+    "paused": "Paused · back {date}",
+    "openVisits": "Open · visits {from}–{to}"
   },
   "statusShort": {
     "open": "Open",
@@ -19,7 +20,12 @@
     "seenToday": "Seen today",
     "waiting": "Waiting",
     "avgWait": "Avg wait",
-    "doctors": "Doctors"
+    "doctors": "Doctors",
+    "therapists": "Therapists",
+    "visitsToday": "Visits today",
+    "onTheWay": "On the way",
+    "leftToday": "Left today",
+    "staff": "Staff"
   },
   "kpi": {
     "clinics": "Clinics",
@@ -70,7 +76,8 @@
       "schedule": "Schedule",
       "services": "Services & prices",
       "rooms": "Rooms",
-      "settings": "Settings"
+      "settings": "Settings",
+      "staff": "Staff · {n}"
     },
     "tabsLabel": "Clinic sections",
     "edit": "Edit",
@@ -89,7 +96,8 @@
     "allAges": "All ages",
     "online": "Online booking on",
     "onlineOff": "Online booking off",
-    "agesFrom": "Ages {from}+"
+    "agesFrom": "Ages {from}+",
+    "staff": "{n} staff"
   },
   "flow": {
     "title": "Patients by hour",
@@ -112,7 +120,8 @@
   "duty": {
     "title": "Doctors on duty",
     "text": "{on} of {all} today",
-    "empty": "No doctors on duty today"
+    "empty": "No doctors on duty today",
+    "titleStaff": "Staff on duty"
   },
   "queue": {
     "title": "Next in line",
@@ -420,7 +429,9 @@
     "resumedText": "{clinic} takes bookings again",
     "archive": "Archive clinic",
     "required": "Required",
-    "extInvalid": "Use 4 digits"
+    "extInvalid": "Use 4 digits",
+    "home": "Offers home visits",
+    "homeText": "Booking shows Home visit for this clinic when Home visits is on for the branch"
   },
   "pause": {
     "title": "Pause {clinic}?",
@@ -502,5 +513,20 @@
     "exported": "Clinics report exported",
     "exportedText": "{file} is in your downloads.",
     "sheet": "Clinics report"
+  },
+  "placeHome": "{place} · home visits too",
+  "homeArea": "Home visits · up to {km} km",
+  "homeVisits": {
+    "title": "Today's visits",
+    "text": "{done} of {all} done · {left} left",
+    "all": "All appointments",
+    "empty": "No home visits today",
+    "status": {
+      "booked": "Booked",
+      "onTheWay": "On the way",
+      "arrived": "Arrived",
+      "completed": "Done",
+      "notHome": "Not home"
+    }
   }
 }

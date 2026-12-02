@@ -14,7 +14,7 @@ import {
   DAY_START,
   doctorById,
   hhmm,
-  isHomeStaff,
+  isBoardDoctor,
   NOW_LABEL,
   NOW_MIN,
   TODAY,
@@ -184,8 +184,8 @@ export function DayBoard({ date, doctors }: { date: string; doctors: DoctorId[] 
   const list = useAppointmentsOn()(date)
   const overlay = useApptOverlay()
   const today = date === TODAY
-  // Home care staff get a column only on days they have home visits (the clinic board stays as drawn).
-  const cols = doctors.filter((id) => !isHomeStaff(id) || list.some((a) => a.doctor === id)).map(doctorById)
+  // Staff outside the board (home care, every other clinic's doctors · v13.2) get a column only on days they have bookings.
+  const cols = doctors.filter((id) => isBoardDoctor(id) || list.some((a) => a.doctor === id)).map(doctorById)
   return (
     <BoardShell
       cols={cols.length}

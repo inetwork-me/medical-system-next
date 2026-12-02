@@ -41,6 +41,8 @@ const ICONS = {
   layer: Iconsax.Layer,
   // Home visits (Appointments v13.0)
   house: Iconsax.Home,
+  "house-2": Iconsax.House2,
+  weight: Iconsax.Weight,
   gps: Iconsax.Gps,
   // Sales and Stock (design v11.0)
   box: Iconsax.Box,

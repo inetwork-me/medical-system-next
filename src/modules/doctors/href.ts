@@ -10,8 +10,8 @@ export function doctorHref(key: string, tab?: DoctorTab, query?: Record<string, 
   return `/doctors/doctor${tab && tab !== "overview" ? `/${tab}` : ""}?${q}`
 }
 
-/** Book / Book visit → Appointments · New appointment, with the doctor preselected when Appointments knows them. */
+/** Book / Book visit → Appointments · New appointment with the doctor preselected (v13.2: every doctor is bookable). */
 export function bookHref(key: string) {
-  const id = Object.entries(APPT_DOCTOR_KEY).find(([, k]) => k === key)?.[0]
-  return id ? `/appointments/new?doctor=${id}` : "/appointments/new"
+  const id = Object.entries(APPT_DOCTOR_KEY).find(([, k]) => k === key)?.[0] ?? key
+  return `/appointments/new?doctor=${encodeURIComponent(id)}`
 }

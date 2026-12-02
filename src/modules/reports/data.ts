@@ -1,4 +1,5 @@
 import { DEMO_NOW, DEMO_TODAY } from "@/lib/mock/clock"
+import { CLINICS as CLINIC_LIST } from "@/modules/clinics/data"
 import type { Bi } from "@/lib/mock/bi"
 
 /*
@@ -37,21 +38,15 @@ export const BRANCHES: Branch[] = [
 ]
 
 export type Clinic = { id: string; name: Bi; color: string }
-export const CLINICS: Clinic[] = [
-  { id: "pediatrics", name: bi("Pediatrics", "الأطفال"), color: "var(--chart-1)" },
-  { id: "dental", name: bi("Dental", "الأسنان"), color: "var(--chart-2)" },
-  { id: "cardiology", name: bi("Cardiology", "القلب"), color: "var(--chart-3)" },
-  { id: "eyes", name: bi("Eyes", "العيون"), color: "var(--chart-4)" },
-  { id: "dermatology", name: bi("Dermatology", "الجلدية"), color: "var(--chart-5)" },
-  { id: "family", name: bi("Family medicine", "طب الأسرة"), color: "var(--chart-1)" },
-]
+/** v13.2: the Clinics module's clinics (in Clinics-page order) — report filters never keep their own list. */
+export const CLINICS: Clinic[] = CLINIC_LIST.filter((c) => !c.archived).map((c, i) => ({ id: c.key, name: c.name, color: `var(--chart-${(i % 5) + 1})` }))
 
 export type Doctor = { id: string; name: Bi; clinic: string }
 export const DOCTORS: Doctor[] = [
-  { id: "khaled", name: bi("Dr. Khaled Mansour", "د. خالد منصور"), clinic: "cardiology" },
-  { id: "sami", name: bi("Dr. Sami Al-Otaibi", "د. سامي العتيبي"), clinic: "cardiology" },
-  { id: "zaki", name: bi("Dr. Ahmed Zaki", "د. أحمد زكي"), clinic: "pediatrics" },
-  { id: "hala", name: bi("Dr. Hala Nasser", "د. هالة ناصر"), clinic: "dermatology" },
+  { id: "khaled", name: bi("Dr. Khaled Mansour", "د. خالد منصور"), clinic: "cardio" },
+  { id: "sami", name: bi("Dr. Sami Al-Otaibi", "د. سامي العتيبي"), clinic: "cardio" },
+  { id: "zaki", name: bi("Dr. Ahmed Zaki", "د. أحمد زكي"), clinic: "peds" },
+  { id: "hala", name: bi("Dr. Hala Nasser", "د. هالة ناصر"), clinic: "derma" },
   { id: "lama", name: bi("Dr. Lama Al-Saud", "د. لمى آل سعود"), clinic: "dental" },
 ]
 

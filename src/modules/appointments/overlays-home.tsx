@@ -33,7 +33,7 @@ import { addHomeVisitRecord, recordsKeyOf } from "@/modules/records/store"
 import { isBlocked, fefo } from "@/modules/stock/rules"
 import { dispenseFromBatch, useBatches, useProduct } from "@/modules/stock/store"
 import { collectIntoCustody } from "@/modules/treasury/cash-store"
-import { addDays, hhmm, isClosed, NOW_MIN, SERVICES, TODAY, type Appointment, type HomeStatus } from "./data"
+import { addDays, hhmm, isClosed, NOW_MIN, servicesFor, TODAY, type Appointment, type HomeStatus } from "./data"
 import { homeTimeFree, mapsHref, useAddress } from "./home"
 import { roleOf, travelMin, useAddressText } from "./home-ui"
 import { KV, useFacts } from "./overlay-facts"
@@ -370,7 +370,7 @@ export function CompleteHomeVisitDialog({ a, onOpenChange }: { a: LiveAppointmen
     if (bad) return
     const done = stepTime(a, "completed")
     const at = `${a.date}T${hhmm(done)}`
-    const svc = SERVICES[a.doctor].find((s) => s.key === h.service)
+    const svc = servicesFor(a.doctor).find((s) => s.key === h.service)
     const pid = f.p?.id ?? ""
 
     // Stock: one dose off the batch she used.

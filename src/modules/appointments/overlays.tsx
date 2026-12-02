@@ -29,7 +29,7 @@ import { homeSlotsFor } from "./home"
 import { COPAY, KV, useFacts } from "./overlay-facts"
 import { CompleteHomeVisitDialog, HomeDetailsSheet } from "./overlays-home"
 import { STATUS_TONE } from "./calendar/agenda"
-import { addDays, doctorById, hhmm, isClosed, NOW_MIN, SERVICES, slotsFor, TODAY, type Appointment } from "./data"
+import { addDays, doctorById, hhmm, isClosed, NOW_MIN, servicesFor, slotsFor, TODAY, type Appointment } from "./data"
 import { MonthPicker, Slots } from "./new/new-appointment"
 import { useAppointmentActions, useAppointmentsOn, useTimeOff, type LiveAppointment } from "./store"
 
@@ -319,7 +319,7 @@ function CheckInDialog({ a, onOpenChange }: { a: LiveAppointment; onOpenChange: 
       {check("id", t("checkIn.id"))}
       {f.plan ? check("insurance", t("checkIn.insurance", { plan: f.plan })) : <p className="text-sm text-muted-foreground">{t("checkIn.noInsurance")}</p>}
       {check("contact", t("checkIn.contact"))}
-      <KV rows={[[t("checkIn.copay"), tf("feeValue", { n: f.plan ? COPAY : (SERVICES[a.doctor].find((s) => s.name.en === a.reason?.en)?.fee ?? 300) })]]} />
+      <KV rows={[[t("checkIn.copay"), tf("feeValue", { n: f.plan ? COPAY : (servicesFor(a.doctor).find((s) => s.name.en === a.reason?.en)?.fee ?? 300) })]]} />
       <RadioGroup value={pay} onValueChange={(v) => setPay(v as typeof pay)} className="gap-2" aria-label={t("checkIn.payLabel")}>
         {(["mada", "cash", "later"] as const).map((k) => (
           <RadioOption key={k} value={k} title={t(`checkIn.pay.${k}`)} />

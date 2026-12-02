@@ -41,13 +41,9 @@ function useSegmentTab(): ClinicTab {
   return (CLINIC_TABS as readonly string[]).includes(seg ?? "") ? (seg as ClinicTab) : "overview"
 }
 
-/** Appointments doctor ids for the clinic heads that Appointments knows (Book visit preselects them). */
-const APPT_DOCTOR: Record<string, string> = { peds: "az", dental: "so", cardio: "km", ortho: "hf" }
-
-/** Book visit → Appointments · New appointment (hidden when Appointments is off for the branch). */
+/** Book visit → Appointments · New appointment with this clinic chosen (v13.2: every clinic is bookable). */
 export function bookVisitHref(c: Clinic) {
-  const d = APPT_DOCTOR[c.key]
-  return d ? `/appointments/new?doctor=${d}` : "/appointments/new"
+  return `/appointments/new?clinic=${encodeURIComponent(c.key)}`
 }
 
 /**
@@ -111,18 +107,15 @@ export function ClinicPage({ actions, className, children }: { actions?: React.R
   )
 }
 
-/** Overview actions: Edit (→ Settings) · Book visit (→ Appointments, only when that module is on). */
+/**
+ * Overview actions: Book visit (→ Appointments, only when that module is on) · Edit (→ Settings). Passed to the header
+ * as one component, so it lists its buttons primary FIRST (the group lays them out primary-rightmost).
+ */
 export function OverviewActions() {
   const t = useTranslations("clinics.page")
   const c = useCurrentClinic()
   return (
     <>
-      <Button variant="outline" asChild>
-        <Link href={clinicHref(c.key, "settings")}>
-          <Icon name="edit-2" size={24} />
-          {t("edit")}
-        </Link>
-      </Button>
       <IfModule id="appointments">
         <Button asChild className={cn(isSettingUp(c) && "hidden")}>
           <Link href={bookVisitHref(c)}>
@@ -131,6 +124,12 @@ export function OverviewActions() {
           </Link>
         </Button>
       </IfModule>
+      <Button variant="outline" asChild>
+        <Link href={clinicHref(c.key, "settings")}>
+          <Icon name="edit-2" size={24} />
+          {t("edit")}
+        </Link>
+      </Button>
     </>
   )
 }
@@ -178,7 +177,8 @@ function ClinicTabs({ active, clinic }: { active: ClinicTab; clinic: Clinic }) {
   return (
     <nav ref={navRef} aria-label={t("tabsLabel")} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
       <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
-        {CLINIC_TABS.map((key) => {
+        {/* v13.2: Home care has no rooms (no Rooms tab); its Doctors tab is "Staff". */}
+        {CLINIC_TABS.filter((key) => key !== "rooms" || clinic.hasRooms).map((key) => {
           const on = key === active
           return (
             <Link
@@ -192,7 +192,9 @@ function ClinicTabs({ active, clinic }: { active: ClinicTab; clinic: Clinic }) {
                 "hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-xs"
               )}
             >
-              {key === "doctors" ? t("tabs.doctors", { n: clinic.doctors.length }) : t(`tabs.${key}`)}
+              {key === "doctors"
+                ? t(clinic.kind === "homecare" ? "tabs.staff" : "tabs.doctors", { n: clinic.doctors.length })
+                : t(`tabs.${key}`)}
             </Link>
           )
         })}

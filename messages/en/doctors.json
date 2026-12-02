@@ -30,7 +30,14 @@
     "all": "All",
     "in": "In clinic",
     "later": "Later today",
-    "away": "Away"
+    "away": "Away",
+    "role": "Role",
+    "allRoles": "All roles",
+    "roles": {
+      "doctor": "Doctors",
+      "nurse": "Nurses",
+      "therapist": "Therapists"
+    }
   },
   "card": {
     "patientsToday": "Patients today",

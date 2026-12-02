@@ -71,7 +71,17 @@ export type Doctor = {
   hoursHistory?: { until: string; week: Record<Weekday, Shift[]> }[]
   /** Set by Deactivate doctor: no slots after the last working day. */
   deactivation?: Deactivation
+  /**
+   * v13.2: who they are on the shared staff roster — a doctor (default), a nurse or a therapist — and whether they go
+   * to patients' homes (Appointments books their home visits; the Home care clinic lists them as staff).
+   */
+  staffRole?: StaffRole
+  doesHomeVisits?: boolean
 }
+
+export type StaffRole = "doctor" | "nurse" | "therapist"
+export const STAFF_ROLES: StaffRole[] = ["doctor", "nurse", "therapist"]
+export const staffRoleOf = (d: Pick<Doctor, "staffRole">): StaffRole => d.staffRole ?? "doctor"
 
 export type SystemRole = "doctor" | "head" | "director"
 export const SYSTEM_ROLES: SystemRole[] = ["doctor", "head", "director"]
@@ -368,7 +378,17 @@ const EXTRA: Extra[] = [
   ["oghamdi", bi("Dr. Omar Al-Ghamdi", "د. عمر الغامدي"), false, "peds", "104", "consultant", "in", 10, 14, "12:40", 238, "4.7"],
   ["mutlaq", bi("Dr. Rana Al-Mutlaq", "د. رنا المطلق"), true, "peds", "105", "specialist", "in", 9, 12, "11:30", 196, "4.8"],
   ["hdossari", bi("Dr. Hessa Al-Dossari", "د. حصة الدوسري"), true, "peds", "106", "specialist", "leave", 0, 0, "2027-01-06", 120, "4.6"],
+  // v13.2: the home-visit nurse and the physiotherapists join the shared roster (they were Appointments-only in v13.0).
+  ["pt", bi("Bandar Al-Harbi", "بندر الحربي"), false, "physio", "130", "specialist", "in", 7, 11, "11:30", 214, "4.8"],
+  ["qurashi", bi("Reem Al-Qurashi", "ريم القرشي"), true, "physio", "131", "specialist", "in", 5, 7, "12:15", 162, "4.7"],
+  ["nh", bi("Nurse Huda Al-Qahtani", "الممرضة هدى القحطاني"), true, "homecare", "—", "specialist", "in", 3, 6, "12:30", 138, "4.9"],
 ]
+/** v13.2: nurses and therapists (role, title and home visits); everyone else on the roster is a doctor. */
+const STAFF: Record<string, { role: StaffRole; title: Bi; home?: boolean; initials?: string; headOf?: string }> = {
+  pt: { role: "therapist", title: bi("Physiotherapist", "أخصائي علاج طبيعي"), home: true, initials: "BH", headOf: "physio" },
+  qurashi: { role: "therapist", title: bi("Physiotherapist", "أخصائية علاج طبيعي") },
+  nh: { role: "nurse", title: bi("Home-care nurse", "ممرضة رعاية منزلية"), home: true, initials: "HQ", headOf: "homecare" },
+}
 /** Status line overrides for the extra doctors (default leave text says "back 25 Nov"). */
 const EXTRA_STATUS: Record<string, Bi> = { hdossari: { en: "On leave · back 6 Jan", ar: "في إجازة · ترجع 6 يناير" } }
 /** Weekly hours that aren't the standard Sun–Thu day shift. */
@@ -384,6 +404,8 @@ const TITLES: Record<string, [string, string, string]> = {
   ortho: ["Orthopedics", "orthopedic surgeon", "عظام"],
   obgyn: ["OB/GYN", "obstetrician", "نساء وولادة"],
   peds: ["Pediatrics", "pediatrician", "أطفال"],
+  physio: ["Physiotherapy", "physiotherapist", "علاج طبيعي"],
+  homecare: ["Home care", "home-care nurse", "رعاية منزلية"],
 }
 const GRADE_AR: Record<Grade, [string, string]> = { consultant: ["استشاري", "استشارية"], specialist: ["أخصائي", "أخصائية"], resident: ["مقيم", "مقيمة"] }
 const titleOf = (clinic: string, grade: Grade, female: boolean): Bi => {
@@ -404,14 +426,15 @@ const initialsOf = (name: string) =>
 
 const OTHER: Base[] = EXTRA.map(([key, name, female, clinic, room, grade, status, seen, booked, next, visits, rating], i) => ({
   key,
-  initials: initialsOf(name.en),
+  initials: STAFF[key]?.initials ?? initialsOf(name.en),
   name,
-  title: titleOf(clinic, grade, female),
+  title: STAFF[key]?.title ?? titleOf(clinic, grade, female),
   grade,
   female,
   clinic,
   room,
   ...(key === "ghamdi" ? { headOf: "obgyn" } : {}),
+  ...(STAFF[key] ? { staffRole: STAFF[key].role, doesHomeVisits: !!STAFF[key].home, ...(STAFF[key].headOf ? { headOf: STAFF[key].headOf } : {}) } : {}),
   status,
   statusLabel: EXTRA_STATUS[key] ??
     (status === "in"
@@ -537,6 +560,14 @@ export const headOf = (clinic: string) => DOCTORS.find((d) => d.headOf === clini
 /** A clinic's doctors, head first. */
 export const doctorsIn = (clinic: string) =>
   DOCTORS.filter((d) => d.clinic === clinic).sort((a, b) => Number(b.headOf === clinic) - Number(a.headOf === clinic))
+/**
+ * v13.2: a clinic's bookable staff. Home care has no doctors of its own: its staff are everyone who does home visits
+ * (the nurse first, then the physiotherapist who also goes to homes).
+ */
+export const staffIn = (clinic: string, list: Doctor[] = DOCTORS) =>
+  clinic === "homecare"
+    ? list.filter((d) => d.doesHomeVisits).sort((a, b) => Number(b.headOf === clinic) - Number(a.headOf === clinic))
+    : list.filter((d) => d.clinic === clinic).sort((a, b) => Number(b.headOf === clinic) - Number(a.headOf === clinic))
 /** Appointments board doctor ids → roster keys (Book preselects these doctors). */
 export const APPT_DOCTOR_KEY: Record<"km" | "az" | "so" | "hf", string> = { km: "mansour", az: "zaki", so: "odeh", hf: "fares" }
 /** Doctor by English name (Clinics rows carry names). */

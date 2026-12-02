@@ -23,6 +23,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { HomeVisitsCard } from "@/modules/settings/home-visits"
 import { ClinicPage, useCurrentClinic } from "./clinic/frame"
 import {
   ALL_DOCTORS,
@@ -62,6 +63,8 @@ type Form = {
   whatsapp: string
   online: boolean
   walkIns: boolean
+  /** v13.2: "Offers home visits" (visit type Home visit; Physiotherapy has it on). */
+  home: boolean
   eyes: boolean
   dental: boolean
 }
@@ -82,6 +85,7 @@ function formOf(c: Clinic, placeText: string): Form {
     whatsapp: c.whatsapp,
     online: c.rules.online,
     walkIns: c.rules.walkIns,
+    home: c.visitTypes.includes("home"),
     eyes: c.specialtyTools.eyes,
     dental: c.specialtyTools.dental,
   }
@@ -115,6 +119,7 @@ function fieldsOf(f: Form, list: Clinic[], base: Clinic): Partial<Clinic> {
     ext: f.ext,
     whatsapp: f.whatsapp,
     rules: { ...base.rules, online: f.online, walkIns: f.walkIns },
+    visitTypes: [...base.visitTypes.filter((v) => v !== "home"), ...(f.home ? (["home"] as const) : [])],
     specialtyTools: { eyes: f.eyes, dental: f.dental },
   }
 }
@@ -211,6 +216,7 @@ function ClinicForm({
       <Widget title={t("booking")} description={t("bookingText")} className="gap-4 p-4 md:p-6">
         <SwitchCard label={t("online")} hint={t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
         <SwitchCard label={t("walkIns")} checked={form.walkIns} onCheckedChange={(v) => set("walkIns", v)} />
+        <SwitchCard label={t("home")} hint={t("homeText")} checked={form.home} onCheckedChange={(v) => set("home", v)} />
       </Widget>
       {isModuleEnabled("patients") && (eyesOn || dentalOn) && (
         <Widget title={t("tools")} description={t("toolsText")} className="gap-4 p-4 md:p-6">
@@ -273,6 +279,39 @@ export function ClinicSettingsPage() {
       </Button>
     </>
   )
+  const danger = (
+    <Widget title={t("danger")} description={t("dangerText")} className="gap-4 p-4 md:p-6">
+      <ButtonGroup stack="md">
+        {paused ? (
+          <Button variant="outline" onClick={resume}>
+            <Icon name="refresh" size={24} />
+            {t("resume")}
+          </Button>
+        ) : (
+          <Button variant="outline" onClick={() => setDialog("pause")}>
+            <Icon name="pause-circle" size={24} />
+            {t("pause")}
+          </Button>
+        )}
+        <Button variant="destructive" onClick={() => setDialog("archive")}>
+          <Icon name="archive" size={24} />
+          {t("archive")}
+        </Button>
+      </ButtonGroup>
+    </Widget>
+  )
+  // v13.2: Home care's settings are the branch's Home visits settings (area, fee bands, buffer, staff and services).
+  if (c.kind === "homecare")
+    return (
+      <ClinicPage>
+        <div className="flex flex-col gap-6">
+          <HomeVisitsCard />
+          {danger}
+        </div>
+        {dialog === "pause" && <PauseDialog clinic={c} onOpenChange={(o) => !o && setDialog(null)} />}
+        {dialog === "archive" && <ArchiveDialog clinic={c} onOpenChange={(o) => !o && setDialog(null)} />}
+      </ClinicPage>
+    )
   return (
     <ClinicPage
       actions={
@@ -293,27 +332,7 @@ export function ClinicSettingsPage() {
         set={set}
         errors={errors}
         heads={c.doctors.map((d) => ({ name: d.name, initials: d.initials }))}
-        danger={
-          <Widget title={t("danger")} description={t("dangerText")} className="gap-4 p-4 md:p-6">
-            <ButtonGroup stack="md">
-              {paused ? (
-                <Button variant="outline" onClick={resume}>
-                  <Icon name="refresh" size={24} />
-                  {t("resume")}
-                </Button>
-              ) : (
-                <Button variant="outline" onClick={() => setDialog("pause")}>
-                  <Icon name="pause-circle" size={24} />
-                  {t("pause")}
-                </Button>
-              )}
-              <Button variant="destructive" onClick={() => setDialog("archive")}>
-                <Icon name="archive" size={24} />
-                {t("archive")}
-              </Button>
-            </ButtonGroup>
-          </Widget>
-        }
+        danger={danger}
       />
       <MobileActionBar>{actions}</MobileActionBar>
       {dialog === "pause" && <PauseDialog clinic={c} onOpenChange={(o) => !o && setDialog(null)} />}

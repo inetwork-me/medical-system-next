@@ -112,7 +112,8 @@ export function RoomsBoardPage() {
   const t = useTranslations("clinics.board")
   const tr = useTranslations("clinics.rooms")
   const clinics = useClinics()
-  const rooms = clinics.flatMap((c) => c.rooms.map((r) => ({ c, r })))
+  // Home care has no rooms (v13.2): it stays off the board.
+  const rooms = clinics.filter((c) => c.hasRooms).flatMap((c) => c.rooms.map((r) => ({ c, r })))
   const floors = [...new Set(rooms.map(({ r }) => Number(r.number[0])))].sort()
   const name = (c: Clinic) => (t.has(`names.${c.key}` as "names.peds") ? t(`names.${c.key}` as "names.peds") : null)
   const { b } = useClinicText()

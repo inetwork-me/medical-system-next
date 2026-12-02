@@ -24,7 +24,12 @@ import { allPatients, filterPatients, patientById, patientDetails, type Patient 
 import { UnsavedDialog, useLeaveGuard } from "@/modules/patients/edit/leave-guard"
 import { useBookingLimits } from "@/modules/doctors/booking"
 import { useHomeVisits } from "@/lib/home-visits"
-import { addMonths, DOCTORS, doctorById, hhmm, HOME_STAFF, isClosed, isHomeStaff, monthCells, SERVICES, slotsFor, TODAY, VACCINE_SERVICES, type DoctorId } from "../data"
+import { useClinics } from "@/modules/clinics/store"
+import { isSettingUp, type Clinic, type VisitType } from "@/modules/clinics/data"
+import { useClinicText } from "@/modules/clinics/text"
+import { staffIn, staffRoleOf } from "@/modules/doctors/data"
+import { useDoctors } from "@/modules/doctors/store"
+import { addMonths, apptDoctorOf, doctorById, hhmm, isClosed, monthCells, rosterKeyOf, servicesFor, slotsFor, TODAY, VACCINE_SERVICES, type DoctorId } from "../data"
 import { areaCheck, homeSlotsFor, useAddresses } from "../home"
 import { AddAddressDialog, AreaNote, roleOf, useAddressText } from "../home-ui"
 import { useAppointmentActions, useAppointmentsOn, useTimeOff } from "../store"
@@ -34,8 +39,8 @@ const GUARDIAN: Record<string, { en: string; ar: string }> = { "004891": { en: "
 const BALANCE: Record<string, number> = { "004891": 180 }
 const COPAY = 50
 
-export type NewAppointmentInitial = { patient?: string; doctor?: string; date?: string }
-type Visit = "inPerson" | "telehealth" | "home"
+export type NewAppointmentInitial = { patient?: string; doctor?: string; clinic?: string; date?: string }
+type Visit = VisitType
 
 /**
  * Appointments · New appointment (+ Conflict) · 1440 / 768 / 390: four numbered cards — Patient (search, picked
@@ -54,24 +59,42 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
   const timeOff = useTimeOff()
   const { book } = useAppointmentActions()
 
-  // Home visits (v13.0): per-branch settings decide whether Visit type offers Home visit, and which staff / services.
+  /*
+   * v13.2 · One clinic list: Clinic = the Clinics module's clinics (this session's edits included), in Clinics-page
+   * order. Paused clinics show disabled with their pause note; archived ones and new clinics still setting up don't show.
+   * Doctor / staff = the clinic's staff from the shared roster; Visit type = the types the clinic offers, with Home visit
+   * only while Home visits is on for the branch (v13.0 settings: allowed staff and services).
+   */
   const hv = useHomeVisits()
-  const homeStaff = hv.enabled ? HOME_STAFF.filter((d) => hv.staff.includes(d.id)) : []
-  const homeOn = homeStaff.length > 0
-  const servicesOf = (id: DoctorId) => {
-    if (!isHomeStaff(id)) return SERVICES[id]
-    const ok = SERVICES[id].filter((s) => hv.services.includes(s.key))
-    return ok.length ? ok : SERVICES[id]
+  const clinics = useClinics()
+  const roster = useDoctors()
+  const ct = useClinicText()
+  const homeOk = (key: string) => hv.enabled && hv.staff.includes(key)
+  const staffOf = (c: Clinic, v: Visit) => staffIn(c.key, roster).filter((d) => d.active && (v !== "home" || (!!d.doesHomeVisits && homeOk(d.key))))
+  const typesOf = (c: Clinic): Visit[] => c.visitTypes.filter((v) => staffOf(c, v).length > 0)
+  const bookable = clinics.filter((c) => !isSettingUp(c) && typesOf(c).length > 0)
+  const isOpen = (c: Clinic) => c.status !== "paused"
+  const servicesOf = (id: DoctorId, v: Visit, c: Clinic | undefined) => {
+    if (v !== "home") return servicesFor(id, c)
+    const all = servicesFor(id)
+    const ok = all.filter((s) => hv.services.includes(s.key))
+    return ok.length ? ok : all
   }
-  const startHome = homeOn && homeStaff.some((d) => d.id === initial.doctor)
-  const startDoctor = (startHome ? initial.doctor : DOCTORS.find((d) => d.id === initial.doctor)?.id ?? "az") as DoctorId
+  const fromDoctor = initial.doctor ? roster.find((d) => d.key === rosterKeyOf(initial.doctor ?? ""))?.clinic : undefined
+  const startClinic = (bookable.find((c) => isOpen(c) && c.key === (initial.clinic ?? fromDoctor)) ?? bookable.find(isOpen) ?? bookable[0])?.key ?? ""
   const [patient, setPatient] = React.useState<Patient | null>(() => (initial.patient ? patientById(initial.patient) ?? null : null))
-  const [doctor, setDoctor] = React.useState<DoctorId>(startDoctor)
-  const [service, setService] = React.useState(servicesOf(startDoctor)[0].key)
-  const [visitPick, setVisit] = React.useState<Visit>(startHome ? "home" : "inPerson")
-  // Home visits switched off for the branch: Visit type falls back to In person · Telehealth, nothing else changes.
-  const visit: Visit = visitPick === "home" && !homeOn ? "inPerson" : visitPick
+  const [clinicKey, setClinicKey] = React.useState(startClinic)
+  const [doctorPick, setDoctor] = React.useState<DoctorId | undefined>(initial.doctor)
+  const [servicePick, setService] = React.useState<string | undefined>(undefined)
+  const [visitPick, setVisit] = React.useState<Visit>("inPerson")
+  const clinic = bookable.find((c) => c.key === clinicKey) ?? bookable.find(isOpen) ?? bookable[0]
+  const types: Visit[] = clinic ? typesOf(clinic) : ["inPerson"]
+  // The clinic decides the visit types (Home care: Home visit only). Home visits off for the branch → no Home visit.
+  const visit: Visit = types.includes(visitPick) ? visitPick : types[0]
   const home = visit === "home"
+  const staff = (clinic ? staffOf(clinic, visit) : []).map(apptDoctorOf)
+  const doctor: DoctorId = staff.find((d) => d.id === doctorPick)?.id ?? staff[0]?.id ?? "az"
+  const doctorsOnly = (clinic ? staffIn(clinic.key, roster) : []).every((d) => staffRoleOf(d) === "doctor")
   const [date, setDate] = React.useState(initial.date && initial.date >= TODAY ? initial.date : TODAY)
   const [time, setTime] = React.useState<number | null>(null)
   const [urgent, setUrgent] = React.useState(false)
@@ -82,8 +105,9 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
   const [tried, setTried] = React.useState(false)
 
   const doc = doctorById(doctor)
-  const services = servicesOf(doctor)
-  const svc = services.find((s) => s.key === service) ?? services[0]
+  const services = servicesOf(doctor, visit, clinic)
+  const svc = services.find((s) => s.key === servicePick) ?? services[0] ?? { key: "consultation", name: { en: "Consultation", ar: "استشارة" }, minutes: 30, fee: 0 }
+  const service = svc.key
   const docName = bi(doc.name, locale)
   const leave = timeOff.find((o) => o.doctor === doctor && o.from <= date && o.to >= date)
   const clinicLimits = useBookingLimits()
@@ -111,15 +135,20 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
 
   const pickDoctor = (id: DoctorId) => {
     setDoctor(id)
-    setService(servicesOf(id)[0].key)
+    setService(undefined)
     setTime(null)
     setUrgent(false)
   }
-  /** Visit type and clinic move together: Home visit = clinic "Home care" with its nurse / therapist. */
+  const pickClinic = (key: string) => {
+    setClinicKey(key)
+    pickDoctor("")
+  }
+  /** v13.2: Visit type stays inside the clinic (a Physiotherapy home session stays under Physiotherapy). */
   const pickVisit = (v: Visit) => {
-    if (v === "home" && !isHomeStaff(doctor)) pickDoctor(homeStaff[0].id)
-    if (v !== "home" && isHomeStaff(doctor)) pickDoctor("az")
     setVisit(v)
+    setService(undefined)
+    setTime(null)
+    setUrgent(false)
   }
   const pickDate = (d: string) => {
     setDate(d)
@@ -270,36 +299,32 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
                 <div className="grid gap-4 @min-[30rem]/svc:grid-cols-2">
                   <Field label={t("service.clinic")} required>
                     {(p) => (
-                      <Select
-                        value={home ? "home" : doctor}
-                        onValueChange={(v) => {
-                          if (v === "home") return pickVisit("home")
-                          pickDoctor(v as DoctorId)
-                          if (home) setVisit("inPerson")
-                        }}
-                      >
+                      <Select value={clinic?.key} onValueChange={pickClinic}>
                         <SelectTrigger {...p} className="w-full">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {DOCTORS.map((d) => (
-                            <SelectItem key={d.id} value={d.id}>
-                              {bi(d.clinic, locale)}
-                            </SelectItem>
-                          ))}
-                          {homeOn && <SelectItem value="home">{bi(homeStaff[0].clinic, locale)}</SelectItem>}
+                          {bookable.map((c) => {
+                            const ty = typesOf(c)
+                            const meta = !isOpen(c) ? ct.status(c) : ty.includes("home") ? (ty.length === 1 ? t("service.homeOnly") : t("service.homeToo")) : undefined
+                            return (
+                              <SelectItem key={c.key} value={c.key} disabled={!isOpen(c)} meta={meta}>
+                                {bi(c.name, locale)}
+                              </SelectItem>
+                            )
+                          })}
                         </SelectContent>
                       </Select>
                     )}
                   </Field>
-                  <Field label={home ? th("staff") : t("service.doctor")} required>
+                  <Field label={home || !doctorsOnly ? th("staff") : t("service.doctor")} required>
                     {(p) => (
                       <Select value={doctor} onValueChange={(v) => pickDoctor(v as DoctorId)}>
                         <SelectTrigger {...p} className="w-full">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {(home ? homeStaff : DOCTORS).map((d) => (
+                          {staff.map((d) => (
                             <SelectItem key={d.id} value={d.id}>
                               {bi(d.name, locale)}
                             </SelectItem>
@@ -338,11 +363,7 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
                       aria-labelledby="visit-type"
                       value={visit}
                       onValueChange={pickVisit}
-                      options={[
-                        { value: "inPerson", label: t("service.inPerson") },
-                        { value: "telehealth", label: t("service.telehealth") },
-                        ...(homeOn ? [{ value: "home" as const, label: th("visit") }] : []),
-                      ]}
+                      options={types.map((v) => ({ value: v, label: v === "home" ? th("visit") : t(`service.${v}`) }))}
                     />
                   </div>
                 </div>

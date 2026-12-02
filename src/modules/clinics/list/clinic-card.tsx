@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/ds/status-badge"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
+import { staffIn, staffRoleOf } from "@/modules/doctors/data"
 import { LONG_WAIT, type Clinic } from "../data"
 import { clinicHref } from "../href"
 import { ClinicTile, StatBox } from "../parts"
@@ -24,6 +25,12 @@ export function ClinicCard({ clinic: c }: { clinic: Clinic }) {
   const { t, b, min, place, status } = useClinicText()
   const href = clinicHref(c.key)
   const paused = c.status === "paused"
+  // v13.2 (Figma · Clinic Card · Home care): visits today / on the way / left today / staff.
+  const home = c.kind === "homecare"
+  const seenLabel = home ? t("card.visitsToday") : t("card.seenToday")
+  // A clinic whose staff are all therapists (Physiotherapy) counts "Therapists".
+  const staff = staffIn(c.key)
+  const therapists = staff.length > 0 && staff.every((d) => staffRoleOf(d) === "therapist")
   return (
     <article className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-5" aria-label={b(c.name)}>
       <div className="flex items-center gap-3">
@@ -61,7 +68,7 @@ export function ClinicCard({ clinic: c }: { clinic: Clinic }) {
         <>
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-muted-foreground">{t("card.seenToday")}</span>
+              <span className="text-muted-foreground">{seenLabel}</span>
               <span className="font-medium text-foreground tabular-nums" dir="ltr">
                 {c.today.seen} / {c.today.booked}
               </span>
@@ -69,17 +76,21 @@ export function ClinicCard({ clinic: c }: { clinic: Clinic }) {
             <Progress
               value={c.today.booked ? (c.today.seen / c.today.booked) * 100 : 0}
               className="h-1.5"
-              aria-label={t("card.seenToday")}
+              aria-label={seenLabel}
             />
           </div>
           <div className="flex gap-2">
-            <StatBox label={t("card.waiting")} value={c.today.waiting} />
-            <StatBox
-              label={t("card.avgWait")}
-              value={min(c.today.avgWait)}
-              valueClassName={cn(c.today.avgWait > LONG_WAIT && "text-warning-soft-foreground")}
-            />
-            <StatBox label={t("card.doctors")} value={c.doctorCount} />
+            <StatBox label={home ? t("card.onTheWay") : t("card.waiting")} value={c.today.waiting} />
+            {home ? (
+              <StatBox label={t("card.leftToday")} value={c.today.avgWait} />
+            ) : (
+              <StatBox
+                label={t("card.avgWait")}
+                value={min(c.today.avgWait)}
+                valueClassName={cn(c.today.avgWait > LONG_WAIT && "text-warning-soft-foreground")}
+              />
+            )}
+            <StatBox label={t(home ? "card.staff" : therapists ? "card.therapists" : "card.doctors")} value={c.doctorCount} />
           </div>
         </>
       )}

@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button"
 import { ExportDialog } from "../calendar/export"
 import { DOCTORS, TODAY } from "../data"
 import { AppointmentsFrame } from "../frame"
+import { useClinics } from "@/modules/clinics/store"
 import { useAppointmentsOn } from "../store"
 import {
   BY_TYPE,
@@ -116,6 +117,7 @@ function ReportShell({ report, csv, children }: { report: ReportKey; csv: (c: Ct
     n: (v) => format.number(Math.round(v), "integer"),
     range: dates.dayRange(p.from, p.to),
   }
+  const liveClinics = useClinics()
   const clinicDoctors = RDOCTORS.filter((d) => f.clinic === "all" || d.clinic === f.clinic)
 
   const exportCsv = () => {
@@ -168,7 +170,7 @@ function ReportShell({ report, csv, children }: { report: ReportKey; csv: (c: Ct
             label: t("filter.clinic"),
             value: f.clinic,
             onChange: (v) => setF((s) => ({ ...s, clinic: v as Filters["clinic"], doctor: "all" })),
-            options: [{ value: "all", label: t("filter.allClinics") }, ...CLINICS.map((c) => ({ value: c.key, label: bi(c.name, locale) }))],
+            options: [{ value: "all", label: t("filter.allClinics") }, ...liveClinics.map((c) => ({ value: c.key, label: bi(c.name, locale) }))],
           },
           {
             label: t("filter.doctor"),
@@ -202,7 +204,7 @@ export function AppointmentsReport({ report }: { report: ReportKey }) {
 
 /* ================================================================== helpers */
 
-const CLINIC_COLOR: Record<ClinicKey, string> = { cardiology: "bg-chart-1", pediatrics: "bg-chart-2", orthopedics: "bg-chart-4", dental: "bg-chart-3" }
+const CLINIC_COLOR: Record<ClinicKey, string> = { cardio: "bg-chart-1", peds: "bg-chart-2", ortho: "bg-chart-4", dental: "bg-chart-3" }
 const pct = (v: number, digits = 0) => `${v.toFixed(digits)}%`
 
 function DoctorCell({ d }: { d: ReportDoctor }) {
@@ -210,7 +212,7 @@ function DoctorCell({ d }: { d: ReportDoctor }) {
   return (
     <span className="flex min-w-0 flex-col">
       <span className="truncate">{bi(d.name, locale)}</span>
-      <span className="truncate text-xs text-muted-foreground">{bi(CLINICS.find((c) => c.key === d.clinic)!.name, locale)}</span>
+      <span className="truncate text-xs text-muted-foreground">{bi(CLINICS.find((c) => c.key === d.clinic)?.name ?? { en: d.clinic, ar: d.clinic }, locale)}</span>
     </span>
   )
 }
@@ -301,7 +303,7 @@ function VolumeBody() {
       </ReportCard>
       <Grid2>
         <ReportCard title={t("volume.byClinic")} description={t("volume.byClinicSub", { n: n(total) })}>
-          <HBars rows={clinics.map(({ c, v }) => ({ key: c.key, label: bi(c.name, locale), value: n(v), amount: v, color: CLINIC_COLOR[c.key] }))} vmax={cmax * 1.1} />
+          <HBars rows={clinics.map(({ c, v }) => ({ key: c.key, label: bi(c.name, locale), value: n(v), amount: v, color: CLINIC_COLOR[c.key] ?? "bg-chart-5" }))} vmax={cmax * 1.1} />
         </ReportCard>
         <ReportCard title={t("volume.byType")} description={t("volume.byTypeSub")}>
           <HBars rows={types.map(({ k, v }) => ({ key: k, label: t(`volume.type.${k}`), value: n(v), amount: v, color: k === "telehealth" ? "bg-chart-2" : "bg-chart-1" }))} vmax={tmax * 1.02} />
@@ -317,7 +319,7 @@ function VolumeBody() {
             return (
               <Item
                 title={bi(d.name, locale)}
-                sub={t("volume.item", { clinic: bi(CLINICS.find((c) => c.key === d.clinic)!.name, locale), booked: n(v.booked * factor), noShow: n(v.noShow * factor) })}
+                sub={t("volume.item", { clinic: bi(CLINICS.find((c) => c.key === d.clinic)?.name ?? { en: d.clinic, ar: d.clinic }, locale), booked: n(v.booked * factor), noShow: n(v.noShow * factor) })}
                 end={pct((v.completed / v.booked) * 100)}
               />
             )

@@ -20,8 +20,8 @@ import { CATEGORIES, type Category } from "@/modules/stock/data"
 import { useBatches, useProducts } from "@/modules/stock/store"
 import { person } from "@/modules/treasury/data"
 import { CancelReceiptDialog } from "./request-dialogs"
-import { HOME_BRANCH, NURSES_FEE, PAST_RECEIPTS, REGISTER, PRICE_LISTS, QUOTE_VALID_DAYS, SALES_TODAY, type Account, type Customer, type Offer, type Order, type Plan, type Rx, type Subscription } from "./data"
-import { addDays, addMonths, dispenseSplit, offerState, orderTotal, pointsUsable, pointsValue, rxMoney, tierOf, creditBlock } from "./rules"
+import { HOME_BRANCH, PAST_RECEIPTS, REGISTER, PRICE_LISTS, SALES_TODAY, type Account, type Customer, type Offer, type Order, type Plan, type Rx, type Subscription } from "./data"
+import { addDays, addMonths, dispenseSplit, offerState, orderTotal, pointsUsable, pointsValue, rxMoney, tierOf } from "./rules"
 import {
   addAccount,
   addOffer,
@@ -32,7 +32,6 @@ import {
   pauseSub,
   refillNow,
   refundReceipt,
-  sendQuote,
   setCartCustomer,
   setLoyalty,
   setPrices,
@@ -514,69 +513,6 @@ export function PauseDialog({ onOpenChange, sub, customer, planName, pct }: Open
 }
 
 /* ------------------------------------------------------------------ New quote */
-
-export function QuoteDialog({ onOpenChange, account }: Open & { account: Account }) {
-  const t = useTranslations("sales.dialog.quote")
-  const tt = useTranslations("sales.toast")
-  const { money, b, ar } = useSalesText()
-  const [itemId, setItemId] = React.useState(account.prices.find((p) => p.id === "flu")?.id ?? account.prices[0]?.id)
-  const [qty, setQty] = React.useState("600")
-  const [nurses, setNurses] = React.useState(false)
-  const [tried, setTried] = React.useState(false)
-  const item = account.prices.find((p) => p.id === itemId)
-  const n = parseWhole(qty)
-  const errQty = !(n >= 1) ? t("errQty") : undefined
-  const total = round2((item?.theirs ?? 0) * (n || 0) + (nurses ? NURSES_FEE : 0))
-  const blocked = creditBlock(account)
-  const orders = account.contacts.find((c) => c.kind === "orders")
-  const send = () => {
-    setTried(true)
-    if (errQty || !item) return
-    const title = { en: `${b(item.name)} × ${num(n)}`, ar: `${item.name.ar} × ${num(n)}` }
-    const id = sendQuote(account.id, { title: { en: title.en, ar: title.ar }, total })
-    toast.success(tt("quoteSent", { id: ltr(id ?? "") }), { description: tt("quoteSentText", { name: orders ? (ar ? orders.nameAr : orders.name) : b(account.short) }) })
-    onOpenChange(false)
-  }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: send, label: t("send") })
-  return (
-    <ResponsiveDialog open onOpenChange={onOpenChange} icon="document-text" title={t("title", { name: b(account.short) })} description={t("sub")} width="sm:max-w-140" {...a}>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t("item")} required>
-          {(c) => (
-            <Select value={itemId} onValueChange={setItemId}>
-              <SelectTrigger {...c} className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {account.prices.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>
-                    {b(p.name)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        </Field>
-        <Field label={t("qty")} required error={tried ? errQty : undefined}>
-          <Input inputMode="numeric" dir="ltr" value={qty} onChange={(e) => setQty(e.target.value)} />
-        </Field>
-      </div>
-      <KvRows
-        boxed
-        rows={[
-          [t("theirs"), t("theirsText", { price: money(item?.theirs ?? 0), qty: num(n || 0) })],
-          [t("total"), t("totalText", { amount: money(total, { whole: true }) })],
-          [t("valid"), t("validText", { n: QUOTE_VALID_DAYS })],
-        ]}
-      />
-      <CheckRow checked={nurses} onChange={setNurses}>
-        {t("nurses", { amount: money(NURSES_FEE, { whole: true }) })}
-      </CheckRow>
-      {blocked && <Note tone="warning">{t("blocked", { name: b(account.short) })}</Note>}
-      {tried && errQty && <Note tone="destructive">{t("errFix")}</Note>}
-    </ResponsiveDialog>
-  )
-}
 
 /* ------------------------------------------------------------------ Add account */
 

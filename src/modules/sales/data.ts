@@ -600,8 +600,38 @@ export const SUBSCRIPTIONS: Subscription[] = [
 
 export type PriceItem = { id: string; name: Bi; list: number; theirs: number }
 export type Contact = { name: string; nameAr: string; initials: string; role: Bi; kind: "orders" | "finance" }
-export type QuoteStatus = "waiting" | "accepted" | "expired"
-export type Quote = { id: string; title: Bi; total: number; sent: string; status: QuoteStatus }
+/** draft · waiting (sent: "Waiting for them") · approval (a line under the price list waits for a discount OK) · accepted · declined · expired · cancelled. */
+export type QuoteStatus = "draft" | "waiting" | "approval" | "accepted" | "declined" | "expired" | "cancelled"
+export type QuoteUnit = "each" | "person" | "day" | "visit"
+/** v12.4 quote line: from the catalogue (their price list, a service or a Stock product) or a custom line. */
+export type QuoteLine = {
+  kind: "catalogue" | "custom"
+  /** Catalogue ref: price-list item id, service id or Stock product id. */
+  ref?: string
+  name: Bi
+  unit?: QuoteUnit
+  qty: number
+  unitPrice: number
+  /** Their price-list price (when the item is on their list) and the list price, for the "Their price … · list …" line. */
+  theirs?: number
+  list?: number
+  vat: boolean
+}
+export type Quote = {
+  id: string
+  title: Bi
+  total: number
+  sent: string
+  status: QuoteStatus
+  validDays?: number
+  lines?: QuoteLine[]
+  extra?: { type: "pct" | "amount"; value: number }
+  notes?: string
+  version?: number
+  cancelReason?: string
+  /** The discount request a quote waits on (Treasury › Requests). */
+  requestId?: string
+}
 export type Account = {
   id: string
   name: Bi
@@ -624,6 +654,10 @@ export type Account = {
   quotes: Quote[]
   /** Earlier orders (before this demo's order list). */
   history?: { id: string; title: Bi; total: number; date: string; status: OrderStatus }[]
+  /** v12.4: inactive = no new quotes or orders; statements and collections continue. */
+  status?: "active" | "inactive"
+  /** Customer since (YYYY-MM). */
+  since?: string
 }
 const NAJD_PRICES: PriceItem[] = [
   { id: "kit", name: { en: "First-aid kit · workplace", ar: "شنطة إسعافات · مكاتب" }, list: 145, theirs: 120 },
@@ -634,6 +668,7 @@ const BANK: Bi = { en: "by bank transfer", ar: "تحويل بنكي" }
 export const ACCOUNTS: Account[] = [
   {
     id: "najd",
+    since: "2024-01",
     name: { en: "Najd Logistics Co.", ar: "شركة نجد للخدمات اللوجستية" },
     short: { en: "Najd Logistics", ar: "نجد" },
     about: { en: "Staff wellness · 1,400 staff", ar: "صحة الموظفين · 1,400 موظف" },
@@ -652,11 +687,24 @@ export const ACCOUNTS: Account[] = [
       { name: "Lina Khalil", nameAr: "لينا خليل", initials: "LK", role: { en: "Finance · invoices", ar: "المالية · الفواتير" }, kind: "finance" },
     ],
     prices: NAJD_PRICES,
-    quotes: [{ id: "QT-2611-007", title: { en: "Flu vaccines for 600 staff", ar: "لقاح إنفلونزا لـ600 موظف" }, total: 42000, sent: "2026-11-20", status: "waiting" }],
+    quotes: [
+      {
+        id: "QT-2611-007",
+        title: { en: "Flu vaccines for 600 staff", ar: "لقاح إنفلونزا لـ600 موظف" },
+        total: 42000,
+        sent: "2026-11-20",
+        status: "waiting",
+        validDays: 30,
+        // The design lists this sent quote at SAR 42,000 = 600 × 70.00, so its line is stored without VAT to keep that total.
+        lines: [{ kind: "catalogue", ref: "flu", name: { en: "Flu vaccine · per person", ar: "لقاح الإنفلونزا · للشخص" }, qty: 600, unitPrice: 70, theirs: 70, list: 95, vat: false }],
+        version: 1,
+      },
+    ],
     history: [{ id: "SO-2610-0388", title: { en: "Annual check-ups · 80 staff", ar: "الفحص السنوي · 80 موظف" }, total: 28800, date: "2026-10-14", status: "paid" }],
   },
   {
     id: "school",
+    since: "2023-09",
     name: { en: "Riyadh International School", ar: "مدرسة الرياض العالمية" },
     short: { en: "Riyadh International School", ar: "مدرسة الرياض العالمية" },
     about: { en: "First-aid and nurse room", ar: "الإسعافات وغرفة الممرضة" },
@@ -682,6 +730,7 @@ export const ACCOUNTS: Account[] = [
   },
   {
     id: "waha",
+    since: "2024-05",
     name: { en: "Al Waha Hotels", ar: "فنادق الواحة" },
     short: { en: "Al Waha Hotels", ar: "فنادق الواحة" },
     about: { en: "Guest clinic supplies", ar: "مستلزمات عيادة النزلاء" },
@@ -707,6 +756,7 @@ export const ACCOUNTS: Account[] = [
   },
   {
     id: "saha",
+    since: "2023-03",
     name: { en: "Saha Home Care", ar: "صحة للرعاية المنزلية" },
     short: { en: "Saha Home Care", ar: "صحة للرعاية المنزلية" },
     about: { en: "Nursing supplies · resells", ar: "مستلزمات تمريض · يعيد البيع" },
@@ -742,6 +792,9 @@ export const PRICE_LISTS: Bi[] = [
 ]
 export const NEXT_QUOTE = 8
 export const QUOTE_VALID_DAYS = 30
+export const QUOTE_VALID_OPTIONS = [7, 14, 30, 60]
+export const QUOTE_UNITS: QuoteUnit[] = ["each", "person", "day", "visit"]
+export const VAT_RATE = 0.15
 export const NURSES_FEE = 2000
 
 /* ------------------------------------------------------------------ offers and loyalty */

@@ -8,16 +8,68 @@ import { Link } from "@/i18n/navigation"
 import { cn } from "@/lib/utils"
 import { PageTitle } from "@/components/shell/page-title"
 import { PageContainer, PageHeader } from "@/components/shell/page"
+import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
-import { ACCOUNTS, ACCOUNT_FIGURES, SALES_TODAY } from "./data"
+import { ACCOUNTS, ACCOUNT_FIGURES, SALES_TODAY, type Account, type Quote } from "./data"
 import { accountState, creditBlock, orderTotal } from "./rules"
-import { useAccount, useAccounts, useOrders } from "./store"
-import { AddAccountDialog, PricesDialog, QuoteDialog } from "./dialogs"
+import { hasHistory, setAccountStatus, useAccount, useAccounts, useOrders } from "./store"
+import { AddAccountDialog, PricesDialog } from "./dialogs"
+import { CancelQuoteDialog, QuoteBuilder, QuoteMenu, quoteShownStatus } from "./quotes"
+import { DeactivateAccountDialog, DeleteAccountDialog, EditAccountDialog } from "./account-dialogs"
 import { ACCOUNTS_HREF, MobilePageBar, SalesFrame, accountHref, orderHref, salesCan } from "./frame"
 import { AccountBadge, Bar, Card, Initials, KvRows, Latin, MiniStat, StatGrid, MobileList, MobileRow, Note, OrderStatusBadge, QuoteBadge, Table, TD, ltr, num, useSalesText } from "./parts"
+
+/* ================================================================== Account actions (v12.4) */
+
+type AcctDlg = { kind: "quote" | "edit" | "deactivate" | "delete"; account: Account } | null
+
+/**
+ * The account's actions: New quote (active accounts) · Edit account · Deactivate account (red) — or Turn back on when
+ * it's inactive, or Delete account (red) when it has no quotes, no orders and a zero balance.
+ */
+function useAccountActions(set: (d: AcctDlg) => void) {
+  const t = useTranslations("sales.biz.amenu")
+  const tt = useTranslations("sales.biz.acctToast")
+  const { b } = useSalesText()
+  const orders = useOrders()
+  const canManage = salesCan("edit")
+  const canQuote = salesCan("create")
+  return (a: Account, opts: { open?: boolean; quote?: boolean } = {}): ActionItem[] => {
+    const inactive = a.status === "inactive"
+    const items: (ActionItem | false)[] = [
+      !!opts.open && { key: "open", icon: "export", label: t("open"), href: accountHref(a.id) },
+      !!opts.quote && canQuote && !inactive && { key: "quote", icon: "document-text", label: t("newQuote"), onSelect: () => set({ kind: "quote", account: a }) },
+      canManage && { key: "edit", icon: "edit-2", label: t("edit"), onSelect: () => set({ kind: "edit", account: a }) },
+      canManage &&
+        (inactive
+          ? {
+              key: "on",
+              icon: "repeat",
+              label: t("reactivate"),
+              onSelect: () => {
+                setAccountStatus(a.id, "active")
+                toast.success(tt("reactivated"), { description: tt("reactivatedText", { name: b(a.short) }) })
+              },
+            }
+          : !hasHistory(a, orders)
+            ? { key: "delete", icon: "trash", label: t("delete"), destructive: true, onSelect: () => set({ kind: "delete", account: a }) }
+            : { key: "off", icon: "pause-circle", label: t("deactivate"), destructive: true, onSelect: () => set({ kind: "deactivate", account: a }) }),
+    ]
+    return items.filter((x): x is ActionItem => !!x)
+  }
+}
+
+function AccountDialogs({ dlg, close }: { dlg: AcctDlg; close: () => void }) {
+  if (!dlg) return null
+  const on = (o: boolean) => !o && close()
+  if (dlg.kind === "quote") return <QuoteBuilder account={dlg.account} onOpenChange={on} />
+  if (dlg.kind === "edit") return <EditAccountDialog account={dlg.account} onOpenChange={on} />
+  if (dlg.kind === "deactivate") return <DeactivateAccountDialog account={dlg.account} onOpenChange={on} />
+  return <DeleteAccountDialog account={dlg.account} onOpenChange={on} />
+}
 
 /* ================================================================== List */
 
@@ -29,6 +81,9 @@ export function AccountsTab() {
   const { b, money } = useSalesText()
   const accounts = useAccounts()
   const [adding, setAdding] = React.useState(false)
+  const tm = useTranslations("sales.biz.amenu")
+  const [dlg, setDlg] = React.useState<AcctDlg>(null)
+  const actions = useAccountActions(setDlg)
   // Tiles: the design's figures for all 14 accounts, moved by this session's new accounts and quotes.
   const added = accounts.length - ACCOUNTS.length
   const quotesNow = accounts.reduce((n, a) => n + a.quotes.filter((q) => q.status === "waiting").length, 0)
@@ -52,7 +107,7 @@ export function AccountsTab() {
           <MiniStat label={t("overdue")} value={money(overdue.reduce((n, a) => n + a.balance, 0), { whole: true })} caption={overdue.length ? t("overdueN", { n: overdue.length }) : undefined} tone="destructive" />
           <MiniStat label={t("quotes")} value={num(ACCOUNT_FIGURES.openQuotes + quotesNow - quotesSeed)} />
         </StatGrid>
-        <Table head={[t("account"), t("limit"), t("balance"), t("status"), <span key="a" className="sr-only">{ta("open")}</span>]} cols={[undefined, "w-[15%]", "w-[15%]", "w-[18%]", "w-[96px]"]}>
+        <Table head={[t("account"), t("limit"), t("balance"), t("status"), <span key="a" className="sr-only">{ta("open")}</span>]} cols={[undefined, "w-[15%]", "w-[15%]", "w-[18%]", "w-[114px]"]}>
           {accounts.map((a) => (
             <tr key={a.id}>
               <td className={TD}>
@@ -67,9 +122,21 @@ export function AccountsTab() {
                 <AccountBadge state={accountState(a)} />
               </td>
               <td className={cn(TD, "text-end")}>
-                <Button variant="outline" size="sm" asChild>
-                  <Link href={accountHref(a.id)}>{ta("open")}</Link>
-                </Button>
+                <div className="flex items-center justify-end gap-1.5">
+                  <Button variant="outline" size="sm" asChild>
+                    <Link href={accountHref(a.id)}>{ta("open")}</Link>
+                  </Button>
+                  <ActionMenu
+                    title={b(a.short)}
+                    width="w-57"
+                    trigger={
+                      <Button variant="outline" size="icon" className="size-8" aria-label={tm("more")}>
+                        <Icon name="more" size={18} />
+                      </Button>
+                    }
+                    groups={[actions(a, { open: true, quote: true })]}
+                  />
+                </div>
               </td>
             </tr>
           ))}
@@ -81,6 +148,7 @@ export function AccountsTab() {
         </MobileList>
       </Card>
       {adding && <AddAccountDialog onOpenChange={setAdding} />}
+      <AccountDialogs dlg={dlg} close={() => setDlg(null)} />
     </SalesFrame>
   )
 }
@@ -100,6 +168,11 @@ export function AccountPage() {
   const orders = useOrders()
   const [dlg, setDlg] = React.useState<"quote" | "prices" | null>(null)
   const close = (o: boolean) => !o && setDlg(null)
+  const tm = useTranslations("sales.biz.amenu")
+  const tb = useTranslations("sales.biz")
+  const [acctDlg, setAcctDlg] = React.useState<AcctDlg>(null)
+  const [quoteDlg, setQuoteDlg] = React.useState<{ kind: "edit" | "cancel"; quote: Quote } | null>(null)
+  const actions = useAccountActions(setAcctDlg)
   const crumbs = [
     { label: tn("sales"), href: "/sales" },
     { label: tp("accounts"), href: ACCOUNTS_HREF },
@@ -128,14 +201,21 @@ export function AccountPage() {
   }
   const finance = a.contacts.find((c) => c.kind === "finance")
   const statement = () => toast.success(tt("statementSent"), { description: tt("statementSentText", { name: finance ? (ar ? finance.nameAr : finance.name) : b(a.short) }) })
-  const canAct = salesCan("create")
+  const inactive = a.status === "inactive"
+  const canAct = salesCan("create") && !inactive
   const blocked = creditBlock(a)
   const state = accountState(a)
   const used = a.balance / a.creditLimit
   const theirOrders = orders.filter((o) => o.accountId === a.id)
   const name = b(a.name)
-  const lines: { key: string; title: string; sub: React.ReactNode; badge: React.ReactNode; href?: string }[] = [
-    ...a.quotes.map((q) => ({ key: q.id, title: b(q.title), sub: t("quoteLine", { id: ltr(q.id), amount: money(q.total, { whole: true }), date: date(q.sent) }), badge: <QuoteBadge status={q.status} /> })),
+  const lines: { key: string; title: string; sub: React.ReactNode; badge: React.ReactNode; href?: string; quote?: Quote }[] = [
+    ...a.quotes.map((q) => ({
+      key: q.id,
+      title: b(q.title),
+      sub: t("quoteLine", { id: ltr(q.id), amount: money(q.total, { whole: true }), date: date(q.sent) }),
+      badge: <QuoteBadge status={quoteShownStatus(q)} />,
+      quote: q,
+    })),
     ...theirOrders.map((o) => ({ key: o.id, title: o.summary ? b(o.summary) : b(o.customer), sub: t("orderLine", { id: ltr(o.id), amount: money(orderTotal(o), { whole: true }), date: o.at.slice(0, 10) === SALES_TODAY ? t("today") : date(o.at) }), badge: <OrderStatusBadge status={o.status} />, href: orderHref(o.id) })),
     ...(a.history ?? []).map((h) => ({ key: h.id, title: b(h.title), sub: t("orderLine", { id: ltr(h.id), amount: money(h.total, { whole: true }), date: date(h.date) }), badge: <OrderStatusBadge status={h.status} /> })),
   ]
@@ -147,15 +227,28 @@ export function AccountPage() {
         title={name}
         menuTitle={b(a.short)}
         items={[
-          canAct && { key: "quote", icon: "document-text" as const, label: ta("newQuote"), onSelect: () => setDlg("quote") },
+          ...(canAct ? [{ key: "quote", icon: "document-text" as const, label: ta("newQuote"), onSelect: () => setDlg("quote") }] : []),
           { key: "statement", icon: "document-download" as const, label: ta("sendStatement"), onSelect: statement },
-        ].filter((x): x is Exclude<typeof x, false> => !!x)}
+          ...actions(a),
+        ]}
       />
       <PageContainer>
         <PageHeader
           className="max-md:hidden"
           actions={
             <>
+              {actions(a).length > 0 && (
+                <ActionMenu
+                  title={b(a.short)}
+                  width="w-57"
+                  trigger={
+                    <Button variant="outline" size="icon" aria-label={tm("more")}>
+                      <Icon name="more" size={18} />
+                    </Button>
+                  }
+                  groups={[actions(a)]}
+                />
+              )}
               <Button variant="outline" onClick={statement}>
                 <Icon name="document-download" size={18} />
                 {ta("sendStatement")}
@@ -166,7 +259,8 @@ export function AccountPage() {
         />
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_336px] xl:items-start xl:gap-6">
           <div className="flex min-w-0 flex-col gap-4 xl:gap-6">
-            {blocked && <Note tone="destructive">{blocked === "overdue" ? t("blockedOverdue", { amount: money(a.balance, { whole: true }), n: a.lateDays }) : t("blockedLimit")}</Note>}
+            {inactive && <Note tone="warning">{tb("inactiveNote")}</Note>}
+            {blocked && !inactive && <Note tone="destructive">{blocked === "overdue" ? t("blockedOverdue", { amount: money(a.balance, { whole: true }), n: a.lateDays }) : t("blockedLimit")}</Note>}
             <Card
               title={t("prices")}
               description={t("pricesSub", { list: b(a.priceList), n: a.underList })}
@@ -220,6 +314,7 @@ export function AccountPage() {
               {lines.length ? (
                 <ul className="flex flex-col">
                   {lines.map((l) => {
+                    const q = l.quote
                     const inner = (
                       <>
                         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -227,6 +322,15 @@ export function AccountPage() {
                           <span className="text-xs text-muted-foreground">{l.sub}</span>
                         </div>
                         {l.badge}
+                        {q && salesCan("create") && (
+                          <QuoteMenu
+                            account={a}
+                            quote={q}
+                            onOpen={() => setQuoteDlg({ kind: "edit", quote: q })}
+                            onEdit={() => setQuoteDlg({ kind: "edit", quote: q })}
+                            onCancel={() => setQuoteDlg({ kind: "cancel", quote: q })}
+                          />
+                        )}
                       </>
                     )
                     return (
@@ -272,7 +376,16 @@ export function AccountPage() {
                 </ul>
               </Card>
             )}
-            <Card title={t("details")}>
+            <Card
+              title={t("details")}
+              action={
+                salesCan("edit") && (
+                  <Button variant="outline" size="sm" onClick={() => setAcctDlg({ kind: "edit", account: a })}>
+                    {ta("edit")}
+                  </Button>
+                )
+              }
+            >
               <KvRows
                 rows={[
                   [t("vat"), <Latin key="v">{a.vat}</Latin>],
@@ -284,7 +397,10 @@ export function AccountPage() {
           </div>
         </div>
       </PageContainer>
-      {dlg === "quote" && <QuoteDialog account={a} onOpenChange={close} />}
+      {dlg === "quote" && <QuoteBuilder account={a} onOpenChange={close} />}
+      {quoteDlg?.kind === "edit" && <QuoteBuilder account={a} quote={quoteDlg.quote} onOpenChange={(o) => !o && setQuoteDlg(null)} />}
+      {quoteDlg?.kind === "cancel" && <CancelQuoteDialog account={a} quote={quoteDlg.quote} onOpenChange={(o) => !o && setQuoteDlg(null)} />}
+      <AccountDialogs dlg={acctDlg} close={() => setAcctDlg(null)} />
       {dlg === "prices" && <PricesDialog account={a} onOpenChange={close} />}
     </>
   )

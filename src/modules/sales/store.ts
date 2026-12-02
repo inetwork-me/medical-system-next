@@ -65,6 +65,8 @@ type State = {
   planEdits: Record<string, Plan>
   deletedPlans: string[]
   addedSubs: Subscription[]
+  /** v12.4: accounts deleted (no quotes, orders or balance). */
+  deletedAccounts: string[]
   loyalty: { earnPerSar: number; pointsPerSar: number }
   /** Today's sales added this session (counter + dispensing), for the overview. */
   soldToday: number
@@ -92,6 +94,7 @@ const EMPTY: State = {
   planEdits: {},
   deletedPlans: [],
   addedSubs: [],
+  deletedAccounts: [],
   loyalty: { earnPerSar: LOYALTY.earnPerSar, pointsPerSar: LOYALTY.pointsPerSar },
   soldToday: 0,
   receiptsToday: 0,
@@ -143,7 +146,16 @@ function merged<T>(base: T[], key: (x: T) => string, pick: (s: State) => Record<
 const rxOf = merged(PRESCRIPTIONS, (x) => x.id, (s) => s.rx, () => [])
 const ordersOf = merged(ORDERS, (x) => x.id, (s) => s.orders, (s) => s.addedOrders)
 const subsOf = merged(SUBSCRIPTIONS, (x) => x.id, (s) => s.subs, (s) => s.addedSubs ?? [])
-const accountsOf = merged(ACCOUNTS, (x) => x.id, (s) => s.accounts, (s) => s.addedAccounts)
+const allAccountsOf = merged(ACCOUNTS, (x) => x.id, (s) => s.accounts, (s) => s.addedAccounts)
+let accountsCache: { s: State; list: Account[] } | null = null
+/** Accounts with this session's edits; deleted accounts are gone. */
+function accountsOf(s: State) {
+  if (accountsCache?.s === s) return accountsCache.list
+  const gone = new Set(s.deletedAccounts ?? [])
+  const list = allAccountsOf(s).filter((a) => !gone.has(a.id))
+  accountsCache = { s, list }
+  return list
+}
 const offersOf = merged(OFFERS, (x) => x.id, (s) => s.offers, (s) => s.addedOffers)
 const allPlansOf = merged(PLANS, (x) => x.id, (s) => s.planEdits ?? {}, (s) => [...s.addedPlans].reverse())
 let plansCache: { s: State; list: Plan[] } | null = null
@@ -656,4 +668,73 @@ export function endSubscription(id: string, on: string, reason: EndReason) {
   load()
   const x = getSub(id)
   if (x) saveSub({ ...x, status: "ended", endReason: reason, endedAt: on, pausedTill: undefined })
+}
+
+/* ------------------------------------------------------------------ v12.4 · quotes and accounts */
+
+const quoteNo = (n: number) => `QT-2611-${String(n).padStart(3, "0")}`
+/** The number the next new quote gets ("QT-2611-008"). */
+export const useNextQuoteNo = () => useSlice((s) => quoteNo(s.seq.quote))
+
+/**
+ * Save a quote from the builder: a new one gets the next number; editing a quote that was already sent and sending it
+ * again saves version 2 (and so on). Status: draft (Save draft), waiting (sent, "Waiting for them") or approval (a
+ * line is under the price list beyond the user's limit; it waits for the discount request).
+ */
+export function saveQuote(accountId: string, q: Omit<Quote, "id" | "sent" | "version"> & { id?: string }) {
+  load()
+  const a = getAccount(accountId)
+  if (!a) return
+  const prev = q.id ? a.quotes.find((x) => x.id === q.id) : undefined
+  const id = prev?.id ?? quoteNo(state.seq.quote)
+  const wasSent = prev && (prev.status === "waiting" || prev.status === "approval")
+  const sending = q.status === "waiting" || q.status === "approval"
+  const version = (prev?.version ?? 1) + (wasSent && sending ? 1 : 0)
+  const quote: Quote = { ...q, id, sent: SALES_TODAY, version }
+  if (!prev) state = { ...state, seq: { ...state.seq, quote: state.seq.quote + 1 } }
+  saveAccount({ ...a, quotes: prev ? a.quotes.map((x) => (x.id === id ? quote : x)) : [quote, ...a.quotes] })
+  return { id, version }
+}
+/** Cancel quote: it stays in the list, marked Cancelled, with the reason. */
+export function cancelQuote(accountId: string, quoteId: string, reason: string) {
+  load()
+  const a = getAccount(accountId)
+  if (a) saveAccount({ ...a, quotes: a.quotes.map((q) => (q.id === quoteId ? { ...q, status: "cancelled", cancelReason: reason } : q)) })
+}
+/** Duplicate: a new draft with the same lines, discount and notes. */
+export function duplicateQuote(accountId: string, quoteId: string) {
+  load()
+  const a = getAccount(accountId)
+  const q = a?.quotes.find((x) => x.id === quoteId)
+  if (!a || !q) return
+  const id = quoteNo(state.seq.quote)
+  state = { ...state, seq: { ...state.seq, quote: state.seq.quote + 1 } }
+  saveAccount({ ...a, quotes: [{ ...q, id, status: "draft", sent: SALES_TODAY, version: 1, cancelReason: undefined, requestId: undefined }, ...a.quotes] })
+  return id
+}
+
+/** Quotes, orders (this session's and earlier) or a balance: such an account can't be deleted, only deactivated. */
+export const hasHistory = (a: Account, orders: Order[]) => a.quotes.length > 0 || (a.history?.length ?? 0) > 0 || orders.some((o) => o.accountId === a.id) || a.balance !== 0
+
+/** Edit account: details, price list, credit, pays in / by, contract until. Sent quotes keep their prices. */
+export function updateAccount(id: string, patch: Partial<Account>) {
+  load()
+  const a = getAccount(id)
+  if (a) saveAccount({ ...a, ...patch })
+}
+/** Deactivate (no new quotes or orders; statements continue), optionally cancelling its open quotes; or turn it back on. */
+export function setAccountStatus(id: string, status: "active" | "inactive", cancelOpen = false) {
+  load()
+  const a = getAccount(id)
+  if (!a) return
+  const open = (q: Quote) => q.status === "draft" || q.status === "waiting" || q.status === "approval"
+  saveAccount({ ...a, status, quotes: cancelOpen ? a.quotes.map((q) => (open(q) ? { ...q, status: "cancelled" as const, cancelReason: "Account deactivated" } : q)) : a.quotes })
+}
+/** Delete account: only without quotes, orders or a balance (otherwise false, and the UI offers Deactivate). */
+export function deleteAccount(id: string) {
+  load()
+  const a = getAccount(id)
+  if (!a || hasHistory(a, ordersOf(state))) return false
+  commit({ ...state, addedAccounts: state.addedAccounts.filter((x) => x.id !== id), deletedAccounts: [...new Set([...(state.deletedAccounts ?? []), id])] })
+  return true
 }

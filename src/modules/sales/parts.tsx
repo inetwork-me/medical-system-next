@@ -135,7 +135,7 @@ export function SubStatusBadge({ status, className }: { status: SubStatus; class
   )
 }
 
-const ACCOUNT_TONE: Record<AccountState, StatusTone> = { good: "success", near: "warning", overdue: "destructive" }
+const ACCOUNT_TONE: Record<AccountState, StatusTone> = { good: "success", near: "warning", overdue: "destructive", inactive: "neutral" }
 export function AccountBadge({ state, className }: { state: AccountState; className?: string }) {
   const t = useTranslations("sales.status.account")
   return (
@@ -145,7 +145,7 @@ export function AccountBadge({ state, className }: { state: AccountState; classN
   )
 }
 
-const QUOTE_TONE: Record<QuoteStatus, StatusTone> = { waiting: "warning", accepted: "success", expired: "neutral" }
+const QUOTE_TONE: Record<QuoteStatus, StatusTone> = { draft: "neutral", waiting: "warning", approval: "warning", accepted: "success", declined: "destructive", expired: "neutral", cancelled: "neutral" }
 export function QuoteBadge({ status, className }: { status: QuoteStatus; className?: string }) {
   const t = useTranslations("sales.status.quote")
   return (

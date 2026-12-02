@@ -7,10 +7,12 @@ import {
   LOYALTY,
   NEAR_LIMIT,
   SALES_TODAY,
+  VAT_RATE,
   type Account,
   type Customer,
   type Offer,
   type Order,
+  type QuoteLine,
   type Rx,
   type RxItem,
   type Service,
@@ -132,8 +134,31 @@ export const canCancel = (o: Order) => o.channel === "online" && (o.status === "
 
 /* ------------------------------------------------------------------ business accounts */
 
-export type AccountState = "good" | "near" | "overdue"
-export const accountState = (a: Account): AccountState => (a.lateDays > 0 ? "overdue" : a.balance >= a.creditLimit * NEAR_LIMIT ? "near" : "good")
+export type AccountState = "good" | "near" | "overdue" | "inactive"
+export const accountState = (a: Account): AccountState =>
+  a.status === "inactive" ? "inactive" : a.lateDays > 0 ? "overdue" : a.balance >= a.creditLimit * NEAR_LIMIT ? "near" : "good"
+
+/* ------------------------------------------------------------------ quotes (v12.4) */
+
+/**
+ * Quote totals: subtotal (qty × unit price), the extra discount on the whole quote (% or SAR, never more than the
+ * subtotal), VAT 15% on the VAT lines after their share of the discount, and the total.
+ */
+export function quoteTotals(lines: Pick<QuoteLine, "qty" | "unitPrice" | "vat">[], extra?: { type: "pct" | "amount"; value: number }) {
+  const subtotal = round2(lines.reduce((n, l) => n + l.qty * l.unitPrice, 0))
+  const raw = !extra || !extra.value ? 0 : extra.type === "pct" ? (subtotal * extra.value) / 100 : extra.value
+  const discount = round2(Math.min(Math.max(0, raw), subtotal))
+  const taxable = lines.filter((l) => l.vat).reduce((n, l) => n + l.qty * l.unitPrice, 0)
+  const share = subtotal ? 1 - discount / subtotal : 0
+  const vat = round2(taxable * share * VAT_RATE)
+  return { subtotal, discount, vat, total: round2(subtotal - discount + vat) }
+}
+/** How far a line's price is under its price-list price, in % (0 when it isn't under, or isn't on a list). */
+export const linePctUnder = (l: Pick<QuoteLine, "unitPrice" | "theirs" | "list" | "kind">) => {
+  const ref = l.theirs ?? l.list
+  if (l.kind === "custom" || !ref || l.unitPrice >= ref) return 0
+  return Math.round(((ref - l.unitPrice) / ref) * 1000) / 10
+}
 /** Orders on credit are blocked when the account is overdue or the order would pass the credit limit. */
 export const creditBlock = (a: Account, amount = 0): "overdue" | "limit" | undefined =>
   a.lateDays > 0 ? "overdue" : a.balance + amount > a.creditLimit ? "limit" : undefined

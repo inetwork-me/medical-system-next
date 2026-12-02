@@ -23,7 +23,7 @@ import { isLive, resumeSub, retryPayment, skipMonth, useCustomers, usePlans, use
 import { ItemsDialog, PauseDialog, PlanDialog, RefillDialog } from "./dialogs"
 import { ActiveChip, AddSubscriberDialog, ChangePlanDialog, DeletePlanDialog, EndPlanDialog, EndSubscriptionDialog, PlanMenu } from "./manage"
 import { MobilePageBar, SUBS_HREF, SalesFrame, orderHref, salesCan, subHref } from "./frame"
-import { Bar, Card, CodeLine, IconTile, KvRows, Latin, MobileList, MobileRow, Note, SubStatusBadge, Table, TD, ltr, num, useSalesText } from "./parts"
+import { Bar, Card, CodeLine, IconTile, KvRows, MobileList, MobileRow, Note, SubStatusBadge, Table, TD, ltr, num, useSalesText } from "./parts"
 
 type Filter = "all" | "week" | "failed" | "paused"
 const FILTERS: Filter[] = ["all", "week", "failed", "paused"]

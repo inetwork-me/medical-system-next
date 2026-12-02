@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl"
 import { Link } from "@/i18n/navigation"
 import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
 import { cn } from "@/lib/utils"
+import { GROUP_ROW, primaryFirst } from "@/lib/button-order"
 import { usePageTitle } from "@/components/shell/page-title"
 import { ActionMenu } from "@/components/ds/action-menu"
 import { Icon, type IconName } from "@/components/ds/icon"
@@ -331,7 +332,10 @@ function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked
         </p>
       )}
       {canSell && (
-        <div className="flex gap-3">
+        // v12.5: Pay · Discount · Hold from the right in Arabic (primary rightmost); English unchanged.
+        <div className={cn("gap-3", GROUP_ROW)}>
+          {primaryFirst(
+            <>
           <Button
             variant="outline"
             size="lg"
@@ -350,6 +354,8 @@ function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked
           <Button size="lg" className="flex-1" disabled={!priced.lines.length} onClick={() => setDlg("pay")}>
             {ta("pay", { amount: money(priced.toPay) })}
           </Button>
+            </>
+          )}
         </div>
       )}
       {dlg === "customer" && <CustomerDialog current={c} onOpenChange={(o) => !o && setDlg(null)} />}

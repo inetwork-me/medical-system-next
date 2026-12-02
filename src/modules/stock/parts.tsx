@@ -4,6 +4,7 @@ import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
+import { primaryFirst } from "@/lib/button-order"
 import { bi, type Bi } from "@/lib/mock/bi"
 import { Link } from "@/i18n/navigation"
 import { Icon, type IconName } from "@/components/ds/icon"
@@ -245,7 +246,7 @@ export function Card({ title, description, action, className, children, id }: { 
             )}
             {description && <p className="text-xs text-muted-foreground">{description}</p>}
           </div>
-          {action}
+          {action && <div className="flex shrink-0 items-center gap-2 ltr:flex-row-reverse rtl:flex-row">{primaryFirst(action)}</div>}
         </header>
       )}
       {children}

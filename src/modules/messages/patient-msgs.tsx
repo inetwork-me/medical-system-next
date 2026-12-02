@@ -212,6 +212,11 @@ export function PatientActions() {
   const [open, setOpen] = React.useState(false)
   return (
     <>
+      {/* Primary first (v12.5): the header group puts the first button at the right in both languages. */}
+      <Button onClick={() => setOpen(true)}>
+        <Icon name="add" size={18} />
+        {t("actions.messagePatient")}
+      </Button>
       {isTabEnabled("messages", "templates") && (
         <Button variant="outline" asChild>
           <Link href={templatesHref()}>
@@ -220,10 +225,6 @@ export function PatientActions() {
           </Link>
         </Button>
       )}
-      <Button onClick={() => setOpen(true)}>
-        <Icon name="add" size={18} />
-        {t("actions.messagePatient")}
-      </Button>
       {open && <MessagePatientDialog onOpenChange={setOpen} />}
     </>
   )

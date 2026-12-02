@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { primaryFirst } from "@/lib/button-order"
 import { Link } from "@/i18n/navigation"
 import type { ModuleId } from "@/config/modules"
 import { moduleById } from "@/config/modules"
@@ -40,13 +41,14 @@ export function PageHeader({
         <div
           data-tour="actions"
           className={cn(
-            "flex gap-2 md:order-2 xl:ms-auto",
+            // v12.5: primary-first group; the primary is the rightmost button in both languages.
+            "flex gap-2 ltr:flex-row-reverse rtl:flex-row md:order-2 xl:ms-auto",
             mobileTabsFirst ? "order-2" : "order-1",
             "*:data-[slot=button]:h-10 *:data-[slot=button]:flex-1 *:data-[slot=button]:px-6 md:*:data-[slot=button]:h-9 md:*:data-[slot=button]:flex-none md:*:data-[slot=button]:px-4",
-            !tabs && "md:justify-end"
+            !tabs && "ltr:md:justify-start rtl:md:justify-end"
           )}
         >
-          {actions}
+          {primaryFirst(actions)}
         </div>
       )}
     </div>
@@ -130,15 +132,17 @@ export function ModuleTabsNav({
  * Fixed bottom action bar for form pages on mobile (brief §5.6): replaces the bottom navigation while mounted.
  * Hidden from md up — forms show their actions inline there.
  */
-export function MobileActionBar({ className, ...props }: React.ComponentProps<"div">) {
+export function MobileActionBar({ className, children, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-mobile-action-bar
       className={cn(
-        "fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t bg-card px-4 pt-3 pb-[max(--spacing(4),env(safe-area-inset-bottom))] md:hidden *:data-[slot=button]:h-10 *:data-[slot=button]:flex-1",
+        "fixed inset-x-0 bottom-0 z-30 flex gap-2 ltr:flex-row-reverse rtl:flex-row border-t bg-card px-4 pt-3 pb-[max(--spacing(4),env(safe-area-inset-bottom))] md:hidden *:data-[slot=button]:h-10 *:data-[slot=button]:flex-1",
         className
       )}
       {...props}
-    />
+    >
+      {primaryFirst(children)}
+    </div>
   )
 }

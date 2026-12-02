@@ -5,6 +5,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
+import { primaryFirst } from "@/lib/button-order"
 import { Icon, type IconName } from "@/components/ds/icon"
 
 /**
@@ -118,13 +119,19 @@ function DialogHeader({
   )
 }
 
-function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
+/**
+ * Dialog footer (v12.5): buttons are re-ordered primary-first. Phones stack them with the primary on top; from sm the
+ * primary is the rightmost button in English and in Arabic, and the group keeps its end-side position.
+ */
+function DialogFooter({ className, children, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-footer"
-      className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
+      className={cn("flex flex-col gap-2 sm:ltr:flex-row-reverse sm:ltr:justify-start sm:rtl:flex-row sm:rtl:justify-end", className)}
       {...props}
-    />
+    >
+      {primaryFirst(children)}
+    </div>
   )
 }
 

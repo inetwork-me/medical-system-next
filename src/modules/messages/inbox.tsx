@@ -64,16 +64,17 @@ export function InboxActions() {
   const [connect, setConnect] = React.useState(false)
   return (
     <>
-      {/* Mobile: two long labels side by side — tighter padding keeps them inside the 16px gutters. */}
-      <Button variant="outline" onClick={() => setConnect(true)} className="max-md:!px-3">
-        <Icon name="link-2" size={18} />
-        {t("actions.connectMailbox")}
-      </Button>
+      {/* Mobile: two long labels side by side — tighter padding keeps them inside the 16px gutters.
+          Primary first (v12.5): the header group puts the first button at the right in both languages. */}
       <Button asChild className="max-md:!px-3">
         <Link href={composeHref()}>
           <Icon name="add" size={18} />
           {t("actions.newMessage")}
         </Link>
+      </Button>
+      <Button variant="outline" onClick={() => setConnect(true)} className="max-md:!px-3">
+        <Icon name="link-2" size={18} />
+        {t("actions.connectMailbox")}
       </Button>
       {connect && <ConnectDialog onOpenChange={setConnect} />}
     </>

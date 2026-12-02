@@ -144,6 +144,11 @@ export function saveInvoice(x: Invoice) {
   load()
   commit({ ...state, invoices: { ...state.invoices, [x.no]: x } })
 }
+/** An invoice raised outside Billing (home visits, Appointments v13.0): added to the register; a New invoice draft is kept. */
+export function addInvoice(inv: Invoice) {
+  load()
+  commit({ ...state, addedInvoices: [inv, ...(state.addedInvoices ?? []).filter((x) => x.no !== inv.no)] })
+}
 export function saveClaims(xs: Claim[]) {
   load()
   commit({ ...state, claims: { ...state.claims, ...Object.fromEntries(xs.map((x) => [x.no, x])) } })

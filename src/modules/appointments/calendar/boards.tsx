@@ -14,6 +14,7 @@ import {
   DAY_START,
   doctorById,
   hhmm,
+  isHomeStaff,
   NOW_LABEL,
   NOW_MIN,
   TODAY,
@@ -22,6 +23,7 @@ import {
   type Doctor,
   type DoctorId,
 } from "../data"
+import { useHomeLine } from "../home-ui"
 import { useApptOverlay } from "../overlays"
 import { useAppointmentsOn } from "../store"
 
@@ -44,13 +46,15 @@ const LOOK: Record<ApptStatus | "break", { box: string; bar: string; sub: string
 }
 
 /** One appointment (or lunch break) on a board column: 3px status bar + time / name / reason. */
-function Block({ start, duration, name, reason, status, telehealth, label, onOpen }: {
+function Block({ start, duration, name, reason, status, telehealth, home, label, onOpen }: {
   start: number
   duration: number
   name: string
   reason?: string
   status: ApptStatus | "break"
   telehealth?: boolean
+  /** v13.0: "Home visit · {district}" — house icon + sub-line. */
+  home?: string
   label?: string
   onOpen?: () => void
 }) {
@@ -77,7 +81,11 @@ function Block({ start, duration, name, reason, status, telehealth, label, onOpe
       {compact ? (
         <span className="flex min-w-0 flex-1 items-center gap-1.5 px-2">
           <span className="font-medium tabular-nums">{hhmm(start)}</span>
-          <span className={cn("truncate", look.strike && "line-through")}>{name}</span>
+          {home && <Icon name="house" size={12} className="shrink-0" aria-label={home} />}
+          <span className={cn("truncate", look.strike && "line-through")}>
+            {name}
+            {home && <span className={look.sub}> · {home}</span>}
+          </span>
         </span>
       ) : (
         <span className="flex min-w-0 flex-1 flex-col gap-px px-2 pt-[5px]">
@@ -86,9 +94,11 @@ function Block({ start, duration, name, reason, status, telehealth, label, onOpe
               {hhmm(start)}–{hhmm(start + duration)}
             </bdi>
             {telehealth && <Icon name="video" size={12} aria-label={t("telehealth")} />}
+            {home && <Icon name="house" size={12} aria-hidden />}
           </span>
           <span className={cn("truncate font-medium", look.strike && "line-through")}>{name}</span>
-          {reason && duration >= 45 && <span className={cn("truncate", look.sub)}>{reason}</span>}
+          {home && <span className={cn("truncate", look.sub)}>{home}</span>}
+          {reason && duration >= (home ? 60 : 45) && <span className={cn("truncate", look.sub)}>{reason}</span>}
         </span>
       )}
     </Tag>
@@ -98,7 +108,9 @@ function Block({ start, duration, name, reason, status, telehealth, label, onOpe
 function useApptText() {
   const locale = useLocale()
   const t = useTranslations("appointments")
+  const homeLine = useHomeLine()
   return {
+    home: homeLine,
     name: (a: Appointment) => (a.patient ? bi(a.patient, locale) : t("calendar.bookedSlot")),
     reason: (a: Appointment) => (a.reason ? bi(a.reason, locale) : undefined),
     label: (a: Appointment) =>
@@ -172,7 +184,8 @@ export function DayBoard({ date, doctors }: { date: string; doctors: DoctorId[] 
   const list = useAppointmentsOn()(date)
   const overlay = useApptOverlay()
   const today = date === TODAY
-  const cols = doctors.map(doctorById)
+  // Home care staff get a column only on days they have home visits (the clinic board stays as drawn).
+  const cols = doctors.filter((id) => !isHomeStaff(id) || list.some((a) => a.doctor === id)).map(doctorById)
   return (
     <BoardShell
       cols={cols.length}
@@ -205,6 +218,7 @@ export function DayBoard({ date, doctors }: { date: string; doctors: DoctorId[] 
                     reason={text.reason(a)}
                     status={a.status}
                     telehealth={a.telehealth}
+                    home={text.home(a)}
                     label={text.label(a)}
                     onOpen={() => overlay.open("details", a)}
                   />
@@ -288,6 +302,7 @@ export function WeekBoard({ sunday, doctor }: { sunday: string; doctor: DoctorId
                     name={text.name(a)}
                     status={a.status}
                     telehealth={a.telehealth}
+                    home={text.home(a)}
                     label={text.label(a)}
                     onOpen={() => overlay.open("details", a)}
                   />

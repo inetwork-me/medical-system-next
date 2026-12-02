@@ -10,7 +10,8 @@ import { Icon } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { useAppointmentsOn } from "../store"
-import { addMonths, DOCTORS, isClosed, monthCells, STATUSES, TODAY, type ApptStatus, type DoctorId } from "../data"
+import { useHomeVisits } from "@/lib/home-visits"
+import { addMonths, DOCTORS, HOME_STAFF, isClosed, monthCells, STATUSES, TODAY, type ApptStatus, type DoctorId } from "../data"
 
 /** Legend swatches (design · Side Panel · Status). */
 const SWATCH: Record<ApptStatus, string> = {
@@ -42,18 +43,21 @@ export function SidePanel({
   const t = useTranslations("appointments")
   const locale = useLocale()
   const list = useAppointmentsOn()(date)
+  const hv = useHomeVisits()
+  // Home care staff (v13.0) under the doctors when home visits are on for the branch.
+  const people = [...DOCTORS, ...(hv.enabled ? HOME_STAFF.filter((d) => hv.staff.includes(d.id)) : [])]
   return (
     <aside className={cn("flex flex-col gap-4", className)}>
       <MiniMonth date={date} onPick={onPick} />
       <section className={cn(card, "gap-2")}>
         <h2 className="text-sm font-medium">{t("calendar.doctors")}</h2>
-        {DOCTORS.map((d) => {
+        {people.map((d) => {
           const on = doctors.includes(d.id)
           return (
             <label key={d.id} className="flex cursor-pointer items-center gap-2 text-xs">
               <Checkbox
                 checked={on}
-                onCheckedChange={(v) => onDoctors(v === true ? DOCTORS.filter((x) => x.id === d.id || doctors.includes(x.id)).map((x) => x.id) : doctors.filter((x) => x !== d.id))}
+                onCheckedChange={(v) => onDoctors(v === true ? people.filter((x) => x.id === d.id || doctors.includes(x.id)).map((x) => x.id) : doctors.filter((x) => x !== d.id))}
               />
               <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: d.color }} />
               <span className="min-w-0 flex-1 truncate">{bi(d.name, locale)}</span>

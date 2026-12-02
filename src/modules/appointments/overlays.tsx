@@ -5,7 +5,7 @@ import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
-import { bi, type Bi } from "@/lib/mock/bi"
+import { bi } from "@/lib/mock/bi"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { useIsMobile } from "@/hooks/use-media-query"
@@ -23,7 +23,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
 import { useBookingLimits } from "@/modules/doctors/booking"
-import { allPatients, patientDetails, type Patient } from "@/modules/patients/data"
+import { GROUP_ROW, primaryFirst } from "@/lib/button-order"
+import { useHomeVisits } from "@/lib/home-visits"
+import { homeSlotsFor } from "./home"
+import { COPAY, KV, useFacts } from "./overlay-facts"
+import { CompleteHomeVisitDialog, HomeDetailsSheet } from "./overlays-home"
 import { STATUS_TONE } from "./calendar/agenda"
 import { addDays, doctorById, hhmm, isClosed, NOW_MIN, SERVICES, slotsFor, TODAY, type Appointment } from "./data"
 import { MonthPicker, Slots } from "./new/new-appointment"
@@ -31,7 +35,7 @@ import { useAppointmentActions, useAppointmentsOn, useTimeOff, type LiveAppointm
 
 /* ================================================================== context */
 
-export type OverlayKind = "details" | "checkIn" | "noShow" | "cancel" | "reschedule" | "sms"
+export type OverlayKind = "details" | "checkIn" | "noShow" | "cancel" | "reschedule" | "sms" | "complete" | "notHome"
 type Open = { kind: OverlayKind; id: string; date: string }
 const Ctx = React.createContext<{ open: (o: Open) => void } | null>(null)
 
@@ -52,7 +56,13 @@ export function AppointmentOverlays({ children }: { children: React.ReactNode })
       {children}
       {a && (
         <>
-          <DetailsSheet a={a} open={state?.kind === "details"} onOpenChange={close} onAction={go} />
+          {a.home ? (
+            <HomeDetailsSheet a={a} open={state?.kind === "details"} onOpenChange={close} onAction={go} />
+          ) : (
+            <DetailsSheet a={a} open={state?.kind === "details"} onOpenChange={close} onAction={go} />
+          )}
+          {state?.kind === "complete" && a.home && <CompleteHomeVisitDialog a={a} onOpenChange={close} />}
+          {state?.kind === "notHome" && <NoShowDialog a={a} onOpenChange={close} />}
           {state?.kind === "checkIn" && <CheckInDialog a={a} onOpenChange={close} />}
           {state?.kind === "noShow" && <NoShowDialog a={a} onOpenChange={close} />}
           {state?.kind === "cancel" && <CancelDialog a={a} onOpenChange={close} />}
@@ -69,76 +79,6 @@ export function useApptOverlay() {
   return {
     open: (kind: OverlayKind, a: Pick<Appointment, "id" | "date">) => ctx?.open({ kind, id: a.id, date: a.date }),
   }
-}
-
-/* ================================================================== shared facts */
-
-function hash(s: string) {
-  let h = 2166136261
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
-  return h >>> 0
-}
-
-const byName = new Map<string, Patient>()
-function patientOf(a: Appointment): Patient | undefined {
-  if (!a.patient) return undefined
-  if (!byName.size) for (const p of allPatients()) byName.set(p.name.en, p)
-  return byName.get(a.patient.en)
-}
-
-const GUARDIAN: Record<string, { name: Bi; mobile: string }> = { "004891": { name: { en: "Abdullah", ar: "عبدالله" }, mobile: "050 771 2045" } }
-const COPAY = 50
-
-/** Facts the overlays show for an appointment: file, plan, guardian, who booked it and how. */
-function useFacts(a: LiveAppointment) {
-  const locale = useLocale()
-  const t = useTranslations("appointments")
-  const dates = useDates()
-  const p = patientOf(a)
-  const h = hash(a.id)
-  const doc = doctorById(a.doctor)
-  const plan = p ? patientDetails(p).insurance : h % 3 ? { en: "Tawuniya · Class A", ar: "التعاونية · فئة A" } : null
-  const shortPlan = plan ? bi(plan, locale).replace(/ · (Class|فئة) /, " ") : null
-  const guardian = p ? GUARDIAN[p.id] : undefined
-  const name = a.patient ? bi(a.patient, locale) : t("calendar.bookedSlot")
-  const bookedOn = addDays(a.date, -(2 + (h % 5)))
-  const via = (["phone", "online", "desk"] as const)[h % 3]
-  return {
-    p,
-    doc,
-    name,
-    first: name.split(" ")[0],
-    doctor: bi(doc.name, locale),
-    clinic: bi(doc.clinic, locale),
-    reason: a.reason ? bi(a.reason, locale) : "—",
-    plan: shortPlan,
-    guardian,
-    mobile: guardian?.mobile ?? p?.mobile ?? `05${String(h % 100000000).padStart(8, "0").replace(/(\d)(\d{3})(\d{4})$/, "$1 $2 $3")}`,
-    mrn: p?.mrn ?? String(4000 + (h % 999)).padStart(6, "0"),
-    age: p?.age ?? 18 + (h % 50),
-    vip: p?.tags.includes("vip") ?? h % 7 === 0,
-    when: `${dates.weekdayShort(a.date)} ${dates.dayMonth(a.date)}`,
-    time: hhmm(a.start),
-    range: `${hhmm(a.start)}–${hhmm(a.start + a.duration)}`,
-    bookedOn,
-    bookedBy: bi([{ en: "Reem", ar: "ريم" }, { en: "Huda", ar: "هدى" }, { en: "Sami", ar: "سامي" }][h % 3], locale),
-    via,
-    noShows: 1 + (h % 2),
-  }
-}
-
-/** Muted key/value list (design: Details 10px radius, 12/16 rows, border between). */
-function KV({ rows }: { rows: [string, React.ReactNode][] }) {
-  return (
-    <dl className="flex flex-col divide-y overflow-hidden rounded-lg bg-muted text-xs">
-      {rows.map(([k, v]) => (
-        <div key={k} className="flex items-center gap-2 px-3 py-[9px]">
-          <dt className="min-w-0 flex-1 text-muted-foreground">{k}</dt>
-          <dd className="text-end font-medium">{v}</dd>
-        </div>
-      ))}
-    </dl>
-  )
 }
 
 const open = (a: LiveAppointment) => a.status === "booked" || a.status === "confirmed"
@@ -313,9 +253,15 @@ function DetailsSheet({ a, open: isOpen, onOpenChange, onAction }: { a: LiveAppo
           </Button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">{body}</div>
-        <div className="flex justify-end gap-2">
-          {reschedule}
-          {next}
+        <div className="flex justify-end">
+          <div className={cn(GROUP_ROW, "gap-2")}>
+            {primaryFirst(
+              <>
+                {reschedule}
+                {next}
+              </>
+            )}
+          </div>
         </div>
       </SheetContent>
     </Sheet>
@@ -405,16 +351,25 @@ function NoShowDialog({ a, onOpenChange }: { a: LiveAppointment; onOpenChange: (
   const t = useTranslations("appointments.ov")
   const tl = useTranslations("appointments.list")
   const f = useFacts(a)
-  const { setStatus } = useAppointmentActions()
+  const th = useTranslations("appointments.home")
+  const { setStatus, homeStep } = useAppointmentActions()
   const [sms, setSms] = React.useState(true)
   const confirm = () => {
     const from = a.status
     const since = a.since
-    setStatus(a.id, "noShow")
+    const fromHome = a.home?.status
+    // Home visit: "Patient not home" works like a no-show (the visit fee follows the no-show policy).
+    if (a.home) homeStep(a.id, { status: "notHome" }, "noShow")
+    else setStatus(a.id, "noShow")
     onOpenChange(false)
-    toast.info(tl("toast.noShow"), {
-      description: t("noShow.toastText", { name: f.name, time: f.time, doctor: f.doctor, sms: sms ? "yes" : "no" }),
-      action: { label: tl("toast.undo"), onClick: () => setStatus(a.id, from, since) },
+    toast.info(a.home ? th("toast.notHome") : tl("toast.noShow"), {
+      description: a.home
+        ? th("toast.notHomeText", { name: f.name, time: f.time, staff: f.doctor })
+        : t("noShow.toastText", { name: f.name, time: f.time, doctor: f.doctor, sms: sms ? "yes" : "no" }),
+      action: {
+        label: tl("toast.undo"),
+        onClick: () => (a.home && fromHome ? homeStep(a.id, { status: fromHome }, from) : setStatus(a.id, from, since)),
+      },
     })
   }
   return (
@@ -423,7 +378,7 @@ function NoShowDialog({ a, onOpenChange }: { a: LiveAppointment; onOpenChange: (
       onOpenChange={onOpenChange}
       icon="close-circle"
       tone="destructive"
-      title={t("noShow.title", { name: f.name })}
+      title={a.home ? th("notHomeDlg.title", { name: f.name }) : t("noShow.title", { name: f.name })}
       description={t("noShow.sub", { time: f.time, doctor: f.doctor, clinic: f.clinic })}
       width="sm:max-w-115"
       secondary={
@@ -433,13 +388,14 @@ function NoShowDialog({ a, onOpenChange }: { a: LiveAppointment; onOpenChange: (
       }
       primary={
         <Button variant="destructive" onClick={confirm}>
-          {t("noShow.confirm")}
+          {a.home ? th("details.notHome") : t("noShow.confirm")}
         </Button>
       }
     >
       <p className="flex items-start gap-2.5 rounded-lg bg-warning-soft p-3 text-xs text-warning-soft-foreground">
         <Icon name="warning-2" size={18} className="shrink-0" />
         {f.noShows > 1 ? t("noShow.second", { name: f.first }) : t("noShow.first", { name: f.first })}
+        {a.home && ` ${th("notHomeDlg.fee")}`}
       </p>
       <label className="flex cursor-pointer items-center gap-2 text-sm">
         <Checkbox checked={sms} onCheckedChange={(v) => setSms(v === true)} />
@@ -531,7 +487,8 @@ function RescheduleDialog({ a, onOpenChange }: { a: LiveAppointment; onOpenChang
   // Free times only: booked ones are greyed (unlike New appointment, a move never double-books).
   const taken = on(date).filter((x) => x.doctor === a.doctor && x.status !== "cancelled" && x.id !== a.id)
   const clinicLimits = useBookingLimits()
-  const slots = leave || isClosed(date) ? [] : slotsFor(a.doctor, date, clinicLimits(a.doctor, date)).map((s) => ({ ...s, held: s.held || taken.some((x) => x.start < s.start + a.duration && x.start + x.duration > s.start) }))
+  const hv = useHomeVisits()
+  const slots = leave || isClosed(date) ? [] : a.home ? homeSlotsFor(a.doctor, date, a.duration, on(date), hv.bufferMin, a.id) : slotsFor(a.doctor, date, clinicLimits(a.doctor, date)).map((s) => ({ ...s, held: s.held || taken.some((x) => x.start < s.start + a.duration && x.start + x.duration > s.start) }))
 
   const confirm = () => {
     setTried(true)

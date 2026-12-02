@@ -39,6 +39,9 @@ const ICONS = {
   "record-circle": Iconsax.RecordCircle,
   "send-2": Iconsax.Send2,
   layer: Iconsax.Layer,
+  // Home visits (Appointments v13.0)
+  house: Iconsax.Home,
+  gps: Iconsax.Gps,
   // Sales and Stock (design v11.0)
   box: Iconsax.Box,
   "box-add": Iconsax.BoxAdd,

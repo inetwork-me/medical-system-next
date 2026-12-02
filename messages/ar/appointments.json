@@ -146,6 +146,10 @@
       "undo": "تراجع",
       "undone": "تم التراجع",
       "undoneText": "رجع {name} لحالة {status}."
+    },
+    "visitFilter": {
+      "label": "نوع الزيارة",
+      "all": "كل أنواع الزيارات"
     }
   },
   "waiting": {
@@ -671,6 +675,205 @@
       "thu": "الخميس",
       "fri": "الجمعة",
       "sat": "السبت"
+    }
+  },
+  "home": {
+    "visit": "زيارة منزلية",
+    "staff": "الممرض أو المعالج",
+    "role": "{role, select, nurse {الممرضة} other {المعالج}}",
+    "staffShort": {
+      "nh": "الممرضة هدى",
+      "pt": "المعالج بندر"
+    },
+    "staffFirst": {
+      "nh": "هدى",
+      "pt": "بندر"
+    },
+    "step": {
+      "title": "زيارة منزلية",
+      "text": "وين نروح وكيف نوصل"
+    },
+    "address": "العنوان",
+    "addressPlaceholder": "اختر العنوان",
+    "addressOption": "{label} · {district}، {street}",
+    "noAddress": "ما فيه عنوان محفوظ. أضف عنوان عشان تحجز زيارة منزلية.",
+    "addressRequired": "اختر العنوان",
+    "addAnother": "أضف عنوان ثاني",
+    "addFirst": "أضف عنوان",
+    "label": {
+      "home": "البيت",
+      "work": "الدوام",
+      "family": "بيت الأهل",
+      "other": "غيره"
+    },
+    "branch": "فرع العليا",
+    "inside": "داخل نطاق {branch} · {km} كم · رسوم الزيارة {fee} ر.س · نوصل خلال {n} دقيقة من الموعد",
+    "insideShort": "داخل نطاق {branch} · {km} كم · رسوم الزيارة {fee} ر.س",
+    "outside": "هذا العنوان برا نطاق الزيارات المنزلية (أقصى شي {max} كم).",
+    "phone": "جوال التواصل يوم الزيارة",
+    "phoneRequired": "اكتب جوال التواصل يوم الزيارة",
+    "access": "كيف ندخل",
+    "accessPlaceholder": "رمز البوابة، الدور…",
+    "slots": "المواعيد المتاحة {staff}",
+    "buffer": "محجوز لمشوار بين الزيارات",
+    "noteFor": "{role, select, nurse {ملاحظة للممرضة} other {ملاحظة للمعالج}}",
+    "notePlaceholder": "{role, select, nurse {أي شي لازم تعرفه الممرضة} other {أي شي لازم يعرفه المعالج}}",
+    "summary": {
+      "staff": "الطاقم",
+      "where": "المكان",
+      "whereValue": "{label} · {district}",
+      "homeFee": "رسوم الزيارة المنزلية",
+      "covers": "{plan} تغطي {kind, select, vaccine {اللقاح} other {الجلسة}} · الزيارة {fee} ر.س",
+      "selfPay": "على حسابه · الزيارة {fee} ر.س",
+      "outside": "برا نطاق الزيارات المنزلية"
+    },
+    "sub": "زيارة منزلية · {district}",
+    "filter": "زيارة منزلية",
+    "dayView": "يوم {staff}",
+    "dayCount": "{n, plural, =0 {ما فيه زيارات منزلية} one {زيارة منزلية وحدة} two {زيارتين منزلية} few {# زيارات منزلية} many {# زيارة منزلية} other {# زيارة منزلية}}",
+    "details": {
+      "meta": "{age} سنة · زيارة منزلية · MRN {mrn}",
+      "badge": {
+        "booked": "محجوز · {role, select, nurse {الممرضة توصل} other {المعالج يوصل}} {time} تقريبًا",
+        "onTheWay": "{role, select, nurse {الممرضة في الطريق · توصل} other {المعالج في الطريق · يوصل}} {time} تقريبًا",
+        "arrived": "{role, select, nurse {الممرضة وصلت} other {المعالج وصل}} · {time}",
+        "completed": "خلصت الزيارة · {time}",
+        "notHome": "المريض مو موجود",
+        "cancelled": "ملغي"
+      },
+      "staff": "الطاقم",
+      "where": "المكان",
+      "insured": "{plan} · رسوم الزيارة {fee} ر.س",
+      "selfPay": "على حسابه · رسوم الزيارة {fee} ر.س",
+      "bookedVia": {
+        "phone": "بالجوال",
+        "online": "أونلاين",
+        "desk": "من الاستقبال"
+      },
+      "address": "العنوان",
+      "accessPhone": "{access} · {phone}",
+      "openMaps": "افتح في الخرائط",
+      "call": "اتصل",
+      "timeline": "التسلسل",
+      "ev": {
+        "booked": "انحجز {via, select, phone {بالجوال} online {أونلاين} other {من الاستقبال}}",
+        "bookedMeta": "{who} · {date}",
+        "reminder": "انرسل التذكير",
+        "reminderMeta": "{date} · 6:00 م",
+        "onTheWay": "{role, select, nurse {الممرضة في الطريق} other {المعالج في الطريق}}",
+        "onTheWayMeta": "{time} · انرسل له إشعار",
+        "arrived": "{role, select, nurse {وصلت} other {وصل}}",
+        "arrivedMeta": "{time}",
+        "completed": "خلصت",
+        "completedMeta": "{time}",
+        "notHome": "المريض مو موجود",
+        "notYet": "للحين لا"
+      },
+      "onMyWay": "أنا في الطريق",
+      "arrived": "وصلت",
+      "complete": "أنهِ الزيارة",
+      "notHome": "المريض مو موجود"
+    },
+    "toast": {
+      "onTheWay": "وصله إنك في الطريق",
+      "onTheWayText": "انرسلت رسالة: {staff} {role, select, nurse {توصل} other {يوصل}} {time} تقريبًا",
+      "arrived": "انسجّل الوصول",
+      "arrivedText": "{staff} {role, select, nurse {وصلت} other {وصل}} {time}",
+      "notHome": "انسجّل إن المريض مو موجود",
+      "notHomeText": "{name} · {time} · {staff}. رسوم الزيارة تمشي على سياسة عدم الحضور.",
+      "done": "خلصت الزيارة",
+      "vaccineAdded": "انضاف اللقاح لملف {name}",
+      "sessionAdded": "انضافت الجلسة لملف {name}",
+      "visitSaved": "انحفظت الزيارة",
+      "collected": "انحصّل {n} ر.س",
+      "billLater": "باقي {n} ر.س على الفاتورة",
+      "nextBooked": "الجلسة الجاية {date} · {time}",
+      "linkSent": "انرسل رابط الموقع",
+      "linkSentText": "يوصل {name} رابط بالرسائل والواتساب يشارك فيه موقعه",
+      "shared": "{name} شارك موقعه",
+      "saved": "انحفظ العنوان",
+      "savedText": "نستخدمه لزيارات {name} المنزلية"
+    },
+    "notHomeDlg": {
+      "title": "{name} مو موجود؟",
+      "fee": "رسوم الزيارة تمشي على سياسة عدم الحضور."
+    },
+    "complete": {
+      "title": "أنهِ الزيارة المنزلية",
+      "sub": "{name} · {kind, select, vaccine {لقاح الإنفلونزا} other {علاج طبيعي}} · {role, select, nurse {وصلت} other {وصل}} {time}",
+      "batch": "تشغيلة اللقاح",
+      "batchOption": "{name} · تنتهي {exp} · {lot}",
+      "batchPlaceholder": "اختر التشغيلة",
+      "batchRequired": "اختر التشغيلة اللي استخدمتها",
+      "noBatch": "ما فيه {name} في مخزون العليا. استلمه في المخزون أول.",
+      "site": "مكان الإبرة",
+      "sitePlaceholder": "اختر المكان",
+      "siteRequired": "اختر مكان الإبرة",
+      "observed": "راقبته 15 دقيقة بعد الإبرة · ما فيه أعراض",
+      "sessionNotes": "ملاحظات الجلسة",
+      "sessionPlaceholder": "وش اشتغلتوا عليه وكيف مشت",
+      "sessionRequired": "اكتب ملاحظات الجلسة",
+      "exercises": "التمارين اللي سواها",
+      "exercisesRequired": "اختر تمرين واحد على الأقل",
+      "ex": {
+        "kneeBends": "ثني الركبة",
+        "quadSets": "شد عضلة الفخذ",
+        "bridges": "تمرين الجسر",
+        "balance": "التوازن على رجل وحدة",
+        "walking": "المشي مع سند",
+        "stairs": "تمرين الدرج",
+        "hamstring": "إطالة العضلة الخلفية",
+        "shoulder": "تدوير الكتف"
+      },
+      "painBefore": "الألم قبل (0–10)",
+      "painAfter": "الألم بعد (0–10)",
+      "painValue": "{n} / 10",
+      "next": "احجز الجلسة الجاية",
+      "nextText": "نفس الوقت · {time} · {staff}",
+      "nextDate": "تاريخ الجلسة الجاية",
+      "nextDatePlaceholder": "اختر التاريخ",
+      "nextRequired": "اختر تاريخ الجلسة الجاية",
+      "nextTaken": "{staff} مو فاضي الساعة {time} ذاك اليوم. اختر يوم ثاني.",
+      "fee": "رسوم الزيارة · {n} ر.س",
+      "pay": {
+        "mada": "مدى · جهاز {name}",
+        "cash": "كاش · ينضاف لعهدة {name}",
+        "cashOnly": "كاش",
+        "later": "تنفوتر بعدين"
+      },
+      "note": "ملاحظة",
+      "notePlaceholder": "أي شي نحفظه على الزيارة",
+      "errors": "عبّ الحقول المحددة عشان تنهي الزيارة.",
+      "confirm": "أنهِ الزيارة"
+    },
+    "add": {
+      "title": "أضف عنوان",
+      "sub": "ينحفظ في ملف {name} للزيارات المنزلية",
+      "label": "الاسم",
+      "district": "الحي",
+      "districtPlaceholder": "مثل: الملقا",
+      "districtRequired": "اكتب الحي",
+      "street": "الشارع والمبنى",
+      "streetPlaceholder": "الشارع · المبنى، الشقة",
+      "streetRequired": "اكتب الشارع والمبنى",
+      "access": "كيف ندخل",
+      "accessPlaceholder": "رمز البوابة، الدور…",
+      "pin": "موقع الخريطة",
+      "pinPlaceholder": "خط العرض، خط الطول",
+      "pinRequired": "حدد الموقع: على الخريطة أو أرسل الرابط للمريض",
+      "pinBad": "اكتب الموقع كذا: خط العرض، خط الطول (مثل 24.8031, 46.6195)",
+      "pinBy": {
+        "patient": "شاركه المريض",
+        "map": "انحدد على الخريطة"
+      },
+      "dropPin": "حدد الموقع على الخريطة",
+      "hideMap": "سكّر الخريطة",
+      "mapHelp": "اضغط على مكان المبنى. الدائرة نطاق الزيارات المنزلية {km} كم حول الفرع.",
+      "branchPin": "فرع العليا",
+      "sendLink": "أرسل للمريض رابط يشارك فيه موقعه",
+      "waiting": "ننتظر {name} يشارك موقعه…",
+      "errors": "عبّ الحقول المحددة عشان تحفظ العنوان.",
+      "save": "احفظ العنوان"
     }
   }
 }

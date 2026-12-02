@@ -13,10 +13,12 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { isModuleEnabled } from "@/lib/modules"
 import { org } from "@/lib/org"
 import { canEditSection } from "./access"
 import { CITIES, type Branch, type BranchModules, type FridayRule } from "./data"
 import { SettingsFrame } from "./frame"
+import { HomeVisitsCard } from "./home-visits"
 import { Note, SetCard, useUserText } from "./parts"
 import { addBranch, updateBranch, useBranches, useBranchModules, useUsers, writeAudit } from "./store"
 
@@ -138,6 +140,8 @@ export function BranchesPage() {
           ))}
         </ul>
       </SetCard>
+      {/* Home visits per branch (v13.0): only while Appointments is on for the branch. */}
+      {isModuleEnabled("appointments") && <HomeVisitsCard />}
       {adding && <AddBranchDialog onOpenChange={setAdding} />}
       {editing && <EditBranchDialog branch={editing} onOpenChange={(o) => !o && setEditing(null)} />}
     </SettingsFrame>

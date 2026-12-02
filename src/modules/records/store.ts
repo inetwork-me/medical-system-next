@@ -2,6 +2,8 @@
 
 import * as React from "react"
 
+import type { Bi } from "@/lib/mock/bi"
+
 import {
   ACCESS,
   COMPLETION,
@@ -9,6 +11,7 @@ import {
   DUPLICATES,
   ENCOUNTERS,
   NOTES,
+  PATIENTS as DESIGN_PATIENTS,
   PRESCRIPTIONS,
   REQUESTS,
   type AccessEvent,
@@ -19,6 +22,7 @@ import {
   type RecDocument,
   type RecordsRequest,
   type PatientKey,
+  type PastVisit,
   type Problem,
   type VisitNote,
 } from "./data"
@@ -56,6 +60,10 @@ type State = {
   grants: Record<PatientKey, string>
   /** Problems added from Add diagnosis ("Add to his problem list"), per patient. */
   problems: Record<PatientKey, Problem[]>
+  /** Vaccines given (home visits, v13.0), per patient: the immunisation entries. */
+  immunisations?: Record<PatientKey, Immunisation[]>
+  /** Home visits completed (v13.0), per patient: they show in the record's past visits. */
+  homeVisits?: Record<PatientKey, PastVisit[]>
   role: RecViewRole
   /** Nationality / ID added to a patient's file (Add nationality): fills every visit of theirs. */
   patientIds: Record<PatientKey, PatientIdsSaved>
@@ -291,5 +299,39 @@ export function logReceptionCall(taskId: string, patient: PatientKey) {
   commit({
     ...state,
     receptionTasks: (state.receptionTasks ?? []).map((t) => (t.id === taskId ? { ...t, calls: { ...(t.calls ?? {}), [patient]: (t.calls?.[patient] ?? 0) + 1 } } : t)),
+  })
+}
+
+/* ------------------------------------------------------------------ immunisations (home visits, v13.0) */
+
+export type Immunisation = {
+  /** The appointment it was given at. */
+  ref: string
+  date: string
+  vaccine: Bi
+  lot?: string
+  expiry?: string
+  site: Bi
+  observed: boolean
+  by: Bi
+  where: Bi
+  note?: string
+}
+const NO_IMMS: Immunisation[] = []
+const NO_PAST: PastVisit[] = []
+export const useImmunisations = (k: PatientKey) => useSlice((s) => s.immunisations?.[k] ?? NO_IMMS)
+export const useHomeVisitsDone = (k: PatientKey) => useSlice((s) => s.homeVisits?.[k] ?? NO_PAST)
+/** Records patient key for an Appointments / Patients file id ("004891" → "dosari"); the id itself when not in Records. */
+export const recordsKeyOf = (patientId: string, nameEn?: string): PatientKey =>
+  (Object.entries(DESIGN_PATIENTS).find(([, p]) => (p as { patientId?: string }).patientId === patientId || (nameEn && p.name.en === nameEn))?.[0] as PatientKey | undefined) ?? patientId
+/** Complete home visit: the vaccine (when one was given) and the visit line on the patient's record. */
+export function addHomeVisitRecord(k: PatientKey, visit: PastVisit, imm?: Immunisation) {
+  load()
+  const imms = state.immunisations?.[k] ?? []
+  const past = state.homeVisits?.[k] ?? []
+  commit({
+    ...state,
+    immunisations: imm && !imms.some((x) => x.ref === imm.ref) ? { ...(state.immunisations ?? {}), [k]: [imm, ...imms] } : state.immunisations,
+    homeVisits: { ...(state.homeVisits ?? {}), [k]: [visit, ...past] },
   })
 }

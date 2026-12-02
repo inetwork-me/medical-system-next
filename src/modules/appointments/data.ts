@@ -15,11 +15,12 @@ export const NOW_LABEL = "10:40"
 export const DAY_START = 8 * 60
 export const DAY_END = 16 * 60
 
-export type DoctorId = "km" | "az" | "so" | "hf"
+/** The 4 board doctors, plus the home-care nurse ("nh") and physiotherapist ("pt") who do home visits (v13.0). */
+export type DoctorId = "km" | "az" | "so" | "hf" | "nh" | "pt"
 export type Doctor = { id: DoctorId; initials: string; name: Bi; clinic: Bi; color: string; room: number }
 
 /** The Appointments board's 4 doctors, from the shared roster (Doctors module). */
-const BOARD_LOOK: { id: DoctorId; color: string; room: number }[] = [
+const BOARD_LOOK: { id: Exclude<DoctorId, "nh" | "pt">; color: string; room: number }[] = [
   { id: "km", color: "var(--chart-1)", room: 3 },
   { id: "az", color: "var(--chart-2)", room: 1 },
   { id: "so", color: "var(--chart-3)", room: 5 },
@@ -29,7 +30,17 @@ export const DOCTORS: Doctor[] = BOARD_LOOK.map(({ id, color, room }) => {
   const d = doctorByKey(APPT_DOCTOR_KEY[id])!
   return { id, initials: d.initials, name: d.name, clinic: clinicByKey(d.clinic)!.name, color, room }
 })
-export const doctorById = (id: DoctorId) => DOCTORS.find((d) => d.id === id)!
+/**
+ * Home care staff (v13.0): flagged "does home visits". They aren't in the Doctors roster; Appointments books them for
+ * home visits only (clinic "Home care").
+ */
+const HOME_CARE: Bi = { en: "Home care", ar: "الرعاية المنزلية" }
+export const HOME_STAFF: Doctor[] = [
+  { id: "nh", initials: "HQ", name: { en: "Nurse Huda Al-Qahtani", ar: "الممرضة هدى القحطاني" }, clinic: HOME_CARE, color: "var(--chart-5)", room: 0 },
+  { id: "pt", initials: "BH", name: { en: "Physiotherapist Bandar Al-Harbi", ar: "أخصائي العلاج الطبيعي بندر الحربي" }, clinic: HOME_CARE, color: "var(--chart-2)", room: 0 },
+]
+export const isHomeStaff = (id: DoctorId) => id === "nh" || id === "pt"
+export const doctorById = (id: DoctorId) => DOCTORS.find((d) => d.id === id) ?? HOME_STAFF.find((d) => d.id === id)!
 
 export type ApptStatus = "booked" | "confirmed" | "arrived" | "withDoctor" | "completed" | "noShow" | "cancelled"
 export const STATUSES: ApptStatus[] = ["booked", "confirmed", "arrived", "withDoctor", "completed", "noShow", "cancelled"]
@@ -48,6 +59,31 @@ export type Appointment = {
   telehealth?: boolean
   /** Minutes from midnight the patient arrived (arrived) or was called in (with doctor) — waiting room timers. */
   since?: number
+  /** v13.0: a home visit (the nurse or therapist goes to the patient). */
+  home?: HomeVisit
+}
+
+/** Home visit tracking: booked → on the way → arrived → completed (or the patient wasn't home). */
+export type HomeStatus = "booked" | "onTheWay" | "arrived" | "completed" | "notHome"
+export type HomeVisit = {
+  addressId: string
+  /** Distance from the branch and the fee band it falls in. */
+  km: number
+  fee: number
+  phone: string
+  /** How to get in (gate code, floor). */
+  access: Bi
+  kind: "vaccine" | "physio"
+  /** Service key (home services). */
+  service: string
+  bookedBy: Bi
+  bookedOn: string
+  bookedVia: "phone" | "online" | "desk"
+  status: HomeStatus
+  /** Minutes from midnight. */
+  onTheWayAt?: number
+  arrivedAt?: number
+  completedAt?: number
 }
 
 /** Lunch breaks drawn on the boards (not appointments). */
@@ -90,6 +126,8 @@ const TODAY_ROWS: Row[] = [
 ]
 
 const BREAKS: Break[] = [
+  { doctor: "nh", start: t("12:00"), duration: 90 },
+  { doctor: "pt", start: t("12:00"), duration: 60 },
   { doctor: "km", start: t("12:00"), duration: 60 },
   { doctor: "az", start: t("12:30"), duration: 30 },
   { doctor: "hf", start: t("13:00"), duration: 60 },
@@ -169,6 +207,8 @@ const REASONS: Record<DoctorId, Bi[]> = {
     { en: "Back pain", ar: "ألم الظهر" },
     { en: "Physio review", ar: "مراجعة علاج طبيعي" },
   ],
+  nh: [],
+  pt: [],
 }
 /** Slot templates per doctor (start, minutes). */
 const TEMPLATES: Record<DoctorId, [string, number][]> = {
@@ -176,6 +216,8 @@ const TEMPLATES: Record<DoctorId, [string, number][]> = {
   az: [["08:00", 20], ["08:40", 20], ["09:20", 20], ["10:00", 20], ["10:40", 20], ["11:20", 20], ["13:30", 20], ["14:20", 20], ["15:00", 20]],
   so: [["09:00", 60], ["10:15", 45], ["11:15", 45], ["14:00", 60], ["15:00", 45]],
   hf: [["08:30", 30], ["09:30", 30], ["10:30", 30], ["11:00", 30], ["12:00", 30], ["14:00", 30], ["15:30", 30]],
+  nh: [],
+  pt: [],
 }
 
 function hash(s: string) {
@@ -238,6 +280,7 @@ export function appointmentsOn(date: string): Appointment[] {
       )
     }
   }
+  list.push(...HOME_VISITS.filter((h) => h.date === date))
   // Design · New appointment · Conflict: Dr. Ahmed Zaki already has Layan Ali at 11:00 on 18 Nov.
   if (date === "2026-11-18") {
     list = list.filter((a) => !(a.doctor === "az" && a.start < t("11:20") && a.start + a.duration > t("11:00")))
@@ -296,6 +339,8 @@ export const SCHEDULES: Record<DoctorId, { slot: number; week: DayHours[]; load:
   az: { slot: 20, week: ["08–16", "08–16", "off", "08–16", "08–16", null, null], load: [18, 20] },
   so: { slot: 45, week: ["09–17", "09–17", "09–17", "09–17", "09–13", null, "09–13"], load: [8, 12] },
   hf: { slot: 30, week: ["08–16", "08–16", "08–16", "08–16", "08–16", null, null], load: [10, 14] },
+  nh: { slot: 20, week: ["08–16", "08–16", "08–16", "08–16", "08–16", null, null], load: [6, 10] },
+  pt: { slot: 45, week: ["08–16", "08–16", "08–16", "08–16", "08–16", null, null], load: [4, 6] },
 }
 
 export type TimeOffReason = "annual" | "sick" | "training" | "personal" | "other"
@@ -337,6 +382,12 @@ export const SERVICES: Record<DoctorId, Service[]> = {
     { key: "consultation", name: { en: "Consultation", ar: "استشارة" }, minutes: 30, fee: 500 },
     { key: "physio", name: { en: "Physio review", ar: "مراجعة علاج طبيعي" }, minutes: 30, fee: 350 },
   ],
+  // Home services (flagged "can be done at home"), v13.0.
+  nh: [
+    { key: "flu-adult", name: { en: "Flu vaccine · adult", ar: "لقاح الإنفلونزا · بالغ" }, minutes: 15, fee: 90 },
+    { key: "flu-child", name: { en: "Flu vaccine · child", ar: "لقاح الإنفلونزا · طفل" }, minutes: 15, fee: 70 },
+  ],
+  pt: [{ key: "physio", name: { en: "Physiotherapy session", ar: "جلسة علاج طبيعي" }, minutes: 45, fee: 300 }],
 }
 
 export type Slot = { start: number; held: boolean; past: boolean }
@@ -391,3 +442,64 @@ export function slotsFor(doctor: DoctorId, date: string, clinic?: ClinicLimits |
   }
   return out
 }
+
+/* ---------------------------------------------------------------- home visits (v13.0) */
+
+/** Home-service keys that are vaccines (Complete home visit asks for a batch). */
+export const VACCINE_SERVICES = ["flu-adult", "flu-child"]
+
+const home = (id: string, date: string, doctor: DoctorId, start: string, minutes: number, patient: Bi, reason: Bi, status: ApptStatus, h: Omit<HomeVisit, "kind">): Appointment => ({
+  id,
+  date,
+  doctor,
+  start: t(start),
+  duration: minutes,
+  patient,
+  reason,
+  status,
+  home: { kind: VACCINE_SERVICES.includes(h.service) ? "vaccine" : "physio", ...h },
+})
+
+/**
+ * The design's home visit (Fahad Al-Dosari, Wed 18 Nov 10:20, nurse on the way since 10:02) plus two more that day, so
+ * the calendar, list and the nurse's day have home visits to show (today's design counts stay as drawn).
+ */
+export const HOME_VISITS: Appointment[] = [
+  home("hv-2026-11-18-fahad", "2026-11-18", "nh", "10:20", 15, { en: "Fahad Al-Dosari", ar: "فهد الدوسري" }, { en: "Flu vaccine · adult", ar: "لقاح الإنفلونزا · بالغ" }, "confirmed", {
+    addressId: "adr-004891-home",
+    km: 12,
+    fee: 150,
+    phone: "059 300 1287",
+    access: { en: "Gate code 2580 · 2nd floor", ar: "رمز البوابة 2580 · الدور الثاني" },
+    service: "flu-adult",
+    bookedBy: { en: "Reem", ar: "ريم" },
+    bookedOn: "2026-11-16",
+    bookedVia: "phone",
+    status: "onTheWay",
+    onTheWayAt: t("10:02"),
+  }),
+  home("hv-2026-11-18-sara", "2026-11-18", "nh", "08:40", 15, { en: "Sara Ahmed", ar: "سارة أحمد" }, { en: "Flu vaccine · adult", ar: "لقاح الإنفلونزا · بالغ" }, "confirmed", {
+    addressId: "adr-004812-home",
+    km: 8,
+    fee: 150,
+    phone: "050 123 4567",
+    access: { en: "Villa 22 · ring the bell", ar: "فيلا 22 · دق الجرس" },
+    service: "flu-adult",
+    bookedBy: { en: "Huda", ar: "هدى" },
+    bookedOn: "2026-11-12",
+    bookedVia: "online",
+    status: "booked",
+  }),
+  home("hv-2026-11-18-yousef", "2026-11-18", "pt", "13:30", 45, { en: "Yousef Nasser", ar: "يوسف ناصر" }, { en: "Physiotherapy session", ar: "جلسة علاج طبيعي" }, "booked", {
+    addressId: "adr-004861-home",
+    km: 17,
+    fee: 250,
+    phone: "054 222 8890",
+    access: { en: "Ground floor · ramp at the side door", ar: "الدور الأرضي · فيه منحدر عند الباب الجانبي" },
+    service: "physio",
+    bookedBy: { en: "Sami", ar: "سامي" },
+    bookedOn: "2026-11-10",
+    bookedVia: "phone",
+    status: "booked",
+  }),
+]

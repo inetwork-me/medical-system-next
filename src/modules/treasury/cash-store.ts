@@ -212,3 +212,23 @@ export function settleCustody(id: string, left: "returned" | "keep", note?: Bi) 
 
 /** Remind: an SMS asks them to settle (logged, nothing else changes). */
 export const remindCustody = (id: string) => id
+
+/**
+ * Home visit cash (Appointments v13.0): the fee a nurse or therapist collects in cash goes into their custody (no cash
+ * leaves the treasury). It adds to their open "Home visit cash" custody, or opens one due tomorrow; settling it as
+ * "returned" brings the cash into the treasury like any custody.
+ */
+export function collectIntoCustody(o: { person: PersonId; amount: number; from?: TreasuryId; note?: Bi }) {
+  const s = store.read()
+  const purpose: Bi = { en: "Home visit cash", ar: "كاش الزيارات المنزلية" }
+  const open = custodyOf(s).find((c) => c.person === o.person && !c.settled && c.purpose.en === purpose.en)
+  if (open) {
+    saveCustody({ ...open, amount: round2(open.amount + o.amount), note: o.note ?? open.note })
+    return open.id
+  }
+  const id = cu(s.seq.cu)
+  const due = new Date(Date.parse(TODAY) + 86_400_000).toISOString().slice(0, 10)
+  const c: Custody = { id, person: o.person, purpose, given: TODAY, amount: round2(o.amount), spent: 0, receipts: 0, due, from: o.from ?? "main", note: o.note }
+  store.commit({ ...s, addedCustody: [c, ...s.addedCustody], seq: { ...s.seq, cu: s.seq.cu + 1 } })
+  return id
+}

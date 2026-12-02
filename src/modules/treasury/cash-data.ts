@@ -19,6 +19,9 @@ export const STAFF: Staff[] = [
   S("majed", "Majed Al-Shammari", "ماجد الشمري", ["Pharmacy", "الصيدلية"]),
   S("hind", "Hind Al-Zahrani", "هند الزهراني", ["Admin", "الإدارة"], true),
   S("fahad", "Fahad Al-Ghamdi", "فهد الغامدي", ["Driver", "سواق"]),
+  // Home care (Appointments v13.0): cash they collect at a home visit is held as their custody until handed in.
+  S("huda", "Huda Al-Qahtani", "هدى القحطاني", ["Home care nurse", "ممرضة الرعاية المنزلية"], true),
+  S("bandar", "Bandar Al-Harbi", "بندر الحربي", ["Physiotherapist", "أخصائي علاج طبيعي"]),
 ]
 export const staff = (id: PersonId) => STAFF.find((s) => s.id === id) ?? STAFF[0]
 

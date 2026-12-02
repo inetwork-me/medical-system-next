@@ -146,6 +146,10 @@
       "undo": "Undo",
       "undone": "Change undone",
       "undoneText": "{name} is back to {status}."
+    },
+    "visitFilter": {
+      "label": "Visit type",
+      "all": "All visit types"
     }
   },
   "waiting": {
@@ -671,6 +675,205 @@
       "thu": "Thu",
       "fri": "Fri",
       "sat": "Sat"
+    }
+  },
+  "home": {
+    "visit": "Home visit",
+    "staff": "Nurse or therapist",
+    "role": "{role, select, nurse {Nurse} other {Therapist}}",
+    "staffShort": {
+      "nh": "Nurse Huda",
+      "pt": "Therapist Bandar"
+    },
+    "staffFirst": {
+      "nh": "Huda",
+      "pt": "Bandar"
+    },
+    "step": {
+      "title": "Home visit",
+      "text": "Where we go and how to reach them"
+    },
+    "address": "Address",
+    "addressPlaceholder": "Pick an address",
+    "addressOption": "{label} · {district}, {street}",
+    "noAddress": "No saved address yet. Add one to book a home visit.",
+    "addressRequired": "Pick the address",
+    "addAnother": "Add another address",
+    "addFirst": "Add an address",
+    "label": {
+      "home": "Home",
+      "work": "Work",
+      "family": "Family",
+      "other": "Other"
+    },
+    "branch": "Olaya",
+    "inside": "Inside the {branch} area · {km} km · home visit fee SAR {fee} · we arrive within {n} min of the time",
+    "insideShort": "Inside the {branch} area · {km} km · home visit fee SAR {fee}",
+    "outside": "This address is outside our home-visit area (max {max} km).",
+    "phone": "Phone on the day",
+    "phoneRequired": "Write the phone for the day",
+    "access": "How to get in",
+    "accessPlaceholder": "Gate code, floor…",
+    "slots": "Available slots for {staff}",
+    "buffer": "Kept for travel between home visits",
+    "noteFor": "{role, select, nurse {Note for the nurse} other {Note for the therapist}}",
+    "notePlaceholder": "{role, select, nurse {Anything the nurse should know} other {Anything the therapist should know}}",
+    "summary": {
+      "staff": "Staff",
+      "where": "Where",
+      "whereValue": "{label} · {district}",
+      "homeFee": "Home visit fee",
+      "covers": "{plan} covers the {kind, select, vaccine {vaccine} other {session}} · visit fee SAR {fee}",
+      "selfPay": "Self-pay · visit fee SAR {fee}",
+      "outside": "Outside the home-visit area"
+    },
+    "sub": "Home visit · {district}",
+    "filter": "Home visit",
+    "dayView": "{staff}'s day",
+    "dayCount": "{n, plural, =0 {No home visits} one {# home visit} other {# home visits}}",
+    "details": {
+      "meta": "MRN {mrn} · {age} yrs · home visit",
+      "badge": {
+        "booked": "Booked · {role, select, nurse {nurse} other {therapist}} arrives about {time}",
+        "onTheWay": "{role, select, nurse {Nurse} other {Therapist}} on the way · arrives about {time}",
+        "arrived": "{role, select, nurse {Nurse} other {Therapist}} arrived · {time}",
+        "completed": "Visit completed · {time}",
+        "notHome": "Patient not home",
+        "cancelled": "Cancelled"
+      },
+      "staff": "Staff",
+      "where": "Where",
+      "insured": "{plan} · visit fee SAR {fee}",
+      "selfPay": "Self-pay · visit fee SAR {fee}",
+      "bookedVia": {
+        "phone": "phone",
+        "online": "online",
+        "desk": "desk"
+      },
+      "address": "Address",
+      "accessPhone": "{access} · {phone}",
+      "openMaps": "Open in Maps",
+      "call": "Call",
+      "timeline": "Timeline",
+      "ev": {
+        "booked": "Booked {via, select, phone {by phone} online {online} other {at the desk}}",
+        "bookedMeta": "{who} · {date}",
+        "reminder": "Reminder sent",
+        "reminderMeta": "{date} · 6:00 pm",
+        "onTheWay": "{role, select, nurse {Nurse} other {Therapist}} on the way",
+        "onTheWayMeta": "{time} · patient told by SMS",
+        "arrived": "Arrived",
+        "arrivedMeta": "{time}",
+        "completed": "Completed",
+        "completedMeta": "{time}",
+        "notHome": "Patient not home",
+        "notYet": "Not yet"
+      },
+      "onMyWay": "On my way",
+      "arrived": "Arrived",
+      "complete": "Complete visit",
+      "notHome": "Patient not home"
+    },
+    "toast": {
+      "onTheWay": "Patient told you're on the way",
+      "onTheWayText": "SMS sent: {staff} arrives about {time}",
+      "arrived": "Arrival logged",
+      "arrivedText": "{staff} arrived at {time}",
+      "notHome": "Marked as not home",
+      "notHomeText": "{name} · {time} · {staff}. The visit fee follows the no-show policy.",
+      "done": "Visit completed",
+      "vaccineAdded": "Vaccine added to {name}'s record",
+      "sessionAdded": "Session added to {name}'s record",
+      "visitSaved": "Visit saved",
+      "collected": "SAR {n} collected",
+      "billLater": "SAR {n} left on the invoice",
+      "nextBooked": "next session {date} · {time}",
+      "linkSent": "Location link sent",
+      "linkSentText": "{name} gets an SMS and WhatsApp link to share their location",
+      "shared": "{name} shared their location",
+      "saved": "Address saved",
+      "savedText": "Used for {name}'s home visits"
+    },
+    "notHomeDlg": {
+      "title": "{name} wasn't home?",
+      "fee": "The visit fee follows the no-show policy."
+    },
+    "complete": {
+      "title": "Complete the home visit",
+      "sub": "{name} · {kind, select, vaccine {flu vaccine} other {physiotherapy}} · arrived {time}",
+      "batch": "Vaccine batch",
+      "batchOption": "{name} · lot {lot} · exp {exp}",
+      "batchPlaceholder": "Pick the batch",
+      "batchRequired": "Pick the batch you used",
+      "noBatch": "No {name} left in stock at Olaya. Receive it in Stock first.",
+      "site": "Where it was given",
+      "sitePlaceholder": "Pick the site",
+      "siteRequired": "Pick where it was given",
+      "observed": "Watched 15 min after the shot · no reaction",
+      "sessionNotes": "Session notes",
+      "sessionPlaceholder": "What you worked on and how it went",
+      "sessionRequired": "Write the session notes",
+      "exercises": "Exercises done",
+      "exercisesRequired": "Tick at least one exercise",
+      "ex": {
+        "kneeBends": "Knee bends",
+        "quadSets": "Quad sets",
+        "bridges": "Bridges",
+        "balance": "Balance on one leg",
+        "walking": "Walking with support",
+        "stairs": "Stairs practice",
+        "hamstring": "Hamstring stretch",
+        "shoulder": "Shoulder circles"
+      },
+      "painBefore": "Pain before (0–10)",
+      "painAfter": "Pain after (0–10)",
+      "painValue": "{n} / 10",
+      "next": "Book the next session",
+      "nextText": "Same time · {time} · {staff}",
+      "nextDate": "Next session date",
+      "nextDatePlaceholder": "Pick a date",
+      "nextRequired": "Pick the date of the next session",
+      "nextTaken": "{staff} isn't free at {time} on that day. Pick another date.",
+      "fee": "Visit fee · SAR {n}",
+      "pay": {
+        "mada": "Mada · {name}'s card machine",
+        "cash": "Cash · goes into {name}'s custody",
+        "cashOnly": "Cash",
+        "later": "Bill it later"
+      },
+      "note": "Note",
+      "notePlaceholder": "Anything to keep on the visit",
+      "errors": "Fill in the highlighted fields to complete the visit.",
+      "confirm": "Complete visit"
+    },
+    "add": {
+      "title": "Add an address",
+      "sub": "Saved on {name}'s file for home visits",
+      "label": "Label",
+      "district": "District",
+      "districtPlaceholder": "e.g. Al Malqa",
+      "districtRequired": "Write the district",
+      "street": "Street and building",
+      "streetPlaceholder": "Street · building, flat",
+      "streetRequired": "Write the street and building",
+      "access": "How to get in",
+      "accessPlaceholder": "Gate code, floor…",
+      "pin": "Map pin",
+      "pinPlaceholder": "Latitude, longitude",
+      "pinRequired": "Set the pin: drop it on the map or send the patient the link",
+      "pinBad": "Write the pin as latitude, longitude (e.g. 24.8031, 46.6195)",
+      "pinBy": {
+        "patient": "shared by the patient",
+        "map": "dropped on the map"
+      },
+      "dropPin": "Drop a pin on the map",
+      "hideMap": "Hide the map",
+      "mapHelp": "Click where the building is. The circle is the {km} km home-visit area around the branch.",
+      "branchPin": "Olaya branch",
+      "sendLink": "Send the patient a link to share their location",
+      "waiting": "Waiting for {name} to share their location…",
+      "errors": "Fill in the highlighted fields to save the address.",
+      "save": "Save address"
     }
   }
 }

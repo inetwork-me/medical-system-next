@@ -2,18 +2,21 @@
 
 import * as React from "react"
 
-import { appointmentsOn, NOW_MIN, TIME_OFF, type Appointment, type ApptStatus, type TimeOff } from "./data"
+import { appointmentsOn, NOW_MIN, TIME_OFF, type Appointment, type ApptStatus, type HomeVisit, type TimeOff } from "./data"
 
 /**
  * Session changes on top of the mock data (no backend yet): status moves (check in, call in, no-show, cancel…) and
  * reminders sent. Kept in sessionStorage so a refresh keeps them; every Appointments screen reads through here.
  */
-type Change = { status?: ApptStatus; reminded?: boolean; since?: number; paid?: boolean; moved?: boolean }
+/** `home`: v13.0 home-visit tracking (on the way, arrived, completed) on top of the booked visit. */
+type Change = { status?: ApptStatus; reminded?: boolean; since?: number; paid?: boolean; moved?: boolean; home?: Partial<HomeVisit> }
 type Store = {
   changes: Record<string, Change>
   setStatus: (id: string, status: ApptStatus, since?: number) => void
   remind: (id: string) => void
   collect: (id: string, paid?: boolean) => void
+  /** Home visit step (on my way / arrived / completed / not home); `status` moves the appointment with it. */
+  homeStep: (id: string, home: Partial<HomeVisit>, status?: ApptStatus) => void
   added: Appointment[]
   book: (a: Appointment) => void
   /** Move to a new day / time: the original is hidden, a copy is booked; returns an undo. */
@@ -30,7 +33,8 @@ export function AppointmentsStoreProvider({ children }: { children: React.ReactN
   const [changes, setChanges] = React.useState<Record<string, Change>>({})
   const [added, setAdded] = React.useState<TimeOff[]>([])
   const [booked, setBooked] = React.useState<Appointment[]>([])
-  const loaded = React.useRef(false)
+  // Saving waits for the restore to land (otherwise the first save writes the empty start state over the session's).
+  const [ready, setReady] = React.useState(false)
 
   React.useEffect(() => {
     try {
@@ -45,14 +49,14 @@ export function AppointmentsStoreProvider({ children }: { children: React.ReactN
         /* eslint-enable react-hooks/set-state-in-effect */
       }
     } catch {}
-    loaded.current = true
+    setReady(true) // eslint-disable-line react-hooks/set-state-in-effect
   }, [])
   React.useEffect(() => {
-    if (!loaded.current) return
+    if (!ready) return
     try {
       sessionStorage.setItem(KEY, JSON.stringify({ changes, timeOff: added, booked }))
     } catch {}
-  }, [changes, added, booked])
+  }, [ready, changes, added, booked])
 
   const store = React.useMemo<Store>(
     () => ({
@@ -62,6 +66,7 @@ export function AppointmentsStoreProvider({ children }: { children: React.ReactN
         setChanges((c) => ({ ...c, [id]: { ...c[id], status, since: since ?? (status === "arrived" || status === "withDoctor" ? NOW_MIN : c[id]?.since) } })),
       collect: (id, paid = true) => setChanges((c) => ({ ...c, [id]: { ...c[id], paid } })),
       remind: (id) => setChanges((c) => ({ ...c, [id]: { ...c[id], reminded: true } })),
+      homeStep: (id, home, status) => setChanges((c) => ({ ...c, [id]: { ...c[id], home: { ...c[id]?.home, ...home }, ...(status ? { status } : {}) } })),
       added: booked,
       book: (a) => setBooked((l) => [...l, a]),
       reschedule: (a, date, start) => {
@@ -91,6 +96,7 @@ const withChange = (a: Appointment, c?: Change): LiveAppointment => ({
   since: c?.since ?? a.since,
   reminded: c?.reminded ?? true,
   paid: c?.paid ?? false,
+  home: a.home && c?.home ? { ...a.home, ...c.home } : a.home,
 })
 
 /** `on(date)` → that day's appointments with this session's changes applied. */
@@ -115,6 +121,7 @@ export function useAppointmentActions() {
     setStatus: store.setStatus,
     remind: store.remind,
     collect: store.collect,
+    homeStep: store.homeStep,
     addTimeOff: store.addTimeOff,
     removeTimeOff: store.removeTimeOff,
     book: store.book,

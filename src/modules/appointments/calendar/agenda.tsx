@@ -9,6 +9,8 @@ import { useDates } from "@/i18n/dates"
 import { EmptyState } from "@/components/ds/states"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { Button } from "@/components/ui/button"
+import { Icon } from "@/components/ds/icon"
+import { useHomeLine } from "../home-ui"
 import { useApptOverlay } from "../overlays"
 import { useAppointmentsOn } from "../store"
 import { addDays, doctorById, hhmm, isClosed, NOW_LABEL, NOW_MIN, TODAY, weekStart, type Appointment, type ApptStatus, type DoctorId } from "../data"
@@ -121,6 +123,7 @@ function Item({ a }: { a: Appointment }) {
   const overlay = useApptOverlay()
   const locale = useLocale()
   const doc = doctorById(a.doctor)
+  const home = useHomeLine()(a)
   return (
     <li>
       <button
@@ -141,6 +144,12 @@ function Item({ a }: { a: Appointment }) {
           {bi(doc.name, locale)}
           {a.reason && ` · ${bi(a.reason, locale)}`}
         </span>
+        {home && (
+          <span className="flex max-w-full items-center gap-1 truncate text-xs text-muted-foreground">
+            <Icon name="house" size={14} className="shrink-0" aria-hidden />
+            {home}
+          </span>
+        )}
         <StatusBadge tone={STATUS_TONE[a.status]} className="mt-1">
           {t(`status.${a.status}`)}
         </StatusBadge>

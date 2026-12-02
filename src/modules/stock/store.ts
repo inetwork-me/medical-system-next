@@ -404,3 +404,17 @@ export function returnStock(productId: string, branch: BranchId, qty: number, re
 /** Sellable units at a branch: batches that are not expired. */
 export const sellable = (batches: Batch[], productId: string, branch: BranchId) =>
   batches.filter((b) => b.productId === productId && b.branch === branch && !isBlocked(b)).reduce((n, b) => n + b.qty, 0)
+
+/** Home visit (Appointments v13.0): the nurse gave one dose from the batch she picked; logged against the visit. */
+export function dispenseFromBatch(batchId: string, qty: number, ref: string) {
+  load()
+  const b = batchesOf(state).find((x) => x.id === batchId)
+  if (!b || qty <= 0) return false
+  const take = Math.min(qty, b.qty)
+  commit({
+    ...state,
+    batchQty: { ...state.batchQty, [b.id]: b.qty - take },
+    moves: [...state.moves, { type: "dispense", productId: b.productId, batchId: b.id, branch: b.branch, qty: -take, by: BY, at: now(), ref }],
+  })
+  return true
+}

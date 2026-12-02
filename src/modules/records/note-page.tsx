@@ -45,7 +45,7 @@ import { recCan } from "./roles"
 import { canAddendum, canEditNote, needsBreakGlass, noteStatus, removeDiagnosis, vitalTone, type VitalKey } from "./rules"
 import { RestrictedFileDialog } from "./access-dialogs"
 import { ME } from "./session"
-import { getNote, logAccessOnce, saveNote, useAddedProblems, useEncounter, useGrants, useNote, usePrescriptions, useRecRole } from "./store"
+import { getNote, logAccessOnce, saveNote, useAddedProblems, useEncounter, useHomeVisitsDone, useGrants, useNote, usePrescriptions, useRecRole } from "./store"
 
 const FOLLOW_UPS: FollowUp[] = ["none", "w1", "w2", "w4", "w4r", "m3", "asNeeded"]
 const OUTCOMES: Outcome[] = ["home", "admitted", "referred", "er"]
@@ -546,7 +546,8 @@ export function RecordSide({ patientKey }: { patientKey: string }) {
   const added = useAddedProblems(patientKey)
   const problems = [...(PROBLEMS[patientKey] ?? []), ...added]
   const meds = CURRENT_MEDS[patientKey] ?? []
-  const past = PAST_VISITS[patientKey] ?? []
+  const homeDone = useHomeVisitsDone(patientKey)
+  const past = [...homeDone, ...(PAST_VISITS[patientKey] ?? [])]
   return (
     <>
       <Card title={t("problems")} labelledBy="rec-problems">
@@ -568,7 +569,7 @@ export function RecordSide({ patientKey }: { patientKey: string }) {
         {past.length ? (
           <ul className="flex flex-col gap-3">
             {past.map((v) => (
-              <li key={v.date} className="flex gap-4 text-xs">
+              <li key={`${v.date}-${b(v.text)}`} className="flex gap-4 text-xs">
                 <span className="w-16 shrink-0 whitespace-nowrap text-muted-foreground">{dates.dayMonth(v.date).replace(/^(\d)\b/, "0$1")}</span>
                 <span className="text-foreground">{b(v.text)}</span>
               </li>

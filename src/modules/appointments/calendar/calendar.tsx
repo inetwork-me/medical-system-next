@@ -10,7 +10,7 @@ import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { Button } from "@/components/ui/button"
 import { AppointmentsFrame } from "../frame"
-import { addDays, addMonths, DOCTORS, doctorById, monthCells, TODAY, weekStart, type DoctorId } from "../data"
+import { addDays, addMonths, DOCTORS, doctorById, HOME_STAFF, monthCells, TODAY, weekStart, type DoctorId } from "../data"
 import { Agenda } from "./agenda"
 import { DayBoard, WeekBoard, weekDays } from "./boards"
 import { ExportDialog } from "./export"
@@ -32,7 +32,8 @@ export function CalendarScreen({ initialView, initialDate }: { initialView: Cale
   const dates = useDates()
   const [view, setView] = React.useState<CalendarView>(initialView)
   const [date, setDate] = React.useState(initialDate)
-  const [doctors, setDoctors] = React.useState<DoctorId[]>(DOCTORS.map((d) => d.id))
+  // Home care staff (v13.0) are ticked too: their column shows on days they have home visits.
+  const [doctors, setDoctors] = React.useState<DoctorId[]>([...DOCTORS, ...HOME_STAFF].map((d) => d.id))
   const [exporting, setExporting] = React.useState(false)
 
   const shown = view

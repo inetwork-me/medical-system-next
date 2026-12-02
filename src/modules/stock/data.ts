@@ -297,6 +297,8 @@ export const PRODUCTS: Product[] = [
   P("aspocid-81", "100318", "1406118", ["Aspocid 81 mg · 30 tabs", "أسبوسيد 81 ملغ · 30 حبة"], ["Aspocid 81 mg", "أسبوسيد 81 ملغ"], "medicines", { counter: 9.5, online: 9.5, business: 8.5, cost: 6.1 }, { rx: true, full: ["Aspocid 81 mg tablets", "أسبوسيد 81 ملغ حبوب"], sub: { en: "Heart", ar: "القلب" }, sfdaMaxPrice: 10.5, sold30: 310 }),
   P("aspirin-81", "100319", "1406119", ["Aspirin 81 mg · 30 tabs", "أسبرين 81 ملغ · 30 حبة"], ["Aspirin 81 mg", "أسبرين 81 ملغ"], "medicines", { counter: 6.2, online: 6.2, business: 5.5, cost: 3.4 }, { rx: true, full: ["Aspirin 81 mg tablets", "أسبرين 81 ملغ حبوب"], sub: { en: "Heart", ar: "القلب" }, sfdaMaxPrice: 7, sold30: 240 }),
   P("atorvastatin-20", "100402", "1407402", ["Atorvastatin 20 mg · 30 tabs", "أتورفاستاتين 20 ملغ · 30 حبة"], ["Atorvastatin 20 mg", "أتورفاستاتين 20 ملغ"], "medicines", { counter: 46.25, online: 46.25, business: 41, cost: 29 }, { rx: true, full: ["Atorvastatin 20 mg tablets", "أتورفاستاتين 20 ملغ حبوب"], sub: { en: "Heart", ar: "القلب" }, sfdaMaxPrice: 52, sold30: 280 }),
+  // Given at home visits (Appointments v13.0): the home nurse takes 1 unit per shot from the batch she picks.
+  { ...P("vaxigrip-tetra", "100961", "1109961", ["Vaxigrip Tetra · flu vaccine · 0.5 mL", "فاكسيغريب تترا · لقاح الإنفلونزا · 0.5 مل"], ["Vaxigrip Tetra", "فاكسيغريب تترا"], "medicines", { counter: 55, online: 55, business: 48, cost: 32 }, { rx: true, sub: { en: "Vaccines", ar: "اللقاحات" }, sfdaMaxPrice: 60, sold30: 46, reorder: R([20, 60], [10, 30], [10, 30]) }), coldChain: true },
   P("pregabalin-75", "100955", "1108955", ["Pregabalin 75 mg · 28 caps", "بريجابالين 75 ملغ · 28 كبسولة"], ["Pregabalin 75 mg", "بريجابالين 75 ملغ"], "medicines", { counter: 64, online: 64, business: 58, cost: 41 }, { rx: true, controlled: true, sub: { en: "Pain", ar: "الألم" }, sfdaMaxPrice: 70, sold30: 38, reorder: R([10, 30], [10, 30], [10, 30]) }),
 ]
 
@@ -412,6 +414,9 @@ export const BATCHES: Batch[] = [
   B("atorvastatin-20", "jeddah", "B-24310", "2028-02-29", 24),
   B("pregabalin-75", "olaya", "B-23890", "2027-07-31", 28),
   B("pregabalin-75", "malaz", "B-23890", "2027-07-31", 20),
+  B("vaxigrip-tetra", "olaya", "V2611-04", "2027-06-30", 36),
+  B("vaxigrip-tetra", "olaya", "V2612-02", "2027-09-30", 12),
+  B("vaxigrip-tetra", "malaz", "V2611-04", "2027-06-30", 20),
 ]
 
 /* ------------------------------------------------------------------ catalogue-wide figures (design constants) */

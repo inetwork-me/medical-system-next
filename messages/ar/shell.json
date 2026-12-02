@@ -148,7 +148,8 @@
   },
   "more": {
     "title": "المزيد",
-    "language": "اللغة"
+    "language": "اللغة",
+    "labTile": "التحاليل"
   },
   "placeholder": {
     "title": "{module} جاي قريب",

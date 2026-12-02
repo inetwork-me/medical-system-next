@@ -148,7 +148,8 @@
   },
   "more": {
     "title": "More",
-    "language": "Language"
+    "language": "Language",
+    "labTile": "Lab results"
   },
   "placeholder": {
     "title": "{module} is on the way",

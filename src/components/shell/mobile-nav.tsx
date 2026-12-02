@@ -130,9 +130,11 @@ function Indicator({ active, dot, children }: { active?: boolean; dot?: boolean;
 }
 
 /**
- * DS sheet 08 · More Sheet: title + close · profile row (→ profile) · destination tiles for the modules that
- * don't fit the bottom nav (3 per row, muted tile, 40px card icon tile) · settings list: Language (→ other locale),
- * Dark mode (switch; postponed), Settings, Log out (destructive).
+ * DS sheet 08 · More Sheet (v12.2 spec): handle 36×4 · header 32 (title 20/28 + close) · profile card · destination
+ * tiles for the modules that don't fit the bottom nav (3 per row, all one height) · settings list: Language, Help &
+ * support, Settings, Log out (Dark mode joins between Language and Help once it's built; it's left out until then).
+ * Fits a 390×844 phone; on shorter screens only the body scrolls (the handle and header stay), and the bottom keeps
+ * 32 + the home-bar safe area. Scrolling the body never closes it; a drag on the handle or header does.
  */
 function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const { label, t } = useNav()
@@ -141,16 +143,16 @@ function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
   const { other, switchLocale } = useLocaleSwitch()
   const tiles = visibleModules().filter((m) => m.mobile === "more")
   const close = () => onOpenChange(false)
-  const row = "flex h-13 w-full items-center gap-3 px-3.5 text-sm font-medium text-foreground outline-none hover:bg-muted/60 focus-visible:bg-muted/60"
+  const row = "flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-sm font-medium text-foreground outline-none hover:bg-muted/60 focus-visible:bg-muted/60"
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="bg-popover">
-        <DrawerHeader>
-          <DrawerTitle>{t("more.title")}</DrawerTitle>
+      <DrawerContent className="max-h-[calc(100dvh-72px)] gap-3 rounded-t-3xl bg-popover px-4 pt-2 pb-[calc(32px+env(safe-area-inset-bottom))] [&>[aria-hidden]:first-child]:w-9">
+        <DrawerHeader className="h-8 shrink-0">
+          <DrawerTitle className="text-xl leading-7">{t("more.title")}</DrawerTitle>
         </DrawerHeader>
-        <DrawerBody className="flex flex-col gap-4">
-          <Link href="/settings/account" onClick={close} className="flex items-center gap-3 rounded-xl border p-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+        <DrawerBody data-vaul-no-drag className="flex flex-col gap-3 overscroll-contain">
+          <Link href="/settings/account" onClick={close} className="flex shrink-0 items-center gap-3 rounded-xl border px-3 py-2.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
             <Avatar>
               <AvatarFallback>{SESSION_USER.initials}</AvatarFallback>
             </Avatar>
@@ -164,24 +166,24 @@ function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
           </Link>
 
           {tiles.length > 0 && (
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid shrink-0 auto-rows-fr grid-cols-3 gap-2">
               {tiles.map((m) => (
                 <Link
                   key={m.id}
                   href={moduleHome(m)}
                   onClick={close}
-                  className="flex flex-col items-center gap-2 rounded-xl bg-muted px-1 pt-3.5 pb-3 text-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="flex h-full flex-col items-center gap-1.5 rounded-xl bg-muted px-1 py-2.5 text-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
                   <span className="flex size-10 items-center justify-center rounded-lg bg-card text-primary">
                     <Icon name={m.icon} size={20} />
                   </span>
-                  <span className="text-xs font-medium text-foreground">{label(m, true)}</span>
+                  <span className="text-xs leading-4 font-medium text-foreground rtl:leading-5">{m.id === "lab" ? t("more.labTile") : label(m, true)}</span>
                 </Link>
               ))}
             </div>
           )}
 
-          <div className="flex flex-col divide-y overflow-hidden rounded-xl border">
+          <div className="flex shrink-0 flex-col divide-y overflow-hidden rounded-xl border">
             <button type="button" onClick={() => { close(); switchLocale() }} className={cn(row, "cursor-pointer")}>
               <Icon name="language-square" size={20} />
               <span className="flex-1 text-start">{t("more.language")}</span>

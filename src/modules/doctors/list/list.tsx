@@ -12,7 +12,6 @@ import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { IfCan } from "@/components/shell/permissions"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -102,15 +101,8 @@ export function DoctorsList() {
       {t("export")}
     </Button>
   )
-  // Add doctor (its own page) is not on the API yet: on the real session the button stays, switched off and labelled (D49).
-  const addButton = live ? (
-    <UnavailableTip>
-      <Button disabled>
-        <Icon name="add" size={24} />
-        {t("addDoctor")}
-      </Button>
-    </UnavailableTip>
-  ) : (
+  // Add doctor is its own page (DOC-02) on the sample and the real session; the permission decides who sees the button.
+  const addButton = (
     <Button asChild>
       <Link href="/doctors/new">
         <Icon name="add" size={24} />

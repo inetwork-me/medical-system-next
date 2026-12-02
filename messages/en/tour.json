@@ -136,5 +136,349 @@
     "tabs": "Home, Al Noor guides, what's new, system status and your requests.",
     "search": "Search every guide, release and request at once.",
     "list": "Topics to browse and the guides most people read."
+  },
+  "pages": {
+    "patients": {
+      "reports": {
+        "welcome": "Patient numbers over time: new patients, visits, regions and more.",
+        "list": "Each chart and table answers one question. Change the dates at the top."
+      },
+      "payments": {
+        "welcome": "What patients paid and still owe, with each payment's method.",
+        "list": "Open a payment to see its receipt and invoice."
+      }
+    },
+    "appointments": {
+      "list": {
+        "welcome": "Every booking as a list you can search and filter.",
+        "list": "Open a booking to check the patient in, move it or cancel it."
+      },
+      "waiting": {
+        "welcome": "Who has arrived and how long they've been waiting.",
+        "list": "Call the next patient in, or move them to another doctor."
+      },
+      "schedules": {
+        "welcome": "Each doctor's working hours, breaks and days off.",
+        "list": "Open a doctor to change their week or add a day off."
+      },
+      "reports": {
+        "welcome": "How bookings went: no-shows, waiting times and busy hours.",
+        "list": "Change the dates at the top; each chart answers one question."
+      }
+    },
+    "doctors": {
+      "credentials": {
+        "welcome": "Licences and certificates, and when each one runs out.",
+        "list": "Renew a credential before it expires; the red ones need you first."
+      },
+      "leave": {
+        "welcome": "Who's on leave and who covers for them.",
+        "list": "Approve a leave request or pick the cover doctor."
+      },
+      "reports": {
+        "welcome": "How each doctor is doing: visits, waiting times and revenue.",
+        "list": "Change the dates at the top to compare periods."
+      }
+    },
+    "clinics": {
+      "prices": {
+        "welcome": "Every service each clinic offers and what it costs.",
+        "list": "Change a price or add a service; insurers' prices sit beside yours."
+      },
+      "rooms": {
+        "welcome": "The rooms each clinic uses and when they're booked.",
+        "list": "Open a room to see its day or mark it out of use."
+      },
+      "reports": {
+        "welcome": "How each clinic is doing: visits, revenue and busy hours.",
+        "list": "Change the dates at the top to compare periods."
+      }
+    },
+    "records": {
+      "visits": {
+        "welcome": "Every visit with its doctor, notes and documents.",
+        "list": "Open a visit to read its notes or add one."
+      },
+      "notes": {
+        "welcome": "Visit notes waiting to be written, signed or shared.",
+        "list": "Open a note to finish it and sign it."
+      },
+      "documents": {
+        "welcome": "Reports, scans and letters on patients' files.",
+        "list": "Open a document to view it, share it or file it again."
+      },
+      "requests": {
+        "welcome": "Requests for copies of records, from patients and others.",
+        "list": "Approve a request and send the copy, or say why not."
+      },
+      "completion": {
+        "welcome": "Files missing a note, signature or code.",
+        "list": "Open one to fill in what's missing."
+      },
+      "access": {
+        "welcome": "Who opened which file and when.",
+        "list": "Filter by person or patient to check an access."
+      }
+    },
+    "lab": {
+      "samples": {
+        "welcome": "Samples collected, on their way and received.",
+        "list": "Mark a sample received, or reject it with a reason."
+      },
+      "results": {
+        "welcome": "Results waiting to be checked and released.",
+        "list": "Open a result to check it; critical values need a call first."
+      },
+      "catalog": {
+        "welcome": "Every test you run, with its sample, time and price.",
+        "list": "Open a test to change its details or turn it off."
+      },
+      "reports": {
+        "welcome": "How the lab is doing: volumes, turnaround and rejections.",
+        "list": "Change the dates at the top to compare periods."
+      }
+    },
+    "billing": {
+      "invoices": {
+        "welcome": "Every invoice this month, with who pays and what's left.",
+        "list": "Collect a payment from a row, or open the invoice for more."
+      },
+      "claims": {
+        "welcome": "Insurance claims sent, waiting, paid or rejected.",
+        "list": "Open a claim to fix and resend it, or send a batch."
+      },
+      "insurers": {
+        "welcome": "The insurers you work with, their classes and terms.",
+        "list": "Open an insurer to see its classes, pre-auth rules and claims."
+      },
+      "contracts": {
+        "welcome": "Partner and insurer contracts, and when they end.",
+        "list": "Open a contract to sign, renew or end it."
+      }
+    },
+    "sales": {
+      "counter": {
+        "welcome": "Sell at the counter: scan or pick products, add the customer, then take payment.",
+        "list": "The cart: change amounts, then Hold, Discount or Pay. Your name and shift show under the totals."
+      },
+      "pharmacy": {
+        "welcome": "Prescriptions from the doctors and Wasfaty, waiting to be dispensed.",
+        "list": "Open a prescription to dispense it with the box serials."
+      },
+      "orders": {
+        "welcome": "Every sale and order, from the counter, online and business accounts.",
+        "list": "Open an order to pack it, send it, reprint the receipt or refund it."
+      },
+      "subscriptions": {
+        "welcome": "Monthly refill plans and who's due next.",
+        "list": "Open a plan to refill now, skip a month or pause it."
+      },
+      "accounts": {
+        "welcome": "Business customers, their price lists, quotes and what they owe.",
+        "list": "Open an account to send a quote or check the balance."
+      },
+      "offers": {
+        "welcome": "Offers running now and the Noor points programme.",
+        "list": "Start a new offer, or change how points are earned."
+      }
+    },
+    "treasury": {
+      "shifts": {
+        "welcome": "Each cash drawer from opening to handover.",
+        "list": "Open a shift to see its count, or review a handover."
+      },
+      "vouchers": {
+        "welcome": "Cash in and out that isn't from an invoice, with its approvals.",
+        "list": "Review a voucher to approve and pay it, or reject it with a reason."
+      },
+      "deposits": {
+        "welcome": "Treasury cash on its way to the bank.",
+        "list": "Record a deposit with its slip; it stays in transit until the bank confirms."
+      },
+      "custody": {
+        "welcome": "Cash held by staff until they settle it with receipts.",
+        "list": "Settle a custody, or send a reminder when it's late."
+      },
+      "reconciliation": {
+        "welcome": "Card machines and transfers matched against the bank.",
+        "list": "Check a difference to say what happened."
+      },
+      "requests": {
+        "welcome": "Discounts, cancelled receipts and reprints asked for in Billing and Sales.",
+        "list": "Review a request to approve or reject it; big ones go on to the finance manager."
+      },
+      "reports": {
+        "welcome": "Ready-made treasury, bank and collection reports.",
+        "list": "Open a report to run it, export it or put it on a schedule."
+      }
+    },
+    "stock": {
+      "products": {
+        "welcome": "Every product with its price, stock at each branch and reorder point.",
+        "list": "Open a product to see its batches, prices and suppliers."
+      },
+      "batches": {
+        "welcome": "Batches by expiry: expired, due soon and fine.",
+        "list": "Write off an expired batch, or move one that's due soon."
+      },
+      "transfers": {
+        "welcome": "Stock moving between branches.",
+        "list": "Open a transfer to send it, or confirm it arrived."
+      },
+      "counts": {
+        "welcome": "Stock counts, open and done, with their differences.",
+        "list": "Open a count to enter what's on the shelf and finish it."
+      },
+      "purchasing": {
+        "welcome": "Purchase orders, from suggested to received.",
+        "list": "Open an order to send it, approve it or receive the delivery."
+      },
+      "suppliers": {
+        "welcome": "The suppliers you buy from and their terms.",
+        "list": "Open a supplier to see their products and orders."
+      }
+    },
+    "reports": {
+      "operations": {
+        "welcome": "Day-to-day running: visits, waiting times and bookings.",
+        "list": "Each chart answers one question; change the dates at the top."
+      },
+      "finance": {
+        "welcome": "Money in and out: revenue, collections and claims.",
+        "list": "Change the dates at the top to compare periods."
+      },
+      "clinical": {
+        "welcome": "Clinical measures: diagnoses, results and outcomes.",
+        "list": "Change the dates at the top to compare periods."
+      },
+      "doctors": {
+        "welcome": "Each doctor's numbers side by side.",
+        "list": "Pick doctors to compare them."
+      },
+      "library": {
+        "welcome": "Every report, ready-made and your own.",
+        "list": "Open a report to see it, export it or schedule it."
+      },
+      "schedules": {
+        "welcome": "Reports sent on a schedule, and who gets them.",
+        "list": "Change a schedule, pause it or send it now."
+      },
+      "returns": {
+        "welcome": "Official returns due to the Ministry and other bodies.",
+        "list": "Open a return to check it and submit it."
+      }
+    },
+    "messages": {
+      "chat": {
+        "welcome": "Chat with your team, one to one or in groups.",
+        "list": "Open a conversation to reply, or start a new one."
+      },
+      "patients": {
+        "welcome": "Messages to and from patients by SMS and WhatsApp.",
+        "list": "Open a thread to reply, or send a reminder."
+      },
+      "partners": {
+        "welcome": "Messages with labs, suppliers and insurers.",
+        "list": "Open a partner's thread to reply or see their contract."
+      },
+      "templates": {
+        "welcome": "Ready-made messages you can reuse.",
+        "list": "Open a template to change it, or add a new one."
+      },
+      "accounts": {
+        "welcome": "The mailboxes connected to Messages.",
+        "list": "Connect a new mailbox or check one that stopped syncing."
+      }
+    },
+    "settings": {
+      "general": {
+        "welcome": "Your centre's name, logo, language and contact details.",
+        "list": "Change a detail and save; it shows across the app."
+      },
+      "branches": {
+        "welcome": "Your branches, their addresses and opening hours.",
+        "list": "Open a branch to change its details or modules."
+      },
+      "plan": {
+        "welcome": "Your plan, seats and invoices.",
+        "list": "Add seats or change the plan here."
+      },
+      "users": {
+        "welcome": "Everyone who can sign in, their roles and branches.",
+        "list": "Invite someone, or open a user to change their access."
+      },
+      "roles": {
+        "welcome": "What each role can see and do, and the approval limits.",
+        "list": "Pick a role on the side; change a tick to change its access."
+      },
+      "modules": {
+        "welcome": "Which modules and tabs each branch uses.",
+        "list": "Turn a module off now or tonight; links to it never break."
+      },
+      "integrations": {
+        "welcome": "Connections to NPHIES, ZATCA, Nafath, SMS and more.",
+        "list": "Open a connection to set it up or check it's working."
+      },
+      "security": {
+        "welcome": "Sign-in rules, two-step codes and sessions.",
+        "list": "Change a rule; it applies at the next sign-in."
+      },
+      "audit": {
+        "welcome": "Every change made in Settings, with who and when.",
+        "list": "Filter by person or area to find a change."
+      },
+      "notifications": {
+        "welcome": "Which alerts go out, and to whom.",
+        "list": "Turn an alert on or off, or change who gets it."
+      },
+      "numbering": {
+        "welcome": "How invoices, files and documents are numbered, and date formats.",
+        "list": "Change a format; new records follow it."
+      },
+      "account": {
+        "welcome": "Your own profile, password and two-step sign-in.",
+        "list": "Change your details or how you sign in."
+      }
+    },
+    "help": {
+      "guides": {
+        "welcome": "Al Noor's own guides: how your centre does things.",
+        "list": "Open a guide to read it, or write a new one."
+      },
+      "news": {
+        "welcome": "What changed in each release, newest first.",
+        "list": "Press Show me to jump to the change."
+      },
+      "status": {
+        "welcome": "Whether NPHIES, ZATCA, SMS and the rest are working now.",
+        "list": "Each service shows its last 30 days; incidents are listed below."
+      },
+      "requests": {
+        "welcome": "Your support requests and their replies.",
+        "list": "Open a request to reply, or start a new one."
+      }
+    }
+  },
+  "inner": {
+    "title": "About this page · {page}",
+    "welcome": "This page shows one {thing} in full. Back at the top takes you to the list.",
+    "actions": "What you can do with this {thing} starts from these buttons.",
+    "list": "The details, step by step. Anything that needs you is marked."
+  },
+  "thing": {
+    "patients": "patient's file",
+    "appointments": "booking",
+    "doctors": "doctor",
+    "clinics": "clinic",
+    "records": "record",
+    "lab": "lab order",
+    "billing": "document",
+    "sales": "order",
+    "treasury": "shift or item",
+    "stock": "item",
+    "reports": "report",
+    "messages": "conversation",
+    "settings": "setting",
+    "help": "page"
   }
 }

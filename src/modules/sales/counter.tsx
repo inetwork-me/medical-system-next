@@ -225,7 +225,7 @@ function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked
     toast.success(tt("paid", { id: `⁦${id}⁩` }), { description: c ? (sms ? tt("paidSms", { n: num(earned) }) : tt("paidNoSms", { n: num(earned) })) : tt("paidWalkIn") })
   }
   return (
-    <section className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 md:p-5" aria-label={t("toPay")}>
+    <section data-tour="list" className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 md:p-5" aria-label={t("toPay")}>
       <div className="flex items-center gap-3 rounded-[10px] bg-muted p-3">
         <Initials text={c ? c.initials : "—"} className="bg-transparent" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">

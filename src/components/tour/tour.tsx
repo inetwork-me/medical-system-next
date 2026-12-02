@@ -5,14 +5,15 @@ import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import { usePathname } from "@/i18n/navigation"
-import { activeModule } from "@/lib/modules"
+import { activeModule, activeTab } from "@/lib/modules"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
 
 /**
- * Module tours (v13 · onboarding). The first time someone opens a module after signing in, a short guided tour
- * highlights the parts of the screen one by one: Back · Next (Done on the last step) · Skip tour. Seen tours are kept
- * until the next sign-in (the verify step clears them); Help › "Take the tour" replays the current module's.
+ * Page tours (v13 · onboarding). The first time someone opens each page of a module after signing in (every tab, and
+ * the inner pages under it), a short guided tour highlights its parts one by one: Back · Next (Done on the last step) ·
+ * Skip tour. Seen tours are kept until the next sign-in (the verify step clears them); Help › "Take the tour" replays
+ * the current page's. Tabs and the ? button are only shown on the first tour a module gives, so later pages stay short.
  *
  * Steps point at parts every module page shares (tabs, header actions, KPI tiles, search, the main list) through
  * `data-tour` hooks and stable DS slots. A step whose target isn't on the screen (a tab hidden for the branch, a page
@@ -22,13 +23,31 @@ import { Button } from "@/components/ui/button"
 export const TOUR_KEY = "ms.tour.seen"
 export const TOUR_EVENT = "ms:tour"
 
-/** Which tour belongs to a route: the module, or Settings / Help (not branch modules). */
-export function tourKey(pathname: string): string | null {
-  if (pathname === "/settings" || pathname.startsWith("/settings/")) return "settings"
-  if (pathname === "/help" || pathname.startsWith("/help/")) return "help"
+/**
+ * The tour a route belongs to. `page` is the tab ("home" for a module's first tab, Settings › Overview and Help home);
+ * `inner` is a page under a tab (an order, a handover, a patient statement). Key: "sales.counter", "sales.orders.inner".
+ */
+export type TourPage = { key: string; module: string; page: string; inner: boolean }
+const SETTINGS_SEG: Record<string, string> = { "audit-log": "audit" }
+const HELP_SEG: Record<string, string> = { guides: "guides", "whats-new": "news", status: "status", requests: "requests" }
+export function tourPage(pathname: string): TourPage | null {
+  const seg = pathname.split("/").filter(Boolean)
+  const make = (module: string, page: string, inner: boolean): TourPage => ({ key: `${module}.${page}${inner ? ".inner" : ""}`, module, page, inner })
+  if (seg[0] === "settings") return make("settings", seg[1] ? (SETTINGS_SEG[seg[1]] ?? seg[1]) : "home", seg.length > 2)
+  if (seg[0] === "help") {
+    if (!seg[1]) return make("help", "home", false)
+    const page = HELP_SEG[seg[1]]
+    return page ? make("help", page, seg.length > 2) : make("help", "home", true)
+  }
   if (/\/(eyes|dental)(\/|$)/.test(pathname)) return null
-  return activeModule(pathname)?.id ?? null
+  const m = activeModule(pathname)
+  if (!m) return null
+  const tab = activeTab(m, pathname)
+  if (!tab) return make(m.id, "home", pathname !== m.href)
+  return make(m.id, tab.href === m.href ? "home" : tab.key, pathname !== tab.href)
 }
+/** Kept for the Help panel: whether this screen has a tour. */
+export const tourKey = (pathname: string) => tourPage(pathname)?.key ?? null
 
 /** Clears seen tours (called on every new sign-in). */
 export function resetTours() {
@@ -91,47 +110,56 @@ function locate(part: Part): HTMLElement | null {
     case "search":
       return first("main input[type=search]")
     case "list":
-      return first("main table") ?? first("main ul[data-slot=mobile-list]") ?? first("main section")
+      // A page can point at its own main area (the counter's cart); otherwise the first table, list or card.
+      return first("main [data-tour=list]") ?? first("main table") ?? first("main ul[data-slot=mobile-list]") ?? first("main section")
     case "help":
       return first("[data-tour=help]")
   }
 }
 
-/** The parts this screen has, in order; the welcome step is always first. */
-function resolve(): Part[] {
-  return PARTS.filter((p) => p === "welcome" || !!locate(p))
+/**
+ * The parts this screen has, in order; the welcome step is always first. Tabs and ? are shown on the module's first
+ * tour only (and never on inner pages), so each later page's tour is about that page.
+ */
+function resolve(pg: TourPage, replay = false): Part[] {
+  const firstInModule = !seen().some((k) => k.startsWith(`${pg.module}.`) && k !== pg.key)
+  const intro = !pg.inner && (firstInModule || replay)
+  return PARTS.filter((p) => p === "welcome" || ((p !== "tabs" && p !== "help") || intro) && !!locate(p))
 }
 
 /* ------------------------------------------------------------------ host */
 
-/** Mounted once in the app shell: starts a module's tour the first time it's opened after signing in. */
+/** Mounted once in the app shell: starts a page's tour the first time it's opened after signing in. */
 export function TourHost() {
   const pathname = usePathname()
-  const key = tourKey(pathname)
-  const [run, setRun] = React.useState<{ key: string; parts: Part[] } | null>(null)
+  const pg = tourPage(pathname)
+  const key = pg?.key ?? null
+  const [run, setRun] = React.useState<{ pg: TourPage; parts: Part[] } | null>(null)
 
   React.useEffect(() => {
-    if (!key || run || seen().includes(key)) return
+    if (!pg || run || seen().includes(pg.key)) return
     // Give the page a moment to render its cards and tables, and don't start over an open dialog.
     const id = window.setTimeout(() => {
       if (document.querySelector("[role=dialog]")) return
-      setRun({ key, parts: resolve() })
+      setRun({ pg, parts: resolve(pg) })
     }, 900)
     return () => window.clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run per page key, not per object identity
   }, [key, run])
 
   React.useEffect(() => {
-    const replay = () => key && setRun({ key, parts: resolve() })
+    const replay = () => pg && setRun({ pg, parts: resolve(pg, true) })
     window.addEventListener(TOUR_EVENT, replay)
     return () => window.removeEventListener(TOUR_EVENT, replay)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- same as above
   }, [key])
 
-  if (!run || run.key !== key) return null
+  if (!run || run.pg.key !== key) return null
   const end = () => {
-    markSeen(run.key)
+    markSeen(run.pg.key)
     setRun(null)
   }
-  return <Tour tourKey={run.key} parts={run.parts} onEnd={end} />
+  return <Tour pg={run.pg} parts={run.parts} onEnd={end} />
 }
 
 /* ------------------------------------------------------------------ tour */
@@ -139,14 +167,36 @@ export function TourHost() {
 const CARD_W = 340
 const GAP = 12
 
-function Tour({ tourKey: k, parts, onEnd }: { tourKey: string; parts: Part[]; onEnd: () => void }) {
+function Tour({ pg, parts, onEnd }: { pg: TourPage; parts: Part[]; onEnd: () => void }) {
   const t = useTranslations("tour")
+  const tabT = useTranslations("shell.tabs")
+  const setT = useTranslations("settings.pageTitles")
+  const helpT = useTranslations("help.tabs")
+  const k = pg.module
   const [i, setI] = React.useState(0)
   const [box, setBox] = React.useState<{ part: Part; rect: DOMRect } | null>(null)
   const cardRef = React.useRef<HTMLDivElement>(null)
   const part = parts[i]
   const last = i === parts.length - 1
   const mod = t(`name.${k}` as "name.dashboard")
+  // The page's own name for the welcome title: the module on its first tab, else the tab ("Counter", "Users").
+  const pageName =
+    pg.page === "home"
+      ? mod
+      : k === "settings"
+        ? setT(pg.page as "overview")
+        : k === "help"
+          ? helpT(pg.page as "home")
+          : tabT(`${k}.${pg.page}` as "patients.list")
+  const thing = t.has(`thing.${k}` as "thing.patients") ? t(`thing.${k}` as "thing.patients") : ""
+  /** Copy for a part: this page's own, then the module's (first tab), then the generic line. */
+  const body = (part: Part) => {
+    if (pg.inner && t.has(`inner.${part}` as "inner.welcome")) return t(`inner.${part}` as "inner.welcome", { thing })
+    const own = `pages.${k}.${pg.page}.${part}`
+    if (!pg.inner && pg.page !== "home" && t.has(own as "pages.sales.counter.welcome")) return t(own as "pages.sales.counter.welcome")
+    if (pg.page === "home" && t.has(`${k}.${part}` as "dashboard.welcome")) return t(`${k}.${part}` as "dashboard.welcome", { module: mod })
+    return t(`generic.${part === "welcome" ? "list" : part}` as "generic.tabs", { module: mod })
+  }
 
   // Follow the target: scroll it into view, then track its box while the page scrolls or resizes.
   React.useLayoutEffect(() => {
@@ -193,8 +243,14 @@ function Tour({ tourKey: k, parts, onEnd }: { tourKey: string; parts: Part[]; on
     const vw = window.innerWidth
     const vh = window.innerHeight
     const left = Math.min(Math.max(16, rect.left + rect.width / 2 - CARD_W / 2), vw - CARD_W - 16)
-    const below = rect.bottom + GAP + 220 < vh
-    style = below ? { left, top: Math.min(rect.bottom + GAP, vh - 240) } : { left, top: Math.max(16, rect.top - GAP - 230) }
+    const H = 240
+    const top = Math.min(Math.max(16, rect.top), vh - H - 16)
+    if (rect.bottom + GAP + H < vh) style = { left, top: rect.bottom + GAP }
+    else if (rect.top - GAP - H > 0) style = { left, top: rect.top - GAP - H + 10 }
+    // A tall target (a cart, a long card): put the card beside it, on whichever side has room.
+    else if (rect.left - GAP - CARD_W > 16) style = { left: rect.left - GAP - CARD_W, top }
+    else if (vw - rect.right - GAP - CARD_W > 16) style = { left: rect.right + GAP, top }
+    else style = { left, top: vh - H - 16 }
   }
   const pad = 6
   const titleId = React.useId()
@@ -232,10 +288,10 @@ function Tour({ tourKey: k, parts, onEnd }: { tourKey: string; parts: Part[]; on
           <span className="flex-1 text-xs text-muted-foreground tabular-nums">{t("step", { n: i + 1, total: parts.length })}</span>
         </div>
         <h2 id={titleId} className="text-base font-semibold text-foreground">
-          {part === "welcome" ? t("welcome", { module: mod }) : part === "help" ? t("helpStep.title") : t(`part.${part}`)}
+          {part === "welcome" ? (pg.inner ? t("inner.title", { page: pageName }) : t("welcome", { module: pageName })) : part === "help" ? t("helpStep.title") : t(`part.${part}`)}
         </h2>
         <p id={bodyId} className="text-sm text-muted-foreground">
-          {part === "help" ? t("helpStep.body") : t.has(`${k}.${part}` as "dashboard.welcome") ? t(`${k}.${part}` as "dashboard.welcome", { module: mod }) : t(`generic.${part}` as "generic.tabs", { module: mod })}
+          {part === "help" ? t("helpStep.body") : body(part)}
         </p>
         <div className="flex items-center gap-1.5" aria-hidden>
           {parts.map((p, n) => (

@@ -925,7 +925,8 @@
       "errDup": "{name} already has an active {plan} subscription",
       "errPlan": "Pick a plan",
       "noPlans": "No plan is open for new sign-ups right now.",
-      "errFix": "Fix the fields marked in red"
+      "errFix": "Fix the fields marked in red",
+      "pickDate": "Pick a date"
     },
     "change": {
       "title": "Move {name} to another plan?",

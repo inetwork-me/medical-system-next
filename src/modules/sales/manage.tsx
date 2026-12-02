@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl"
 import { ActionMenu } from "@/components/ds/action-menu"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
+import { DatePicker } from "@/components/ds/pickers"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { Segmented } from "@/components/ds/segmented"
 import { toast } from "@/components/ds/toast"
@@ -27,6 +28,7 @@ import { KvRows, Note, num, useSalesText } from "./parts"
 type Open = { onOpenChange: (open: boolean) => void }
 const W = "sm:max-w-140"
 const g = (c?: Customer) => (c?.sex === "f" ? "f" : "other")
+const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
 function useDialogButtons({ onCancel, onSubmit, label, destructive }: { onCancel: () => void; onSubmit: () => void; label: string; destructive?: boolean }) {
   const ta = useTranslations("sales.actions")
@@ -286,7 +288,16 @@ export function AddSubscriberDialog({ onOpenChange, planId }: Open & { planId?: 
             )}
           </Field>
           <Field label={t("add.starts")} required helper={starts === SALES_TODAY ? t("add.todayDate", { date: date(SALES_TODAY) }) : undefined}>
-            <Input type="date" dir="ltr" value={starts} min={SALES_TODAY} onChange={(e) => setStarts(e.target.value || SALES_TODAY)} />
+            {(fp) => (
+              <DatePicker
+                {...fp}
+                value={new Date(`${starts}T12:00`)}
+                // A subscription can't start in the past: an earlier day falls back to today.
+                onChange={(d) => setStarts(d && isoOf(d) >= SALES_TODAY ? isoOf(d) : SALES_TODAY)}
+                placeholder={t("add.pickDate")}
+                className="w-full"
+              />
+            )}
           </Field>
         </div>
       ) : (

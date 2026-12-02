@@ -66,6 +66,18 @@ export function Latin({ children, className }: { children: React.ReactNode; clas
     </bdi>
   )
 }
+/**
+ * A Latin code inside a table cell (v13.3): reads left-to-right ("PV-2612-014", an IBAN) but sits at the cell's start
+ * edge, so it lines up with the header and the line under it (right in Arabic). `self-start` keeps the isolate from
+ * stretching across a flex-col cell, where dir="ltr" would turn text-start into left. Not for inputs.
+ */
+export function CellCode({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <bdi dir="ltr" className={cn("max-w-full self-start truncate", className)}>
+      {children}
+    </bdi>
+  )
+}
 /** A Latin run inside a translated string (Unicode LTR isolate). */
 export const ltr = (s: string) => `⁦${s}⁩`
 

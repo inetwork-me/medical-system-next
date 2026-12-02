@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input"
 import { TODAY } from "./data"
 import { voucherApprover } from "./rules"
 import { TreasuryFrame, treasuryCan } from "./frame"
-import { Card, MobileList, MobileRow, Table, TD, Toolbar, downloadCsv, inPicker, num, useExported, usePicker, useTreasuryText } from "./parts"
+import { CellCode, Card, MobileList, MobileRow, Table, TD, Toolbar, downloadCsv, inPicker, num, useExported, usePicker, useTreasuryText } from "./parts"
 import type { Voucher, VoucherStatus } from "./cash-data"
 import { usePaidOutToday, useReceivedToday, useVoucherFigures, useVouchers, who } from "./cash-store"
 import { NewVoucherDialog, VoucherDialog } from "./cash-dialogs"
@@ -145,9 +145,7 @@ export function VouchersTab() {
                 <tr key={v.id}>
                   <td className={TD}>
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <bdi dir="ltr" className="truncate text-start text-sm text-foreground">
-                        {v.id}
-                      </bdi>
+                      <CellCode className="text-sm text-foreground">{v.id}</CellCode>
                       <span className="truncate text-xs text-muted-foreground">{typeAt(v)}</span>
                     </div>
                   </td>

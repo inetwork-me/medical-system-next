@@ -14,7 +14,7 @@ import { sessionStore } from "./kit"
 
 /* Shared Treasury atoms (Figma file 5 · Treasury). Cards, tiles, tables and rows are the Stock / Sales atoms. */
 
-export { Card, IconTile, KvRows, Latin, MiniStat, MobileList, MobileRow, Note, StatGrid, Table, TD, TH, ltr } from "@/modules/stock/parts"
+export { Card, CellCode, IconTile, KvRows, Latin, MiniStat, MobileList, MobileRow, Note, StatGrid, Table, TD, TH, ltr } from "@/modules/stock/parts"
 export { Bar, Chip, CodeLine, Initials, downloadCsv, useExported } from "@/modules/sales/parts"
 export { num }
 

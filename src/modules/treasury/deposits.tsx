@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { TODAY } from "./data"
 import { TreasuryFrame, treasuryCan } from "./frame"
-import { Card, MobileList, MobileRow, Table, TD, Toolbar, downloadCsv, inPicker, num, useExported, usePicker, useTreasuryText } from "./parts"
+import { CellCode, Card, MobileList, MobileRow, Table, TD, Toolbar, downloadCsv, inPicker, num, useExported, usePicker, useTreasuryText } from "./parts"
 import { BANKS, WEEK_START, bank, type Deposit, type DepositStatus } from "./cash-data"
 import { useDeposits } from "./cash-store"
 import { DepositDialog, RecordDepositDialog } from "./cash-dialogs"
@@ -133,18 +133,14 @@ export function DepositsTab() {
                   <tr key={d.id}>
                     <td className={TD}>
                       <div className="flex min-w-0 flex-col gap-0.5">
-                        <bdi dir="ltr" className="truncate text-start text-sm text-foreground">
-                          {d.id}
-                        </bdi>
+                        <CellCode className="text-sm text-foreground">{d.id}</CellCode>
                         <span className="truncate text-xs text-muted-foreground">{dayLine(d)}</span>
                       </div>
                     </td>
                     <td className={TD}>
                       <div className="flex min-w-0 flex-col gap-0.5">
                         <span className="truncate text-sm text-foreground">{b(bk.name)}</span>
-                        <bdi dir="ltr" className="truncate text-start text-xs text-muted-foreground">
-                          {bk.iban}
-                        </bdi>
+                        <CellCode className="text-xs text-muted-foreground">{bk.iban}</CellCode>
                       </div>
                     </td>
                     <td className={cn(TD, "truncate text-muted-foreground")}>{treasuryShort(d.from)}</td>

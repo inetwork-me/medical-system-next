@@ -112,7 +112,6 @@ export type ApiDoctorCreated = {
   accepts_new: boolean
   mobile: string | null
   work_email: string | null
-  system_role: ApiDoctorRole
   ext: string | null
   e_prescribing: boolean
   checklist: { personal: boolean; licence: boolean; clinic: boolean; hours: boolean; account: boolean }

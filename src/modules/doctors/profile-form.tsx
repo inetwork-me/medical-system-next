@@ -197,7 +197,7 @@ export function DoctorProfileForm({
     k: "gender" | "nationality" | "specialty" | "grade" | "clinic" | "room" | "role",
     label: string,
     options: { value: string; label: string }[],
-    opts: { required?: boolean; ph?: string; loading?: boolean; off?: boolean } = {}
+    opts: { required?: boolean; ph?: string; loading?: boolean; off?: boolean; unavailable?: string[] } = {}
   ) => (
     <Field label={label} required={opts.required} error={errors[k]} helper={opts.off ? na : undefined}>
       {(p) => {
@@ -209,8 +209,8 @@ export function DoctorProfileForm({
             </SelectTrigger>
             <SelectContent>
               {options.map((o) => (
-                <SelectItem key={o.value} value={o.value}>
-                  {o.label}
+                <SelectItem key={o.value} value={o.value} disabled={opts.unavailable?.includes(o.value)}>
+                  {opts.unavailable?.includes(o.value) ? `${o.label} · ${na}` : o.label}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -329,7 +329,7 @@ export function DoctorProfileForm({
         <>
           {text("mobile", t("mobile"), { ph: "+966…", dir: "ltr", inputMode: "tel" })}
           {text("email", t("email"), { ph: "name@alnoor.sa", dir: "ltr", inputMode: "email" })}
-          {select("role", t("role"), SYSTEM_ROLES.map((r) => ({ value: r, label: t(`roles.${r}`) })))}
+          {select("role", t("role"), SYSTEM_ROLES.map((r) => ({ value: r, label: t(`roles.${r}`) })), { unavailable: live ? SYSTEM_ROLES.filter((r) => r !== "doctor") : undefined })}
           {text("ext", t("ext"), { ph: t("extPh"), dir: "ltr", inputMode: "numeric" })}
         </>,
         <SwitchCard label={t("ePrescribing")} hint={live ? `${t("ePrescribingText")} · ${tav("thirdParty")}` : t("ePrescribingText")} checked={form.ePrescribing} onCheckedChange={(v) => set("ePrescribing", v)} />

@@ -66,7 +66,8 @@ export function NewDoctorPage() {
       if (res.ok) {
         // The button stays switched off until the page changes, so a second press cannot save twice.
         toast.success(t("toast"), { description: t("toastText") })
-        router.push(doctorHref(res.id))
+        // The doctor's own page is not on the API yet, so the real session goes back to the list.
+        router.push("/doctors")
         return
       }
       setSaving(false)

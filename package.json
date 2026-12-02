@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "build:pages": "node scripts/build-pages.mjs"
+    "build:pages": "node scripts/build-pages.mjs",
+    "check:buttons": "node scripts/check-button-groups.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

@@ -13,6 +13,7 @@ import { EmptyState } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { STATUS_TONE } from "@/lib/mock/dashboard"
@@ -86,7 +87,7 @@ function SheetBodyContent({ patient: p }: { patient: Patient }) {
           </SheetDescription>
           <PatientTags tags={p.tags} />
         </div>
-        <div className="flex items-center gap-2">
+        <ButtonGroup>
           <Button variant="outline" size="sm" asChild>
             <Link href={patientHref(p.id, "edit")}>
               <Icon name="edit-2" size={16} />
@@ -101,7 +102,7 @@ function SheetBodyContent({ patient: p }: { patient: Patient }) {
               </Link>
             </Button>
           </IfModule>
-        </div>
+        </ButtonGroup>
       </div>
 
       {/* Data-quality callouts */}

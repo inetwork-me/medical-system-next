@@ -18,6 +18,7 @@ import { MobileActionBar, PageContainer } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { TODAY, findByNationalId, type Patient, type Tag } from "../data"
 import { CheckRow, ChipsField, F, FormCtx, SelectField, SwitchRow, TextField, useFormCtx, type FormCtxValue } from "../edit/fields"
 import {
@@ -324,7 +325,7 @@ export function NewPatientWizard() {
             <div className="grid items-start gap-4 md:gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">
               <div className="flex min-w-0 flex-col gap-5">
                 {step === 4 ? <Review onEdit={goTo} /> : <StepCard step={step} minor={minor} card={card} setCard={setCard} />}
-                <div className="hidden items-center gap-2 md:flex">
+                <ButtonGroup className="max-md:hidden">
                   {step > 1 && (
                     <Button variant="outline" onClick={() => goTo((step - 1) as Step)}>
                       <Icon name="arrow-left" size={20} />
@@ -343,7 +344,7 @@ export function NewPatientWizard() {
                       {t("create")}
                     </Button>
                   )}
-                </div>
+                </ButtonGroup>
               </div>
               <Summary dupShown={!!dup} checked={idDigits.length === 10 && !byId} count={patients.length} />
             </div>

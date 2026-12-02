@@ -13,6 +13,7 @@ import { Icon, type IconName } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { PCard } from "../profile/side"
 import { usePatient, useText } from "../profile/use-patient"
 import { GAZES, GAZE_IMG, MUSCLES, icdName, specialtyHref, type EyeExam, type Gaze, type MuscleKey } from "./data"
@@ -157,7 +158,7 @@ function SimulatorCard({ id, exam }: { id: string; exam: EyeExam }) {
           <h2 className="text-base font-semibold">{t("title")}</h2>
           <p className="text-xs text-muted-foreground">{t("lastExam", { date: dates.short(exam.date), doctor: b(exam.doctor) })}</p>
         </div>
-        <div className="flex gap-2 *:flex-1 @min-[45rem]/tab:*:flex-none">
+        <ButtonGroup className="*:flex-1 @min-[45rem]/tab:*:flex-none">
           <Button variant="outline" asChild>
             <Link href={specialtyHref.eyePatientView(id)}>
               <Icon name="presention-chart" size={20} />
@@ -177,7 +178,7 @@ function SimulatorCard({ id, exam }: { id: string; exam: EyeExam }) {
               {t("open")}
             </Link>
           </Button>
-        </div>
+        </ButtonGroup>
       </div>
     </section>
   )

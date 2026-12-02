@@ -16,6 +16,7 @@ import { StatusBadge } from "@/components/ds/status-badge"
 import { MobileActionBar, PageContainer } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { TODAY, type Patient, type Tag } from "../data"
 import { applyForm } from "../edit/apply"
 import { ageFrom, initialForm, optionLabel, toLocal, type EditForm } from "../edit/form"
@@ -218,7 +219,7 @@ function MergeView({ keep, drop }: { keep: Facts; drop: Facts }) {
       <PageContainer className="gap-4 md:gap-6">
         <MergeTitle />
         <div className="hidden items-center justify-end gap-3 md:flex">
-          <div className="flex items-center gap-2">
+          <ButtonGroup>
             <Button variant="outline" asChild>
               <Link href={patientHref(keep.patient.id)}>
                 <Icon name="close-circle" size={20} />
@@ -229,7 +230,7 @@ function MergeView({ keep, drop }: { keep: Facts; drop: Facts }) {
               <Icon name="people" size={20} />
               {t("merge")}
             </Button>
-          </div>
+          </ButtonGroup>
         </div>
 
         <div className="grid items-start gap-4 md:gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">

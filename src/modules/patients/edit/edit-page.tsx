@@ -17,6 +17,7 @@ import { StatusBadge } from "@/components/ds/status-badge"
 import { MobileActionBar, PageContainer } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Textarea } from "@/components/ui/textarea"
 import { TODAY, type Patient, type Tag } from "../data"
@@ -269,7 +270,7 @@ function Heading({ onCancel, onSave }: { onCancel: () => void; onSave: () => voi
   const t = useTranslations("patients")
   return (
     <div className="hidden items-center justify-end gap-3 md:flex">
-      <div className="flex items-center gap-2">
+      <ButtonGroup>
         <Button variant="outline" onClick={onCancel}>
           <Icon name="close-circle" size={20} />
           {t("edit.cancel")}
@@ -278,7 +279,7 @@ function Heading({ onCancel, onSave }: { onCancel: () => void; onSave: () => voi
           <Icon name="tick-circle" size={20} />
           {t("edit.save")}
         </Button>
-      </div>
+      </ButtonGroup>
     </div>
   )
 }

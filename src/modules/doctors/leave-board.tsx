@@ -12,6 +12,7 @@ import { toast } from "@/components/ds/toast"
 import { Widget } from "@/components/ds/widget"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { Textarea } from "@/components/ui/textarea"
 import { ANNUAL_LEAVE, AWAY_WEEK, DOCTORS_TODAY, awayKind, countsAgainstBalance, leaveDays, type Doctor, type Leave } from "./data"
 import { shortName } from "./doctor/patients"
@@ -117,12 +118,12 @@ export function LeaveBoard() {
                       <span className="font-medium">{cover && !l.cancelBookings ? t("cover", { name: cover }) : t("noCover")}</span>
                       <span className="text-warning-soft-foreground tabular-nums">{cover && !l.cancelBookings ? t("toMove", { n: l.bookings }) : t("toCancel", { n: l.bookings })}</span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 @2xl/req:flex">
+                    <ButtonGroup className="*:flex-1 @2xl/req:*:flex-none">
                       <Button variant="outline" onClick={() => decline(l)}>
                         {t("decline")}
                       </Button>
                       <Button onClick={() => setReviewing(l.id)}>{t("review")}</Button>
-                    </div>
+                    </ButtonGroup>
                   </div>
                 </li>
               )

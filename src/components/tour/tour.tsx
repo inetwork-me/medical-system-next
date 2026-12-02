@@ -8,6 +8,7 @@ import { usePathname } from "@/i18n/navigation"
 import { activeModule, activeTab } from "@/lib/modules"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 
 /**
  * Page tours (v13 · onboarding). The first time someone opens each page of a module after signing in (every tab, and
@@ -298,7 +299,7 @@ function Tour({ pg, parts, onEnd }: { pg: TourPage; parts: Part[]; onEnd: () => 
             <span key={p} className={cn("h-1.5 rounded-full transition-all", n === i ? "w-5 bg-primary" : "w-1.5 bg-muted-foreground/30")} />
           ))}
         </div>
-        <div className="flex items-center gap-2 pt-1">
+        <ButtonGroup className="pt-1">
           <Button variant="outline" size="sm" onClick={onEnd}>
             {t("skip")}
           </Button>
@@ -312,7 +313,7 @@ function Tour({ pg, parts, onEnd }: { pg: TourPage; parts: Part[]; onEnd: () => 
             {last ? t("done") : t("next")}
             {!last && <Icon name="arrow-right-1" size={16} />}
           </Button>
-        </div>
+        </ButtonGroup>
       </div>
     </div>
   )

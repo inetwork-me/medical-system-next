@@ -10,6 +10,7 @@ import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { useIsMobile } from "@/hooks/use-media-query"
@@ -464,7 +465,7 @@ function CheckCard({
               />
             )}
           </Field>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <ButtonGroup stack="sm" end>
             <Button variant="outline" className="bg-card" onClick={() => setNoting(false)}>
               {t("cancelNote")}
             </Button>
@@ -476,20 +477,20 @@ function CheckCard({
             >
               {t("receiveWithNote")}
             </Button>
-          </div>
+          </ButtonGroup>
         </div>
       ) : (
-        <div className="flex flex-col gap-2 sm:flex-row-reverse sm:justify-start">
+        <ButtonGroup stack="sm" end>
+          <Button variant="outline" className="bg-card" onClick={() => setNoting(true)}>
+            {t("receiveAnyway")}
+          </Button>
           {canReject && (
             <Button variant="destructive" onClick={onReject}>
               <Icon name="close-circle" size={24} />
               {t("reject")}
             </Button>
           )}
-          <Button variant="outline" className="bg-card" onClick={() => setNoting(true)}>
-            {t("receiveAnyway")}
-          </Button>
-        </div>
+        </ButtonGroup>
       )}
     </section>
   )

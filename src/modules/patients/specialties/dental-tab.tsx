@@ -13,6 +13,7 @@ import { Icon, type IconName } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { PCard } from "../profile/side"
 import { usePatient, useText } from "../profile/use-patient"
 import { dentalSummary, patientShare, specialtyHref, type DentalRecord, type InsuranceStatus, type PlanItem } from "./data"
@@ -53,7 +54,7 @@ export function DentalTab() {
         <DentalChartView chart={rec.chart} size="mini" className="hidden @min-[45rem]/tab:flex" />
         <DentalChartView chart={rec.chart} size="compact" className="@min-[45rem]/tab:hidden" />
         <DentalLegend />
-        <div className="flex gap-2 *:flex-1 @min-[45rem]/tab:justify-end @min-[45rem]/tab:*:flex-none">
+        <ButtonGroup className="*:flex-1 @min-[45rem]/tab:*:flex-none @min-[45rem]/tab:ltr:justify-start @min-[45rem]/tab:rtl:justify-end">
           <Button variant="outline" asChild>
             <Link href={specialtyHref.dental3d(id)}>
               <Icon name="3dcube" size={20} />
@@ -66,7 +67,7 @@ export function DentalTab() {
               <Icon name="arrow-right-1" size={20} />
             </Link>
           </Button>
-        </div>
+        </ButtonGroup>
       </PCard>
       <div className="grid items-start gap-4 @min-[45rem]/tab:grid-cols-[minmax(0,1fr)_300px] @min-[45rem]/tab:gap-6">
         <PlanCompact rec={rec} addHref={specialtyHref.dentalPlan(id)} />

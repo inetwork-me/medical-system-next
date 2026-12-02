@@ -13,6 +13,7 @@ import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { Segmented } from "@/components/ds/segmented"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
@@ -333,12 +334,14 @@ export function QuoteBuilder({ onOpenChange, account, quote }: Open & { account:
               {t("cVat")}
             </label>
             <span className="flex-1" />
-            <Button variant="outline" size="sm" onClick={() => (setCustom(null), setCustomTried(false))}>
-              {ta("cancel")}
-            </Button>
-            <Button size="sm" onClick={addCustom}>
-              {t("cAdd")}
-            </Button>
+            <ButtonGroup>
+              <Button variant="outline" size="sm" onClick={() => (setCustom(null), setCustomTried(false))}>
+                {ta("cancel")}
+              </Button>
+              <Button size="sm" onClick={addCustom}>
+                {t("cAdd")}
+              </Button>
+            </ButtonGroup>
           </div>
         </div>
       ) : (

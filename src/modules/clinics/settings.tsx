@@ -18,6 +18,7 @@ import { MobileActionBar, PageContainer, PageHeader } from "@/components/shell/p
 import { PageTitle } from "@/components/shell/page-title"
 import { Alert, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
@@ -294,7 +295,7 @@ export function ClinicSettingsPage() {
         heads={c.doctors.map((d) => ({ name: d.name, initials: d.initials }))}
         danger={
           <Widget title={t("danger")} description={t("dangerText")} className="gap-4 p-4 md:p-6">
-            <div className="flex flex-col gap-2 md:flex-row">
+            <ButtonGroup stack="md">
               {paused ? (
                 <Button variant="outline" onClick={resume}>
                   <Icon name="refresh" size={24} />
@@ -310,7 +311,7 @@ export function ClinicSettingsPage() {
                 <Icon name="archive" size={24} />
                 {t("archive")}
               </Button>
-            </div>
+            </ButtonGroup>
           </Widget>
         }
       />

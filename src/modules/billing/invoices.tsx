@@ -232,7 +232,7 @@ function RowAction({ inv, onCollect, size = "sm" }: { inv: Invoice; onCollect: (
 
 function InvoicesTable({ rows, onCollect }: { rows: Invoice[]; onCollect: (no: string) => void }) {
   const t = useTranslations("billing.invoices")
-  const { payerName } = useBillText()
+  const { payerName, visitOf } = useBillText()
   const money = useMoney()
   const dates = useDates()
   const th = "h-10 px-1.5 text-start text-xs font-normal text-muted-foreground first:ps-4 last:pe-4"
@@ -241,20 +241,20 @@ function InvoicesTable({ rows, onCollect }: { rows: Invoice[]; onCollect: (no: s
     <div className="hidden overflow-hidden rounded-lg border @4xl/inv:block">
       <table className="w-full table-fixed border-collapse text-sm">
         <colgroup>
-          <col className="w-[160px]" />
+          <col className="w-[148px]" />
           <col />
-          <col className="w-[162px]" />
-          <col className="w-[116px]" />
-          <col className="w-[116px]" />
-          <col className="w-[152px]" />
-          <col className="w-[112px]" />
+          <col className="w-[22%]" />
+          <col className="w-[124px]" />
+          <col className="w-[128px]" />
+          <col className="w-[140px]" />
+          <col className="w-[100px]" />
         </colgroup>
         <thead className="bg-muted">
           <tr>
             <th className={th}>{t("col.invoice")}</th>
             <th className={th}>{t("col.patient")}</th>
+            <th className={th}>{t("col.doctor")}</th>
             <th className={th}>{t("col.payer")}</th>
-            <th className={th}>{t("col.total")}</th>
             <th className={th}>{t("col.patientPays")}</th>
             <th className={th}>{t("col.status")}</th>
             <th className={th}>
@@ -265,6 +265,7 @@ function InvoicesTable({ rows, onCollect }: { rows: Invoice[]; onCollect: (no: s
         <tbody>
           {rows.map((x) => {
             const tt = totals(x)
+            const v = visitOf(x)
             return (
               <tr key={x.no} className="border-t">
                 <td className={td}>
@@ -279,9 +280,19 @@ function InvoicesTable({ rows, onCollect }: { rows: Invoice[]; onCollect: (no: s
                 <td className={td}>
                   <PatientCell inv={x} />
                 </td>
+                <td className={td}>
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <span className="truncate text-sm text-foreground">{v.doctor}</span>
+                    <span className="truncate text-xs text-muted-foreground">{v.service}</span>
+                  </div>
+                </td>
                 <td className={cn(td, "truncate text-muted-foreground")}>{payerName(x)}</td>
-                <td className={cn(td, "whitespace-nowrap tabular-nums")}>{money(tt.total)}</td>
-                <td className={cn(td, "whitespace-nowrap tabular-nums")}>{money(tt.patientShare)}</td>
+                <td className={td}>
+                  <div className="flex min-w-0 flex-col gap-0.5 tabular-nums">
+                    <span className="truncate text-sm text-foreground">{money(tt.patientShare)}</span>
+                    <span className="truncate text-xs text-muted-foreground">{t("ofTotal", { amount: money(tt.total) })}</span>
+                  </div>
+                </td>
                 <td className={td}>
                   <div className="flex flex-col items-start gap-[3px]">
                     <InvoiceStatusBadge status={invoiceStatus(x)} />
@@ -304,7 +315,7 @@ function InvoicesTable({ rows, onCollect }: { rows: Invoice[]; onCollect: (no: s
 
 function InvoiceCards({ rows }: { rows: Invoice[] }) {
   const t = useTranslations("billing.invoices")
-  const { b, patient, payerName } = useBillText()
+  const { b, patient, payerName, visitOf } = useBillText()
   const money = useMoney()
   return (
     <ul className="flex flex-col @4xl/inv:hidden">
@@ -320,7 +331,7 @@ function InvoiceCards({ rows }: { rows: Invoice[] }) {
               <InitialsAvatar initials={p.initials} className="self-start" />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="truncate text-sm text-foreground">{b(p.name)}</span>
-                <span className="truncate text-xs text-muted-foreground">{t("sub", { no: `⁦${x.no}⁩`, payer: payerName(x) })}</span>
+                <span className="truncate text-xs text-muted-foreground">{t("subDoctor", { no: `⁦${x.no}⁩`, payer: payerName(x), doctor: visitOf(x).doctor })}</span>
                 <span className="flex flex-wrap items-center gap-1.5">
                   <InvoiceStatusBadge status={invoiceStatus(x)} />
                   <span className="text-xs text-muted-foreground tabular-nums">{t("patientPays", { amount: money(totals(x).patientShare) })}</span>

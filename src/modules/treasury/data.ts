@@ -50,8 +50,11 @@ export const TREASURIES: Treasury[] = [
   { id: "pharmacy", type: "counter", name: bi("Pharmacy counter", "كاونتر الصيدلية"), short: bi("Pharmacy", "الصيدلية"), full: bi("Pharmacy counter · Olaya", "كاونتر الصيدلية · العليا") },
 ]
 export const treasury = (id: TreasuryId) => TREASURIES.find((t) => t.id === id)!
-/** Where payments land: Billing collects at Counter 1, the Sales counter and pharmacy at the Pharmacy counter. */
-export const PAYMENT_TREASURY: Record<"billing" | "sales", TreasuryId> = { billing: "c1", sales: "pharmacy" }
+/**
+ * Where payments land: Billing and the Sales counter collect at Counter 1 (the design's counter cart: "Cashier Noura
+ * Al-Harbi · shift SH-2612-031"); pharmacy dispensing co-pays at the Pharmacy counter.
+ */
+export const PAYMENT_TREASURY: Record<"billing" | "sales" | "pharmacy", TreasuryId> = { billing: "c1", sales: "c1", pharmacy: "pharmacy" }
 
 /* ------------------------------------------------------------------ shifts */
 

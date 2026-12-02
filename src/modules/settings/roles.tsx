@@ -17,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { canEditSection } from "./access"
 import { SettingsFrame } from "./frame"
+import { ApprovalLimits } from "./limits"
 import { ActionChip, Note, useUserText } from "./parts"
 import { ROW_MODULES, SETTINGS_PERMS, type RoleDef, type RoleKey, type SettingsPerm } from "./roles-data"
 import { addRole, saveRoleAccess, useRoleAccess, useRoles, useUsers, writeAudit } from "./store"
@@ -238,6 +239,8 @@ export function RolesPage() {
         </ul>
         {role.locked ? <Note tone="warning">{t("roles.lockedNote")}</Note> : <Note>{t("roles.note")}</Note>}
       </section>
+
+      <ApprovalLimits />
 
       {sheet && <RowSheet row={sheet} role={role} access={access} onChange={update} onOpenChange={(o) => !o && setSheet(null)} />}
       {newRole && (

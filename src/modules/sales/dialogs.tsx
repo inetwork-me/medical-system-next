@@ -18,6 +18,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { round2 } from "@/modules/billing/money"
 import { CATEGORIES, type Category } from "@/modules/stock/data"
 import { useBatches, useProducts } from "@/modules/stock/store"
+import { person } from "@/modules/treasury/data"
+import { CancelReceiptDialog } from "./request-dialogs"
 import { HOME_BRANCH, NURSES_FEE, PAST_RECEIPTS, REGISTER, PRICE_LISTS, QUOTE_VALID_DAYS, SALES_TODAY, type Account, type Customer, type Offer, type Order, type Rx, type Subscription } from "./data"
 import { addDays, addMonths, dispenseSplit, offerState, orderTotal, pointsUsable, pointsValue, rxMoney, tierOf, creditBlock } from "./rules"
 import {
@@ -212,6 +214,8 @@ export function CustomerDialog({ onOpenChange, current }: Open & { current?: Cus
 export function ReturnDialog({ onOpenChange }: Open) {
   const t = useTranslations("sales.dialog.return")
   const tt = useTranslations("sales.toast")
+  const ta = useTranslations("sales.actions")
+  const [cancelling, setCancelling] = React.useState(false)
   const { money, productName, product, b, when } = useSalesText()
   const orders = useOrders()
   const [id, setId] = React.useState(PAST_RECEIPTS[0].id)
@@ -240,6 +244,22 @@ export function ReturnDialog({ onOpenChange }: Open) {
     onOpenChange(false)
   }
   const a = useActions({ onCancel: () => onOpenChange(false), primary: refund, label: t("refund", { amount: money(amount) }) })
+  // v12.1: a receipt entered by mistake isn't returned but cancelled (Treasury decides; it stays in the log).
+  if (cancelling && line) {
+    const total = session ? (session.total ?? amount) : amount
+    const cash = past ? past.paid === "cash" : session?.paidWith?.en === "Cash"
+    return (
+      <CancelReceiptDialog
+        onOpenChange={onOpenChange}
+        receipt={key}
+        amount={total}
+        method={cash ? "cash" : "mada"}
+        time={session ? session.at.slice(11, 16) : line.when}
+        cashier={session?.cashier ? b(person(session.cashier).name) : b(person("noura").name)}
+        customer={session?.customer ?? { en: "Walk-in", ar: "مراجع" }}
+      />
+    )
+  }
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="refresh" title={t("title")} description={t("sub")} width="sm:max-w-140" {...a}>
       <Field label={t("receipt")} error={tried ? errReceipt : undefined}>
@@ -270,6 +290,9 @@ export function ReturnDialog({ onOpenChange }: Open) {
       </Field>
       <Note tone="warning">{t("rule")}</Note>
       {tried && errReceipt && <Note tone="destructive">{t("errFix")}</Note>}
+      <Button variant="outline" className="w-full" disabled={!line} onClick={() => setCancelling(true)}>
+        {ta("askCancel")}
+      </Button>
     </ResponsiveDialog>
   )
 }

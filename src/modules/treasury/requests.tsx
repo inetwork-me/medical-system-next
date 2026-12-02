@@ -31,7 +31,7 @@ function useStatusSub() {
   return (r: TreasuryRequest) => {
     if (r.status === "waiting") return t("statusBy", { who: name(r.askedBy), time: r.at })
     if (r.status === "logged") return t("logged", { first: first(r.askedBy), time: r.at, n: r.copy ?? 2 })
-    if (r.status === "forwarded") return t("statusBy", { who: t("finance"), time: r.decidedAt ?? r.at })
+    if (r.status === "forwarded") return t("statusBy", { who: r.route === "branchManager" ? t("manager") : t("finance"), time: r.decidedAt ?? r.at })
     return t("statusBy", { who: r.decidedBy === "finance" ? t("finance") : first("abdullah"), time: r.decidedAt ?? r.at })
   }
 }
@@ -81,7 +81,7 @@ export function RequestsTab() {
     exported()
   }
   const amountText = (r: TreasuryRequest) => (r.amount === undefined ? "—" : r.amount < 0 ? minus(r.amount) : money(r.amount, { whole: true }))
-  const badge = (r: TreasuryRequest) => <StatusBadge tone={TONE[shown(r)]}>{t(`status.${shown(r)}`)}</StatusBadge>
+  const badge = (r: TreasuryRequest) => <StatusBadge tone={TONE[shown(r)]}>{r.status === "forwarded" && r.route === "branchManager" ? t("status.withManager") : t(`status.${shown(r)}`)}</StatusBadge>
   const icon = (r: TreasuryRequest) => (r.type === "discount" ? "receipt-discount" : r.type === "cancelReceipt" ? "receipt-minus" : "printer") as "receipt-discount"
 
   return (

@@ -102,14 +102,16 @@
       "rejected": "مرفوض",
       "logged": "مسجّلة",
       "forwarded": "عند المالية",
-      "cancelled": "ملغي"
+      "cancelled": "ملغي",
+      "withManager": "عند مدير الفرع"
     },
     "statusBy": "{who} · {time}",
     "logged": "{first} · {time} · نسخة {n}",
     "finance": "المدير المالي",
     "showing": "عرض {shown} من {total} اليوم",
     "empty": "ما فيه طلبات تطابق.",
-    "exportName": "treasury-requests.csv"
+    "exportName": "treasury-requests.csv",
+    "manager": "مدير الفرع"
   },
   "rep": {
     "title": "تقارير الخزينة",

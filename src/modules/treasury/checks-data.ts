@@ -78,7 +78,13 @@ export type TreasuryRequest = {
   /** Reprints: which copy. */
   copy?: number
   treasury: TreasuryId
+  /** v12.1: who it went to when it isn't the treasurer's (over 15%, or Treasury hidden → branch manager). */
+  route?: "branchManager" | "financeManager"
+  /** v12.1: where it was raised. */
+  source?: "billing" | "sales"
 }
+/** Next request numbers (v12.1 raise side). */
+export const NEXT_REQUEST = { discount: 22, cancelReceipt: 9, reprint: 32 }
 export const REQUESTS: TreasuryRequest[] = [
   { id: "DR-2612-021", type: "discount", pct: 10, target: "INV-2612-0313", targetTotal: 600, patient: bi("Yousef Al-Harbi", "يوسف الحربي"), amount: -60, reason: bi("Returning patient, third pair", "مريض دائم، ثالث نظارة"), askedNote: bi("returning patient", "مريض دائم"), askedBy: "noura", at: "11:02", status: "waiting", treasury: "c1" },
   { id: "DR-2612-020", type: "discount", fixed: 150, target: "INV-2612-0309", targetTotal: 1200, patient: bi("Abeer Al-Shahrani", "عبير الشهراني"), amount: -150, reason: bi("Staff family member", "من أهل الموظفين"), askedNote: bi("staff family", "من أهل الموظفين"), askedBy: "faisal", at: "10:48", status: "waiting", treasury: "c2" },

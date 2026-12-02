@@ -15,10 +15,15 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import type { Category, Product } from "@/modules/stock/data"
 import { useBatches, useProducts, sellable } from "@/modules/stock/store"
+import { round2 } from "@/modules/billing/money"
+import { person } from "@/modules/treasury/data"
+import { useRequests } from "@/modules/treasury/checks-store"
+import { useCashierOf } from "@/modules/treasury/store"
 import { COUNTER_CATEGORIES, COUNTER_GRID, HOME_BRANCH, SERVICES } from "./data"
 import { fromProduct, fromService, pointsEarned, pointsUsable, pointsValue, priceCart, type Sellable } from "./rules"
 import { addToCart, holdCart, paySale, resumeHeld, setCartQty, useCart, useCustomers, useHeld, useOffers } from "./store"
 import { CustomerDialog, PayDialog, ReturnDialog } from "./dialogs"
+import { DiscountDialog } from "./request-dialogs"
 import { PHARMACY_HREF, SalesFrame, salesCan } from "./frame"
 import { Chip, Initials, Latin, Note, num, useSalesText } from "./parts"
 
@@ -171,7 +176,10 @@ function Tile({ icon, name, price, stock, chip, dim, onClick }: { icon: IconName
   )
 }
 
-/** The sale: customer (insurance + points), lines with steppers and offer / insurance chips, totals, To pay, Hold · Pay. */
+/**
+ * The sale: customer (insurance + points), lines with steppers and offer / insurance chips, totals (with a discount taken
+ * off within the cashier's limit), To pay, the cashier and Treasury shift taking the money, Hold · Discount · Pay.
+ */
 function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked) => void }) {
   const t = useTranslations("sales.counter")
   const ta = useTranslations("sales.actions")
@@ -183,7 +191,8 @@ function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked
   const batches = useBatches()
   const customers = useCustomers()
   const c = cart.customerId ? customers.find((x) => x.id === cart.customerId) : undefined
-  const [dlg, setDlg] = React.useState<"customer" | "pay" | null>(null)
+  const [dlg, setDlg] = React.useState<"customer" | "pay" | "discount" | null>(null)
+  const desk = useCashierOf("sales")
   const items = cart.lines
     .map((l) => {
       const p = product(l.productId)
@@ -192,7 +201,10 @@ function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked
       return item && { item, qty: l.qty }
     })
     .filter((x): x is { item: Sellable; qty: number } => !!x)
-  const priced = priceCart(items, c, offers)
+  const base = priceCart(items, c, offers)
+  // A discount taken off at the counter (within the cashier's limit) comes off what the customer pays.
+  const discount = Math.min(cart.discount?.amount ?? 0, base.toPay)
+  const priced = { ...base, toPay: round2(base.toPay - discount) }
   const usable = c ? pointsUsable(c.points, priced.toPay) : 0
   const earns = c ? pointsEarned(priced.toPay) : 0
   const insurer = c?.insurance ? b(c.insurance.insurer) : ""
@@ -302,6 +314,7 @@ function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked
         {priced.offer > 0 && <Row k={t("offerRow")} v={`− ${money(priced.offer)}`} tone="success" />}
         {priced.insurer > 0 && <Row k={t("insurerPays", { insurer })} v={`− ${money(priced.insurer)}`} tone="success" />}
         <Row k={t("vat", { rate: 15 })} v={money(priced.vat)} />
+        {discount > 0 && <Row k={t("discountRow")} v={`− ${money(discount)}`} tone="success" />}
       </dl>
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm text-foreground">{t("toPay")}</span>
@@ -311,6 +324,11 @@ function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked
       </div>
       {c && priced.toPay > 0 && (
         <p className="text-xs text-muted-foreground">{usable >= 100 ? t("orUse", { n: num(earns), p: num(usable), amount: money(pointsValue(usable)) }) : t("earns", { n: num(earns) })}</p>
+      )}
+      {desk && (
+        <p className="text-xs text-muted-foreground">
+          <bdi>{t("cashierLine", { name: b(person(desk.cashier).name), shift: desk.shift })}</bdi>
+        </p>
       )}
       {canSell && (
         <div className="flex gap-3">
@@ -326,6 +344,9 @@ function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked
           >
             {ta("hold")}
           </Button>
+          <Button variant="outline" size="lg" disabled={!priced.lines.length || discount > 0} onClick={() => setDlg("discount")}>
+            {ta("discount")}
+          </Button>
           <Button size="lg" className="flex-1" disabled={!priced.lines.length} onClick={() => setDlg("pay")}>
             {ta("pay", { amount: money(priced.toPay) })}
           </Button>
@@ -333,6 +354,7 @@ function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked
       )}
       {dlg === "customer" && <CustomerDialog current={c} onOpenChange={(o) => !o && setDlg(null)} />}
       {dlg === "pay" && <PayDialog input={{ toPay: priced.toPay, customer: c }} onPay={pay} onOpenChange={(o) => !o && setDlg(null)} />}
+      {dlg === "discount" && <DiscountDialog toPay={priced.toPay} items={priced.lines.reduce((n, l) => n + l.qty, 0)} customer={c} onOpenChange={(o) => !o && setDlg(null)} />}
     </section>
   )
 }
@@ -356,6 +378,13 @@ export function CounterTab() {
   const tn = useTranslations("shell.nav")
   const { branch, b, customer } = useSalesText()
   const held = useHeld()
+  const requests = useRequests()
+  const reqOf = (id?: string) => (id ? requests.find((r) => r.id === id) : undefined)
+  const heldNote = (h: (typeof held)[number]) => {
+    const r = reqOf(h.discount?.requestId)
+    if (!r) return ""
+    return ` · ${r.status === "approved" ? t("counter.heldApproved") : r.status === "rejected" ? t("counter.heldRejected") : t("counter.heldWaiting")}`
+  }
   const [returning, setReturning] = React.useState(false)
   const [blocked, setBlocked] = React.useState<Blocked>(null)
   usePageTitle({ title: t("counterTitle", { branch: branch(HOME_BRANCH) }), mobileTitle: true, crumbs: [{ label: tn("sales"), href: "/sales" }] })
@@ -376,10 +405,13 @@ export function CounterTab() {
                 held.map((h) => ({
                   key: h.id,
                   icon: "receipt-2" as const,
-                  label: `${h.at} · ${customer(h.customerId) ? b(customer(h.customerId)!.name) : t("walkIn")} · ${t("items", { n: h.lines.reduce((n, l) => n + l.qty, 0) })}`,
+                  label: `${h.at} · ${customer(h.customerId) ? b(customer(h.customerId)!.name) : t("walkIn")} · ${t("items", { n: h.lines.reduce((n, l) => n + l.qty, 0) })}${heldNote(h)}`,
                   onSelect: () => {
-                    resumeHeld(h.id)
-                    toast.info(tt("resumedSale"))
+                    const r = reqOf(h.discount?.requestId)
+                    resumeHeld(h.id, r?.status === "approved")
+                    if (!r) toast.info(tt("resumedSale"))
+                    else if (r.status === "approved") toast.success(tt("resumedDiscount"))
+                    else toast.info(r.status === "rejected" ? tt("resumedNoDiscount") : tt("resumedWaiting"))
                   },
                 })),
               ]}

@@ -2,13 +2,16 @@ import type { Bi } from "@/lib/mock/bi"
 import type { Access, ModuleGrants, PermModule, SettingsGrant } from "@/lib/permissions"
 
 /**
- * Roles (Roles and access, design v9.0): 9 roles. Member counts are counted from the users (active accounts). Each role's
+ * Roles (Roles and access, design v9.0; v12.1 adds Cashier, Treasurer and Finance manager): 12 roles. Member counts are counted from the users (active accounts). Each role's
  * default access below follows the design (Reception) and how a Saudi outpatient center splits the work:
  * - Admin (IT and operations): everything, all branches. Locked so the center can never lose its last full admin.
  * - Medical director: everything, all branches; signs off (approve) across modules.
  * - Doctor: clinical work at their own branches; reads money only for their own contracts (Billing › Contracts).
  * - Nurse, Reception, Lab, Pharmacy: their desk at their own branch.
  * - Billing / Claims: money and claims across branches.
+ * - Cashier: takes money at a desk (Billing payments, the Sales counter) and runs their own Treasury shift at their branch.
+ * - Treasurer: the branch's treasuries: handovers, deposits, custody, vouchers and requests up to their limits.
+ * - Finance manager: approvals over the limits and every branch (Treasury, Billing, finance reports).
  */
 export type RoleKey = string
 export type RoleDef = { id: RoleKey; name: Bi; about?: Bi; locked?: boolean; copiedFrom?: RoleKey }
@@ -25,6 +28,9 @@ export const ROLES: RoleDef[] = [
   { id: "claims", name: bi("Claims", "المطالبات") },
   { id: "lab", name: bi("Lab", "المختبر") },
   { id: "pharmacy", name: bi("Pharmacy", "الصيدلية") },
+  { id: "cashier", name: bi("Cashier", "كاشير"), about: bi("Takes payments at a desk and runs their own shift", "يستلم الدفع على الكاونتر ويمسك ورديته") },
+  { id: "treasurer", name: bi("Treasurer", "أمين الخزينة"), about: bi("The branch's treasuries, handovers and deposits", "خزائن الفرع والتسليمات والإيداعات") },
+  { id: "finance", name: bi("Finance manager", "المدير المالي"), about: bi("Approvals over the limits, every branch", "الموافقات فوق الحدود لكل الفروع") },
 ]
 
 /** Settings sections that are permissions (Overview and My account are everyone's). */
@@ -72,7 +78,7 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
   // Design (Reception, 14 people): Patients V C E · Appointments V C E A · Billing V + own-branch Create · Records own-branch
   // View · Lab V · Messages V C E · Reports and Settings none.
   reception: {
-    modules: { patients: g("VCE"), appointments: g("VCEA"), doctors: g("V"), clinics: g("V"), billing: g("Vc"), treasury: g("vc"), records: g("v"), lab: g("V"), messages: g("VCE") },
+    modules: { patients: g("VCE"), appointments: g("VCEA"), doctors: g("V"), clinics: g("V"), billing: g("Vc"), treasury: g("Vc"), records: g("v"), lab: g("V"), messages: g("VCE") },
     settings: {},
   },
   billing: {
@@ -91,6 +97,20 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
     modules: { patients: g("v"), records: g("v"), lab: g("v"), billing: g("v"), sales: g("VCE"), treasury: g("vc"), stock: g("VCEaX"), messages: g("VCE") },
     settings: {},
   },
+  // v12.1: the money roles.
+  cashier: {
+    modules: { patients: g("V"), appointments: g("V"), billing: g("Vc"), sales: g("vc"), treasury: g("vc"), messages: g("VCE") },
+    settings: {},
+  },
+  treasurer: {
+    modules: { patients: g("V"), billing: g("VX"), sales: g("VX"), treasury: g("VCEAX"), reports: g("VX"), messages: g("VCE") },
+    settings: { numbering: "view" },
+  },
+  finance: {
+    modules: { patients: g("V"), billing: g("VCEAX"), sales: g("VEAX"), treasury: g("VCEAX"), stock: g("VX"), reports: g("VCEX"), messages: g("VCE") },
+    settings: { numbering: "view", plan: "view", audit: "view" },
+  },
 }
 
-export const ROW_MODULES: Exclude<PermModule, "settings">[] = ["patients", "appointments", "doctors", "clinics", "billing", "sales", "treasury", "stock", "records", "lab", "messages", "reports"]
+/** Matrix rows: Treasury sits right after Billing (v12.1). */
+export const ROW_MODULES: Exclude<PermModule, "settings">[] = ["patients", "appointments", "doctors", "clinics", "billing", "treasury", "sales", "stock", "records", "lab", "messages", "reports"]

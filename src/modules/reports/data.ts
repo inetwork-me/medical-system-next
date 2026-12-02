@@ -122,8 +122,8 @@ export function previousOf(f: Pick<ReportFilters, "period" | "from" | "to">): { 
 
 /* ------------------------------------------------------------------ tab counts (filled by the later steps) */
 
-/** Saved reports in the library, schedules, official returns still to submit (design: 42 · 6 · 2). */
-export const LIBRARY_TOTAL = 42
+/** Saved reports in the library, schedules, official returns still to submit (design: 48 · 6 · 2; v12.1 added 6 finance reports). */
+export const LIBRARY_TOTAL = 48
 export const SCHEDULES_TOTAL = 6
 export const RETURNS_OPEN = 2
 

@@ -929,5 +929,84 @@
     "errPinWeak": "سهل ينخمّن",
     "passwordToday": "تغيّرت اليوم",
     "passwordDays": "{n, plural, one {تغيّرت أمس} two {تغيّرت قبل يومين} few {تغيّرت قبل # أيام} other {تغيّرت قبل # يوم}}"
+  },
+  "limits": {
+    "title": "حدود الموافقة",
+    "sub": "كل دور وش يقدر يوافق عليه قبل ما يرفعه لفوق",
+    "branch": "الفرع",
+    "request": "الطلب",
+    "edit": "عدّل",
+    "role": {
+      "cashier": "الكاشير",
+      "treasurer": "أمين الخزينة",
+      "branchManager": "مدير الفرع",
+      "financeManager": "المدير المالي"
+    },
+    "chipRole": {
+      "cashier": "الكاشير",
+      "treasurer": "أمين الخزينة",
+      "branchManager": "مدير الفرع",
+      "financeManager": "المالي"
+    },
+    "req": {
+      "discount": "خصم",
+      "voucher": "سند صرف",
+      "refund": "استرجاع",
+      "cancelReceipt": "إلغاء إيصال",
+      "reprint": "إعادة طباعة",
+      "handover": "عجز أو زيادة بالتسليم"
+    },
+    "v": {
+      "any": "بدون حد",
+      "yes": "نعم",
+      "askOnly": "طلب فقط",
+      "upTo": "لين {v}",
+      "copies": "{n, plural, one {نسخة وحدة} two {نسختين} few {# نسخ} many {# نسخة} other {# نسخة}}",
+      "fromCopy": "من النسخة {n}",
+      "noteOver": "ملاحظة فوق {v}",
+      "acceptReturn": "يقبل أو يرجّع",
+      "writeOff": "يشطب لين {v}"
+    },
+    "c": {
+      "any": "بدون حد",
+      "yes": "نعم",
+      "asks": "يطلب",
+      "fromCopy": "من {ord}",
+      "noteOver": "ملاحظة فوق {v}",
+      "acceptReturn": "يقبل أو يرجّع",
+      "writeOff": "يشطب لين {v}"
+    },
+    "kind": {
+      "none": "ما يوافق",
+      "any": "بدون حد",
+      "yes": "نعم",
+      "asks": "يطلب بس",
+      "pct": "لين نسبة",
+      "sar": "لين مبلغ",
+      "copies": "لين عدد نسخ",
+      "fromCopy": "من نسخة معيّنة",
+      "noteOver": "ملاحظة فوق مبلغ",
+      "acceptReturn": "يقبل أو يرجّع",
+      "writeOffUpTo": "يشطب لين مبلغ"
+    },
+    "unit": {
+      "pct": "النسبة (%)",
+      "sar": "المبلغ (ر.س)",
+      "copies": "عدد النسخ",
+      "fromCopy": "من النسخة رقم",
+      "noteOver": "المبلغ (ر.س)",
+      "writeOffUpTo": "المبلغ (ر.س)"
+    },
+    "note": "الحدود لكل فرع، وأي تغيير ينحفظ في سجل التدقيق.",
+    "editTitle": "عدّل الحدود · {request}",
+    "editSub": "في {branch}. الطلب يروح لأقل دور حدّه يغطيه.",
+    "editNote": "التغيير يمشي على الطلبات الجديدة على طول وينحفظ في سجل التدقيق.",
+    "save": "احفظ الحدود",
+    "errValue": "اكتب رقم أكبر من 0",
+    "errPct": "النسبة ما تزيد عن 100",
+    "errOrder": "ما يصير أقل من الدور اللي قبله",
+    "errFix": "صحّح الحدود المعلّمة عشان تحفظ.",
+    "saved": "انحفظت الحدود",
+    "savedText": "{request} في {branch} · انحفظ في سجل التدقيق"
   }
 }

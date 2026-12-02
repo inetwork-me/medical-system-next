@@ -27,6 +27,8 @@ import { billCan } from "./roles"
 import { canCollect, creditedLines, invoiceStatus, lineTotal, lineVat, lineNet, sendInvoice, totals } from "./rules"
 import { getInvoice, saveInvoice, useBillRole, useClaim, useInvoice } from "./store"
 import { useBillText } from "./text"
+import { AskDiscountDialog, CancelPaymentDialog, ReprintDialog, useInvoiceRequests } from "./requests"
+import { statementHref } from "./statement"
 
 const timeOf = (iso: string) => iso.slice(11, 16)
 /** "15%" as a Latin run, so it never reads "%15" inside Arabic. */
@@ -296,7 +298,8 @@ function useEventText() {
  * Widget / Bill Invoice Side: Patient payment (co-pay rule, patient pays / paid / balance, Record payment),
  * Insurance claim (no., amount + sent time, status, Open claims — off with the Claims tab), History.
  */
-export function InvoiceSide({ inv, onRecord }: { inv: Invoice; onRecord?: () => void }) {
+export type InvoiceRequestKind = "discount" | "reprint" | "cancel"
+export function InvoiceSide({ inv, onRecord, onRequest }: { inv: Invoice; onRecord?: () => void; onRequest?: (k: InvoiceRequestKind) => void }) {
   const t = useTranslations("billing.invoice")
   const { insurerShort } = useBillText()
   const dates = useDates()
@@ -305,6 +308,9 @@ export function InvoiceSide({ inv, onRecord }: { inv: Invoice; onRecord?: () => 
   const claim = useClaim(inv.claimNo ?? "")
   const eventText = useEventText()
   const tt = totals(inv)
+  const tr = useTranslations("billing.req")
+  // v12.1: approved discounts and cancelled payments change what's shown; waiting ones only show as a note.
+  const rq = useInvoiceRequests(inv)
   const events = [...inv.events].sort((a, z) => a.at.localeCompare(z.at))
   const sameDay = (iso: string) => iso.slice(0, 10) === inv.issuedAt.slice(0, 10)
   const claimsOn = isTabEnabled("billing", "claims")
@@ -323,10 +329,21 @@ export function InvoiceSide({ inv, onRecord }: { inv: Invoice; onRecord?: () => 
       >
         <div className="flex flex-col">
           <SumRow label={t("pay.patientPays")} value={money(tt.net.patient)} />
-          <SumRow label={t("pay.paid")} value={money(tt.paid)} tone="success" />
+          {rq.discountApproved > 0 && <SumRow label={tr("discountRow")} value={`−${money(rq.discountApproved)}`} tone="success" />}
+          <SumRow label={t("pay.paid")} value={money(rq.paid)} tone="success" />
           {tt.refunded > 0 && <SumRow label={t("pay.refunded")} value={money(tt.refunded)} />}
-          <SumRow label={t("pay.balance")} value={money(tt.balance)} tone={tt.balance > 0 ? "destructive" : undefined} last />
+          <SumRow label={t("pay.balance")} value={money(rq.balance)} tone={rq.balance > 0 ? "destructive" : undefined} last />
         </div>
+        {rq.discountWaiting && (
+          <p className="rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning-soft-foreground">
+            <bdi>{tr("discountWaiting", { id: ltrRun(rq.discountWaiting.id), amount: money(Math.abs(rq.discountWaiting.amount ?? 0)) })}</bdi>
+          </p>
+        )}
+        {rq.cancelWaiting.size > 0 && (
+          <p className="rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning-soft-foreground">
+            <bdi>{tr("cancelWaiting", { id: ltrRun([...rq.cancelWaiting][0]) })}</bdi>
+          </p>
+        )}
         {(inv.credits ?? []).map((c) => (
           <Button key={c.cn} variant="outline" size="sm" className="w-full" asChild>
             <Link href={creditNoteHref(c.cn)}>
@@ -340,6 +357,32 @@ export function InvoiceSide({ inv, onRecord }: { inv: Invoice; onRecord?: () => 
             <Icon name="wallet-money" size={24} />
             {t("record")}
           </Button>
+        )}
+        {onRequest && (
+          <div className="flex flex-col gap-2">
+            {billCan(role, "collect") && (
+              <>
+                <Button variant="outline" className="w-full" onClick={() => onRequest("discount")} disabled={!!rq.discountWaiting || rq.patientPays <= 0}>
+                  <Icon name="receipt-discount" size={18} />
+                  {tr("askDiscount")}
+                </Button>
+                <Button variant="outline" className="w-full" onClick={() => onRequest("reprint")} disabled={!inv.payments.length}>
+                  <Icon name="printer" size={18} />
+                  {tr("reprintReceipt")}
+                </Button>
+                <Button variant="outline" className="w-full" onClick={() => onRequest("cancel")} disabled={!inv.payments.some((_, i) => !rq.cancelledReceipts.has(rq.receipts[i]) && !rq.cancelWaiting.has(rq.receipts[i]))}>
+                  <Icon name="receipt-minus" size={18} />
+                  {tr("cancelPayment")}
+                </Button>
+              </>
+            )}
+            <Button variant="outline" className="w-full" asChild>
+              <Link href={statementHref(inv.patient)}>
+                <Icon name="receipt-text" size={18} />
+                {tr("statement")}
+              </Link>
+            </Button>
+          </div>
         )}
       </Card>
 
@@ -452,6 +495,7 @@ export function InvoicePage() {
   const send = useSendInvoice()
   const [paying, setPaying] = React.useState(false)
   const [crediting, setCrediting] = React.useState(false)
+  const [request, setRequest] = React.useState<InvoiceRequestKind | null>(null)
 
   if (!inv) {
     return (
@@ -517,11 +561,14 @@ export function InvoicePage() {
         />
         <div className="grid gap-4 @[68rem]/ip:grid-cols-[minmax(0,1fr)_360px] @[68rem]/ip:items-start @[68rem]/ip:gap-6">
           <InvoicePaper inv={inv} />
-          <InvoiceSide inv={inv} onRecord={() => setPaying(true)} />
+          <InvoiceSide inv={inv} onRecord={() => setPaying(true)} onRequest={setRequest} />
         </div>
       </PageContainer>
       {paying && <RecordPaymentDialog invoiceNo={inv.no} onOpenChange={setPaying} />}
       {crediting && <CreditNoteDialog invoiceNo={inv.no} onOpenChange={setCrediting} />}
+      {request === "discount" && <AskDiscountDialog inv={inv} onOpenChange={() => setRequest(null)} />}
+      {request === "reprint" && <ReprintDialog inv={inv} onOpenChange={() => setRequest(null)} />}
+      {request === "cancel" && <CancelPaymentDialog inv={inv} onOpenChange={() => setRequest(null)} />}
     </>
   )
 }

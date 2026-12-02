@@ -21,6 +21,9 @@ import { DRIVERS, FREE_DELIVERY_OVER, MORE_RECEIPTS, ORDERS_TODAY, type Channel,
 import { canCancel, couponValue, deliveryFee, orderItemsValue, orderTotal } from "./rules"
 import { advanceOrder, markPacked, retryPayment, setDriver, togglePicked, useOrder, useOrders, useSubscriptions } from "./store"
 import { CancelOrderDialog } from "./dialogs"
+import { ReprintDialog } from "./request-dialogs"
+import { person } from "@/modules/treasury/data"
+import { useRequestsFor } from "@/modules/treasury/checks-store"
 import { MobilePageBar, ORDERS_HREF, SalesFrame, accountHref, orderHref, salesCan, useToPack } from "./frame"
 import { Totals, Card, ChannelBadge, CodeLine, KvRows, Latin, MobileList, MobileRow, Note, OrderStatusBadge, Table, TD, downloadCsv, ltr, num, useExported, useSalesText } from "./parts"
 
@@ -207,12 +210,15 @@ export function OrderPage() {
   const ts = useTranslations("sales")
   const tn = useTranslations("shell.nav")
   const tp = useTranslations("shell.tabs.sales")
-  const { b, money, branch, customer, productName } = useSalesText()
+  const { b, money, branch, customer, productName, when } = useSalesText()
   const id = useSearchParams().get("id") ?? ""
   const found = useOrder(id)
   const o = found ?? MORE_RECEIPTS.find((x) => x.id === id)
   const subs = useSubscriptions()
   const [cancelling, setCancelling] = React.useState(false)
+  const [reprinting, setReprinting] = React.useState(false)
+  const receipt = o ? receiptOf(o) : ""
+  const reqs = useRequestsFor(receipt)
   const crumbs = [
     { label: tn("sales"), href: "/sales" },
     { label: tp("orders"), href: ORDERS_HREF },
@@ -259,10 +265,14 @@ export function OrderPage() {
     if (sub) retryPayment(sub.id)
     toast.success(tt("linkSent"), { description: tt("linkSentText", { name: b(o.customer) }) })
   }
-  type Act = { key: string; label: string; primary?: boolean; destructive?: boolean; icon: "tick-circle" | "trash" | "truck-fast" | "send-2"; run: () => void }
+  type Act = { key: string; label: string; primary?: boolean; destructive?: boolean; icon: "tick-circle" | "trash" | "truck-fast" | "send-2" | "printer"; run: () => void }
+  const cancelReq = reqs.find((r) => r.type === "cancelReceipt" && r.status !== "rejected")
+  const receiptCancelled = cancelReq?.status === "approved"
+  const printable = !!o.paidWith && o.status !== "cancelled" && o.status !== "paymentFailed" && !receiptCancelled
   const acts: Act[] = !canAct
     ? []
     : ([
+        printable && { key: "reprint", label: ta("reprint"), icon: "printer" as const, run: () => setReprinting(true) },
         canCancel(o) && { key: "cancel", label: ta("cancelOrder"), icon: "trash" as const, destructive: true, run: () => setCancelling(true) },
         o.status === "toPack" && { key: "pack", label: ta("markPacked"), icon: "tick-circle" as const, primary: true, run: pack },
         o.status === "packed" && { key: "out", label: ta("outForDelivery"), icon: "truck-fast" as const, primary: true, run: advance },
@@ -292,6 +302,7 @@ export function OrderPage() {
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_336px] xl:items-start xl:gap-6">
           <div className="flex min-w-0 flex-col gap-4 xl:gap-6">
             {o.status === "cancelled" && <Note tone="warning">{t("cancelled", { amount: money(total) })}</Note>}
+            {cancelReq && <Note tone={receiptCancelled ? "warning" : "info"}>{receiptCancelled ? t("cancelledReceipt", { id: ltr(cancelReq.id) }) : t("cancelAsked", { id: ltr(cancelReq.id) })}</Note>}
             {o.status === "paymentFailed" && <Note tone="destructive">{t("failedNote")}</Note>}
             {o.status === "overdue" && <Note tone="destructive">{t("overdueNote", { amount: money(total, { whole: true }), n: 18 })}</Note>}
             {o.status === "invoiced" && <Note>{t("invoicedNote", { n: 30 })}</Note>}
@@ -327,6 +338,11 @@ export function OrderPage() {
                   <bdi>{money(total)}</bdi>
                 </span>
               </div>
+              {o.cashier && o.shift && (
+                <p className="text-xs text-muted-foreground">
+                  <bdi>{t("cashier", { name: b(person(o.cashier).name), shift: o.shift })}</bdi>
+                </p>
+              )}
             </Card>
           </div>
           <div className="flex min-w-0 flex-col gap-4 xl:gap-6">
@@ -378,6 +394,24 @@ export function OrderPage() {
         </MobileActionBar>
       )}
       {cancelling && <CancelOrderDialog order={o} customer={c} onOpenChange={setCancelling} />}
+      {reprinting && (
+        <ReprintDialog
+          orderId={o.id}
+          receipt={receipt}
+          customer={b(o.customer)}
+          how={o.paidWith ? b(o.paidWith) : "—"}
+          printedAt={when(o.at)}
+          onOpenChange={setReprinting}
+        />
+      )}
     </>
   )
+}
+
+/** The receipt printed for an order: counter sales are their own receipt; the design's SO-2611-0412 was R-OLY-118430. */
+function receiptOf(o: Order) {
+  if (o.receipt) return o.receipt
+  if (o.id.startsWith("R-")) return o.id
+  if (o.id === "SO-2611-0412") return "R-OLY-118430"
+  return `R-OLY-1184${o.id.slice(-2)}`
 }

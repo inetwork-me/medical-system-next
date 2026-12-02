@@ -37,5 +37,14 @@ export function useBillText() {
     const month = new Intl.DateTimeFormat("en-US", { month: "short" }).format(d)
     return `${d.getDate()} ${month} ${d.getFullYear()}`
   }
-  return { locale, ar, t, b, doctorName, patient, payerName, insurerShort, date }
+  /**
+   * v12.1 Doctor · service column: the visit's doctor and what it was ("Pediatrics visit" for a consultation, else the
+   * first line's service, "HbA1c").
+   */
+  const visitOf = (inv: Pick<Invoice, "doctor" | "clinic" | "lines">) => {
+    const consult = inv.lines.find((l) => l.source?.kind === "consult")
+    const service = consult ? t("visitOf", { clinic: b(inv.clinic) }) : inv.lines[0] ? b(inv.lines[0].item) : "—"
+    return { doctor: inv.doctor ? doctorName(inv.doctor) : b(inv.clinic), service }
+  }
+  return { locale, ar, t, b, doctorName, patient, payerName, insurerShort, date, visitOf }
 }

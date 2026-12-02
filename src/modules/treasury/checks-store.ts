@@ -2,7 +2,10 @@
 
 import type { Bi } from "@/lib/mock/bi"
 import { NOW, TODAY_INVOICES, type TodayInvoice } from "./data"
-import { REQUEST_FIGURES, REQUESTS, TERMINALS, type Resolution, type TerminalMatch, type TreasuryRequest } from "./checks-data"
+import { isModuleEnabled } from "@/lib/modules"
+import { routeRequest, type LimitRequest } from "@/lib/approval-limits"
+import { PAYMENT_TREASURY, type PersonId, type TreasuryId } from "./data"
+import { NEXT_REQUEST, REQUEST_FIGURES, REQUESTS, TERMINALS, type RequestType, type Resolution, type TerminalMatch, type TreasuryRequest } from "./checks-data"
 import { clock, merged, sessionStore } from "./kit"
 import { round2 } from "./rules"
 
@@ -18,12 +21,15 @@ type State = {
   /** Decision notes ("Your note"), by request id. */
   notes: Record<string, Bi>
   lastMatch: string | null
+  /** v12.1: requests raised this session in Billing and Sales. */
+  added: TreasuryRequest[]
+  seq: typeof NEXT_REQUEST
 }
-const EMPTY: State = { terminals: {}, requests: {}, notes: {}, lastMatch: null }
+const EMPTY: State = { terminals: {}, requests: {}, notes: {}, lastMatch: null, added: [], seq: NEXT_REQUEST }
 const store = sessionStore<State>("ms.treasury.checks", EMPTY)
 
 const terminalsOf = merged<State, TerminalMatch>(TERMINALS, (x) => x.id, (s) => s.terminals, () => [])
-const requestsOf = merged<State, TreasuryRequest>(REQUESTS, (x) => x.id, (s) => s.requests, () => [])
+const requestsOf = merged<State, TreasuryRequest>(REQUESTS, (x) => x.id, (s) => s.requests, (s) => s.added ?? [])
 
 export const useTerminals = () => store.useSlice(terminalsOf)
 export const useLastMatch = () => store.useSlice((s) => s.lastMatch)
@@ -124,3 +130,76 @@ export function useInvoiceOverrides(): Record<string, Partial<TodayInvoice>> {
   }
   return out
 }
+
+/* ------------------------------------------------------------------ v12.1 · raising requests (Billing and Sales) */
+
+const PREFIX: Record<RequestType, string> = { discount: "DR", cancelReceipt: "CR", reprint: "RP" }
+const LIMIT_OF: Record<RequestType, LimitRequest> = { discount: "discount", cancelReceipt: "cancelReceipt", reprint: "reprint" }
+
+export type RaiseResult = {
+  id: string
+  /**
+   * Who decides it: `cashier` = within the cashier's own limit (no approval: a discount up to 5%, a 1st or 2nd copy),
+   * `treasurer` = waits in Treasury › Requests, `branchManager` / `financeManager` = goes to them.
+   */
+  to: "cashier" | "treasurer" | "branchManager" | "financeManager"
+}
+
+/**
+ * Raise a discount, cancel-receipt or reprint request from Billing or Sales. It routes to the lowest role whose approval
+ * limit covers it (Settings › Approval limits). With Treasury hidden for the branch, the treasurer's part goes to the
+ * branch manager, and nothing else changes. The request is logged either way (it shows in Treasury › Requests).
+ */
+export function raiseRequest(o: {
+  type: RequestType
+  source: "billing" | "sales"
+  target: string
+  targetTotal?: number
+  patient: Bi
+  /** Discount: the % (or the fixed SAR, as `fixed`); the computed amount goes in `amount` (negative). */
+  pct?: number
+  fixed?: number
+  amount?: number
+  method?: "cash" | "mada"
+  reason: Bi
+  askedBy: PersonId
+  copy?: number
+  treasury?: TreasuryId
+}): RaiseResult {
+  const s = store.read()
+  const n = s.seq[o.type]
+  const id = `${PREFIX[o.type]}-2612-${String(n).padStart(3, "0")}`
+  const value =
+    o.type === "discount" ? (o.pct ?? (o.fixed && o.targetTotal ? Math.round((o.fixed / o.targetTotal) * 1000) / 10 : 100)) : o.type === "reprint" ? (o.copy ?? 2) : 1
+  const role = routeRequest(LIMIT_OF[o.type], value, { treasury: isModuleEnabled("treasury") })
+  const base = {
+    id,
+    type: o.type,
+    pct: o.pct,
+    fixed: o.fixed,
+    target: o.target,
+    targetTotal: o.targetTotal,
+    patient: o.patient,
+    amount: o.amount,
+    method: o.method,
+    reason: o.reason,
+    askedBy: o.askedBy,
+    at: clock(),
+    copy: o.copy,
+    treasury: o.treasury ?? PAYMENT_TREASURY[o.source],
+    source: o.source,
+  }
+  const r: TreasuryRequest =
+    role === "cashier"
+      ? { ...base, status: o.type === "reprint" ? "logged" : "approved", decidedAt: base.at }
+      : role === "treasurer"
+        ? { ...base, status: "waiting" }
+        : { ...base, status: "forwarded", route: role, decidedAt: base.at }
+  store.commit({ ...s, added: [r, ...(s.added ?? [])], seq: { ...s.seq, [o.type]: n + 1 } })
+  return { id, to: role }
+}
+
+/** Requests about one invoice or receipt (Billing invoice page, Sales order page): the latest first. */
+export const useRequestsFor = (target: string) => useRequests().filter((r) => r.target === target)
+/** How many copies of a document were printed after the original (reprints logged or asked). */
+export const useCopies = (target: string) => useRequestsFor(target).filter((r) => r.type === "reprint").length

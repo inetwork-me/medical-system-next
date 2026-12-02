@@ -929,5 +929,84 @@
     "errPinWeak": "Too easy to guess",
     "passwordToday": "Changed today",
     "passwordDays": "{n, plural, one {Changed yesterday} other {Changed # days ago}}"
+  },
+  "limits": {
+    "title": "Approval limits",
+    "sub": "How much each role can approve before it goes up",
+    "branch": "Branch",
+    "request": "Request",
+    "edit": "Edit",
+    "role": {
+      "cashier": "Cashier",
+      "treasurer": "Treasurer",
+      "branchManager": "Branch manager",
+      "financeManager": "Finance manager"
+    },
+    "chipRole": {
+      "cashier": "Cashier",
+      "treasurer": "Treasurer",
+      "branchManager": "Branch manager",
+      "financeManager": "Finance"
+    },
+    "req": {
+      "discount": "Discount",
+      "voucher": "Cash voucher",
+      "refund": "Refund",
+      "cancelReceipt": "Cancel a receipt",
+      "reprint": "Reprint a receipt",
+      "handover": "Handover short or over"
+    },
+    "v": {
+      "any": "Any",
+      "yes": "Yes",
+      "askOnly": "Ask only",
+      "upTo": "Up to {v}",
+      "copies": "{n, plural, one {# copy} other {# copies}}",
+      "fromCopy": "{n} copy on",
+      "noteOver": "Note over {v}",
+      "acceptReturn": "Accept or return",
+      "writeOff": "Write off to {v}"
+    },
+    "c": {
+      "any": "any",
+      "yes": "yes",
+      "asks": "asks",
+      "fromCopy": "{ord} on",
+      "noteOver": "note over {v}",
+      "acceptReturn": "accept or return",
+      "writeOff": "write off {v}"
+    },
+    "kind": {
+      "none": "Can't approve",
+      "any": "Any amount",
+      "yes": "Yes",
+      "asks": "Can only ask",
+      "pct": "Up to a percentage",
+      "sar": "Up to an amount",
+      "copies": "Up to a number of copies",
+      "fromCopy": "From a copy on",
+      "noteOver": "Note over an amount",
+      "acceptReturn": "Accept or return",
+      "writeOffUpTo": "Write off up to an amount"
+    },
+    "unit": {
+      "pct": "Percentage (%)",
+      "sar": "Amount (SAR)",
+      "copies": "Copies",
+      "fromCopy": "From copy number",
+      "noteOver": "Amount (SAR)",
+      "writeOffUpTo": "Amount (SAR)"
+    },
+    "note": "Limits apply per branch. Every change is kept in the audit log.",
+    "editTitle": "Edit limits · {request}",
+    "editSub": "At {branch}. Requests go to the lowest role whose limit covers them.",
+    "editNote": "Changes apply to new requests right away and are kept in the audit log.",
+    "save": "Save limits",
+    "errValue": "Enter a number above 0",
+    "errPct": "A percentage can't be over 100",
+    "errOrder": "Can't be lower than the role before it",
+    "errFix": "Fix the highlighted limits to save.",
+    "saved": "Limits saved",
+    "savedText": "{request} at {branch} · kept in the audit log"
   }
 }

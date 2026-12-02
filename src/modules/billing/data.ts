@@ -520,7 +520,9 @@ export const INVOICES: Invoice[] = [
       line("LAB-LIPID", "Lipid panel", "الدهون", 120, "standard", { kind: "lab", ref: "LAB-0142" }),
       line("LAB-UA", "Urinalysis", "تحليل البول", 40, "standard", { kind: "lab", ref: "LAB-0142" }),
     ],
-    copay: { pct: 20, cap: 75 },
+    // v12.1 design (invoice page, invoices table, patient statement): 20% with no per-visit cap → patient SAR 166.75,
+    // Bupa SAR 667.00; SAR 100 paid in cash, SAR 66.75 left.
+    copay: { pct: 20 },
     payments: [pay("INV-2611-0241", 100, "cash", "2026-11-19T10:30")],
     zatca: { ...zatca("8f3c41d2-7b0e-4c55-9a1e-2f6d0b7ea21e", "2026-11-19T10:58"), status: "reported" },
     claimNo: "CLM-26-01842",
@@ -933,7 +935,7 @@ export const CLAIMS: Claim[] = [
     invoiceNo: "INV-2611-0241",
     patient: "shammari",
     insurer: "bupa",
-    amount: 758.75,
+    amount: 667,
     status: "review",
     service: bi("Consultation and lab tests", "كشفية وتحاليل"),
     visitAt: "2026-11-19T09:40",
@@ -1839,4 +1841,37 @@ export const PARTY_CANDIDATES: Record<ContractKind, PartyCandidate[]> = {
       contactNationalId: "1044210935",
     },
   ],
+}
+
+/* ------------------------------------------------------------------ v12.1 · receipts and the patient statement */
+
+/** Receipt number of a payment (Reprint receipt, Cancel a payment): one per payment, stable for the invoice. */
+export const receiptNo = (invoiceNo: string, index: number) => `R-OLY-1${invoiceNo.slice(-4)}${index}`
+
+/**
+ * A settled document from before this list's month, kept for the Patient statement (Billing › Patient statement):
+ * the invoice, the insurer's share and the patient's payment, in that order. They aren't in the Invoices list (it shows
+ * this month), so they don't link anywhere.
+ */
+export type StatementEntry = {
+  at: string
+  doc: string
+  kind: "invoice" | "insurer" | "payment"
+  what: Bi
+  charged?: number
+  credited?: number
+  detail: Bi
+}
+export const STATEMENT_HISTORY: Partial<Record<PatientKey, { since: string; entries: StatementEntry[] }>> = {
+  shammari: {
+    since: "2025-09-14",
+    entries: [
+      { at: "2025-09-14T10:00", doc: "INV-2509-0331", kind: "invoice", what: bi("Follow-up visit · Dr. Sami Al-Otaibi", "زيارة متابعة · د. سامي العتيبي"), charged: 650, detail: bi("ZATCA reported", "مرفوعة للهيئة") },
+      { at: "2025-09-14T10:01", doc: "CLM-2509-0207", kind: "insurer", what: bi("Bupa share · 80%", "حصة بوبا · ⁦80%⁩"), credited: 520, detail: bi("Paid 30 Sep", "انصرفت 30 سبتمبر") },
+      { at: "2025-09-14T10:02", doc: "R-OLY-112540", kind: "payment", what: bi("Patient payment", "دفعة المريض"), credited: 130, detail: bi("Cash · Noura Al-Harbi", "كاش · نورة الحربي") },
+      { at: "2026-11-02T09:00", doc: "INV-2611-0118", kind: "invoice", what: bi("CBC + lipid panel · Lab", "صورة دم + دهون · المختبر"), charged: 1100, detail: bi("ZATCA reported", "مرفوعة للهيئة") },
+      { at: "2026-11-02T09:01", doc: "CLM-2611-0055", kind: "insurer", what: bi("Bupa share · 80%", "حصة بوبا · ⁦80%⁩"), credited: 880, detail: bi("Paid 18 Nov", "انصرفت 18 نوفمبر") },
+      { at: "2026-11-02T09:02", doc: "R-OLY-117802", kind: "payment", what: bi("Patient payment", "دفعة المريض"), credited: 220, detail: bi("mada · Lama Al-Otaibi", "مدى · لمى العتيبي") },
+    ],
+  },
 }

@@ -8,6 +8,7 @@ import type { RepRole } from "./roles"
 import { LIBRARY, type SavedReport, type ShareEntry } from "./library"
 import { defaultFiltersFor } from "./server"
 import { SCHEDULES } from "./schedules-data"
+import { useFinanceLive } from "./finance-live"
 
 /**
  * Reports session store (sessionStorage, like the other modules): the filters each page uses (dashboards and
@@ -137,7 +138,9 @@ function mergeLibrary(saved: SavedReport[]): SavedReport[] {
 /** The library as this user sees it: reports saved this session first, then the stored ones (edited ones replaced). */
 export function useLibrary(): SavedReport[] {
   const saved = useSavedReports()
-  return React.useMemo(() => mergeLibrary(saved), [saved])
+  const merged = React.useMemo(() => mergeLibrary(saved), [saved])
+  // v12.1 finance reports: add this session's payments and requests to their stored figures.
+  return useFinanceLive(merged)
 }
 export const useReport = (id: string) => useLibrary().find((r) => r.id === id)
 

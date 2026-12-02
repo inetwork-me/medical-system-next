@@ -260,6 +260,13 @@ export type Order = {
   times?: Partial<Record<"paid" | "packing" | "out" | "delivered", string>>
   /** Explicit total (business, subscription, counter); online orders add up their lines. */
   total?: number
+  /** v12.1: who took the money and in which Treasury shift (counter sales). */
+  cashier?: string
+  shift?: string
+  /** v12.1: a discount taken off at the counter (SAR). */
+  discount?: number
+  /** v12.1: the receipt printed for it (counter sales are their own receipt). */
+  receipt?: string
 }
 
 export const DRIVERS: Record<string, Bi> = {

@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { takeStock, returnStock } from "@/modules/stock/store"
-import { postPayment } from "@/modules/treasury/store"
+import { cashierOf, postPayment } from "@/modules/treasury/store"
 import {
   ACCOUNTS,
   CUSTOMERS,
@@ -41,9 +41,11 @@ import { addDays, addMonths, dispenseSplit, pointsValue, underList } from "./rul
  * through the Stock store (sale · dispense · return), so both modules read one stock.
  */
 
-export type Held = { id: string; customerId: string | null; lines: CartLine[]; at: string }
+/** A discount on the sale: taken off now (within the cashier's 5%), or asked for (`requestId`, the cart waits on Hold). */
+export type CartDiscount = { amount: number; pct?: number; requestId?: string }
+export type Held = { id: string; customerId: string | null; lines: CartLine[]; at: string; discount?: CartDiscount }
 type State = {
-  cart: { customerId: string | null; lines: CartLine[] }
+  cart: { customerId: string | null; lines: CartLine[]; discount?: CartDiscount }
   held: Held[]
   points: Record<string, number>
   rx: Record<string, Rx>
@@ -60,6 +62,8 @@ type State = {
   /** Today's sales added this session (counter + dispensing), for the overview. */
   soldToday: number
   receiptsToday: number
+  /** v12.1: approved receipt cancellations whose stock already came back (so it never runs twice). */
+  cancelApplied: string[]
   seq: { receipt: number; creditNote: number; so: number; quote: number; held: number }
 }
 
@@ -81,6 +85,7 @@ const EMPTY: State = {
   loyalty: { earnPerSar: LOYALTY.earnPerSar, pointsPerSar: LOYALTY.pointsPerSar },
   soldToday: 0,
   receiptsToday: 0,
+  cancelApplied: [],
   seq: { receipt: NEXT_RECEIPT, creditNote: NEXT_CREDIT_NOTE, so: NEXT_SO, quote: NEXT_QUOTE, held: 1 },
 }
 let state: State = EMPTY
@@ -187,22 +192,32 @@ export function addToCart(productId: string) {
   const cur = state.cart.lines.find((l) => l.productId === productId)?.qty ?? 0
   setCartQty(productId, cur + 1)
 }
-/** Hold: the sale is parked under Held sales and the counter is cleared for the next customer. */
-export function holdCart() {
+/** A discount within the cashier's limit, taken off the sale now (or cleared with `undefined`). */
+export function setCartDiscount(d: CartDiscount | undefined) {
   load()
-  const h: Held = { id: `H-${state.seq.held}`, customerId: state.cart.customerId, lines: state.cart.lines, at: now() }
+  commit({ ...state, cart: { ...state.cart, discount: d } })
+}
+/**
+ * Hold: the sale is parked under Held sales and the counter is cleared for the next customer. With a discount request
+ * (over the cashier's limit) the held sale carries it, and the discount applies when it's resumed after approval.
+ */
+export function holdCart(discount?: CartDiscount) {
+  load()
+  const h: Held = { id: `H-${state.seq.held}`, customerId: state.cart.customerId, lines: state.cart.lines, at: now(), discount: discount ?? state.cart.discount }
   commit({ ...state, held: [h, ...state.held], cart: { customerId: null, lines: [] }, seq: { ...state.seq, held: state.seq.held + 1 } })
 }
-export function resumeHeld(id: string) {
+/** Resume a held sale; an asked-for discount comes back only when `approved` (otherwise the sale resumes without it). */
+export function resumeHeld(id: string, approved?: boolean) {
   load()
   const h = state.held.find((x) => x.id === id)
   if (!h) return
+  const discount = h.discount && (!h.discount.requestId || approved) ? { amount: h.discount.amount, pct: h.discount.pct } : undefined
   // The counter's current sale (if any) is held in its place.
   const park: Held[] = state.cart.lines.length ? [{ id: `H-${state.seq.held}`, customerId: state.cart.customerId, lines: state.cart.lines, at: now() }] : []
   commit({
     ...state,
     held: [...park, ...state.held.filter((x) => x.id !== id)],
-    cart: { customerId: h.customerId, lines: h.lines },
+    cart: { customerId: h.customerId, lines: h.lines, discount },
     seq: { ...state.seq, held: state.seq.held + park.length },
   })
 }
@@ -222,6 +237,7 @@ export function paySale(o: { toPay: number; earned: number; usedPoints: number; 
     const c = customersOf(state).find((x) => x.id === o.customerId)
     if (c) points[c.id] = c.points - o.usedPoints + o.earned
   }
+  const desk = cashierOf("sales")
   const how = { en: "Counter · Olaya", ar: "الكاونتر · العليا" }
   const paidWith =
     o.payment === "cash" ? { en: "Cash", ar: "كاش" } : o.payment === "split" ? { en: "Cash and card", ar: "كاش وبطاقة" } : o.payment === "points" ? { en: "Points and card", ar: "نقاط وبطاقة" } : { en: "mada", ar: "مدى" }
@@ -238,6 +254,11 @@ export function paySale(o: { toPay: number; earned: number; usedPoints: number; 
     status: "paid",
     branch: HOME_BRANCH,
     total: o.toPay,
+    // v12.1: every sale stores who took the money and the Treasury shift it went into.
+    cashier: desk?.cashier,
+    shift: desk?.shift,
+    discount: state.cart.discount?.amount,
+    receipt: id,
   }
   commit({
     ...state,
@@ -248,7 +269,7 @@ export function paySale(o: { toPay: number; earned: number; usedPoints: number; 
     receiptsToday: state.receiptsToday + 1,
     seq: { ...state.seq, receipt: state.seq.receipt + 1 },
   })
-  // Treasury (when it's on): the payment lands in the Pharmacy counter's open shift. Card → mada; points cover part and
+  // Treasury (when it's on): the payment lands in Counter 1's open shift. Card → mada; points cover part and
   // the rest goes on the card; a split sale is half cash, half mada (the counter doesn't capture the split).
   if (o.payment === "cash") postPayment({ source: "sales", method: "cash", amount: o.toPay, ref: id })
   else if (o.payment === "split") {
@@ -309,8 +330,8 @@ export function dispenseRx(id: string, isControlled: (productId: string) => bool
   const entries = go.filter((i) => isControlled(i.productId)).map((i) => ({ at: now(), productId: i.productId, qty: i.qty, patient, rx: rx.id }))
   const next: Rx = { ...rx, status: "handedOver", items: later.length ? later : rx.items, later: later.map((l) => l.productId) }
   commit({ ...state, rx: { ...state.rx, [rx.id]: next }, register: [...entries, ...state.register], soldToday: state.soldToday + copay })
-  // The co-pay is taken on the pharmacy's card machine.
-  postPayment({ source: "sales", method: "mada", amount: copay, ref: rx.id })
+  // The co-pay is taken on the Pharmacy counter's card machine.
+  postPayment({ source: "pharmacy", method: "mada", amount: copay, ref: rx.id })
 }
 /** Moves a prescription along the queue (New → Preparing → Pharmacist check → Ready). */
 export function setRxStatus(id: string, status: Rx["status"]) {
@@ -490,4 +511,17 @@ export function addPlan(p: Plan) {
 export function setLoyalty(l: State["loyalty"]) {
   load()
   commit({ ...state, loyalty: l })
+}
+
+/* ------------------------------------------------------------------ v12.1 · cancelled receipts */
+
+/**
+ * An approved receipt cancellation brings its items back on the shelf, once (the receipt itself stays in the log, marked
+ * cancelled). Called from the Sales frame for every approved cancellation; repeated calls do nothing.
+ */
+export function applyCancelledReceipt(requestId: string, receiptId: string, items: { productId: string; qty: number }[]) {
+  load()
+  if (state.cancelApplied.includes(requestId)) return
+  for (const i of items) returnStock(i.productId, HOME_BRANCH, i.qty, receiptId)
+  commit({ ...state, cancelApplied: [...state.cancelApplied, requestId] })
 }

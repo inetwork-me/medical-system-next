@@ -7,6 +7,7 @@ import type { RoleKey } from "./roles-data"
  * come first (Dr. Khaled, Nora, Dr. Sami, Rawan, Nurse Amal, Majed, Dr. Fawaz), then the rest of the staff the other
  * modules already use (Dr. Lama, Dr. Hala, Nurse Huda …), then generated staff so the role counts match the design
  * (Admin 2 · Medical director 1 · Doctor 31 · Nurse 24 · Reception 14 · Billing 6 · Claims 5 · Lab 8 · Pharmacy 5).
+ * v12.1 adds the Treasury staff: Cashier 6 · Treasurer 2 · Finance manager 1 (120 accounts, 105 active).
  */
 export type UserStatus = "active" | "invited" | "deactivated"
 export type DeviceKind = "pc" | "phone" | "tablet"
@@ -263,7 +264,37 @@ function generated(): SetUser[] {
   return out
 }
 
-export const USERS: SetUser[] = [...NAMED, ...generated()]
+/* ------------------------------------------------------------------ v12.1 · Treasury staff (the names Treasury uses) */
+
+const money = (id: string, initials: string, en: string, ar: string, role: RoleKey, branches: BranchKey[] | "all", since: string, female?: boolean, title?: Bi): SetUser => ({
+  id,
+  initials,
+  name: bi(en, ar),
+  female,
+  email: `${en.split(" ")[0].toLowerCase()}.${en.split(" ").slice(-1)[0].toLowerCase().replace("al-", "al")}@alnoor.sa`,
+  mobile: `055${String(1000000 + ((initials.charCodeAt(0) * 7919 + since.length * 131) % 8999999)).slice(0, 7)}`,
+  roles: [role],
+  title,
+  branches,
+  status: "active",
+  twoStep: true,
+  twoStepMethod: "sms",
+  since,
+  lastActive: `${D}T10:${initials.charCodeAt(1) % 60 < 10 ? "0" : ""}${initials.charCodeAt(1) % 60}`,
+})
+const TREASURY_STAFF: SetUser[] = [
+  money("noura", "NH", "Noura Al-Harbi", "نورة الحربي", "cashier", ["olaya"], "2022-03-14", true, bi("Counter 1", "كاونتر 1")),
+  money("faisal", "FS", "Faisal Al-Shehri", "فيصل الشهري", "cashier", ["olaya"], "2023-05-02", false, bi("Counter 2", "كاونتر 2")),
+  money("lamao", "LO", "Lama Al-Otaibi", "لمى العتيبي", "cashier", ["olaya"], "2024-01-21", true, bi("Pharmacy counter", "كاونتر الصيدلية")),
+  money("reemm", "RM", "Reem Al-Mutairi", "ريم المطيري", "cashier", ["olaya"], "2023-10-08", true, bi("night shift", "الوردية المسائية")),
+  money("nasser", "ND", "Nasser Al-Dossary", "ناصر الدوسري", "cashier", ["olaya"], "2024-06-30", false, bi("night shift", "الوردية المسائية")),
+  money("ghada", "GM", "Ghada Al-Malki", "غادة المالكي", "cashier", ["malaz"], "2024-09-15", true),
+  money("abdullahq", "AQ", "Abdullah Al-Qahtani", "عبدالله القحطاني", "treasurer", ["olaya"], "2020-07-19", false),
+  money("bandar", "BY", "Bandar Al-Yami", "بندر اليامي", "treasurer", ["malaz", "jeddah"], "2021-12-05", false),
+  money("sultan", "SR", "Sultan Al-Rashid", "سلطان الراشد", "finance", "all", "2019-11-03", false),
+]
+
+export const USERS: SetUser[] = [...NAMED, ...generated(), ...TREASURY_STAFF]
 
 /** The signed-in demo user. */
 export const ME_USER = "khaled"

@@ -364,7 +364,9 @@
       "doctor": "doctor",
       "hour": "hour",
       "test": "test",
-      "user": "user"
+      "user": "user",
+      "method": "payment method",
+      "kind": "type"
     },
     "all": {
       "clinic": "all clinics",
@@ -372,7 +374,9 @@
       "doctor": "all doctors",
       "hour": "all hours",
       "test": "all tests",
-      "user": "all users"
+      "user": "all users",
+      "method": "all methods",
+      "kind": "all types"
     },
     "col": {
       "group": "Group",
@@ -460,7 +464,9 @@
       "insurer": "Insurer",
       "hour": "Hour",
       "test": "Test",
-      "user": "User"
+      "user": "User",
+      "method": "Payment method",
+      "kind": "Type"
     },
     "filter": {
       "date": "Date · {value}",

@@ -102,14 +102,16 @@
       "rejected": "Rejected",
       "logged": "Logged",
       "forwarded": "With finance",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "withManager": "With branch manager"
     },
     "statusBy": "{who} · {time}",
     "logged": "{first} · {time} · copy {n}",
     "finance": "Finance manager",
     "showing": "Showing {shown} of {total} today",
     "empty": "No requests match.",
-    "exportName": "treasury-requests.csv"
+    "exportName": "treasury-requests.csv",
+    "manager": "Branch manager"
   },
   "rep": {
     "title": "Treasury reports",

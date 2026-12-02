@@ -5,9 +5,10 @@ import * as React from "react"
 import { can } from "@/lib/permissions"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
 import { withDelta } from "@/modules/stock/rules"
-import { ONLINE_TO_PACK, ORDERS, PHARMACY, PRESCRIPTIONS } from "./data"
+import { useRequests } from "@/modules/treasury/checks-store"
+import { ONLINE_TO_PACK, ORDERS, PAST_RECEIPTS, PHARMACY, PRESCRIPTIONS } from "./data"
 import { isOpenOnline, isWaiting } from "./rules"
-import { useOrders, usePrescriptions } from "./store"
+import { applyCancelledReceipt, useOrders, usePrescriptions } from "./store"
 
 export { MobilePageBar } from "@/modules/stock/frame"
 
@@ -57,6 +58,7 @@ export function useToPack() {
  * the actions as full-width buttons).
  */
 export function SalesFrame({ actions, children }: { actions?: React.ReactNode; children?: React.ReactNode }) {
+  useApplyCancels()
   const ph = usePharmacyFigures()
   const toPack = useToPack()
   return (
@@ -65,4 +67,22 @@ export function SalesFrame({ actions, children }: { actions?: React.ReactNode; c
       {children}
     </PageContainer>
   )
+}
+
+/**
+ * v12.1: a receipt cancellation approved in Treasury (or by the branch manager) brings its items back on the shelf once;
+ * the receipt stays in the log, marked cancelled. Runs on every Sales tab.
+ */
+function useApplyCancels() {
+  const requests = useRequests()
+  const orders = useOrders()
+  React.useEffect(() => {
+    for (const r of requests) {
+      if (r.type !== "cancelReceipt" || r.status !== "approved" || r.source !== "sales") continue
+      const past = PAST_RECEIPTS.find((x) => x.id === r.target)
+      const order = orders.find((o) => o.id === r.target)
+      const items = past ? [{ productId: past.productId, qty: past.qty }] : (order?.lines ?? []).filter((l) => l.productId).map((l) => ({ productId: l.productId!, qty: l.qty }))
+      applyCancelledReceipt(r.id, r.target, items)
+    }
+  }, [requests, orders])
 }

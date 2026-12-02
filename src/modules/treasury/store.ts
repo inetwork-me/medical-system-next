@@ -12,7 +12,7 @@ import { countedFrom, round2, type Method, type NoteCount, type ShortfallDecisio
  * money row and Collected by method move together. Card payments post too (they count in "mada and cards").
  */
 
-export type MoveSource = "billing" | "sales"
+export type MoveSource = "billing" | "sales" | "pharmacy"
 export type Movement = {
   id: string
   shift: string
@@ -49,7 +49,7 @@ function shiftsOf(s: State): Shift[] {
       const cash = mine.filter((m) => m.method === "cash")
       const cards = mine.filter((m) => m.method !== "cash" && m.method !== "transfer")
       const sum = (l: Movement[]) => round2(l.reduce((n, m) => n + m.amount, 0))
-      const sales = cash.filter((m) => m.source === "sales")
+      const sales = cash.filter((m) => m.source !== "billing")
       const inv = cash.filter((m) => m.source === "billing")
       out = {
         ...sh,
@@ -195,4 +195,23 @@ export function postCash(o: { treasury: TreasuryId; amount: number; ref: string;
 export function saveReviewNote(id: string, note: Bi) {
   const sh = rawShift(id)
   if (sh) save({ ...sh, reviewNote: note })
+}
+
+/* ------------------------------------------------------------------ v12.1 · cashier and shift of a desk */
+
+/**
+ * Who is taking money at a desk right now: the open shift of its treasury (Billing → Counter 1, Sales → Pharmacy counter).
+ * Every sale and payment stores both ("Cashier Noura Al-Harbi · shift SH-2612-031"). Undefined when Treasury is off for
+ * the branch or the drawer has no open shift; the payment is still recorded.
+ */
+export function cashierOf(source: MoveSource): { cashier: PersonId; shift: string } | undefined {
+  if (!isModuleEnabled("treasury")) return undefined
+  const sh = openShiftOf(read(), PAYMENT_TREASURY[source])
+  return sh ? { cashier: sh.cashier, shift: sh.id } : undefined
+}
+export function useCashierOf(source: MoveSource) {
+  const list = useShifts()
+  if (!isModuleEnabled("treasury")) return undefined
+  const sh = openShiftOf(list, PAYMENT_TREASURY[source])
+  return sh ? { cashier: sh.cashier, shift: sh.id } : undefined
 }

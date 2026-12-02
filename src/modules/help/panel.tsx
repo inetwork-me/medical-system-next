@@ -77,7 +77,7 @@ function PanelBody({ view, setView, close }: { view: View; setView: (v: View) =>
     return (
       <div className="flex flex-col gap-4">
         <Button variant="outline" size="sm" className="self-start" onClick={() => setView({ kind: "list" })}>
-          <Icon name="arrow-left" size={16} className="rtl:rotate-180" />
+          <Icon name="arrow-left" size={16} />
           {t("back")}
         </Button>
         <h3 className="text-lg font-semibold text-foreground">{b(a.title)}</h3>
@@ -137,7 +137,7 @@ function PanelBody({ view, setView, close }: { view: View; setView: (v: View) =>
                 <span className="text-sm text-foreground">{b(a.title)}</span>
                 <span className="text-xs text-muted-foreground">{t("mins", { n: a.mins })}</span>
               </span>
-              <Icon name="arrow-right-1" size={18} className="shrink-0 rtl:rotate-180" />
+              <Icon name="arrow-right-1" size={18} className="shrink-0" />
             </button>
           </li>
         ))}
@@ -151,7 +151,7 @@ function PanelBody({ view, setView, close }: { view: View; setView: (v: View) =>
                 <span className="text-sm text-foreground">{b(g.title)}</span>
                 <span className="text-xs text-muted-foreground">{t("guide")}</span>
               </span>
-              <Icon name="arrow-right-1" size={18} className="shrink-0 rtl:rotate-180" />
+              <Icon name="arrow-right-1" size={18} className="shrink-0" />
             </Link>
           </li>
         ))}

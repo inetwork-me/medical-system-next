@@ -308,7 +308,7 @@ export function SubscriptionPage() {
                           <CodeLine code={h.order}>{h.afterInsurer && x.afterInsurer ? t("afterInsurer", { amount: money(h.amount), insurer: b(x.afterInsurer) }) : money(h.amount)}</CodeLine>
                         </span>
                       </div>
-                      <Icon name="arrow-right-1" size={20} className="shrink-0 text-foreground rtl:rotate-180" />
+                      <Icon name="arrow-right-1" size={20} className="shrink-0 text-foreground" />
                     </Link>
                   </li>
                 ))}

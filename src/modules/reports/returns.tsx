@@ -254,7 +254,7 @@ export function ReturnsList() {
                     {s.text}
                   </StatusBadge>
                 </span>
-                <Icon name="arrow-right-1" size={24} className="mt-2 shrink-0 text-foreground rtl:rotate-180" />
+                <Icon name="arrow-right-1" size={24} className="mt-2 shrink-0 text-foreground" />
               </Link>
             </li>
           )

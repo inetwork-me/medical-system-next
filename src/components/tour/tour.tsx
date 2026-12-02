@@ -254,7 +254,7 @@ function Tour({ tourKey: k, parts, onEnd }: { tourKey: string; parts: Part[]; on
           )}
           <Button size="sm" onClick={next}>
             {last ? t("done") : t("next")}
-            {!last && <Icon name="arrow-right-1" size={16} className="rtl:rotate-180" />}
+            {!last && <Icon name="arrow-right-1" size={16} />}
           </Button>
         </div>
       </div>

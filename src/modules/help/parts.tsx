@@ -136,7 +136,7 @@ export function LinkRow({ href, icon, title, sub, onClick, tone = "accent" }: { 
         <span className="text-sm text-foreground">{title}</span>
         {sub && <span className="text-xs text-muted-foreground">{sub}</span>}
       </span>
-      <Icon name="arrow-right-1" size={20} className="shrink-0 text-foreground rtl:rotate-180" />
+      <Icon name="arrow-right-1" size={20} className="shrink-0 text-foreground" />
     </>
   )
   const cls = "flex w-full items-center gap-3 rounded-sm py-3 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"

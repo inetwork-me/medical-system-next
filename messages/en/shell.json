@@ -12,6 +12,7 @@
     "labShort": "Lab",
     "billing": "Billing",
     "sales": "Sales",
+    "treasury": "Treasury",
     "stock": "Stock",
     "reports": "Reports",
     "messages": "Messages",
@@ -73,6 +74,16 @@
       "subscriptions": "Subscriptions",
       "accounts": "Business accounts",
       "offers": "Offers and loyalty"
+    },
+    "treasury": {
+      "overview": "Overview",
+      "shifts": "Shifts",
+      "vouchers": "Vouchers",
+      "deposits": "Deposits",
+      "custody": "Custody",
+      "reconciliation": "Reconciliation",
+      "requests": "Requests",
+      "reports": "Reports"
     },
     "stock": {
       "overview": "Overview",
@@ -166,6 +177,7 @@
     "lab": "This branch sends lab orders to Al Borg. Results come back to each patient's file.",
     "billing": "The main branch issues this branch's invoices and claims.",
     "sales": "This branch doesn't sell. Stock still works for clinic supplies.",
+    "treasury": "This branch doesn't handle cash. Payments are still recorded in Billing and Sales.",
     "stock": "This branch gets its supplies from the main branch.",
     "records": "Notes and documents stay on each patient's file.",
     "reports": "This branch's reports come from the main branch.",

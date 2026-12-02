@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { takeStock, returnStock } from "@/modules/stock/store"
+import { postPayment } from "@/modules/treasury/store"
 import {
   ACCOUNTS,
   CUSTOMERS,
@@ -32,7 +33,7 @@ import {
   type Rx,
   type Subscription,
 } from "./data"
-import { addDays, addMonths, dispenseSplit, underList } from "./rules"
+import { addDays, addMonths, dispenseSplit, pointsValue, underList } from "./rules"
 
 /**
  * Sales session store: the design's records with this session's changes (sales, held sales, returns, dispensing, orders,
@@ -247,6 +248,14 @@ export function paySale(o: { toPay: number; earned: number; usedPoints: number; 
     receiptsToday: state.receiptsToday + 1,
     seq: { ...state.seq, receipt: state.seq.receipt + 1 },
   })
+  // Treasury (when it's on): the payment lands in the Pharmacy counter's open shift. Card → mada; points cover part and
+  // the rest goes on the card; a split sale is half cash, half mada (the counter doesn't capture the split).
+  if (o.payment === "cash") postPayment({ source: "sales", method: "cash", amount: o.toPay, ref: id })
+  else if (o.payment === "split") {
+    const cash = Math.round(o.toPay / 2)
+    postPayment({ source: "sales", method: "cash", amount: cash, ref: id })
+    postPayment({ source: "sales", method: "mada", amount: o.toPay - cash, ref: id })
+  } else postPayment({ source: "sales", method: "mada", amount: o.payment === "points" ? o.toPay - pointsValue(o.usedPoints) : o.toPay, ref: id })
   return id
 }
 
@@ -300,6 +309,8 @@ export function dispenseRx(id: string, isControlled: (productId: string) => bool
   const entries = go.filter((i) => isControlled(i.productId)).map((i) => ({ at: now(), productId: i.productId, qty: i.qty, patient, rx: rx.id }))
   const next: Rx = { ...rx, status: "handedOver", items: later.length ? later : rx.items, later: later.map((l) => l.productId) }
   commit({ ...state, rx: { ...state.rx, [rx.id]: next }, register: [...entries, ...state.register], soldToday: state.soldToday + copay })
+  // The co-pay is taken on the pharmacy's card machine.
+  postPayment({ source: "sales", method: "mada", amount: copay, ref: rx.id })
 }
 /** Moves a prescription along the queue (New → Preparing → Pharmacist check → Ready). */
 export function setRxStatus(id: string, status: Rx["status"]) {

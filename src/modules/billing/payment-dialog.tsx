@@ -22,6 +22,7 @@ import { paymentError, recordPayment, totals, usesTerminal, type PaymentError } 
 import { getInvoice, saveInvoice, useBillRole, useInvoice } from "./store"
 import { useBillText } from "./text"
 import { currentUser } from "./session"
+import { postPayment } from "@/modules/treasury/store"
 
 const METHODS: PayMethod[] = ["cash", "mada", "card", "applepay", "transfer"]
 // Mobile sheet: 4 methods (Transfer is a desk task).
@@ -96,6 +97,8 @@ export function RecordPaymentDialog({ invoiceNo, onOpenChange }: { invoiceNo: st
       smsReceipt: sms && !!p.mobile,
     })
     saveInvoice(next)
+    // Treasury (when it's on): the payment lands in Counter 1's open shift (cash in the drawer, cards in "mada and cards").
+    postPayment({ source: "billing", method: method === "applepay" ? "applePay" : method, amount: value, ref: inv.no })
     onOpenChange(false)
     const left = totals(next).balance
     const sent = sms && !!p.mobile

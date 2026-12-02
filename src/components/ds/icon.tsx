@@ -59,6 +59,14 @@ const ICONS = {
   "ticket-discount": Iconsax.TicketDiscount,
   scan: Iconsax.Scan,
   "truck-fast": Iconsax.TruckFast,
+  // Treasury (v12.0)
+  "receipt-discount": Iconsax.ReceiptDiscount,
+  "empty-wallet-time": Iconsax.EmptyWalletTime,
+  bank: Iconsax.Bank,
+  "receipt-text": Iconsax.ReceiptText,
+  strongbox: Iconsax.Strongbox,
+  "wallet-check": Iconsax.WalletCheck,
+  "card-pos": Iconsax.CardPos,
   // Doctors (Design System · "Added icons · Doctors")
   teacher: Iconsax.Teacher,
   "user-remove": Iconsax.UserRemove,

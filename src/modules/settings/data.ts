@@ -166,7 +166,7 @@ export type BranchModules = { hiddenModules: string[]; hiddenTabs: string[] }
  * files them) and no eye or dental clinic (referred to Olaya); Jeddah has no eye or dental clinic either. Diriyah, a draft,
  * has nothing switched on yet beyond Dashboard and Patients.
  */
-export const OFF_ALL = ["appointments", "doctors", "clinics", "lab", "billing", "sales", "stock", "records", "reports", "messages"]
+export const OFF_ALL = ["appointments", "doctors", "clinics", "lab", "billing", "sales", "treasury", "stock", "records", "reports", "messages"]
 export const BRANCH_MODULES: Record<BranchKey, BranchModules> = {
   olaya: { hiddenModules: [], hiddenTabs: [] },
   malaz: { hiddenModules: [], hiddenTabs: ["reports.finance", "reports.returns", "patients.eyes", "patients.dental"] },

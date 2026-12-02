@@ -46,7 +46,7 @@ const allSettings = (): Partial<Record<SettingsPerm, SettingsGrant>> =>
   Object.fromEntries(SETTINGS_PERMS.map((s) => [s, s === "audit" ? "view" : "edit"])) as Partial<Record<SettingsPerm, SettingsGrant>>
 
 type Modules = Access["modules"]
-const full = (): Modules => Object.fromEntries(["patients", "appointments", "doctors", "clinics", "billing", "sales", "stock", "records", "lab", "messages", "reports"].map((m) => [m, { ...ALL }])) as Modules
+const full = (): Modules => Object.fromEntries(["patients", "appointments", "doctors", "clinics", "billing", "sales", "treasury", "stock", "records", "lab", "messages", "reports"].map((m) => [m, { ...ALL }])) as Modules
 
 export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
   admin: { modules: full(), settings: allSettings() },
@@ -72,11 +72,11 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
   // Design (Reception, 14 people): Patients V C E · Appointments V C E A · Billing V + own-branch Create · Records own-branch
   // View · Lab V · Messages V C E · Reports and Settings none.
   reception: {
-    modules: { patients: g("VCE"), appointments: g("VCEA"), doctors: g("V"), clinics: g("V"), billing: g("Vc"), records: g("v"), lab: g("V"), messages: g("VCE") },
+    modules: { patients: g("VCE"), appointments: g("VCEA"), doctors: g("V"), clinics: g("V"), billing: g("Vc"), treasury: g("vc"), records: g("v"), lab: g("V"), messages: g("VCE") },
     settings: {},
   },
   billing: {
-    modules: { patients: g("V"), appointments: g("V"), doctors: g("V"), clinics: g("V"), billing: g("VCEaX"), reports: g("VX"), messages: g("VCE") },
+    modules: { patients: g("V"), appointments: g("V"), doctors: g("V"), clinics: g("V"), billing: g("VCEaX"), treasury: g("VCEaX"), reports: g("VX"), messages: g("VCE") },
     settings: { numbering: "view", plan: "view" },
   },
   claims: {
@@ -88,9 +88,9 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
     settings: {},
   },
   pharmacy: {
-    modules: { patients: g("v"), records: g("v"), lab: g("v"), billing: g("v"), sales: g("VCE"), stock: g("VCEaX"), messages: g("VCE") },
+    modules: { patients: g("v"), records: g("v"), lab: g("v"), billing: g("v"), sales: g("VCE"), treasury: g("vc"), stock: g("VCEaX"), messages: g("VCE") },
     settings: {},
   },
 }
 
-export const ROW_MODULES: Exclude<PermModule, "settings">[] = ["patients", "appointments", "doctors", "clinics", "billing", "sales", "stock", "records", "lab", "messages", "reports"]
+export const ROW_MODULES: Exclude<PermModule, "settings">[] = ["patients", "appointments", "doctors", "clinics", "billing", "sales", "treasury", "stock", "records", "lab", "messages", "reports"]

@@ -11,7 +11,7 @@ import type { ModuleId } from "@/config/modules"
  */
 export type PermModule = Exclude<ModuleId, "dashboard"> | "settings"
 /** Matrix rows, in the design's order (Dashboard is always on and has no row). */
-export const PERM_MODULES: PermModule[] = ["patients", "appointments", "doctors", "clinics", "billing", "sales", "stock", "records", "lab", "messages", "reports", "settings"]
+export const PERM_MODULES: PermModule[] = ["patients", "appointments", "doctors", "clinics", "billing", "sales", "treasury", "stock", "records", "lab", "messages", "reports", "settings"]
 
 export type PermAction = "view" | "create" | "edit" | "approve" | "export"
 export const PERM_ACTIONS: PermAction[] = ["view", "create", "edit", "approve", "export"]

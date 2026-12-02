@@ -17,6 +17,7 @@ export type ModuleId =
   | "lab"
   | "billing"
   | "sales"
+  | "treasury"
   | "stock"
   | "reports"
   | "messages"
@@ -197,6 +198,29 @@ export const MODULES: ModuleDef[] = [
       { key: "offers", href: "/sales/offers", ownTitle: true },
     ],
   },
+  // Treasury (design v12.0): opens Overview. Where the money actually is: cash drawers and shifts, handovers to the main
+  // treasury, cash vouchers, bank deposits, staff custody, card machines against the bank, and the discount / cancel /
+  // reprint requests raised in Billing and Sales. Its own module: a branch without cash handling turns it off and Billing
+  // and Sales keep taking payments (they just don't post into a shift).
+  {
+    id: "treasury",
+    icon: "strongbox",
+    href: "/treasury",
+    group: "admin",
+    labelKey: "treasury",
+    mobile: "more",
+    built: true,
+    tabs: [
+      { key: "overview", href: "/treasury" },
+      { key: "shifts", href: "/treasury/shifts", ownTitle: true },
+      { key: "vouchers", href: "/treasury/vouchers", ownTitle: true },
+      { key: "deposits", href: "/treasury/deposits", ownTitle: true },
+      { key: "custody", href: "/treasury/custody", ownTitle: true },
+      { key: "reconciliation", href: "/treasury/reconciliation", ownTitle: true },
+      { key: "requests", href: "/treasury/requests", ownTitle: true },
+      { key: "reports", href: "/treasury/reports", ownTitle: true },
+    ],
+  },
   // Stock (design v11.0): opens Overview. Products, batches and expiry, transfers between branches, counts, purchasing and
   // suppliers. Its own module, so a branch without a pharmacy or shop turns it off without breaking Sales.
   {
@@ -281,6 +305,8 @@ export const MODULE_FALLBACKS: Record<ModuleId, ModuleFallback> = {
   billing: {},
   // No sales at this branch: Stock still works for internal use (clinic supplies).
   sales: {},
+  // No cash handling at this branch: payments are still recorded in Billing and Sales.
+  treasury: {},
   // No stock kept at this branch: its supplies come from the main branch.
   stock: {},
   // Notes stay on the patient file.

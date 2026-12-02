@@ -1,0 +1,217 @@
+{
+  "recon": {
+    "kpi": {
+      "machines": "Card machines",
+      "allOnline": "All online",
+      "machinesCaption": "{mada} mada · {geidea} Geidea",
+      "matched": "Matched today",
+      "matchedCaption": "bank and system agree",
+      "diffs": "Differences",
+      "diffsNone": "none open",
+      "settlement": "Bank settlement",
+      "tomorrow": "Tomorrow",
+      "madaNext": "mada next day",
+      "expected": "{amount} expected"
+    },
+    "title": "Card machines and transfers",
+    "sub": "What the system recorded against what the bank says",
+    "search": "Search terminals…",
+    "filter": {
+      "label": "Show",
+      "all": "All",
+      "diffs": "Differences · {n}",
+      "diffsNone": "Differences",
+      "matched": "Matched"
+    },
+    "col": {
+      "terminal": "Terminal",
+      "system": "System",
+      "bank": "Bank",
+      "difference": "Difference",
+      "payments": "Payments",
+      "status": "Status"
+    },
+    "kind": {
+      "mada": "mada",
+      "cards": "Cards and Apple Pay",
+      "transfer": "Bank transfers"
+    },
+    "status": {
+      "matched": "Matched",
+      "check": "Check",
+      "askedBank": "Asked the bank"
+    },
+    "closed": "Batch closed {time}",
+    "fromBusiness": "From business accounts",
+    "notAtBank": "{n, plural, one {# payment not at the bank} other {# payments not at the bank}}",
+    "explained": {
+      "declined": "Explained · declined at the machine",
+      "chargedTwice": "Explained · charged twice",
+      "askBank": "Waiting for the bank"
+    },
+    "footer": "{n} sources · last match {time}",
+    "matchNow": "Match now",
+    "check": "Check",
+    "empty": "No terminals match your search.",
+    "exportName": "card-machines.csv",
+    "alRajhi": "Al Rajhi"
+  },
+  "req": {
+    "kpi": {
+      "discounts": "Discount requests",
+      "oldest": "{n, plural, =0 {oldest under 1 h} other {oldest # h}}",
+      "cancellations": "Receipt cancellations",
+      "cancelCaption": "wrong patient · paid twice",
+      "reprints": "Reprints today",
+      "underLimit": "Under the limit",
+      "loggedNoApproval": "logged, no approval",
+      "done": "Done today",
+      "rejected": "{n} rejected",
+      "byWho": "by Abdullah and finance"
+    },
+    "title": "Requests to approve",
+    "sub": "Raised in Billing and Sales, decided here",
+    "search": "Search requests…",
+    "filter": {
+      "label": "Show",
+      "all": "All · {n}",
+      "allNone": "All",
+      "discounts": "Discounts · {n}",
+      "discountsNone": "Discounts",
+      "cancellations": "Cancellations · {n}",
+      "cancellationsNone": "Cancellations",
+      "reprints": "Reprints",
+      "done": "Done"
+    },
+    "col": {
+      "request": "Request",
+      "target": "Invoice or receipt",
+      "amount": "Amount",
+      "reason": "Reason",
+      "status": "Status"
+    },
+    "type": {
+      "discountPct": "Discount · {n}%",
+      "discountFixed": "Discount · {amount}",
+      "cancelReceipt": "Cancel receipt",
+      "reprint": "Reprint"
+    },
+    "status": {
+      "waiting": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "logged": "Logged",
+      "forwarded": "With finance",
+      "cancelled": "Cancelled"
+    },
+    "statusBy": "{who} · {time}",
+    "logged": "{first} · {time} · copy {n}",
+    "finance": "Finance manager",
+    "showing": "Showing {shown} of {total} today",
+    "empty": "No requests match.",
+    "exportName": "treasury-requests.csv"
+  },
+  "rep": {
+    "title": "Treasury reports",
+    "sub": "Ready to run, export or send on a schedule",
+    "search": "Search reports…",
+    "filter": {
+      "label": "Show",
+      "all": "All",
+      "treasury": "Treasury",
+      "bank": "Bank",
+      "collections": "Collections",
+      "scheduled": "Scheduled"
+    },
+    "col": {
+      "report": "Report",
+      "area": "Area",
+      "lastRun": "Last run",
+      "schedule": "Schedule"
+    },
+    "area": {
+      "treasury": "Treasury",
+      "bank": "Bank",
+      "collections": "Collections"
+    },
+    "todayAt": "Today {time}",
+    "schedule": {
+      "none": "Not scheduled",
+      "daily": "Daily · {at}",
+      "weekly": "Weekly · {at}",
+      "monthly": "Monthly · {at}"
+    },
+    "footer": "{n} reports · {s} scheduled",
+    "newReport": "New report",
+    "open": "Open",
+    "empty": "No reports match."
+  },
+  "dlg": {
+    "discount": {
+      "title": "Discount request",
+      "invoice": "Invoice",
+      "discount": "Discount",
+      "newTotal": "New total",
+      "askedBy": "{sex, select, other {Asked by}}",
+      "limitNote": "Your limit is 15%. Over that goes to the finance manager.",
+      "overNote": "This is {pct}%, over your 15% limit. It goes to the finance manager to decide.",
+      "note": "Your note",
+      "optional": "Optional",
+      "reject": "Reject",
+      "approve": "Approve discount",
+      "forward": "Send to finance manager"
+    },
+    "cancel": {
+      "title": "Cancel a receipt",
+      "patient": "Patient",
+      "amount": "Amount",
+      "method": {
+        "cash": "cash",
+        "mada": "mada"
+      },
+      "reason": "Reason",
+      "askedBy": "{sex, select, other {Asked by}}",
+      "noteCash": "{sex, select, other {The receipt stays in the log, marked cancelled. {first} enters it again for the right patient.}}",
+      "noteCard": "The receipt stays in the log, marked cancelled. {amount} goes back to the mada card.",
+      "reject": "Reject",
+      "confirm": "Cancel receipt"
+    },
+    "diff": {
+      "title": "Check a difference",
+      "system": "System",
+      "bank": "Bank",
+      "payments": "{amount} · {n, plural, one {# payment} other {# payments}}",
+      "missing": "Missing",
+      "missingValue": "{amount} · {time} · approval {code}",
+      "what": "What happened",
+      "declined": "Declined at the machine",
+      "chargedTwice": "Charged twice",
+      "askBank": "Ask the bank",
+      "required": "Choose what happened.",
+      "errorStrip": "Choose what happened before you save.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "close": "Close"
+    }
+  },
+  "toast": {
+    "discountApproved": "Discount approved",
+    "discountApprovedText": "{no} is now {amount}",
+    "discountRejected": "Discount rejected",
+    "discountRejectedText": "{no} stays at {amount}",
+    "discountForwarded": "Sent to the finance manager",
+    "discountForwardedText": "{id} waits for their decision",
+    "receiptCancelled": "Receipt cancelled",
+    "receiptCancelledCash": "{sex, select, other {{first} was told to enter it again}}",
+    "receiptCancelledCard": "{amount} goes back to the mada card",
+    "cancelRejected": "Cancellation rejected",
+    "cancelRejectedText": "{receipt} stays as it is",
+    "diffSaved": "Difference saved",
+    "diffSavedText": "{desk} machine is matched again",
+    "diffAskBank": "We'll ask the bank about {amount}",
+    "matched": "Matched just now",
+    "matchedText": "{n} sources checked against the settlement file",
+    "reportReady": "Report ready",
+    "reportReadyText": "{name} downloaded"
+  }
+}

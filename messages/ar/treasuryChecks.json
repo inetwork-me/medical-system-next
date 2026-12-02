@@ -1,0 +1,217 @@
+{
+  "recon": {
+    "kpi": {
+      "machines": "أجهزة الشبكة",
+      "allOnline": "كلها شغّالة",
+      "machinesCaption": "{mada} مدى · {geidea} جيديا",
+      "matched": "المطابق اليوم",
+      "matchedCaption": "البنك والنظام متطابقين",
+      "diffs": "الفروقات",
+      "diffsNone": "ما فيه فروقات",
+      "settlement": "تسوية البنك",
+      "tomorrow": "بكرة",
+      "madaNext": "مدى اليوم التالي",
+      "expected": "متوقع {amount}"
+    },
+    "title": "أجهزة الشبكة والتحويلات",
+    "sub": "اللي سجّله النظام مقابل اللي يقوله البنك",
+    "search": "دوّر على جهاز…",
+    "filter": {
+      "label": "اعرض",
+      "all": "الكل",
+      "diffs": "فروقات · {n}",
+      "diffsNone": "فروقات",
+      "matched": "مطابقة"
+    },
+    "col": {
+      "terminal": "الجهاز",
+      "system": "النظام",
+      "bank": "البنك",
+      "difference": "الفرق",
+      "payments": "الدفعات",
+      "status": "الحالة"
+    },
+    "kind": {
+      "mada": "مدى",
+      "cards": "البطاقات وأبل باي",
+      "transfer": "التحويلات البنكية"
+    },
+    "status": {
+      "matched": "مطابق",
+      "check": "تحقق",
+      "askedBank": "سألنا البنك"
+    },
+    "closed": "قفل الدفعة {time}",
+    "fromBusiness": "من حسابات الشركات",
+    "notAtBank": "{n, plural, one {دفعة وحدة ما وصلت البنك} two {دفعتين ما وصلت البنك} few {# دفعات ما وصلت البنك} other {# دفعة ما وصلت البنك}}",
+    "explained": {
+      "declined": "انشرح · انرفضت بالجهاز",
+      "chargedTwice": "انشرح · انخصمت مرتين",
+      "askBank": "بانتظار رد البنك"
+    },
+    "footer": "{n} مصادر · آخر مطابقة {time}",
+    "matchNow": "طابق الحين",
+    "check": "تحقق",
+    "empty": "ما فيه أجهزة تطابق بحثك.",
+    "exportName": "card-machines.csv",
+    "alRajhi": "الراجحي"
+  },
+  "req": {
+    "kpi": {
+      "discounts": "طلبات الخصم",
+      "oldest": "{n, plural, =0 {أقدمها من أقل من ساعة} one {أقدمها من ساعة} two {أقدمها من ساعتين} few {أقدمها من # ساعات} other {أقدمها من # ساعة}}",
+      "cancellations": "إلغاء الإيصالات",
+      "cancelCaption": "مريض غلط · دفع مرتين",
+      "reprints": "إعادة الطباعة اليوم",
+      "underLimit": "تحت الحد",
+      "loggedNoApproval": "مسجّلة بدون موافقة",
+      "done": "المنتهية اليوم",
+      "rejected": "{n} مرفوض",
+      "byWho": "عبدالله والمالية"
+    },
+    "title": "طلبات تحتاج موافقة",
+    "sub": "تنرفع من الفواتير والمبيعات وتنحسم هنا",
+    "search": "دوّر على طلب…",
+    "filter": {
+      "label": "اعرض",
+      "all": "الكل · {n}",
+      "allNone": "الكل",
+      "discounts": "خصومات · {n}",
+      "discountsNone": "خصومات",
+      "cancellations": "إلغاء · {n}",
+      "cancellationsNone": "إلغاء",
+      "reprints": "إعادة طباعة",
+      "done": "منتهية"
+    },
+    "col": {
+      "request": "الطلب",
+      "target": "الفاتورة أو الإيصال",
+      "amount": "المبلغ",
+      "reason": "السبب",
+      "status": "الحالة"
+    },
+    "type": {
+      "discountPct": "خصم · ⁦{n}%⁩",
+      "discountFixed": "خصم · {amount}",
+      "cancelReceipt": "إلغاء إيصال",
+      "reprint": "إعادة طباعة"
+    },
+    "status": {
+      "waiting": "بانتظارك",
+      "approved": "مقبول",
+      "rejected": "مرفوض",
+      "logged": "مسجّلة",
+      "forwarded": "عند المالية",
+      "cancelled": "ملغي"
+    },
+    "statusBy": "{who} · {time}",
+    "logged": "{first} · {time} · نسخة {n}",
+    "finance": "المدير المالي",
+    "showing": "عرض {shown} من {total} اليوم",
+    "empty": "ما فيه طلبات تطابق.",
+    "exportName": "treasury-requests.csv"
+  },
+  "rep": {
+    "title": "تقارير الخزينة",
+    "sub": "جاهزة للتشغيل والتصدير أو الإرسال المجدول",
+    "search": "دوّر على تقرير…",
+    "filter": {
+      "label": "اعرض",
+      "all": "الكل",
+      "treasury": "الخزينة",
+      "bank": "البنك",
+      "collections": "التحصيل",
+      "scheduled": "المجدولة"
+    },
+    "col": {
+      "report": "التقرير",
+      "area": "النوع",
+      "lastRun": "آخر تشغيل",
+      "schedule": "الجدولة"
+    },
+    "area": {
+      "treasury": "الخزينة",
+      "bank": "البنك",
+      "collections": "التحصيل"
+    },
+    "todayAt": "اليوم {time}",
+    "schedule": {
+      "none": "غير مجدول",
+      "daily": "يومي · {at}",
+      "weekly": "أسبوعي · {at}",
+      "monthly": "شهري · {at}"
+    },
+    "footer": "{n} تقرير · {s} مجدولة",
+    "newReport": "تقرير جديد",
+    "open": "افتح",
+    "empty": "ما فيه تقارير تطابق."
+  },
+  "dlg": {
+    "discount": {
+      "title": "طلب خصم",
+      "invoice": "الفاتورة",
+      "discount": "الخصم",
+      "newTotal": "الإجمالي الجديد",
+      "askedBy": "{sex, select, f {طلبته} other {طلبه}}",
+      "limitNote": "حدّك ⁦15%⁩. فوقها يروح للمدير المالي.",
+      "overNote": "هذا ⁦{pct}%⁩، فوق حدّك ⁦15%⁩. يروح للمدير المالي يقرر فيه.",
+      "note": "ملاحظتك",
+      "optional": "اختياري",
+      "reject": "ارفض",
+      "approve": "وافق على الخصم",
+      "forward": "أرسله للمدير المالي"
+    },
+    "cancel": {
+      "title": "إلغاء إيصال",
+      "patient": "المريض",
+      "amount": "المبلغ",
+      "method": {
+        "cash": "كاش",
+        "mada": "مدى"
+      },
+      "reason": "السبب",
+      "askedBy": "{sex, select, f {طلبته} other {طلبه}}",
+      "noteCash": "الإيصال يبقى بالسجل ومكتوب عليه ملغي. {first} {sex, select, f {تسجّله} other {يسجّله}} من جديد للمريض الصح.",
+      "noteCard": "الإيصال يبقى بالسجل ومكتوب عليه ملغي، و{amount} ترجع لبطاقة مدى.",
+      "reject": "ارفض",
+      "confirm": "ألغِ الإيصال"
+    },
+    "diff": {
+      "title": "تحقق من فرق",
+      "system": "النظام",
+      "bank": "البنك",
+      "payments": "{amount} · {n} دفعة",
+      "missing": "الناقصة",
+      "missingValue": "{amount} · {time} · موافقة {code}",
+      "what": "وش صار",
+      "declined": "انرفضت بالجهاز",
+      "chargedTwice": "انخصمت مرتين",
+      "askBank": "اسأل البنك",
+      "required": "اختر وش صار.",
+      "errorStrip": "اختر وش صار قبل ما تحفظ.",
+      "cancel": "إلغاء",
+      "save": "احفظ",
+      "close": "إغلاق"
+    }
+  },
+  "toast": {
+    "discountApproved": "انقبل الخصم",
+    "discountApprovedText": "صارت {no} بـ {amount}",
+    "discountRejected": "انرفض الخصم",
+    "discountRejectedText": "{no} تبقى بـ {amount}",
+    "discountForwarded": "انرسل للمدير المالي",
+    "discountForwardedText": "بانتظار قراره · {id}",
+    "receiptCancelled": "انلغى الإيصال",
+    "receiptCancelledCash": "{sex, select, f {انبلغت {first} تسجّله من جديد} other {انبلغ {first} يسجّله من جديد}}",
+    "receiptCancelledCard": "{amount} ترجع لبطاقة مدى",
+    "cancelRejected": "انرفض الإلغاء",
+    "cancelRejectedText": "الإيصال يبقى مثل ما هو · {receipt}",
+    "diffSaved": "انحفظ الفرق",
+    "diffSavedText": "جهاز {desk} صار مطابق",
+    "diffAskBank": "بنسأل البنك عن {amount}",
+    "matched": "انطابقت الحين",
+    "matchedText": "{n} مصادر انفحصت مقابل ملف التسوية",
+    "reportReady": "التقرير جاهز",
+    "reportReadyText": "نزل {name}"
+  }
+}

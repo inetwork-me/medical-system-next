@@ -358,6 +358,22 @@ export const ARTICLES: Article[] = [
     s("Press Monthly refill", "اضغط «تعبئة شهرية»", "Pick delivery or pick-up.", "اختار توصيل أو استلام."),
     s("Save the card", "احفظ البطاقة", "Refills go while the prescription has refills left.", "التعبئة تمشي طول ما في الوصفة تعبئات."),
   ]),
+  // Treasury (v12.0): the module's help panel guides.
+  A("hand-over-drawer", undefined, 3, ["Count and hand over your drawer", "عِد درجك وسلّمه"], ["Count your drawer at the end of a shift and hand it to the treasurer.", "عِد درجك آخر الوردية وسلّمه لأمين الخزينة."], [
+    s("Count the drawer", "عِد الدرج", "Enter the cash you counted, note by note.", "اكتب الكاش اللي عديته فئة فئة."),
+    s("Check the difference", "شيّك على الفرق", "Short or over by more than SAR 100 needs a note.", "إذا الزيادة أو العجز فوق 100 ر.س لازم ملاحظة."),
+    s("Hand over", "سلّم", "The treasurer reviews it, then accepts or returns it.", "أمين الخزينة يراجعه ويقبله أو يرجّعه."),
+  ]),
+  A("open-shift", undefined, 4, ["Open a shift", "افتح وردية"], ["Start a cashier's shift with a float from the main treasury.", "ابدأ وردية الكاشير بفكّة من الخزينة الرئيسية."], [
+    s("Press Open a shift", "اضغط «افتح وردية»", "From Treasury › Shifts.", "من الخزينة › الورديات."),
+    s("Pick the cashier and the float", "اختار الكاشير والفكّة", "The float comes out of the main treasury.", "الفكّة تطلع من الخزينة الرئيسية."),
+    s("Count it together", "عدّوها سوا", "You both sign on the screen, and the float receipt prints.", "الاثنين توقّعون على الشاشة وينطبع إيصال الفكّة."),
+  ]),
+  A("approve-discount", undefined, 3, ["Approve a discount request", "الموافقة على طلب خصم"], ["Decide on a discount a cashier asked for in Billing or Sales.", "قرّر على خصم طلبه الكاشير من الفواتير أو المبيعات."], [
+    s("Open Treasury › Requests", "افتح الخزينة › الطلبات", "Discounts waiting for you are at the top.", "الخصومات اللي تنتظرك فوق."),
+    s("Check the reason and the amount", "شيّك على السبب والمبلغ", "Over 15% goes on to the finance manager.", "اللي فوق 15% يروح للمدير المالي."),
+    s("Approve or reject", "وافق أو ارفض", "The cashier sees your answer on the invoice.", "الكاشير يشوف ردّك على الفاتورة."),
+  ]),
 ]
 export const articleBySlug = (slug: string) => ARTICLES.find((a) => a.slug === slug)
 
@@ -836,6 +852,7 @@ export const PANEL: Record<string, { articles: string[]; guide?: string; news?: 
   settings: { articles: ["reset-2step", "module-off", "invite-user"] },
   stock: { articles: ["receive-delivery", "move-stock", "stock-count"], news: bi("Sales and stock are here", "المبيعات والمخزون وصلت") },
   sales: { articles: ["sell-counter", "dispense-rx", "refill-plan"], news: bi("Sales and stock are here", "المبيعات والمخزون وصلت") },
+  treasury: { articles: ["hand-over-drawer", "open-shift", "approve-discount"], news: bi("Treasury is here", "الخزينة وصلت") },
   help: { articles: ["home-numbers", "find-patient", "switch-branch"] },
 }
 /** Request areas (New request › Where), one per module. */
@@ -849,6 +866,7 @@ export const AREAS: { module: string; name: Bi }[] = [
   { module: "lab", name: bi("Lab", "المختبر") },
   { module: "billing", name: bi("Billing › Claims", "الفواتير › المطالبات") },
   { module: "sales", name: bi("Sales", "المبيعات") },
+  { module: "treasury", name: bi("Treasury", "الخزينة") },
   { module: "stock", name: bi("Stock", "المخزون") },
   { module: "reports", name: bi("Reports", "التقارير") },
   { module: "messages", name: bi("Messages", "الرسائل") },

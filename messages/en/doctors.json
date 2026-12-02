@@ -536,7 +536,14 @@
     "scfhsInvalid": "Use the format XX-00-0000000",
     "extInvalid": "Use 4 digits",
     "emailInvalid": "Enter an email like name@alnoor.sa",
-    "fixErrors": "Check the highlighted fields"
+    "fixErrors": "Check the highlighted fields",
+    "scfhsTaken": "This SCFHS number is already used",
+    "extTaken": "This extension is already used in the branch",
+    "emailTaken": "This email already has an account",
+    "fieldInvalid": "Check this value",
+    "listsFailed": "The lists could not be loaded",
+    "userLimit": "Your plan has no seat left for another account. Go to Plan to add more.",
+    "saveFailed": "The doctor could not be saved. Try again."
   },
   "settings": {
     "discard": "Discard",

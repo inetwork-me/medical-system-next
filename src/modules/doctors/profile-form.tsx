@@ -8,15 +8,19 @@ import type { Bi } from "@/lib/mock/bi"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { Widget } from "@/components/ds/widget"
+import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Alert, AlertTitle } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Skeleton } from "@/components/ui/skeleton"
 import { SPECIALTIES } from "@/modules/clinics/data"
 import { SwitchCard } from "@/modules/clinics/parts"
 import { useClinics } from "@/modules/clinics/store"
 import { OPTIONS } from "@/modules/patients/edit/form"
 import { LANGUAGES, SCFHS_PATTERN, SYSTEM_ROLES, contactOf, languageKeys, languagesOf, type Doctor, type Grade, type SystemRole } from "./data"
+import type { FormLists } from "./new-source"
 import { useDoctorText } from "./text"
 
 /* ================================================================== form model */
@@ -159,35 +163,65 @@ export function DoctorProfileForm({
   set,
   errors,
   danger,
+  lists,
+  failure,
 }: {
   form: ProfileForm
   set: <K extends keyof ProfileForm>(k: K, v: ProfileForm[K]) => void
   errors: ProfileErrors
   danger?: React.ReactNode
+  /** The lists of the real session (Add doctor on the API); without it the form uses the sample lists. */
+  lists?: FormLists
+  /** The text of a save that failed as a whole (not a field): shown in the alert on top; the form keeps what was typed. */
+  failure?: string
 }) {
   const t = useTranslations("doctors.profile")
   const tg = useTranslations("doctors.credTab")
+  const tav = useTranslations("common.availability")
+  const na = tav("notAvailable")
+  const tc = useTranslations("common")
   const { b } = useDoctorText()
-  const clinics = useClinics().filter((c) => !c.archived)
-  const clinic = clinics.find((c) => c.key === form.clinic)
-  const rooms = [...new Set([...(clinic?.rooms.map((r) => r.number) ?? []), ...(form.room ? [form.room] : [])])]
+  const sampleClinics = useClinics().filter((c) => !c.archived)
+  const live = lists !== undefined
+  const loading = lists?.status === "loading"
+  const clinics = live ? lists.clinics.map((c) => ({ value: c.value, label: b(c.label) })) : sampleClinics.map((c) => ({ value: c.key, label: b(c.name) }))
+  const specialties = live ? lists.specialties.map((s) => ({ value: s.value, label: b(s.label) })) : SPECIALTIES.map((s) => ({ value: s.en, label: b(s) }))
+  const nationalities = live ? lists.nationalities.map((n) => ({ value: n.value, label: b(n.label) })) : OPTIONS.nationality.map((o) => ({ value: o.value, label: b(o.label) }))
+  const languages = live ? lists.languages : LANGUAGES
+  // Rooms of the chosen clinic. The real session has no Rooms source yet, so the Room list is switched off and says so (D49).
+  const noRooms = live && lists.clinics.every((c) => c.rooms === null)
+  const roomsOf = live ? (lists.clinics.find((c) => c.value === form.clinic)?.rooms ?? []) : (sampleClinics.find((c) => c.key === form.clinic)?.rooms.map((r) => r.number) ?? [])
+  const rooms = [...new Set([...roomsOf, ...(form.room ? [form.room] : [])])]
 
-  const select = (k: "gender" | "nationality" | "specialty" | "grade" | "clinic" | "room" | "role", label: string, options: { value: string; label: string }[], opts: { required?: boolean; ph?: string } = {}) => (
-    <Field label={label} required={opts.required} error={errors[k]}>
-      {(p) => (
-        <Select value={(form[k] as string) || undefined} onValueChange={(v) => set(k, v as never)}>
-          <SelectTrigger {...p} className="w-full">
-            <SelectValue placeholder={opts.ph ?? t("choose")} />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map((o) => (
-              <SelectItem key={o.value} value={o.value}>
-                {o.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
+  const select = (
+    k: "gender" | "nationality" | "specialty" | "grade" | "clinic" | "room" | "role",
+    label: string,
+    options: { value: string; label: string }[],
+    opts: { required?: boolean; ph?: string; loading?: boolean; off?: boolean; unavailable?: string[] } = {}
+  ) => (
+    <Field label={label} required={opts.required} error={errors[k]} helper={opts.off ? na : undefined}>
+      {(p) => {
+        if (opts.loading) return <Skeleton className="h-9 w-full rounded-md" aria-busy="true" />
+        const box = (
+          <Select value={(form[k] as string) || undefined} onValueChange={(v) => set(k, v as never)} disabled={opts.off}>
+            <SelectTrigger {...p} className="w-full">
+              <SelectValue placeholder={opts.ph ?? t("choose")} />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((o) => (
+                <SelectItem key={o.value} value={o.value} disabled={opts.unavailable?.includes(o.value)}>
+                  {opts.unavailable?.includes(o.value) ? `${o.label} · ${na}` : o.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )
+        return opts.off ? (
+          <UnavailableTip className="flex w-full cursor-not-allowed rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">{box}</UnavailableTip>
+        ) : (
+          box
+        )
+      }}
     </Field>
   )
   const text = (k: "nameEn" | "nameAr" | "scfhs" | "years" | "mobile" | "email" | "ext", label: string, opts: { required?: boolean; ph?: string; dir?: "ltr" | "rtl"; inputMode?: "numeric" | "tel" | "email" } = {}) => (
@@ -203,16 +237,26 @@ export function DoctorProfileForm({
       {extra}
     </Widget>
   )
-  const langLabel = LANGUAGES.filter((l) => form.languages.includes(l.key))
+  const langLabel = languages
+    .filter((l) => form.languages.includes(l.key))
     .map((l) => b(l.name))
     .join(b({ en: ", ", ar: "، " }))
 
   return (
     <div className="flex min-w-0 flex-col gap-4 md:gap-6">
-      {Object.keys(errors).length > 0 && (
+      {(failure || Object.keys(errors).length > 0) && (
         <Alert variant="destructive">
           <Icon name="danger" />
-          <AlertTitle>{t("fixErrors")}</AlertTitle>
+          <AlertTitle>{failure ?? t("fixErrors")}</AlertTitle>
+        </Alert>
+      )}
+      {lists?.status === "failed" && (
+        <Alert variant="destructive" className="flex items-center justify-between gap-3">
+          <Icon name="danger" />
+          <AlertTitle>{t("listsFailed")}</AlertTitle>
+          <Button type="button" variant="outline" size="sm" onClick={lists.reload}>
+            {tc("actions.tryAgain")}
+          </Button>
         </Alert>
       )}
       {section(
@@ -222,9 +266,12 @@ export function DoctorProfileForm({
           {text("nameEn", t("nameEn"), { required: true, ph: t("nameEnPh"), dir: "ltr" })}
           {text("nameAr", t("nameAr"), { required: true, ph: t("nameArPh") })}
           {select("gender", t("gender"), [{ value: "male", label: t("male") }, { value: "female", label: t("female") }], { required: true })}
-          {select("nationality", t("nationality"), OPTIONS.nationality.map((o) => ({ value: o.value, label: b(o.label) })))}
+          {select("nationality", t("nationality"), nationalities, { loading })}
           <Field label={t("languages")} className="@xl/form:col-span-2">
-            {(p) => (
+            {(p) =>
+              loading ? (
+                <Skeleton className="h-9 w-full rounded-md" aria-busy="true" />
+              ) : (
               <DropdownMenu>
                 <DropdownMenuTrigger
                   {...p}
@@ -237,7 +284,7 @@ export function DoctorProfileForm({
                   <Icon name="arrow-down" size={16} className="text-muted-foreground" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-(--radix-dropdown-menu-trigger-width)">
-                  {LANGUAGES.map((l) => (
+                  {languages.map((l) => (
                     <DropdownMenuCheckboxItem
                       key={l.key}
                       checked={form.languages.includes(l.key)}
@@ -249,7 +296,8 @@ export function DoctorProfileForm({
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
-            )}
+              )
+            }
           </Field>
         </>
       )}
@@ -257,7 +305,7 @@ export function DoctorProfileForm({
         t("professional"),
         t("professionalText"),
         <>
-          {select("specialty", t("specialty"), SPECIALTIES.map((s) => ({ value: s.en, label: b(s) })), { required: true, ph: t("specialtyPh") })}
+          {select("specialty", t("specialty"), specialties, { required: true, ph: t("specialtyPh"), loading })}
           {select("grade", t("grade"), GRADES.map((g) => ({ value: g, label: tg(`${form.gender === "female" ? "gradeF" : "grade"}.${g}`) })), { required: true })}
           {text("scfhs", t("scfhs"), { required: true, ph: "XX-00-0000000", dir: "ltr" })}
           {text("years", t("years"), { ph: "0", dir: "ltr", inputMode: "numeric" })}
@@ -267,11 +315,11 @@ export function DoctorProfileForm({
         t("clinicBooking"),
         t("clinicBookingText"),
         <>
-          {select("clinic", t("mainClinic"), clinics.map((c) => ({ value: c.key, label: b(c.name) })), { required: true, ph: t("mainClinicPh") })}
-          {select("room", t("room"), rooms.map((r) => ({ value: r, label: t("roomValue", { n: r }) })), { ph: t("roomPh") })}
+          {select("clinic", t("mainClinic"), clinics, { required: true, ph: t("mainClinicPh"), loading })}
+          {select("room", t("room"), rooms.map((r) => ({ value: r, label: t("roomValue", { n: r }) })), { ph: t("roomPh"), loading, off: noRooms })}
         </>,
         <>
-          <SwitchCard label={t("online")} hint={t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
+          <SwitchCard label={t("online")} hint={live ? `${t("onlineText")} · ${na}` : t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
           <SwitchCard label={t("acceptsNew")} checked={form.acceptsNew} onCheckedChange={(v) => set("acceptsNew", v)} />
         </>
       )}
@@ -281,10 +329,10 @@ export function DoctorProfileForm({
         <>
           {text("mobile", t("mobile"), { ph: "+966…", dir: "ltr", inputMode: "tel" })}
           {text("email", t("email"), { ph: "name@alnoor.sa", dir: "ltr", inputMode: "email" })}
-          {select("role", t("role"), SYSTEM_ROLES.map((r) => ({ value: r, label: t(`roles.${r}`) })))}
+          {select("role", t("role"), SYSTEM_ROLES.map((r) => ({ value: r, label: t(`roles.${r}`) })), { unavailable: live ? SYSTEM_ROLES.filter((r) => r !== "doctor") : undefined })}
           {text("ext", t("ext"), { ph: t("extPh"), dir: "ltr", inputMode: "numeric" })}
         </>,
-        <SwitchCard label={t("ePrescribing")} hint={t("ePrescribingText")} checked={form.ePrescribing} onCheckedChange={(v) => set("ePrescribing", v)} />
+        <SwitchCard label={t("ePrescribing")} hint={live ? `${t("ePrescribingText")} · ${tav("thirdParty")}` : t("ePrescribingText")} checked={form.ePrescribing} onCheckedChange={(v) => set("ePrescribing", v)} />
       )}
       {danger}
     </div>

@@ -1,0 +1,38 @@
+{
+  "signIn": {
+    "title": "Owner area",
+    "subtitle": "Sign in to manage hospital groups.",
+    "email": "Email",
+    "emailInvalid": "Enter a valid email.",
+    "submit": "Sign in",
+    "wrong": "Email or password is wrong. {count, plural, one {# attempt} other {# attempts}} left before the account is locked for 15 minutes.",
+    "wrongField": "Check your password and try again.",
+    "locked": "Too many attempts. The account is locked for 15 minutes.",
+    "notFound": "This address does not serve the owner area."
+  },
+  "code": {
+    "title": "Check your email",
+    "subtitle": "We sent a 6-digit code to <target>{value}</target> to confirm it's you. It expires in 5 minutes.",
+    "submit": "Verify & sign in"
+  },
+  "shell": {
+    "title": "Owner area",
+    "mainNav": "Owner menu",
+    "toggle": "Open the menu",
+    "signOut": "Sign out",
+    "signOutFailed": "We couldn't sign you out. Check your connection and try again.",
+    "signedInAs": "Signed in as",
+    "nav": {
+      "dashboard": "Dashboard",
+      "groups": "Hospital groups"
+    }
+  },
+  "home": {
+    "title": "You are signed in",
+    "description": "This is the owner area. The dashboard and the hospital groups are not built yet, so there is nothing to manage here for now.",
+    "loading": "Loading your account…",
+    "error": "We couldn't load your account.",
+    "errorHint": "Check your connection and try again.",
+    "retry": "Try again"
+  }
+}

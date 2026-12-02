@@ -130,4 +130,9 @@ describe("loginUrlFor", () => {
     assert.equal(loginUrlFor("/en/login", "?next=%2Fx"), "/en/login")
     assert.equal(loginUrlFor("/ar/login/verify"), "/ar/login")
   })
+  it("sends the owner area to the owner sign-in, with no next", () => {
+    assert.equal(loginUrlFor("/en/owner", "?x=1"), "/en/owner/login")
+    assert.equal(loginUrlFor("/ar/owner/groups"), "/ar/owner/login")
+    assert.equal(loginUrlFor("/ar/owner/login"), "/ar/owner/login")
+  })
 })

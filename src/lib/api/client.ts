@@ -31,12 +31,16 @@ export function setForbiddenHandler(fn: (() => Promise<unknown>) | null) {
   forbiddenHandler = fn
 }
 
-/** `/en/patients?x=1` → `/en/login?next=%2Fpatients%3Fx%3D1`; already on a sign-in page → the same page without `next`. */
+/**
+ * `/en/patients?x=1` → `/en/login?next=%2Fpatients%3Fx%3D1`; already on a sign-in page → the same page without `next`.
+ * The owner area (`/owner/...`) has its own sign-in and keeps no `next`.
+ */
 export function loginUrlFor(pathname: string, search = ""): string {
   const m = pathname.match(/^\/([a-z]{2})(\/.*)?$/)
   const locale = m ? m[1] : ""
   const rest = m ? (m[2] ?? "/") : pathname
   const prefix = locale ? `/${locale}` : ""
+  if (rest === "/owner" || rest.startsWith("/owner/")) return `${prefix}/owner/login`
   if (rest === "/login" || rest.startsWith("/login/")) return `${prefix}/login`
   const next = rest === "/" ? "" : `?next=${encodeURIComponent(rest + search)}`
   return `${prefix}/login${next}`

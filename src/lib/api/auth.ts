@@ -74,6 +74,15 @@ export async function signOut() {
   await publicApi.post("/api/logout")
 }
 
+/**
+ * POST /api/auth/token-exchange (OWN-06): the one-time code from "Sign in as" (it came in the address `#`) for the session.
+ * Cookie mode: the API sets the httpOnly `his_session` cookie for the impersonation's life (30 minutes) and sends no token.
+ * Errors: 401 (used, timed out, made up, or for another group), 403 (the group is suspended), too_many_requests.
+ */
+export async function exchangeCrossToken(crossToken: string): Promise<void> {
+  await publicApi.post("/api/auth/token-exchange", { cross_token: crossToken })
+}
+
 /** The reset code step (AUTH-06): the challenge the later calls use (kept in memory only), the tries and the wait, all from the API. */
 export type ResetStep = { challenge: string; triesLeft: number; resendIn: number }
 

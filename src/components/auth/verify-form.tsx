@@ -7,6 +7,7 @@ import { toast } from "@/components/ds/toast"
 import { useRouter } from "@/i18n/navigation"
 import { CODE_ATTEMPTS, DEMO_ACCOUNT, formatMobile, isEmail, maskMobile, mockSend, mockVerifyCode, normalizeSaudiMobile } from "@/lib/mock/auth"
 import { SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/session"
+import { resetTours } from "@/components/tour/tour"
 import { useAuthFlow } from "./flow"
 import { OtpField } from "./otp-field"
 import { AuthAlert, AuthTitle, BackLink, LinkLine, LtrTarget, SubmitButton, TextLink } from "./parts"
@@ -61,6 +62,8 @@ export function VerifyForm({ kind, next }: { kind: Kind; next?: string }) {
     if (kind === "login") {
       const age = state.keepSignedIn ? `; max-age=${SESSION_MAX_AGE}` : ""
       document.cookie = `${SESSION_COOKIE}=1; path=/; samesite=lax${age}`
+      // A new sign-in shows each module's tour again the first time it's opened.
+      resetTours()
       router.replace(next && next.startsWith("/") ? next : "/dashboard")
     } else if (kind === "signup") router.push("/signup/done")
     else router.push("/forgot-password/new")

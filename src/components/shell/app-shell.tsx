@@ -16,6 +16,7 @@ import { SidebarPanel } from "./sidebar"
 import { useLocaleSwitch } from "./use-shell"
 import { UserMenuButton } from "./user-menu"
 import { HelpButton } from "@/modules/help/panel"
+import { TourHost } from "@/components/tour/tour"
 
 import { SIDEBAR_COOKIE } from "./constants"
 
@@ -83,6 +84,8 @@ export function AppShell({ defaultCollapsed, children }: { defaultCollapsed: boo
         </main>
       </div>
       <BottomNav className="md:hidden group-has-[[data-mobile-action-bar]]/shell:hidden" />
+      {/* First visit to each module after signing in: its guided tour (Next · Back · Skip). */}
+      <TourHost />
     </div>
     </PageTitleProvider>
   )

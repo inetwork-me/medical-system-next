@@ -16,6 +16,7 @@ import { PANEL, SCREENS, articleBySlug, type Article, type Guide } from "./data"
 import { useGuides } from "./store"
 import { FeedbackDialog, useHelpfulYes } from "./dialogs"
 import { Chip, articleHref, askHref, guideHref, searchHref, useHelpText } from "./parts"
+import { startTour, tourKey } from "@/components/tour/tour"
 
 /**
  * Help context for a route: the module's articles (up to 3), Al Noor guides that show on its screens, the "New here"
@@ -62,6 +63,8 @@ type View = { kind: "list" } | { kind: "article"; a: Article }
 function PanelBody({ view, setView, close }: { view: View; setView: (v: View) => void; close: () => void }) {
   const t = useTranslations("help.panel")
   const th = useTranslations("help.helpful")
+  const tt = useTranslations("tour")
+  const pathname = usePathname()
   const { b } = useHelpText()
   const router = useRouter()
   const ctx = useHelpContext()
@@ -159,6 +162,19 @@ function PanelBody({ view, setView, close }: { view: View; setView: (v: View) =>
           <span className="text-sm text-foreground">{b(ctx.news)}</span>
         </div>
       )}
+      {tourKey(pathname) && (
+        <Button
+          variant="outline"
+          className="w-full"
+          onClick={() => {
+            close()
+            window.setTimeout(startTour, 350)
+          }}
+        >
+          <Icon name="flash" size={18} />
+          {tt("replay")}
+        </Button>
+      )}
       <div className="flex items-center gap-3 rounded-[10px] border p-2.5">
         <span className="flex h-11 w-20 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
           <Icon name="video-play" size={20} />
@@ -249,7 +265,7 @@ export function HelpButton() {
   const [open, setOpen] = React.useState(false)
   return (
     <>
-      <Button variant="ghost" size="icon" aria-label={t("button")} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <Button variant="ghost" size="icon" data-tour="help" aria-label={t("button")} aria-haspopup="dialog" onClick={() => setOpen(true)}>
         <Icon name="message-question" size={24} />
       </Button>
       <HelpPanel open={open} onOpenChange={setOpen} />

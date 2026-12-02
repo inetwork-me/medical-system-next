@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation"
 
 import { useRouter, usePathname } from "@/i18n/navigation"
 import { SESSION_COOKIE } from "@/lib/session"
+import { resetTours } from "@/components/tour/tour"
 import { hasSessionCookie } from "@/lib/static"
 import { LoginForm } from "./login-form"
 import { VerifyForm } from "./verify-form"
@@ -36,6 +37,7 @@ export function Logout() {
   const router = useRouter()
   React.useEffect(() => {
     document.cookie = `${SESSION_COOKIE}=; path=/; max-age=0; samesite=lax`
+    resetTours()
     router.replace("/login")
   }, [router])
   return null

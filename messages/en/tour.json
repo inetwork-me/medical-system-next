@@ -1,0 +1,140 @@
+{
+  "step": "Step {n} of {total}",
+  "skip": "Skip tour",
+  "back": "Back",
+  "next": "Next",
+  "done": "Done",
+  "welcome": "Welcome to {module}",
+  "replay": "Take the tour of this screen",
+  "part": {
+    "tabs": "Tabs",
+    "actions": "Main actions",
+    "kpis": "Key numbers",
+    "search": "Search and filter",
+    "list": "Your work list"
+  },
+  "helpStep": {
+    "title": "Help is always here",
+    "body": "Press ? for guides on the screen you're on, or ask support. You can take this tour again from there."
+  },
+  "generic": {
+    "tabs": "Each tab is one part of {module}. Your place is kept when you switch.",
+    "actions": "The main things you do here start from these buttons.",
+    "kpis": "The key numbers for this screen. They update as you work.",
+    "search": "Type a name, number or code to find it fast. Filters sit next to it.",
+    "list": "This is where the work is. Open a row to see it in full."
+  },
+  "name": {
+    "dashboard": "Home",
+    "patients": "Patients",
+    "appointments": "Appointments",
+    "doctors": "Doctors",
+    "clinics": "Clinics",
+    "records": "Medical records",
+    "lab": "Lab",
+    "billing": "Billing",
+    "sales": "Sales",
+    "treasury": "Treasury",
+    "stock": "Stock",
+    "reports": "Reports",
+    "messages": "Messages",
+    "settings": "Settings",
+    "help": "Help & support"
+  },
+  "dashboard": {
+    "welcome": "Your day starts here: today's patients, appointments and anything that needs you.",
+    "actions": "Book an appointment or export today's numbers from here.",
+    "kpis": "Patients, appointments, critical cases and waiting time, compared with before.",
+    "list": "Visits over the year and today's appointments. Open one to see the patient."
+  },
+  "patients": {
+    "welcome": "Every patient's file in one place: details, visits, results, invoices and documents.",
+    "tabs": "The patients list, patient reports and patient payments.",
+    "actions": "Register a new patient or export the list.",
+    "search": "Find a patient by name, MRN, ID or mobile number.",
+    "list": "Open a patient to see their file. Tick several to message, export or archive them together."
+  },
+  "appointments": {
+    "welcome": "Book, move and track every appointment, and see who's waiting now.",
+    "tabs": "Calendar, list, waiting room, doctor schedules and reports.",
+    "actions": "Book a new appointment from here.",
+    "list": "Your bookings. Open one to check the patient in, move it or cancel it."
+  },
+  "doctors": {
+    "welcome": "Your doctors, their credentials, leave and cover.",
+    "tabs": "Doctors, credentials, leave and cover, and reports.",
+    "actions": "Add a doctor or export the list.",
+    "list": "Open a doctor to see their schedule, clinics and documents."
+  },
+  "clinics": {
+    "welcome": "Clinics, their services and prices, and the rooms they use.",
+    "tabs": "Clinics, services and prices, rooms and reports.",
+    "actions": "Add a clinic from here.",
+    "list": "Open a clinic to change its hours, doctors or services."
+  },
+  "records": {
+    "welcome": "Visit notes, documents and record requests, with who opened what.",
+    "tabs": "Overview, visits, notes, documents, requests, chart completion and the access log.",
+    "actions": "Start a note or upload a document from here.",
+    "list": "Open a visit or note to read it, sign it or share it."
+  },
+  "lab": {
+    "welcome": "Lab orders from order to result: samples, results and the test catalogue.",
+    "tabs": "Worklist, samples, results, test catalogue and reports.",
+    "actions": "Collect a sample or start a new order from here.",
+    "list": "Each order with its status. Open one to enter or release results."
+  },
+  "billing": {
+    "welcome": "Invoices, insurance claims, insurers and contracts.",
+    "tabs": "Overview, invoices, claims, insurers and contracts.",
+    "actions": "Create a new invoice or export from here.",
+    "kpis": "Money in, claims and what's due, at a glance.",
+    "search": "Find an invoice by patient, MRN or invoice number.",
+    "list": "Open an invoice to collect a payment, ask for a discount or print it."
+  },
+  "sales": {
+    "welcome": "The counter, the pharmacy, online orders, subscriptions and offers.",
+    "tabs": "Overview, counter, pharmacy, orders, subscriptions, business accounts, and offers and loyalty.",
+    "actions": "Start a new sale at the counter or export.",
+    "kpis": "Today's sales, receipts, prescriptions waiting and renewals.",
+    "list": "Sales by channel and day, what needs you, and top products."
+  },
+  "treasury": {
+    "welcome": "Where the money actually is: drawers, shifts, vouchers, deposits and custody.",
+    "tabs": "Overview, shifts, vouchers, deposits, custody, reconciliation, requests and reports.",
+    "actions": "Write a voucher or export from here.",
+    "kpis": "Cash in treasuries, collected and paid out today, and what's waiting for you.",
+    "search": "Find a patient, invoice or cashier.",
+    "list": "Today's invoices across the selected treasuries, with who collected each one."
+  },
+  "stock": {
+    "welcome": "Products, batches and expiry, transfers, counts and purchasing.",
+    "tabs": "Overview, products, batches and expiry, transfers, counts, purchasing and suppliers.",
+    "actions": "Start a count, a transfer or a purchase order from here.",
+    "kpis": "Stock value, low items, expiring batches and orders on the way.",
+    "list": "What needs you and how stock is moving."
+  },
+  "reports": {
+    "welcome": "Ready-made reports for operations, finance and clinical work, and your own.",
+    "tabs": "Overview, operations, finance, clinical, doctors, the library, schedules and official returns.",
+    "actions": "Build a new report or export from here.",
+    "list": "Open a report to see it, export it or send it on a schedule."
+  },
+  "messages": {
+    "welcome": "Email, team chat, patient messages and partners in one inbox.",
+    "tabs": "Inbox, chat, patient messages, partners, templates and mail accounts.",
+    "actions": "Write a new message from here.",
+    "search": "Find a message by name, subject or text.",
+    "list": "Your conversations. Open one to read and reply."
+  },
+  "settings": {
+    "welcome": "Set up your centre: branches, users, roles, modules and security.",
+    "list": "Pick a section on the side. Every change is saved to the audit log."
+  },
+  "help": {
+    "welcome": "Guides, your centre's own how-tos, what's new and your support requests.",
+    "tabs": "Home, Al Noor guides, what's new, system status and your requests.",
+    "search": "Search every guide, release and request at once.",
+    "list": "Topics to browse and the guides most people read."
+  }
+}

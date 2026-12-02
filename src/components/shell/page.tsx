@@ -38,6 +38,7 @@ export function PageHeader({
       {tabs && <div className={cn("min-w-0 md:order-1 xl:flex-1", mobileTabsFirst ? "order-1" : "order-2")}>{tabs}</div>}
       {actions && (
         <div
+          data-tour="actions"
           className={cn(
             "flex gap-2 md:order-2 xl:ms-auto",
             mobileTabsFirst ? "order-2" : "order-1",
@@ -89,7 +90,7 @@ export function ModuleTabsNav({
   // Up to 3 tabs share the width on mobile; more than that scroll sideways (Appointments has 5).
   const many = tabs.length > 3
   return (
-    <nav ref={navRef} className={cn(many ? "-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0" : "md:overflow-x-auto md:[scrollbar-width:none]", className)}>
+    <nav ref={navRef} data-tour="tabs" className={cn(many ? "-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0" : "md:overflow-x-auto md:[scrollbar-width:none]", className)}>
       <div className={cn("items-center gap-1 rounded-lg bg-muted p-1", many ? "inline-flex" : "flex md:inline-flex")}>
         {tabs.map((tab) => {
           const on = current?.key === tab.key

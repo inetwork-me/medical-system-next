@@ -38,7 +38,7 @@ export type CredentialsBoardSource = {
   reload: () => void
 }
 
-/** The board is read in pages of 100 until it is complete (a branch has few rows due; the server still pages). */
+/** The board loads its first page only (the API maximum); the tiles come from the API's counts, which cover every row. */
 const PAGE = 100
 
 const rowOf = (r: ApiCredentialRow): BoardRow => ({
@@ -74,8 +74,7 @@ export function useCredentialRights(): { canRenew: boolean; canExport: boolean }
 }
 
 /**
- * The credentials board. On the real session two GETs fill the four tiles and the "Renewals due" rows (sorted by expiry, read in
- * pages of 100); in the sample build both come from the Doctors store.
+ * The credentials board. On the real session two GETs fill the four tiles and the "Renewals due" rows (sorted by expiry, first page of 100); in the sample build both come from the Doctors store.
  */
 export function useCredentialsBoard(): CredentialsBoardSource {
   const live = useAuthMode() === "api"
@@ -89,10 +88,8 @@ export function useCredentialsBoard(): CredentialsBoardSource {
     const ctl = new AbortController()
     const run = async () => {
       const [tiles, first] = await Promise.all([getCredentialTiles(ctl.signal), listCredentials(1, PAGE, ctl.signal)])
-      let rows = first.data
-      for (let page = 2; page <= first.meta.last_page; page++) rows = rows.concat((await listCredentials(page, PAGE, ctl.signal)).data)
       setFailed(false)
-      setData({ rows: rows.map(rowOf), tiles: tilesOf(tiles.data) })
+      setData({ rows: first.data.map(rowOf), tiles: tilesOf(tiles.data) })
     }
     run().catch((e) => {
       if (!(e instanceof DOMException && e.name === "AbortError")) setFailed(true)

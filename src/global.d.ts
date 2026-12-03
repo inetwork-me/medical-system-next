@@ -15,12 +15,13 @@ import type records from "../messages/en/records.json";
 import type reports from "../messages/en/reports.json";
 import type messages from "../messages/en/messages.json";
 import type settings from "../messages/en/settings.json";
+import type owner from "../messages/en/owner.json";
 
 // English messages are the type source; ar/*.json must have the same keys.
 declare module "next-intl" {
   interface AppConfig {
     Locale: (typeof routing.locales)[number];
-    Messages: { common: typeof common; shell: typeof shell; auth: typeof auth; dashboard: typeof dashboard; patients: typeof patients; appointments: typeof appointments; specialties: typeof specialties; clinics: typeof clinics; doctors: typeof doctors; labs: typeof labs; billing: typeof billing; records: typeof records; reports: typeof reports; messages: typeof messages; settings: typeof settings };
+    Messages: { common: typeof common; shell: typeof shell; auth: typeof auth; dashboard: typeof dashboard; patients: typeof patients; appointments: typeof appointments; specialties: typeof specialties; clinics: typeof clinics; doctors: typeof doctors; labs: typeof labs; billing: typeof billing; records: typeof records; reports: typeof reports; messages: typeof messages; settings: typeof settings; owner: typeof owner };
     Formats: typeof formats;
   }
 }

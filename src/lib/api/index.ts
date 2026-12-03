@@ -6,7 +6,7 @@ export { getOwner, ownerResend, ownerSignIn, ownerSignOut, ownerVerify } from ".
 export type { OwnerCodeSent, OwnerCodeStep, OwnerUser } from "./owner.ts"
 export { getCurrentUser } from "./user.ts"
 export type { ApiBranch, ApiTenant, ApiUser, CurrentUser } from "./types.ts"
-export { chooseBranch, readSignInReply, requestReset, resendCode, resendResetCode, resetPassword, signIn, signOut, verifyResetCode, verifyTwoFactor } from "./auth.ts"
+export { chooseBranch, exchangeCrossToken, readSignInReply, requestReset, resendCode, resendResetCode, resetPassword, signIn, signOut, verifyResetCode, verifyTwoFactor } from "./auth.ts"
 export type { BranchStep, CodeSent, ResetStep, SignInResult, SignedIn, TwoFactorStep } from "./auth.ts"
 export { createBranch, listBranches, patchBranch, statusMoves } from "./branches.ts"
 export type { ApiBranchRow, ApiBranchStatus, ApiFridayRule, BranchList, BranchOne, BranchPatch, NewBranchInput } from "./branches.ts"

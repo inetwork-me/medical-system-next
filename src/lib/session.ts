@@ -11,7 +11,7 @@ export const SESSION_COOKIE = "ms_session"
 export { API_SESSION_COOKIE } from "./api/session-cookie"
 
 /** Paths (without locale) reachable without a session. */
-export const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/logout", "/dev"]
+export const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/logout", "/auth/callback", "/dev"]
 
 export const isPublicPath = (path: string) =>
   path === "/" || PUBLIC_PATHS.some((p) => path === p || path.startsWith(p + "/"))

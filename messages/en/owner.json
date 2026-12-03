@@ -27,14 +27,6 @@
       "groups": "Hospital groups"
     }
   },
-  "home": {
-    "title": "You are signed in",
-    "description": "This is the owner area. Open Hospital groups to manage them. The dashboard is not built yet.",
-    "loading": "Loading your account…",
-    "error": "We couldn't load your account.",
-    "errorHint": "Check your connection and try again.",
-    "retry": "Try again"
-  },
   "groups": {
     "title": "Hospital groups",
     "subtitle": "Every customer on the platform.",
@@ -126,5 +118,23 @@
       "pollLost": "We lost track of the creation. Reload the list to see whether the group exists.",
       "adminEmailRefused": "This email can't be used. It belongs to another group or cannot receive mail."
     }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Every hospital group at a glance.",
+    "groups": "Groups",
+    "active": "Active",
+    "suspended": "Suspended",
+    "staff": "Staff accounts",
+    "plans": "Plans",
+    "newest": "Newest groups",
+    "all": "All groups",
+    "staffCount": "{n} staff",
+    "added": "added {when}",
+    "loading": "Loading the dashboard",
+    "error": "We couldn't load the dashboard.",
+    "errorHint": "Check your connection and try again.",
+    "none": "No hospital groups yet",
+    "noneHint": "Add the first group to start."
   }
 }

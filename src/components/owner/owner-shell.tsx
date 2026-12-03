@@ -17,17 +17,18 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { OwnerSessionProvider, useOwnerSession } from "./owner-session"
 
 const NAV: { id: "dashboard" | "groups"; icon: IconName; href: string | null }[] = [
-  { id: "dashboard", icon: "category", href: null },
+  { id: "dashboard", icon: "category", href: "/owner" },
   { id: "groups", icon: "hospital", href: "/owner/groups" },
 ]
 
 const rowBase = "flex h-10 w-full items-center gap-3 rounded-md px-3 text-sm font-medium text-sidebar-foreground"
 
-/** Owner menu: Hospital groups is on (OWN-03). Dashboard is OWN-02, so it stays visible and switched off (D49). */
+/** Owner menu: Dashboard (OWN-02) and Hospital groups (OWN-03). */
 function OwnerNav() {
   const t = useTranslations("owner.shell")
   const tc = useTranslations("common.availability")
   const pathname = usePathname()
+  const here = (href: string) => (href === "/owner" ? pathname === href : pathname.startsWith(href))
   return (
     <nav aria-label={t("mainNav")} className="flex flex-col gap-0.5">
       {NAV.map((n) =>
@@ -35,8 +36,8 @@ function OwnerNav() {
           <Link
             key={n.id}
             href={n.href}
-            aria-current={pathname.startsWith(n.href) ? "page" : undefined}
-            className={cn(rowBase, "outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-ring/50", pathname.startsWith(n.href) && "bg-sidebar-accent")}
+            aria-current={here(n.href) ? "page" : undefined}
+            className={cn(rowBase, "outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-ring/50", here(n.href) && "bg-sidebar-accent")}
           >
             <Icon name={n.icon} size={20} />
             <span className="flex-1 truncate text-start">{t(`nav.${n.id}`)}</span>

@@ -114,3 +114,14 @@ export async function setOwnerGroupActive(id: string, active: boolean): Promise<
   const raw = await api.post<{ group: OwnerGroup }>(`/api/admin/tenants/${encodeURIComponent(id)}/toggle-status`, { is_active: active })
   return raw.group
 }
+
+/** Owner dashboard (OWN-02): GET /api/admin/dashboard, counts, groups per plan and the five newest groups in one call. */
+export type OwnerDashboard = {
+  totals: { groups: number; active: number; suspended: number; staff: number }
+  plans: { id: OwnerPlanId; name_en: string; name_ar: string; groups: number }[]
+  newest: OwnerGroup[]
+}
+
+export function getOwnerDashboard(signal?: AbortSignal): Promise<OwnerDashboard> {
+  return api.get<OwnerDashboard>("/api/admin/dashboard", { signal })
+}

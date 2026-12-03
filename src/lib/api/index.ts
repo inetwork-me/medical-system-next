@@ -2,6 +2,8 @@ export { api, publicApi, loginUrlFor, onSessionEnded, setForbiddenHandler } from
 export type { Query, RequestOptions } from "./client.ts"
 export { ApiError, apiErrorFrom } from "./errors.ts"
 export type { ApiErrorCode } from "./errors.ts"
+export { getOwner, ownerResend, ownerSignIn, ownerSignOut, ownerVerify } from "./owner.ts"
+export type { OwnerCodeSent, OwnerCodeStep, OwnerUser } from "./owner.ts"
 export { getCurrentUser } from "./user.ts"
 export type { ApiBranch, ApiTenant, ApiUser, CurrentUser } from "./types.ts"
 export { chooseBranch, readSignInReply, requestReset, resendCode, resendResetCode, resetPassword, signIn, signOut, verifyResetCode, verifyTwoFactor } from "./auth.ts"

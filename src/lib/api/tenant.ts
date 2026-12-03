@@ -12,3 +12,11 @@ export function tenantFromHost(host: string | null | undefined): string | null {
   const first = labels[0]
   return /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(first) ? first : null
 }
+
+/** The owner address is `admin.<base domain>`. The label is reserved on the API: no hospital group can take it. */
+export const OWNER_SUBDOMAIN = "admin"
+
+/** True when the browser opened the owner address (the only address that serves the owner area). */
+export function isOwnerHost(host: string | null | undefined): boolean {
+  return tenantFromHost(host) === OWNER_SUBDOMAIN
+}

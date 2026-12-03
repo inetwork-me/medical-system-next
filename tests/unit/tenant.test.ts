@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
-import { tenantFromHost } from "../../src/lib/api/tenant.ts"
+import { isOwnerHost, tenantFromHost } from "../../src/lib/api/tenant.ts"
 
 describe("tenantFromHost", () => {
   it("takes the first label", () => {
@@ -28,5 +28,15 @@ describe("tenantFromHost", () => {
     assert.equal(tenantFromHost("de mo.localhost"), null)
     assert.equal(tenantFromHost("-demo.localhost"), null)
     assert.equal(tenantFromHost("a_b.localhost"), null)
+  })
+})
+
+describe("isOwnerHost", () => {
+  it("is true only for the admin address", () => {
+    assert.equal(isOwnerHost("admin.localhost:3010"), true)
+    assert.equal(isOwnerHost("Admin.his.example.sa"), true)
+    assert.equal(isOwnerHost("alnoor.his.example.sa"), false)
+    assert.equal(isOwnerHost("localhost"), false)
+    assert.equal(isOwnerHost(null), false)
   })
 })

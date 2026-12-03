@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { routing } from "./i18n/routing"
 import { API_SESSION_COOKIE, verifySessionCookie } from "./lib/api/session-cookie"
 import { setForwardedHeaders, trustedHops } from "./lib/api/forwarded"
-import { tenantFromHost } from "./lib/api/tenant"
+import { isOwnerHost, tenantFromHost } from "./lib/api/tenant"
 import { authMode } from "./lib/auth-mode"
 import { HSTS, buildCsp } from "./lib/csp"
 import { SESSION_COOKIE, isPublicPath } from "./lib/session"
@@ -66,6 +66,28 @@ export default async function proxy(req: NextRequest) {
   const [, maybeLocale, ...rest] = pathname.split("/")
   if ((routing.locales as readonly string[]).includes(maybeLocale)) {
     const path = "/" + rest.join("/")
+    // The owner area (OWN-01) is served only on the owner address. On any other address (a hospital group's, or a bare host) it
+    // does not exist: an unknown page, status 404. On the owner address nothing else is served: every other page goes to it.
+    const ownerHost = isOwnerHost(req.headers.get("host"))
+    const ownerPath = path === "/owner" || path.startsWith("/owner/")
+    if (ownerPath && !ownerHost) {
+      return withSecurityHeaders(NextResponse.rewrite(new URL(`/${maybeLocale}/not-found-here`, req.nextUrl)), csp, https)
+    }
+    if (ownerHost) {
+      const goTo = (to: string) => {
+        const url = req.nextUrl.clone()
+        url.pathname = `/${maybeLocale}${to}`
+        url.search = ""
+        return withSecurityHeaders(NextResponse.redirect(url), csp, https)
+      }
+      if (!ownerPath) return goTo("/owner")
+      // The owner session is the API's signed cookie in every mode: there is no sample owner.
+      const owner = await verifySessionCookie(req.cookies.get(API_SESSION_COOKIE)?.value, process.env.HIS_SESSION_COOKIE_KEY)
+      if (path === "/owner/login" || path.startsWith("/owner/login/")) {
+        if (owner) return goTo("/owner")
+      } else if (!owner) return goTo("/owner/login")
+      return withSecurityHeaders(intlWith(req, nonce, csp), csp, https)
+    }
     const signedIn = await isSignedIn(req)
     // Entry route (DASH-02): `/en` goes straight to the dashboard when signed in, to sign in when not; no page flashes in between.
     if (path === "/" && authMode() === "api") {
@@ -89,11 +111,15 @@ export default async function proxy(req: NextRequest) {
     }
   }
 
-  // Next reads the nonce from the request's CSP header while it renders the page.
+  return withSecurityHeaders(intlWith(req, nonce, csp), csp, https)
+}
+
+/** Next reads the nonce from the request's CSP header while it renders the page. */
+function intlWith(req: NextRequest, nonce: string, csp: string) {
   const headers = new Headers(req.headers)
   headers.set("x-nonce", nonce)
   headers.set("Content-Security-Policy", csp)
-  return withSecurityHeaders(intl(new NextRequest(req, { headers })) as NextResponse, csp, https)
+  return intl(new NextRequest(req, { headers })) as NextResponse
 }
 
 // `/api/*` always reaches the proxy (also paths with a dot, such as file downloads). Pages: everything except the framework's own

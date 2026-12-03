@@ -40,6 +40,7 @@ import { ltr } from "@/modules/doctors/text"
 import { clinicHref, type ClinicTab } from "./href"
 import { nextOpenDays, siteCandidates, type SiteCover } from "./reassign"
 import { SwitchCard } from "./parts"
+import { saveClinic, useClinicFormLists, type ClinicFormLists, type FieldProblem } from "./new-source"
 import { addClinic, updateClinic, useClinics } from "./store"
 import { useClinicText } from "./text"
 
@@ -129,15 +130,23 @@ function ClinicForm({
   set,
   errors,
   heads,
+  lists,
+  failure,
   danger,
 }: {
   form: Form
   set: <K extends keyof Form>(k: K, v: Form[K]) => void
   errors: Errors
   heads: { name: Bi; initials: string }[]
+  /** The lists of the real session (New clinic on the API); without it the form uses the sample lists. */
+  lists?: ClinicFormLists
+  /** A failed save: shown in the red alert on top, the form stays filled. */
+  failure?: string
   danger?: React.ReactNode
 }) {
   const t = useTranslations("clinics.settings")
+  const tn = useTranslations("clinics.newClinic")
+  const tc = useTranslations("common")
   const { b } = useClinicText()
   const eyesOn = isTabEnabled("patients", "eyes")
   const dentalOn = isTabEnabled("patients", "dental")
@@ -180,10 +189,19 @@ function ClinicForm({
   )
   return (
     <div className="flex min-w-0 flex-col gap-4 md:gap-6">
-      {Object.keys(errors).length > 0 && (
+      {(failure || Object.keys(errors).length > 0) && (
         <Alert variant="destructive">
           <Icon name="danger" />
-          <AlertTitle>{t("fixErrors")}</AlertTitle>
+          <AlertTitle>{failure ?? t("fixErrors")}</AlertTitle>
+        </Alert>
+      )}
+      {lists?.status === "failed" && (
+        <Alert variant="destructive" className="flex items-center justify-between gap-3">
+          <Icon name="danger" />
+          <AlertTitle>{tn("listsFailed")}</AlertTitle>
+          <Button type="button" variant="outline" size="sm" onClick={lists.reload}>
+            {tc("actions.tryAgain")}
+          </Button>
         </Alert>
       )}
       {section(
@@ -192,8 +210,8 @@ function ClinicForm({
         <>
           {text("nameEn", t("nameEn"), { required: true, ph: t("nameEnPh"), dir: "ltr" })}
           {text("nameAr", t("nameAr"), { required: true, ph: t("nameArPh"), dir: "rtl" })}
-          {select("specialty", t("specialty"), SPECIALTIES.map((s) => ({ value: s.en, label: b(s) })), { required: true, ph: t("specialtyPh") })}
-          {select("head", t("head"), heads.map((d) => ({ value: d.name.en, label: b(d.name) })), { ph: t("headPh") })}
+          {select("specialty", t("specialty"), lists ? lists.specialties.map((s) => ({ value: s.value, label: b(s.label) })) : SPECIALTIES.map((s) => ({ value: s.en, label: b(s) })), { required: true, ph: t("specialtyPh") })}
+          {select("head", t("head"), lists ? lists.doctors.map((d) => ({ value: d.value, label: b(d.label) })) : heads.map((d) => ({ value: d.name.en, label: b(d.name) })), { ph: t("headPh") })}
           {select("ages", t("ages"), (["all", "kids", "teens", "adults"] as const).map((a) => ({ value: a, label: t(`ageOptions.${a}`) })), { wide: true })}
         </>
       )}
@@ -201,7 +219,7 @@ function ClinicForm({
         t("location"),
         t("locationText"),
         <>
-          {select("branch", t("branch"), BRANCHES.map((br) => ({ value: br.key, label: b(br.name) })), { required: true })}
+          {select("branch", t("branch"), lists ? lists.branches.map((br) => ({ value: br.value, label: b(br.label) })) : BRANCHES.map((br) => ({ value: br.key, label: b(br.name) })), { required: true })}
           {text("place", t("place"), { ph: t("placePh") })}
           {text("ext", t("ext"), { ph: t("extPh"), dir: "ltr", inputMode: "numeric" })}
           {text("whatsapp", t("whatsapp"), { ph: "+966…", dir: "ltr", inputMode: "tel", icon: <Icon name="message" size={16} /> })}
@@ -581,17 +599,80 @@ export function NewClinicPage() {
   const tn = useTranslations("shell.nav")
   const clinics = useClinics()
   const router = useRouter()
+  const lists = useClinicFormLists()
   const empty = blankClinic("", {})
-  const { form, set, tried, setTried } = useForm(() => ({ ...formOf(empty, ""), online: true, walkIns: true, ages: "all" as Ages, head: "" }))
-  const errors = tried ? validate(form, ts) : {}
+  const { form, setForm, set: setValue, tried, setTried } = useForm(() => ({ ...formOf(empty, ""), online: true, walkIns: true, ages: "all" as Ages, head: "" }))
+  const [saving, setSaving] = React.useState(false)
+  const [failure, setFailure] = React.useState<string>()
+  // What the server refused (a name used twice in the branch, a value it does not accept); it clears when the field changes.
+  const [refused, setRefused] = React.useState<Partial<Record<keyof Form, FieldProblem>>>({})
+  const set: typeof setValue = (k, v) => {
+    setValue(k, v)
+    setRefused((r) => (k in r ? Object.fromEntries(Object.entries(r).filter(([key]) => key !== k)) : r))
+  }
+  // On the real session the branch box lists only the session branch and starts on it; the sample build starts on its sample branch.
+  const onlyBranch = lists?.branches.length === 1 ? lists.branches[0].value : undefined
+  React.useEffect(() => {
+    if (onlyBranch) setForm((f) => (f.branch === onlyBranch ? f : { ...f, branch: onlyBranch }))
+  }, [onlyBranch, setForm])
+  const errors: Errors = tried ? validate(form, ts) : {}
+  for (const [k, p] of Object.entries(refused) as [keyof Form, FieldProblem][]) {
+    if (!errors[k]) errors[k] = p === "taken" ? t("nameTaken") : t("fieldInvalid")
+  }
   const heads = ALL_DOCTORS(clinics)
   const draft: Clinic = { ...empty, ...fieldsOf(form, clinics, empty) }
   const headDoc = clinics.flatMap((c) => c.doctors).find((d) => d.name.en === form.head)
-  const done = checklistOf({ ...draft, doctors: headDoc ? [headDoc] : [] })
+  const done = lists
+    ? {
+        name: !!form.nameEn.trim() && !!form.nameAr.trim() && !!form.specialty,
+        location: !!form.branch && parsePlace(form.place).floor > 0,
+        hours: false,
+        services: false,
+        doctor: !!form.head,
+      }
+    : checklistOf({ ...draft, doctors: headDoc ? [headDoc] : [] })
 
-  const create = () => {
+  const create = async () => {
     setTried(true)
     if (Object.keys(validate(form, ts)).length) return focusInvalid()
+    if (lists) {
+      if (saving) return
+      setSaving(true)
+      setFailure(undefined)
+      const { floor, wing } = parsePlace(form.place)
+      const ages = AGES[form.ages]
+      const res = await saveClinic({
+        name_en: form.nameEn.trim(),
+        name_ar: form.nameAr.trim(),
+        specialty_id: Number(form.specialty),
+        head_doctor_id: form.head ? Number(form.head) : null,
+        ages_from: ages ? ages[0] : null,
+        ages_to: ages ? ages[1] : null,
+        floor: form.place.trim() ? floor : null,
+        wing: wing || null,
+        ext: form.ext || null,
+        whatsapp: form.whatsapp.trim() || null,
+        online_booking: form.online,
+        walk_ins: form.walkIns,
+        eyes_tool: form.eyes,
+        dental_tool: form.dental,
+      })
+      if (res.ok) {
+        // The button stays switched off until the page changes, so a second press cannot save twice.
+        toast.success(t("toast"), { description: t("toastText") })
+        // The clinic's own page is not on the API yet, so the real session goes back to the list.
+        router.push("/clinics")
+        return
+      }
+      setSaving(false)
+      if (res.kind === "fields") {
+        setRefused(res.fields)
+        return focusInvalid()
+      }
+      setFailure(t("saveFailed"))
+      requestAnimationFrame(() => document.querySelector("[role=alert]")?.scrollIntoView({ block: "center", behavior: "smooth" }))
+      return
+    }
     let key = slug(form.nameEn)
     while (clinics.some((c) => c.key === key)) key += "-2"
     const doctors = headDoc
@@ -608,6 +689,17 @@ export function NewClinicPage() {
     toast.success(t("toast"), { description: t("toastText") })
     router.push(clinicHref(key))
   }
+  const cancel = (
+    <Button variant="outline" asChild>
+      <Link href="/clinics">{t("cancel")}</Link>
+    </Button>
+  )
+  const submit = (
+    <Button onClick={create} disabled={saving} aria-busy={saving || undefined}>
+      <Icon name="tick-circle" size={24} />
+      {t("create")}
+    </Button>
+  )
 
   return (
     <>
@@ -625,13 +717,8 @@ export function NewClinicPage() {
           className="max-md:hidden"
           actions={
             <>
-              <Button variant="outline" asChild>
-                <Link href="/clinics">{t("cancel")}</Link>
-              </Button>
-              <Button onClick={create}>
-                <Icon name="tick-circle" size={24} />
-                {t("create")}
-              </Button>
+              {cancel}
+              {submit}
             </>
           }
         />
@@ -639,19 +726,14 @@ export function NewClinicPage() {
           <div className="flex flex-col gap-4 md:gap-6 @5xl/new:flex-row @5xl/new:items-start">
             <Checklist done={done} className="@5xl/new:order-2 @5xl/new:w-70 @5xl/new:shrink-0" />
             <div className="min-w-0 flex-1 @5xl/new:order-1">
-              <ClinicForm form={form} set={set} errors={errors} heads={heads} />
+              <ClinicForm form={form} set={set} errors={errors} heads={heads} lists={lists} failure={failure} />
             </div>
           </div>
         </div>
       </PageContainer>
       <MobileActionBar>
-        <Button variant="outline" asChild>
-          <Link href="/clinics">{t("cancel")}</Link>
-        </Button>
-        <Button onClick={create}>
-          <Icon name="tick-circle" size={24} />
-          {t("create")}
-        </Button>
+        {cancel}
+        {submit}
       </MobileActionBar>
     </>
   )

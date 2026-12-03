@@ -412,7 +412,11 @@
     "remindedAllText": "{n, plural, one {# doctor} other {# doctors}} · by SMS and email",
     "exported": "Credentials exported",
     "exportedText": "{file} is in your downloads.",
-    "sheet": "Credentials"
+    "sheet": "Credentials",
+    "loadFailed": "Credentials could not be loaded",
+    "loadFailedText": "Check your connection and try again.",
+    "remindFailed": "The reminder could not be sent",
+    "exportFailed": "The credentials could not be exported"
   },
   "renew": {
     "title": "Renew {name}",
@@ -433,7 +437,9 @@
     "toast": "{name} renewed",
     "toastText": "Valid until {date}",
     "added": "{name} added",
-    "addedText": "Valid until {date}"
+    "addedText": "Valid until {date}",
+    "failed": "The credential could not be renewed",
+    "failedText": "Check your connection and try again."
   },
   "leaveBoard": {
     "waiting": "Waiting for approval",

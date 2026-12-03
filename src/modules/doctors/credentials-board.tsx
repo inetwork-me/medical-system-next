@@ -4,6 +4,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
+import { exportCredentials, remindAllCredentials, remindCredential } from "@/lib/api"
 import { saveBlob, stamp, xlsxBlob } from "@/lib/export/files"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
@@ -12,14 +13,15 @@ import { toast } from "@/components/ds/toast"
 import { Widget } from "@/components/ds/widget"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
-import { RENEWAL_WINDOW, credBucket, credStatus, daysUntil, type CredBucket, type Credential, type CredentialType, type Doctor } from "./data"
+import { Skeleton } from "@/components/ui/skeleton"
+import { RENEWAL_WINDOW, type CredBucket } from "./data"
 import { DoctorsFrame } from "./frame"
 import { DoctorName } from "./link"
 import { RenewDialog } from "./renew-dialog"
-import { useDoctors } from "./store"
+import { useCredentialRights, useCredentialsBoard, rowStatus, type BoardRow } from "./credentials-source"
+import { useDoctorsSummary } from "./list/source"
 import { ltr, useDoctorText } from "./text"
 
-type Row = { d: Doctor; c: Credential }
 const TILES: { k: CredBucket; icon: IconName; tile: string }[] = [
   { k: "expired", icon: "danger", tile: "bg-destructive-soft text-destructive-soft-foreground" },
   { k: "d30", icon: "timer-1", tile: "bg-warning-soft text-warning-soft-foreground" },
@@ -27,8 +29,8 @@ const TILES: { k: CredBucket; icon: IconName; tile: string }[] = [
   { k: "valid", icon: "shield-tick", tile: "bg-success-soft text-success-soft-foreground" },
 ]
 /** Board status tone: expired → destructive, ≤ 45 days → warning, ≤ 60 → info, later → success. */
-const toneOf = (c: Credential) => {
-  const s = credStatus(c)
+const toneOf = (r: BoardRow) => {
+  const s = rowStatus(r.days)
   return s === "expired" ? "destructive" : s === "due" ? "warning" : s === "soon" ? "info" : "success"
 }
 
@@ -41,65 +43,107 @@ const toneOf = (c: Credential) => {
 export function CredentialsBoard() {
   const t = useTranslations("doctors.board")
   const tn = useTranslations("doctors.creds.name")
+  const na = useTranslations("common.availability")
+  const tr = useTranslations("common.actions")("tryAgain")
   const { b, dates, locale } = useDoctorText()
-  const doctors = useDoctors().filter((d) => d.active)
-  const [renewing, setRenewing] = React.useState<{ doctor: string; type: CredentialType } | null>(null)
-  const all: Row[] = doctors.flatMap((d) => d.credentials.map((c) => ({ d, c })))
-  const count = (k: CredBucket) => all.filter((r) => credBucket(r.c) === k).length
-  const rows = all.filter((r) => daysUntil(r.c.expires) <= RENEWAL_WINDOW).sort((a, z) => a.c.expires.localeCompare(z.c.expires))
-  const due = rows.filter((r) => credStatus(r.c) !== "valid")
-  const status = (c: Credential) => {
-    const n = daysUntil(c.expires)
-    return n < 0 ? t("expiredAgo", { n: -n }) : t("left", { n })
-  }
+  const src = useCredentialsBoard()
+  const { canRenew, canExport } = useCredentialRights()
+  const { reload: reloadTabs } = useDoctorsSummary()
+  const [renewing, setRenewing] = React.useState<BoardRow | null>(null)
+  const [busy, setBusy] = React.useState(false)
+  const rows = src.rows
+  const tiles = src.tiles
+  const due = rows.filter((r) => rowStatus(r.days) !== "valid")
+  const status = (r: BoardRow) => (r.days < 0 ? t("expiredAgo", { n: -r.days }) : t("left", { n: r.days }))
+  // The captions of the two middle tiles say a reminder went out; sending is a third-party service that is not connected (D49).
   const caption = (k: CredBucket) =>
-    k === "expired" ? t("cap.expired", { n: new Set(all.filter((r) => credBucket(r.c) === "expired").map((r) => r.d.key)).size }) : k === "valid" ? t("cap.valid", { n: doctors.length }) : t(`cap.${k}`)
+    k === "expired" ? t("cap.expired", { n: tiles?.blocked ?? 0 }) : k === "valid" ? t("cap.valid", { n: tiles?.doctors ?? 0 }) : t(`cap.${k}`)
+  const captionNote = (k: CredBucket) => (src.live && (k === "d30" || k === "d60") ? na("thirdParty") : undefined)
+  const sendNote = src.live ? ` · ${na("thirdParty")}` : ""
 
-  const remind = () => toast.success(t("reminded"), { description: t("remindedText") })
-  const remindAll = () => toast.success(t("remindedAll"), { description: t("remindedAllText", { n: new Set(due.map((r) => r.d.key)).size }) })
-  const exportList = () => {
+  const remind = async (r: BoardRow) => {
+    if (!src.live) return void toast.success(t("reminded"), { description: t("remindedText") })
+    try {
+      await remindCredential(Number(r.doctor), r.type)
+      toast.success(t("reminded"), { description: `${t("remindedText")}${sendNote}` })
+    } catch {
+      toast.error(t("remindFailed"), { description: t("loadFailedText"), retry: () => void remind(r) })
+    }
+  }
+  const remindAll = async () => {
+    if (!src.live) return void toast.success(t("remindedAll"), { description: t("remindedAllText", { n: new Set(due.map((r) => r.doctor)).size }) })
+    setBusy(true)
+    try {
+      const res = await remindAllCredentials()
+      toast.success(t("remindedAll"), { description: `${t("remindedAllText", { n: res.data.doctors })}${sendNote}` })
+    } catch {
+      toast.error(t("remindFailed"), { description: t("loadFailedText"), retry: () => void remindAll() })
+    } finally {
+      setBusy(false)
+    }
+  }
+  const exportList = async () => {
     const file = `credentials-${stamp()}.xlsx`
+    if (src.live) {
+      try {
+        saveBlob(await exportCredentials(locale === "ar" ? "ar" : "en"), file)
+        toast.success(t("exported"), { description: t("exportedText", { file }) })
+      } catch {
+        toast.error(t("exportFailed"), { description: t("loadFailedText"), retry: () => void exportList() })
+      }
+      return
+    }
     const head = [t("col.doctor"), t("col.credential"), t("col.expires"), t("col.status")]
-    const body = rows.map((r) => [b(r.d.name), tn(r.c.type), dates.short(r.c.expires), status(r.c)])
+    const body = rows.map((r) => [b(r.name), tn(r.type), dates.short(r.expires), status(r)])
     saveBlob(xlsxBlob(head, body, { sheet: t("sheet"), rtl: locale === "ar" }), file)
     toast.success(t("exported"), { description: t("exportedText", { file }) })
   }
-  const who = (d: Doctor) => (
+  const person = (r: BoardRow) => (
     <div className="flex min-w-0 items-center gap-2.5">
       <Avatar size="sm">
-        <AvatarFallback>{d.initials}</AvatarFallback>
+        <AvatarFallback>{r.initials}</AvatarFallback>
       </Avatar>
-      <DoctorName en={d.name.en} className="truncate text-sm font-medium">
-        {b(d.name)}
+      <DoctorName en={r.name.en} className="truncate text-sm font-medium">
+        {b(r.name)}
       </DoctorName>
     </div>
   )
-  const renewBtn = (r: Row) => (
-    <Button variant="outline" size="sm" onClick={() => setRenewing({ doctor: r.d.key, type: r.c.type })}>
-      {t("renew")}
-    </Button>
-  )
+  const renewBtn = (r: BoardRow) =>
+    canRenew && (
+      <Button variant="outline" size="sm" onClick={() => setRenewing(r)}>
+        {t("renew")}
+      </Button>
+    )
+  const remindBtn = (r: BoardRow) =>
+    canRenew && (
+      <Button variant="ghost" size="sm" onClick={() => void remind(r)}>
+        <Icon name="sms" size={16} />
+        {t("remind")}
+      </Button>
+    )
 
   return (
     <DoctorsFrame
       actions={
-        <Button variant="outline" onClick={exportList}>
-          <Icon name="export" size={24} />
-          {t("export")}
-        </Button>
+        canExport && (
+          <Button variant="outline" onClick={() => void exportList()}>
+            <Icon name="export" size={24} />
+            {t("export")}
+          </Button>
+        )
       }
     >
       <div className="@container/tiles">
         <div className="grid grid-cols-2 gap-3 @3xl/tiles:grid-cols-4 @3xl/tiles:gap-4">
           {TILES.map((x) => (
-            <div key={x.k} className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 @5xl/tiles:flex-row @5xl/tiles:items-center @5xl/tiles:gap-3">
+            <div key={x.k} title={captionNote(x.k)} className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 @5xl/tiles:flex-row @5xl/tiles:items-center @5xl/tiles:gap-3">
               <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", x.tile)}>
                 <Icon name={x.icon} size={20} />
               </span>
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-xs text-muted-foreground">{t(`tile.${x.k}`)}</span>
-                <span className="text-lg font-semibold tabular-nums">{count(x.k)}</span>
-                <span className="hidden truncate text-xs text-muted-foreground @5xl/tiles:block">{caption(x.k)}</span>
+                <span className="text-lg font-semibold tabular-nums">{tiles ? tiles.counts[x.k] : <Skeleton className="h-7 w-10" />}</span>
+                <span className="hidden truncate text-xs text-muted-foreground @5xl/tiles:block">{tiles ? caption(x.k) : <Skeleton className="h-4 w-24" />}</span>
               </div>
             </div>
           ))}
@@ -111,15 +155,34 @@ export function CredentialsBoard() {
         description={t("text", { n: RENEWAL_WINDOW })}
         className="gap-4 p-4 md:p-5"
         action={
+          canRenew &&
           due.length > 0 && (
-            <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={remindAll}>
+            <Button variant="ghost" size="sm" className="-me-2 shrink-0" disabled={busy} onClick={() => void remindAll()}>
               <Icon name="sms" size={16} />
               {t("remindAll")}
             </Button>
           )
         }
       >
-        {rows.length === 0 ? (
+        {src.state === "loading" ? (
+          <div className="flex flex-col gap-3 py-2" aria-busy="true">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-10 w-full" />
+            ))}
+          </div>
+        ) : src.state === "error" ? (
+          <EmptyState
+            icon="danger"
+            title={t("loadFailed")}
+            description={t("loadFailedText")}
+            className="py-10"
+            actions={
+              <Button variant="outline" onClick={src.reload}>
+                {tr}
+              </Button>
+            }
+          />
+        ) : rows.length === 0 ? (
           <EmptyState icon="shield-tick" title={t("empty", { n: RENEWAL_WINDOW })} className="py-10" />
         ) : (
           <>
@@ -138,22 +201,19 @@ export function CredentialsBoard() {
                 </thead>
                 <tbody className="divide-y">
                   {rows.map((r) => (
-                    <tr key={r.d.key + r.c.type} className="h-13">
-                      <td className="ps-4">{who(r.d)}</td>
+                    <tr key={r.doctor + r.type} className="h-13">
+                      <td className="ps-4">{person(r)}</td>
                       <td className="px-3">
-                        <bdi>{tn(r.c.type)}</bdi>
+                        <bdi>{tn(r.type)}</bdi>
                       </td>
-                      <td className="px-3 tabular-nums">{dates.short(r.c.expires)}</td>
+                      <td className="px-3 tabular-nums">{dates.short(r.expires)}</td>
                       <td className="px-3">
-                        <StatusBadge tone={toneOf(r.c)}>{status(r.c)}</StatusBadge>
+                        <StatusBadge tone={toneOf(r)}>{status(r)}</StatusBadge>
                       </td>
                       <td className="pe-4">
-                        {credStatus(r.c) !== "valid" && (
+                        {rowStatus(r.days) !== "valid" && (
                           <div className="flex items-center justify-end gap-2">
-                            <Button variant="ghost" size="sm" onClick={remind}>
-                              <Icon name="sms" size={16} />
-                              {t("remind")}
-                            </Button>
+                            {remindBtn(r)}
                             {renewBtn(r)}
                           </div>
                         )}
@@ -165,21 +225,21 @@ export function CredentialsBoard() {
             </div>
             <ul className="flex flex-col divide-y @4xl/widget:hidden">
               {rows.map((r) => (
-                <li key={r.d.key + r.c.type} className="flex flex-col gap-2 py-3">
+                <li key={r.doctor + r.type} className="flex flex-col gap-2 py-3">
                   <div className="flex items-start gap-2.5">
                     <Avatar size="sm">
-                      <AvatarFallback>{r.d.initials}</AvatarFallback>
+                      <AvatarFallback>{r.initials}</AvatarFallback>
                     </Avatar>
                     <div className="flex min-w-0 flex-1 flex-col">
-                      <DoctorName en={r.d.name.en} className="text-sm font-medium">
-                        {b(r.d.name)}
+                      <DoctorName en={r.name.en} className="text-sm font-medium">
+                        {b(r.name)}
                       </DoctorName>
-                      <span className="text-xs text-muted-foreground tabular-nums">{ltr(t("line", { credential: tn(r.c.type), date: dates.short(r.c.expires) }))}</span>
+                      <span className="text-xs text-muted-foreground tabular-nums">{ltr(t("line", { credential: tn(r.type), date: dates.short(r.expires) }))}</span>
                     </div>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <StatusBadge tone={toneOf(r.c)}>{status(r.c)}</StatusBadge>
-                    {credStatus(r.c) !== "valid" && renewBtn(r)}
+                    <StatusBadge tone={toneOf(r)}>{status(r)}</StatusBadge>
+                    {rowStatus(r.days) !== "valid" && renewBtn(r)}
                   </div>
                 </li>
               ))}
@@ -187,7 +247,14 @@ export function CredentialsBoard() {
           </>
         )}
       </Widget>
-      {renewing && <RenewDialog doctorKey={renewing.doctor} type={renewing.type} onOpenChange={(o) => !o && setRenewing(null)} />}
+      {renewing && (
+        <RenewDialog
+          doctorKey={renewing.doctor}
+          type={renewing.type}
+          onOpenChange={(o) => !o && setRenewing(null)}
+          live={src.live ? { number: renewing.number, expires: renewing.expires, name: renewing.name, onRenewed: () => (src.reload(), reloadTabs()) } : undefined}
+        />
+      )}
     </DoctorsFrame>
   )
 }

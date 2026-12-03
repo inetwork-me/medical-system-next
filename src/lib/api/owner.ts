@@ -44,3 +44,73 @@ export async function getOwner(): Promise<OwnerUser> {
 export async function ownerSignOut(): Promise<void> {
   await publicApi.post("/api/admin/logout")
 }
+
+/** Hospital groups (OWN-03): shapes and calls of /api/admin/tenants and /api/admin/jobs (docs/api/owner-groups.md in the API repo). */
+export type OwnerPlanId = "basic" | "pro" | "hospital"
+export type OwnerBilling = "monthly" | "yearly"
+export type OwnerGroupStatus = "active" | "suspended"
+
+export type OwnerGroup = {
+  id: string
+  name_en: string
+  name_ar: string
+  subdomain: string
+  /** `<sub>.<base domain>`, the domain comes from the API config. */
+  address: string
+  /** Null when the group has no subscription row. */
+  plan: { id: OwnerPlanId; name_en: string; name_ar: string } | null
+  billing: OwnerBilling | null
+  status: OwnerGroupStatus
+  /** `limit` is null for any number of branches. */
+  branches: { open: number; limit: number | null }
+  staff: number
+  created_at: string
+}
+
+export type OwnerGroupList = { data: OwnerGroup[]; meta: { page: number; per_page: number; total: number; last_page: number } }
+
+export type OwnerGroupQuery = { search: string; plan: OwnerPlanId | null; status: OwnerGroupStatus | null; page: number }
+
+/** GET /api/admin/tenants: 25 groups a page, newest first. */
+export function listOwnerGroups(q: OwnerGroupQuery, signal?: AbortSignal): Promise<OwnerGroupList> {
+  return api.get<OwnerGroupList>("/api/admin/tenants", { query: { search: q.search.trim() || undefined, plan: q.plan ?? undefined, status: q.status ?? undefined, page: q.page > 1 ? q.page : undefined }, signal })
+}
+
+export type SubdomainCheck = "free" | "taken" | "reserved"
+
+/** POST /api/admin/tenants/check-subdomain. */
+export async function checkOwnerSubdomain(subdomain: string, signal?: AbortSignal): Promise<SubdomainCheck> {
+  const raw = await api.post<{ status: SubdomainCheck }>("/api/admin/tenants/check-subdomain", { subdomain }, { signal })
+  return raw.status
+}
+
+export type NewOwnerGroupInput = {
+  name_en: string
+  name_ar: string
+  subdomain: string
+  plan_id: OwnerPlanId
+  billing: OwnerBilling
+  admin_name: string
+  admin_email: string
+}
+
+export type OwnerJobState = "queued" | "running" | "done" | "failed"
+export type OwnerJob = { id: string; state: OwnerJobState; error: string | null; invite_sent: boolean; group: OwnerGroup | null }
+
+/** POST /api/admin/tenants: queues the group. 422: `fieldErrors` (subdomain: ["taken"] or ["reserved"]). */
+export async function createOwnerGroup(input: NewOwnerGroupInput): Promise<string> {
+  const raw = await api.post<{ job: { id: string } }>("/api/admin/tenants", input)
+  return raw.job.id
+}
+
+/** GET /api/admin/jobs/{id}: the state of the add job. */
+export async function getOwnerJob(id: string): Promise<OwnerJob> {
+  const raw = await api.get<{ job: OwnerJob }>(`/api/admin/jobs/${encodeURIComponent(id)}`)
+  return raw.job
+}
+
+/** POST /api/admin/tenants/{id}/toggle-status: false suspends, true reactivates. */
+export async function setOwnerGroupActive(id: string, active: boolean): Promise<OwnerGroup> {
+  const raw = await api.post<{ group: OwnerGroup }>(`/api/admin/tenants/${encodeURIComponent(id)}/toggle-status`, { is_active: active })
+  return raw.group
+}

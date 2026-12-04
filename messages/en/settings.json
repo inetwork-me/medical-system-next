@@ -989,6 +989,14 @@
     "errPinYear": "Not a year · pick something else",
     "errPinWeak": "Too easy to guess",
     "passwordToday": "Changed today",
-    "passwordDays": "{n, plural, one {Changed yesterday} other {Changed # days ago}}"
+    "passwordDays": "{n, plural, one {Changed yesterday} other {Changed # days ago}}",
+    "viaEmail": "Email code",
+    "notLinked": "Not linked",
+    "loadError": "We couldn't load your account",
+    "errSave": "We couldn't save your account. Try again.",
+    "errPhoto": "We couldn't upload the photo. Try again.",
+    "errPassword": "We couldn't change the password. Try again.",
+    "errUsed": "You used this one before · pick a new one",
+    "passwordNever": "Not changed since the account was created"
   }
 }

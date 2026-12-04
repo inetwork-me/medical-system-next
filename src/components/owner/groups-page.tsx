@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useSearchParams } from "next/navigation"
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl"
 
 import { listOwnerGroups, setOwnerGroupActive, type OwnerGroup, type OwnerGroupList, type OwnerGroupStatus, type OwnerPlanId } from "@/lib/api"
@@ -58,7 +59,9 @@ export function GroupsPage() {
   const [page, setPage] = React.useState(1)
   const [load, setLoad] = React.useState<Load>({ state: "loading" })
   const [attempt, setAttempt] = React.useState(0)
-  const [adding, setAdding] = React.useState(false)
+  const params = useSearchParams()
+  // The dashboard's empty state links here with ?add=1 to open the add dialog.
+  const [adding, setAdding] = React.useState(() => params.get("add") === "1")
   const [confirm, setConfirm] = React.useState<OwnerGroup | null>(null)
   const [changing, setChanging] = React.useState(false)
 

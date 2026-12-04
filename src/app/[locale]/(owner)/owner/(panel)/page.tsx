@@ -1,5 +1,5 @@
-import { OwnerHome } from "@/components/owner/owner-home"
+import { OwnerDashboard } from "@/components/owner/owner-dashboard"
 
 export default function OwnerPage() {
-  return <OwnerHome />
+  return <OwnerDashboard />
 }

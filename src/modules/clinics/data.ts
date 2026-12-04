@@ -48,7 +48,7 @@ export type Closure = { date: string; reason: Bi; kind: "halfDay" | "holiday" }
 
 /** What the real session knows of a clinic that the sample shape has no place for (the clinic page, CLN-03). */
 export type LiveClinic = {
-  /** The five steps of "Before you open it", from the API (hours and services stay open until their pages are on the API). */
+  /** The five steps of "Before you open it", from the API (hours stays open until its page is on the API). */
   checklist: Record<ChecklistKey, boolean>
   /** Doctors whose main clinic this is. */
   doctors: number

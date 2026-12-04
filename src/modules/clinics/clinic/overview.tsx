@@ -19,6 +19,8 @@ import { CLINICS_TODAY, checklistOf, isSettingUp, FLOW_HOURS, MONTH_FROM, NOW_HO
 import { ClinicTile } from "../parts"
 import { statusTone, useClinicText } from "../text"
 import { ClinicPage, OverviewActions, useCurrentClinic } from "./frame"
+import { LiveFlow, LiveMonth, LiveOnDuty, LiveQueue, LiveRooms, doctorCountOf } from "./overview-live"
+import { useClinicOverview } from "./source"
 
 /**
  * Clinic page · Overview. One DOM order, arranged by the content width:
@@ -28,20 +30,39 @@ import { ClinicPage, OverviewActions, useCurrentClinic } from "./frame"
  */
 export function ClinicOverview() {
   const c = useCurrentClinic()
+  // On the real session the cards read one overview answer; in the sample build they draw from the sample clinic.
+  const ov = useClinicOverview(c.key, !!c.live)
+  const live = !!c.live
   return (
     <ClinicPage actions={<OverviewActions />}>
-      {isSettingUp(c) && <Checklist done={checklistOf(c)} clinicKey={c.key} />}
+      {isSettingUp(c) && <Checklist done={checklistOf(c)} clinicKey={c.key} unavailable={live} />}
       <ClinicHeader clinic={c} />
       <div className="@container/ov">
         <div className="grid grid-cols-1 gap-4 @xl/ov:grid-cols-2 @5xl/ov:grid-cols-[minmax(0,1fr)_22.5rem] @5xl/ov:items-start @5xl/ov:gap-6">
           <div className="contents @5xl/ov:flex @5xl/ov:flex-col @5xl/ov:gap-6">
-            <Flow clinic={c} className="order-3 @xl/ov:order-1 @xl/ov:col-span-2" />
-            <Month clinic={c} className="order-4 @xl/ov:order-2 @xl/ov:col-span-2" />
+            {live ? (
+              <LiveFlow ov={ov} className="order-3 @xl/ov:order-1 @xl/ov:col-span-2" />
+            ) : (
+              <Flow clinic={c} className="order-3 @xl/ov:order-1 @xl/ov:col-span-2" />
+            )}
+            {live ? (
+              <LiveMonth ov={ov} className="order-4 @xl/ov:order-2 @xl/ov:col-span-2" />
+            ) : (
+              <Month clinic={c} className="order-4 @xl/ov:order-2 @xl/ov:col-span-2" />
+            )}
           </div>
           <div className="contents @5xl/ov:flex @5xl/ov:flex-col @5xl/ov:gap-6">
-            <OnDuty clinic={c} className="order-2 @xl/ov:order-3 @xl/ov:self-start @5xl/ov:self-stretch" />
-            <Queue clinic={c} className="order-1 @xl/ov:order-4 @xl/ov:self-start @5xl/ov:self-stretch" />
-            <RoomsNow clinic={c} className="order-5 @xl/ov:col-span-2" />
+            {live ? (
+              <LiveOnDuty ov={ov} className="order-2 @xl/ov:order-3 @xl/ov:self-start @5xl/ov:self-stretch" />
+            ) : (
+              <OnDuty clinic={c} className="order-2 @xl/ov:order-3 @xl/ov:self-start @5xl/ov:self-stretch" />
+            )}
+            {live ? (
+              <LiveQueue ov={ov} className="order-1 @xl/ov:order-4 @xl/ov:self-start @5xl/ov:self-stretch" />
+            ) : (
+              <Queue clinic={c} className="order-1 @xl/ov:order-4 @xl/ov:self-start @5xl/ov:self-stretch" />
+            )}
+            {live ? <LiveRooms ov={ov} className="order-5 @xl/ov:col-span-2" /> : <RoomsNow clinic={c} className="order-5 @xl/ov:col-span-2" />}
           </div>
         </div>
       </div>
@@ -54,8 +75,9 @@ export function ClinicHeader({ clinic: c }: { clinic: Clinic }) {
   const t = useTranslations("clinics.header")
   const { b, status } = useClinicText()
   const facts = [
-    t("doctors", { n: c.doctors.length }),
-    t("rooms", { n: c.rooms.length }),
+    t("doctors", { n: doctorCountOf(c) }),
+    // Rooms is not on the API yet: the chip says so instead of a made-up number (D49).
+    c.live ? t("roomsNa") : t("rooms", { n: c.rooms.length }),
     !c.ages ? t("allAges") : c.ages[1] >= 120 ? t("agesFrom", { from: c.ages[0] }) : t("ages", { from: c.ages[0], to: c.ages[1] }),
     c.rules.online ? t("online") : t("onlineOff"),
   ]

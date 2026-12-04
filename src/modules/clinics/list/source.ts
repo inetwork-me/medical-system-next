@@ -33,7 +33,7 @@ export type CardClinic = {
   today: { seen: number; booked: number; waiting: number; avgWait: number } | null
   doctorCount: number | null
   roomCount: number | null
-  /** The clinic's own page runs on the real session (CLN-03); until then its links are switched off. */
+  /** The clinic's own page runs on the real session (CLN-03), so the card links to it. */
   linked: boolean
 }
 
@@ -72,7 +72,7 @@ const toCard = (r: ApiClinicRow): CardClinic => ({
   today: r.today ? { seen: r.today.seen, booked: r.today.booked, waiting: r.today.waiting, avgWait: r.today.avg_wait } : null,
   doctorCount: r.doctors,
   roomCount: r.rooms,
-  linked: false,
+  linked: true,
 })
 
 const fromMock = (c: Clinic): CardClinic => ({

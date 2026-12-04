@@ -80,7 +80,10 @@
     "more": "More actions",
     "notFoundTitle": "Clinic not found",
     "notFoundText": "It may have been archived, or the link is wrong.",
-    "backToList": "Back to clinics"
+    "backToList": "Back to clinics",
+    "loadFailedTitle": "The clinic could not be loaded",
+    "loadFailedText": "Check your connection and try again.",
+    "cardFailed": "This card could not be loaded."
   },
   "header": {
     "subtitle": "Floor {floor} · Wing {wing} · Ext. {ext} · {branch}",
@@ -90,7 +93,8 @@
     "allAges": "All ages",
     "online": "Online booking on",
     "onlineOff": "Online booking off",
-    "agesFrom": "Ages {from}+"
+    "agesFrom": "Ages {from}+",
+    "roomsNa": "Rooms · Not available yet"
   },
   "flow": {
     "title": "Patients by hour",
@@ -113,7 +117,8 @@
   "duty": {
     "title": "Doctors on duty",
     "text": "{on} of {all} today",
-    "empty": "No doctors on duty today"
+    "empty": "No doctors on duty today",
+    "textNa": "Not available yet · {all, plural, one {# doctor} other {# doctors}}"
   },
   "queue": {
     "title": "Next in line",

@@ -16,6 +16,7 @@ import { toast } from "@/components/ds/toast"
 import { Widget } from "@/components/ds/widget"
 import { MobileActionBar, PageContainer, PageHeader } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
+import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Alert, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -549,7 +550,7 @@ function ArchiveDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChan
 const STEP_TAB: Partial<Record<ChecklistKey, ClinicTab>> = { hours: "schedule", services: "services", doctor: "doctors", name: "settings", location: "settings" }
 
 /** "Before you open it": progress, the 5 steps (done = green tick) and the note. On a clinic page the open steps link to their tab. */
-export function Checklist({ done, clinicKey, className }: { done: Record<ChecklistKey, boolean>; clinicKey?: string; className?: string }) {
+export function Checklist({ done, clinicKey, unavailable, className }: { done: Record<ChecklistKey, boolean>; clinicKey?: string; unavailable?: boolean; className?: string }) {
   const t = useTranslations("clinics.checklist")
   const n = CHECKLIST.filter((k) => done[k]).length
   return (
@@ -562,7 +563,14 @@ export function Checklist({ done, clinicKey, className }: { done: Record<Checkli
           return (
             <li key={k} className="flex items-center gap-2">
               <Icon name={ok ? "tick-circle" : "record-circle"} size={18} className={ok ? "text-success" : "text-muted-foreground"} />
-              {clinicKey && !ok && STEP_TAB[k] ? (
+              {clinicKey && !ok && STEP_TAB[k] && unavailable ? (
+                // The tab that fixes this step is not on the API yet: the step stays visible and switched off (D49).
+                <UnavailableTip className="inline-flex cursor-not-allowed rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                  <span aria-disabled="true" className="text-sm text-primary opacity-60">
+                    {t(k)}
+                  </span>
+                </UnavailableTip>
+              ) : clinicKey && !ok && STEP_TAB[k] ? (
                 <Link href={clinicHref(clinicKey, STEP_TAB[k])} className="text-sm text-primary underline-offset-2 hover:underline">
                   {t(k)}
                 </Link>

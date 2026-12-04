@@ -46,6 +46,18 @@ export type ClinicDoctor = {
 export type BookingRules = { slotMin: number; gapMin: number; maxDaysAhead: number; online: boolean; walkIns: boolean; walkInsPerHour: number }
 export type Closure = { date: string; reason: Bi; kind: "halfDay" | "holiday" }
 
+/** What the real session knows of a clinic that the sample shape has no place for (the clinic page, CLN-03). */
+export type LiveClinic = {
+  /** The five steps of "Before you open it", from the API (hours and services stay open until their pages are on the API). */
+  checklist: Record<ChecklistKey, boolean>
+  /** Doctors whose main clinic this is. */
+  doctors: number
+  /** Rooms; null until Rooms is on the API. */
+  rooms: number | null
+  /** The head of clinic's doctor id (Book visit preselects them), or null. */
+  headId: number | null
+}
+
 export type Clinic = {
   key: string
   name: Bi
@@ -86,6 +98,8 @@ export type Clinic = {
   closures: Closure[]
   services: Service[]
   specialtyTools: { eyes: boolean; dental: boolean }
+  /** Set on the real session only (the clinic page reads it); the sample build never sets it. */
+  live?: LiveClinic
 }
 
 export const BRANCHES: { key: string; name: Bi }[] = [{ key: "malqa", name: { en: "Riyadh · Al Malqa", ar: "الرياض · الملقا" } }]
@@ -484,7 +498,8 @@ export type ChecklistKey = "name" | "location" | "hours" | "services" | "doctor"
 export const CHECKLIST: ChecklistKey[] = ["name", "location", "hours", "services", "doctor"]
 
 /** "Before you open it": which of the 5 steps a clinic has done. */
-export function checklistOf(c: Pick<Clinic, "name" | "specialty" | "branch" | "floor" | "hours" | "services" | "doctors">): Record<ChecklistKey, boolean> {
+export function checklistOf(c: Pick<Clinic, "name" | "specialty" | "branch" | "floor" | "hours" | "services" | "doctors" | "live">): Record<ChecklistKey, boolean> {
+  if (c.live) return c.live.checklist
   return {
     name: !!c.name.en.trim() && !!c.name.ar.trim() && !!c.specialty.en.trim(),
     location: !!c.branch.en && c.floor > 0,

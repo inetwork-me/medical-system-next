@@ -10,14 +10,15 @@ import { Link } from "@/i18n/navigation"
 import { IfModule } from "@/lib/modules"
 import { ActionMenu } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
-import { EmptyState } from "@/components/ds/states"
+import { EmptyState, SkeletonCard } from "@/components/ds/states"
 import { PageContainer, PageHeader } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
+import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Button } from "@/components/ui/button"
 import { isSettingUp, type Clinic } from "../data"
 import { CLINIC_TABS, clinicHref, type ClinicTab } from "../href"
-import { useClinic } from "../store"
 import { useClinicText } from "../text"
+import { useClinicPage } from "./source"
 
 const Ctx = React.createContext<{ clinic: Clinic; tab: ClinicTab } | null>(null)
 
@@ -46,7 +47,8 @@ const APPT_DOCTOR: Record<string, string> = { peds: "az", dental: "so", cardio: 
 
 /** Book visit → Appointments · New appointment (hidden when Appointments is off for the branch). */
 export function bookVisitHref(c: Clinic) {
-  const d = APPT_DOCTOR[c.key]
+  // On the real session the head of clinic is the doctor's id; in the sample build it is one of the Appointments sample doctors.
+  const d = c.live ? (c.live.headId === null ? undefined : String(c.live.headId)) : APPT_DOCTOR[c.key]
   return d ? `/appointments/new?doctor=${d}` : "/appointments/new"
 }
 
@@ -58,11 +60,41 @@ export function bookVisitHref(c: Clinic) {
  */
 export function ClinicFrame({ children }: { children: React.ReactNode }) {
   const t = useTranslations("clinics.page")
+  const tr = useTranslations("common.actions")("tryAgain")
   const tn = useTranslations("shell.nav")
   const { b } = useClinicText()
-  const clinic = useClinic(useClinicKey())
+  const { state, clinic, reload } = useClinicPage(useClinicKey())
   const tab = useSegmentTab()
   const value = React.useMemo(() => (clinic ? { clinic, tab } : null), [clinic, tab])
+
+  // The clinic loads first; the tabs are drawn when it has landed.
+  if (state === "loading") {
+    return (
+      <PageContainer>
+        <SkeletonCard />
+      </PageContainer>
+    )
+  }
+
+  if (state === "error") {
+    return (
+      <PageContainer>
+        <div className="rounded-xl border bg-card">
+          <EmptyState
+            icon="danger"
+            title={t("loadFailedTitle")}
+            description={t("loadFailedText")}
+            className="py-16"
+            actions={
+              <Button variant="outline" onClick={reload}>
+                {tr}
+              </Button>
+            }
+          />
+        </div>
+      </PageContainer>
+    )
+  }
 
   if (!clinic) {
     return (
@@ -117,12 +149,22 @@ export function OverviewActions() {
   const c = useCurrentClinic()
   return (
     <>
-      <Button variant="outline" asChild>
-        <Link href={clinicHref(c.key, "settings")}>
-          <Icon name="edit-2" size={24} />
-          {t("edit")}
-        </Link>
-      </Button>
+      {c.live ? (
+        // Settings (CLN-04) is not on the API yet: Edit stays visible and switched off (D49).
+        <UnavailableTip>
+          <Button variant="outline" disabled>
+            <Icon name="edit-2" size={24} />
+            {t("edit")}
+          </Button>
+        </UnavailableTip>
+      ) : (
+        <Button variant="outline" asChild>
+          <Link href={clinicHref(c.key, "settings")}>
+            <Icon name="edit-2" size={24} />
+            {t("edit")}
+          </Link>
+        </Button>
+      )}
       <IfModule id="appointments">
         <Button asChild className={cn(isSettingUp(c) && "hidden")}>
           <Link href={bookVisitHref(c)}>
@@ -138,6 +180,7 @@ export function OverviewActions() {
 function MobileBar({ clinic }: { clinic: Clinic }) {
   const t = useTranslations("clinics.page")
   const tc = useTranslations("clinics")
+  const na = useTranslations("common.availability")("notAvailable")
   const { b } = useClinicText()
   return (
     <div data-mobile-page-bar className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-card px-3 md:hidden">
@@ -154,7 +197,13 @@ function MobileBar({ clinic }: { clinic: Clinic }) {
             <Icon name="more" size={20} />
           </Button>
         }
-        groups={[[{ key: "settings", icon: "setting-2", label: tc("menu.settings"), href: clinicHref(clinic.key, "settings") }]]}
+        groups={[
+          [
+            clinic.live
+              ? { key: "settings", icon: "setting-2", label: `${tc("menu.settings")} · ${na}`, href: clinicHref(clinic.key, "settings"), disabled: true }
+              : { key: "settings", icon: "setting-2", label: tc("menu.settings"), href: clinicHref(clinic.key, "settings") },
+          ],
+        ]}
       />
     </div>
   )
@@ -180,6 +229,17 @@ function ClinicTabs({ active, clinic }: { active: ClinicTab; clinic: Clinic }) {
       <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
         {CLINIC_TABS.map((key) => {
           const on = key === active
+          const label = key === "doctors" ? t("tabs.doctors", { n: clinic.live ? clinic.live.doctors : clinic.doctors.length }) : t(`tabs.${key}`)
+          // On the real session only Overview is on the API: the other tabs stay visible, switched off and labelled (D49).
+          if (clinic.live && key !== "overview" && !on) {
+            return (
+              <UnavailableTip key={key} className="inline-flex cursor-not-allowed rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                <span className="inline-flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground opacity-60" aria-disabled="true">
+                  {label}
+                </span>
+              </UnavailableTip>
+            )
+          }
           return (
             <Link
               key={key}
@@ -192,7 +252,7 @@ function ClinicTabs({ active, clinic }: { active: ClinicTab; clinic: Clinic }) {
                 "hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-xs"
               )}
             >
-              {key === "doctors" ? t("tabs.doctors", { n: clinic.doctors.length }) : t(`tabs.${key}`)}
+              {label}
             </Link>
           )
         })}

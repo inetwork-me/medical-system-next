@@ -81,3 +81,53 @@ export type NewClinicInput = {
 
 export const getClinicFormLists = (signal?: AbortSignal) => api.get<{ data: ApiClinicFormLists }>("/api/lookups/clinic-form", { signal })
 export const createClinic = (body: NewClinicInput) => api.post<{ data: ApiClinicRow }>("/api/clinics", body)
+
+/* ---- Clinic page (CLN-03): GET /api/clinics/{id} and GET /api/clinics/{id}/overview ---- */
+
+/** The five steps of "Before you open it". Hours and services stay false until their pages are on the API. */
+export type ApiClinicChecklist = { name: boolean; location: boolean; hours: boolean; services: boolean; doctor: boolean }
+
+/** The header of the clinic page. `rooms` is null until Rooms exists. */
+export type ApiClinicPage = {
+  id: number
+  name_en: string
+  name_ar: string
+  icon: string
+  tone: string
+  floor: number | null
+  wing: string | null
+  ext: string | null
+  branch: { name_en: string; name_ar: string }
+  specialty: { name_en: string; name_ar: string } | null
+  status: ApiClinicStatus
+  paused_from: string | null
+  paused_until: string | null
+  pause_note: string | null
+  closes_at: string | null
+  is_new: boolean
+  ages_from: number | null
+  ages_to: number | null
+  online_booking: boolean
+  doctors: number
+  rooms: number | null
+  head: { id: number; name_en: string; name_ar: string; initials: string } | null
+  checklist: ApiClinicChecklist
+}
+
+/** One doctor of the clinic. `status` (today's state) has no source yet and is null. */
+export type ApiDutyDoctor = { id: number; name_en: string; name_ar: string; initials: string; status: null }
+
+/**
+ * The Overview cards. `flow`, `month`, `queue` and `rooms` have no source yet (visits, rooms and daily counters are not built)
+ * and are null; `doctors_on_duty.on` is null except for a paused clinic (0).
+ */
+export type ApiClinicOverview = {
+  flow: null
+  month: null
+  doctors_on_duty: { on: number | null; all: number; rows: ApiDutyDoctor[] }
+  queue: null
+  rooms: null
+}
+
+export const getClinic = (id: string, signal?: AbortSignal) => api.get<{ data: ApiClinicPage }>(`/api/clinics/${encodeURIComponent(id)}`, { signal })
+export const getClinicOverview = (id: string, signal?: AbortSignal) => api.get<{ data: ApiClinicOverview }>(`/api/clinics/${encodeURIComponent(id)}/overview`, { signal })

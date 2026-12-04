@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useFormatter, useLocale, useTranslations } from "next-intl"
+import { useFormatter, useLocale, useNow, useTranslations } from "next-intl"
 
 import { getOwnerDashboard, type OwnerDashboard as Dashboard, type OwnerGroup } from "@/lib/api"
 import { Link } from "@/i18n/navigation"
@@ -26,6 +26,7 @@ export function OwnerDashboard() {
   const tc = useTranslations("common.actions")
   const locale = useLocale()
   const format = useFormatter()
+  const now = useNow()
   const [load, setLoad] = React.useState<Load>({ state: "loading" })
   const [attempt, setAttempt] = React.useState(0)
 
@@ -129,7 +130,7 @@ export function OwnerDashboard() {
                     </div>
                     <StatusBadge tone={g.status === "active" ? "success" : "warning"}>{tg(`status.${g.status}`)}</StatusBadge>
                     <span className="text-xs text-muted-foreground tabular-nums">{t("staffCount", { n: n(g.staff) })}</span>
-                    <span className="text-xs whitespace-nowrap text-muted-foreground">{t("added", { when: format.relativeTime(new Date(g.created_at)) })}</span>
+                    <span className="text-xs whitespace-nowrap text-muted-foreground">{t("added", { when: format.relativeTime(new Date(g.created_at), now) })}</span>
                     <UnavailableTip>
                       <Button variant="outline" size="sm" disabled aria-label={`${tg("open")} ${nameOf(g)}`}>
                         {tg("open")}

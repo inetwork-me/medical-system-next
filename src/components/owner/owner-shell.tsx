@@ -3,6 +3,8 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
+import { Link, usePathname } from "@/i18n/navigation"
+
 import { ownerSignOut } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { Icon, type IconName } from "@/components/ds/icon"
@@ -14,28 +16,41 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { OwnerSessionProvider, useOwnerSession } from "./owner-session"
 
-const NAV: { id: "dashboard" | "groups"; icon: IconName }[] = [
-  { id: "dashboard", icon: "category" },
-  { id: "groups", icon: "hospital" },
+const NAV: { id: "dashboard" | "groups"; icon: IconName; href: string | null }[] = [
+  { id: "dashboard", icon: "category", href: null },
+  { id: "groups", icon: "hospital", href: "/owner/groups" },
 ]
 
 const rowBase = "flex h-10 w-full items-center gap-3 rounded-md px-3 text-sm font-medium text-sidebar-foreground"
 
-/** Owner menu: Dashboard and Hospital groups are OWN-02 and OWN-03, so they stay visible and switched off (D49). */
+/** Owner menu: Hospital groups is on (OWN-03). Dashboard is OWN-02, so it stays visible and switched off (D49). */
 function OwnerNav() {
   const t = useTranslations("owner.shell")
   const tc = useTranslations("common.availability")
+  const pathname = usePathname()
   return (
     <nav aria-label={t("mainNav")} className="flex flex-col gap-0.5">
-      {NAV.map((n) => (
-        <UnavailableTip key={n.id} className="flex cursor-not-allowed rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-          <button type="button" disabled aria-disabled="true" className={cn(rowBase, "cursor-not-allowed opacity-60")}>
+      {NAV.map((n) =>
+        n.href ? (
+          <Link
+            key={n.id}
+            href={n.href}
+            aria-current={pathname.startsWith(n.href) ? "page" : undefined}
+            className={cn(rowBase, "outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-ring/50", pathname.startsWith(n.href) && "bg-sidebar-accent")}
+          >
             <Icon name={n.icon} size={20} />
             <span className="flex-1 truncate text-start">{t(`nav.${n.id}`)}</span>
-            <span className="text-xs font-normal text-muted-foreground">{tc("notAvailable")}</span>
-          </button>
-        </UnavailableTip>
-      ))}
+          </Link>
+        ) : (
+          <UnavailableTip key={n.id} className="flex cursor-not-allowed rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+            <button type="button" disabled aria-disabled="true" className={cn(rowBase, "cursor-not-allowed opacity-60")}>
+              <Icon name={n.icon} size={20} />
+              <span className="flex-1 truncate text-start">{t(`nav.${n.id}`)}</span>
+              <span className="text-xs font-normal text-muted-foreground">{tc("notAvailable")}</span>
+            </button>
+          </UnavailableTip>
+        )
+      )}
     </nav>
   )
 }

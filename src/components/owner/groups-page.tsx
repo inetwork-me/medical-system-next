@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useFormatter, useLocale, useTranslations } from "next-intl"
+import { useFormatter, useLocale, useNow, useTranslations } from "next-intl"
 
 import { listOwnerGroups, setOwnerGroupActive, type OwnerGroup, type OwnerGroupList, type OwnerGroupStatus, type OwnerPlanId } from "@/lib/api"
 import { cn } from "@/lib/utils"
@@ -50,6 +50,7 @@ export function GroupsPage() {
   const ta = useTranslations("common.availability")
   const locale = useLocale()
   const format = useFormatter()
+  const now = useNow()
   const [search, setSearch] = React.useState("")
   const [term, setTerm] = React.useState("")
   const [plan, setPlan] = React.useState<OwnerPlanId | null>(null)
@@ -100,7 +101,7 @@ export function GroupsPage() {
   const nameOf = (g: OwnerGroup) => (locale === "ar" ? g.name_ar : g.name_en)
   const planName = (g: OwnerGroup) => (g.plan ? t(`plan.${g.plan.id}`) : "—")
   const branchesText = (g: OwnerGroup) => (g.branches.limit === null ? t("branchesAny", { open: g.branches.open }) : t("branchesOf", { open: g.branches.open, limit: g.branches.limit }))
-  const added = (g: OwnerGroup) => format.relativeTime(new Date(g.created_at))
+  const added = (g: OwnerGroup) => format.relativeTime(new Date(g.created_at), now)
   const badge = (g: OwnerGroup) => (
     <StatusBadge tone={g.status === "active" ? "success" : "warning"}>{t(`status.${g.status}`)}</StatusBadge>
   )

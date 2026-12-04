@@ -422,7 +422,12 @@
     "cancel": "إلغاء",
     "whenOffLine": "لو انقفل: {what}",
     "switch": "{module} في {branch}",
-    "tabSwitch": "تبويب {tab} في {branch}"
+    "tabSwitch": "تبويب {tab} في {branch}",
+    "offPlatform": "موقوف من المنصة",
+    "loading": "جارٍ تحميل الأقسام",
+    "loadError": "تعذّر تحميل الأقسام. حاول مرة أخرى.",
+    "errSave": "تعذّر حفظ التغيير. حاول مرة أخرى.",
+    "errLastTab": "لا يمكن إيقاف آخر تبويب مفعّل."
   },
   "whenOff": {
     "appointments": "الحجز بالجوال بس",

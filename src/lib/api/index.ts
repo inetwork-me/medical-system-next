@@ -36,3 +36,5 @@ export { getOrganisation, putOrganisation, uploadOrganisationLogo } from "./orga
 export type { ApiOrganisation, ApiOrganisationBranch, OrganisationAnswer, OrganisationInput } from "./organisation.ts"
 export { changeMyPassword, endMySession, getAccount, putAccount, uploadMyPhoto } from "./account.ts"
 export type { AccountAnswer, AccountInput, ApiAccount, ApiAccountSession, PasswordInput } from "./account.ts"
+export { cancelModuleSchedule, getBranchModules, putModule, putModuleTab } from "./modules.ts"
+export type { ApiBranchModules, ApiModuleKey, ApiModuleRow, ApiModuleTab, ApiModulesBranch, ModuleOne, ModuleStateInput, ModulesPage } from "./modules.ts"

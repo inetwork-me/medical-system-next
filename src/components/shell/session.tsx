@@ -57,10 +57,10 @@ export function SessionProvider({ mode, children }: { mode: AuthMode; children: 
 async function fetchSession(): Promise<SessionUser> {
   const cur: CurrentUser = await getCurrentUser()
   const access = accessFor(cur.user.roles)
-  // Roles and access (SET-06) and Users (SET-04, SET-05) are the sections already on the API's permissions: the grant is what the session holds
-  // (settings.roles.* and settings.users.*), not the role name. Other sections keep the role matrix (D52).
+  // Roles and access (SET-06), Users (SET-04, SET-05) and Modules (SET-07) are the sections already on the API's permissions: the grant is what the session holds
+  // (settings.roles.*, settings.users.* and settings.modules.*), not the role name. Other sections keep the role matrix (D52).
   const held = new Set(cur.user.permissions)
-  for (const section of ["roles", "users"] as const) {
+  for (const section of ["roles", "users", "modules"] as const) {
     const grant = held.has(`settings.${section}.edit`) ? "edit" : held.has(`settings.${section}.view`) ? "view" : undefined
     if (grant) access.settings[section] = grant
     else delete access.settings[section]

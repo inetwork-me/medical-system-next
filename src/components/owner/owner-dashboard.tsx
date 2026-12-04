@@ -9,7 +9,6 @@ import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { StatCard } from "@/components/ds/stat-card"
 import { StatusBadge } from "@/components/ds/status-badge"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 
@@ -131,11 +130,11 @@ export function OwnerDashboard() {
                     <StatusBadge tone={g.status === "active" ? "success" : "warning"}>{tg(`status.${g.status}`)}</StatusBadge>
                     <span className="text-xs text-muted-foreground tabular-nums">{t("staffCount", { n: n(g.staff) })}</span>
                     <span className="text-xs whitespace-nowrap text-muted-foreground">{t("added", { when: format.relativeTime(new Date(g.created_at), now) })}</span>
-                    <UnavailableTip>
-                      <Button variant="outline" size="sm" disabled aria-label={`${tg("open")} ${nameOf(g)}`}>
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href={`/owner/groups/${g.id}`} aria-label={`${tg("open")} ${nameOf(g)}`}>
                         {tg("open")}
-                      </Button>
-                    </UnavailableTip>
+                      </Link>
+                    </Button>
                   </li>
                 ))}
               </ul>

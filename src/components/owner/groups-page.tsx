@@ -43,12 +43,11 @@ function AddressLink({ group }: { group: OwnerGroup }) {
 /**
  * OWN-03 · Hospital groups. Search (name, admin email, address), filters Plan and Status, the table on desktop and one card per
  * group on mobile, a server pager of 25, the row menu (Open, Suspend or Reactivate with a confirm) and Add group.
- * Open goes to the group page (OWN-04), which is not built yet, so it is switched off and says so (D49).
+ * Open goes to the group page (OWN-04).
  */
 export function GroupsPage() {
   const t = useTranslations("owner.groups")
   const tc = useTranslations("common.actions")
-  const ta = useTranslations("common.availability")
   const locale = useLocale()
   const format = useFormatter()
   const now = useNow()
@@ -136,7 +135,7 @@ export function GroupsPage() {
         </Button>
       }
       groups={[
-        [{ key: "open", icon: "arrow-right-1", label: `${t("open")} · ${ta("notAvailable")}`, disabled: true }],
+        [{ key: "open", icon: "arrow-right-1", label: t("open"), href: `/owner/groups/${g.id}` }],
         [
           g.status === "active"
             ? { key: "suspend", icon: "pause-circle", label: t("suspend"), onSelect: () => setConfirm(g) }

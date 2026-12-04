@@ -125,3 +125,99 @@ export type OwnerDashboard = {
 export function getOwnerDashboard(signal?: AbortSignal): Promise<OwnerDashboard> {
   return api.get<OwnerDashboard>("/api/admin/dashboard", { signal })
 }
+
+/** One hospital group's page (OWN-04): GET /api/admin/tenants/{id} and the writes next to it (docs/api/owner-group-detail.md in the API repo). */
+export type OwnerModuleKey =
+  | "dashboard"
+  | "patients"
+  | "appointments"
+  | "doctors"
+  | "clinics"
+  | "lab"
+  | "billing"
+  | "records"
+  | "reports"
+  | "messages"
+  | "eyes_dental"
+
+export type OwnerTaskKind = "migrations" | "storage"
+export type OwnerTaskState = "queued" | "running" | "done" | "failed"
+
+/** A queued job the page started. `step` is the migration that stopped a failed run (null when none is known); `ran` is the number applied. */
+export type OwnerTask = { id: string; kind: OwnerTaskKind; state: OwnerTaskState; step: string | null; ran: number; finished_at: string | null }
+
+export type OwnerGroupPlanDef = { id: OwnerPlanId; name_en: string; name_ar: string; monthly_price: number; max_branches: number | null; max_users: number; inpatients: boolean }
+
+export type OwnerGroupInvoice = { no: string; amount: number; issued_on: string; description_en: string; description_ar: string; paid: boolean }
+
+export type OwnerGroupDetail = {
+  id: string
+  name_en: string
+  name_ar: string
+  email: string
+  subdomain: string
+  address: string
+  status: OwnerGroupStatus
+  created_at: string
+  staff: number
+  /** `limit` is what applies now (the override, else the plan's); null is any number. `override` is the owner's number, null follows the plan. */
+  branches: { open: number; limit: number | null; override: number | null; plan_limit: number | null }
+  plan: { id: OwnerPlanId; name_en: string; name_ar: string; monthly_price: number; billing: OwnerBilling; renews_on: string | null } | null
+  plans: OwnerGroupPlanDef[]
+  invoices: OwnerGroupInvoice[]
+  database: { size_bytes: number | null; refreshed_at: string | null }
+  storage: { used_bytes: number; quota_bytes: number | null; quota_gb: number | null; override_gb: number | null; plan_quota_gb: number | null }
+  modules: { key: OwnerModuleKey; on: boolean; locked: boolean }[]
+  tasks: { migrations: OwnerTask | null; storage: OwnerTask | null }
+}
+
+export type OwnerGroupNamesInput = { name_en: string; name_ar: string; email: string }
+
+const groupUrl = (id: string) => `/api/admin/tenants/${encodeURIComponent(id)}`
+
+/** GET /api/admin/tenants/{id}: the whole page in one read. 404: not_found. */
+export async function getOwnerGroup(id: string, signal?: AbortSignal): Promise<OwnerGroupDetail> {
+  const raw = await api.get<{ group: OwnerGroupDetail }>(groupUrl(id), { signal })
+  return raw.group
+}
+
+/** PUT /api/admin/tenants/{id}: names and contact email. 422: `fieldErrors` (email already used). */
+export async function updateOwnerGroup(id: string, input: OwnerGroupNamesInput): Promise<OwnerGroupDetail> {
+  const raw = await api.put<{ group: OwnerGroupDetail }>(groupUrl(id), input)
+  return raw.group
+}
+
+/** POST /api/admin/tenants/{id}/plan. 422: plan_does_not_fit, same_plan. `invoice` is the one raised for the difference, if any. */
+export async function changeOwnerGroupPlan(id: string, planId: OwnerPlanId, billing: OwnerBilling): Promise<{ group: OwnerGroupDetail; invoice: { no: string; amount: number } | null }> {
+  return api.post<{ group: OwnerGroupDetail; invoice: { no: string; amount: number } | null }>(`${groupUrl(id)}/plan`, { plan_id: planId, billing })
+}
+
+/** PUT /api/admin/tenants/{id}/branch-limit: a number, or null to follow the plan. */
+export async function setOwnerBranchLimit(id: string, limit: number | null): Promise<OwnerGroupDetail> {
+  const raw = await api.put<{ group: OwnerGroupDetail }>(`${groupUrl(id)}/branch-limit`, { branch_limit: limit })
+  return raw.group
+}
+
+/** PUT /api/admin/tenants/{id}/storage-quota: GB, or null to follow the plan. */
+export async function setOwnerStorageQuota(id: string, gb: number | null): Promise<OwnerGroupDetail> {
+  const raw = await api.put<{ group: OwnerGroupDetail }>(`${groupUrl(id)}/storage-quota`, { quota_gb: gb })
+  return raw.group
+}
+
+/** PUT /api/admin/tenants/{id}/modules: the modules switched off for the whole group. */
+export async function setOwnerGroupModules(id: string, off: OwnerModuleKey[]): Promise<OwnerGroupDetail> {
+  const raw = await api.put<{ group: OwnerGroupDetail }>(`${groupUrl(id)}/modules`, { off })
+  return raw.group
+}
+
+/** POST /api/admin/tenants/{id}/run-migrations (Run updates) or /recalculate-storage: queued, answers the task to poll. */
+export async function startOwnerTask(id: string, kind: OwnerTaskKind): Promise<OwnerTask> {
+  const raw = await api.post<{ task: OwnerTask }>(`${groupUrl(id)}/${kind === "migrations" ? "run-migrations" : "recalculate-storage"}`)
+  return raw.task
+}
+
+/** GET /api/admin/tenants/{id}/tasks/{task}: the state of a queued task. */
+export async function getOwnerTask(id: string, task: string, signal?: AbortSignal): Promise<OwnerTask> {
+  const raw = await api.get<{ task: OwnerTask }>(`${groupUrl(id)}/tasks/${encodeURIComponent(task)}`, { signal })
+  return raw.task
+}

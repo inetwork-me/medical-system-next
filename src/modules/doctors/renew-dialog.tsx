@@ -3,6 +3,8 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
+import { ApiError, renewCredential, type ApiIssuer } from "@/lib/api"
+
 import { Field } from "@/components/ds/field"
 import { DatePicker } from "@/components/ds/pickers"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
@@ -29,6 +31,8 @@ const ISSUERS: Bi[] = [
   { en: "Bupa", ar: "بوبا" },
 ]
 const DEFAULT_ISSUER: Record<CredentialType, number> = { scfhs: 0, moh: 1, bls: 2, pals: 2, acls: 2, malpractice: 4 }
+/** The key of each issuer for the API, in the order of ISSUERS. */
+const ISSUER_KEYS: ApiIssuer[] = ["scfhs", "moh", "sha", "aha", "tawuniya", "bupa"]
 const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 const dateOf = (iso: string) => new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)))
 const plusYears = (iso: string, n: number) => `${Number(iso.slice(0, 4)) + n}${iso.slice(4)}`
@@ -39,38 +43,72 @@ const plusYears = (iso: string, n: number) => `${Number(iso.slice(0, 4)) + n}${i
  * KPI, the board and the booking block follow — and swaps to the "credential-renewed" toast. Without `type` it adds a
  * credential (the tab's + Add, which has no overlay of its own in the design).
  */
-export function RenewDialog({ doctorKey, type, onOpenChange }: { doctorKey: string; type?: CredentialType; onOpenChange: (o: boolean) => void }) {
+export function RenewDialog({
+  doctorKey,
+  type,
+  onOpenChange,
+  live,
+}: {
+  doctorKey: string
+  type?: CredentialType
+  onOpenChange: (o: boolean) => void
+  /** Real session (DOC-03): the credential comes from the board and Save calls the API; `onRenewed` reloads the board. */
+  live?: { number: string; expires: string; name: Bi; onRenewed: () => void }
+}) {
   const t = useTranslations("doctors.renew")
   const tn = useTranslations("doctors.creds.name")
   const { b, dates } = useDoctorText()
-  const d = useDoctors().find((x) => x.key === doctorKey)
+  const mockDoctor = useDoctors().find((x) => x.key === doctorKey)
+  const today = live ? isoOf(new Date()) : DOCTORS_TODAY
   const [kind, setKind] = React.useState<CredentialType>(type ?? "acls")
-  const cur = d?.credentials.find((c) => c.type === kind)
+  const cur: Pick<Credential, "number" | "expires" | "issuer" | "required" | "fileName"> | undefined = live
+    ? { number: live.number, expires: live.expires, issuer: ISSUERS[DEFAULT_ISSUER[kind]], required: true }
+    : mockDoctor?.credentials.find((c) => c.type === kind)
   const [number, setNumber] = React.useState(cur?.number ?? "")
-  const [expiry, setExpiry] = React.useState<Date | undefined>(cur ? dateOf(plusYears(cur.expires < DOCTORS_TODAY ? DOCTORS_TODAY : cur.expires, 2)) : undefined)
+  const [expiry, setExpiry] = React.useState<Date | undefined>(cur ? dateOf(plusYears(cur.expires < today ? today : cur.expires, 2)) : undefined)
   const [issuer, setIssuer] = React.useState(() => (cur ? cur.issuer.en : ISSUERS[DEFAULT_ISSUER[kind]].en))
-  const [file, setFile] = React.useState<{ name: string; size: string } | null>(null)
+  const [file, setFile] = React.useState<{ name: string; size: string; raw: File } | null>(null)
+  const [busy, setBusy] = React.useState(false)
+  const [server, setServer] = React.useState<Record<string, string[]>>({})
   const [tried, setTried] = React.useState(false)
-  if (!d) return null
+  if (!live && !mockDoctor) return null
 
   const iso = expiry ? isoOf(expiry) : ""
-  const numErr = tried && !number.trim() ? t("required") : undefined
-  const expErr = tried && !iso ? t("required") : iso && iso <= DOCTORS_TODAY ? t("future") : undefined
+  const numErr = tried && !number.trim() ? t("required") : server.number?.[0]
+  const expErr = tried && !iso ? t("required") : iso && iso <= today ? t("future") : server.expires?.[0]
   const name = tn(kind)
+
+  const saveLive = async () => {
+    if (!live) return
+    setBusy(true)
+    setServer({})
+    try {
+      await renewCredential(Number(doctorKey), kind, { number: number.trim(), expires: iso, issuer: ISSUER_KEYS[Math.max(0, ISSUERS.findIndex((x) => x.en === issuer))], file: file?.raw ?? null })
+      onOpenChange(false)
+      toast.success(t("toast", { name }), { description: t("toastText", { date: dates.short(iso) }) })
+      live.onRenewed()
+    } catch (e) {
+      // The dialog stays open with what was typed.
+      if (e instanceof ApiError && e.fieldErrors) setServer(e.fieldErrors)
+      else toast.error(t("failed"), { description: t("failedText"), retry: () => void saveLive() })
+      setBusy(false)
+    }
+  }
 
   const save = () => {
     setTried(true)
-    if (!number.trim() || !iso || iso <= DOCTORS_TODAY) return
+    if (!number.trim() || !iso || iso <= today) return
+    if (live) return void saveLive()
     const next: Credential = {
       type: kind,
       number: number.trim(),
       issuer: ISSUERS.find((x) => x.en === issuer) ?? ISSUERS[0],
-      issued: DOCTORS_TODAY,
+      issued: today,
       expires: iso,
       required: cur?.required ?? kind !== "acls",
       ...(file ? { fileName: file.name } : cur?.fileName ? { fileName: cur.fileName } : {}),
     }
-    updateDoctor(d.key, (x) => ({ credentials: x.credentials.some((c) => c.type === kind) ? x.credentials.map((c) => (c.type === kind ? next : c)) : [...x.credentials, next] }))
+    updateDoctor(doctorKey, (x) => ({ credentials: x.credentials.some((c) => c.type === kind) ? x.credentials.map((c) => (c.type === kind ? next : c)) : [...x.credentials, next] }))
     onOpenChange(false)
     toast.success(cur ? t("toast", { name }) : t("added", { name }), { description: t(cur ? "toastText" : "addedText", { date: dates.short(iso) }) })
   }
@@ -84,11 +122,11 @@ export function RenewDialog({ doctorKey, type, onOpenChange }: { doctorKey: stri
       icon="shield-tick"
       width="sm:max-w-130"
       secondary={
-        <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <Button variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("save")}</Button>}
+      primary={<Button onClick={save} disabled={busy}>{t("save")}</Button>}
     >
       {type && cur ? (
         <div className="flex items-baseline gap-3 text-sm">
@@ -105,7 +143,7 @@ export function RenewDialog({ doctorKey, type, onOpenChange }: { doctorKey: stri
               onValueChange={(v) => {
                 const k = v as CredentialType
                 setKind(k)
-                const c = d.credentials.find((x) => x.type === k)
+                const c = mockDoctor?.credentials.find((x) => x.type === k)
                 setNumber(c?.number ?? "")
                 setIssuer(c ? c.issuer.en : ISSUERS[DEFAULT_ISSUER[k]].en)
               }}
@@ -152,8 +190,8 @@ export function RenewDialog({ doctorKey, type, onOpenChange }: { doctorKey: stri
         <UploadItem name={file.name} state="complete" totalMb={file.size} onRemove={() => setFile(null)} />
       ) : (
         <DropZone multiple={false} className="gap-2 bg-muted p-5" onFiles={([f]) => {
-            scanUrls.set(f.name, URL.createObjectURL(f))
-            setFile({ name: f.name, size: toMb(f.size) })
+            if (!live) scanUrls.set(f.name, URL.createObjectURL(f))
+            setFile({ name: f.name, size: toMb(f.size), raw: f })
           }} />
       )}
     </ResponsiveDialog>

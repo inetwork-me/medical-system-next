@@ -412,7 +412,11 @@
     "remindedAllText": "{n, plural, one {طبيب واحد} two {طبيبين} few {# أطباء} other {# طبيب}} · برسالة وإيميل",
     "exported": "تم تصدير الشهادات",
     "exportedText": "الملف {file} موجود في التنزيلات.",
-    "sheet": "الشهادات"
+    "sheet": "الشهادات",
+    "loadFailed": "ما قدرنا نحمّل الرخص والشهادات",
+    "loadFailedText": "تأكد من الاتصال وحاول مرة ثانية.",
+    "remindFailed": "ما انرسل التذكير",
+    "exportFailed": "ما قدرنا نصدّر الرخص والشهادات"
   },
   "renew": {
     "title": "تجديد {name}",
@@ -433,7 +437,9 @@
     "toast": "انجددت {name}",
     "toastText": "سارية لين {date}",
     "added": "انضافت {name}",
-    "addedText": "سارية لين {date}"
+    "addedText": "سارية لين {date}",
+    "failed": "ما قدرنا نجدد الرخصة",
+    "failedText": "تأكد من الاتصال وحاول مرة ثانية."
   },
   "leaveBoard": {
     "waiting": "بانتظار الاعتماد",

@@ -24,6 +24,8 @@ export { createClinic, exportClinics, getClinicFormLists, getClinicsSummary, lis
 export type { ApiClinicCounts, ApiClinicFormLists, ApiClinicRow, NewClinicInput, ApiClinicStatus, ClinicList, ClinicQuery, ClinicsSummary } from "./clinics.ts"
 export { createDoctor, exportDoctors, getDoctorFormLists, getDoctorsSummary, listDoctors } from "./doctors.ts"
 export type { ApiCredentialAlert, ApiCredentialType, ApiDoctorCounts, ApiDoctorCreated, ApiDoctorFormLists, ApiDoctorRole, ApiDoctorRow, DoctorList, DoctorQuery, DoctorsSummary, NewDoctorInput } from "./doctors.ts"
+export { exportCredentials, getCredentialTiles, listCredentials, remindAllCredentials, remindCredential, renewCredential } from "./doctor-credentials.ts"
+export type { ApiCredentialRow, ApiCredentialTiles, ApiIssuer, CredentialBoard, RemindResult, RenewCredentialInput, RenewedCredential } from "./doctor-credentials.ts"
 export { addTrustedNetwork, getSecurity, putSecurity, removeTrustedNetwork } from "./security.ts"
 export type { ApiNetwork, ApiPolicy, ApiSecurityPage, ApiSecurityRole, NetworkInput, NetworkOne, SecurityInput, SecurityPageAnswer } from "./security.ts"
 export { getNotificationRules, putNotificationRule, putQuietHours } from "./notifications.ts"

@@ -470,7 +470,11 @@
     "create": "Create clinic",
     "toast": "Clinic created",
     "toastText": "Finish the checklist to open booking",
-    "back": "Back to clinics"
+    "back": "Back to clinics",
+    "listsFailed": "The lists could not be loaded",
+    "saveFailed": "The clinic could not be saved. Try again.",
+    "nameTaken": "This name is already used by a clinic in this branch",
+    "fieldInvalid": "Check this value"
   },
   "checklist": {
     "title": "Before you open it",

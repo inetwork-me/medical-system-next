@@ -51,3 +51,33 @@ const query = (q: ClinicQuery) => ({ q: q.search.trim() || undefined, status: q.
 export const listClinics = (q: ClinicQuery, signal?: AbortSignal) => api.get<ClinicList>("/api/clinics", { query: query(q), signal })
 export const getClinicsSummary = (signal?: AbortSignal) => api.get<{ data: ClinicsSummary }>("/api/clinics/summary", { signal })
 export const exportClinics = (q: ClinicQuery, locale: "en" | "ar") => api.blob("/api/clinics/export", { query: { ...query(q), locale } })
+
+/* ---- New clinic (CLN-02): GET /api/lookups/clinic-form and POST /api/clinics ---- */
+
+/** The lists of the form in one answer. `branches` holds only the session branch; `doctors` are its active doctors. */
+export type ApiClinicFormLists = {
+  specialties: { id: number; name_en: string; name_ar: string }[]
+  branches: { id: number; name_en: string; name_ar: string }[]
+  doctors: { id: number; name_en: string; name_ar: string; initials: string }[]
+}
+
+/** The body of POST /api/clinics. Empty optional fields are null; the branch is the session's, never sent. */
+export type NewClinicInput = {
+  name_en: string
+  name_ar: string
+  specialty_id: number
+  head_doctor_id: number | null
+  ages_from: number | null
+  ages_to: number | null
+  floor: number | null
+  wing: string | null
+  ext: string | null
+  whatsapp: string | null
+  online_booking: boolean
+  walk_ins: boolean
+  eyes_tool: boolean
+  dental_tool: boolean
+}
+
+export const getClinicFormLists = (signal?: AbortSignal) => api.get<{ data: ApiClinicFormLists }>("/api/lookups/clinic-form", { signal })
+export const createClinic = (body: NewClinicInput) => api.post<{ data: ApiClinicRow }>("/api/clinics", body)

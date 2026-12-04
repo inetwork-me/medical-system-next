@@ -32,6 +32,11 @@ export type ApiErrorCode =
   | "not_active"
   | "already_deactivated"
   | "not_deactivated"
+  | "always_on"
+  | "off_by_platform"
+  | "open_items"
+  | "last_tab"
+  | "module_off"
   | "validation"
   | "unauthenticated"
   | "forbidden"
@@ -69,6 +74,11 @@ const KNOWN: readonly string[] = [
   "not_active",
   "already_deactivated",
   "not_deactivated",
+  "always_on",
+  "off_by_platform",
+  "open_items",
+  "last_tab",
+  "module_off",
 ]
 
 export class ApiError extends Error {
@@ -80,10 +90,12 @@ export class ApiError extends Error {
   readonly attemptsLeft?: number
   /** Wrong-code tries left (422 invalid_code). */
   readonly triesLeft?: number
+  /** Open items that stopped a module from turning off now (422 open_items). */
+  readonly openItems?: number
   /** Field errors of a 422. */
   readonly fieldErrors?: Record<string, string[]>
 
-  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; fieldErrors?: Record<string, string[]> } = {}) {
+  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]> } = {}) {
     // The message is for developers and logs: the code, never text from the API.
     super(`API error ${status} ${code}`)
     this.name = "ApiError"
@@ -92,6 +104,7 @@ export class ApiError extends Error {
     this.retryAfter = extra.retryAfter
     this.attemptsLeft = extra.attemptsLeft
     this.triesLeft = extra.triesLeft
+    this.openItems = extra.openItems
     this.fieldErrors = extra.fieldErrors
   }
 }
@@ -118,7 +131,7 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
 
   const raw = b?.errors
   const fieldErrors = status === 422 && raw && typeof raw === "object" ? (raw as Record<string, string[]>) : undefined
-  return new ApiError(status, code, { retryAfter, attemptsLeft, triesLeft, fieldErrors })
+  return new ApiError(status, code, { retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors })
 }
 
 export const networkError = () => new ApiError(0, "network")

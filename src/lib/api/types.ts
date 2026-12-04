@@ -6,4 +6,7 @@ export type ApiTenant = { id: string; name: string; subdomain: string; enabled_m
 export type ApiUser = { id: number; name: string; email: string | null; roles: string[]; permissions: string[] }
 
 /** GET /api/user */
-export type CurrentUser = { user: ApiUser; tenant: ApiTenant; branch: ApiBranch | null }
+/** What the session branch has switched off (Settings > Modules): modules off here or by the platform, and hidden tabs as `module.tab`. */
+export type ApiHiddenModules = { hidden_modules: string[]; hidden_tabs: string[] }
+
+export type CurrentUser = { user: ApiUser; tenant: ApiTenant; branch: ApiBranch | null; modules?: ApiHiddenModules }

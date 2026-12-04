@@ -39,7 +39,9 @@ export function PermissionsGate({ children }: { children: React.ReactNode }) {
     () => readBranchModules(branch),
     () => null
   )
-  const config = modules ? { hiddenModules: modules.hiddenModules as ModuleId[], hiddenTabs: modules.hiddenTabs } : null
+  // On a real session the API's answer for the session branch; in the sample build the Settings store.
+  const live = signed?.modules
+  const config = live ? { hiddenModules: live.hiddenModules as ModuleId[], hiddenTabs: live.hiddenTabs } : signed?.held ? null : modules ? { hiddenModules: modules.hiddenModules as ModuleId[], hiddenTabs: modules.hiddenTabs } : null
   // General (the center's identity on printed documents) and Numbering (next invoice / credit note numbers), as saved.
   const orgSaved = React.useSyncExternalStore(subscribeSettings, readOrg, () => null)
   const formats = React.useSyncExternalStore(subscribeSettings, readFormats, () => null)

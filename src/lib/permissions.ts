@@ -85,7 +85,10 @@ export function sectionGrant(section: string): SettingsGrant | null {
 
 /** The snapshot also carries the branch the user is working at (the modules and tabs that branch runs). */
 /** `held` is the list of named permissions the API gave this session (api mode only); the pages on the API read it with useHolds. */
-export type SignedIn = { user: string; roles: string[]; access: Access; at: string; branch?: string; held?: string[] }
+/** The session branch's switched-off modules and tabs, from the API (the menu and the module guards read it). */
+export type SignedInModules = { hiddenModules: string[]; hiddenTabs: string[] }
+
+export type SignedIn = { user: string; roles: string[]; access: Access; at: string; branch?: string; held?: string[]; modules?: SignedInModules }
 
 const KEY = "ms.session.access"
 let cache: SignedIn | null | undefined
@@ -111,6 +114,12 @@ export function writeSignedIn(s: SignedIn) {
     sessionStorage.setItem(KEY, JSON.stringify(s))
   } catch {}
   for (const l of listeners) l()
+}
+
+/** Replace only the switched-off modules of the current snapshot (after a save on Settings > Modules). */
+export function setSignedInModules(modules: SignedInModules) {
+  const cur = readSignedIn()
+  if (cur) writeSignedIn({ ...cur, modules })
 }
 
 /** Sign out: forget the snapshot (the session ended or the user logged out). */

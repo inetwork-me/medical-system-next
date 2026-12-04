@@ -422,7 +422,12 @@
     "cancel": "Cancel",
     "whenOffLine": "When off: {what}",
     "switch": "{module} at {branch}",
-    "tabSwitch": "{tab} tab at {branch}"
+    "tabSwitch": "{tab} tab at {branch}",
+    "offPlatform": "Switched off by the platform",
+    "loading": "Loading modules",
+    "loadError": "We couldn't load the modules. Try again.",
+    "errSave": "We couldn't save the change. Try again.",
+    "errLastTab": "The last tab that is on can't be switched off."
   },
   "whenOff": {
     "appointments": "Bookings by phone only",

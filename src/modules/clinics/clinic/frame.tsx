@@ -230,8 +230,8 @@ function ClinicTabs({ active, clinic }: { active: ClinicTab; clinic: Clinic }) {
         {CLINIC_TABS.map((key) => {
           const on = key === active
           const label = key === "doctors" ? t("tabs.doctors", { n: clinic.live ? clinic.live.doctors : clinic.doctors.length }) : t(`tabs.${key}`)
-          // On the real session only Overview is on the API: the other tabs stay visible, switched off and labelled (D49).
-          if (clinic.live && key !== "overview" && !on) {
+          // On the real session Overview and Rooms are on the API: the other tabs stay visible, switched off and labelled (D49).
+          if (clinic.live && key !== "overview" && key !== "rooms" && !on) {
             return (
               <UnavailableTip key={key} className="inline-flex cursor-not-allowed rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                 <span className="inline-flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground opacity-60" aria-disabled="true">

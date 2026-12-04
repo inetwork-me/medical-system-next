@@ -131,3 +131,21 @@ export type ApiClinicOverview = {
 
 export const getClinic = (id: string, signal?: AbortSignal) => api.get<{ data: ApiClinicPage }>(`/api/clinics/${encodeURIComponent(id)}`, { signal })
 export const getClinicOverview = (id: string, signal?: AbortSignal) => api.get<{ data: ApiClinicOverview }>(`/api/clinics/${encodeURIComponent(id)}/overview`, { signal })
+
+/** One room of the Rooms tab (CLN-07). `status` is already `closed` for every room of a paused clinic. `since` is an ISO time. */
+export type ApiRoomType = "consultation" | "procedures" | "vaccination" | "dental" | "eye"
+export type ApiRoom = {
+  id: number
+  number: string
+  type: ApiRoomType
+  status: "in_use" | "free" | "cleaning" | "closed"
+  occupant: { name_en: string; name_ar: string } | null
+  since: string | null
+  ready_in: number | null
+  equipment: { name_en: string; name_ar: string }[]
+}
+export type ApiRoomList = { data: ApiRoom[]; meta: { total: number; next_number: string } }
+export type NewRoomInput = { number: string; type: ApiRoomType; equipment: string[] }
+
+export const getClinicRooms = (id: string, signal?: AbortSignal) => api.get<ApiRoomList>(`/api/clinics/${encodeURIComponent(id)}/rooms`, { signal })
+export const addClinicRoom = (id: string, body: NewRoomInput) => api.post<{ data: ApiRoom }>(`/api/clinics/${encodeURIComponent(id)}/rooms`, body)

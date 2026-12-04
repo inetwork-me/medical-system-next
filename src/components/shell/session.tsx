@@ -65,7 +65,7 @@ async function fetchSession(): Promise<SessionUser> {
     if (grant) access.settings[section] = grant
     else delete access.settings[section]
   }
-  writeSignedIn({ user: String(cur.user.id), roles: cur.user.roles, access, at: new Date().toISOString(), held: cur.user.permissions })
+  writeSignedIn({ user: String(cur.user.id), roles: cur.user.roles, access, at: new Date().toISOString(), held: cur.user.permissions, modules: cur.modules ? { hiddenModules: cur.modules.hidden_modules, hiddenTabs: cur.modules.hidden_tabs } : undefined })
   return toSessionUser(cur)
 }
 

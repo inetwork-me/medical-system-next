@@ -2,9 +2,9 @@
 
 import * as React from "react"
 
-import { ApiError, cancelModuleSchedule, getBranchModules, putModule, putModuleTab, type ApiModuleKey, type ApiModuleRow, type ModuleStateInput } from "@/lib/api"
+import { ApiError, cancelModuleSchedule, getBranchModules, getCurrentUser, putModule, putModuleTab, type ApiModuleKey, type ApiModuleRow, type ModuleStateInput } from "@/lib/api"
 import { MODULE_FALLBACKS, moduleById, type ModuleId } from "@/config/modules"
-import { readSignedIn } from "@/lib/permissions"
+import { readSignedIn, setSignedInModules } from "@/lib/permissions"
 import { useAuthMode } from "@/components/shell/session"
 import type { Bi } from "@/lib/mock/bi"
 import { OPEN_ITEMS, TONIGHT, type BranchModules } from "./data"
@@ -174,6 +174,11 @@ export function useModulesSource(ref: string | null): ModulesSource {
       if (!api) return { ok: false, kind: "failed" }
       try {
         replaceRow(toRow((await call(api.branchId)).data))
+        // The menu reads the session's switches: take the new ones now, so it updates without a reload (a failed read keeps the old).
+        getCurrentUser().then(
+          (c) => c.modules && setSignedInModules({ hiddenModules: c.modules.hidden_modules, hiddenTabs: c.modules.hidden_tabs }),
+          () => {}
+        )
         return { ok: true }
       } catch (e) {
         return failure(e)

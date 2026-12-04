@@ -36,6 +36,8 @@ export type ApiPlanUsage = {
   sms: { used: number; quota: number }
   whatsapp: { used: number; quota: number }
   storage_gb: { used: number; quota: number }
+  /** False while the plan's SMS, WhatsApp and storage figures are not confirmed (D58). */
+  figures_confirmed: boolean
 }
 
 export type PlanData = {

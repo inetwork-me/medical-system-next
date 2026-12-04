@@ -131,7 +131,7 @@ function PlanBody({
   onDownload: (i: SubInvoice) => void
 }) {
   const { t, b, l, n, dates } = useUserText()
-  const { users, branches, sms, whatsapp, storageGb } = view
+  const { users, branches, sms, whatsapp, storageGb, figuresConfirmed } = view
   // Counters whose providers are not connected: the real session says so under the bar (D49).
   const bars: [string, number, number, string, string?][] = [
     [t("plan.users"), users.used, users.limit, t("plan.of", { used: n(users.used), max: n(users.limit) })],
@@ -165,6 +165,7 @@ function PlanBody({
         <div className="flex flex-col gap-4">
           {bars.map(([label, used, max, text, note]) => {
             const warn = max > 0 && used / max > USAGE_WARN && label === t("plan.sms")
+            const tbc = !figuresConfirmed && [t("plan.sms"), t("plan.whatsapp"), t("plan.storage")].includes(label)
             return (
               <div key={label} className="flex flex-col gap-1.5">
                 <span className="flex items-center justify-between gap-3 text-sm text-foreground">
@@ -174,6 +175,7 @@ function PlanBody({
                 <span className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={label} aria-valuenow={used} aria-valuemax={max}>
                   <span className={cn("block h-full rounded-full", warn ? "bg-warning" : "bg-primary")} style={{ width: `${max > 0 ? Math.min(100, (used / max) * 100) : 0}%` }} />
                 </span>
+                {tbc && <span className="text-xs text-warning-soft-foreground">{t("plan.figureTbc")}</span>}
                 {note && <span className="text-xs text-muted-foreground">{note}</span>}
               </div>
             )

@@ -4,6 +4,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
+import { EmptyState, SkeletonCard } from "@/components/ds/states"
 import { Icon } from "@/components/ds/icon"
 import { Field } from "@/components/ds/field"
 import { DatePicker } from "@/components/ds/pickers"
@@ -19,11 +20,11 @@ import { RadioGroup } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { shiftRange } from "../booking"
-import { CLINICS_TODAY, WEEKDAYS, type BookingRules, type Clinic, type Closure, type Weekday } from "../data"
+import { WEEKDAYS, type BookingRules, type Closure, type Weekday } from "../data"
 import { SwitchCard } from "../parts"
-import { updateClinic } from "../store"
 import { useClinicText } from "../text"
-import { ClinicPage, useCurrentClinic } from "./frame"
+import { ClinicPage, useCurrentClinic, useMarkHoursDone } from "./frame"
+import { useSchedule, type ScheduleSource } from "./schedule-source"
 
 /**
  * Clinic page · Schedule: Opening hours (per day: switch · shift chips · Add shift; Copy to all days), Booking rules
@@ -32,19 +33,49 @@ import { ClinicPage, useCurrentClinic } from "./frame"
  */
 export function ClinicSchedule() {
   const c = useCurrentClinic()
+  const src = useSchedule(c, useMarkHoursDone())
+  const t = useTranslations("clinics.schedule")
+  const tc = useTranslations("common.actions")
   return (
     <ClinicPage>
-      <div className="@container/sc">
-        <div className="grid grid-cols-1 gap-4 @xl/sc:grid-cols-2 @5xl/sc:grid-cols-[minmax(0,1fr)_22.5rem] @5xl/sc:items-start @5xl/sc:gap-6">
-          <Hours clinic={c} className="@xl/sc:col-span-2 @5xl/sc:col-span-1" />
-          <div className="contents @5xl/sc:flex @5xl/sc:flex-col @5xl/sc:gap-6">
-            <Rules clinic={c} className="@xl/sc:self-start @5xl/sc:self-stretch" />
-            <Closures clinic={c} className="@xl/sc:self-start @5xl/sc:self-stretch" />
+      {src.state === "loading" ? (
+        <div className="grid gap-4" role="status" aria-label={t("loading")}>
+          <SkeletonCard />
+          <SkeletonCard />
+        </div>
+      ) : src.state === "error" ? (
+        <div className="rounded-xl border bg-card">
+          <EmptyState
+            icon="danger"
+            title={t("loadFailed")}
+            description={t("loadFailedText")}
+            className="py-10"
+            actions={
+              <Button variant="outline" size="sm" onClick={src.reload}>
+                {tc("tryAgain")}
+              </Button>
+            }
+          />
+        </div>
+      ) : (
+        <div className="@container/sc">
+          <div className="grid grid-cols-1 gap-4 @xl/sc:grid-cols-2 @5xl/sc:grid-cols-[minmax(0,1fr)_22.5rem] @5xl/sc:items-start @5xl/sc:gap-6">
+            <Hours src={src} className="@xl/sc:col-span-2 @5xl/sc:col-span-1" />
+            <div className="contents @5xl/sc:flex @5xl/sc:flex-col @5xl/sc:gap-6">
+              <Rules src={src} className="@xl/sc:self-start @5xl/sc:self-stretch" />
+              <Closures src={src} className="@xl/sc:self-start @5xl/sc:self-stretch" />
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </ClinicPage>
   )
+}
+
+/** A change that the API refused: the control is already back at its saved value. */
+function useSaveFailed() {
+  const t = useTranslations("clinics.schedule")
+  return React.useCallback((retry: () => void) => toast.error(t("saveFailed"), { description: t("saveFailedText"), retry }), [t])
 }
 
 /* ================================================================== opening hours */
@@ -52,18 +83,18 @@ export function ClinicSchedule() {
 const fmt = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`
 const TIMES = Array.from({ length: 36 }, (_, i) => 6 * 60 + i * 30) // 06:00 → 23:30
 const DEFAULT_SHIFTS = ["08:00–14:00", "16:00–22:00"]
-const sortShifts = (s: string[]) => [...s].sort((a, b) => shiftRange(a)[0] - shiftRange(b)[0])
 
-function Hours({ clinic: c, className }: { clinic: Clinic; className?: string }) {
+function Hours({ src, className }: { src: ScheduleSource; className?: string }) {
   const t = useTranslations("clinics.hours")
-  const setDay = (day: Weekday, shifts: string[]) => updateClinic(c.key, (x) => ({ hours: { ...x.hours, [day]: sortShifts(shifts) } }))
-  const copyAll = () => {
-    const source = WEEKDAYS.find((d) => c.hours[d].length)
-    if (!source) return
-    const next = { ...c.hours }
-    for (const d of WEEKDAYS) if (next[d].length) next[d] = [...c.hours[source]]
-    updateClinic(c.key, { hours: next })
-    toast.success(t("copied"), { description: t("copiedText", { day: t(`days.${source}`) }) })
+  const failed = useSaveFailed()
+  const edit = src.canEdit
+  const setDay = async (day: Weekday, shifts: string[]) => {
+    if (!(await src.setDay(day, shifts))) failed(() => void setDay(day, shifts))
+  }
+  const copyAll = async () => {
+    const source = await src.copyAll()
+    if (source === false) failed(() => void copyAll())
+    else if (source) toast.success(t("copied"), { description: t("copiedText", { day: t(`days.${source}`) }) })
   }
   return (
     <Widget
@@ -71,7 +102,7 @@ function Hours({ clinic: c, className }: { clinic: Clinic; className?: string })
       description={t("text")}
       className={cn("gap-2 p-4 md:p-5", className)}
       action={
-        <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={copyAll}>
+        <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => void copyAll()} disabled={!edit}>
           <Icon name="copy" size={16} />
           {t("copy")}
         </Button>
@@ -79,13 +110,13 @@ function Hours({ clinic: c, className }: { clinic: Clinic; className?: string })
     >
       <ul className="flex flex-col divide-y">
         {WEEKDAYS.map((day) => {
-          const shifts = c.hours[day]
+          const shifts = src.hours[day]
           const open = shifts.length > 0
           const label = t(`days.${day}`)
           return (
             <li key={day} className="flex flex-col gap-3 py-3 @lg/widget:flex-row @lg/widget:items-center">
               <div className="flex items-center gap-2.5 @lg/widget:w-42.5 @lg/widget:shrink-0">
-                <Switch checked={open} onCheckedChange={(v) => setDay(day, v ? DEFAULT_SHIFTS : [])} aria-label={t("dayToggle", { day: label })} />
+                <Switch checked={open} onCheckedChange={(v) => void setDay(day, v ? DEFAULT_SHIFTS : [])} disabled={!edit} aria-label={t("dayToggle", { day: label })} />
                 <span className={cn("text-sm font-medium", !open && "text-muted-foreground")}>{label}</span>
               </div>
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
@@ -95,17 +126,21 @@ function Hours({ clinic: c, className }: { clinic: Clinic; className?: string })
                       <span key={s} className="inline-flex h-7 items-center gap-1.5 rounded-md border bg-card ps-2.5 pe-1 text-xs font-medium tabular-nums">
                         <Icon name="clock" size={14} className="text-muted-foreground" />
                         <bdi dir="ltr">{s}</bdi>
+                        {edit ? (
                         <button
                           type="button"
-                          onClick={() => setDay(day, shifts.filter((x) => x !== s))}
+                          onClick={() => void setDay(day, shifts.filter((x) => x !== s))}
                           aria-label={t("removeShift", { shift: s })}
                           className="flex size-5 cursor-pointer items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
                         >
                           <Icon name="close-circle" size={14} />
                         </button>
+                        ) : (
+                          <span className="w-1" />
+                        )}
                       </span>
                     ))}
-                    <AddShift shifts={shifts} onAdd={(s) => setDay(day, [...shifts, s])} />
+                    {edit && <AddShift shifts={shifts} onAdd={(s) => void setDay(day, [...shifts, s])} />}
                   </>
                 ) : (
                   <span className="text-sm text-muted-foreground">{t("closed")}</span>
@@ -194,14 +229,17 @@ const VISIT = [10, 15, 20, 25, 30, 40, 45, 60]
 const GAP = [0, 5, 10, 15]
 const AHEAD = [7, 14, 30, 60, 90]
 
-function Rules({ clinic: c, className }: { clinic: Clinic; className?: string }) {
+function Rules({ src, className }: { src: ScheduleSource; className?: string }) {
   const t = useTranslations("clinics.rules")
-  const set = (patch: Partial<BookingRules>) => updateClinic(c.key, (x) => ({ rules: { ...x.rules, ...patch } }))
-  const r = c.rules
+  const failed = useSaveFailed()
+  const set = async (patch: Partial<BookingRules>) => {
+    if (!(await src.setRules(patch))) failed(() => void set(patch))
+  }
+  const r = src.rules
   const pick = (label: string, value: number, options: number[], text: (n: number) => string, key: keyof BookingRules) => (
     <Field label={label}>
       {(p) => (
-        <Select value={String(value)} onValueChange={(v) => set({ [key]: Number(v) })}>
+        <Select value={String(value)} onValueChange={(v) => void set({ [key]: Number(v) })} disabled={!src.canEdit}>
           <SelectTrigger {...p} className="w-full">
             <SelectValue />
           </SelectTrigger>
@@ -223,12 +261,13 @@ function Rules({ clinic: c, className }: { clinic: Clinic; className?: string })
         {pick(t("gap"), r.gapMin, GAP, (n) => t("minutes", { n }), "gapMin")}
       </div>
       {pick(t("ahead"), r.maxDaysAhead, AHEAD, (n) => t("aheadValue", { n }), "maxDaysAhead")}
-      <SwitchCard label={t("online")} hint={t("onlineText")} checked={r.online} onCheckedChange={(v) => set({ online: v })} />
+      <SwitchCard label={t("online")} hint={t("onlineText")} checked={r.online} onCheckedChange={(v) => void set({ online: v })} disabled={!src.canEdit} />
       <SwitchCard
         label={t("walkIns")}
         hint={r.walkIns ? t("walkInsText", { n: r.walkInsPerHour }) : t("walkInsOff")}
         checked={r.walkIns}
-        onCheckedChange={(v) => set({ walkIns: v })}
+        onCheckedChange={(v) => void set({ walkIns: v })}
+        disabled={!src.canEdit}
       />
     </Widget>
   )
@@ -236,21 +275,23 @@ function Rules({ clinic: c, className }: { clinic: Clinic; className?: string })
 
 /* ================================================================== closures */
 
-function Closures({ clinic: c, className }: { clinic: Clinic; className?: string }) {
+function Closures({ src, className }: { src: ScheduleSource; className?: string }) {
   const t = useTranslations("clinics.closures")
   const { b, dates } = useClinicText()
   const [adding, setAdding] = React.useState(false)
-  const list = c.closures.filter((x) => x.date >= CLINICS_TODAY).sort((a, z) => a.date.localeCompare(z.date))
+  const list = src.closures
   return (
     <Widget
       title={t("title")}
       description={t("text")}
       className={cn("gap-2 p-4 md:p-5", className)}
       action={
-        <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => setAdding(true)}>
-          <Icon name="add" size={16} />
-          {t("add")}
-        </Button>
+        src.canEdit ? (
+          <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => setAdding(true)}>
+            <Icon name="add" size={16} />
+            {t("add")}
+          </Button>
+        ) : undefined
       }
     >
       {list.length === 0 ? (
@@ -268,7 +309,7 @@ function Closures({ clinic: c, className }: { clinic: Clinic; className?: string
           ))}
         </ul>
       )}
-      {adding && <AddClosureDialog clinic={c} onOpenChange={setAdding} />}
+      {adding && <AddClosureDialog src={src} onOpenChange={setAdding} />}
     </Widget>
   )
 }
@@ -276,21 +317,28 @@ function Closures({ clinic: c, className }: { clinic: Clinic; className?: string
 const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
 /** Add closure (not in the design; built on the DS dialog): date · reason · whole / half day. */
-function AddClosureDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChange: (o: boolean) => void }) {
+function AddClosureDialog({ src, onOpenChange }: { src: ScheduleSource; onOpenChange: (o: boolean) => void }) {
   const t = useTranslations("clinics.closures")
   const { dates } = useClinicText()
   const [date, setDate] = React.useState<Date | undefined>()
   const [reason, setReason] = React.useState("")
   const [kind, setKind] = React.useState<Closure["kind"]>("holiday")
+  const failed = useSaveFailed()
   const [tried, setTried] = React.useState(false)
+  const [taken, setTaken] = React.useState<string | null>(null)
+  const [busy, setBusy] = React.useState(false)
   const iso = date ? isoOf(date) : ""
-  const exists = !!iso && c.closures.some((x) => x.date === iso)
+  const exists = !!iso && (src.closures.some((x) => x.date === iso) || taken === iso)
   const error = tried && !date ? t("required") : exists ? t("exists") : undefined
-  const confirm = () => {
+  const confirm = async () => {
     setTried(true)
-    if (!date || exists) return
+    if (!date || exists || busy) return
     const text = reason.trim() || (kind === "halfDay" ? t("halfDay") : t("holiday"))
-    updateClinic(c.key, (x) => ({ closures: [...x.closures, { date: iso, reason: { en: text, ar: text }, kind }] }))
+    setBusy(true)
+    const res = await src.addClosure({ date: iso, reason: { en: text, ar: text }, kind })
+    setBusy(false)
+    if (res === "exists") return setTaken(iso)
+    if (res === "failed") return failed(() => void confirm())
     onOpenChange(false)
     toast.success(t("toast"), { description: t("toastText", { date: dates.short(iso) }) })
   }
@@ -306,7 +354,11 @@ function AddClosureDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenC
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={confirm}>{t("confirm")}</Button>}
+      primary={
+        <Button onClick={() => void confirm()} disabled={busy}>
+          {t("confirm")}
+        </Button>
+      }
     >
       <Field label={t("date")} required error={error}>
         {(p) => <DatePicker {...p} value={date} onChange={setDate} placeholder="dd/mm/yyyy" />}

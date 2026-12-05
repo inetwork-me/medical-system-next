@@ -18,12 +18,19 @@ import { Button } from "@/components/ui/button"
 import { isSettingUp, type Clinic } from "../data"
 import { CLINIC_TABS, clinicHref, type ClinicTab } from "../href"
 import { useClinicText } from "../text"
+import { useDoctorCount, useForgetDoctorCount } from "./doctors-source"
 import { useClinicPage } from "./source"
 
 /** The clinic tabs that run on the API; the others stay visible, switched off and labelled on the real session (D49). */
-const LIVE_TABS: readonly ClinicTab[] = ["overview", "rooms", "services"]
+const LIVE_TABS: readonly ClinicTab[] = ["overview", "doctors", "rooms", "services", "schedule"]
 
-const Ctx = React.createContext<{ clinic: Clinic; tab: ClinicTab } | null>(null)
+const Ctx = React.createContext<{ clinic: Clinic; tab: ClinicTab; setHoursDone: (done: boolean) => void } | null>(null)
+
+/** The Schedule tab tells the frame when the clinic has hours or no longer has any, so the checklist and the setting-up banner follow at once (CLN-05). */
+export function useMarkHoursDone(): (done: boolean) => void {
+  const c = React.useContext(Ctx)
+  return c ? c.setHoursDone : () => {}
+}
 
 /** The clinic of the current clinic page (inside ClinicFrame). */
 export function useCurrentClinic(): Clinic {
@@ -68,7 +75,14 @@ export function ClinicFrame({ children }: { children: React.ReactNode }) {
   const { b } = useClinicText()
   const { state, clinic, reload } = useClinicPage(useClinicKey())
   const tab = useSegmentTab()
-  const value = React.useMemo(() => (clinic ? { clinic, tab } : null), [clinic, tab])
+  // The Doctors tab count follows an add or a remove made on its page; leaving the clinic forgets it.
+  useForgetDoctorCount(clinic?.key ?? "")
+  const [hoursDone, setHoursDone] = React.useState<{ key: string; done: boolean } | null>(null)
+  const value = React.useMemo(() => {
+    if (!clinic) return null
+    const marked = clinic.live && hoursDone?.key === clinic.key ? { ...clinic, live: { ...clinic.live, checklist: { ...clinic.live.checklist, hours: hoursDone.done } } } : clinic
+    return { clinic: marked, tab, setHoursDone: (done: boolean) => setHoursDone({ key: clinic.key, done }) }
+  }, [clinic, tab, hoursDone])
 
   // The clinic loads first; the tabs are drawn when it has landed.
   if (state === "loading") {
@@ -122,13 +136,14 @@ export function ClinicFrame({ children }: { children: React.ReactNode }) {
     )
   }
 
-  const name = b(clinic.name)
+  const shown = value?.clinic ?? clinic
+  const name = b(shown.name)
   const crumbs = [{ label: tn("clinics"), href: "/clinics" }]
   if (tab === "settings") crumbs.push({ label: name, href: clinicHref(clinic.key) })
   return (
     <Ctx.Provider value={value}>
       <PageTitle title={name} crumbs={crumbs} back="/clinics" />
-      <MobileBar clinic={clinic} />
+      <MobileBar clinic={shown} />
       {children}
     </Ctx.Provider>
   )
@@ -214,6 +229,7 @@ function MobileBar({ clinic }: { clinic: Clinic }) {
 
 /** Clinic tabs: muted track, active = card pill + shadow-xs (text only). Scrolls on mobile; the active tab scrolls into view. */
 function ClinicTabs({ active, clinic }: { active: ClinicTab; clinic: Clinic }) {
+  const doctorCount = useDoctorCount(clinic.key, clinic.live?.doctors ?? 0)
   const t = useTranslations("clinics.page")
   const activeRef = React.useRef<HTMLAnchorElement>(null)
   const navRef = React.useRef<HTMLElement>(null)
@@ -232,7 +248,7 @@ function ClinicTabs({ active, clinic }: { active: ClinicTab; clinic: Clinic }) {
       <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
         {CLINIC_TABS.map((key) => {
           const on = key === active
-          const label = key === "doctors" ? t("tabs.doctors", { n: clinic.live ? clinic.live.doctors : clinic.doctors.length }) : t(`tabs.${key}`)
+          const label = key === "doctors" ? t("tabs.doctors", { n: clinic.live ? doctorCount : clinic.doctors.length }) : t(`tabs.${key}`)
           // On the real session only some tabs are on the API: the others stay visible, switched off and labelled (D49).
           if (clinic.live && !LIVE_TABS.includes(key) && !on) {
             return (

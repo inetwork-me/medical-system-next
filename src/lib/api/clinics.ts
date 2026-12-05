@@ -186,6 +186,79 @@ export const setClinicServiceActive = (clinic: string, service: number, active: 
 export const saveClinicServicePrices = (clinic: string, service: number, prices: ApiPrices, appliesFrom: string) =>
   api.put<{ data: ApiClinicService }>(`${servicesPath(clinic)}/${service}/prices`, { ...prices, applies_from: appliesFrom })
 
+/* ---- Schedule (CLN-05): /api/clinics/{id}/schedule, /schedule/hours, /booking-rules, /closures ---- */
+
+/** A day of the week, 0 (Sunday) to 6 (Saturday), with its shifts as `HH:MM`; no shift means closed. */
+export type ApiScheduleDay = { weekday: number; shifts: { start: string; end: string }[] }
+export type ApiBookingRules = {
+  slot_minutes: number
+  gap_minutes: number
+  max_days_ahead: number
+  online_booking: boolean
+  walk_ins: boolean
+  /** Read only: the page has no field for it yet. */
+  walk_ins_per_hour: number
+}
+export type ApiClosure = { id: number; date: string; reason: string; kind: "half_day" | "holiday" }
+export type ApiSchedule = { days: ApiScheduleDay[]; rules: ApiBookingRules; closures: ApiClosure[] }
+/** The fields of PATCH /booking-rules; send only what changed. */
+export type ApiBookingRulesChange = Partial<Pick<ApiBookingRules, "slot_minutes" | "gap_minutes" | "max_days_ahead" | "online_booking" | "walk_ins">>
+export type NewClosureInput = { date: string; reason: string | null; kind: "half_day" | "holiday" }
+
+const clinicPath = (clinic: string) => `/api/clinics/${encodeURIComponent(clinic)}`
+
+export const getClinicSchedule = (clinic: string, signal?: AbortSignal) => api.get<{ data: ApiSchedule }>(`${clinicPath(clinic)}/schedule`, { signal })
+export const saveClinicHours = (clinic: string, days: ApiScheduleDay[]) => api.put<{ data: { days: ApiScheduleDay[] } }>(`${clinicPath(clinic)}/schedule/hours`, { days })
+export const saveClinicBookingRules = (clinic: string, change: ApiBookingRulesChange) => api.patch<{ data: ApiBookingRules }>(`${clinicPath(clinic)}/booking-rules`, change)
+export const addClinicClosure = (clinic: string, body: NewClosureInput) => api.post<{ data: ApiClosure }>(`${clinicPath(clinic)}/closures`, body)
+
+/* ---- Doctors of a clinic (CLN-06): /api/clinics/{id}/doctors ---- */
+
+export type ApiClinicDoctorRole = "specialist" | "consultant" | "resident"
+export type ApiClinicDoctorDays = "sun_tue_thu" | "sun_thu" | "sat_wed" | "mon_wed"
+export type ApiClinicDoctorHours = "16:00-22:00" | "08:00-16:00" | "14:00-22:00" | "08:00-14:00"
+
+/** `today`, `month_visits` and `rating` are null until their sources exist; `days`/`hours` are null for a doctor linked before these were picked. */
+export type ApiClinicDoctor = {
+  id: number
+  name_en: string
+  name_ar: string
+  initials: string
+  role: ApiClinicDoctorRole
+  room: string | null
+  days: ApiClinicDoctorDays | null
+  hours: ApiClinicDoctorHours | null
+  starts_on: string | null
+  starts_tomorrow: boolean
+  today: null
+  month_visits: number | null
+  rating: number | null
+}
+export type ApiClinicDoctorCandidate = {
+  id: number
+  name_en: string
+  name_ar: string
+  initials: string
+  specialty: { name_en: string; name_ar: string } | null
+}
+export type NewClinicDoctorInput = {
+  doctor_id: number
+  role: ApiClinicDoctorRole
+  room: string | null
+  days: ApiClinicDoctorDays
+  hours: ApiClinicDoctorHours
+}
+
+const clinicDoctorsPath = (clinic: string) => `/api/clinics/${encodeURIComponent(clinic)}/doctors`
+
+export const listClinicDoctors = (clinic: string, signal?: AbortSignal) =>
+  api.get<{ data: ApiClinicDoctor[]; meta: { total: number } }>(clinicDoctorsPath(clinic), { signal })
+export const listClinicDoctorCandidates = (clinic: string, signal?: AbortSignal) =>
+  api.get<{ data: ApiClinicDoctorCandidate[]; meta: { total: number } }>(`/api/clinics/${encodeURIComponent(clinic)}/doctor-candidates`, { signal })
+export const addClinicDoctor = (clinic: string, body: NewClinicDoctorInput) => api.post<{ data: ApiClinicDoctor }>(clinicDoctorsPath(clinic), body)
+export const removeClinicDoctor = (clinic: string, doctor: number) => api.delete<{ data: { id: number } }>(`${clinicDoctorsPath(clinic)}/${doctor}`)
+export const restoreClinicDoctor = (clinic: string, doctor: number) => api.post<{ data: ApiClinicDoctor }>(`${clinicDoctorsPath(clinic)}/${doctor}/restore`)
+
 /* ---- Price list of all clinics (CLN-09): GET /api/clinics/services and /api/clinics/services/export ---- */
 
 /** A service of the all-clinics list: the clinic's service plus its clinic. Edits use the clinic's own routes above. */

@@ -777,6 +777,18 @@
       "another": "Add another patient",
       "list": "Back to patients list",
       "open": "Open patient file"
+    },
+    "saving": "Creating…",
+    "saveFailed": "The patient couldn't be saved. Check your connection and try again.",
+    "saveForbidden": "You don't have permission to register patients.",
+    "noAccess": {
+      "title": "You can't register patients",
+      "text": "Ask an administrator to give your role this permission."
+    },
+    "load": {
+      "loading": "Loading the form…",
+      "failed": "The form couldn't load.",
+      "retry": "Try again"
     }
   },
   "merge": {

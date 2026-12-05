@@ -31,13 +31,13 @@ import { EmptyState } from "@/components/ds/states"
 import { StatCard } from "@/components/ds/stat-card"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { ChoiceCard, ChoiceGroup } from "@/modules/messages/parts"
+import { GroupTabs } from "./group-tabs"
 
 type Load = { state: "loading" } | { state: "error" } | { state: "missing" } | { state: "ready"; group: OwnerGroupDetail }
 
@@ -200,16 +200,7 @@ export function GroupPage({ id }: { id: string }) {
         </Button>
       </header>
 
-      <div role="tablist" aria-label={t("tabs")} className="flex gap-1 border-b">
-        <button type="button" role="tab" aria-selected="true" className="-mb-px border-b-2 border-primary px-3 py-2 text-sm font-medium text-foreground">
-          {t("tabOverview")}
-        </button>
-        <UnavailableTip>
-          <button type="button" role="tab" aria-selected="false" disabled aria-disabled="true" className="cursor-not-allowed px-3 py-2 text-sm font-medium text-muted-foreground opacity-60">
-            {t("tabStaff")}
-          </button>
-        </UnavailableTip>
-      </div>
+      <GroupTabs id={g.id} active="overview" />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard icon={g.status === "active" ? "tick-circle" : "pause-circle"} tile={g.status === "active" ? "success" : "warning"} label={t("cardStatus")} value={tg(`status.${g.status}`)} />

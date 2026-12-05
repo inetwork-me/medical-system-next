@@ -53,7 +53,14 @@ export function RenewDialog({
   type?: CredentialType
   onOpenChange: (o: boolean) => void
   /** Real session (DOC-03): the credential comes from the board and Save calls the API; `onRenewed` reloads the board. */
-  live?: { number: string; expires: string; name: Bi; onRenewed: () => void }
+  live?: {
+    number: string
+    expires: string
+    name: Bi
+    onRenewed: () => void
+    /** The credential the doctor already holds of a type (the doctor page), so Add shows it and replaces it (D80). */
+    lookup?: (type: CredentialType) => { number: string; expires: string; issuer: Bi } | undefined
+  }
 }) {
   const t = useTranslations("doctors.renew")
   const tn = useTranslations("doctors.creds.name")
@@ -61,9 +68,12 @@ export function RenewDialog({
   const mockDoctor = useDoctors().find((x) => x.key === doctorKey)
   const today = live ? isoOf(new Date()) : DOCTORS_TODAY
   const [kind, setKind] = React.useState<CredentialType>(type ?? "acls")
-  const cur: Pick<Credential, "number" | "expires" | "issuer" | "required" | "fileName"> | undefined = live
-    ? { number: live.number, expires: live.expires, issuer: ISSUERS[DEFAULT_ISSUER[kind]], required: true }
-    : mockDoctor?.credentials.find((c) => c.type === kind)
+  const liveCur = (k: CredentialType) => {
+    const held = live?.lookup?.(k)
+    if (live?.lookup) return held ? { number: held.number, expires: held.expires, issuer: held.issuer.en ? held.issuer : ISSUERS[DEFAULT_ISSUER[k]], required: true } : undefined
+    return live ? { number: live.number, expires: live.expires, issuer: ISSUERS[DEFAULT_ISSUER[k]], required: true } : undefined
+  }
+  const cur: Pick<Credential, "number" | "expires" | "issuer" | "required" | "fileName"> | undefined = live ? liveCur(kind) : mockDoctor?.credentials.find((c) => c.type === kind)
   const [number, setNumber] = React.useState(cur?.number ?? "")
   const [expiry, setExpiry] = React.useState<Date | undefined>(cur ? dateOf(plusYears(cur.expires < today ? today : cur.expires, 2)) : undefined)
   const [issuer, setIssuer] = React.useState(() => (cur ? cur.issuer.en : ISSUERS[DEFAULT_ISSUER[kind]].en))
@@ -83,9 +93,10 @@ export function RenewDialog({
     setBusy(true)
     setServer({})
     try {
-      await renewCredential(Number(doctorKey), kind, { number: number.trim(), expires: iso, issuer: ISSUER_KEYS[Math.max(0, ISSUERS.findIndex((x) => x.en === issuer))], file: file?.raw ?? null })
+      const done = await renewCredential(Number(doctorKey), kind, { number: number.trim(), expires: iso, issuer: ISSUER_KEYS[Math.max(0, ISSUERS.findIndex((x) => x.en === issuer))], file: file?.raw ?? null })
       onOpenChange(false)
-      toast.success(t("toast", { name }), { description: t("toastText", { date: dates.short(iso) }) })
+      // Add of a type the doctor already holds replaces it: the answer says whether it was a renewal.
+      toast.success(t(done.data.added ? "added" : "toast", { name }), { description: t(done.data.added ? "addedText" : "toastText", { date: dates.short(iso) }) })
       live.onRenewed()
     } catch (e) {
       // The dialog stays open with what was typed.
@@ -143,7 +154,7 @@ export function RenewDialog({
               onValueChange={(v) => {
                 const k = v as CredentialType
                 setKind(k)
-                const c = mockDoctor?.credentials.find((x) => x.type === k)
+                const c = live ? liveCur(k) : mockDoctor?.credentials.find((x) => x.type === k)
                 setNumber(c?.number ?? "")
                 setIssuer(c ? c.issuer.en : ISSUERS[DEFAULT_ISSUER[k]].en)
               }}

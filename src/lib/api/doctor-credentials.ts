@@ -35,7 +35,7 @@ export type ApiIssuer = "scfhs" | "moh" | "sha" | "aha" | "tawuniya" | "bupa"
 
 export type RenewCredentialInput = { number: string; expires: string; issuer: ApiIssuer; file: File | null }
 
-export type RenewedCredential = { doctor_id: number; type: ApiCredentialType; number: string; expires: string; days: number }
+export type RenewedCredential = { doctor_id: number; type: ApiCredentialType; number: string; expires: string; days: number; added: boolean }
 
 export type RemindResult = { doctors: number; reminders: number }
 
@@ -61,3 +61,37 @@ export const remindCredential = (doctorId: number, type: ApiCredentialType) =>
 export const remindAllCredentials = () => api.post<{ data: RemindResult }>("/api/doctors/credentials/remind-all")
 
 export const exportCredentials = (locale: "en" | "ar") => api.blob("/api/doctors/credentials/export", { query: { locale } })
+
+/** Doctor page · Credentials tab (DOC-10): one doctor's licences, CME cycle and privileges. */
+export type ApiTabCredential = {
+  type: ApiCredentialType
+  number: string
+  issuer_en: string | null
+  issuer_ar: string | null
+  issued: string | null
+  expires: string
+  /** Negative once expired. */
+  days: number
+  required: boolean
+  /** True when a scan is stored; the icon opens it. */
+  has_file: boolean
+}
+
+export type ApiCmeCourse = { id: number; name_en: string; name_ar: string; hours: number }
+
+export type ApiPrivilege = { id: number; name_en: string; name_ar: string; status: "approved" | "under_review" }
+
+export type DoctorCredentialsTab = {
+  doctor: { id: number; name_en: string; name_ar: string; initials: string; grade: "consultant" | "specialist" | "resident"; female: boolean }
+  /** In the fixed order: SCFHS, MOH, BLS, PALS, ACLS, Malpractice (only the ones the doctor holds). */
+  credentials: ApiTabCredential[]
+  cme: { cycle: number; required: number; earned: number; courses: ApiCmeCourse[] }
+  privileges: ApiPrivilege[]
+}
+
+export const getDoctorCredentials = (doctorId: number, signal?: AbortSignal) =>
+  api.get<{ data: DoctorCredentialsTab }>(`/api/doctors/${doctorId}/credentials`, { signal })
+
+/** The scan of one credential as a file; the caller opens it in a new tab. */
+export const getCredentialFile = (doctorId: number, type: ApiCredentialType) => api.blob(`/api/doctors/${doctorId}/credentials/${type}/file`)
+

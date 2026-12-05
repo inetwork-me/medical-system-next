@@ -12,19 +12,29 @@ import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { PageContainer, PageHeader } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
+import { useAuthMode } from "@/components/shell/session"
 import { Button } from "@/components/ui/button"
 import { DOCTORS_TODAY, employedOn, isBlocked, setupDone, type Doctor } from "../data"
 import { DOCTOR_TABS, bookHref, doctorHref, type DoctorTab } from "../href"
 import { useDoctor } from "../store"
 import { useDoctorText } from "../text"
+import type { Bi } from "@/lib/mock/bi"
 
-const Ctx = React.createContext<{ doctor: Doctor; tab: DoctorTab } | null>(null)
+/** `doctor` is null on the real session, where only the Credentials tab is on the API (the others keep the sample doctor, DOC-06). */
+const Ctx = React.createContext<{ doctor: Doctor | null; key: string; tab: DoctorTab } | null>(null)
 
 /** The doctor of the current doctor page (inside DoctorFrame). */
 export function useCurrentDoctor(): Doctor {
   const c = React.useContext(Ctx)
-  if (!c) throw new Error("useCurrentDoctor outside DoctorFrame")
+  if (!c?.doctor) throw new Error("useCurrentDoctor outside DoctorFrame")
   return c.doctor
+}
+
+/** The doctor id of the page (the sample key, or the API id on the real session). */
+export function useDoctorKey(): string {
+  const c = React.useContext(Ctx)
+  if (!c) throw new Error("useDoctorKey outside DoctorFrame")
+  return c.key
 }
 
 /** Active doctor tab (read from the route segment by the frame, which is the layout). */
@@ -47,9 +57,15 @@ export function DoctorFrame({ children }: { children: React.ReactNode }) {
   const t = useTranslations("doctors.page")
   const tn = useTranslations("shell.nav")
   const { b } = useDoctorText()
-  const doctor = useDoctor(useSearchParams().get("id") ?? "")
+  const id = useSearchParams().get("id") ?? ""
+  const doctor = useDoctor(id)
   const tab = useSegmentTab()
-  const value = React.useMemo(() => (doctor ? { doctor, tab } : null), [doctor, tab])
+  const live = useAuthMode() === "api"
+  const value = React.useMemo(() => (doctor ? { doctor, key: doctor.key, tab } : null), [doctor, tab])
+  const liveValue = React.useMemo(() => ({ doctor: null, key: id, tab }), [id, tab])
+
+  // Real session: the Credentials tab reads its own doctor from the API and draws its own header; the other tabs are not built yet.
+  if (live && tab === "credentials" && id) return <Ctx.Provider value={liveValue}>{children}</Ctx.Provider>
 
   if (!doctor) {
     return (
@@ -80,7 +96,7 @@ export function DoctorFrame({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       <PageTitle title={name} crumbs={crumbs} back="/doctors" />
-      <MobileBar doctor={doctor} />
+      <MobileBar name={doctor.name} doctorKey={doctor.key} />
       {children}
     </Ctx.Provider>
   )
@@ -88,11 +104,12 @@ export function DoctorFrame({ children }: { children: React.ReactNode }) {
 
 /** Page body of a doctor tab: tabs row (+ the tab's actions) and the content. */
 export function DoctorPage({ actions, className, children }: { actions?: React.ReactNode; className?: string; children: React.ReactNode }) {
-  const doctor = useCurrentDoctor()
+  const key = useDoctorKey()
   const tab = useDoctorTab()
+  const live = React.useContext(Ctx)?.doctor === null
   return (
     <PageContainer className={className}>
-      <PageHeader mobileTabsFirst tabs={<DoctorTabs active={tab} doctor={doctor} />} actions={actions} />
+      <PageHeader mobileTabsFirst tabs={<DoctorTabs active={tab} doctorKey={key} live={live} />} actions={actions} />
       {children}
     </PageContainer>
   )
@@ -122,7 +139,19 @@ export function OverviewActions() {
   )
 }
 
-function MobileBar({ doctor }: { doctor: Doctor }) {
+/** Header of a doctor page on the real session: the title with the doctor's name, and the mobile bar. */
+export function LiveDoctorHeader({ name, doctorKey }: { name: Bi; doctorKey: string }) {
+  const tn = useTranslations("shell.nav")
+  const { b } = useDoctorText()
+  return (
+    <>
+      <PageTitle title={b(name)} crumbs={[{ label: tn("doctors"), href: "/doctors" }]} back="/doctors" />
+      <MobileBar name={name} doctorKey={doctorKey} live />
+    </>
+  )
+}
+
+function MobileBar({ name, doctorKey, live }: { name: Bi; doctorKey: string; live?: boolean }) {
   const t = useTranslations("doctors.page")
   const { b } = useDoctorText()
   return (
@@ -132,9 +161,9 @@ function MobileBar({ doctor }: { doctor: Doctor }) {
           <Icon name="arrow-left" size={24} />
         </Link>
       </Button>
-      <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{b(doctor.name)}</h1>
-      <ActionMenu
-        title={b(doctor.name)}
+      <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{b(name)}</h1>
+      {!live && <ActionMenu
+        title={b(name)}
         trigger={
           <Button variant="ghost" size="icon" aria-label={t("more")}>
             <Icon name="more" size={20} />
@@ -142,18 +171,19 @@ function MobileBar({ doctor }: { doctor: Doctor }) {
         }
         groups={[
           [
-            { key: "schedule", icon: "calendar-2", label: t("tabs.schedule"), href: doctorHref(doctor.key, "schedule") },
-            { key: "settings", icon: "setting-2", label: t("tabs.settings"), href: doctorHref(doctor.key, "settings") },
+            { key: "schedule", icon: "calendar-2", label: t("tabs.schedule"), href: doctorHref(doctorKey, "schedule") },
+            { key: "settings", icon: "setting-2", label: t("tabs.settings"), href: doctorHref(doctorKey, "settings") },
           ],
         ]}
-      />
+      />}
     </div>
   )
 }
 
 /** Doctor tabs: muted track, active = card pill + shadow-xs (text only). Scrolls on mobile; the active tab scrolls into view. */
-function DoctorTabs({ active, doctor }: { active: DoctorTab; doctor: Doctor }) {
+function DoctorTabs({ active, doctorKey, live }: { active: DoctorTab; doctorKey: string; live: boolean }) {
   const t = useTranslations("doctors.page")
+  const tc = useTranslations("common.availability")
   const activeRef = React.useRef<HTMLAnchorElement>(null)
   const navRef = React.useRef<HTMLElement>(null)
   // Scroll only the tab strip (scrollIntoView would also scroll the page sideways in RTL).
@@ -171,11 +201,24 @@ function DoctorTabs({ active, doctor }: { active: DoctorTab; doctor: Doctor }) {
       <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
         {DOCTOR_TABS.map((key) => {
           const on = key === active
+          // Real session: only the Credentials tab is on the API; the others stay visible and switched off (D49).
+          if (live && !on) {
+            return (
+              <span
+                key={key}
+                aria-disabled="true"
+                title={tc("notAvailable")}
+                className="inline-flex h-8 shrink-0 cursor-not-allowed items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground opacity-50"
+              >
+                {t(`tabs.${key}`)}
+              </span>
+            )
+          }
           return (
             <Link
               key={key}
               ref={on ? activeRef : undefined}
-              href={doctorHref(doctor.key, key)}
+              href={doctorHref(doctorKey, key)}
               aria-current={on ? "page" : undefined}
               data-state={on ? "active" : "inactive"}
               className={cn(

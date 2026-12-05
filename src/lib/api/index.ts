@@ -44,3 +44,5 @@ export { cancelModuleSchedule, getBranchModules, putModule, putModuleTab } from 
 export type { ApiBranchModules, ApiModuleKey, ApiModuleRow, ApiModuleTab, ApiModulesBranch, ModuleOne, ModuleStateInput, ModulesPage } from "./modules.ts"
 export { addClinicClosure, getClinicSchedule, saveClinicBookingRules, saveClinicHours } from "./clinics.ts"
 export type { ApiBookingRules, ApiBookingRulesChange, ApiClosure, ApiSchedule, ApiScheduleDay, NewClosureInput } from "./clinics.ts"
+export { checkPatientDuplicates, createPatient, getPatientLists } from "./patients.ts"
+export type { ApiPatientCreated, ApiPatientLists, ApiPatientMatch, NewPatientInput } from "./patients.ts"

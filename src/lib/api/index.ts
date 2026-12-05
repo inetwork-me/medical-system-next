@@ -42,3 +42,5 @@ export { changeMyPassword, endMySession, getAccount, putAccount, uploadMyPhoto }
 export type { AccountAnswer, AccountInput, ApiAccount, ApiAccountSession, PasswordInput } from "./account.ts"
 export { cancelModuleSchedule, getBranchModules, putModule, putModuleTab } from "./modules.ts"
 export type { ApiBranchModules, ApiModuleKey, ApiModuleRow, ApiModuleTab, ApiModulesBranch, ModuleOne, ModuleStateInput, ModulesPage } from "./modules.ts"
+export { addClinicClosure, getClinicSchedule, saveClinicBookingRules, saveClinicHours } from "./clinics.ts"
+export type { ApiBookingRules, ApiBookingRulesChange, ApiClosure, ApiSchedule, ApiScheduleDay, NewClosureInput } from "./clinics.ts"

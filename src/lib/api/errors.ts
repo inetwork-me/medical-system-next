@@ -37,6 +37,9 @@ export type ApiErrorCode =
   | "open_items"
   | "last_tab"
   | "module_off"
+  | "branch_required"
+  | "not_invited"
+  | "group_suspended"
   | "validation"
   | "unauthenticated"
   | "forbidden"
@@ -79,6 +82,9 @@ const KNOWN: readonly string[] = [
   "open_items",
   "last_tab",
   "module_off",
+  "branch_required",
+  "not_invited",
+  "group_suspended",
 ]
 
 export class ApiError extends Error {
@@ -94,8 +100,10 @@ export class ApiError extends Error {
   readonly openItems?: number
   /** Field errors of a 422. */
   readonly fieldErrors?: Record<string, string[]>
+  /** The branches to pick from (422 branch_required, sign in as). */
+  readonly branches?: { id: number; name_en: string; name_ar: string }[]
 
-  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]> } = {}) {
+  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"] } = {}) {
     // The message is for developers and logs: the code, never text from the API.
     super(`API error ${status} ${code}`)
     this.name = "ApiError"
@@ -106,6 +114,7 @@ export class ApiError extends Error {
     this.triesLeft = extra.triesLeft
     this.openItems = extra.openItems
     this.fieldErrors = extra.fieldErrors
+    this.branches = extra.branches
   }
 }
 
@@ -131,7 +140,13 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
 
   const raw = b?.errors
   const fieldErrors = status === 422 && raw && typeof raw === "object" ? (raw as Record<string, string[]>) : undefined
-  return new ApiError(status, code, { retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors })
+  const branches = Array.isArray(b?.branches)
+    ? (b?.branches as unknown[]).flatMap((x) => {
+        const o = x && typeof x === "object" ? (x as Record<string, unknown>) : null
+        return o && typeof o.id === "number" && typeof o.name_en === "string" ? [{ id: o.id, name_en: o.name_en, name_ar: typeof o.name_ar === "string" ? o.name_ar : o.name_en }] : []
+      })
+    : undefined
+  return new ApiError(status, code, { retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches })
 }
 
 export const networkError = () => new ApiError(0, "network")

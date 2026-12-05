@@ -221,3 +221,73 @@ export async function getOwnerTask(id: string, task: string, signal?: AbortSigna
   const raw = await api.get<{ task: OwnerTask }>(`${groupUrl(id)}/tasks/${encodeURIComponent(task)}`, { signal })
   return raw.task
 }
+
+/** A group's staff page (OWN-05): GET/POST/PUT /api/admin/tenants/{id}/users, sign in as and its history (docs/api/owner-group-staff.md in the API repo). */
+export type OwnerStaffRole = { id: number; key: string; name_en: string; name_ar: string }
+export type OwnerStaffBranch = { id: number; key: string; name_en: string; name_ar: string; status: string }
+export type OwnerStaffStatus = "active" | "invited" | "deactivated"
+
+export type OwnerStaff = {
+  id: number
+  name_en: string
+  name_ar: string
+  email: string
+  status: OwnerStaffStatus
+  roles: OwnerStaffRole[]
+  /** True when the role works in every branch of the group (the list of branches is then empty). */
+  all_branches: boolean
+  branches: OwnerStaffBranch[]
+  last_active_at: string | null
+}
+
+type Page = { page: number; per_page: number; total: number; last_page: number }
+export type OwnerStaffList = { data: OwnerStaff[]; meta: Page }
+
+/** The only roles the owner gives. */
+export type OwnerInviteRole = "admin" | "director"
+
+/** GET /api/admin/tenants/{id}/users: 25 a page, newest first; search is a "contains" on names, email and mobile. 404: not_found. */
+export function listOwnerStaff(id: string, q: { search: string; page: number }, signal?: AbortSignal): Promise<OwnerStaffList> {
+  return api.get<OwnerStaffList>(`${groupUrl(id)}/users`, { query: { search: q.search.trim() || undefined, page: q.page > 1 ? q.page : undefined }, signal })
+}
+
+/** POST /api/admin/tenants/{id}/users: an invitation, never a password. 422: fieldErrors (email taken), user_limit_reached. 403: group_suspended. */
+export async function inviteOwnerStaff(id: string, input: { name: string; email: string; role: OwnerInviteRole }): Promise<{ person: OwnerStaff; mailed: boolean }> {
+  const raw = await api.post<{ data: OwnerStaff; mailed: boolean }>(`${groupUrl(id)}/users`, input)
+  return { person: raw.data, mailed: raw.mailed }
+}
+
+export type OwnerStaffAction = "deactivate" | "reactivate" | "resend_invite"
+
+/** PUT /api/admin/tenants/{id}/users/{userId}. 422: last_admin, not_invited, not_deactivated, already_deactivated. 403: group_suspended. */
+export async function changeOwnerStaff(id: string, userId: number, action: OwnerStaffAction): Promise<{ person: OwnerStaff; mailed: boolean | null }> {
+  const raw = await api.put<{ data: OwnerStaff; mailed?: boolean }>(`${groupUrl(id)}/users/${userId}`, { action })
+  return { person: raw.data, mailed: raw.mailed ?? null }
+}
+
+/**
+ * POST /api/admin/tenants/{id}/impersonate: a one-time code for the group's address, as the URL to open (the code is in the
+ * fragment). 422: branch_required (+ `branches`), fieldErrors for reason. 403: group_suspended. 404: not_found.
+ */
+export async function signInAsOwnerStaff(id: string, input: { user_id: number; branch_id: number | null; reason: string }): Promise<string> {
+  const raw = await api.post<{ redirect_url: string }>(`${groupUrl(id)}/impersonate`, { user_id: input.user_id, branch_id: input.branch_id ?? undefined, reason: input.reason })
+  return raw.redirect_url
+}
+
+export type OwnerSignInLog = {
+  id: number
+  at: string | null
+  ended_at: string | null
+  end_reason: string | null
+  owner: { id: number | null; name: string | null; email: string | null }
+  staff: { id: number | null; name_en: string; name_ar: string; email: string }
+  branch: { id: number; name_en: string; name_ar: string } | null
+  reason: string | null
+  ip: string | null
+}
+export type OwnerSignInLogList = { data: OwnerSignInLog[]; meta: Page }
+
+/** GET /api/admin/tenants/{id}/impersonation-logs: 25 a page, newest first. */
+export function listOwnerSignInLogs(id: string, page: number, signal?: AbortSignal): Promise<OwnerSignInLogList> {
+  return api.get<OwnerSignInLogList>(`${groupUrl(id)}/impersonation-logs`, { query: { page: page > 1 ? page : undefined }, signal })
+}

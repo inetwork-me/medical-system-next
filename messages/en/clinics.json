@@ -343,7 +343,8 @@
     "readyIn": "Cleaning · ready in {n} min",
     "closedText": "Closed while the clinic is paused",
     "empty": "No rooms yet",
-    "emptyText": "Add the clinic's rooms so they show on the live board."
+    "emptyText": "Add the clinic's rooms so they show on the live board.",
+    "failed": "The rooms could not be loaded."
   },
   "board": {
     "title": "Rooms board",
@@ -382,7 +383,8 @@
     "toast": "Room {n} added",
     "toastText": "It shows on the rooms board",
     "required": "Enter the room number",
-    "taken": "Room {n} already exists"
+    "taken": "Room {n} already exists",
+    "failed": "The room could not be added. Try again."
   },
   "settings": {
     "discard": "Discard",

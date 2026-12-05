@@ -21,7 +21,7 @@ import { useClinicText } from "../text"
 import { useClinicPage } from "./source"
 
 /** The clinic tabs that run on the API; the others stay visible, switched off and labelled on the real session (D49). */
-const LIVE_TABS: readonly ClinicTab[] = ["overview", "services"]
+const LIVE_TABS: readonly ClinicTab[] = ["overview", "rooms", "services"]
 
 const Ctx = React.createContext<{ clinic: Clinic; tab: ClinicTab } | null>(null)
 

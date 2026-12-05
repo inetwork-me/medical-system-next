@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { addClinicRoom, ApiError, getClinicRooms, type ApiRoom, type ApiRoomType } from "@/lib/api"
+import { addClinicRoom, ApiError, getClinicRooms, getRoomsBoard, type ApiBoardRoom, type ApiRoom, type ApiRoomType } from "@/lib/api"
 import type { Bi } from "@/lib/mock/bi"
 import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
 import type { Room, RoomStatus } from "./data"
@@ -91,4 +91,40 @@ export async function addRoom(key: string, number: string, type: ApiRoomType, eq
     if (e instanceof ApiError && e.status === 422 && e.fieldErrors?.number) return { ok: false, kind: "taken" }
     return { ok: false, kind: "failed" }
   }
+}
+
+export type BoardState = { state: "loading" | "error" | "ready"; rooms: ApiBoardRoom[]; reload: () => void }
+
+/** The Rooms board (CLN-10): one GET for every room of the branch, read again about once a minute (a failed refresh keeps the last tiles). */
+export function useRoomsBoard(enabled: boolean): BoardState {
+  const [attempt, setAttempt] = React.useState(0)
+  const [got, setGot] = React.useState<{ attempt: number; rooms: ApiBoardRoom[] } | { attempt: number; failed: true } | null>(null)
+
+  React.useEffect(() => {
+    if (!enabled) return
+    const ctl = new AbortController()
+    getRoomsBoard(ctl.signal).then(
+      (res) => setGot({ attempt, rooms: res.data }),
+      (e) => {
+        if (e instanceof DOMException && e.name === "AbortError") return
+        setGot((prev) => (prev && "rooms" in prev ? prev : { attempt, failed: true }))
+      }
+    )
+    return () => ctl.abort()
+  }, [enabled, attempt])
+
+  React.useEffect(() => {
+    if (!enabled) return
+    const id = window.setInterval(() => setAttempt((n) => n + 1), ROOMS_REFRESH_MS)
+    return () => window.clearInterval(id)
+  }, [enabled])
+
+  const reload = React.useCallback(() => {
+    setGot(null)
+    setAttempt((n) => n + 1)
+  }, [])
+
+  if (!got) return { state: "loading", rooms: [], reload }
+  if ("failed" in got) return { state: "error", rooms: [], reload }
+  return { state: "ready", rooms: got.rooms, reload }
 }

@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { useText } from "../profile/use-patient"
+import type { Bi } from "@/lib/mock/bi"
 import { OPTIONS, type AnyKey, type ErrorKey, type FullForm, type OptionKey, type PatientForm } from "./form"
 
 /**
@@ -23,6 +24,8 @@ export type FormCtxValue = {
   set: <K extends AnyKey>(k: K, v: FullForm[K]) => void
   touch: (k: AnyKey) => void
   error: (k: AnyKey) => ErrorKey | undefined
+  /** Lists from the API replace the sample ones (Register a patient on a real session). */
+  options?: Partial<Record<OptionKey, { value: string; label: Bi }[]>>
 }
 export const FormCtx = React.createContext<FormCtxValue | null>(null)
 export const useFormCtx = () => React.useContext(FormCtx)!
@@ -80,7 +83,7 @@ export function TextField({
 
 export function SelectField({ k, options, required, disabled }: { k: AnyKey; options: OptionKey; required?: boolean; disabled?: boolean }) {
   const t = useTranslations("patients.edit.fields")
-  const { form, set, touch } = useFormCtx()
+  const { form, set, touch, options: lists } = useFormCtx()
   const { b } = useText()
   return (
     <F k={k} required={required}>
@@ -97,7 +100,7 @@ export function SelectField({ k, options, required, disabled }: { k: AnyKey; opt
             <SelectValue placeholder={t("choose")} />
           </SelectTrigger>
           <SelectContent>
-            {OPTIONS[options].map((o) => (
+            {(lists?.[options] ?? OPTIONS[options]).map((o) => (
               <SelectItem key={o.value} value={o.value}>
                 {b(o.label)}
               </SelectItem>

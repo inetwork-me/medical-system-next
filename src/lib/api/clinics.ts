@@ -150,6 +150,17 @@ export type NewRoomInput = { number: string; type: ApiRoomType; equipment: strin
 export const getClinicRooms = (id: string, signal?: AbortSignal) => api.get<ApiRoomList>(`/api/clinics/${encodeURIComponent(id)}/rooms`, { signal })
 export const addClinicRoom = (id: string, body: NewRoomInput) => api.post<{ data: ApiRoom }>(`/api/clinics/${encodeURIComponent(id)}/rooms`, body)
 
+/** One tile of the Rooms board (CLN-10): the room, its floor (first digit of the number), its state and its clinic. */
+export type ApiBoardRoom = {
+  id: number
+  number: string
+  floor: number
+  status: "in_use" | "free" | "cleaning" | "closed"
+  clinic: { id: number; name_en: string; name_ar: string }
+}
+
+export const getRoomsBoard = (signal?: AbortSignal) => api.get<{ data: ApiBoardRoom[] }>("/api/rooms/board", { signal })
+
 /* ---- Services & prices (CLN-08): /api/clinics/{id}/services ---- */
 
 export type ApiPayer = "cash" | "bupa" | "tawuniya" | "medgulf"

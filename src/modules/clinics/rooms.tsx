@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
@@ -14,6 +14,7 @@ import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Widget } from "@/components/ds/widget"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ClinicPage, useCurrentClinic } from "./clinic/frame"
@@ -22,6 +23,8 @@ import { ClinicsFrame } from "./frame"
 import { clinicHref } from "./href"
 import { updateClinic, useClinics } from "./store"
 import { useClinicText } from "./text"
+import { addRoom, roomFromApi, useCanEditClinics, useClinicRooms } from "./rooms-source"
+import type { ApiRoomType } from "@/lib/api"
 
 /** Room state colours (brief §5): in use = primary/accent, free = success-soft, cleaning = warning-soft, closed = muted. */
 export const ROOM_TILE: Record<RoomStatus, string> = {
@@ -40,31 +43,51 @@ const STATES: RoomStatus[] = ["inUse", "free", "cleaning", "closed"]
 export function ClinicRoomsPage() {
   const c = useCurrentClinic()
   const t = useTranslations("clinics.rooms")
+  const tc = useTranslations("common.actions")
+  const locale = useLocale()
   const [adding, setAdding] = React.useState(false)
+  // On the real session (CLN-07) the rooms come from the API; in the sample build they stay in the Clinics store.
+  const live = !!c.live
+  const src = useClinicRooms(c.key, live)
+  const canEdit = useCanEditClinics()
+  const rooms: Room[] = live ? src.rooms.map((r) => roomFromApi(r, TYPES, locale)) : c.rooms
+  const loading = live && src.state === "loading"
+  const failed = live && src.state === "error"
   return (
     <ClinicPage>
       <Widget
         title={t("title")}
-        description={t("text", { n: c.rooms.length })}
+        description={loading || failed ? undefined : t("text", { n: rooms.length })}
         className="gap-4 p-4 md:p-5"
         action={
-          <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => setAdding(true)}>
-            <Icon name="add" size={16} />
-            {t("add")}
-          </Button>
+          !live || canEdit ? (
+            <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => setAdding(true)} disabled={loading || failed}>
+              <Icon name="add" size={16} />
+              {t("add")}
+            </Button>
+          ) : undefined
         }
       >
-        {c.rooms.length === 0 ? (
+        {loading ? (
+          <Skeleton className="h-28 w-full rounded-xl" />
+        ) : failed ? (
+          <div role="alert" className="flex flex-col items-start gap-2 rounded-lg bg-muted p-3">
+            <p className="text-sm text-muted-foreground">{t("failed")}</p>
+            <Button variant="outline" size="sm" onClick={src.reload}>
+              {tc("tryAgain")}
+            </Button>
+          </div>
+        ) : rooms.length === 0 ? (
           <EmptyState icon="hospital" title={t("empty")} description={t("emptyText")} className="py-10" />
         ) : (
           <ul className="grid grid-cols-1 gap-4 @xl/widget:grid-cols-2">
-            {c.rooms.map((r) => (
+            {rooms.map((r) => (
               <RoomCard key={r.number} room={r} />
             ))}
           </ul>
         )}
       </Widget>
-      {adding && <AddRoomDialog clinic={c} onOpenChange={setAdding} />}
+      {adding && <AddRoomDialog clinic={c} live={live} nextNumber={src.nextNumber} onAdded={src.reload} onOpenChange={setAdding} />}
     </ClinicPage>
   )
 }
@@ -171,11 +194,25 @@ const TYPES: Record<string, Bi> = {
 }
 
 /** Overlay · Add room: Room number* | Type · Equipment (comma separated) → toast "Room 105 added". */
-function AddRoomDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChange: (o: boolean) => void }) {
+function AddRoomDialog({
+  clinic: c,
+  live,
+  nextNumber,
+  onAdded,
+  onOpenChange,
+}: {
+  clinic: Clinic
+  live: boolean
+  nextNumber: string
+  onAdded: () => void
+  onOpenChange: (o: boolean) => void
+}) {
   const t = useTranslations("clinics.addRoom")
   const clinics = useClinics()
-  const taken = new Set(clinics.flatMap((x) => x.rooms.map((r) => r.number)))
+  const taken = new Set(live ? [] : clinics.flatMap((x) => x.rooms.map((r) => r.number)))
   const suggest = (() => {
+    // On the real session the API suggests the number: the clinic's highest + 1 (or floor x 100 + 1) that no room of the branch has.
+    if (live) return nextNumber
     const mine = c.rooms.map((r) => Number(r.number)).filter(Boolean)
     let n = mine.length ? Math.max(...mine) + 1 : c.floor * 100 + 1
     while (taken.has(String(n))) n++
@@ -185,18 +222,34 @@ function AddRoomDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChan
   const [type, setType] = React.useState("consultation")
   const [equipment, setEquipment] = React.useState("")
   const [tried, setTried] = React.useState(false)
+  const [refused, setRefused] = React.useState<string[]>([])
+  const [failed, setFailed] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
   const n = number.trim()
-  const error = tried && !n ? t("required") : n && taken.has(n) ? t("taken", { n }) : undefined
-  const confirm = () => {
+  const isTaken = taken.has(n) || refused.includes(n)
+  const error = tried && !n ? t("required") : n && isTaken ? t("taken", { n }) : undefined
+  const confirm = async () => {
     setTried(true)
-    if (!n || taken.has(n)) return
+    if (!n || isTaken) return
     const items = equipment
       .split(/[,،]/)
       .map((x) => x.trim())
       .filter(Boolean)
-      .map((x) => ({ en: x, ar: x }))
-    const room: Room = { number: n, type: TYPES[type], status: "free", equipment: items }
-    updateClinic(c.key, (x) => ({ rooms: [...x.rooms, room], roomCount: x.rooms.length + 1 }))
+    if (live) {
+      setBusy(true)
+      setFailed(false)
+      const res = await addRoom(c.key, n, type as ApiRoomType, items)
+      setBusy(false)
+      if (!res.ok) {
+        if (res.kind === "taken") setRefused((r) => [...r, n])
+        else setFailed(true)
+        return
+      }
+      onAdded()
+    } else {
+      const room: Room = { number: n, type: TYPES[type], status: "free", equipment: items.map((x) => ({ en: x, ar: x })) }
+      updateClinic(c.key, (x) => ({ rooms: [...x.rooms, room], roomCount: x.rooms.length + 1 }))
+    }
     onOpenChange(false)
     toast.success(t("toast", { n }), { description: t("toastText") })
   }
@@ -213,7 +266,11 @@ function AddRoomDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChan
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={confirm}>{t("confirm")}</Button>}
+      primary={
+        <Button onClick={confirm} disabled={busy}>
+          {t("confirm")}
+        </Button>
+      }
     >
       <div className="grid gap-4 md:grid-cols-2 md:gap-3">
         <Field label={t("number")} required error={error}>
@@ -236,6 +293,11 @@ function AddRoomDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChan
           )}
         </Field>
       </div>
+      {failed && (
+        <p role="alert" className="text-sm text-destructive">
+          {t("failed")}
+        </p>
+      )}
       <Field label={t("equipment")}>
         <Input value={equipment} onChange={(e) => setEquipment(e.target.value)} placeholder={t("equipmentPh")} />
       </Field>

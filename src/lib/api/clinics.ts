@@ -185,3 +185,50 @@ export const setClinicServiceActive = (clinic: string, service: number, active: 
   api.patch<{ data: ApiClinicService }>(`${servicesPath(clinic)}/${service}`, { active })
 export const saveClinicServicePrices = (clinic: string, service: number, prices: ApiPrices, appliesFrom: string) =>
   api.put<{ data: ApiClinicService }>(`${servicesPath(clinic)}/${service}/prices`, { ...prices, applies_from: appliesFrom })
+
+/* ---- Doctors of a clinic (CLN-06): /api/clinics/{id}/doctors ---- */
+
+export type ApiClinicDoctorRole = "specialist" | "consultant" | "resident"
+export type ApiClinicDoctorDays = "sun_tue_thu" | "sun_thu" | "sat_wed" | "mon_wed"
+export type ApiClinicDoctorHours = "16:00-22:00" | "08:00-16:00" | "14:00-22:00" | "08:00-14:00"
+
+/** `today`, `month_visits` and `rating` are null until their sources exist; `days`/`hours` are null for a doctor linked before these were picked. */
+export type ApiClinicDoctor = {
+  id: number
+  name_en: string
+  name_ar: string
+  initials: string
+  role: ApiClinicDoctorRole
+  room: string | null
+  days: ApiClinicDoctorDays | null
+  hours: ApiClinicDoctorHours | null
+  starts_on: string | null
+  starts_tomorrow: boolean
+  today: null
+  month_visits: number | null
+  rating: number | null
+}
+export type ApiClinicDoctorCandidate = {
+  id: number
+  name_en: string
+  name_ar: string
+  initials: string
+  specialty: { name_en: string; name_ar: string } | null
+}
+export type NewClinicDoctorInput = {
+  doctor_id: number
+  role: ApiClinicDoctorRole
+  room: string | null
+  days: ApiClinicDoctorDays
+  hours: ApiClinicDoctorHours
+}
+
+const clinicDoctorsPath = (clinic: string) => `/api/clinics/${encodeURIComponent(clinic)}/doctors`
+
+export const listClinicDoctors = (clinic: string, signal?: AbortSignal) =>
+  api.get<{ data: ApiClinicDoctor[]; meta: { total: number } }>(clinicDoctorsPath(clinic), { signal })
+export const listClinicDoctorCandidates = (clinic: string, signal?: AbortSignal) =>
+  api.get<{ data: ApiClinicDoctorCandidate[]; meta: { total: number } }>(`/api/clinics/${encodeURIComponent(clinic)}/doctor-candidates`, { signal })
+export const addClinicDoctor = (clinic: string, body: NewClinicDoctorInput) => api.post<{ data: ApiClinicDoctor }>(clinicDoctorsPath(clinic), body)
+export const removeClinicDoctor = (clinic: string, doctor: number) => api.delete<{ data: { id: number } }>(`${clinicDoctorsPath(clinic)}/${doctor}`)
+export const restoreClinicDoctor = (clinic: string, doctor: number) => api.post<{ data: ApiClinicDoctor }>(`${clinicDoctorsPath(clinic)}/${doctor}/restore`)

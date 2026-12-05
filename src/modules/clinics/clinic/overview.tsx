@@ -19,6 +19,7 @@ import { CLINICS_TODAY, checklistOf, isSettingUp, FLOW_HOURS, MONTH_FROM, NOW_HO
 import { ClinicTile } from "../parts"
 import { statusTone, useClinicText } from "../text"
 import { ClinicPage, OverviewActions, useCurrentClinic } from "./frame"
+import { useDoctorCount } from "./doctors-source"
 import { LiveFlow, LiveMonth, LiveOnDuty, LiveQueue, LiveRooms, doctorCountOf } from "./overview-live"
 import { useClinicOverview } from "./source"
 
@@ -74,8 +75,9 @@ export function ClinicOverview() {
 export function ClinicHeader({ clinic: c }: { clinic: Clinic }) {
   const t = useTranslations("clinics.header")
   const { b, status } = useClinicText()
+  const doctorCount = useDoctorCount(c.key, doctorCountOf(c))
   const facts = [
-    t("doctors", { n: doctorCountOf(c) }),
+    t("doctors", { n: doctorCount }),
     // Rooms is not on the API yet: the chip says so instead of a made-up number (D49).
     c.live ? t("roomsNa") : t("rooms", { n: c.rooms.length }),
     !c.ages ? t("allAges") : c.ages[1] >= 120 ? t("agesFrom", { from: c.ages[0] }) : t("ages", { from: c.ages[0], to: c.ages[1] }),

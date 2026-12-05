@@ -24,6 +24,8 @@ export { addClinicRoom, createClinic, exportClinics, getClinic, getClinicFormLis
 export type { ApiRoom, ApiRoomList, ApiRoomType, NewRoomInput, ApiClinicChecklist, ApiClinicCounts, ApiClinicFormLists, ApiClinicOverview, ApiClinicPage, ApiDutyDoctor, ApiClinicRow, NewClinicInput, ApiClinicStatus, ClinicList, ClinicQuery, ClinicsSummary } from "./clinics.ts"
 export { addClinicService, listClinicServices, saveClinicServicePrices, setClinicServiceActive } from "./clinics.ts"
 export type { ApiClinicService, ApiPayer, ApiPrices, ClinicServiceList, NewClinicServiceInput } from "./clinics.ts"
+export { addClinicDoctor, listClinicDoctorCandidates, listClinicDoctors, removeClinicDoctor, restoreClinicDoctor } from "./clinics.ts"
+export type { ApiClinicDoctor, ApiClinicDoctorCandidate, ApiClinicDoctorDays, ApiClinicDoctorHours, ApiClinicDoctorRole, NewClinicDoctorInput } from "./clinics.ts"
 export { createDoctor, exportDoctors, getDoctorFormLists, getDoctorsSummary, listDoctors } from "./doctors.ts"
 export type { ApiCredentialAlert, ApiCredentialType, ApiDoctorCounts, ApiDoctorCreated, ApiDoctorFormLists, ApiDoctorRole, ApiDoctorRow, DoctorList, DoctorQuery, DoctorsSummary, NewDoctorInput } from "./doctors.ts"
 export { exportCredentials, getCredentialTiles, listCredentials, remindAllCredentials, remindCredential, renewCredential } from "./doctor-credentials.ts"

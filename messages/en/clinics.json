@@ -279,6 +279,7 @@
     "empty": "No services match",
     "emptyText": "Try another name or code.",
     "export": "Export price list",
+    "exportFailed": "The price list could not be exported",
     "exported": "Price list exported",
     "exportedText": "{file} is in your downloads.",
     "activated": "Service turned on",

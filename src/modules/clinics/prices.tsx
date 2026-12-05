@@ -22,6 +22,8 @@ import { Switch } from "@/components/ui/switch"
 import type { NewClinicServiceInput } from "@/lib/api"
 import { CLINICS_TODAY, PAYERS, type Clinic, type Payer, type Service } from "./data"
 import { useLiveServices } from "./clinic/services-source"
+import { useLiveAllServices, type ClinicOption } from "./prices-source"
+import { useAuthMode } from "@/components/shell/session"
 import { SwitchCard } from "./parts"
 import { updateClinic, useClinics } from "./store"
 import { useClinicText } from "./text"
@@ -46,7 +48,7 @@ const isPending = (s: Service, live: boolean) => !!s.pending && (live || s.pendi
  * column only); table with Active switch and Edit price. Compact: search · [clinic] · payer switch without "All";
  * rows show the chosen payer's price with Bupa (or Cash) under it. Payer columns keep a fixed order.
  */
-export function PriceList({ clinic }: { clinic?: Clinic }) {
+export function PriceList({ clinic, onFilters }: { clinic?: Clinic; onFilters?: (f: { only: string; query: string }) => void }) {
   const t = useTranslations("clinics.prices")
   const { b, min } = useClinicText()
   const clinics = useClinics()
@@ -57,14 +59,22 @@ export function PriceList({ clinic }: { clinic?: Clinic }) {
   const [editing, setEditing] = React.useState<Row | null>(null)
   const [adding, setAdding] = React.useState(false)
   // On the real session the rows come from the API, the search is made there and the controls follow clinics.service.edit.
-  const src = useLiveServices(clinic, query)
+  // One clinic's tab reads that clinic (CLN-08); the module tab reads every clinic (CLN-09).
+  const apiMode = useAuthMode() === "api"
+  const one = useLiveServices(clinic, query)
+  const many = useLiveAllServices(all && apiMode, only, query)
+  const src = all ? many : one
   const live = src.live
+  React.useEffect(() => onFilters?.({ only, query }), [onFilters, only, query])
+  const options: ClinicOption[] = live && all ? (many.options ?? []) : clinics.map((c) => ({ key: c.key, name: c.name }))
   const canEdit = !live || src.canEdit
   const tc = useTranslations("common.actions")
 
   const q = query.trim().toLowerCase()
   const source: Row[] = live
-    ? src.rows.map((s) => ({ clinic: clinic!, s }))
+    ? all
+      ? many.entries
+      : src.rows.map((s) => ({ clinic: clinic!, s }))
     : (clinic ? [clinic] : clinics.filter((c) => only === "all" || c.key === only)).flatMap((c) => c.services.map((s) => ({ clinic: c, s })))
   const rows = live ? source : source.filter(({ s }) => !q || s.code.toLowerCase().includes(q) || s.name.en.toLowerCase().includes(q) || s.name.ar.includes(query.trim()))
   const cols = payer === "all" ? PAYERS : [payer]
@@ -92,7 +102,7 @@ export function PriceList({ clinic }: { clinic?: Clinic }) {
       </SelectTrigger>
       <SelectContent>
         <SelectItem value="all">{t("allClinics")}</SelectItem>
-        {clinics.map((c) => (
+        {options.map((c) => (
           <SelectItem key={c.key} value={c.key}>
             {b(c.name)}
           </SelectItem>
@@ -252,7 +262,7 @@ export function PriceList({ clinic }: { clinic?: Clinic }) {
         )}
       </div>
       {editing && <EditPricesDialog row={editing} live={live} save={live ? src.savePrices : undefined} onOpenChange={(o) => !o && setEditing(null)} />}
-      {adding && <AddServiceDialog clinic={clinic} defaultKey={only === "all" ? undefined : only} add={live ? src.add : undefined} onOpenChange={setAdding} />}
+      {adding && <AddServiceDialog clinic={clinic} options={options} defaultKey={only === "all" ? undefined : only} add={live ? src.add : undefined} onOpenChange={setAdding} />}
     </Widget>
   )
 }
@@ -372,20 +382,24 @@ const sampleId = (where: string) => `${where}-${Date.now()}`
 /** Overlay · Add service: [Clinic (all-clinics list)] · Service name* | Code · Length | Cash price · Same price for all insurers. */
 function AddServiceDialog({
   clinic,
+  options,
   defaultKey,
   add,
   onOpenChange,
 }: {
   clinic?: Clinic
+  options: ClinicOption[]
   defaultKey?: string
-  add?: (input: NewClinicServiceInput) => Promise<boolean>
+  add?: (input: NewClinicServiceInput, clinicKey?: string) => Promise<boolean>
   onOpenChange: (o: boolean) => void
 }) {
   const t = useTranslations("clinics.addService")
   const { b, min } = useClinicText()
-  const clinics = useClinics()
   const fixed = !!clinic
-  const [where, setWhere] = React.useState(clinic?.key ?? defaultKey ?? clinics[0]?.key ?? "")
+  // The clinic starts as the filtered clinic or the first one; the list of an API session may land after the dialog opens.
+  const [chosen, setChosen] = React.useState(clinic?.key ?? defaultKey ?? "")
+  const where = chosen || options[0]?.key || ""
+  const setWhere = setChosen
   const [name, setName] = React.useState("")
   const [code, setCode] = React.useState("")
   const [length, setLength] = React.useState(15)
@@ -402,7 +416,7 @@ function AddServiceDialog({
     if (add) {
       // The API works out the insurer prices; a failed save keeps the dialog open.
       setSaving(true)
-      const ok = await add({ name: name.trim(), code: code.trim() || null, minutes: length, cash: c, same_price: same })
+      const ok = await add({ name: name.trim(), code: code.trim() || null, minutes: length, cash: c, same_price: same }, where)
       setSaving(false)
       if (!ok) {
         toast.error(t("failed"), { description: t("failedText"), retry: () => void confirm() })
@@ -446,7 +460,7 @@ function AddServiceDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {clinics.map((c) => (
+                {options.map((c) => (
                   <SelectItem key={c.key} value={c.key}>
                     {b(c.name)}
                   </SelectItem>

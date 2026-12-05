@@ -371,6 +371,10 @@
     "privText": "Approved by the medical director · reviewed yearly",
     "approved": "Approved",
     "underReview": "Under review",
+    "loadFailed": "Credentials could not be loaded",
+    "loadFailedText": "Check your connection and try again.",
+    "fileFailed": "The document could not be opened",
+    "fileFailedText": "Check your connection and try again.",
     "gradeF": {
       "consultant": "Consultant",
       "specialist": "Specialist",

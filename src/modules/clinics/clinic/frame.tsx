@@ -18,10 +18,11 @@ import { Button } from "@/components/ui/button"
 import { isSettingUp, type Clinic } from "../data"
 import { CLINIC_TABS, clinicHref, type ClinicTab } from "../href"
 import { useClinicText } from "../text"
+import { useDoctorCount, useForgetDoctorCount } from "./doctors-source"
 import { useClinicPage } from "./source"
 
 /** The clinic tabs that run on the API; the others stay visible, switched off and labelled on the real session (D49). */
-const LIVE_TABS: readonly ClinicTab[] = ["overview", "rooms", "services", "schedule"]
+const LIVE_TABS: readonly ClinicTab[] = ["overview", "doctors", "rooms", "services", "schedule"]
 
 const Ctx = React.createContext<{ clinic: Clinic; tab: ClinicTab; setHoursDone: (done: boolean) => void } | null>(null)
 
@@ -74,6 +75,8 @@ export function ClinicFrame({ children }: { children: React.ReactNode }) {
   const { b } = useClinicText()
   const { state, clinic, reload } = useClinicPage(useClinicKey())
   const tab = useSegmentTab()
+  // The Doctors tab count follows an add or a remove made on its page; leaving the clinic forgets it.
+  useForgetDoctorCount(clinic?.key ?? "")
   const [hoursDone, setHoursDone] = React.useState<{ key: string; done: boolean } | null>(null)
   const value = React.useMemo(() => {
     if (!clinic) return null
@@ -226,6 +229,7 @@ function MobileBar({ clinic }: { clinic: Clinic }) {
 
 /** Clinic tabs: muted track, active = card pill + shadow-xs (text only). Scrolls on mobile; the active tab scrolls into view. */
 function ClinicTabs({ active, clinic }: { active: ClinicTab; clinic: Clinic }) {
+  const doctorCount = useDoctorCount(clinic.key, clinic.live?.doctors ?? 0)
   const t = useTranslations("clinics.page")
   const activeRef = React.useRef<HTMLAnchorElement>(null)
   const navRef = React.useRef<HTMLElement>(null)
@@ -244,7 +248,7 @@ function ClinicTabs({ active, clinic }: { active: ClinicTab; clinic: Clinic }) {
       <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
         {CLINIC_TABS.map((key) => {
           const on = key === active
-          const label = key === "doctors" ? t("tabs.doctors", { n: clinic.live ? clinic.live.doctors : clinic.doctors.length }) : t(`tabs.${key}`)
+          const label = key === "doctors" ? t("tabs.doctors", { n: clinic.live ? doctorCount : clinic.doctors.length }) : t(`tabs.${key}`)
           // On the real session only some tabs are on the API: the others stay visible, switched off and labelled (D49).
           if (clinic.live && !LIVE_TABS.includes(key) && !on) {
             return (

@@ -157,7 +157,13 @@
     "removedText": "{name} is no longer in {clinic}",
     "undo": "Undo",
     "empty": "No doctors yet",
-    "emptyText": "Add the clinic's first doctor so patients can book."
+    "emptyText": "Add the clinic's first doctor so patients can book.",
+    "nurseTeam": "Nurse team",
+    "failed": "The doctors could not be loaded.",
+    "removeFailed": "The doctor could not be removed.",
+    "undoFailed": "The doctor could not be put back.",
+    "startsTomorrow": "Starts tomorrow",
+    "textLive": "{n, plural, one {# doctor} other {# doctors}}"
   },
   "addDoctor": {
     "title": "Add doctor to {clinic}",
@@ -184,7 +190,9 @@
       "sunThu": "Sun–Thu",
       "satWed": "Sat–Wed",
       "monWed": "Mon, Wed"
-    }
+    },
+    "failed": "The doctor could not be added.",
+    "loadFailed": "The list of doctors could not be loaded."
   },
   "hours": {
     "title": "Opening hours",

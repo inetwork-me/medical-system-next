@@ -269,3 +269,17 @@ export const listClinicDoctorCandidates = (clinic: string, signal?: AbortSignal)
 export const addClinicDoctor = (clinic: string, body: NewClinicDoctorInput) => api.post<{ data: ApiClinicDoctor }>(clinicDoctorsPath(clinic), body)
 export const removeClinicDoctor = (clinic: string, doctor: number) => api.delete<{ data: { id: number } }>(`${clinicDoctorsPath(clinic)}/${doctor}`)
 export const restoreClinicDoctor = (clinic: string, doctor: number) => api.post<{ data: ApiClinicDoctor }>(`${clinicDoctorsPath(clinic)}/${doctor}/restore`)
+
+/* ---- Price list of all clinics (CLN-09): GET /api/clinics/services and /api/clinics/services/export ---- */
+
+/** A service of the all-clinics list: the clinic's service plus its clinic. Edits use the clinic's own routes above. */
+export type ApiPriceListRow = ApiClinicService & { clinic: { id: number; name_en: string; name_ar: string } }
+export type ApiPriceList = { data: ApiPriceListRow[]; meta: ClinicServiceList["meta"] }
+/** `clinic` is a clinic id, or null for every clinic. */
+export type PriceListQuery = { clinic: string | null; search: string }
+
+const priceQuery = (q: PriceListQuery) => ({ clinic_id: q.clinic ?? undefined, q: q.search.trim() || undefined })
+
+export const listPriceList = (q: PriceListQuery, perPage: number, signal?: AbortSignal) =>
+  api.get<ApiPriceList>("/api/clinics/services", { query: { ...priceQuery(q), per_page: perPage }, signal })
+export const exportPriceList = (q: PriceListQuery, locale: "en" | "ar") => api.blob("/api/clinics/services/export", { query: { ...priceQuery(q), locale } })

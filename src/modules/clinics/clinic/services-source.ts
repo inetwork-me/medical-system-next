@@ -33,7 +33,8 @@ export type ServicesSource = {
   setActive: (service: Service, on: boolean) => Promise<boolean>
   /** `now` when the new prices are in force, `pending` when they start later, `null` when the request failed. */
   savePrices: (service: Service, prices: Record<Payer, number>, from: string) => Promise<"now" | "pending" | null>
-  add: (input: NewClinicServiceInput) => Promise<boolean>
+  /** The all-clinics list passes the clinic the service goes to; a clinic's own tab ignores it. */
+  add: (input: NewClinicServiceInput, clinicKey?: string) => Promise<boolean>
 }
 
 /** Rows asked for in one page. */

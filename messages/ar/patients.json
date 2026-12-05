@@ -75,7 +75,12 @@
     "rowActions": "إجراءات {name}",
     "loadMore": "اعرض أكثر",
     "noResultsTitle": "ما فيه مرضى مطابقين",
-    "noResultsText": "جرّب اسم أو رقم ملف أو جوال ثاني، أو امسح الفلاتر."
+    "noResultsText": "جرّب اسم أو رقم ملف أو جوال ثاني، أو امسح الفلاتر.",
+    "loadFailed": "تعذّر تحميل المرضى",
+    "loadFailedText": "تحقق من اتصالك وحاول مرة أخرى.",
+    "statsFailed": "تعذّر تحميل الأرقام",
+    "statsFailedText": "لم يتم تحميل إجماليات المرضى والرسوم البيانية. حاول مرة أخرى.",
+    "mrnLineNoAge": "MRN {mrn} · {sex}"
   },
   "tags": {
     "vip": "VIP",
@@ -105,7 +110,8 @@
     "tagDuplicate": "مكرر محتمل",
     "tagBanned": "محظور",
     "reset": "إعادة ضبط",
-    "show": "اعرض {count} مريض"
+    "show": "اعرض {count} مريض",
+    "showNone": "اعرض المرضى"
   },
   "branches": {
     "main": "عيادات النور · الرئيسي",
@@ -180,7 +186,9 @@
     "pdfMeta": "{count} مريض · تم التصدير {date}",
     "failed": "ما قدرنا نصدّر",
     "failedText": "ما نزل أي ملف.",
-    "patient": "المريض"
+    "patient": "المريض",
+    "tooLarge": "عدد المرضى أكبر من أن يُصدَّر هنا",
+    "tooLargeText": "تحتوي القائمة على أكثر من 5,000 مريض. ضيّق القائمة بالفلاتر أو الفترة ثم صدّر مرة أخرى."
   },
   "sheet": {
     "label": "ملف المريض",
@@ -218,7 +226,13 @@
     "activityRegistered": "انفتح الملف بواسطة {by}",
     "activityVisit": "زيارة يوم {date}",
     "noFiles": "ما فيه ملفات للحين",
-    "noFilesText": "ارفع نتايج تحاليل أو أشعة أو مستندات للمريض."
+    "noFilesText": "ارفع نتايج تحاليل أو أشعة أو مستندات للمريض.",
+    "missingFile": "هذا الملف غير متاح",
+    "missingFileText": "ربما تمت أرشفته، أو أنه يتبع فرعًا آخر.",
+    "loadFailed": "تعذّر تحميل هذا المريض",
+    "loadFailedText": "تحقق من اتصالك وحاول مرة أخرى.",
+    "activityRegisteredNoBy": "تم تسجيل الملف",
+    "insuranceCard": "بطاقة التأمين"
   },
   "page": {
     "title": "ملف المريض",
@@ -1442,5 +1456,7 @@
     "apply": "تطبيق",
     "estimatedValue": "{year} · تقريبي",
     "estimatedTag": "تقريبي"
-  }
+  },
+  "actionFailed": "تعذّر حفظ التغيير",
+  "actionFailedText": "لم يتغير شيء. حاول مرة أخرى بعد قليل."
 }

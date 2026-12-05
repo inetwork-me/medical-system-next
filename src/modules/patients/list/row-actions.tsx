@@ -6,6 +6,9 @@ import { useLocale, useTranslations } from "next-intl"
 import { toast } from "@/components/ds/toast"
 
 import { isModuleEnabled } from "@/lib/modules"
+import { can } from "@/lib/permissions"
+import { archivePatient, banPatient, getArchiveCheck, setPatientVip, type BanReason } from "@/lib/api/patients-list"
+import { useAuthMode } from "@/components/shell/session"
 import { bi } from "@/lib/mock/bi"
 import { ActionMenu } from "@/components/ds/action-menu"
 import { Field } from "@/components/ds/field"
@@ -17,18 +20,32 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { RadioGroup } from "@/components/ui/radio-group"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
-import type { Patient } from "../data"
 import { toggleTag, usePatientsStore } from "../store"
+import { notifyPatientsChanged, type ListPatient } from "./source"
+
+const REASONS: Record<string, BanReason> = { noShows: "no_shows", unpaid: "unpaid", abusive: "abusive", other: "other" }
+
+/** A row of a menu that waits for a page or module that is not on the API yet: shown, switched off, with the D49 label. */
+function NotYetLabel({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("common.availability")
+  return (
+    <span className="flex min-w-0 flex-1 flex-col">
+      <span>{children}</span>
+      <span className="text-xs font-normal text-muted-foreground">{t("notAvailable")}</span>
+    </span>
+  )
+}
 
 /**
  * Overlay · Row actions menu: View profile · Edit details · Book visit | Mark as VIP · Merge with another file |
  * Ban patient · Archive file (destructive). Dropdown on desktop, bottom sheet (name + MRN) on mobile.
  * Ban / Archive confirm in dialogs.
  */
-export function RowActions({ patient, trigger }: { patient: Patient; trigger?: React.ReactElement }) {
+export function RowActions({ patient, trigger }: { patient: ListPatient; trigger?: React.ReactElement }) {
   const t = useTranslations("patients")
   const locale = useLocale()
   const { setTags } = usePatientsStore()
+  const live = useAuthMode() === "api"
   const [dialog, setDialog] = React.useState<null | "ban" | "archive">(null)
   const name = bi(patient.name, locale)
   const isVip = patient.tags.includes("vip")
@@ -48,29 +65,45 @@ export function RowActions({ patient, trigger }: { patient: Patient; trigger?: R
         groups={[
           [
             { key: "view", icon: "eye", label: t("rowMenu.view"), href: patientHref(patient.id) },
-            { key: "edit", icon: "edit-2", label: t("rowMenu.edit"), href: patientHref(patient.id, "edit") },
+            can("patients", "edit") &&
+              (live
+                ? { key: "edit", icon: "edit-2", label: <NotYetLabel>{t("rowMenu.edit")}</NotYetLabel>, disabled: true }
+                : { key: "edit", icon: "edit-2", label: t("rowMenu.edit"), href: patientHref(patient.id, "edit") }),
             isModuleEnabled("appointments") && { key: "book", icon: "calendar-add", label: t("rowMenu.book"), href: patientHref(patient.id, undefined, { action: "book" }) },
           ],
           [
-            {
+            can("patients", "edit") && {
               key: "vip",
               icon: "star-1",
               label: isVip ? t("rowMenu.unvip") : t("rowMenu.vip"),
-              onSelect: () => {
-                setTags(patient.id, toggleTag(patient.tags, "vip", !isVip))
-                toast.success(isVip ? t("vipToast.off") : t("vipToast.on"), { description: t("vipToast.text", { name }) })
+              onSelect: function flip() {
+                if (!live) {
+                  setTags(patient.id, toggleTag(patient.tags, "vip", !isVip))
+                  toast.success(isVip ? t("vipToast.off") : t("vipToast.on"), { description: t("vipToast.text", { name }) })
+                  return
+                }
+                setPatientVip(Number(patient.id), !isVip).then(
+                  () => {
+                    notifyPatientsChanged()
+                    toast.success(isVip ? t("vipToast.off") : t("vipToast.on"), { description: t("vipToast.text", { name }) })
+                  },
+                  () => toast.error(t("actionFailed"), { description: t("actionFailedText"), retry: flip })
+                )
               },
             },
-            {
-              key: "merge",
-              icon: "people",
-              label: t("rowMenu.merge"),
-              href: `/patients/merge?a=${patient.id}${patient.duplicateOf ? `&b=${patient.duplicateOf}` : ""}`,
-            },
+            can("patients", "approve") &&
+              (live
+                ? { key: "merge", icon: "people", label: <NotYetLabel>{t("rowMenu.merge")}</NotYetLabel>, disabled: true }
+                : {
+                    key: "merge",
+                    icon: "people",
+                    label: t("rowMenu.merge"),
+                    href: `/patients/merge?a=${patient.id}${patient.duplicateOf ? `&b=${patient.duplicateOf}` : ""}`,
+                  }),
           ],
           [
-            !patient.tags.includes("banned") && { key: "ban", icon: "lock", label: t("rowMenu.ban"), destructive: true, onSelect: () => setDialog("ban") },
-            { key: "archive", icon: "trash", label: t("rowMenu.archive"), destructive: true, onSelect: () => setDialog("archive") },
+            can("patients", "edit") && !patient.tags.includes("banned") && { key: "ban", icon: "lock", label: t("rowMenu.ban"), destructive: true, onSelect: () => setDialog("ban") },
+            can("patients", "edit") && { key: "archive", icon: "trash", label: t("rowMenu.archive"), destructive: true, onSelect: () => setDialog("archive") },
           ],
         ]}
       />
@@ -81,7 +114,7 @@ export function RowActions({ patient, trigger }: { patient: Patient; trigger?: R
 }
 
 /** Overlay · Ban patient: reason (radio cards), internal note, notify by SMS. */
-export function BanDialog({ patient, open, onOpenChange }: { patient: Patient; open: boolean; onOpenChange: (o: boolean) => void }) {
+export function BanDialog({ patient, open, onOpenChange }: { patient: ListPatient; open: boolean; onOpenChange: (o: boolean) => void }) {
   const t = useTranslations("patients.ban")
   const tc = useTranslations("common.actions")
   const locale = useLocale()
@@ -89,12 +122,30 @@ export function BanDialog({ patient, open, onOpenChange }: { patient: Patient; o
   const [reason, setReason] = React.useState("noShows")
   const [note, setNote] = React.useState("")
   const [sendSms, setSendSms] = React.useState(true)
+  const [busy, setBusy] = React.useState(false)
+  const live = useAuthMode() === "api"
+  const tn = useTranslations("common.availability")
+  const tp = useTranslations("patients")
   const name = bi(patient.name, locale)
 
   const confirm = () => {
-    setTags(patient.id, toggleTag(patient.tags, "banned", true))
-    onOpenChange(false)
-    toast.success(t("done", { name }), { description: t("doneText") })
+    if (!live) {
+      setTags(patient.id, toggleTag(patient.tags, "banned", true))
+      onOpenChange(false)
+      toast.success(t("done", { name }), { description: t("doneText") })
+      return
+    }
+    setBusy(true)
+    banPatient(Number(patient.id), { reason: REASONS[reason] ?? "other", note: note.trim() || undefined })
+      .then(
+        () => {
+          notifyPatientsChanged()
+          onOpenChange(false)
+          toast.success(t("done", { name }), { description: t("doneText") })
+        },
+        () => toast.error(tp("actionFailed"), { description: tp("actionFailedText"), retry: confirm })
+      )
+      .finally(() => setBusy(false))
   }
 
   return (
@@ -111,7 +162,7 @@ export function BanDialog({ patient, open, onOpenChange }: { patient: Patient; o
         </Button>
       }
       primary={
-        <Button variant="destructive" onClick={confirm}>
+        <Button variant="destructive" onClick={confirm} loading={busy}>
           {t("confirm")}
         </Button>
       }
@@ -128,9 +179,12 @@ export function BanDialog({ patient, open, onOpenChange }: { patient: Patient; o
       <Field label={t("note")}>
         <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("notePlaceholder")} className="min-h-18" />
       </Field>
-      <label className="flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm font-medium">
-        <span className="flex-1">{t("notify")}</span>
-        <Switch checked={sendSms} onCheckedChange={setSendSms} />
+      <label className={live ? "flex items-center gap-3 rounded-lg border p-3 text-sm font-medium opacity-70" : "flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm font-medium"}>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span>{t("notify")}</span>
+          {live && <span className="text-xs font-normal text-muted-foreground">{tn("thirdParty")}</span>}
+        </span>
+        <Switch checked={live ? false : sendSms} onCheckedChange={setSendSms} disabled={live} />
       </label>
     </ResponsiveDialog>
   )
@@ -143,7 +197,7 @@ export function ArchiveDialog({
   onOpenChange,
   onArchived,
 }: {
-  patient: Patient
+  patient: ListPatient
   open: boolean
   onOpenChange: (o: boolean) => void
   /** Called after the file is archived (the patient page uses it to go back to the list). */
@@ -154,21 +208,58 @@ export function ArchiveDialog({
   const ts = useTranslations("patients.sheet")
   const locale = useLocale()
   const { archive } = usePatientsStore()
+  const live = useAuthMode() === "api"
+  const tn = useTranslations("common.availability")
+  const tp = useTranslations("patients")
   const [ok, setOk] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
+  // Real session: the upcoming visits and the balance come from modules that are not built yet, so both are null.
+  const [checked, setChecked] = React.useState<"ready" | "error" | null>(null)
+  const check = checked ?? "loading"
+  React.useEffect(() => {
+    if (!live || !open) return
+    const ctl = new AbortController()
+    getArchiveCheck(Number(patient.id), ctl.signal).then(
+      () => setChecked("ready"),
+      (e: unknown) => {
+        if (!(e instanceof DOMException && e.name === "AbortError")) setChecked("error")
+      }
+    )
+    return () => {
+      ctl.abort()
+      setChecked(null)
+    }
+  }, [live, open, patient.id])
   const name = bi(patient.name, locale)
   // Mock: the design's sample (Fahad) has 1 upcoming visit and SAR 180 due; others none.
   const sample = patient.id === "004891"
   const rows: [string, React.ReactNode][] = [
     [t("patient"), <>{name} · <bdi dir="ltr">{locale === "ar" ? patient.mrn : `MRN ${patient.mrn}`}</bdi></>],
-    [t("upcoming"), t("upcomingValue", { count: sample ? 1 : 0 })],
-    [t("balance"), ts("sar", { amount: sample ? 180 : 0 })],
+    [t("upcoming"), live ? tn("notAvailable") : t("upcomingValue", { count: sample ? 1 : 0 })],
+    [t("balance"), live ? tn("notAvailable") : ts("sar", { amount: sample ? 180 : 0 })],
   ]
 
-  const confirm = () => {
-    archive(patient.id)
+  const done = () => {
     onOpenChange(false)
     onArchived?.()
     toast.success(t("done"), { description: t("doneText", { name }) })
+  }
+  const confirm = () => {
+    if (!live) {
+      archive(patient.id)
+      done()
+      return
+    }
+    setBusy(true)
+    archivePatient(Number(patient.id))
+      .then(
+        () => {
+          notifyPatientsChanged()
+          done()
+        },
+        () => toast.error(tp("actionFailed"), { description: tp("actionFailedText"), retry: confirm })
+      )
+      .finally(() => setBusy(false))
   }
 
   return (
@@ -188,7 +279,7 @@ export function ArchiveDialog({
         </Button>
       }
       primary={
-        <Button variant="destructive" onClick={confirm} disabled={!ok}>
+        <Button variant="destructive" onClick={confirm} disabled={!ok || (live && check !== "ready")} loading={busy}>
           {t("confirm")}
         </Button>
       }

@@ -15,8 +15,8 @@ import { Drawer, DrawerBody, DrawerContent, DrawerDescription, DrawerFooter, Dra
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
-import { BRANCH_KEYS, REGIONS, REGION_KEYS, filterPatients, type PatientQuery, type Tag } from "../data"
-import { usePatientsStore } from "../store"
+import { BRANCH_KEYS, REGIONS, REGION_KEYS, type PatientQuery, type Tag } from "../data"
+import { usePatientBranches, usePatientCount } from "./source"
 import { useListQuery } from "./use-list-query"
 
 const toIso = (d?: Date) => (d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` : undefined)
@@ -30,7 +30,7 @@ export function FiltersPanel({ open, onOpenChange }: { open: boolean; onOpenChan
   const t = useTranslations("patients.filters")
   const mobile = useIsMobile()
   const { query, update } = useListQuery()
-  const { patients } = usePatientsStore()
+  const apiBranches = usePatientBranches()
   const locale = useLocale()
   const [draft, setDraft] = React.useState<PatientQuery>(query)
 
@@ -41,7 +41,7 @@ export function FiltersPanel({ open, onOpenChange }: { open: boolean; onOpenChan
     if (open) setDraft(query)
   }
 
-  const count = React.useMemo(() => filterPatients(patients, draft, locale).length, [patients, draft, locale])
+  const count = usePatientCount(draft, open)
   const set = (patch: Partial<PatientQuery>) => setDraft((d) => ({ ...d, ...patch }))
   const tagOn = (tag: Tag) => draft.tags?.includes(tag) ?? false
   const setTag = (tag: Tag, on: boolean) => set({ tags: on ? [...(draft.tags ?? []), tag] : (draft.tags ?? []).filter((x) => x !== tag) })
@@ -112,11 +112,17 @@ export function FiltersPanel({ open, onOpenChange }: { open: boolean; onOpenChan
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{t("allBranches")}</SelectItem>
-              {BRANCH_KEYS.map((b) => (
-                <SelectItem key={b} value={b}>
-                  <BranchLabel k={b} />
-                </SelectItem>
-              ))}
+              {apiBranches
+                ? apiBranches.map((b) => (
+                    <SelectItem key={b.key} value={b.key}>
+                      {bi(b.name, locale)}
+                    </SelectItem>
+                  ))
+                : BRANCH_KEYS.map((b) => (
+                    <SelectItem key={b} value={b}>
+                      <BranchLabel k={b} />
+                    </SelectItem>
+                  ))}
             </SelectContent>
           </Select>
         )}
@@ -156,7 +162,7 @@ export function FiltersPanel({ open, onOpenChange }: { open: boolean; onOpenChan
       <Button variant="outline" onClick={reset}>
         {t("reset")}
       </Button>
-      <Button onClick={apply}>{t("show", { count })}</Button>
+      <Button onClick={apply}>{count === null ? t("showNone") : t("show", { count })}</Button>
     </>
   )
 

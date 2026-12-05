@@ -42,6 +42,8 @@ export type PlanView = {
   sms: { used: number; quota: number }
   whatsapp: { used: number; quota: number }
   storageGb: { used: number; quota: number }
+  /** False while the plan's SMS, WhatsApp and storage figures are not confirmed (D58): the page labels them. */
+  figuresConfirmed: boolean
   /** The add-ons that are on. */
   addons: AddonId[]
   prices: Record<AddonId, number>
@@ -94,6 +96,7 @@ function toView(res: PlanPage): PlanView {
     sms: d.usage.sms,
     whatsapp: d.usage.whatsapp,
     storageGb: d.usage.storage_gb,
+    figuresConfirmed: d.usage.figures_confirmed,
     addons: d.addons.filter((a) => a.on).map((a) => ADDON_OF[a.id]),
     prices,
     payment: { method: PAYMENT_METHODS[d.payment.method] ?? { en: d.payment.method, ar: d.payment.method }, email: d.payment.invoice_email, vat: d.payment.vat },
@@ -186,6 +189,7 @@ export function usePlanSource(): PlanSource {
       sms: mock.sms,
       whatsapp: mock.whatsapp,
       storageGb: mock.storageGb,
+      figuresConfirmed: mock.id === "pro",
       addons: mock.addons,
       prices: Object.fromEntries(ADDONS.map((a) => [a.id, a.price])) as Record<AddonId, number>,
       payment: { method: PAYMENT.method, email: PAYMENT.email, vat: null },

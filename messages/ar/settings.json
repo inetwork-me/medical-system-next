@@ -878,6 +878,7 @@
     "storage": "التخزين",
     "of": "{used} من {max}",
     "ofAny": "{used} · بلا حد",
+    "figureTbc": "الرقم قيد التأكيد",
     "storageOf": "{used} جيجا من {max} تيرا",
     "addons": "الإضافات",
     "on": "مفعّل",

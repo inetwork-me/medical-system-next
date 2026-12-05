@@ -878,6 +878,7 @@
     "storage": "Storage",
     "of": "{used} of {max}",
     "ofAny": "{used} · no limit",
+    "figureTbc": "Figure to be confirmed",
     "storageOf": "{used} GB of {max} TB",
     "addons": "Add-ons",
     "on": "On",

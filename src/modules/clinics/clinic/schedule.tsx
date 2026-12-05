@@ -231,6 +231,7 @@ const AHEAD = [7, 14, 30, 60, 90]
 
 function Rules({ src, className }: { src: ScheduleSource; className?: string }) {
   const t = useTranslations("clinics.rules")
+  const ta = useTranslations("common.availability")
   const failed = useSaveFailed()
   const set = async (patch: Partial<BookingRules>) => {
     if (!(await src.setRules(patch))) failed(() => void set(patch))
@@ -261,7 +262,7 @@ function Rules({ src, className }: { src: ScheduleSource; className?: string }) 
         {pick(t("gap"), r.gapMin, GAP, (n) => t("minutes", { n }), "gapMin")}
       </div>
       {pick(t("ahead"), r.maxDaysAhead, AHEAD, (n) => t("aheadValue", { n }), "maxDaysAhead")}
-      <SwitchCard label={t("online")} hint={t("onlineText")} checked={r.online} onCheckedChange={(v) => void set({ online: v })} disabled={!src.canEdit} />
+      <SwitchCard label={t("online")} hint={src.live ? `${t("onlineText")} · ${ta("thirdParty")}` : t("onlineText")} checked={r.online} onCheckedChange={(v) => void set({ online: v })} disabled={!src.canEdit} />
       <SwitchCard
         label={t("walkIns")}
         hint={r.walkIns ? t("walkInsText", { n: r.walkInsPerHour }) : t("walkInsOff")}

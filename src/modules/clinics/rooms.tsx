@@ -12,6 +12,7 @@ import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { EmptyState } from "@/components/ds/states"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
+import { useAuthMode } from "@/components/shell/session"
 import { Widget } from "@/components/ds/widget"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -23,7 +24,7 @@ import { ClinicsFrame } from "./frame"
 import { clinicHref } from "./href"
 import { updateClinic, useClinics } from "./store"
 import { useClinicText } from "./text"
-import { addRoom, roomFromApi, useCanEditClinics, useClinicRooms } from "./rooms-source"
+import { addRoom, roomFromApi, useCanEditClinics, useClinicRooms, useRoomsBoard } from "./rooms-source"
 import type { ApiRoomType } from "@/lib/api"
 
 /** Room state colours (brief §5): in use = primary/accent, free = success-soft, cleaning = warning-soft, closed = muted. */
@@ -134,11 +135,19 @@ function RoomCard({ room: r }: { room: Room }) {
 export function RoomsBoardPage() {
   const t = useTranslations("clinics.board")
   const tr = useTranslations("clinics.rooms")
+  const tc = useTranslations("common.actions")
+  const live = useAuthMode() === "api"
   const clinics = useClinics()
-  const rooms = clinics.flatMap((c) => c.rooms.map((r) => ({ c, r })))
-  const floors = [...new Set(rooms.map(({ r }) => Number(r.number[0])))].sort()
-  const name = (c: Clinic) => (t.has(`names.${c.key}` as "names.peds") ? t(`names.${c.key}` as "names.peds") : null)
+  const src = useRoomsBoard(live)
   const { b } = useClinicText()
+  const name = (c: Clinic) => (t.has(`names.${c.key}` as "names.peds") ? t(`names.${c.key}` as "names.peds") : null)
+  // The sample build reads the Clinics store; on the real session the tiles are the API's (the clinic's own name).
+  const tiles: BoardTile[] = live
+    ? src.rooms.map((r) => ({ number: r.number, floor: r.floor, status: BOARD_STATUS[r.status], key: String(r.clinic.id), clinic: b({ en: r.clinic.name_en, ar: r.clinic.name_ar }) }))
+    : clinics.flatMap((c) => c.rooms.map((r) => ({ number: r.number, floor: Number(r.number[0]), status: r.status, key: c.key, clinic: name(c) ?? b(c.short) })))
+  const floors = [...new Set(tiles.map((x) => x.floor))].sort((x, y) => x - y)
+  const loading = live && src.state === "loading"
+  const failed = live && src.state === "error"
   return (
     <ClinicsFrame>
       <Widget title={t("title")} description={t("text")} className="gap-4 p-4 md:p-5">
@@ -150,38 +159,53 @@ export function RoomsBoardPage() {
             </li>
           ))}
         </ul>
-        {floors.map((f) => (
-          <section key={f} className="flex flex-col gap-2">
-            <h3 className="text-xs font-medium">{t("floor", { n: f })}</h3>
-            <ul className="flex flex-wrap gap-2">
-              {rooms
-                .filter(({ r }) => Number(r.number[0]) === f)
-                .sort((x, y) => x.r.number.localeCompare(y.r.number))
-                .map(({ c, r }) => {
-                  const clinic = name(c) ?? b(c.short)
-                  return (
-                    <li key={r.number}>
+        {loading ? (
+          <div className="flex flex-wrap gap-2" aria-hidden>
+            {Array.from({ length: 12 }, (_, i) => (
+              <Skeleton key={i} className="h-16 w-18 rounded-lg @xl/widget:w-24" />
+            ))}
+          </div>
+        ) : failed ? (
+          <div role="alert" className="flex flex-col items-start gap-2 rounded-lg bg-muted p-3">
+            <p className="text-sm text-muted-foreground">{tr("failed")}</p>
+            <Button variant="outline" size="sm" onClick={src.reload}>
+              {tc("tryAgain")}
+            </Button>
+          </div>
+        ) : (
+          floors.map((f) => (
+            <section key={f} className="flex flex-col gap-2">
+              <h3 className="text-xs font-medium">{t("floor", { n: f })}</h3>
+              <ul className="flex flex-wrap gap-2">
+                {tiles
+                  .filter((x) => x.floor === f)
+                  .sort((x, y) => x.number.localeCompare(y.number, undefined, { numeric: true }))
+                  .map((x) => (
+                    <li key={`${x.key}-${x.number}`}>
                       <Link
-                        href={clinicHref(c.key, "rooms")}
-                        aria-label={t("open", { n: r.number, clinic, status: tr(`status.${r.status}`) })}
+                        href={clinicHref(x.key, "rooms")}
+                        aria-label={t("open", { n: x.number, clinic: x.clinic, status: tr(`status.${x.status}`) })}
                         className={cn(
                           "flex w-18 flex-col gap-0.5 rounded-lg p-2.5 outline-none transition-opacity hover:opacity-80 focus-visible:ring-[3px] focus-visible:ring-ring/50 @xl/widget:w-24",
-                          ROOM_TILE[r.status]
+                          ROOM_TILE[x.status]
                         )}
                       >
-                        <span className="text-sm font-medium tabular-nums">{r.number}</span>
-                        <span className="text-xs break-words">{clinic}</span>
+                        <span className="text-sm font-medium tabular-nums">{x.number}</span>
+                        <span className="text-xs break-words">{x.clinic}</span>
                       </Link>
                     </li>
-                  )
-                })}
-            </ul>
-          </section>
-        ))}
+                  ))}
+              </ul>
+            </section>
+          ))
+        )}
       </Widget>
     </ClinicsFrame>
   )
 }
+
+type BoardTile = { number: string; floor: number; status: RoomStatus; key: string; clinic: string }
+const BOARD_STATUS: Record<"in_use" | "free" | "cleaning" | "closed", RoomStatus> = { in_use: "inUse", free: "free", cleaning: "cleaning", closed: "closed" }
 
 /* ================================================================== Add room */
 

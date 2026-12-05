@@ -284,7 +284,12 @@
     "activated": "Service turned on",
     "deactivated": "Service turned off",
     "activeText": "{name} · {clinic}",
-    "deactivatedText": "{name} can't be booked in {clinic} until it's back on"
+    "deactivatedText": "{name} can't be booked in {clinic} until it's back on",
+    "loading": "Loading services",
+    "loadFailed": "The services didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "switchFailed": "{name} wasn't changed",
+    "switchFailedText": "Nothing was saved. Try again."
   },
   "editPrices": {
     "title": "Edit prices",
@@ -297,7 +302,9 @@
     "toast": "Prices saved",
     "toastText": "They apply from {date}",
     "toastNow": "They apply now",
-    "invalid": "Enter a price"
+    "invalid": "Enter a price",
+    "failed": "The prices weren't saved",
+    "failedText": "Nothing was changed. Try again."
   },
   "addService": {
     "title": "Add service",
@@ -316,7 +323,9 @@
     "toast": "Service added",
     "toastText": "It's bookable now",
     "nameRequired": "Enter the service name",
-    "priceRequired": "Enter the cash price"
+    "priceRequired": "Enter the cash price",
+    "failed": "The service wasn't added",
+    "failedText": "Nothing was saved. Try again."
   },
   "rooms": {
     "title": "Rooms & equipment",

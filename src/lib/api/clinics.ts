@@ -149,3 +149,39 @@ export type NewRoomInput = { number: string; type: ApiRoomType; equipment: strin
 
 export const getClinicRooms = (id: string, signal?: AbortSignal) => api.get<ApiRoomList>(`/api/clinics/${encodeURIComponent(id)}/rooms`, { signal })
 export const addClinicRoom = (id: string, body: NewRoomInput) => api.post<{ data: ApiRoom }>(`/api/clinics/${encodeURIComponent(id)}/rooms`, body)
+
+/* ---- Services & prices (CLN-08): /api/clinics/{id}/services ---- */
+
+export type ApiPayer = "cash" | "bupa" | "tawuniya" | "medgulf"
+/** Whole SAR excluding VAT, in the fixed payer order. */
+export type ApiPrices = Record<ApiPayer, number>
+
+/** `prices` are the four prices in force today; `pending` is the saved change from a later date, or null. */
+export type ApiClinicService = {
+  id: number
+  name_en: string
+  name_ar: string
+  code: string
+  minutes: number
+  active: boolean
+  prices: ApiPrices
+  pending: { from: string; prices: ApiPrices } | null
+}
+
+export type ClinicServiceList = {
+  data: ApiClinicService[]
+  meta: { page: number; per_page: number; total: number; last_page: number }
+}
+
+/** The body of POST /api/clinics/{id}/services. An empty code is sent as null; the API works out the insurer prices. */
+export type NewClinicServiceInput = { name: string; code: string | null; minutes: number; cash: number; same_price: boolean }
+
+const servicesPath = (clinic: string) => `/api/clinics/${encodeURIComponent(clinic)}/services`
+
+export const listClinicServices = (clinic: string, search: string, perPage: number, signal?: AbortSignal) =>
+  api.get<ClinicServiceList>(servicesPath(clinic), { query: { q: search.trim() || undefined, per_page: perPage }, signal })
+export const addClinicService = (clinic: string, body: NewClinicServiceInput) => api.post<{ data: ApiClinicService }>(servicesPath(clinic), body)
+export const setClinicServiceActive = (clinic: string, service: number, active: boolean) =>
+  api.patch<{ data: ApiClinicService }>(`${servicesPath(clinic)}/${service}`, { active })
+export const saveClinicServicePrices = (clinic: string, service: number, prices: ApiPrices, appliesFrom: string) =>
+  api.put<{ data: ApiClinicService }>(`${servicesPath(clinic)}/${service}/prices`, { ...prices, applies_from: appliesFrom })

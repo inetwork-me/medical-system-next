@@ -284,7 +284,12 @@
     "activated": "انفعّلت الخدمة",
     "deactivated": "انوقفت الخدمة",
     "activeText": "{name} · {clinic}",
-    "deactivatedText": "ما يقدرون يحجزون {name} في عيادة {clinic} لين ترجع تتفعّل"
+    "deactivatedText": "ما يقدرون يحجزون {name} في عيادة {clinic} لين ترجع تتفعّل",
+    "loading": "جارٍ تحميل الخدمات",
+    "loadFailed": "ما انفتحت الخدمات",
+    "loadFailedText": "تأكّد من اتصالك وحاول مرة ثانية.",
+    "switchFailed": "ما تغيّرت حالة {name}",
+    "switchFailedText": "ما انحفظ شي. حاول مرة ثانية."
   },
   "editPrices": {
     "title": "تعديل الأسعار",
@@ -297,7 +302,9 @@
     "toast": "انحفظت الأسعار",
     "toastText": "تطبق من {date}",
     "toastNow": "تطبق من الحين",
-    "invalid": "اكتب السعر"
+    "invalid": "اكتب السعر",
+    "failed": "ما انحفظت الأسعار",
+    "failedText": "ما تغيّر شي. حاول مرة ثانية."
   },
   "addService": {
     "title": "إضافة خدمة",
@@ -316,7 +323,9 @@
     "toast": "انضافت الخدمة",
     "toastText": "صارت متاحة للحجز",
     "nameRequired": "اكتب اسم الخدمة",
-    "priceRequired": "اكتب سعر الكاش"
+    "priceRequired": "اكتب سعر الكاش",
+    "failed": "ما انضافت الخدمة",
+    "failedText": "ما انحفظ شي. حاول مرة ثانية."
   },
   "rooms": {
     "title": "الغرف والأجهزة",

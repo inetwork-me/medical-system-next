@@ -21,9 +21,15 @@ import { useClinicText } from "../text"
 import { useClinicPage } from "./source"
 
 /** The clinic tabs that run on the API; the others stay visible, switched off and labelled on the real session (D49). */
-const LIVE_TABS: readonly ClinicTab[] = ["overview", "rooms", "services"]
+const LIVE_TABS: readonly ClinicTab[] = ["overview", "rooms", "services", "schedule"]
 
-const Ctx = React.createContext<{ clinic: Clinic; tab: ClinicTab } | null>(null)
+const Ctx = React.createContext<{ clinic: Clinic; tab: ClinicTab; setHoursDone: (done: boolean) => void } | null>(null)
+
+/** The Schedule tab tells the frame when the clinic has hours or no longer has any, so the checklist and the setting-up banner follow at once (CLN-05). */
+export function useMarkHoursDone(): (done: boolean) => void {
+  const c = React.useContext(Ctx)
+  return c ? c.setHoursDone : () => {}
+}
 
 /** The clinic of the current clinic page (inside ClinicFrame). */
 export function useCurrentClinic(): Clinic {
@@ -68,7 +74,12 @@ export function ClinicFrame({ children }: { children: React.ReactNode }) {
   const { b } = useClinicText()
   const { state, clinic, reload } = useClinicPage(useClinicKey())
   const tab = useSegmentTab()
-  const value = React.useMemo(() => (clinic ? { clinic, tab } : null), [clinic, tab])
+  const [hoursDone, setHoursDone] = React.useState<{ key: string; done: boolean } | null>(null)
+  const value = React.useMemo(() => {
+    if (!clinic) return null
+    const marked = clinic.live && hoursDone?.key === clinic.key ? { ...clinic, live: { ...clinic.live, checklist: { ...clinic.live.checklist, hours: hoursDone.done } } } : clinic
+    return { clinic: marked, tab, setHoursDone: (done: boolean) => setHoursDone({ key: clinic.key, done }) }
+  }, [clinic, tab, hoursDone])
 
   // The clinic loads first; the tabs are drawn when it has landed.
   if (state === "loading") {
@@ -122,13 +133,14 @@ export function ClinicFrame({ children }: { children: React.ReactNode }) {
     )
   }
 
-  const name = b(clinic.name)
+  const shown = value?.clinic ?? clinic
+  const name = b(shown.name)
   const crumbs = [{ label: tn("clinics"), href: "/clinics" }]
   if (tab === "settings") crumbs.push({ label: name, href: clinicHref(clinic.key) })
   return (
     <Ctx.Provider value={value}>
       <PageTitle title={name} crumbs={crumbs} back="/clinics" />
-      <MobileBar clinic={clinic} />
+      <MobileBar clinic={shown} />
       {children}
     </Ctx.Provider>
   )

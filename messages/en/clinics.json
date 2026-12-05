@@ -247,6 +247,13 @@
     "required": "Pick a date",
     "exists": "This day already has a closure"
   },
+  "schedule": {
+    "loading": "Loading the schedule",
+    "loadFailed": "Schedule could not be loaded",
+    "loadFailedText": "Check your connection and try again.",
+    "saveFailed": "The change was not saved",
+    "saveFailedText": "Nothing was changed. Try again."
+  },
   "prices": {
     "title": "Services & prices",
     "titleAll": "Price list · all clinics",

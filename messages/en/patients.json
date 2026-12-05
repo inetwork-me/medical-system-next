@@ -221,6 +221,16 @@
     "noFilesText": "Upload lab results, scans or documents for this patient."
   },
   "page": {
+    "live": {
+      "loadFailedTitle": "Couldn't open the patient file",
+      "loadFailedText": "The file did not load. Try again.",
+      "noteFailed": "Couldn't save the note",
+      "noteFailedText": "Nothing was saved. Try again.",
+      "printFailed": "Couldn't print the file",
+      "printFailedText": "Nothing was printed. Try again.",
+      "notesLoadFailed": "Couldn't load the notes.",
+      "tabs": { "visits": "Visits", "files": "Files" }
+    },
     "title": "Patient details",
     "mobileTitle": "Patient profile",
     "back": "Back to patients list",

@@ -24,7 +24,7 @@ import { usePatient, useText } from "./use-patient"
 /* ================================================================== ring stats */
 
 /** 88px progress ring; 8px stroke. Arabic fills counter-clockwise (mirrored), as designed. */
-function Ring({ frac, hi, children }: { frac: number; hi: boolean; children: React.ReactNode }) {
+export function Ring({ frac, hi, children }: { frac: number; hi: boolean; children: React.ReactNode }) {
   const r = 40
   const c = 2 * Math.PI * r
   return (
@@ -435,12 +435,30 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10)
 
 /** Widget / Patient Calendar: month grid (weeks start Sunday), today outlined, booked = primary, requested = accent. */
 export function PatientCalendar({ className }: { className?: string }) {
-  const t = useTranslations("patients.page.calendar")
-  const dates = useDates()
-  const [month, setMonth] = React.useState(() => TODAY.slice(0, 7))
   const data = usePatient()
   if (!data) return null
-  const marks = new Map(data.record.appointments.map((a) => [a.date, a.kind]))
+  return <CalendarGrid className={className} today={TODAY} appointments={data.record.appointments} />
+}
+
+/**
+ * The month grid. `note` replaces the booked / requested counts when the appointments are not on the API yet (D49): the grid
+ * then has no marked days and says why.
+ */
+export function CalendarGrid({
+  className,
+  today,
+  appointments,
+  note,
+}: {
+  className?: string
+  today: string
+  appointments: { date: string; kind: "booked" | "requested" }[]
+  note?: React.ReactNode
+}) {
+  const t = useTranslations("patients.page.calendar")
+  const dates = useDates()
+  const [month, setMonth] = React.useState(() => today.slice(0, 7))
+  const marks = new Map(appointments.map((a) => [a.date, a.kind]))
   const first = parseDay(`${month}-01`)
   const start = new Date(first)
   start.setUTCDate(1 - first.getUTCDay())
@@ -456,7 +474,7 @@ export function PatientCalendar({ className }: { className?: string }) {
     d.setUTCMonth(d.getUTCMonth() + k)
     setMonth(ymd(d).slice(0, 7))
   }
-  const inMonth = data.record.appointments.filter((a) => a.date.startsWith(month))
+  const inMonth = appointments.filter((a) => a.date.startsWith(month))
   const booked = inMonth.filter((a) => a.kind === "booked").length
   const requested = inMonth.length - booked
   const weekdays = t("weekdays").split(",")
@@ -491,16 +509,16 @@ export function PatientCalendar({ className }: { className?: string }) {
                 const key = ymd(d)
                 const out = !key.startsWith(month)
                 const mark = out ? undefined : marks.get(key)
-                const today = key === TODAY
+                const isToday = key === today
                 return (
                   <td key={key} className="p-0">
                     <DayCell
                       day={d.getUTCDate()}
                       iso={key}
-                      label={[dates.long(key), mark && t(mark, { count: 1 }).split(" ·")[0], today && t("today")].filter(Boolean).join(" · ")}
+                      label={[dates.long(key), mark && t(mark, { count: 1 }).split(" ·")[0], isToday && t("today")].filter(Boolean).join(" · ")}
                       out={out}
                       mark={mark}
-                      today={today}
+                      today={isToday}
                     />
                   </td>
                 )
@@ -510,19 +528,24 @@ export function PatientCalendar({ className }: { className?: string }) {
         </tbody>
       </table>
       <ul className="flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
-        <li className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-[3px] bg-primary" />
-          {t("booked", { count: booked })}
-        </li>
-        <li className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-[3px] bg-accent" />
-          {t("requested", { count: requested })}
-        </li>
+        {!note && (
+          <>
+            <li className="flex items-center gap-1.5">
+              <span className="size-2.5 rounded-[3px] bg-primary" />
+              {t("booked", { count: booked })}
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span className="size-2.5 rounded-[3px] bg-accent" />
+              {t("requested", { count: requested })}
+            </li>
+          </>
+        )}
         <li className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-[3px] border border-primary bg-card" />
           {t("today")}
         </li>
       </ul>
+      {note}
     </section>
   )
 }

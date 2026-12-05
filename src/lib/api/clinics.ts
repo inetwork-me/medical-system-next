@@ -185,3 +185,29 @@ export const setClinicServiceActive = (clinic: string, service: number, active: 
   api.patch<{ data: ApiClinicService }>(`${servicesPath(clinic)}/${service}`, { active })
 export const saveClinicServicePrices = (clinic: string, service: number, prices: ApiPrices, appliesFrom: string) =>
   api.put<{ data: ApiClinicService }>(`${servicesPath(clinic)}/${service}/prices`, { ...prices, applies_from: appliesFrom })
+
+/* ---- Schedule (CLN-05): /api/clinics/{id}/schedule, /schedule/hours, /booking-rules, /closures ---- */
+
+/** A day of the week, 0 (Sunday) to 6 (Saturday), with its shifts as `HH:MM`; no shift means closed. */
+export type ApiScheduleDay = { weekday: number; shifts: { start: string; end: string }[] }
+export type ApiBookingRules = {
+  slot_minutes: number
+  gap_minutes: number
+  max_days_ahead: number
+  online_booking: boolean
+  walk_ins: boolean
+  /** Read only: the page has no field for it yet. */
+  walk_ins_per_hour: number
+}
+export type ApiClosure = { id: number; date: string; reason: string; kind: "half_day" | "holiday" }
+export type ApiSchedule = { days: ApiScheduleDay[]; rules: ApiBookingRules; closures: ApiClosure[] }
+/** The fields of PATCH /booking-rules; send only what changed. */
+export type ApiBookingRulesChange = Partial<Pick<ApiBookingRules, "slot_minutes" | "gap_minutes" | "max_days_ahead" | "online_booking" | "walk_ins">>
+export type NewClosureInput = { date: string; reason: string | null; kind: "half_day" | "holiday" }
+
+const clinicPath = (clinic: string) => `/api/clinics/${encodeURIComponent(clinic)}`
+
+export const getClinicSchedule = (clinic: string, signal?: AbortSignal) => api.get<{ data: ApiSchedule }>(`${clinicPath(clinic)}/schedule`, { signal })
+export const saveClinicHours = (clinic: string, days: ApiScheduleDay[]) => api.put<{ data: { days: ApiScheduleDay[] } }>(`${clinicPath(clinic)}/schedule/hours`, { days })
+export const saveClinicBookingRules = (clinic: string, change: ApiBookingRulesChange) => api.patch<{ data: ApiBookingRules }>(`${clinicPath(clinic)}/booking-rules`, change)
+export const addClinicClosure = (clinic: string, body: NewClosureInput) => api.post<{ data: ApiClosure }>(`${clinicPath(clinic)}/closures`, body)

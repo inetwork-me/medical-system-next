@@ -235,6 +235,16 @@
     "insuranceCard": "بطاقة التأمين"
   },
   "page": {
+    "live": {
+      "loadFailedTitle": "ما قدرنا نفتح ملف المريض",
+      "loadFailedText": "الملف ما انحمل. حاول مرة ثانية.",
+      "noteFailed": "ما انحفظت الملاحظة",
+      "noteFailedText": "ما انحفظ شي. حاول مرة ثانية.",
+      "printFailed": "ما قدرنا نطبع الملف",
+      "printFailedText": "ما انطبع شي. حاول مرة ثانية.",
+      "notesLoadFailed": "ما انحملت الملاحظات.",
+      "tabs": { "visits": "الزيارات", "files": "الملفات" }
+    },
     "title": "ملف المريض",
     "mobileTitle": "ملف المريض",
     "back": "ارجع لقائمة المرضى",

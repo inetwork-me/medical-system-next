@@ -46,3 +46,6 @@ export { addClinicClosure, getClinicSchedule, saveClinicBookingRules, saveClinic
 export type { ApiBookingRules, ApiBookingRulesChange, ApiClosure, ApiSchedule, ApiScheduleDay, NewClosureInput } from "./clinics.ts"
 export { checkPatientDuplicates, createPatient, getPatientLists } from "./patients.ts"
 export type { ApiPatientCreated, ApiPatientLists, ApiPatientMatch, NewPatientInput } from "./patients.ts"
+
+export { addPatientNote, getPatientFile, getPatientOverview, recordPatientProfileExport } from "./patient-file.ts"
+export type { ApiPatientFile, ApiPatientMissing, ApiPatientName, ApiPatientNote, ApiPatientNoteType, ApiPatientOverview, NewPatientNoteInput } from "./patient-file.ts"

@@ -1,7 +1,7 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 import { getTranslations } from "next-intl/server"
 
-import { PatientFrame } from "@/modules/patients/profile/frame"
+import { PatientFrameRoute } from "@/modules/patients/profile/route"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
@@ -11,5 +11,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 /** Patient page (Overview + Visits / Payments / Medical / Eyes / Dental / Files / Activity tabs) for `?id=`. Edit lives outside this frame. */
 export default async function PatientLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
-  return <PatientFrame>{children}</PatientFrame>
+  return <PatientFrameRoute>{children}</PatientFrameRoute>
 }

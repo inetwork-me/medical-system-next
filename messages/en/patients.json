@@ -847,9 +847,9 @@
     "noRows": "No rows match these filters",
     "noRowsText": "Try another filter or period.",
     "period": {
-      "all": "1 – 15 Nov 2026",
+      "all": "{range}",
       "last7": "Last 7 days",
-      "today": "Today · 15 Nov 2026",
+      "today": "Today · {date}",
       "label": "Period"
     },
     "allStaff": "All staff",

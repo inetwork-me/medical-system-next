@@ -92,7 +92,7 @@ function SignatureBox({ label, s, yourTurn, role }: { label: string; s: Signer; 
  */
 export function ContractPaper({ c, className }: { c: Contract; className?: string }) {
   const t = useTranslations("billing.contract")
-  const { b, date, ar } = useBillText()
+  const { b, date, docDate, ar } = useBillText()
   const myTurn = useMyTurn(c)
   const status = contractStatus(c)
   const p = c.party
@@ -136,7 +136,7 @@ export function ContractPaper({ c, className }: { c: Contract; className?: strin
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <h2 className="text-xl font-semibold text-foreground">{title}</h2>
             <p className="text-xs text-muted-foreground">
-              <bdi>{t("meta", { no: ltrRun(c.no), date: date(c.draftedAt), v: c.version })}</bdi>
+              <bdi>{t("meta", { no: ltrRun(c.no), date: docDate(c.draftedAt), v: c.version })}</bdi>
             </p>
           </div>
           <ContractStatusBadge status={status} days={daysLeft(c.end)} label={t(`paperStatus.${myTurn || status !== "awaitingYou" ? status : "awaitingThem"}`, { n: daysLeft(c.end) })} />

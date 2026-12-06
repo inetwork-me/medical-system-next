@@ -8,6 +8,7 @@ import { readSignedIn, writeSignedIn, type Access } from "@/lib/permissions"
 import { accessFor } from "./access"
 import { ACCOUNT_DEFAULT, ADDONS, BRANCH_MODULES, OFF_ALL, PLAN, PLANS, SET_BRANCHES, SET_NOW, SET_TODAY, SUB_INVOICES, TONIGHT, ZATCA_UNITS, type Account, type AddonId, type Branch, type BranchKey, type BranchModules, type PlanId, type SubInvoice, type ZatcaUnit } from "./data"
 import { ORG_DEFAULT, type OrgIdentity } from "@/lib/org"
+import type { MainCalendar, SecondDate } from "@/lib/calendar"
 import { nextReset, type DocKey, type NumberFormat, type SavedFormat } from "@/lib/numbering"
 import { DEFAULT_ACCESS, ROLES, type RoleDef, type RoleKey } from "./roles-data"
 import type { SectionId } from "./sections"
@@ -113,8 +114,11 @@ export const SECURITY_DEFAULT: Security = {
 }
 
 export type Prefs = {
+  /** v13.5: the main calendar for display and input (Hijri · Umm al-Qura by default). Stored dates stay ISO Gregorian. */
+  calendar: MainCalendar
+  /** The other calendar next to the main date: on documents, everywhere, or not at all. */
+  second: SecondDate
   date: "dMonY" | "dmy" | "iso"
-  hijri: "documents" | "everywhere" | "off"
   time: "24" | "12"
   week: "sun" | "sat" | "mon"
   digits: "latin" | "arabic"
@@ -122,7 +126,7 @@ export type Prefs = {
   language: "ar" | "en"
   zone: "Asia/Riyadh"
 }
-export const PREFS_DEFAULT: Prefs = { date: "dMonY", hijri: "documents", time: "24", week: "sun", digits: "latin", currency: "SAR", language: "ar", zone: "Asia/Riyadh" }
+export const PREFS_DEFAULT: Prefs = { calendar: "hijri", second: "documents", date: "dMonY", time: "24", week: "sun", digits: "latin", currency: "SAR", language: "ar", zone: "Asia/Riyadh" }
 
 /** A module turn-off scheduled for tonight (the switch shows "Off tonight 23:00" until then). */
 export type Scheduled = { branch: BranchKey; module: string; at: string }
@@ -138,8 +142,18 @@ function load() {
   loaded = true
   try {
     const raw = sessionStorage.getItem(KEY)
-    if (raw) state = { ...state, ...(JSON.parse(raw) as Partial<State>) }
+    if (raw) state = migrate({ ...state, ...(JSON.parse(raw) as Partial<State>) })
   } catch {}
+}
+/**
+ * v13.5: prefs saved before Hijri became the main calendar had `hijri: "documents" | "everywhere" | "off"` (Hijri next to
+ * the Gregorian date). They move to Hijri as the main calendar, with the old choice now applying to the Gregorian date.
+ */
+function migrate(s: State): State {
+  const old = s.prefs as Partial<Prefs> & { hijri?: SecondDate }
+  if (!old || !("hijri" in old)) return s
+  const { hijri, ...rest } = old
+  return { ...s, prefs: { ...rest, calendar: "hijri", second: hijri ?? "documents" } }
 }
 function commit(fn: (s: State) => State) {
   load()
@@ -342,6 +356,11 @@ export function readFormats() {
 
 export const usePrefs = (): Prefs => ({ ...PREFS_DEFAULT, ...useSnap().prefs })
 export const savePrefs = (p: Prefs) => commit((s) => ({ ...s, prefs: p }))
+/** Sync read for the app gate (lib/calendar). */
+export function readCalendarPrefs() {
+  load()
+  return state.prefs.calendar || state.prefs.second ? state.prefs : null
+}
 
 /* ------------------------------------------------------------------ security */
 

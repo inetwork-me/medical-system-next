@@ -66,7 +66,7 @@ function SumRow({ label, value, tone, last }: { label: string; value: string; to
 export function InvoicePaper({ inv, className }: { inv: Invoice; className?: string }) {
   const t = useTranslations("billing.invoice")
   const tm = useTranslations("billing")
-  const { b, patient, payerName, insurerShort, doctorName, date } = useBillText()
+  const { b, patient, payerName, insurerShort, doctorName, date, docDate } = useBillText()
   const dates = useDates()
   const money = useMoney()
   const p = patient(inv.patient)
@@ -123,7 +123,8 @@ export function InvoicePaper({ inv, className }: { inv: Invoice; className?: str
               <bdi>
                 {t("issued", {
                   no: ltrRun(inv.no),
-                  date: date(inv.issuedAt),
+                  // A tax invoice is a document: the main date (Hijri by default) and the Gregorian date after it (v13.5).
+                  date: docDate(inv.issuedAt),
                   time: timeOf(inv.issuedAt),
                 })}
               </bdi>
@@ -236,7 +237,8 @@ export function InvoicePaper({ inv, className }: { inv: Invoice; className?: str
             <bdi>
               {z.status === "reported" || z.status === "cleared"
                 ? t(`footer.${z.status}`, {
-                    date: date(z.reportedAt ?? inv.issuedAt),
+                    // ZATCA reporting stays Gregorian whatever the main calendar.
+                    date: `${dates.g.dayMonth(z.reportedAt ?? inv.issuedAt)} ${dates.g.year(z.reportedAt ?? inv.issuedAt)}`,
                     time: timeOf(z.reportedAt ?? inv.issuedAt),
                     uuid: ltrRun(uuid),
                   })

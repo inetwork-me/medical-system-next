@@ -452,7 +452,7 @@
     "clear": "امسح البحث"
   },
   "doc": {
-    "title": "{no} · {name}",
+    "title": "{name} · ⁦{no}⁩",
     "back": "رجوع للمستندات",
     "backToList": "رجوع للمستندات",
     "more": "إجراءات ثانية",
@@ -465,6 +465,7 @@
     "cr": "السجل التجاري",
     "verify": "تحقق",
     "verifyQr": "رمز التحقق لـ {no}",
+    "dateLine": "التاريخ: {date}",
     "issuedLine": "صدر {date}",
     "draftLine": "{no} · مسودة، ما انوقّعت للحين",
     "patient": "المريض",
@@ -636,7 +637,7 @@
     "clear": "امسح البحث"
   },
   "request": {
-    "title": "{no} · {name}",
+    "title": "{name} · ⁦{no}⁩",
     "mobileTitle": "الطلب",
     "back": "رجوع للطلبات",
     "backToList": "رجوع للطلبات",

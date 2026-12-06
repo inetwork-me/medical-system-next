@@ -326,8 +326,8 @@ function MissingList({
   const wide = Math.min(PAGE_WIDE + extra, total)
   const compact = Math.min(PAGE_COMPACT + extra, total)
   const c = counts[rule]
-  const monthLong = dates.monthLong(`${period}-01`)
-  const month = dates.monthName(`${period}-01`)
+  const monthLong = dates.g.monthLong(`${period}-01`)
+  const month = dates.g.monthName(`${period}-01`)
   const dueIn = due ? daysBetween(REC_TODAY, due) : undefined
   const label = (r: MissingRule, sh?: boolean) => t(sh ? `filterShort.${r}` : `filter.${r}`, { n: counts[r].patients })
   const fixLine = lastFix ? t("fixedLine", { name: b(patientOf(lastFix.patient).name), who: short(lastFix.by), time: lastFix.at.slice(11, 16) }) : t("tile.nothing")

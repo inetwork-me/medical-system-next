@@ -2,6 +2,8 @@
 
 import * as React from "react"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
+
+import { dateFormatter } from "@/i18n/dates"
 import { toast } from "@/components/ds/toast"
 import type { DateRange } from "react-day-picker"
 
@@ -79,7 +81,7 @@ export function ExportDialog({
               { kind: "title", text: t("pdfTitle") },
               {
                 kind: "meta",
-                text: t("pdfMeta", { count: format.number(rows.length, "integer"), date: format.dateTime(new Date(), { dateStyle: "medium" }) }),
+                text: t("pdfMeta", { count: format.number(rows.length, "integer"), date: dateFormatter(locale).doc(new Date()) }),
               },
               { kind: "table", head, rows: lines },
             ],

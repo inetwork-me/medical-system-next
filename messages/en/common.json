@@ -111,6 +111,17 @@
     "noMatch": "No matches",
     "waitingAfter": " · {n} on the waiting list"
   },
+  "dateField": {
+    "choose": "Choose date",
+    "mask": "dd/mm/yyyy",
+    "invalid": "Enter a valid date (dd/mm/yyyy)",
+    "outOfRange": "Enter a date from {min} to {max}",
+    "tooEarly": "Enter a date on or after {min}",
+    "tooLate": "Enter a date on or before {max}",
+    "order": "The end date can't be before the start date",
+    "from": "From",
+    "to": "To"
+  },
   "birth": {
     "title": "Date of birth",
     "subYear": "Pick the year first",

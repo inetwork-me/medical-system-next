@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import { dateFormatter } from "@/i18n/dates"
 import { PARTNER_ORGS } from "@/lib/mock/partners"
 import type {
   AuditEvent,
@@ -29,6 +30,15 @@ import type {
  */
 
 const bi = (en: string, ar: string): Bi => ({ en, ar })
+/** v13.5.1 · "Accreditation · valid to …" from a stored ISO day, in the main calendar (read on render, so it follows Settings). */
+const validTo = (iso: string): Bi => ({
+  get en() {
+    return `Accreditation · valid to ${dateFormatter("en").monthYear(iso)}`
+  },
+  get ar() {
+    return `الاعتماد · صالح لين ${dateFormatter("ar").monthLong(iso)}`
+  },
+})
 /** "Contract CTR-26-030" / "العقد CTR-26-030" — the number comes from the shared partner record (lib/mock/partners). */
 const contractLabel = (no: string): Bi => bi(`Contract ${no}`, `العقد ${no}`)
 
@@ -1116,7 +1126,7 @@ PARTNERS.push(
   more("medtronic", "MD", "Medtronic Saudi", "مدترونك السعودية", "supplier", "medtronic.example", bi("Cardiac rhythm team", "فريق نظم القلب"), bi("Contract CTR-26-015", "العقد CTR-26-015"), "2026-10-26T13:30"),
   more("tamer", "TG", "Tamer Group", "مجموعة تامر", "supplier", "tamer.example", bi("Pharma orders", "طلبات الأدوية"), bi("Price list 2026", "قائمة أسعار 2026"), "2026-10-12T10:10"),
   more("spimaco", "SP", "SPIMACO", "الدوائية", "supplier", "spimaco.example", bi("Hospital sales", "مبيعات المستشفيات"), bi("Price list 2026", "قائمة أسعار 2026"), "2026-09-19T12:00"),
-  more("cchi", "CH", "Council of Health Insurance", "مجلس الضمان الصحي", "government", "cchi.example", bi("Provider affairs", "شؤون مقدمي الخدمة"), bi("Accreditation · valid to Jun 2027", "الاعتماد · صالح لين يونيو 2027"), "2026-11-02T08:30", { openCount: 1 })
+  more("cchi", "CH", "Council of Health Insurance", "مجلس الضمان الصحي", "government", "cchi.example", bi("Provider affairs", "شؤون مقدمي الخدمة"), validTo("2027-06-30"), "2026-11-02T08:30", { openCount: 1 })
 )
 
 /** Bupa conversations in the mailboxes the design draws (claims@, billing@, reception) and the older ones behind "18 this year". */

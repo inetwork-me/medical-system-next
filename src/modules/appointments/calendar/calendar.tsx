@@ -56,12 +56,12 @@ export function CalendarScreen({ initialView, initialDate }: { initialView: Cale
       ? dates.full(date)
       : shown === "week"
         ? t("weekTitle", { range: dates.dayRange(sunday, addDays(sunday, 4)), doctor: bi(doctorById(weekDoctor).name, locale) })
-        : dates.monthLong(date)
+        : dates.g.monthLong(date)
 
   // Export covers what's on screen.
   const exportDays = shown === "day" ? [date] : shown === "week" ? weekDays(sunday) : monthCells(date).filter((d) => d.startsWith(date.slice(0, 7)))
   const exportDoctors = shown === "week" ? [weekDoctor] : doctors
-  const rangeLabel = shown === "day" ? dates.full(date) : shown === "week" ? dates.dayRange(sunday, addDays(sunday, 4)) : dates.monthLong(date)
+  const rangeLabel = shown === "day" ? dates.full(date) : shown === "week" ? dates.dayRange(sunday, addDays(sunday, 4)) : dates.g.monthLong(date)
   const stem = shown === "month" ? date.slice(0, 7) : shown === "week" ? `week-${sunday}` : date
 
   const prevLabel = { day: t("prevDay"), week: t("prevWeek"), month: t("prevMonth") }[shown]

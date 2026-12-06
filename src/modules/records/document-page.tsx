@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation"
 
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
-import { useDates } from "@/i18n/dates"
+import { formatDate, useDates } from "@/i18n/dates"
 import { pdfDocument, type PdfBlock } from "@/lib/export/pdf"
 import { saveBlob } from "@/lib/export/files"
 import { ActionMenu } from "@/components/ds/action-menu"
@@ -45,14 +45,30 @@ function useDownload() {
   const tk = useTranslations("records.kind")
   const b = useB()
   const locale = useLocale()
+  const rxs = usePrescriptions()
   return async (d: RecDocument, what: "paper" | "consent" = "paper") => {
     const p = patientOf(d.patient)
+    // The paper's medicines, as the preview lists them (drug + strength), then the pharmacy code.
+    const rx = d.kind === "prescription" ? (rxs.find((r) => r.no === d.no) ?? PRESCRIPTIONS.find((r) => r.no === d.no)) : undefined
+    const rxBlocks: PdfBlock[] =
+      what === "paper" && rx
+        ? [
+            { kind: "table", head: [t("section.medicines")], rows: rx.lines.map((l) => { const dr = drugOf(l.drug); return [dr ? drugLabel(dr, locale) : l.drug] }) },
+            ...(rx.code ? [{ kind: "note", text: `${t("rxCode")} ${rx.code}` } as PdfBlock] : []),
+          ]
+        : what === "paper" && d.kind === "prescription"
+          ? [{ kind: "note", text: b(d.details) }]
+          : []
     const name = what === "consent" ? `${d.no}-consent.pdf` : `${d.no}.pdf`
     const blocks: PdfBlock[] = [
       { kind: "brand", title: b(CENTER.name), subtitle: `${b(CENTER.clinic)} · CR ${CENTER.cr} · ${b(CENTER.city)}` },
       { kind: "title", text: what === "consent" ? t("consentFile") : tk(d.kind) },
-      { kind: "meta", text: d.no },
+      // v13.5.1: the date line carries both calendars (main first) unless Settings turns the second off; codes last in Arabic.
+      ...(d.status === "draft"
+        ? [{ kind: "meta", text: d.no } as PdfBlock]
+        : [{ kind: "meta", text: locale === "ar" ? `${t("dateLine", { date: formatDate(d.at, locale, { withSecond: true }) })} · ${d.no}` : `${d.no} · ${t("dateLine", { date: formatDate(d.at, locale, { withSecond: true }) })}` } as PdfBlock]),
       { kind: "kv", rows: [[t("patient"), b(p.name)], [t("mrn"), p.mrn]] },
+      ...rxBlocks,
       ...(what === "paper" ? (d.sections ?? []).map((s): PdfBlock => ({ kind: "note", text: `${t(`section.${s.key}`)}: ${b(s.text)}` })) : []),
       { kind: "note", text: d.verifyCode ? t("verifyLine", { host: CENTER.verifyHost, code: d.verifyCode }) : t("onlyAgreed") },
     ]
@@ -100,7 +116,8 @@ export function DocumentPaper({ d }: { d: RecDocument }) {
   const doc = USERS[d.doctor]
   const rx = d.kind === "prescription" ? (rxs.find((r) => r.no === d.no) ?? PRESCRIPTIONS.find((r) => r.no === d.no)) : undefined
   const sections = (d.sections ?? []).filter((s) => !(d.kind === "sickLeave" && s.key === "diagnosis" && !d.seha?.showDiagnosis))
-  const issued = d.status === "draft" ? t("draftLine", { no: d.no }) : t("issuedLine", { date: dates.short(d.at) })
+  // v13.5.1: "Date: 8 Jumada II 1448 AH · 18 Nov 2026" — main calendar first, the other after it (Settings › second).
+  const issued = d.status === "draft" ? t("draftLine", { no: d.no }) : t("dateLine", { date: formatDate(d.at, locale, { withSecond: true }) })
   return (
     <article aria-label={tk(d.kind)} className="@container/paper flex flex-col gap-5 rounded-xl border bg-card p-5 shadow-sm @2xl/paper:p-9">
       <header className="flex items-start gap-3 border-b pb-5">
@@ -130,9 +147,17 @@ export function DocumentPaper({ d }: { d: RecDocument }) {
             {d.status === "draft" ? (
               <bdi>{issued}</bdi>
             ) : (
-              <>
-                <Latin>{d.no}</Latin> · {issued}
-              </>
+              <bdi>
+                {locale === "ar" ? (
+                  <>
+                    {issued} · <Latin>{d.no}</Latin>
+                  </>
+                ) : (
+                  <>
+                    <Latin>{d.no}</Latin> · {issued}
+                  </>
+                )}
+              </bdi>
             )}
           </p>
         </div>
@@ -154,7 +179,7 @@ export function DocumentPaper({ d }: { d: RecDocument }) {
         <Info label={t("doctor")}>{b(doc.name)}</Info>
         {d.seha && (
           <>
-            <Info label={t("leaveFrom")}>{dates.short(d.seha.from)}</Info>
+            <Info label={t("leaveFrom")}>{formatDate(d.seha.from, locale, { withSecond: true })}</Info>
             <Info label={t("leaveDays")}>{t("days", { n: d.seha.days })}</Info>
             <Info label={t("sehaRef")}>
               <Latin>{d.seha.ref}</Latin>
@@ -217,7 +242,7 @@ export function DocumentPaper({ d }: { d: RecDocument }) {
               )}
             </span>
             <span className="text-xs text-muted-foreground">
-              {t("signedLine", { date: dates.short(d.signedAt) })} <span className="tabular-nums">{d.signedAt.slice(11, 16)}</span>
+              {t("signedLine", { date: formatDate(d.signedAt, locale, { withSecond: true }) })} <span className="tabular-nums">{d.signedAt.slice(11, 16)}</span>
             </span>
           </div>
           <span aria-hidden className="inline-flex size-[88px] shrink-0 items-center justify-center rounded-full border-2 border-primary/70 text-xs text-primary">

@@ -43,7 +43,7 @@ function useListPdf() {
   const locale = ar ? "ar" : "en"
   const ts = useTranslations("billing.status.invoice")
   return async (rows: Invoice[]) => {
-    const month = dates.monthLong(BILL_TODAY)
+    const month = dates.g.monthLong(BILL_TODAY)
     const name = `Invoices-${BILL_TODAY.slice(0, 7)}.pdf`
     const blocks: PdfBlock[] = [
       { kind: "brand", title: b(CENTER.name), subtitle: t("invoice.seller", { vat: CENTER.vatNo, cr: CENTER.cr, city: b(CENTER.city) }) },
@@ -101,7 +101,7 @@ export function InvoicesList({ onCollect }: { onCollect: (no: string) => void })
   // Without a search the totals include the rest of the month; a search only looks through the loaded invoices.
   const total = q ? rows.length : c[filter]
   const pending = invoices.filter((x) => !zatcaConfirmed(x)).length
-  const month = dates.monthLong(BILL_TODAY).replace(/\s*\d{4}$/, "")
+  const month = dates.g.monthLong(BILL_TODAY).replace(/\s*\d{4}$/, "")
   const label = (f: InvoiceFilter) => t(`filter.${f}`, { n: c[f] })
 
   return (

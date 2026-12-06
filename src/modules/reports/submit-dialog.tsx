@@ -112,7 +112,7 @@ export function SubmitReturnDialog({
         {(
           [
             [t("return"), name],
-            [t("period"), b(r.periodLong)],
+            [t("period"), r.span ? `${b(r.periodLong)} · ${b(r.span)}` : b(r.periodLong)],
             [t("sections"), <span key="s" className="text-success">{t("sectionsValue", { n: r.sections.length })}</span>],
             [
               t("warnings"),

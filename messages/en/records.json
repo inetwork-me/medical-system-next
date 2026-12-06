@@ -465,6 +465,7 @@
     "cr": "CR",
     "verify": "Verify",
     "verifyQr": "Verify code for {no}",
+    "dateLine": "Date: {date}",
     "issuedLine": "issued {date}",
     "draftLine": "{no} · draft, not signed yet",
     "patient": "Patient",

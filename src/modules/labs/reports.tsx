@@ -29,8 +29,8 @@ function useReportText() {
   const { b } = useLabText()
   const dates = useDates()
   const n = (v: number) => v.toLocaleString("en-US")
-  const prev = dates.monthLong("2026-10-01").split(" ")[0]
-  const prevShort = dates.month("2026-10-01")
+  const prev = dates.g.monthLong("2026-10-01").split(" ")[0]
+  const prevShort = dates.g.month("2026-10-01")
   // "1–19 Nov 2026" (no spaces around the dash, as designed).
   const range = dates.dayRange(R.from, R.to).replace(/\s*[–-]\s*/, "–")
   const tiles: Tile[] = [

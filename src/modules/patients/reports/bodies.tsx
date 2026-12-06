@@ -59,15 +59,20 @@ function useWhen() {
   return (day: number, time: string) => `${dates.dayMonth(nov(day))} · ${time}`
 }
 
+/** The demo's report window (1–15 Nov 2026), stored as ISO and shown in the main calendar (v13.5.1). */
+const REPORT_FROM = "2026-11-01"
+const REPORT_TO = "2026-11-15"
+
 function usePeriodSelect(value: Period, onChange: (p: Period) => void): SelectSpec {
   const t = useTranslations("patients.reports")
+  const dates = useDates()
   return {
     value,
     onChange: (v) => onChange(v as Period),
     label: t("period.label"),
     width: "md:w-45",
     options: [
-      { value: "all", label: t("period.all") },
+      { value: "all", label: t("period.all", { range: dates.dayRange(REPORT_FROM, REPORT_TO) }) },
       { value: "last7", label: t("period.last7") },
     ],
   }
@@ -329,6 +334,7 @@ function StayReport() {
   const t = useTranslations("patients.reports")
   const { b, n } = useText()
   const dur = useDuration()
+  const dates = useDates()
   const [dept, setDept] = React.useState("all")
   const [chip, setChip] = React.useState<"all" | "emergency" | "outpatient" | "over">("all")
   const all = stayRows()
@@ -351,7 +357,7 @@ function StayReport() {
       filters={
         <ReportFilters
           selects={[
-            { value: "today", onChange: () => {}, label: t("period.label"), width: "md:w-50", options: [{ value: "today", label: t("period.today") }] },
+            { value: "today", onChange: () => {}, label: t("period.label"), width: "md:w-50", options: [{ value: "today", label: t("period.today", { date: dates.short(REPORT_TO) }) }] },
             { value: dept, onChange: setDept, label: t("allDepartments"), width: "md:w-42", options: [{ value: "all", label: t("allDepartments") }, ...STAY_DEPT.map(([k]) => ({ value: k, label: b(DEPT[k]) }))] },
           ]}
           chips={

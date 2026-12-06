@@ -135,9 +135,9 @@ export function WeightTrend({ className }: { className?: string }) {
   }
   const series = all.slice(range === "12" ? 0 : 6).map((w) => ({
     month: w.month,
-    label: dates.month(w.month),
+    label: dates.g.month(w.month),
     kg: w.kg,
-    tip: dates.monthYear(w.month),
+    tip: dates.g.monthYear(w.month),
   }))
   const first = series[0]
   const last = series[series.length - 1]
@@ -307,7 +307,7 @@ export function VisitsChart({ className }: { className?: string }) {
     return d.toISOString().slice(0, 7)
   })
   const values = months.map((m) => visits.filter((v) => v.date.startsWith(m)).length)
-  const labels = months.map((m) => (locale === "ar" ? String(Number(m.slice(5))) : dates.month(`${m}-01`)))
+  const labels = months.map((m) => (locale === "ar" ? String(Number(m.slice(5))) : dates.g.month(`${m}-01`)))
   const max = Math.max(...values)
   return (
     <PCard

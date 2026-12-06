@@ -123,7 +123,7 @@ export function useReturnDownload() {
         kind: "kv",
         rows: [
           [ts("return"), b(r.kind)],
-          [ts("period"), past ? b(past.period) : b(r.periodLong)],
+          [ts("period"), past ? b(past.period) : r.span ? `${b(r.periodLong)} · ${b(r.span)}` : b(r.periodLong)],
           [tr("side.through"), tr("side.throughValue", { portal: b(AUTHORITY[r.authority].portal), code: FACILITY_CODE })],
           ...(past || r.submitted ? ([[tr("side.submitted"), past ? past.ref : r.submitted!.ref]] as [string, string][]) : []),
         ],
@@ -427,6 +427,8 @@ export function ReturnSections({ r }: { r: ReturnView }) {
           {t("title")}
         </h2>
         <p className="text-xs text-muted-foreground">{b(r.scope)}</p>
+        {/* MOH monthly: the official Gregorian month, with the Hijri span it covers as a muted line (v13.5.1). */}
+        {r.span && <p className="text-xs text-muted-foreground">{b(r.span)}</p>}
       </header>
       {r.state === "collecting" && (
         <Strip tone="info" icon="info-circle">

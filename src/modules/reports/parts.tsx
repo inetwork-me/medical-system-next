@@ -80,19 +80,11 @@ export function ChangeBadge({ measure, now, before, kind = "relative", unit, bad
 export function usePeriodText() {
   const t = useTranslations("reports.filters")
   const dates = useDates()
-  const locale = useLocale()
-  const monthName = (iso: string) => new Intl.DateTimeFormat(locale === "ar" ? "ar" : "en-GB", { month: "long", timeZone: "UTC", numberingSystem: "latn" }).format(new Date(`${iso}T12:00:00Z`))
+  /** "vs October": the whole-month presets are Gregorian month buckets, so the compared month keeps its Gregorian name (allowed exception). */
+  const monthName = (iso: string) => dates.g.monthName(iso)
   return {
-    /** "1–22 Nov 2026" (no spaces around the dash, as drawn); across months "28 Oct–3 Nov 2026". */
-    range: (f: Pick<ReportFilters, "from" | "to">) => {
-      if (f.from === f.to) return dates.short(f.from)
-      const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale === "ar" ? "ar" : "en-GB", { ...o, timeZone: "UTC", numberingSystem: "latn" })
-      const d = (iso: string) => new Date(`${iso}T12:00:00Z`)
-      const my = fmt({ month: locale === "ar" ? "long" : "short", year: "numeric" })
-      if (f.from.slice(0, 7) === f.to.slice(0, 7)) return `${+f.from.slice(8)}–${+f.to.slice(8)} ${my.format(d(f.to))}`
-      const dm = fmt({ day: "numeric", month: locale === "ar" ? "long" : "short" })
-      return `${dm.format(d(f.from))}–${dm.format(d(f.to))} ${f.to.slice(0, 4)}`
-    },
+    /** v13.5.1 · Through the formatter, so it follows the main calendar: "6–12 Jumada II 1448"; across months "28 Rabi II – 3 Jumada I 1448". */
+    range: (f: Pick<ReportFilters, "from" | "to">) => (f.from === f.to ? dates.short(f.from) : dates.dayRange(f.from, f.to)),
     compare: (f: ReportFilters) => {
       if (!f.compare) return t("noCompare")
       const p = previousOf(f)

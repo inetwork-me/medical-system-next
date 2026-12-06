@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import { dateFormatter } from "@/i18n/dates"
 import { CENTER, type Clause, type Contract } from "./data"
 import { formatMoney } from "./money"
 import { probationPhrase, staffClauses } from "./staff-terms"
@@ -17,12 +18,9 @@ function yearsBetween(start: string, end: string) {
   return { years: Math.round(m / 12), months: m }
 }
 
-const dateEn = (iso: string) => {
-  const d = new Date(`${iso}T12:00`)
-  return `${d.getDate()} ${new Intl.DateTimeFormat("en-US", { month: "short" }).format(d)} ${d.getFullYear()}`
-}
-const dateAr = (iso: string) =>
-  new Intl.DateTimeFormat("ar", { day: "numeric", month: "long", year: "numeric", numberingSystem: "latn", calendar: "gregory" }).format(new Date(`${iso}T12:00`))
+/** Contract text is a document: the main calendar date (v13.5: Hijri) and the other calendar after it, per Settings. */
+const dateEn = (iso: string) => dateFormatter("en").doc(iso)
+const dateAr = (iso: string) => dateFormatter("ar").doc(iso)
 
 function termText(c: Contract): Bi {
   const probation = c.terms.staff ? probationPhrase(c.terms.staff) : bi("", "")

@@ -55,7 +55,7 @@ export function useReportModel(o: LabOrder, audience: "staff" | "patient") {
     [t("mrn"), o.patient.mrn],
     [t("ageSex"), `${age(o.patient)} · ${tsex(o.patient.sex)}`],
     [t("orderedBy"), doctorName(o.doctorId)],
-    [t("collected"), collected ? `${dates.short(collected)} · ${timeOf(collected)}` : "—"],
+    [t("collected"), collected ? `${dates.doc(collected)} · ${timeOf(collected)}` : "—"],
     [t("report"), t(final ? "final" : "preliminary", { no: o.no })],
   ]
   const v = validator ? staffOf(validator) : undefined

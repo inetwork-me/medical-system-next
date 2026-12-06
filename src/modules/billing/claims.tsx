@@ -46,7 +46,7 @@ export function ClaimsSummary() {
   const dates = useDates()
   const money = useMoney()
   const c = claimCounts(useClaims(), useBatchSent())
-  const month = dates.monthLong(BILL_TODAY).replace(/\s*\d{4}$/, "")
+  const month = dates.g.monthLong(BILL_TODAY).replace(/\s*\d{4}$/, "")
   return (
     <section aria-labelledby="bill-claims-summary" className="@container/cs flex flex-col gap-4 rounded-xl border bg-card p-4 @3xl/cs:p-5">
       <header className="flex flex-col gap-1">

@@ -100,7 +100,7 @@ function MiniMonth({ date, onPick }: { date: string; onPick: (d: string) => void
     <section className={cn(card, "gap-2.5")} aria-label={t("miniCalendar")}>
       <header className="flex items-center gap-1.5">
         <h2 className="flex-1 text-sm font-medium" aria-live="polite">
-          {dates.monthLong(`${month}-01`)}
+          {dates.g.monthLong(`${month}-01`)}
         </h2>
         <Button variant="ghost" size="icon-sm" aria-label={t("prevMonth")} onClick={() => setMonth(addMonths(`${month}-01`, -1).slice(0, 7))}>
           <Icon name="arrow-left-1" size={24} />

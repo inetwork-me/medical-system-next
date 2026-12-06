@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import { formatDate } from "@/i18n/dates"
 import type { BillDocument, BillUserKey, Clause, Contract, ContractTemplate, Signer, SignerStatus } from "./data"
 
 /*
@@ -9,6 +10,16 @@ import type { BillDocument, BillUserKey, Clause, Contract, ContractTemplate, Sig
  */
 
 const bi = (en: string, ar: string): Bi => ({ en, ar })
+
+/** v13.5.1 · A clause sentence around a stored ISO day, rendered on read through the document formatter (main calendar first, the other one after it when Settings asks), so it follows Settings › Calendar. */
+const fromDay = (iso: string, en: (d: string) => string, ar: (d: string) => string): Bi => ({
+  get en() {
+    return en(formatDate(iso, "en", { withSecond: true }))
+  },
+  get ar() {
+    return ar(formatDate(iso, "ar", { withSecond: true }))
+  },
+})
 
 /** Staff contracts beyond the drawn rows (38 in all: 3 drawn + 35). */
 export const OTHER_STAFF_CONTRACTS = 35
@@ -201,7 +212,7 @@ export function staffContracts({ centerSigner, signedBy, signatory }: SignerKit)
       {
         key: "term",
         title: bi("Term", "المدة"),
-        text: bi("2 years from 1 Dec 2026, with a 90-day probation. Renews for the same term unless either side gives notice.", "سنتين من 1 ديسمبر 2026، وفترة تجربة 90 يوم. يتجدد لنفس المدة إلا إذا أشعر أحد الطرفين."),
+        text: fromDay("2026-12-01", (d) => `2 years from ${d}, with a 90-day probation. Renews for the same term unless either side gives notice.`, (d) => `سنتين من ${d}، وفترة تجربة 90 يوم. يتجدد لنفس المدة إلا إذا أشعر أحد الطرفين.`),
       },
       {
         key: "pay",

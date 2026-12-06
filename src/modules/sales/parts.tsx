@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl"
 
 import { bi, type Bi } from "@/lib/mock/bi"
 import { cn } from "@/lib/utils"
+import { dateFormatter } from "@/i18n/dates"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { formatMoney, num, type MoneyOpts } from "@/modules/billing/money"
@@ -19,8 +20,6 @@ import { useCustomers } from "./store"
 export { Card, IconTile, KvRows, Latin, MiniStat, MobileList, MobileRow, Note, StatGrid, Table, TD, TH, ltr } from "@/modules/stock/parts"
 export { num }
 
-const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
 const DAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 const DAYS_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
 
@@ -32,14 +31,13 @@ export function useSalesText() {
   const products = useProducts()
   const customers = useCustomers()
   const b = (v: Bi) => bi(v, locale)
-  const months = ar ? MONTHS_AR : MONTHS_EN
   const parse = (iso: string) => new Date(Date.parse(iso.slice(0, 10) + "T00:00:00Z"))
+  // v13.5: dates follow the main calendar ("8 Jumada II" by default, "2 Dec" when it's Gregorian).
+  const f = dateFormatter(locale)
   /** "2 Dec" / "14 Mar 2027" (year only when it isn't this year). */
   const date = (iso: string, withYear?: boolean) => {
-    const d = parse(iso)
-    const y = d.getUTCFullYear()
-    const show = withYear ?? y !== Number(SALES_TODAY.slice(0, 4))
-    return `${d.getUTCDate()} ${months[d.getUTCMonth()]}${show ? ` ${y}` : ""}`
+    const show = withYear ?? f.year(iso) !== f.year(SALES_TODAY)
+    return `${f.dayMonth(iso)}${show ? ` ${f.year(iso)}` : ""}`
   }
   return {
     ar,
@@ -65,9 +63,9 @@ export function useSalesText() {
     date,
     /** "Wed 2 Dec". */
     weekday: (iso: string) => `${(ar ? DAYS_AR : DAYS_EN)[parse(iso).getUTCDay()]} ${date(iso)}`,
-    month: (iso: string) => months[parse(iso).getUTCMonth()],
+    month: (iso: string) => f.month(iso),
     /** "Mar 2026" for a YYYY-MM. */
-    monthYear: (ym: string) => `${months[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`,
+    monthYear: (ym: string) => f.monthYear(`${ym.slice(0, 7)}-15`),
     /** "Today 08:12" · "Yesterday" · "7 Nov". */
     when: (at: string) => {
       const d = at.slice(0, 10)

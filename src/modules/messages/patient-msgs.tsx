@@ -5,7 +5,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
-import { useDates } from "@/i18n/dates"
+import { dateFormatter } from "@/i18n/dates"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { Segmented } from "@/components/ds/segmented"
@@ -272,14 +272,11 @@ const CHIP_LABEL: Record<(typeof CHIPS)[number], Bi> = {
   "tpl-directions": { en: "Directions", ar: "الموقع" },
 }
 
-/** "Thu 26 Nov" in the patient's language. */
+/** "Thu 16 Jumada II" / "Thu 26 Nov" in the patient's language, in the main calendar (v13.5). */
 export function usePatientDate() {
-  const dates = useDates()
   return (iso: string, lang: "ar" | "en") => {
-    const d = new Date(`${iso.slice(0, 10)}T12:00`)
-    const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", o).format(d)
-    void dates
-    return lang === "ar" ? `${fmt({ weekday: "long" })} ${d.getDate()} ${fmt({ month: "long" })}` : `${fmt({ weekday: "short" })} ${d.getDate()} ${fmt({ month: "short" })}`
+    const f = dateFormatter(lang)
+    return `${lang === "ar" ? f.weekdayLong(iso) : f.weekdayShort(iso)} ${f.dayMonth(iso)}`
   }
 }
 

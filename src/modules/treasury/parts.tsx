@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl"
 
 import { bi, type Bi } from "@/lib/mock/bi"
 import { cn } from "@/lib/utils"
+import { dateFormatter } from "@/i18n/dates"
 import { Icon } from "@/components/ds/icon"
 import { Segmented } from "@/components/ds/segmented"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
@@ -18,8 +19,6 @@ export { Card, CellCode, IconTile, KvRows, Latin, MiniStat, MobileList, MobileRo
 export { Bar, Chip, CodeLine, Initials, downloadCsv, useExported } from "@/modules/sales/parts"
 export { num }
 
-const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
 const DAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 const DAYS_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
 
@@ -28,14 +27,11 @@ export function useTreasuryText() {
   const locale = useLocale()
   const ar = locale === "ar"
   const b = (v: Bi) => bi(v, locale)
-  const months = ar ? MONTHS_AR : MONTHS_EN
   const parse = (iso: string) => new Date(Date.parse(iso.slice(0, 10) + "T00:00:00Z"))
+  // v13.5: dates follow the main calendar ("8 Jumada II" by default, "2 Dec" when it's Gregorian).
+  const f = dateFormatter(locale)
   /** "2 Dec" / "14 Mar 2027". */
-  const date = (iso: string) => {
-    const d = parse(iso)
-    const y = d.getUTCFullYear()
-    return `${d.getUTCDate()} ${months[d.getUTCMonth()]}${y !== Number(TODAY.slice(0, 4)) ? ` ${y}` : ""}`
-  }
+  const date = (iso: string) => `${f.dayMonth(iso)}${f.year(iso) !== f.year(TODAY) ? ` ${f.year(iso)}` : ""}`
   const money = (n: number, opts?: MoneyOpts) => formatMoney(n, locale, opts)
   const withSign = (sign: string, abs: number, opts: MoneyOpts) => (ar ? `⁦${sign}${formatMoney(abs, "en", opts).replace("SAR ", "")}⁩ ر.س` : `${sign}${money(abs, opts)}`)
   return {

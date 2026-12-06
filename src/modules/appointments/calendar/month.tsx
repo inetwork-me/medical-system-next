@@ -23,7 +23,7 @@ export function MonthGrid({ date, onOpenDay }: { date: string; onOpenDay: (d: st
 
   return (
     <div className="min-w-0 overflow-hidden rounded-xl border bg-card">
-      <div role="grid" aria-label={dates.monthLong(`${month}-01`)}>
+      <div role="grid" aria-label={dates.g.monthLong(`${month}-01`)}>
         <div role="row" className="grid grid-cols-7 border-b">
           {heads.map((w, i) => (
             <div key={i} role="columnheader" className="p-2 text-center text-xs font-medium text-muted-foreground">

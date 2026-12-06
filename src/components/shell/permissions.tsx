@@ -8,13 +8,14 @@ import { MODULES, moduleById, type ModuleId } from "@/config/modules"
 import { can, readSignedIn, setGate, subscribeSignedIn, type Access, type PermAction, type PermModule } from "@/lib/permissions"
 import { setFormatsGate } from "@/lib/numbering"
 import { setOrgGate } from "@/lib/org"
+import { setCalendarGate } from "@/lib/calendar"
 import { fallbackHref, isModuleEnabled, isTabEnabled, moduleHome, tabForPath } from "@/lib/modules"
 import { Link, usePathname } from "@/i18n/navigation"
 import { EmptyState } from "@/components/ds/states"
 import { Button } from "@/components/ui/button"
 import { accessFor } from "@/modules/settings/access"
 import type { BranchKey } from "@/modules/settings/data"
-import { readBranchModules, readFormats, readOrg, subscribeSettings, WORK_BRANCH } from "@/modules/settings/store"
+import { readBranchModules, readCalendarPrefs, readFormats, readOrg, subscribeSettings, WORK_BRANCH } from "@/modules/settings/store"
 import { ME_USER, USERS } from "@/modules/settings/users-data"
 import { PageContainer } from "./page"
 
@@ -43,11 +44,14 @@ export function PermissionsGate({ children }: { children: React.ReactNode }) {
   // General (the center's identity on printed documents) and Numbering (next invoice / credit note numbers), as saved.
   const orgSaved = React.useSyncExternalStore(subscribeSettings, readOrg, () => null)
   const formats = React.useSyncExternalStore(subscribeSettings, readFormats, () => null)
-  const sig = JSON.stringify([access, config, orgSaved, formats])
+  // v13.5: the main calendar (Hijri by default) and where the second calendar shows, as saved.
+  const calendar = React.useSyncExternalStore(subscribeSettings, readCalendarPrefs, () => null)
+  const sig = JSON.stringify([access, config, orgSaved, formats, calendar?.calendar, calendar?.second])
   setGate(access)
   setBranchGate(config)
   setOrgGate(orgSaved)
   setFormatsGate(formats)
+  setCalendarGate(calendar)
   return <React.Fragment key={sig}>{children}</React.Fragment>
 }
 

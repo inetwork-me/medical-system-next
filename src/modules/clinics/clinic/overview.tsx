@@ -129,7 +129,7 @@ function Month({ clinic: c, className }: { clinic: Clinic; className?: string })
   const m = c.month
   const sign = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0")
   const items = [
-    { k: "visits", label: t("visits"), value: m.visits.toLocaleString("en"), cap: t("visitsDelta", { d: `${sign(m.visitsDelta)}%`, month: dates.month("2026-10-15") }), good: true },
+    { k: "visits", label: t("visits"), value: m.visits.toLocaleString("en"), cap: t("visitsDelta", { d: `${sign(m.visitsDelta)}%`, month: dates.g.month("2026-10-15") }), good: true },
     { k: "noShow", label: t("noShow"), value: `${m.noShow}%`, cap: t("noShowDelta", { d: sign(m.noShowDelta) }), good: true },
     { k: "rating", label: t("rating"), value: `${m.rating} / 5`, cap: t("reviews", { n: m.reviews }) },
     { k: "revenue", label: t("revenue"), value: t("revenueValue", { n: m.revenue }), cap: t("insured", { n: m.insuredPct }) },

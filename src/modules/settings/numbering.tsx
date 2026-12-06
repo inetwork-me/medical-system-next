@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
+import { useLocale } from "next-intl"
 
+import { dateFormatter } from "@/i18n/dates"
 import { DOC_KEYS, FORMATS_DEFAULT, formatNumber, nextReset, pattern, resetCovered, type DatePart, type DocKey, type NumberFormat, type Reset } from "@/lib/numbering"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
@@ -31,8 +33,9 @@ function useDocs() {
 }
 
 const PREF_OPTIONS: { [K in keyof Prefs]: Prefs[K][] } = {
+  calendar: ["hijri", "gregory"],
+  second: ["documents", "everywhere", "off"],
   date: ["dMonY", "dmy", "iso"],
-  hijri: ["documents", "everywhere", "off"],
   time: ["24", "12"],
   week: ["sun", "sat", "mon"],
   digits: ["latin", "arabic"],
@@ -43,12 +46,13 @@ const PREF_OPTIONS: { [K in keyof Prefs]: Prefs[K][] } = {
 
 /**
  * Settings · Numbering and formats: Numbering (document, format, next number, starts again, Edit — a list on mobile; tokens
- * note), then Dates, numbers and language (date format, Hijri next to dates, 24-hour time, week start, Latin digits, SAR,
- * default language, Riyadh time zone). Header: Save changes (the formats card); each numbering format saves from its dialog.
+ * note), then Dates, numbers and language (v13.5: Main calendar · Gregorian date first, then the date format full width,
+ * 24-hour time, week start, Latin digits, SAR, default language, Riyadh time zone). Header: Save changes (the formats card); each numbering format saves from its dialog.
  */
 export function NumberingPage() {
   const x = useUserText()
   const { t, l, dates } = x
+  const locale = useLocale()
   const docs = useDocs()
   const saved = usePrefs()
   const edit = canEditSection("numbering")
@@ -63,10 +67,14 @@ export function NumberingPage() {
   }
 
   const reset = (r: Reset) => t(`numbering.reset.${r}`)
+  // Samples follow the calendar chosen in the form (before it's saved).
+  const draftDates = dateFormatter(locale, prefs.calendar)
   const sample = (k: keyof Prefs, v: string) => {
-    if (k === "date") return v === "dMonY" ? l(dates.short(SET_TODAY).replace(/^0/, "")) : v === "dmy" ? l("25/11/2026") : l("2026-11-25")
+    if (k === "date") return v === "dMonY" ? l(draftDates.short(SET_TODAY).replace(/^0/, "")) : v === "dmy" ? l(draftDates.numeric(SET_TODAY)) : l(SET_TODAY)
+    if (k === "second") return t(v === "off" || v === "everywhere" ? `numbering.prefs.second.${v}` : prefs.calendar === "hijri" ? "numbering.prefs.second.documentsHijri" : "numbering.prefs.second.documentsGregory")
     return t(`numbering.prefs.${k}.${v}` as "numbering.prefs.time.24")
   }
+  const label = (k: keyof Prefs) => (k === "second" ? t(prefs.calendar === "hijri" ? "numbering.prefs.second.labelGregory" : "numbering.prefs.second.labelHijri") : t(`numbering.prefs.${k}.label`))
 
   return (
     <SettingsFrame section="numbering" actions={edit ? <Button onClick={save}>{t("general.save")}</Button> : undefined}>
@@ -146,7 +154,7 @@ export function NumberingPage() {
       <SetCard title={t("numbering.formats")}>
         <fieldset disabled={!edit} className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
           {(Object.keys(PREF_OPTIONS) as (keyof Prefs)[]).map((k) => (
-            <Field key={k} label={t(`numbering.prefs.${k}.label`)}>
+            <Field key={k} label={label(k)} className={k === "date" ? "md:col-span-2" : undefined}>
               {(c) => (
                 <Select value={prefs[k]} onValueChange={(v) => setPrefs((p) => ({ ...p, [k]: v }))} disabled={!edit}>
                   <SelectTrigger {...c} className="w-full">

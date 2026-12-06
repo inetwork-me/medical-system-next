@@ -241,7 +241,7 @@ function WeekLoad({ doctor: d, className }: { doctor: Doctor; className?: string
   return (
     <Widget
       title={t("title")}
-      description={ltr(t("text", { range: `15–19 ${dates.month(WEEK_FROM)}` }))}
+      description={ltr(t("text", { range: dates.dayRange(WEEK_FROM, "2026-11-19") }))}
       className={cn("gap-4 p-4 md:p-5", className)}
     >
       <VBars values={vals} labels={days.map(short)} vmax={vmax} highlight={days.indexOf("wed")} height={150} ariaLabel={t("title")} />
@@ -260,7 +260,7 @@ function Month({ doctor: d, className }: { doctor: Doctor; className?: string })
   const m = d.month
   const sign = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0")
   const items = [
-    { k: "visits", label: t("visits"), value: m.visits.toLocaleString("en"), cap: t("visitsDelta", { d: sign(m.delta), month: dates.month("2026-10-15") }), good: m.delta >= 0 },
+    { k: "visits", label: t("visits"), value: m.visits.toLocaleString("en"), cap: t("visitsDelta", { d: sign(m.delta), month: dates.g.month("2026-10-15") }), good: m.delta >= 0 },
     { k: "consult", label: t("consult"), value: t("min", { n: m.consult }), cap: t("clinicMin", { n: clinicConsult }) },
     {
       k: "noShow",

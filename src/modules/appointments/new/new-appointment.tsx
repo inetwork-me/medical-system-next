@@ -611,7 +611,7 @@ export function MonthPicker({ date, onPick }: { date: string; onPick: (d: string
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-1">
         <span className="flex-1 text-sm font-medium" aria-live="polite">
-          {dates.monthLong(`${month}-01`)}
+          {dates.g.monthLong(`${month}-01`)}
         </span>
         <Button variant="ghost" size="icon-sm" aria-label={t("prevMonth")} disabled={month <= TODAY.slice(0, 7)} onClick={() => setMonth(addMonths(`${month}-01`, -1).slice(0, 7))}>
           <Icon name="arrow-left-1" size={20} />

@@ -3,6 +3,8 @@
 import { patientHref } from "@/modules/patients/href"
 import * as React from "react"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
+
+import { useDates } from "@/i18n/dates"
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts"
 
 import { cn } from "@/lib/utils"
@@ -105,7 +107,7 @@ const visitsConfig = {
  */
 export function VisitsWidget({ className }: { className?: string }) {
   const t = useTranslations("dashboard.visits")
-  const format = useFormatter()
+  const dates = useDates()
   const rtl = useLocale() === "ar"
   const [ref, width] = useElementWidth<HTMLDivElement>()
   const compact = width > 0 && width < 480
@@ -119,7 +121,8 @@ export function VisitsWidget({ className }: { className?: string }) {
   const config = { inPerson: { ...visitsConfig.inPerson, label: t("inPerson") }, telehealth: { ...visitsConfig.telehealth, label: t("telehealth") } }
   const data = series.inPerson
     .map((v, i) => ({
-      month: format.dateTime(new Date(year, i, 1), { month: "short", calendar: "gregory" }),
+      // The visits are bucketed by Gregorian month, so the axis stays Gregorian whatever the main calendar (v13.5).
+      month: dates.g.month(`${year}-${String(i + 1).padStart(2, "0")}-15`),
       inPerson: v,
       telehealth: series.telehealth[i],
     }))

@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
+import { showSecond } from "@/lib/calendar"
+import { useDates } from "@/i18n/dates"
 import { Link } from "@/i18n/navigation"
 import { pdfDocument, type PdfBlock } from "@/lib/export/pdf"
 import { saveBlob } from "@/lib/export/files"
@@ -19,7 +21,7 @@ import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useRequests } from "@/modules/treasury/checks-store"
-import { CENTER, PATIENTS, STATEMENT_HISTORY, insurerOf, receiptNo, type PatientKey, type StatementEntry } from "./data"
+import { BILL_TODAY, CENTER, PATIENTS, STATEMENT_HISTORY, insurerOf, receiptNo, type PatientKey, type StatementEntry } from "./data"
 import { INVOICES_HREF, invoiceHref } from "./href"
 import { formatMoney, round2, useMoney } from "./money"
 import { Latin, ltrRun } from "./parts"
@@ -109,14 +111,11 @@ function useStatement(key: PatientKey) {
   return { rows: withBalance, billed, paid, payments: pays.length, insurer, balance: run, open, insurerId, since, invoices: rows.filter((r) => r.kind === "invoice").length, methods: [...new Set(pays.map((r) => r.detail.split(" · ")[0]))] }
 }
 
-/** "14 Sep 2025" / "2 Nov" (the year only when it isn't this year). */
+/** "14 Sep 2025" / "2 Nov" in the main calendar (v13.5: "8 Jumada II"); the year only when it isn't this year. */
 function useDates2() {
-  const { ar } = useBillText()
-  return (iso: string) => {
-    const d = new Date(`${iso.slice(0, 10)}T12:00`)
-    const month = new Intl.DateTimeFormat(ar ? "ar" : "en-US", { month: ar ? "long" : "short", calendar: "gregory" }).format(d)
-    return `${d.getDate()} ${month}${d.getFullYear() !== 2026 ? ` ${d.getFullYear()}` : ""}`
-  }
+  const dates = useDates()
+  const thisYear = dates.year(BILL_TODAY)
+  return (iso: string) => `${dates.dayMonth(iso)}${dates.year(iso) !== thisYear ? ` ${dates.year(iso)}` : ""}`
 }
 
 /**
@@ -132,6 +131,7 @@ export function StatementPage() {
   const { b, ar } = useBillText()
   const money = useMoney()
   const dates = useDates2()
+  const fmt = useDates()
   const key = (useSearchParams().get("id") ?? "") as PatientKey
   const p = PATIENTS[key]
   const s = useStatement(key)
@@ -169,7 +169,7 @@ export function StatementPage() {
       {
         kind: "table",
         head: [t("col.date"), t("col.document"), t("col.charged"), t("col.credited"), t("col.balance"), t("col.type")],
-        rows: s.rows.map((r) => [dates(r.at), `${r.doc} · ${r.what}`, r.charged ? formatMoney(r.charged, loc) : "—", r.credited ? formatMoney(r.credited, loc) : "—", formatMoney(r.balance, loc), t(`kind.${r.kind}`)]),
+        rows: s.rows.map((r) => [fmt.doc(r.at), `${r.doc} · ${r.what}`, r.charged ? formatMoney(r.charged, loc) : "—", r.credited ? formatMoney(r.credited, loc) : "—", formatMoney(r.balance, loc), t(`kind.${r.kind}`)]),
         weights: [1, 2.4, 1, 1, 1, 0.8],
         endAlign: [2, 3, 4],
       },
@@ -182,7 +182,7 @@ export function StatementPage() {
     }
   }
   const ins = s.insurerId ? insurerOf(s.insurerId) : undefined
-  const sinceText = s.since ? t("since", { date: new Intl.DateTimeFormat(ar ? "ar" : "en-US", { month: ar ? "long" : "short", year: "numeric", numberingSystem: "latn", calendar: "gregory" }).format(new Date(`${s.since.slice(0, 10)}T12:00`)) }) : ""
+  const sinceText = s.since ? t("since", { date: ar ? fmt.monthLong(s.since) : fmt.monthYear(s.since) }) : ""
   const firstOpen = s.open[0]
   const typeBadge = (r: Row) => <StatusBadge tone={KIND_TONE[r.kind]}>{t(`kind.${r.kind}`)}</StatusBadge>
   const amount = (n?: number) => (n ? money(n) : "—")
@@ -277,7 +277,13 @@ export function StatementPage() {
                   <tbody>
                     {rows.map((r) => (
                       <tr key={r.key} className={cn("border-t", r.cancelled && "text-muted-foreground")}>
-                        <td className={cn(td, "whitespace-nowrap text-muted-foreground")}>{dates(r.at)}</td>
+                        <td className={cn(td, "whitespace-nowrap text-muted-foreground")}>
+                          {/* A statement is a document: the other calendar sits under the main date when Settings says so (v13.5). */}
+                          <div className="flex flex-col gap-0.5">
+                            <span>{dates(r.at)}</span>
+                            {showSecond("documents") && <span className="text-xs tabular-nums">{fmt.otherDayMonth(r.at)}</span>}
+                          </div>
+                        </td>
                         <td className={td}>
                           <div className="flex min-w-0 flex-col gap-0.5">
                             {r.link ? (

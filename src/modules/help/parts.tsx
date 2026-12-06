@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl"
 
 import { bi, type Bi } from "@/lib/mock/bi"
 import { cn } from "@/lib/utils"
+import { dateFormatter } from "@/i18n/dates"
 import { Link, usePathname } from "@/i18n/navigation"
 import { PageContainer, PageHeader } from "@/components/shell/page"
 import { Icon, type IconName } from "@/components/ds/icon"
@@ -36,8 +37,6 @@ export const askHref = (area?: string, type?: string) => `${NEW_REQUEST_HREF}${a
 /** Who may write Al Noor guides: "Help guides: edit" is on for admins (Settings › edit). */
 export const canEditGuides = () => can("settings", "edit")
 
-const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
 const DAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 const DAYS_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
 
@@ -46,12 +45,10 @@ export function useHelpText() {
   const ar = locale === "ar"
   const t = useTranslations("help")
   const b = (v: Bi) => bi(v, locale)
-  const months = ar ? MONTHS_AR : MONTHS_EN
   const parse = (iso: string) => new Date(Date.parse(iso.slice(0, 10) + "T00:00:00Z"))
-  const date = (iso: string, year?: boolean) => {
-    const d = parse(iso)
-    return `${d.getUTCDate()} ${months[d.getUTCMonth()]}${year ? ` ${d.getUTCFullYear()}` : ""}`
-  }
+  // v13.5: dates follow the main calendar ("8 Jumada II" by default, "2 Dec" when it's Gregorian).
+  const f = dateFormatter(locale)
+  const date = (iso: string, year?: boolean) => `${f.dayMonth(iso)}${year ? ` ${f.year(iso)}` : ""}`
   return {
     ar,
     locale,
@@ -67,7 +64,7 @@ export function useHelpText() {
       if (Math.round((Date.parse(HELP_TODAY) - Date.parse(d)) / 86_400_000) === 1) return t("yesterday")
       return date(d)
     },
-    monthYear: (iso: string) => `${months[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`,
+    monthYear: (iso: string) => f.monthYear(`${iso.slice(0, 7)}-15`),
   }
 }
 

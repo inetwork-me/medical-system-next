@@ -585,14 +585,21 @@
     "tokens": "'{YYMM}' is the year and month, '{5}' is a 5-digit counter. Codes always start with letters so they read right in Arabic.",
     "formats": "Dates, numbers and language",
     "prefs": {
-      "date": {
-        "label": "Date"
+      "calendar": {
+        "label": "Main calendar",
+        "hijri": "Hijri (Umm al-Qura)",
+        "gregory": "Gregorian"
       },
-      "hijri": {
-        "label": "Hijri date",
-        "documents": "Next to the date on documents",
+      "second": {
+        "labelGregory": "Gregorian date",
+        "labelHijri": "Hijri date",
+        "documentsHijri": "Next to the Hijri date on documents",
+        "documentsGregory": "Next to the Gregorian date on documents",
         "everywhere": "On documents and screens",
         "off": "Don't show"
+      },
+      "date": {
+        "label": "Date"
       },
       "time": {
         "label": "Time",

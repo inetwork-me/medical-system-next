@@ -1,11 +1,22 @@
 import { org } from "@/lib/org"
 import type { Bi } from "@/lib/mock/bi"
+import { formatDate } from "@/i18n/dates"
 import { PARTNER_ORGS, type PartnerOrg } from "@/lib/mock/partners"
 import type { ContractTemplate as EngineTemplate, TemplateClause, TemplateVersion as EngineVersion } from "@/lib/contract-templates/engine"
 import { OTHER_STAFF_CONTRACTS, STAFF_CLAUSES, STAFF_INSERTABLE, STAFF_TEMPLATES, staffContracts } from "./staff-data"
 import type { StaffTerms } from "./staff-terms"
 
 const bi = (en: string, ar: string): Bi => ({ en, ar })
+
+/** v13.5.1 · A clause sentence around a stored ISO day, rendered on read through the document formatter (main calendar first, the other one after it when Settings asks), so it follows Settings › Calendar. */
+const fromDay = (iso: string, en: (d: string) => string, ar: (d: string) => string): Bi => ({
+  get en() {
+    return en(formatDate(iso, "en", { withSecond: true }))
+  },
+  get ar() {
+    return ar(formatDate(iso, "ar", { withSecond: true }))
+  },
+})
 
 /*
  * Billing & contracts data (design v5.0, CODE_CHAT_BILLING.md §4). Sample records come from the Billing frames and the
@@ -1283,7 +1294,7 @@ export const CONTRACTS: Contract[] = [
       {
         key: "term",
         title: bi("Term", "المدة"),
-        text: bi("1 year from 1 Dec 2026. Renews for the same term unless either side gives notice.", "سنة من 1 ديسمبر 2026، ويتجدد لنفس المدة إلا إذا أشعر أحد الطرفين."),
+        text: fromDay("2026-12-01", (d) => `1 year from ${d}. Renews for the same term unless either side gives notice.`, (d) => `سنة من ${d}، ويتجدد لنفس المدة إلا إذا أشعر أحد الطرفين.`),
       },
       {
         key: "prices",

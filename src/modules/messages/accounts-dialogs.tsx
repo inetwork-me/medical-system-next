@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { dateFormatter } from "@/i18n/dates"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { DatePicker } from "@/components/ds/pickers"
@@ -577,8 +578,8 @@ export function EditAccessDialog({ mailbox, staff, onOpenChange }: { mailbox: Ma
     const name = firstName(p.key)
     const en = { name: p.name.en.replace(/^(Dr\.|Nurse)\s+/, "").split(" ")[0], level: { read: "read only", reply: "reply", sendAs: "send as", manage: "manage" }[level] }
     const ar = { name: p.name.ar.replace(/^(د\.|الممرضة)\s+/, "").split(" ")[0], level: { read: "قراءة بس", reply: "رد", sendAs: "إرسال باسمه", manage: "إدارة" }[level] }
-    const enDate = iso ? `${Number(iso.slice(8, 10))} ${new Date(`${iso}T12:00`).toLocaleString("en-GB", { month: "short" })}` : ""
-    const arDate = iso ? `${Number(iso.slice(8, 10))} ${new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { month: "long" }).format(new Date(`${iso}T12:00`))}` : ""
+    const enDate = iso ? dateFormatter("en").dayMonth(iso) : ""
+    const arDate = iso ? dateFormatter("ar").dayMonth(iso) : ""
     saveAccess(row, iso ? { en: `You gave ${en.name} ${en.level} until ${enDate}`, ar: `أعطيت ${ar.name} ${ar.level} لين ${arDate}` } : { en: `You gave ${en.name} ${en.level}`, ar: `أعطيت ${ar.name} ${ar.level}` })
     toast.success(t("toasts.accessSaved"), {
       description: iso ? t("toasts.accessSavedUntil", { name, level: lvl(level), date: until(iso) }) : t("toasts.accessSavedText", { name, level: lvl(level) }),

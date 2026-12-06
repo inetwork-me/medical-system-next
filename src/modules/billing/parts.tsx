@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { useFormatter, useLocale, useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
+import { useDates } from "@/i18n/dates"
 import { bi, type Bi } from "@/lib/mock/bi"
 import { toast } from "@/components/ds/toast"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
@@ -130,8 +131,8 @@ const DOC_FEMININE: Record<DocKind, boolean> = {
 
 export function DocStatusBadge({ status, kind, validTo, className }: { status: DocStatus; kind: DocKind; validTo?: string; className?: string }) {
   const t = useTranslations("billing.status.doc")
-  const format = useFormatter()
-  const month = validTo ? format.dateTime(new Date(`${validTo}T12:00`), { month: "short", numberingSystem: "latn", calendar: "gregory" }) : ""
+  const dates = useDates()
+  const month = validTo ? dates.month(validTo) : ""
   return (
     <StatusBadge tone={DOC_TONE[status]} className={className}>
       {t(status, { g: DOC_FEMININE[kind] ? "f" : "m", month })}

@@ -41,14 +41,14 @@ function Visits({ doctor: d }: { doctor: Doctor }) {
   const { dates } = useDoctorText()
   const vals = historyOf(d)
   const vmax = Math.max(800, Math.ceil(Math.max(...vals) / 200) * 200)
-  const range = `${dates.month(HISTORY_MONTHS[0])} – ${dates.monthYear(HISTORY_MONTHS[5])}`
+  const range = `${dates.g.month(HISTORY_MONTHS[0])} – ${dates.g.monthYear(HISTORY_MONTHS[5])}`
   return (
-    <Widget title={t("chart")} description={t("chartText", { range, month: dates.month(DOCTORS_TODAY) })} className="gap-4 p-4 md:p-5">
+    <Widget title={t("chart")} description={t("chartText", { range, month: dates.g.month(DOCTORS_TODAY) })} className="gap-4 p-4 md:p-5">
       <div className="hidden @lg/widget:block">
-        <VBars values={vals} labels={HISTORY_MONTHS.map((m) => dates.month(m))} vmax={vmax} highlight={5} height={180} ariaLabel={t("chart")} />
+        <VBars values={vals} labels={HISTORY_MONTHS.map((m) => dates.g.month(m))} vmax={vmax} highlight={5} height={180} ariaLabel={t("chart")} />
       </div>
       <div className="@lg/widget:hidden">
-        <VBars values={vals} labels={HISTORY_MONTHS.map((m) => dates.month(m))} vmax={vmax} highlight={5} height={140} ariaLabel={t("chart")} />
+        <VBars values={vals} labels={HISTORY_MONTHS.map((m) => dates.g.month(m))} vmax={vmax} highlight={5} height={140} ariaLabel={t("chart")} />
       </div>
     </Widget>
   )

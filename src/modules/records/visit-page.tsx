@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation"
 
 import { cn } from "@/lib/utils"
 import { Link, useRouter } from "@/i18n/navigation"
-import { useDates } from "@/i18n/dates"
+import { formatDate, useDates } from "@/i18n/dates"
 import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
 import { pdfDocument, type PdfBlock } from "@/lib/export/pdf"
 import { saveBlob } from "@/lib/export/files"
@@ -534,7 +534,7 @@ function usePrintSummary(v: Visit, note?: VisitNote) {
       const dx = mainDx(v, note)
       const blocks: PdfBlock[] = [
         { kind: "title", text: `${v.id} · ${b(p.name)}` },
-        { kind: "meta", text: `${p.mrn} · ${dates.long(v.checked_in_at)} · ${b(CLINICS[v.clinic])}` },
+        { kind: "meta", text: `${p.mrn} · ${formatDate(v.checked_in_at, locale, { withSecond: true })} · ${b(CLINICS[v.clinic])}` },
         {
           kind: "kv",
           rows: [

@@ -49,3 +49,6 @@ export type { ApiPatientCreated, ApiPatientLists, ApiPatientMatch, NewPatientInp
 
 export { addPatientNote, getPatientFile, getPatientOverview, recordPatientProfileExport } from "./patient-file.ts"
 export type { ApiPatientFile, ApiPatientMissing, ApiPatientName, ApiPatientNote, ApiPatientNoteType, ApiPatientOverview, NewPatientNoteInput } from "./patient-file.ts"
+
+export { getPatientEdit, updatePatient } from "./patient-edit.ts"
+export type { ApiPatientEdit, ApiPatientSaved, UpdatePatientInput } from "./patient-edit.ts"

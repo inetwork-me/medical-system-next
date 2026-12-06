@@ -65,10 +65,7 @@ export function RowActions({ patient, trigger }: { patient: ListPatient; trigger
         groups={[
           [
             { key: "view", icon: "eye", label: t("rowMenu.view"), href: patientHref(patient.id) },
-            can("patients", "edit") &&
-              (live
-                ? { key: "edit", icon: "edit-2", label: <NotYetLabel>{t("rowMenu.edit")}</NotYetLabel>, disabled: true }
-                : { key: "edit", icon: "edit-2", label: t("rowMenu.edit"), href: patientHref(patient.id, "edit") }),
+            can("patients", "edit") && { key: "edit", icon: "edit-2", label: t("rowMenu.edit"), href: patientHref(patient.id, "edit") },
             isModuleEnabled("appointments") &&
               (live
                 ? { key: "book", icon: "calendar-add", label: <NotYetLabel>{t("rowMenu.book")}</NotYetLabel>, disabled: true }

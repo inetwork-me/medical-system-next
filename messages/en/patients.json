@@ -243,7 +243,10 @@
       "printFailed": "Couldn't print the file",
       "printFailedText": "Nothing was printed. Try again.",
       "notesLoadFailed": "Couldn't load the notes.",
-      "tabs": { "visits": "Visits", "files": "Files" }
+      "tabs": {
+        "visits": "Visits",
+        "files": "Files"
+      }
     },
     "title": "Patient details",
     "mobileTitle": "Patient profile",
@@ -697,7 +700,19 @@
     "saved": "Patient updated",
     "savedText": "{name}'s details were saved.",
     "noChanges": "Nothing to save",
-    "noChangesText": "You haven't changed anything yet."
+    "noChangesText": "You haven't changed anything yet.",
+    "load": {
+      "loading": "Loading the patient file…",
+      "failed": "The patient file couldn't load.",
+      "retry": "Try again"
+    },
+    "saveFailed": "The patient couldn't be saved. Your changes are still here; check your connection and try again.",
+    "saveForbidden": "You don't have permission to edit patients.",
+    "stale": {
+      "text": "This file was changed by someone else while you were editing. Reload to see the latest version, then make your changes again.",
+      "reload": "Reload the file"
+    },
+    "matchFound": "{name} (MRN {mrn}) already has this ID number or mobile. Check that file first; press Save again to keep both."
   },
   "new": {
     "title": "Add new patient",

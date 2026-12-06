@@ -4,8 +4,10 @@ import * as React from "react"
 
 import { useAuthMode } from "@/components/shell/session"
 import { PatientFrame } from "./frame"
+import { LiveActivityTab, LiveTabLayout } from "./activity-live"
 import { LiveFrame, LiveOverviewLayout } from "./live"
 import { OverviewLayout } from "./overview"
+import { ActivityTab, TabLayout } from "./tabs"
 
 /** The patient file runs on the API when the app is signed in for real, and on the sample data in the sample build. */
 export function PatientFrameRoute({ children }: { children: React.ReactNode }) {
@@ -14,4 +16,17 @@ export function PatientFrameRoute({ children }: { children: React.ReactNode }) {
 
 export function OverviewRoute() {
   return useAuthMode() === "api" ? <LiveOverviewLayout /> : <OverviewLayout />
+}
+
+/** The Activity tab: the filtered view of the audit log on the real session, the sample record in the sample build. */
+export function ActivityRoute() {
+  return useAuthMode() === "api" ? (
+    <LiveTabLayout>
+      <LiveActivityTab />
+    </LiveTabLayout>
+  ) : (
+    <TabLayout>
+      <ActivityTab />
+    </TabLayout>
+  )
 }

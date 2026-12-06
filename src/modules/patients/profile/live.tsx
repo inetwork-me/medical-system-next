@@ -43,7 +43,7 @@ import { usePatientTab, usePatientTabs, type PatientTab } from "./use-patient"
 
 const FileCtx = React.createContext<ApiPatientFile | null>(null)
 
-function useFile(): ApiPatientFile {
+export function useFile(): ApiPatientFile {
   const f = React.useContext(FileCtx)
   if (!f) throw new Error("useFile outside LiveFrame")
   return f
@@ -314,7 +314,7 @@ function MoreActions({ variant = "outline" }: { variant?: "outline" | "ghost" })
   )
 }
 
-/** Patient tabs. Overview runs on the API; the others are other pages and stay visible, switched off and labelled. */
+/** Patient tabs. Overview and Activity run on the API; the others are other pages and stay visible, switched off and labelled. */
 function LiveTabs({ active, id }: { active: PatientTab; id: string }) {
   const t = useTranslations("patients.page")
   const tl = useTranslations("patients.page.live.tabs")
@@ -326,7 +326,7 @@ function LiveTabs({ active, id }: { active: PatientTab; id: string }) {
       <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
         {tabs.map((key) => {
           const label = key === "visits" || key === "files" ? tl(key) : t(`tabs.${key}`)
-          if (key !== "overview") {
+          if (key !== "overview" && key !== "activity") {
             return (
               <Unavailable key={key}>
                 <span aria-disabled="true" className={cn(cls, "pointer-events-none opacity-50")}>
@@ -338,7 +338,7 @@ function LiveTabs({ active, id }: { active: PatientTab; id: string }) {
           return (
             <Link
               key={key}
-              href={patientHref(id)}
+              href={key === "overview" ? patientHref(id) : patientHref(id, key)}
               aria-current={active === key ? "page" : undefined}
               data-state={active === key ? "active" : "inactive"}
               className={cn(cls, "hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-xs")}

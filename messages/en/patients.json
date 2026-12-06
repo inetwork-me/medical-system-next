@@ -492,7 +492,26 @@
       "export": "Export",
       "filter": "All staff · all time",
       "allStaff": "All staff",
-      "all": "All"
+      "all": "All",
+      "empty": "No activity",
+      "emptyText": "No entries match. Try another filter.",
+      "loadFailed": "Couldn't load the activity.",
+      "showing": "Showing {shown} of {total}",
+      "showMore": "Show more",
+      "moreFailed": "Couldn't load more.",
+      "exportTooBig": "Too many entries for one file. Narrow the filter and try again.",
+      "system": "System",
+      "events": {
+        "created": "Registered the patient file",
+        "note_added": "Added a note",
+        "noteAddedType": "Added a note · {type}",
+        "updated": "Edited the patient file",
+        "vipOn": "Marked as VIP",
+        "vipOff": "Removed the VIP mark",
+        "banned": "Banned the patient",
+        "bannedWhy": "Banned the patient · {reason}",
+        "duplicate_warning_overridden": "Saved despite a possible duplicate"
+      }
     },
     "pdf": {
       "clinic": "Medical System · Main branch",

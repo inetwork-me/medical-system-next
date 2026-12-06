@@ -9,40 +9,82 @@ import { Link } from "@/i18n/navigation"
 import { IfModule } from "@/lib/modules"
 import { bi } from "@/lib/mock/bi"
 import { Icon, type IconName } from "@/components/ds/icon"
-import { EmptyState } from "@/components/ds/states"
+import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { STATUS_TONE } from "@/lib/mock/dashboard"
+import { useAuthMode } from "@/components/shell/session"
 import { useDates } from "@/i18n/dates"
-import { REGIONS, patientDetails, type Patient } from "../data"
+import { IfCan } from "@/components/shell/permissions"
+import { REGIONS } from "../data"
 import { PatientTags } from "./patient-badges"
+import { usePatientSheet, type ListPatient, type SheetDetails } from "./source"
 
 /**
  * Widget / Patient Sheet (prototype: list "View patient" → "Patient sheet open"; desktop + tablet only — on mobile a
  * patient card opens the full page). 600 wide drawer from the inline-end edge.
  */
-export function PatientSheet({ patient, onOpenChange }: { patient?: Patient; onOpenChange: (open: boolean) => void }) {
+export function PatientSheet({ id, onOpenChange }: { id: string | null; onOpenChange: (open: boolean) => void }) {
   const t = useTranslations("patients.sheet")
+  const tc = useTranslations("common.actions")
+  const sheet = usePatientSheet(id)
+  const ready = sheet.status === "ready" && sheet.patient && sheet.details
   return (
-    <Sheet open={!!patient} onOpenChange={onOpenChange}>
+    <Sheet open={!!id} onOpenChange={onOpenChange}>
       <SheetContent side="end" className="gap-0 overflow-y-auto sm:max-w-150" aria-describedby={undefined}>
-        {patient && <SheetBodyContent patient={patient} />}
-        {!patient && <SheetTitle className="sr-only">{t("label")}</SheetTitle>}
+        {ready ? (
+          <SheetBodyContent patient={sheet.patient!} d={sheet.details!} />
+        ) : (
+          <>
+            <SheetTitle className="sr-only">{t("label")}</SheetTitle>
+            {sheet.status === "loading" ? (
+              <div className="flex flex-col gap-2 p-6" aria-busy="true">
+                {[0, 1, 2, 3].map((i) => (
+                  <SkeletonRow key={i} />
+                ))}
+              </div>
+            ) : (
+              <EmptyState
+                icon="warning-2"
+                title={sheet.status === "missing" ? t("missingFile") : t("loadFailed")}
+                description={sheet.status === "missing" ? t("missingFileText") : t("loadFailedText")}
+                className="py-16"
+                actions={
+                  sheet.status === "error" ? (
+                    <Button variant="outline" onClick={sheet.reload}>
+                      {tc("tryAgain")}
+                    </Button>
+                  ) : undefined
+                }
+              />
+            )}
+          </>
+        )}
       </SheetContent>
     </Sheet>
   )
 }
 
-function SheetBodyContent({ patient: p }: { patient: Patient }) {
+/** A link to a page that is not on the API yet is shown switched off with the D49 label. */
+function Pending({ children, className, size = "sm" }: { children: React.ReactNode; className?: string; size?: "sm" | "default" }) {
+  const t = useTranslations("common.availability")
+  return (
+    <Button variant="outline" size={size} disabled title={t("notAvailable")} aria-label={t("notAvailable")} className={className}>
+      {children}
+    </Button>
+  )
+}
+
+function SheetBodyContent({ patient: p, d }: { patient: ListPatient; d: SheetDetails }) {
+  const live = useAuthMode() === "api"
   const t = useTranslations("patients")
   const tg = useTranslations("patients.gender")
   const ts = useTranslations("common.status")
   const format = useFormatter()
   const locale = useLocale()
-  const d = React.useMemo(() => patientDetails(p), [p])
   const date = useDates().short
   const name = bi(p.name, locale)
   const sex = p.gender === "unset" ? tg("unset") : tg(p.gender === "male" ? "single.male" : "single.female")
@@ -50,13 +92,13 @@ function SheetBodyContent({ patient: p }: { patient: Patient }) {
   const facts: [string, React.ReactNode, boolean?][] = [
     [t("sheet.facts.phone"), p.mobile, true],
     [t("sheet.facts.whatsapp"), d.whatsapp, true],
-    [t("sheet.facts.nationalId"), d.nationalId ? `${d.nationalId.slice(0, 1)}•••••••${d.nationalId.slice(-2)}` : null, true],
-    [t("sheet.facts.birth"), `${date(d.birthDate)} · ${t("sheet.years", { n: p.age })}${d.birthEstimated ? ` · ${t("birth.estimatedTag")}` : ""}`],
-    [t("sheet.facts.nationality"), bi(d.nationality, locale)],
-    [t("sheet.facts.region"), [bi(p.city ?? REGIONS[p.region].long, locale), d.district && bi(d.district, locale)].filter(Boolean).join(" · ")],
+    [t("sheet.facts.nationalId"), d.nationalId, true],
+    [t("sheet.facts.birth"), d.birthDate ? `${date(d.birthDate)}${p.age === null ? "" : ` · ${t("sheet.years", { n: p.age })}`}${d.birthEstimated ? ` · ${t("birth.estimatedTag")}` : ""}` : null],
+    [t("sheet.facts.nationality"), d.nationality && bi(d.nationality, locale)],
+    [t("sheet.facts.region"), [bi(d.region ?? p.city ?? REGIONS[p.region].long, locale), d.district && bi(d.district, locale)].filter(Boolean).join(" · ")],
     [t("sheet.facts.insurance"), d.insurance && bi(d.insurance, locale)],
     [t("sheet.facts.classification"), bi(d.classification, locale)],
-    [t("sheet.facts.registered"), `${date(p.registered)} · ${bi(d.registeredBy, locale)}`],
+    [t("sheet.facts.registered"), [p.registered ? date(p.registered) : null, d.registeredBy && bi(d.registeredBy, locale)].filter(Boolean).join(" · ")],
     [t("sheet.facts.bloodType"), d.bloodType, true],
   ]
 
@@ -81,24 +123,40 @@ function SheetBodyContent({ patient: p }: { patient: Patient }) {
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <SheetTitle className="text-xl">{name}</SheetTitle>
           <SheetDescription className="text-sm">
-            <bdi dir="ltr">MRN {p.mrn}</bdi> · {sex} · {t("sheet.years", { n: p.age })}
+            <bdi dir="ltr">MRN {p.mrn}</bdi> · {sex}{p.age === null ? "" : ` · ${t("sheet.years", { n: p.age })}`}
           </SheetDescription>
           <PatientTags tags={p.tags} />
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" asChild>
-            <Link href={patientHref(p.id, "edit")}>
-              <Icon name="edit-2" size={16} />
-              {t("sheet.edit")}
-            </Link>
-          </Button>
+          <IfCan module="patients" action="edit">
+            {live ? (
+              <Pending>
+                <Icon name="edit-2" size={16} />
+                {t("sheet.edit")}
+              </Pending>
+            ) : (
+              <Button variant="outline" size="sm" asChild>
+                <Link href={patientHref(p.id, "edit")}>
+                  <Icon name="edit-2" size={16} />
+                  {t("sheet.edit")}
+                </Link>
+              </Button>
+            )}
+          </IfCan>
           <IfModule id="appointments">
-            <Button size="sm" asChild>
-              <Link href={patientHref(p.id, undefined, { action: "book" })}>
+            {live ? (
+              <Pending>
                 <Icon name="calendar-add" size={16} />
                 {t("sheet.book")}
-              </Link>
-            </Button>
+              </Pending>
+            ) : (
+              <Button size="sm" asChild>
+                <Link href={patientHref(p.id, undefined, { action: "book" })}>
+                  <Icon name="calendar-add" size={16} />
+                  {t("sheet.book")}
+                </Link>
+              </Button>
+            )}
           </IfModule>
         </div>
       </div>
@@ -106,9 +164,15 @@ function SheetBodyContent({ patient: p }: { patient: Patient }) {
       {/* Data-quality callouts */}
       {p.tags.includes("incomplete") && (
         <Callout tone="warning" icon="warning-2" title={t("sheet.missingTitle")} text={t("sheet.missingText")}>
-          <Button variant="outline" size="sm" asChild>
-            <Link href={patientHref(p.id, "edit")}>{t("sheet.completeNow")}</Link>
-          </Button>
+          <IfCan module="patients" action="edit">
+            {live ? (
+              <Pending>{t("sheet.completeNow")}</Pending>
+            ) : (
+              <Button variant="outline" size="sm" asChild>
+                <Link href={patientHref(p.id, "edit")}>{t("sheet.completeNow")}</Link>
+              </Button>
+            )}
+          </IfCan>
         </Callout>
       )}
       {d.duplicate && (
@@ -121,9 +185,13 @@ function SheetBodyContent({ patient: p }: { patient: Patient }) {
             name: bi(d.duplicate.name, locale),
           })}
         >
-          <Button variant="outline" size="sm" asChild>
-            <Link href={`/patients/merge?a=${p.id}&b=${d.duplicate.mrn}`}>{t("sheet.reviewMerge")}</Link>
-          </Button>
+          {live ? (
+            <Pending>{t("sheet.reviewMerge")}</Pending>
+          ) : (
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`/patients/merge?a=${p.id}&b=${d.duplicate.mrn}`}>{t("sheet.reviewMerge")}</Link>
+            </Button>
+          )}
         </Callout>
       )}
 
@@ -148,7 +216,9 @@ function SheetBodyContent({ patient: p }: { patient: Patient }) {
           <TabsTrigger value="files">{t("sheet.tabs.files")}</TabsTrigger>
         </TabsList>
         <TabsContent value="visits">
-          {d.visitsList.length ? (
+          {d.visitsList === null ? (
+            <NotYet />
+          ) : d.visitsList.length ? (
             <ul className="overflow-hidden rounded-xl border">
               {d.visitsList.map((v, i) => (
                 <li key={i} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b px-4 py-4 last:border-0">
@@ -164,6 +234,9 @@ function SheetBodyContent({ patient: p }: { patient: Patient }) {
           )}
         </TabsContent>
         <TabsContent value="payments">
+          {d.visitsList === null ? (
+            <NotYet />
+          ) : (
           <ul className="overflow-hidden rounded-xl border">
             {d.visitsList
               .filter((v) => v.amount > 0)
@@ -175,10 +248,11 @@ function SheetBodyContent({ patient: p }: { patient: Patient }) {
                 </li>
               ))}
           </ul>
+          )}
         </TabsContent>
         <TabsContent value="activity">
           <ul className="flex flex-col gap-3 rounded-xl border p-4 text-sm">
-            {d.visitsList.slice(0, 3).map((v, i) => (
+            {d.activityVisits.map((v, i) => (
               <li key={i} className="flex items-center gap-2">
                 <Icon name="calendar-tick" size={16} className="text-muted-foreground" />
                 <span className="flex-1">{t("sheet.activityVisit", { date: date(v.date) })}</span>
@@ -186,19 +260,38 @@ function SheetBodyContent({ patient: p }: { patient: Patient }) {
             ))}
             <li className="flex items-center gap-2">
               <Icon name="user-add" size={16} className="text-muted-foreground" />
-              <span className="flex-1">{t("sheet.activityRegistered", { by: bi(d.registeredBy, locale) })}</span>
-              <span className="text-xs text-muted-foreground tabular-nums">{date(p.registered)}</span>
+              <span className="flex-1">{d.registeredBy ? t("sheet.activityRegistered", { by: bi(d.registeredBy, locale) }) : t("sheet.activityRegisteredNoBy")}</span>
+              <span className="text-xs text-muted-foreground tabular-nums">{p.registered ? date(p.registered) : "—"}</span>
             </li>
           </ul>
         </TabsContent>
         <TabsContent value="files">
-          <div className="rounded-xl border">
-            <EmptyState icon="document-text" title={t("sheet.noFiles")} description={t("sheet.noFilesText")} />
-          </div>
+          {d.files.length ? (
+            <ul className="overflow-hidden rounded-xl border">
+              {d.files.map((f, i) => (
+                <li key={i} className="flex items-center gap-2 border-b px-4 py-3 text-sm last:border-0">
+                  <Icon name="document-text" size={16} className="text-muted-foreground" />
+                  <span className="min-w-0 flex-1 truncate">{f.name || t("sheet.insuranceCard")}</span>
+                </li>
+              ))}
+            </ul>
+          ) : live ? (
+            <NotYet />
+          ) : (
+            <div className="rounded-xl border">
+              <EmptyState icon="document-text" title={t("sheet.noFiles")} description={t("sheet.noFilesText")} />
+            </div>
+          )}
         </TabsContent>
       </Tabs>
     </div>
   )
+}
+
+/** The visits and billing modules are not built: the tabs say so (D49). */
+function NotYet() {
+  const t = useTranslations("common.availability")
+  return <p className="rounded-xl border p-6 text-center text-sm text-muted-foreground">{t("notAvailable")}</p>
 }
 
 const CALLOUT = {

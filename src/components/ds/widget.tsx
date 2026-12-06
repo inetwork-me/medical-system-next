@@ -37,7 +37,7 @@ export function Widget({
 }
 
 /** Ghost "more" menu on widget headers (the design shows the button only; it offers Refresh). */
-export function WidgetMenu() {
+export function WidgetMenu({ onRefresh }: { onRefresh?: () => void } = {}) {
   const t = useTranslations("common.widget")
   return (
     <DropdownMenu modal={false}>
@@ -47,7 +47,7 @@ export function WidgetMenu() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem>
+        <DropdownMenuItem onSelect={onRefresh}>
           <Icon name="refresh" size={16} />
           {t("refresh")}
         </DropdownMenuItem>

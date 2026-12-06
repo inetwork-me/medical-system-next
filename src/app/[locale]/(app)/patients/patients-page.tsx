@@ -11,7 +11,9 @@ import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/pag
 import { allPatients, filterPatients } from "@/modules/patients/data"
 import { ExportDialog } from "@/modules/patients/list/export-dialog"
 import { useListQuery } from "@/modules/patients/list/use-list-query"
+import { usePatientCount, usePatientStats } from "@/modules/patients/list/source"
 import { usePatientsStore } from "@/modules/patients/store"
+import { useAuthMode } from "@/components/shell/session"
 
 /**
  * Shared Patients module frame: page header (Export → dialog, Add patient → wizard) + module tabs
@@ -21,12 +23,13 @@ export function PatientsFrame({ children }: { tab: "list" | "reports" | "payment
   const t = useTranslations("patients")
   const { patients } = usePatientsStore()
   const [exportOpen, setExportOpen] = React.useState(false)
-  const total = patients.length || allPatients().length
+  const stats = usePatientStats()
+  const total = stats.live ? (stats.data?.total ?? 0) : patients.length || allPatients().length
 
   return (
     <PageContainer>
       <PageHeader
-        tabs={<ModuleTabsNav module="patients" counts={{ list: total.toLocaleString("en-US") }} />}
+        tabs={<ModuleTabsNav module="patients" counts={stats.live && !stats.data ? undefined : { list: total.toLocaleString("en-US") }} />}
         actions={
           <>
             <IfCan module="patients" action="export">
@@ -56,6 +59,8 @@ export function PatientsFrame({ children }: { tab: "list" | "reports" | "payment
 function ExportRows({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const { patients } = usePatientsStore()
   const { query } = useListQuery()
-  const rows = React.useMemo(() => filterPatients(patients, query, "en"), [patients, query])
-  return <ExportDialog open={open} onOpenChange={onOpenChange} rows={rows} />
+  const live = useAuthMode() === "api"
+  const rows = React.useMemo(() => (live ? [] : filterPatients(patients, query, "en")), [live, patients, query])
+  const count = usePatientCount(query, open)
+  return <ExportDialog open={open} onOpenChange={onOpenChange} rows={rows} count={count ?? rows.length} query={query} />
 }

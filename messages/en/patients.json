@@ -75,7 +75,12 @@
     "rowActions": "Actions for {name}",
     "loadMore": "Load more",
     "noResultsTitle": "No matching patients",
-    "noResultsText": "Try another name, MRN or phone, or clear the filters."
+    "noResultsText": "Try another name, MRN or phone, or clear the filters.",
+    "loadFailed": "Could not load the patients",
+    "loadFailedText": "Check your connection and try again.",
+    "statsFailed": "Could not load the figures",
+    "statsFailedText": "The patient totals and charts did not load. Try again.",
+    "mrnLineNoAge": "MRN {mrn} · {sex}"
   },
   "tags": {
     "vip": "VIP",
@@ -105,7 +110,8 @@
     "tagDuplicate": "Possible duplicate",
     "tagBanned": "Banned",
     "reset": "Reset",
-    "show": "{count, plural, one {Show # patient} other {Show # patients}}"
+    "show": "{count, plural, one {Show # patient} other {Show # patients}}",
+    "showNone": "Show patients"
   },
   "branches": {
     "main": "Al Noor Clinics · Main",
@@ -180,7 +186,9 @@
     "pdfMeta": "{count} patients · exported {date}",
     "failed": "Couldn't export",
     "failedText": "Nothing was downloaded.",
-    "patient": "Patient"
+    "patient": "Patient",
+    "tooLarge": "Too many patients to export here",
+    "tooLargeText": "The list has more than 5,000 patients. Narrow it with the filters or the period and export again."
   },
   "sheet": {
     "label": "Patient profile",
@@ -218,7 +226,13 @@
     "activityRegistered": "File created by {by}",
     "activityVisit": "Visit on {date}",
     "noFiles": "No files yet",
-    "noFilesText": "Upload lab results, scans or documents for this patient."
+    "noFilesText": "Upload lab results, scans or documents for this patient.",
+    "missingFile": "This file is not available",
+    "missingFileText": "It may have been archived, or it belongs to another branch.",
+    "loadFailed": "Could not load this patient",
+    "loadFailedText": "Check your connection and try again.",
+    "activityRegisteredNoBy": "File registered",
+    "insuranceCard": "Insurance card"
   },
   "page": {
     "title": "Patient details",
@@ -1444,5 +1458,7 @@
     "apply": "Apply",
     "estimatedValue": "{year} · estimated",
     "estimatedTag": "estimated"
-  }
+  },
+  "actionFailed": "Could not save the change",
+  "actionFailedText": "Nothing was changed. Try again in a moment."
 }

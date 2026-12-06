@@ -7,45 +7,85 @@ import { Cell, Pie, PieChart } from "recharts"
 import { cn } from "@/lib/utils"
 import { bi } from "@/lib/mock/bi"
 import { StatCard } from "@/components/ds/stat-card"
+import { EmptyState, SkeletonCard } from "@/components/ds/states"
 import { Widget, WidgetMenu } from "@/components/ds/widget"
+import { Button } from "@/components/ui/button"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
-import { KPI_DELTAS, REGIONS, patientStats } from "../data"
-import { usePatientsStore } from "../store"
+import { REGIONS } from "../data"
+import { usePatientStats, type StatsView } from "./source"
 
 /** Patients list · KPI row (Total / New this month / VIP / Incomplete). */
 export function PatientsKpis() {
   const t = useTranslations("patients.kpi")
   const format = useFormatter()
-  const { patients } = usePatientsStore()
-  const s = React.useMemo(() => patientStats(patients), [patients])
+  const { data: s, failed, reload } = usePatientStats()
   const n = (v: number) => format.number(v, "integer")
+  if (!s) return failed ? <StatsFailed onRetry={reload} /> : <KpiSkeleton />
   return (
     <div className="grid gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
-      <StatCard icon="profile-2user" label={t("total")} value={n(s.total)} delta={KPI_DELTAS.total} caption={t("vsLastMonth")} />
-      <StatCard icon="user-add" tile="info" label={t("newThisMonth")} value={n(s.newThisMonth)} delta={KPI_DELTAS.newThisMonth} caption={t("vsLastMonth")} />
-      <StatCard icon="star-1" label={t("vip")} value={n(s.vip)} delta={KPI_DELTAS.vip} deltaTone="info" caption={t("thisMonth")} />
-      <StatCard icon="warning-2" tile="warning" label={t("incomplete")} value={n(s.incomplete)} delta={KPI_DELTAS.incomplete} caption={t("thisWeek")} />
+      <StatCard icon="profile-2user" label={t("total")} value={n(s.total)} delta={s.deltas.total ?? undefined} caption={t("vsLastMonth")} />
+      <StatCard icon="user-add" tile="info" label={t("newThisMonth")} value={n(s.newThisMonth)} delta={s.deltas.newThisMonth ?? undefined} caption={t("vsLastMonth")} />
+      <StatCard icon="star-1" label={t("vip")} value={n(s.vip)} delta={s.deltas.vip ?? undefined} deltaTone="info" caption={t("thisMonth")} />
+      <StatCard icon="warning-2" tile="warning" label={t("incomplete")} value={n(s.incomplete)} delta={s.deltas.incomplete ?? undefined} caption={t("thisWeek")} />
+    </div>
+  )
+}
+
+function KpiSkeleton() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-4" aria-busy="true">
+      {[0, 1, 2, 3].map((i) => (
+        <SkeletonCard key={i} />
+      ))}
+    </div>
+  )
+}
+
+function StatsFailed({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations("patients.list")
+  const tc = useTranslations("common.actions")
+  return (
+    <div className="rounded-xl border bg-card">
+      <EmptyState
+        icon="warning-2"
+        title={t("statsFailed")}
+        description={t("statsFailedText")}
+        actions={
+          <Button variant="outline" onClick={onRetry}>
+            {tc("tryAgain")}
+          </Button>
+        }
+      />
     </div>
   )
 }
 
 /** Widget / Patients by Gender + Age Groups + Patients by Region — 3 across from xl, 2 + 1 on tablet, stacked on mobile. */
 export function PatientsCharts() {
-  const { patients } = usePatientsStore()
-  const s = React.useMemo(() => patientStats(patients), [patients])
+  const { data: s, failed, reload } = usePatientStats()
+  if (!s) {
+    // The KPI row above already shows the failure; the charts wait for the same answer.
+    return failed ? null : (
+      <div className="grid gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3" aria-busy="true">
+        {[0, 1, 2].map((i) => (
+          <SkeletonCard key={i} className="h-72" />
+        ))}
+      </div>
+    )
+  }
   return (
     <div className="grid gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
-      <GenderWidget stats={s} />
-      <AgesWidget stats={s} />
-      <RegionsWidget stats={s} className="md:col-span-2 xl:col-span-1" />
+      <GenderWidget stats={s} onRefresh={reload} />
+      <AgesWidget stats={s} onRefresh={reload} />
+      <RegionsWidget stats={s} onRefresh={reload} className="md:col-span-2 xl:col-span-1" />
     </div>
   )
 }
 
-type Stats = ReturnType<typeof patientStats>
+type Stats = StatsView
 const pct = (part: number, total: number) => Math.round((part / Math.max(total, 1)) * 100)
 
-function GenderWidget({ stats }: { stats: Stats }) {
+function GenderWidget({ stats, onRefresh }: { stats: Stats; onRefresh: () => void }) {
   const t = useTranslations("patients.gender")
   const format = useFormatter()
   const rows = [
@@ -55,7 +95,7 @@ function GenderWidget({ stats }: { stats: Stats }) {
   ]
   const config = Object.fromEntries(rows.map((r) => [r.key, { label: r.label, color: r.color }])) satisfies ChartConfig
   return (
-    <Widget title={t("title")} description={t("description")} action={<WidgetMenu />}>
+    <Widget title={t("title")} description={t("description")} action={<WidgetMenu onRefresh={onRefresh} />}>
       <div className="flex justify-center">
         <div className="relative size-40">
           <ChartContainer config={config} className="aspect-square size-40">
@@ -90,12 +130,12 @@ function GenderWidget({ stats }: { stats: Stats }) {
 }
 
 /** Age groups: 4 columns, tallest bar in chart-1, others in the light brand blue (as designed). */
-function AgesWidget({ stats }: { stats: Stats }) {
+function AgesWidget({ stats, onRefresh }: { stats: Stats; onRefresh: () => void }) {
   const t = useTranslations("patients.ages")
   const shares = stats.ageGroups.map((g) => ({ ...g, pct: pct(g.count, stats.total) }))
   const max = Math.max(...shares.map((g) => g.pct))
   return (
-    <Widget title={t("title")} description={t("description")} action={<WidgetMenu />}>
+    <Widget title={t("title")} description={t("description")} action={<WidgetMenu onRefresh={onRefresh} />}>
       <div className="flex flex-1 flex-col justify-end gap-3">
         <div className="flex h-44 items-end gap-3" role="img" aria-label={shares.map((g) => `${t(g.key)} ${g.pct}%`).join(", ")}>
           {shares.map((g) => (
@@ -124,11 +164,11 @@ function AgesWidget({ stats }: { stats: Stats }) {
 }
 
 /** Region bars: label + share, 6px track; fill scaled so 50 % spans the full width (design scale). */
-function RegionsWidget({ stats, className }: { stats: Stats; className?: string }) {
+function RegionsWidget({ stats, onRefresh, className }: { stats: Stats; onRefresh: () => void; className?: string }) {
   const t = useTranslations("patients.regions")
   const locale = useLocale()
   return (
-    <Widget className={className} title={t("title")} description={t("description")} action={<WidgetMenu />}>
+    <Widget className={className} title={t("title")} description={t("description")} action={<WidgetMenu onRefresh={onRefresh} />}>
       <ul className="flex flex-col gap-3">
         {stats.regions.map((r) => {
           const p = pct(r.count, stats.total)

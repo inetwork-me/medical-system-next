@@ -10,7 +10,7 @@ import { Link } from "@/i18n/navigation"
 import { bi } from "@/lib/mock/bi"
 import { Icon } from "@/components/ds/icon"
 import { FilterChip, Pagination } from "@/components/ds/module-controls"
-import { EmptyState } from "@/components/ds/states"
+import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { IfCan } from "@/components/shell/permissions"
@@ -18,15 +18,13 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useDates } from "@/i18n/dates"
-import { REGIONS, filterPatients, type Patient, type Tag } from "../data"
-import { usePatientsStore } from "../store"
+import { REGIONS, type Tag } from "../data"
 import { FiltersPanel } from "./filters-panel"
 import { PatientTags } from "./patient-badges"
 import { PatientSheet } from "./patient-sheet"
 import { RowActions } from "./row-actions"
+import { PAGE, usePatientList, type ListPatient } from "./source"
 import { useListQuery } from "./use-list-query"
-
-const PAGE = 8
 
 /**
  * Widget / Patients Table (md+) and Patients List · Compact (mobile).
@@ -35,13 +33,10 @@ const PAGE = 8
  */
 export function PatientsList() {
   const t = useTranslations("patients.list")
-  const locale = useLocale()
   const format = useFormatter()
-  const { patients, get } = usePatientsStore()
   const { query, page, update, activeFilters, sheetId } = useListQuery()
   const [filtersOpen, setFiltersOpen] = React.useState(false)
   const [selected, setSelected] = React.useState<Set<string>>(new Set())
-  const [mobileCount, setMobileCount] = React.useState(PAGE)
   const [search, setSearch] = React.useState(query.q ?? "")
   const mobile = useIsMobile()
 
@@ -52,12 +47,13 @@ export function PatientsList() {
     return () => clearTimeout(h)
   }, [search]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const withoutChip = React.useMemo(() => filterPatients(patients, { ...query, chip: "all" }, locale), [patients, query, locale])
-  const rows = React.useMemo(() => filterPatients(patients, query, locale), [patients, query, locale])
-  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE))
-  const current = Math.min(page, pageCount)
-  const pageRows = rows.slice((current - 1) * PAGE, current * PAGE)
-  const chipCount = (tag: Tag | "all") => (tag === "all" ? withoutChip.length : withoutChip.filter((p) => p.tags.includes(tag)).length)
+  const list = usePatientList(query, page, mobile)
+  const { pageRows, cards, total, pageCount, current, state, busy } = list
+  const chipCount = (tag: Tag | "all") => list.counts[tag]
+  // A page past the last one (a shared link, or files archived meanwhile) goes back to the last page.
+  React.useEffect(() => {
+    if (list.live && state === "ready" && !busy && total > 0 && page > pageCount) update({ page: pageCount })
+  }, [list.live, state, busy, total, page, pageCount]) // eslint-disable-line react-hooks/exhaustive-deps
   const n = (v: number) => format.number(v, "integer")
 
   const allOnPage = pageRows.length > 0 && pageRows.every((p) => selected.has(p.id))
@@ -122,7 +118,25 @@ export function PatientsList() {
         </Button>
       </div>
 
-      {rows.length === 0 ? (
+      {state === "loading" ? (
+        <div className="overflow-hidden rounded-lg border" aria-busy="true">
+          {Array.from({ length: PAGE }, (_, i) => (
+            <SkeletonRow key={i} className="border-b last:border-0" />
+          ))}
+        </div>
+      ) : state === "error" ? (
+        <EmptyState
+          icon="warning-2"
+          title={t("loadFailed")}
+          description={t("loadFailedText")}
+          className="py-12"
+          actions={
+            <Button variant="outline" onClick={list.reload}>
+              <TryAgainLabel />
+            </Button>
+          }
+        />
+      ) : total === 0 ? (
         <EmptyState
           icon="search-normal-1"
           title={t("noResultsTitle")}
@@ -148,7 +162,7 @@ export function PatientsList() {
       ) : (
         <>
           {/* md+: table */}
-          <div className="hidden overflow-hidden rounded-lg border md:block">
+          <div className={cn("hidden overflow-hidden rounded-lg border md:block", busy && "opacity-60 transition-opacity")} aria-busy={busy}>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -180,12 +194,12 @@ export function PatientsList() {
 
           {/* mobile: cards + load more */}
           <ul className="flex flex-col md:hidden">
-            {rows.slice(0, mobileCount).map((p) => (
+            {cards.map((p) => (
               <PatientCard key={p.id} p={p} />
             ))}
           </ul>
-          {mobileCount < rows.length && (
-            <Button variant="outline" className="h-10 md:hidden" onClick={() => setMobileCount((c) => c + PAGE)}>
+          {list.hasMore && (
+            <Button variant="outline" className="h-10 md:hidden" onClick={list.loadMore} loading={list.loadingMore}>
               {t("loadMore")}
             </Button>
           )}
@@ -195,13 +209,13 @@ export function PatientsList() {
             page={current}
             pageCount={pageCount}
             onPage={(pg) => update({ page: pg })}
-            info={<ShowingLine from={(current - 1) * PAGE + 1} to={Math.min(current * PAGE, rows.length)} total={rows.length} />}
+            info={<ShowingLine from={(current - 1) * PAGE + 1} to={Math.min(current * PAGE, total)} total={total} />}
           />
         </>
       )}
 
       <FiltersPanel open={filtersOpen} onOpenChange={setFiltersOpen} />
-      <PatientSheet patient={sheetId ? get(sheetId) : undefined} onOpenChange={(o) => !o && update({ patient: null })} />
+      <PatientSheet id={sheetId} onOpenChange={(o) => !o && update({ patient: null })} />
     </section>
   )
 }
@@ -215,24 +229,27 @@ function ShowingLine({ from, to, total }: { from: number; to: number; total: num
 function ClearLabel() {
   return <>{useTranslations("common.actions")("clearFilters")}</>
 }
+function TryAgainLabel() {
+  return <>{useTranslations("common.actions")("tryAgain")}</>
+}
 function AddLabel() {
   return <>{useTranslations("patients")("addPatient")}</>
 }
 
-function useRowText(p: Patient) {
+function useRowText(p: ListPatient) {
   const t = useTranslations("patients")
   const locale = useLocale()
   const dates = useDates()
   const sex = p.gender === "unset" ? "—" : t(p.gender === "male" ? "gender.short.male" : "gender.short.female")
   return {
     name: bi(p.name, locale),
-    mrnLine: t("list.mrnLine", { mrn: p.mrn, sex, age: p.age }),
+    mrnLine: p.age === null ? t("list.mrnLineNoAge", { mrn: p.mrn, sex }) : t("list.mrnLine", { mrn: p.mrn, sex, age: p.age }),
     region: bi(p.city ?? REGIONS[p.region].short, locale),
     lastVisit: p.lastVisit ? dates.short(p.lastVisit) : "—",
   }
 }
 
-function PatientRow({ p, selected, onSelect, onView }: { p: Patient; selected: boolean; onSelect: (on: boolean) => void; onView: () => void }) {
+function PatientRow({ p, selected, onSelect, onView }: { p: ListPatient; selected: boolean; onSelect: (on: boolean) => void; onView: () => void }) {
   const t = useTranslations("patients.list")
   const r = useRowText(p)
   return (
@@ -276,7 +293,7 @@ function PatientRow({ p, selected, onSelect, onView }: { p: Patient; selected: b
 }
 
 /** Patient card · Compact (mobile): opens the full patient page (prototype). */
-function PatientCard({ p }: { p: Patient }) {
+function PatientCard({ p }: { p: ListPatient }) {
   const t = useTranslations("patients.list")
   const r = useRowText(p)
   return (

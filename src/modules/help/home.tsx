@@ -10,7 +10,7 @@ import { Icon } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { BRANCH_NAME } from "@/modules/stock/data"
-import { INCIDENT, MOST_READ, POPULAR, RELEASES, SERVICES, TOPICS, VIEWER, articleBySlug, type Guide } from "./data"
+import { INCIDENT, MOST_READ, POPULAR, RELEASES, SERVICES, TOPICS, VIEWER, articleBySlug, shownTopics, type Guide } from "./data"
 import { useGuides, useRequests } from "./store"
 import {
   Card,
@@ -94,7 +94,7 @@ function Topics() {
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold text-foreground">{t("browse")}</h2>
       <ul className="hidden gap-4 md:grid md:grid-cols-2 xl:grid-cols-4">
-        {TOPICS.map((tp) => (
+        {shownTopics().map((tp) => (
           <li key={tp.id}>
             <Link href={topicHref(tp.id)} className="flex items-center gap-3 rounded-xl border bg-card p-4 outline-none hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
@@ -109,7 +109,7 @@ function Topics() {
         ))}
       </ul>
       <ul className="flex flex-col rounded-xl border bg-card px-4 md:hidden">
-        {TOPICS.map((tp) => (
+        {shownTopics().map((tp) => (
           <LinkRow key={tp.id} href={topicHref(tp.id)} icon={tp.icon} title={b(tp.name)} sub={t("articles", { n: tp.count })} />
         ))}
       </ul>

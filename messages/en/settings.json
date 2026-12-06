@@ -123,6 +123,7 @@
     "stock": "Stock",
     "records": "Records",
     "lab": "Lab",
+    "imaging": "Imaging",
     "messages": "Messages",
     "reports": "Reports",
     "settings": "Settings"
@@ -387,6 +388,7 @@
     "doctors": "Doctor lists come from Clinics",
     "clinics": "Clinic lists come from Doctors",
     "lab": "Lab orders go to Al Borg send-out",
+    "imaging": "Scans go to a partner centre",
     "billing": "Invoices issued by the main branch",
     "sales": "Stock stays for clinic supplies",
     "treasury": "Payments recorded in Billing and Sales",
@@ -401,6 +403,7 @@
     "doctors": "doctor lists from Clinics",
     "clinics": "clinic lists from Doctors",
     "lab": "orders go to Al Borg",
+    "imaging": "scans go to a partner centre",
     "billing": "invoices from the main branch",
     "sales": "stock stays for clinic supplies",
     "treasury": "payments stay in Billing and Sales",
@@ -426,6 +429,10 @@
     "lab": {
       "route": "Doctors' lab orders go to Al Borg send-out",
       "file": "Patient files show the send-out results"
+    },
+    "imaging": {
+      "route": "Doctors' scan orders go to a partner centre",
+      "file": "Patient files keep every imaging report"
     },
     "billing": {
       "route": "Invoices and claims for {branch} are issued by the main branch",

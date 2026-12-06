@@ -10,6 +10,7 @@
     "recordsShort": "Records",
     "lab": "Lab",
     "labShort": "Lab",
+    "imaging": "Imaging",
     "billing": "Billing",
     "sales": "Sales",
     "treasury": "Treasury",
@@ -57,6 +58,13 @@
       "samples": "Samples",
       "results": "Results",
       "catalog": "Test catalog",
+      "reports": "Reports"
+    },
+    "imaging": {
+      "worklist": "Worklist",
+      "scanners": "Scanners",
+      "reading": "Reading",
+      "catalog": "Exam catalog",
       "reports": "Reports"
     },
     "billing": {
@@ -176,6 +184,7 @@
     "doctors": "This branch lists its doctors under Clinics: open a clinic to see its doctors.",
     "clinics": "This branch lists its clinics through Doctors: each doctor shows the clinic they work in.",
     "lab": "This branch sends lab orders to Al Borg. Results come back to each patient's file.",
+    "imaging": "This branch sends scans to a partner centre. Reports come back to each patient's file.",
     "billing": "The main branch issues this branch's invoices and claims.",
     "sales": "This branch doesn't sell. Stock still works for clinic supplies.",
     "treasury": "This branch doesn't handle cash. Payments are still recorded in Billing and Sales.",

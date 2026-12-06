@@ -27,6 +27,7 @@ export const ROLES: RoleDef[] = [
   { id: "billing", name: bi("Billing", "الفواتير") },
   { id: "claims", name: bi("Claims", "المطالبات") },
   { id: "lab", name: bi("Lab", "المختبر") },
+  { id: "radiology", name: bi("Radiology", "الأشعة"), about: bi("Technologists scan; radiologists write and sign reports", "الفنيين يصوّرون، وأطباء الأشعة يكتبون التقارير ويوقّعونها") },
   { id: "pharmacy", name: bi("Pharmacy", "الصيدلية") },
   { id: "cashier", name: bi("Cashier", "كاشير"), about: bi("Takes payments at a desk and runs their own shift", "يستلم الدفع على الكاونتر ويمسك ورديته") },
   { id: "treasurer", name: bi("Treasurer", "أمين الخزينة"), about: bi("The branch's treasuries, handovers and deposits", "خزائن الفرع والتسليمات والإيداعات") },
@@ -52,7 +53,7 @@ const allSettings = (): Partial<Record<SettingsPerm, SettingsGrant>> =>
   Object.fromEntries(SETTINGS_PERMS.map((s) => [s, s === "audit" ? "view" : "edit"])) as Partial<Record<SettingsPerm, SettingsGrant>>
 
 type Modules = Access["modules"]
-const full = (): Modules => Object.fromEntries(["patients", "appointments", "doctors", "clinics", "billing", "sales", "treasury", "stock", "records", "lab", "messages", "reports"].map((m) => [m, { ...ALL }])) as Modules
+const full = (): Modules => Object.fromEntries(["patients", "appointments", "doctors", "clinics", "billing", "sales", "treasury", "stock", "records", "lab", "imaging", "messages", "reports"].map((m) => [m, { ...ALL }])) as Modules
 
 export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
   admin: { modules: full(), settings: allSettings() },
@@ -66,19 +67,20 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
       billing: g("v"),
       records: g("VCEAX"),
       lab: g("VCa"),
+      imaging: g("VC"),
       messages: g("VCE"),
       reports: g("vx"),
     },
     settings: {},
   },
   nurse: {
-    modules: { patients: g("VE"), appointments: g("vce"), doctors: g("V"), clinics: g("V"), records: g("vce"), lab: g("vce"), messages: g("VCE") },
+    modules: { patients: g("VE"), appointments: g("vce"), doctors: g("V"), clinics: g("V"), records: g("vce"), lab: g("vce"), imaging: g("v"), messages: g("VCE") },
     settings: {},
   },
   // Design (Reception, 14 people): Patients V C E · Appointments V C E A · Billing V + own-branch Create · Records own-branch
   // View · Lab V · Messages V C E · Reports and Settings none.
   reception: {
-    modules: { patients: g("VCE"), appointments: g("VCEA"), doctors: g("V"), clinics: g("V"), billing: g("Vc"), treasury: g("Vc"), records: g("v"), lab: g("V"), messages: g("VCE") },
+    modules: { patients: g("VCE"), appointments: g("VCEA"), doctors: g("V"), clinics: g("V"), billing: g("Vc"), treasury: g("Vc"), records: g("v"), lab: g("V"), imaging: g("V"), messages: g("VCE") },
     settings: {},
   },
   billing: {
@@ -91,6 +93,11 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
   },
   lab: {
     modules: { patients: g("v"), appointments: g("v"), lab: g("vceax"), records: g("v"), messages: g("VCE") },
+    settings: {},
+  },
+  // v14.0: imaging staff. Approve = sign and send reports (radiologists).
+  radiology: {
+    modules: { patients: g("v"), appointments: g("v"), imaging: g("vceax"), records: g("v"), messages: g("VCE") },
     settings: {},
   },
   pharmacy: {
@@ -113,4 +120,4 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
 }
 
 /** Matrix rows: Treasury sits right after Billing (v12.1). */
-export const ROW_MODULES: Exclude<PermModule, "settings">[] = ["patients", "appointments", "doctors", "clinics", "billing", "treasury", "sales", "stock", "records", "lab", "messages", "reports"]
+export const ROW_MODULES: Exclude<PermModule, "settings">[] = ["patients", "appointments", "doctors", "clinics", "billing", "treasury", "sales", "stock", "records", "lab", "imaging", "messages", "reports"]

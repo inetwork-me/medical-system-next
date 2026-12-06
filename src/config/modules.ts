@@ -15,6 +15,7 @@ export type ModuleId =
   | "clinics"
   | "records"
   | "lab"
+  | "imaging"
   | "billing"
   | "sales"
   | "treasury"
@@ -159,6 +160,23 @@ export const MODULES: ModuleDef[] = [
       { key: "reports", href: "/lab/reports", ownTitle: true },
     ],
   },
+  // Imaging (v14.0): scan centres / radiology, separate from Lab. Opens the Worklist.
+  {
+    id: "imaging",
+    icon: "scan",
+    href: "/imaging",
+    group: "clinical",
+    labelKey: "imaging",
+    mobile: "more",
+    built: true,
+    tabs: [
+      { key: "worklist", href: "/imaging" },
+      { key: "scanners", href: "/imaging/scanners", ownTitle: true },
+      { key: "reading", href: "/imaging/reading", ownTitle: true },
+      { key: "catalog", href: "/imaging/catalog", ownTitle: true },
+      { key: "reports", href: "/imaging/reports", ownTitle: true },
+    ],
+  },
   // Billing & contracts (design v5.0): opens Overview. Each tab can be hidden per branch ("billing.claims" at a
   // cash-only branch, "billing.contracts", …); hiding one removes its tab, counts and every link into it.
   {
@@ -301,6 +319,8 @@ export const MODULE_FALLBACKS: Record<ModuleId, ModuleFallback> = {
   clinics: { href: "/doctors", via: "doctors" },
   // Lab orders go to the send-out partner; results land in the patient file.
   lab: { href: "/patients", via: "patients" },
+  // Scans go to a partner centre; reports land in the patient file.
+  imaging: { href: "/patients", via: "patients" },
   // Invoices are issued by the main branch.
   billing: {},
   // No sales at this branch: Stock still works for internal use (clinic supplies).

@@ -32,6 +32,7 @@
     "clinics": "Clinics",
     "records": "Medical records",
     "lab": "Lab",
+    "imaging": "Imaging",
     "billing": "Billing",
     "sales": "Sales",
     "treasury": "Treasury",
@@ -83,6 +84,14 @@
     "tabs": "Worklist, samples, results, test catalogue and reports.",
     "actions": "Collect a sample or start a new order from here.",
     "list": "Each order with its status. Open one to enter or release results."
+  },
+  "imaging": {
+    "welcome": "Scans from order to signed report: scanners, reading, the exam catalog and reports.",
+    "tabs": "Worklist, scanners, reading, exam catalog and reports.",
+    "actions": "Start a new scan order or export from here.",
+    "kpis": "Today's exams, what's waiting to scan or report, and critical findings.",
+    "search": "Find a patient, MRN or exam number.",
+    "list": "Each order with its status. Open one to scan, report or sign it."
   },
   "billing": {
     "welcome": "Invoices, insurance claims, insurers and contracts.",
@@ -236,6 +245,24 @@
       "reports": {
         "welcome": "How the lab is doing: volumes, turnaround and rejections.",
         "list": "Change the dates at the top to compare periods."
+      }
+    },
+    "imaging": {
+      "scanners": {
+        "welcome": "Who's waiting, each scanner today, and what needs attention.",
+        "list": "Call the next patient or start their scan from here."
+      },
+      "reading": {
+        "welcome": "Scanned exams waiting for a radiologist, STAT first.",
+        "list": "Open an exam to read it; critical findings need a call first."
+      },
+      "catalog": {
+        "welcome": "Every exam you do, with its prep, report time and price.",
+        "list": "Turn an exam off, or add a new one."
+      },
+      "reports": {
+        "welcome": "How imaging is doing: volumes, report times, repeats and critical calls.",
+        "list": "Check what's off target this month."
       }
     },
     "billing": {
@@ -472,6 +499,7 @@
     "clinics": "clinic",
     "records": "record",
     "lab": "lab order",
+    "imaging": "scan order",
     "billing": "document",
     "sales": "order",
     "treasury": "shift or item",

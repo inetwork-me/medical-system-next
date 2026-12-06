@@ -1,6 +1,7 @@
 import type { Bi } from "@/lib/mock/bi"
 import type { IconName } from "@/components/ds/icon"
 import type { BranchId } from "@/modules/stock/data"
+import { isModuleEnabled } from "@/lib/modules"
 
 /*
  * Help & support (FigCraft page "Help & support", v10.0): vendor guides, Al Noor guides, what's new, system status and
@@ -13,7 +14,7 @@ const bi = (en: string, ar: string): Bi => ({ en, ar })
 
 /* ------------------------------------------------------------------ topics */
 
-export type TopicId = "start" | "patients" | "appointments" | "doctors" | "records" | "lab" | "billing" | "messages" | "reports" | "settings" | "security" | "eyes"
+export type TopicId = "start" | "patients" | "appointments" | "doctors" | "records" | "lab" | "imaging" | "billing" | "messages" | "reports" | "settings" | "security" | "eyes"
 export const TOPICS: { id: TopicId; icon: IconName; name: Bi; count: number }[] = [
   { id: "start", icon: "flash", name: bi("Getting started", "البداية"), count: 8 },
   { id: "patients", icon: "profile-2user", name: bi("Patients", "المرضى"), count: 14 },
@@ -21,6 +22,7 @@ export const TOPICS: { id: TopicId; icon: IconName; name: Bi; count: number }[] 
   { id: "doctors", icon: "people", name: bi("Doctors and clinics", "الأطباء والعيادات"), count: 9 },
   { id: "records", icon: "clipboard-text", name: bi("Medical records", "الملفات الطبية"), count: 16 },
   { id: "lab", icon: "glass", name: bi("Lab", "المختبر"), count: 10 },
+  { id: "imaging", icon: "scan", name: bi("Imaging", "الأشعة"), count: 6 },
   { id: "billing", icon: "receipt-2", name: bi("Billing and claims", "الفواتير والمطالبات"), count: 21 },
   { id: "messages", icon: "message", name: bi("Messages", "الرسائل"), count: 7 },
   { id: "reports", icon: "chart-2", name: bi("Reports", "التقارير"), count: 11 },
@@ -28,6 +30,8 @@ export const TOPICS: { id: TopicId; icon: IconName; name: Bi; count: number }[] 
   { id: "security", icon: "shield-tick", name: bi("Security and privacy", "الأمان والخصوصية"), count: 6 },
   { id: "eyes", icon: "eye", name: bi("Eyes and dental", "العيون والأسنان"), count: 5 },
 ]
+/** Topics for modules that are on for the branch (Imaging hides with its module; the others are always listed). */
+export const shownTopics = () => TOPICS.filter((tp) => tp.id !== "imaging" || isModuleEnabled("imaging"))
 export const TOPIC_UPDATED: Partial<Record<TopicId, string>> = { billing: "2026-11-24" }
 
 /* ------------------------------------------------------------------ vendor articles */
@@ -183,6 +187,34 @@ export const ARTICLES: Article[] = [
     s("Open Results to check", "افتح النتائج اللي تبي مراجعة"),
     s("Check values and flags", "راجع القيم والتنبيهات"),
     s("Press Release", "اضغط «اعتمد»", "The doctor and the patient app get them.", "توصل للطبيب ولتطبيق المريض."),
+  ]),
+  // Imaging (v14.0)
+  A("start-scan", "imaging", 2, ["Check in and start a scan", "تسجيل الحضور وبدء التصوير"], ["Check the patient's ID, tick the exams and start.", "تأكد من هوية المريض، علّم على الفحوصات وابدأ."], [
+    s("Scan the wristband in Check in", "امسح السوار من «سجّل الحضور»", "Contrast without a recent kidney test shows a warning.", "الصبغة بدون تحليل كلى حديث يطلع لها تنبيه."),
+    s("Press Start scan", "اضغط «ابدأ التصوير»", "Confirm 2 identifiers and tick the exams you scan now.", "أكّد معرّفين وعلّم على الفحوصات اللي بتصوّرها الحين."),
+    s("Unticked exams wait", "اللي ما علّمت عليه ينتظر", "They stay on the worklist as to scan.", "تبقى في القائمة بانتظار التصوير."),
+  ]),
+  A("critical-finding", "imaging", 2, ["Report a critical finding", "التبليغ عن نتيجة حرجة"], ["Call the doctor and log it before you sign.", "اتصل بالطبيب وسجّل البلاغ قبل ما توقّع."], [
+    s("Open the exam with the red banner", "افتح الفحص اللي فيه الشريط الأحمر"),
+    s("Press Log critical call", "اضغط «سجّل البلاغ الحرج»", "Who you spoke to, the time, read-back and their instruction.", "مين كلّمت، والوقت، وإنه عاد النتيجة، وتوجيهه."),
+    s("Sign and send", "وقّع وأرسل", "The report can't go out until the call is logged.", "التقرير ما يطلع إلا بعد ما ينسجل البلاغ."),
+  ]),
+  A("sign-report", "imaging", 3, ["Write, sign and send a report", "كتابة التقرير وتوقيعه وإرساله"], ["From template to the patient app.", "من القالب لين تطبيق المريض."], [
+    s("Open Write report", "افتح «اكتب التقرير»", "The template fills most sections; add what's missing.", "القالب يعبّي أغلب الأقسام، كمّل الناقص."),
+    s("Send to sign", "أرسل للتوقيع", "A radiologist checks it.", "يراجعه طبيب الأشعة."),
+    s("Sign & send", "وقّع وأرسل", "Pick the app, SMS or the doctor's inbox.", "اختار التطبيق أو الرسالة أو بريد الطبيب."),
+  ]),
+  A("ask-rescan", "imaging", 1, ["Ask for a rescan", "طلب إعادة تصوير"], ["Pick the reason; the doctor is told.", "اختار السبب، والطبيب يوصله خبر."], [
+    s("Press Ask to rescan", "اضغط «اطلب إعادة تصوير»"),
+    s("Pick a reason", "اختار السبب", "Patient moved, wrong position, not prepared, metal or wrong side.", "المريض تحرّك، الوضعية غلط، ما كان مستعد، معادن، أو الجهة غلط."),
+  ]),
+  A("contrast-kidney", "imaging", 2, ["Contrast and the kidney test", "الصبغة وتحليل الكلى"], ["Contrast needs a kidney test from the last 3 months.", "الصبغة تحتاج تحليل كلى من آخر 3 شهور."], [
+    s("Check in shows a warning", "يطلع تنبيه وقت تسجيل الحضور"),
+    s("Do a quick kidney test first", "سوّ تحليل كلى سريع أول", "It orders one from Lab when Lab is on.", "يطلب تحليل من المختبر إذا المختبر شغّال."),
+  ]),
+  A("add-exam", "imaging", 2, ["Add an exam to the catalog", "إضافة فحص للدليل"], ["Name, room, report time, price and who can have it.", "الاسم والغرفة ووقت التقرير والسعر ومين يقدر ياخذه."], [
+    s("Open Exam catalog › Add exam", "افتح دليل الفحوصات › أضف فحص"),
+    s("Fill the 2 steps", "عبّ الخطوتين", "Details, then report template and safety.", "التفاصيل، بعدين قالب التقرير والسلامة."),
   ]),
   // Billing and claims
   A(
@@ -845,6 +877,7 @@ export const PANEL: Record<string, { articles: string[]; guide?: string; news?: 
   clinics: { articles: ["pause-clinic", "service-prices", "add-room"] },
   doctors: { articles: ["leave-cover", "renew-credential", "doctor-hours"] },
   lab: { articles: ["receive-samples", "critical-value", "release-results"], guide: "critical-values" },
+  imaging: { articles: ["start-scan", "critical-finding", "sign-report"], news: bi("Imaging is here", "الأشعة وصلت") },
   billing: { articles: ["send-claims", "fix-rejected", "why-rejects"], guide: "bupa-preauth", news: bi("Billing overview is easier to read", "نظرة الفواتير صارت أوضح") },
   records: { articles: ["sign-note", "seha-leave", "release-copy"] },
   reports: { articles: ["build-report", "schedule-report", "moh-return"] },
@@ -864,6 +897,7 @@ export const AREAS: { module: string; name: Bi }[] = [
   { module: "clinics", name: bi("Clinics", "العيادات") },
   { module: "records", name: bi("Medical records", "الملفات الطبية") },
   { module: "lab", name: bi("Lab", "المختبر") },
+  { module: "imaging", name: bi("Imaging", "الأشعة") },
   { module: "billing", name: bi("Billing › Claims", "الفواتير › المطالبات") },
   { module: "sales", name: bi("Sales", "المبيعات") },
   { module: "treasury", name: bi("Treasury", "الخزينة") },

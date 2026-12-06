@@ -14,7 +14,7 @@ import { Segmented } from "@/components/ds/segmented"
 import { EmptyState } from "@/components/ds/states"
 import { Button } from "@/components/ui/button"
 import type { Bi } from "@/lib/mock/bi"
-import { ARTICLES, RELEASES, TOPICS, TOPIC_UPDATED, articleBySlug, type Article, type TopicId } from "./data"
+import { ARTICLES, RELEASES, TOPICS, TOPIC_UPDATED, articleBySlug, shownTopics, type Article, type TopicId } from "./data"
 import { useGuides, useRequests } from "./store"
 import { AskGuideDialog, FeedbackDialog, useHelpfulYes } from "./dialogs"
 import { SearchBox } from "./home"
@@ -44,7 +44,7 @@ function TopicsMenu({ active }: { active?: TopicId }) {
   return (
     <nav aria-label={t("menu")} className="hidden w-60 shrink-0 flex-col gap-1 self-start rounded-xl border bg-card p-3 xl:flex">
       <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">{t("menu")}</p>
-      {TOPICS.map((tp) => (
+      {shownTopics().map((tp) => (
         <Link
           key={tp.id}
           href={topicHref(tp.id)}
@@ -75,7 +75,7 @@ export function TopicPage() {
   const t = useTranslations("help.topic")
   const { b, date } = useHelpText()
   const id = (useSearchParams().get("topic") ?? "billing") as TopicId
-  const topic = TOPICS.find((x) => x.id === id) ?? TOPICS[6]
+  const topic = shownTopics().find((x) => x.id === id) ?? TOPICS.find((x) => x.id === "billing")!
   const crumbs = useCrumbs()
   const list = ARTICLES.filter((a) => a.topic === topic.id)
   const groups: { title: Bi | null; items: Article[] }[] = []

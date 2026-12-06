@@ -10,6 +10,7 @@ import type specialties from "../messages/en/specialties.json";
 import type clinics from "../messages/en/clinics.json";
 import type doctors from "../messages/en/doctors.json";
 import type labs from "../messages/en/labs.json";
+import type imaging from "../messages/en/imaging.json";
 import type billing from "../messages/en/billing.json";
 import type sales from "../messages/en/sales.json";
 import type treasury from "../messages/en/treasury.json";
@@ -27,7 +28,7 @@ import type tour from "../messages/en/tour.json";
 declare module "next-intl" {
   interface AppConfig {
     Locale: (typeof routing.locales)[number];
-    Messages: { common: typeof common; shell: typeof shell; auth: typeof auth; dashboard: typeof dashboard; patients: typeof patients; appointments: typeof appointments; specialties: typeof specialties; clinics: typeof clinics; doctors: typeof doctors; labs: typeof labs; billing: typeof billing; sales: typeof sales; treasury: typeof treasury; treasuryCash: typeof treasuryCash; treasuryChecks: typeof treasuryChecks; stock: typeof stock; records: typeof records; reports: typeof reports; messages: typeof messages; settings: typeof settings; help: typeof help; tour: typeof tour };
+    Messages: { common: typeof common; shell: typeof shell; auth: typeof auth; dashboard: typeof dashboard; patients: typeof patients; appointments: typeof appointments; specialties: typeof specialties; clinics: typeof clinics; doctors: typeof doctors; labs: typeof labs; imaging: typeof imaging; billing: typeof billing; sales: typeof sales; treasury: typeof treasury; treasuryCash: typeof treasuryCash; treasuryChecks: typeof treasuryChecks; stock: typeof stock; records: typeof records; reports: typeof reports; messages: typeof messages; settings: typeof settings; help: typeof help; tour: typeof tour };
     Formats: typeof formats;
   }
 }

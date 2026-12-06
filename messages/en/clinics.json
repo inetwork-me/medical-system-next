@@ -53,7 +53,8 @@
   "clearFilters": "Clear filters",
   "menu": {
     "open": "Open clinic",
-    "settings": "Clinic settings"
+    "settings": "Clinic settings",
+    "physio": "Open Physiotherapy"
   },
   "exported": "Clinics list exported",
   "exportedText": "{file} is in your downloads.",

@@ -11,6 +11,7 @@
     "lab": "Lab",
     "labShort": "Lab",
     "imaging": "Imaging",
+    "physiotherapy": "Physiotherapy",
     "billing": "Billing",
     "sales": "Sales",
     "treasury": "Treasury",
@@ -65,6 +66,14 @@
       "scanners": "Scanners",
       "reading": "Reading",
       "catalog": "Exam catalog",
+      "reports": "Reports"
+    },
+    "physiotherapy": {
+      "today": "Today",
+      "therapists": "Therapists",
+      "plans": "Plans of care",
+      "exercises": "Exercises",
+      "foodplans": "Food plans",
       "reports": "Reports"
     },
     "billing": {
@@ -185,6 +194,7 @@
     "clinics": "This branch lists its clinics through Doctors: each doctor shows the clinic they work in.",
     "lab": "This branch sends lab orders to Al Borg. Results come back to each patient's file.",
     "imaging": "This branch sends scans to a partner centre. Reports come back to each patient's file.",
+    "physiotherapy": "This branch refers patients to a partner rehab centre. Old progress reports stay on each patient's file.",
     "billing": "The main branch issues this branch's invoices and claims.",
     "sales": "This branch doesn't sell. Stock still works for clinic supplies.",
     "treasury": "This branch doesn't handle cash. Payments are still recorded in Billing and Sales.",

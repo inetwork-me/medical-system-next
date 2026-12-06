@@ -14,7 +14,7 @@ const bi = (en: string, ar: string): Bi => ({ en, ar })
 
 /* ------------------------------------------------------------------ topics */
 
-export type TopicId = "start" | "patients" | "appointments" | "doctors" | "records" | "lab" | "imaging" | "billing" | "messages" | "reports" | "settings" | "security" | "eyes"
+export type TopicId = "start" | "patients" | "appointments" | "doctors" | "records" | "lab" | "imaging" | "physiotherapy" | "billing" | "messages" | "reports" | "settings" | "security" | "eyes"
 export const TOPICS: { id: TopicId; icon: IconName; name: Bi; count: number }[] = [
   { id: "start", icon: "flash", name: bi("Getting started", "البداية"), count: 8 },
   { id: "patients", icon: "profile-2user", name: bi("Patients", "المرضى"), count: 14 },
@@ -23,6 +23,7 @@ export const TOPICS: { id: TopicId; icon: IconName; name: Bi; count: number }[] 
   { id: "records", icon: "clipboard-text", name: bi("Medical records", "الملفات الطبية"), count: 16 },
   { id: "lab", icon: "glass", name: bi("Lab", "المختبر"), count: 10 },
   { id: "imaging", icon: "scan", name: bi("Imaging", "الأشعة"), count: 6 },
+  { id: "physiotherapy", icon: "activity", name: bi("Physiotherapy", "العلاج الطبيعي"), count: 7 },
   { id: "billing", icon: "receipt-2", name: bi("Billing and claims", "الفواتير والمطالبات"), count: 21 },
   { id: "messages", icon: "message", name: bi("Messages", "الرسائل"), count: 7 },
   { id: "reports", icon: "chart-2", name: bi("Reports", "التقارير"), count: 11 },
@@ -30,8 +31,9 @@ export const TOPICS: { id: TopicId; icon: IconName; name: Bi; count: number }[] 
   { id: "security", icon: "shield-tick", name: bi("Security and privacy", "الأمان والخصوصية"), count: 6 },
   { id: "eyes", icon: "eye", name: bi("Eyes and dental", "العيون والأسنان"), count: 5 },
 ]
-/** Topics for modules that are on for the branch (Imaging hides with its module; the others are always listed). */
-export const shownTopics = () => TOPICS.filter((tp) => tp.id !== "imaging" || isModuleEnabled("imaging"))
+/** Topics for modules that are on for the branch (Imaging and Physiotherapy hide with their modules; the others are always listed). */
+const MODULE_TOPICS = ["imaging", "physiotherapy"] as const
+export const shownTopics = () => TOPICS.filter((tp) => !(MODULE_TOPICS as readonly string[]).includes(tp.id) || isModuleEnabled(tp.id as (typeof MODULE_TOPICS)[number]))
 export const TOPIC_UPDATED: Partial<Record<TopicId, string>> = { billing: "2026-11-24" }
 
 /* ------------------------------------------------------------------ vendor articles */
@@ -215,6 +217,38 @@ export const ARTICLES: Article[] = [
   A("add-exam", "imaging", 2, ["Add an exam to the catalog", "إضافة فحص للدليل"], ["Name, room, report time, price and who can have it.", "الاسم والغرفة ووقت التقرير والسعر ومين يقدر ياخذه."], [
     s("Open Exam catalog › Add exam", "افتح دليل الفحوصات › أضف فحص"),
     s("Fill the 2 steps", "عبّ الخطوتين", "Details, then report template and safety.", "التفاصيل، بعدين قالب التقرير والسلامة."),
+  ]),
+  // Physiotherapy (v15.0)
+  A("physio-session-note", "physiotherapy", 2, ["Start and write a session note", "ابدأ الجلسة واكتب ملاحظتها"], ["Check the ID, tick today's exercises, then write and sign the note.", "تأكد من الهوية، علّم على تمارين اليوم، بعدين اكتب الملاحظة ووقّعها."], [
+    s("Press Start session", "اضغط «ابدأ الجلسة»", "Confirm 2 identifiers, tick today's exercises and ask for the pain score.", "أكّد معرّفين، علّم على تمارين اليوم واسأل عن درجة الألم."),
+    s("Write the note after the session", "اكتب الملاحظة بعد الجلسة", "Subjective, objective, treatment, assessment and plan.", "وش قال المريض، وش لاحظت، العلاج، التقييم والخطة."),
+    s("Sign the note", "وقّع الملاحظة", "Until it's signed, the session shows under Notes to write.", "لين ما تتوقّع، الجلسة تظهر تحت «ملاحظات ما انكتبت»."),
+  ]),
+  A("physio-red-flag", "physiotherapy", 2, ["Report a red flag", "التبليغ عن علامة خطر"], ["Stop the session, call the referring doctor and log it.", "وقّف الجلسة، اتصل بالطبيب المحوّل وسجّل البلاغ."], [
+    s("Stop the session", "وقّف الجلسة", "Calf swelling, chest pain or new numbness.", "تورّم السمانة أو ألم الصدر أو تنميل جديد."),
+    s("Press Report a red flag", "اضغط «بلاغ علامة خطر»", "Who you spoke to, the time, read-back and their instruction.", "مين كلّمت، والوقت، وإنه عاد الملاحظة، وتوجيهه."),
+    s("The plan pauses", "الخطة توقف", "It stays paused until the doctor clears the patient.", "تبقى موقفة لين يسمح الطبيب للمريض."),
+  ]),
+  A("physio-progress-report", "physiotherapy", 3, ["Send a progress report to the doctor", "إرسال تقرير التقدم للطبيب"], ["Every 6 sessions, from today's measures to the doctor and the insurer.", "كل 6 جلسات، من قياسات اليوم للطبيب والتأمين."], [
+    s("Add today's measures", "أضف قياسات اليوم", "Assessment & progress › Measures.", "التقييم والتقدم › القياسات."),
+    s("Open Progress report", "افتح «تقرير التقدم»", "It fills itself from the measures and notes.", "يتعبّى من القياسات والملاحظات."),
+    s("Sign & send", "وقّع وأرسل", "The doctor's inbox, the insurer and the patient app.", "بريد الطبيب والتأمين وتطبيق المريض."),
+  ]),
+  A("physio-check-in", "physiotherapy", 1, ["Check in physio patients", "تسجيل حضور مرضى العلاج الطبيعي"], ["Scan the app QR or the wristband.", "امسح كود التطبيق أو السوار."], [
+    s("Open Check in on Today", "افتح «تسجيل الحضور» من اليوم"),
+    s("Check the insurance warning", "انتبه لتنبيه التأمين", "If the approved sessions are used up, request approval before you start.", "إذا خلصت الجلسات الموافق عليها، اطلب الموافقة قبل ما تبدأ."),
+  ]),
+  A("physio-home-program", "physiotherapy", 2, ["Prescribe a home exercise program", "وصف برنامج تمارين منزلي"], ["Pick exercises from the library and set each dose.", "اختار التمارين من المكتبة وحدد جرعة كل واحد."], [
+    s("Open Prescriptions › Edit program", "افتح الوصفات › عدّل البرنامج"),
+    s("Send to the patient app or print", "أرسله لتطبيق المريض أو اطبعه", "Medicines show read-only from the doctor.", "الأدوية تظهر من الطبيب للقراءة بس."),
+  ]),
+  A("physio-food-plan", "physiotherapy", 2, ["Give a food plan", "إعطاء خطة غذائية"], ["Start from a template; the dietitian signs it.", "ابدأ من قالب، وأخصائي التغذية يوقّعها."], [
+    s("Open Food plan › Edit food plan", "افتح الخطة الغذائية › عدّل الخطة الغذائية"),
+    s("Pick a template", "اختار قالب", "Calories, protein and meals fill in.", "السعرات والبروتين والوجبات تتعبّى."),
+  ]),
+  A("physio-add-exercise", "physiotherapy", 2, ["Add an exercise to the library", "إضافة تمرين للمكتبة"], ["Details, then the dose by stage and who can do it.", "التفاصيل، بعدين الجرعة حسب المرحلة ومين يقدر يسويه."], [
+    s("Open Exercises › Add exercise", "افتح التمارين › أضف تمرين"),
+    s("Fill the 2 steps", "عبّ الخطوتين", "Details, then dose and safety.", "التفاصيل، بعدين الجرعة والسلامة."),
   ]),
   // Billing and claims
   A(
@@ -515,6 +549,34 @@ export const GUIDES: Guide[] = [
     reads: 402,
     updated: "2026-10-12",
     publishedSince: "2026-10-12",
+  },
+  {
+    id: "rehab-red-flags",
+    title: bi("Red flags in rehab: when to stop", "علامات الخطر في التأهيل: متى توقف"),
+    summary: bi("Stop the session and call the referring doctor for these signs.", "وقّف الجلسة واتصل بالطبيب المحوّل لو شفت هالعلامات."),
+    blocks: [
+      { id: "r1", kind: "heading", text: bi("Stop the session now", "وقّف الجلسة الحين") },
+      {
+        id: "r2",
+        kind: "steps",
+        items: [
+          bi("Calf swelling and pain after surgery: a possible clot.", "تورّم وألم بالسمانة بعد العملية: احتمال جلطة."),
+          bi("Chest pain or shortness of breath.", "ألم بالصدر أو ضيق نفس."),
+          bi("New numbness, weakness or loss of bladder control.", "تنميل أو ضعف جديد أو فقدان التحكم بالمثانة."),
+        ],
+      },
+      { id: "r3", kind: "tip", tone: "warning", text: bi("Call the referring doctor within minutes and log the call with Report a red flag.", "اتصل بالطبيب المحوّل خلال دقايق وسجّل الاتصال من «بلاغ علامة خطر».") },
+    ],
+    branches: "all",
+    roles: ["nurses", "doctors"],
+    status: "published",
+    owner: "khaled",
+    reviewMonths: 6,
+    nextReview: "2027-05-19",
+    screens: [],
+    reads: 96,
+    updated: "2026-11-19",
+    publishedSince: "2026-11-19",
   },
   {
     id: "cash-count",
@@ -878,6 +940,7 @@ export const PANEL: Record<string, { articles: string[]; guide?: string; news?: 
   doctors: { articles: ["leave-cover", "renew-credential", "doctor-hours"] },
   lab: { articles: ["receive-samples", "critical-value", "release-results"], guide: "critical-values" },
   imaging: { articles: ["start-scan", "critical-finding", "sign-report"], news: bi("Imaging is here", "الأشعة وصلت") },
+  physiotherapy: { articles: ["physio-session-note", "physio-red-flag", "physio-progress-report"], guide: "rehab-red-flags" },
   billing: { articles: ["send-claims", "fix-rejected", "why-rejects"], guide: "bupa-preauth", news: bi("Billing overview is easier to read", "نظرة الفواتير صارت أوضح") },
   records: { articles: ["sign-note", "seha-leave", "release-copy"] },
   reports: { articles: ["build-report", "schedule-report", "moh-return"] },
@@ -898,6 +961,7 @@ export const AREAS: { module: string; name: Bi }[] = [
   { module: "records", name: bi("Medical records", "الملفات الطبية") },
   { module: "lab", name: bi("Lab", "المختبر") },
   { module: "imaging", name: bi("Imaging", "الأشعة") },
+  { module: "physiotherapy", name: bi("Physiotherapy", "العلاج الطبيعي") },
   { module: "billing", name: bi("Billing › Claims", "الفواتير › المطالبات") },
   { module: "sales", name: bi("Sales", "المبيعات") },
   { module: "treasury", name: bi("Treasury", "الخزينة") },

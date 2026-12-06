@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
+import { isModuleEnabled } from "@/lib/modules"
 import { ActionMenu } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
 import { StatusBadge } from "@/components/ds/status-badge"
@@ -23,7 +24,9 @@ import { statusTone, useClinicText } from "../text"
  */
 export function ClinicCard({ clinic: c }: { clinic: Clinic }) {
   const { t, b, min, place, status } = useClinicText()
-  const href = clinicHref(c.key)
+  // v15.0: the Physiotherapy clinic opens the Physiotherapy module while it is on for the branch (its clinic page stays in the menu).
+  const physio = c.key === "physio" && isModuleEnabled("physiotherapy")
+  const href = physio ? "/physiotherapy" : clinicHref(c.key)
   const paused = c.status === "paused"
   // v13.2 (Figma · Clinic Card · Home care): visits today / on the way / left today / staff.
   const home = c.kind === "homecare"
@@ -53,7 +56,8 @@ export function ClinicCard({ clinic: c }: { clinic: Clinic }) {
           }
           groups={[
             [
-              { key: "open", icon: "arrow-right-1", label: t("menu.open"), href },
+              { key: "open", icon: "arrow-right-1", label: t("menu.open"), href: clinicHref(c.key) },
+              ...(physio ? [{ key: "physio", icon: "activity" as const, label: t("menu.physio"), href }] : []),
               { key: "settings", icon: "setting-2", label: t("menu.settings"), href: clinicHref(c.key, "settings") },
             ],
           ]}

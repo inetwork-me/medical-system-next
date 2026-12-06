@@ -33,6 +33,7 @@
     "records": "Medical records",
     "lab": "Lab",
     "imaging": "Imaging",
+    "physiotherapy": "Physiotherapy",
     "billing": "Billing",
     "sales": "Sales",
     "treasury": "Treasury",
@@ -92,6 +93,14 @@
     "kpis": "Today's exams, what's waiting to scan or report, and critical findings.",
     "search": "Find a patient, MRN or exam number.",
     "list": "Each order with its status. Open one to scan, report or sign it."
+  },
+  "physiotherapy": {
+    "welcome": "Rehab from referral to discharge: sessions, plans of care, exercises, food plans and reports.",
+    "tabs": "Today, therapists, plans of care, exercises, food plans and reports.",
+    "actions": "Start a new plan of care or export from here.",
+    "kpis": "Today's sessions, who's checked in, notes to write and plans ending this week.",
+    "search": "Find a patient, MRN or plan number.",
+    "list": "Each session with its status. Open one to start it, write the note or rebook."
   },
   "billing": {
     "welcome": "Invoices, insurance claims, insurers and contracts.",
@@ -262,6 +271,28 @@
       },
       "reports": {
         "welcome": "How imaging is doing: volumes, report times, repeats and critical calls.",
+        "list": "Check what's off target this month."
+      }
+    },
+    "physiotherapy": {
+      "therapists": {
+        "welcome": "Who's waiting, each therapist today, and what needs attention.",
+        "list": "Call the next patient or start their session from here."
+      },
+      "plans": {
+        "welcome": "Every active plan of care with its progress.",
+        "list": "Open a plan to assess, write notes or send the progress report."
+      },
+      "exercises": {
+        "welcome": "Every exercise you prescribe, with its dose and video.",
+        "list": "Turn an exercise off, or add a new one."
+      },
+      "foodplans": {
+        "welcome": "Food plan templates from the dietitian.",
+        "list": "Turn a template off, or add a new one."
+      },
+      "reports": {
+        "welcome": "How rehab is doing: sessions, attendance, notes and goals.",
         "list": "Check what's off target this month."
       }
     },
@@ -500,6 +531,7 @@
     "records": "record",
     "lab": "lab order",
     "imaging": "scan order",
+    "physiotherapy": "plan of care",
     "billing": "document",
     "sales": "order",
     "treasury": "shift or item",

@@ -124,6 +124,7 @@
     "records": "Records",
     "lab": "Lab",
     "imaging": "Imaging",
+    "physiotherapy": "Physiotherapy",
     "messages": "Messages",
     "reports": "Reports",
     "settings": "Settings"
@@ -389,6 +390,7 @@
     "clinics": "Clinic lists come from Doctors",
     "lab": "Lab orders go to Al Borg send-out",
     "imaging": "Scans go to a partner centre",
+    "physiotherapy": "Patients referred to a partner rehab centre",
     "billing": "Invoices issued by the main branch",
     "sales": "Stock stays for clinic supplies",
     "treasury": "Payments recorded in Billing and Sales",
@@ -404,6 +406,7 @@
     "clinics": "clinic lists from Doctors",
     "lab": "orders go to Al Borg",
     "imaging": "scans go to a partner centre",
+    "physiotherapy": "patients referred to a partner centre",
     "billing": "invoices from the main branch",
     "sales": "stock stays for clinic supplies",
     "treasury": "payments stay in Billing and Sales",
@@ -433,6 +436,10 @@
     "imaging": {
       "route": "Doctors' scan orders go to a partner centre",
       "file": "Patient files keep every imaging report"
+    },
+    "physiotherapy": {
+      "route": "Doctors' physio referrals go to a partner centre",
+      "file": "Patient files keep every progress report"
     },
     "billing": {
       "route": "Invoices and claims for {branch} are issued by the main branch",

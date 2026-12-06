@@ -16,6 +16,7 @@ export type ModuleId =
   | "records"
   | "lab"
   | "imaging"
+  | "physiotherapy"
   | "billing"
   | "sales"
   | "treasury"
@@ -177,6 +178,24 @@ export const MODULES: ModuleDef[] = [
       { key: "reports", href: "/imaging/reports", ownTitle: true },
     ],
   },
+  // Physiotherapy (v15.0): rehab department, plan of care from referral to discharge. Opens Today.
+  {
+    id: "physiotherapy",
+    icon: "activity",
+    href: "/physiotherapy",
+    group: "clinical",
+    labelKey: "physiotherapy",
+    mobile: "more",
+    built: true,
+    tabs: [
+      { key: "today", href: "/physiotherapy" },
+      { key: "therapists", href: "/physiotherapy/therapists", ownTitle: true },
+      { key: "plans", href: "/physiotherapy/plans", ownTitle: true },
+      { key: "exercises", href: "/physiotherapy/exercises", ownTitle: true },
+      { key: "foodplans", href: "/physiotherapy/food-plans", ownTitle: true },
+      { key: "reports", href: "/physiotherapy/reports", ownTitle: true },
+    ],
+  },
   // Billing & contracts (design v5.0): opens Overview. Each tab can be hidden per branch ("billing.claims" at a
   // cash-only branch, "billing.contracts", …); hiding one removes its tab, counts and every link into it.
   {
@@ -321,6 +340,8 @@ export const MODULE_FALLBACKS: Record<ModuleId, ModuleFallback> = {
   lab: { href: "/patients", via: "patients" },
   // Scans go to a partner centre; reports land in the patient file.
   imaging: { href: "/patients", via: "patients" },
+  // No rehab department: patients are referred out; old progress reports stay readable in the patient file.
+  physiotherapy: { href: "/patients", via: "patients" },
   // Invoices are issued by the main branch.
   billing: {},
   // No sales at this branch: Stock still works for internal use (clinic supplies).

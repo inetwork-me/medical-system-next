@@ -143,7 +143,8 @@ export function NewPatientWizard() {
   const live = lists !== undefined
   const [cardFile, setCardFile] = React.useState<File | null>(null)
   const [saving, setSaving] = React.useState(false)
-  const [saveFailed, setSaveFailed] = React.useState<"failed" | "forbidden" | null>(null)
+  const [saveFailed, setSaveFailed] = React.useState<"failed" | "forbidden" | "invalid" | null>(null)
+  const [cardError, setCardError] = React.useState(false)
   const [serverErrors, setServerErrors] = React.useState<Partial<Record<AnyKey, ErrorKey>>>({})
   const [saveDup, setSaveDup] = React.useState<Match | null>(null)
   const [idRes, setIdRes] = React.useState<{ key: string; match: Match | undefined }>({ key: "", match: undefined })
@@ -223,12 +224,16 @@ export function NewPatientWizard() {
   const asView = (x: Match | Patient) => ("matched_on" in x ? view(x) : mockView(x))
   const byId = byIdFound ? asView(byIdFound) : undefined
   const byMobile = byMobileFound ? asView(byMobileFound) : undefined
+  // A dismissed match belongs to the ID, or to the mobile with the birth date, it was found for: change one and it is checked again.
+  const idDupKey = `id:${idDigits}`
+  const mobileDupKey = `m:${localMobile}|${form.birthDate}`
   const dup: { view: DupView; key: string; kind: "id" | "mobile" } | null =
-    step === 1 && byId && !okDup.has(`id:${idDigits}`)
-      ? { view: byId, key: `id:${idDigits}`, kind: "id" }
-      : step === 2 && byMobile && !okDup.has(`m:${localMobile}`)
-        ? { view: byMobile, key: `m:${localMobile}`, kind: "mobile" }
+    step === 1 && byId && !okDup.has(idDupKey)
+      ? { view: byId, key: idDupKey, kind: "id" }
+      : step === 2 && byMobile && !okDup.has(mobileDupKey)
+        ? { view: byMobile, key: mobileDupKey, kind: "mobile" }
         : null
+  const dismissed = (!!byId && okDup.has(idDupKey)) || (!!byMobile && okDup.has(mobileDupKey))
 
   const ctx: FormCtxValue = {
     form,
@@ -290,7 +295,7 @@ export function NewPatientWizard() {
       if (saving) return
       setSaving(true)
       setSaveFailed(null)
-      const r = await savePatient(form, cardFile, override || okDup.size > 0)
+      const r = await savePatient(form, cardFile, override || dismissed)
       setSaving(false)
       if (r.ok) {
         guard.allow()
@@ -301,9 +306,12 @@ export function NewPatientWizard() {
         setSaveDup(r.matches[0] ?? null)
       } else if (r.kind === "fields") {
         setServerErrors(r.fields)
-        const first = Object.keys(r.fields)[0] as AnyKey
-        const at = (Object.keys(STEP_FIELDS) as unknown as Step[]).find((x) => STEP_FIELDS[x].includes(first))
+        setCardError(r.card)
+        const first = Object.keys(r.fields)[0] as AnyKey | undefined
+        const at = r.card ? 3 : first ? (Object.keys(STEP_FIELDS) as unknown as Step[]).find((x) => STEP_FIELDS[x].includes(first)) : undefined
         if (at) setStep(Number(at) as Step)
+        // A refusal on a field the form has no place for: a validation message, never the connection text.
+        if (r.other && !r.card && !first) setSaveFailed("invalid")
       } else {
         setSaveFailed(r.kind)
       }
@@ -353,6 +361,7 @@ export function NewPatientWizard() {
     setOkDup(new Set())
     setCard(null)
     setCardFile(null)
+    setCardError(false)
     setServerErrors({})
     setSaveDup(null)
     setSaveFailed(null)
@@ -426,12 +435,15 @@ export function NewPatientWizard() {
             )}
             {saveFailed && (
               <p role="alert" className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
-                {t(saveFailed === "forbidden" ? "saveForbidden" : "saveFailed")}
+                {t(saveFailed === "forbidden" ? "saveForbidden" : saveFailed === "invalid" ? "saveInvalid" : "saveFailed")}
               </p>
             )}
             <div className="grid items-start gap-4 md:gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">
               <div className="flex min-w-0 flex-col gap-5">
-                {step === 4 ? <Review onEdit={goTo} live={live} /> : <StepCard step={step} minor={minor} card={card} setCard={setCard} setFile={setCardFile} />}
+                {step === 4 ? <Review onEdit={goTo} live={live} /> : <StepCard step={step} minor={minor} card={card} setCard={setCard} setFile={(f) => {
+                      setCardFile(f)
+                      setCardError(false)
+                    }} cardError={cardError} />}
                 <div className="hidden items-center gap-2 md:flex">
                   {step > 1 && (
                     <Button variant="outline" onClick={() => goTo((step - 1) as Step)}>
@@ -626,12 +638,14 @@ function StepCard({
   card,
   setCard,
   setFile,
+  cardError,
 }: {
   step: 1 | 2 | 3
   minor: boolean
   card: { name: string; size: string } | null
   setCard: (c: { name: string; size: string } | null) => void
   setFile: (f: File | null) => void
+  cardError: boolean
 }) {
   const t = useTranslations("patients.new")
   const tf = useTranslations("patients.edit.fields")
@@ -677,6 +691,11 @@ function StepCard({
             setFile(f)
           }} />
         ))}
+      {step === 3 && insurance && cardError && (
+        <p role="alert" className="text-xs text-destructive">
+          {t("cardInvalid")}
+        </p>
+      )}
       <div className="grid gap-4 @min-[30rem]/sec:grid-cols-2">
         {step === 1 && (
           <>

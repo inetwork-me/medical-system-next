@@ -779,7 +779,9 @@
       "loading": "Loading the form…",
       "failed": "The form couldn't load.",
       "retry": "Try again"
-    }
+    },
+    "saveInvalid": "Some details weren't accepted. Check the form and try again.",
+    "cardInvalid": "The insurance card must be a PDF, JPG or PNG file up to 10 MB."
   },
   "merge": {
     "title": "Merge duplicate files",

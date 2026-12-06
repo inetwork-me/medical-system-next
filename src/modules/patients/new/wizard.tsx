@@ -35,6 +35,8 @@ import {
 import { UnsavedDialog, useLeaveGuard } from "../edit/leave-guard"
 import { useText } from "../profile/use-patient"
 import { usePatientsStore } from "../store"
+import { can } from "@/lib/permissions"
+import { findMatches, savePatient, usePatientLists, type Match } from "./source"
 
 /**
  * Patients · New patient (Step 1–4 + Duplicate found + Done) · 1440 / 768 / 390.
@@ -130,12 +132,23 @@ export function NewPatientWizard() {
   const { patients, add } = usePatientsStore()
   const [form, setForm] = React.useState<FullForm>(EMPTY)
   const [step, setStep] = React.useState<Step>(1)
-  const [done, setDone] = React.useState<{ mrn: string; name: string; sms: boolean } | null>(null)
+  const [done, setDone] = React.useState<{ mrn: string; fileId: string; name: string; sms: boolean } | null>(null)
   const [touched, setTouched] = React.useState<Set<string>>(() => new Set())
   const [shownSteps, setShownSteps] = React.useState<Set<Step>>(() => new Set())
   const [okDup, setOkDup] = React.useState<Set<string>>(() => new Set())
   const [card, setCard] = React.useState<{ name: string; size: string } | null>(null)
   const top = React.useRef<HTMLDivElement>(null)
+  const tp = useTranslations("patients")
+  const lists = usePatientLists()
+  const live = lists !== undefined
+  const [cardFile, setCardFile] = React.useState<File | null>(null)
+  const [saving, setSaving] = React.useState(false)
+  const [saveFailed, setSaveFailed] = React.useState<"failed" | "forbidden" | "invalid" | null>(null)
+  const [cardError, setCardError] = React.useState(false)
+  const [serverErrors, setServerErrors] = React.useState<Partial<Record<AnyKey, ErrorKey>>>({})
+  const [saveDup, setSaveDup] = React.useState<Match | null>(null)
+  const [idRes, setIdRes] = React.useState<{ key: string; match: Match | undefined }>({ key: "", match: undefined })
+  const [mobileRes, setMobileRes] = React.useState<{ key: string; match: Match | undefined }>({ key: "", match: undefined })
 
   // Restore a draft saved earlier in this session.
   // (Read after mount: sessionStorage doesn't exist during server rendering.)
@@ -158,21 +171,75 @@ export function NewPatientWizard() {
   const dirty = !done && changedFields(form, EMPTY).length > 0
   const guard = useLeaveGuard(dirty)
 
-  // Live duplicate check: national ID (step 1) and mobile (step 2).
+  // Duplicate check: national ID (step 1) and mobile with the birth date (step 2). On a real session the API answers (D22).
   const idDigits = form.idNumber.replace(/\D/g, "")
-  const byId = idDigits.length === 10 ? findByNationalId(idDigits, patients) : undefined
   const localMobile = toLocal(form.mobile)
-  const byMobile = localMobile ? patients.find((p) => p.mobile === localMobile) : undefined
-  const dup =
-    step === 1 && byId && !okDup.has(`id:${idDigits}`)
-      ? { patient: byId, key: `id:${idDigits}`, kind: "id" as const }
-      : step === 2 && byMobile && !okDup.has(`m:${localMobile}`)
-        ? { patient: byMobile, key: `m:${localMobile}`, kind: "mobile" as const }
+  const idKey = live && idDigits.length === 10 && form.idType !== "passport" ? idDigits : ""
+  const mobileKey = live && localMobile && form.birthDate ? `${localMobile}|${form.birthDate}` : ""
+  React.useEffect(() => {
+    if (!idKey) return
+    const ac = new AbortController()
+    const timer = window.setTimeout(() => {
+      void findMatches({ nationalId: idKey }, ac.signal).then((m) => {
+        if (!ac.signal.aborted) setIdRes({ key: idKey, match: m[0] })
+      })
+    }, 250)
+    return () => {
+      window.clearTimeout(timer)
+      ac.abort()
+    }
+  }, [idKey])
+  const mobileValue = form.mobile
+  const birthValue = form.birthDate
+  React.useEffect(() => {
+    if (!mobileKey) return
+    const ac = new AbortController()
+    const timer = window.setTimeout(() => {
+      void findMatches({ mobile: mobileValue, birthDate: birthValue }, ac.signal).then((m) => {
+        if (!ac.signal.aborted) setMobileRes({ key: mobileKey, match: m[0] })
+      })
+    }, 250)
+    return () => {
+      window.clearTimeout(timer)
+      ac.abort()
+    }
+  }, [mobileKey, mobileValue, birthValue])
+
+  const view = (m: Match): DupView => ({
+    id: String(m.id),
+    name: b({ en: m.name_en, ar: m.name_ar }),
+    mrn: m.mrn.replace(/^MRN-?/, ""),
+    lastVisit: m.last_visit_at ?? "",
+    branch: m.branch ? b({ en: m.branch.name_en, ar: m.branch.name_ar }) : "",
+  })
+  const mockView = (p: Patient): DupView => ({
+    id: p.id,
+    name: b(p.name),
+    mrn: p.mrn,
+    lastVisit: p.lastVisit,
+    branch: tp(`branches.${p.branch}`).split(" · ").pop()!,
+  })
+  const byIdFound = live ? (idKey && idRes.key === idKey ? idRes.match : undefined) : idDigits.length === 10 ? findByNationalId(idDigits, patients) : undefined
+  const byMobileFound = live ? (mobileKey && mobileRes.key === mobileKey ? mobileRes.match : undefined) : localMobile ? patients.find((p) => p.mobile === localMobile) : undefined
+  const asView = (x: Match | Patient) => ("matched_on" in x ? view(x) : mockView(x))
+  const byId = byIdFound ? asView(byIdFound) : undefined
+  const byMobile = byMobileFound ? asView(byMobileFound) : undefined
+  // A dismissed match belongs to the ID, or to the mobile with the birth date, it was found for: change one and it is checked again.
+  const idDupKey = `id:${idDigits}`
+  const mobileDupKey = `m:${localMobile}|${form.birthDate}`
+  const dup: { view: DupView; key: string; kind: "id" | "mobile" } | null =
+    step === 1 && byId && !okDup.has(idDupKey)
+      ? { view: byId, key: idDupKey, kind: "id" }
+      : step === 2 && byMobile && !okDup.has(mobileDupKey)
+        ? { view: byMobile, key: mobileDupKey, kind: "mobile" }
         : null
+  const dismissed = (!!byId && okDup.has(idDupKey)) || (!!byMobile && okDup.has(mobileDupKey))
 
   const ctx: FormCtxValue = {
     form,
-    set: (k, v) =>
+    options: lists?.options,
+    set: (k, v) => {
+      setServerErrors((e) => (k in e ? Object.fromEntries(Object.entries(e).filter(([x]) => x !== k)) : e))
       setForm((f) => {
         const next = { ...f, [k]: v } as FullForm
         if (k === "sameWhatsapp" && v) next.whatsapp = next.mobile
@@ -183,9 +250,11 @@ export function NewPatientWizard() {
         }
         if (k === "noAllergies" && v) next.allergies = []
         return next
-      }),
+      })
+    },
     touch: (k) => setTouched((s) => (s.has(k) ? s : new Set(s).add(k))),
     error: (k) => {
+      if (serverErrors[k]) return serverErrors[k]
       const e = errors[k]
       const s = (Object.keys(STEP_FIELDS) as unknown as Step[]).find((x) => STEP_FIELDS[x].includes(k))
       return e && (touched.has(k) || (s !== undefined && shownSteps.has(Number(s) as Step))) ? e : undefined
@@ -216,11 +285,37 @@ export function NewPatientWizard() {
     if (step < 4) goTo((step + 1) as Step)
   }
 
-  const create = () => {
+  const create = async (override = false) => {
     const bad = ([1, 2, 3, 4] as Step[]).find((s) => stepErrors(s).length)
     if (bad) {
       setStep(bad)
       return showErrors(bad)
+    }
+    if (live) {
+      if (saving) return
+      setSaving(true)
+      setSaveFailed(null)
+      const r = await savePatient(form, cardFile, override || dismissed)
+      setSaving(false)
+      if (r.ok) {
+        guard.allow()
+        writeDraft(null)
+        setDone({ mrn: r.mrn.replace(/^MRN-?/, ""), fileId: String(r.id), name: b({ en: form.nameEn.trim(), ar: form.nameAr.trim() }), sms: form.welcomeSms })
+        scrollTop()
+      } else if (r.kind === "duplicate") {
+        setSaveDup(r.matches[0] ?? null)
+      } else if (r.kind === "fields") {
+        setServerErrors(r.fields)
+        setCardError(r.card)
+        const first = Object.keys(r.fields)[0] as AnyKey | undefined
+        const at = r.card ? 3 : first ? (Object.keys(STEP_FIELDS) as unknown as Step[]).find((x) => STEP_FIELDS[x].includes(first)) : undefined
+        if (at) setStep(Number(at) as Step)
+        // A refusal on a field the form has no place for: a validation message, never the connection text.
+        if (r.other && !r.card && !first) setSaveFailed("invalid")
+      } else {
+        setSaveFailed(r.kind)
+      }
+      return
     }
     const region = CITY_REGION[form.city] ?? "other"
     const nameEn = form.nameEn.trim()
@@ -255,7 +350,7 @@ export function NewPatientWizard() {
     const mrn = add(patient, edit)
     guard.allow()
     writeDraft(null)
-    setDone({ mrn, name: b(patient.name), sms: welcomeSms })
+    setDone({ mrn, fileId: mrn, name: b(patient.name), sms: welcomeSms })
     scrollTop()
   }
 
@@ -265,6 +360,13 @@ export function NewPatientWizard() {
     setShownSteps(new Set())
     setOkDup(new Set())
     setCard(null)
+    setCardFile(null)
+    setCardError(false)
+    setServerErrors({})
+    setSaveDup(null)
+    setSaveFailed(null)
+    setIdRes({ key: "", match: undefined })
+    setMobileRes({ key: "", match: undefined })
     setDone(null)
     setStep(1)
     scrollTop()
@@ -275,6 +377,11 @@ export function NewPatientWizard() {
     toast.info(t("draft"), { description: t("draftText") })
   }
   const cancel = () => guard.leave(`/${locale}/patients`)
+
+  if (!can("patients", "create")) return <NoAccess />
+  if (live && lists.status !== "ready") return <ListsGate status={lists.status} onRetry={lists.reload} />
+
+  const shownDup = dup ?? (saveDup && step === 4 ? { view: view(saveDup), key: "save", kind: saveDup.matched_on === "mobile" ? ("mobile" as const) : ("id" as const) } : null)
 
   return (
     <FormCtx.Provider value={ctx}>
@@ -306,24 +413,37 @@ export function NewPatientWizard() {
         </div>
 
         {done ? (
-          <Success {...done} onAnother={reset} />
+          <Success {...done} live={live} onAnother={reset} />
         ) : (
           <>
             <Stepper step={step} onGo={(s) => s < step && goTo(s)} />
-            {dup && (
+            {shownDup && (
               <DuplicateCard
-                patient={dup.patient}
-                kind={dup.kind}
-                value={dup.kind === "id" ? form.idNumber : form.mobile}
+                view={shownDup.view}
+                kind={shownDup.kind}
+                value={shownDup.kind === "id" ? form.idNumber : form.mobile}
                 onContinue={() => {
-                  setOkDup((s) => new Set(s).add(dup.key))
+                  if (shownDup.key === "save") {
+                    setSaveDup(null)
+                    void create(true)
+                    return
+                  }
+                  setOkDup((s) => new Set(s).add(shownDup.key))
                   if (!stepErrors(step).length && step < 4) goTo((step + 1) as Step)
                 }}
               />
             )}
+            {saveFailed && (
+              <p role="alert" className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
+                {t(saveFailed === "forbidden" ? "saveForbidden" : saveFailed === "invalid" ? "saveInvalid" : "saveFailed")}
+              </p>
+            )}
             <div className="grid items-start gap-4 md:gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">
               <div className="flex min-w-0 flex-col gap-5">
-                {step === 4 ? <Review onEdit={goTo} /> : <StepCard step={step} minor={minor} card={card} setCard={setCard} />}
+                {step === 4 ? <Review onEdit={goTo} live={live} /> : <StepCard step={step} minor={minor} card={card} setCard={setCard} setFile={(f) => {
+                      setCardFile(f)
+                      setCardError(false)
+                    }} cardError={cardError} />}
                 <div className="hidden items-center gap-2 md:flex">
                   {step > 1 && (
                     <Button variant="outline" onClick={() => goTo((step - 1) as Step)}>
@@ -338,14 +458,14 @@ export function NewPatientWizard() {
                       <Icon name="arrow-right" size={20} />
                     </Button>
                   ) : (
-                    <Button onClick={create}>
+                    <Button onClick={() => void create()} disabled={saving}>
                       <Icon name="tick-circle" size={20} />
-                      {t("create")}
+                      {saving ? t("saving") : t("create")}
                     </Button>
                   )}
                 </div>
               </div>
-              <Summary dupShown={!!dup} checked={idDigits.length === 10 && !byId} count={patients.length} />
+              <Summary dupShown={!!shownDup} checked={idDigits.length === 10 && !byId} count={live ? lists.total : patients.length} />
             </div>
             <MobileActionBar>
               {step > 1 && (
@@ -360,9 +480,9 @@ export function NewPatientWizard() {
                   <Icon name="arrow-right" size={20} />
                 </Button>
               ) : (
-                <Button size="lg" onClick={create}>
+                <Button size="lg" onClick={() => void create()} disabled={saving}>
                   <Icon name="tick-circle" size={20} />
-                  {t("create")}
+                  {saving ? t("saving") : t("create")}
                 </Button>
               )}
             </MobileActionBar>
@@ -437,9 +557,10 @@ function Stepper({ step, onGo }: { step: Step; onGo: (s: Step) => void }) {
 
 /* ================================================================== duplicate found */
 
-function DuplicateCard({ patient, kind, value, onContinue }: { patient: Patient; kind: "id" | "mobile"; value: string; onContinue: () => void }) {
+type DupView = { id: string; name: string; mrn: string; lastVisit: string; branch: string }
+
+function DuplicateCard({ view, kind, value, onContinue }: { view: DupView; kind: "id" | "mobile"; value: string; onContinue: () => void }) {
   const t = useTranslations("patients")
-  const { b } = useText()
   const dates = useDates()
   return (
     <div
@@ -454,17 +575,15 @@ function DuplicateCard({ patient, kind, value, onContinue }: { patient: Patient;
       </p>
       <p className="text-xs tabular-nums">
         {kind === "id"
-          ? t("new.duplicate.byId", { name: b(patient.name), mrn: patient.mrn, id: value })
-          : t("new.duplicate.byMobile", { name: b(patient.name), mrn: patient.mrn, mobile: value })}
+          ? t("new.duplicate.byId", { name: view.name, mrn: view.mrn, id: value })
+          : t("new.duplicate.byMobile", { name: view.name, mrn: view.mrn, mobile: value })}
       </p>
       <p className="text-xs tabular-nums">
-        {patient.lastVisit
-          ? t("new.duplicate.lastVisit", { date: dates.short(patient.lastVisit), branch: t(`branches.${patient.branch}`).split(" · ").pop()! })
-          : t("new.duplicate.noVisit")}
+        {view.lastVisit ? t("new.duplicate.lastVisit", { date: dates.short(view.lastVisit), branch: view.branch }) : t("new.duplicate.noVisit")}
       </p>
       <div className="flex flex-wrap gap-2 pt-1">
         <Button size="sm" asChild>
-          <Link href={patientHref(patient.id)}>
+          <Link href={patientHref(view.id)}>
             <Icon name="eye" size={16} />
             {t("new.duplicate.open")}
           </Link>
@@ -477,6 +596,38 @@ function DuplicateCard({ patient, kind, value, onContinue }: { patient: Patient;
   )
 }
 
+/** Not allowed to register patients: the screen says so instead of an empty form. */
+function NoAccess() {
+  const t = useTranslations("patients.new")
+  return (
+    <PageContainer className="gap-4 md:gap-6">
+      <WizardTitle />
+      <section role="alert" className="flex flex-col gap-1.5 rounded-xl border bg-card p-6">
+        <h2 className="text-lg font-semibold">{t("noAccess.title")}</h2>
+        <p className="text-sm text-muted-foreground">{t("noAccess.text")}</p>
+      </section>
+    </PageContainer>
+  )
+}
+
+/** The lists of the form load once per session; the form shows when they are in. */
+function ListsGate({ status, onRetry }: { status: "loading" | "failed"; onRetry: () => void }) {
+  const t = useTranslations("patients.new")
+  return (
+    <PageContainer className="gap-4 md:gap-6">
+      <WizardTitle />
+      <section role={status === "failed" ? "alert" : "status"} className="flex flex-col items-start gap-3 rounded-xl border bg-card p-6">
+        <p className="text-sm text-muted-foreground">{t(status === "failed" ? "load.failed" : "load.loading")}</p>
+        {status === "failed" && (
+          <Button variant="outline" onClick={onRetry}>
+            {t("load.retry")}
+          </Button>
+        )}
+      </section>
+    </PageContainer>
+  )
+}
+
 /* ================================================================== step cards */
 
 const STEP_ICON: Record<1 | 2 | 3, IconName> = { 1: "user", 2: "call", 3: "shield-tick" }
@@ -486,11 +637,15 @@ function StepCard({
   minor,
   card,
   setCard,
+  setFile,
+  cardError,
 }: {
   step: 1 | 2 | 3
   minor: boolean
   card: { name: string; size: string } | null
   setCard: (c: { name: string; size: string } | null) => void
+  setFile: (f: File | null) => void
+  cardError: boolean
 }) {
   const t = useTranslations("patients.new")
   const tf = useTranslations("patients.edit.fields")
@@ -521,10 +676,26 @@ function StepCard({
       {step === 3 &&
         insurance &&
         (card ? (
-          <UploadItem name={card.name} state="complete" totalMb={card.size} onRemove={() => setCard(null)} />
+          <UploadItem
+            name={card.name}
+            state="complete"
+            totalMb={card.size}
+            onRemove={() => {
+              setCard(null)
+              setFile(null)
+            }}
+          />
         ) : (
-          <DropZone multiple={false} onFiles={([f]) => setCard({ name: f.name, size: toMb(f.size) })} />
+          <DropZone multiple={false} onFiles={([f]) => {
+            setCard({ name: f.name, size: toMb(f.size) })
+            setFile(f)
+          }} />
         ))}
+      {step === 3 && insurance && cardError && (
+        <p role="alert" className="text-xs text-destructive">
+          {t("cardInvalid")}
+        </p>
+      )}
       <div className="grid gap-4 @min-[30rem]/sec:grid-cols-2">
         {step === 1 && (
           <>
@@ -664,8 +835,9 @@ function IdInput({ c, placeholder }: { c: React.ComponentProps<"input">; placeho
 
 /* ================================================================== review */
 
-function Review({ onEdit }: { onEdit: (s: Step) => void }) {
+function Review({ onEdit, live }: { onEdit: (s: Step) => void; live: boolean }) {
   const t = useTranslations("patients")
+  const tc = useTranslations("common.availability")
   const { form } = useFormCtx()
   const { b } = useText()
   const dates = useDates()
@@ -744,6 +916,7 @@ function Review({ onEdit }: { onEdit: (s: Step) => void }) {
       <section className="@container/sec flex flex-col gap-2.5 rounded-xl border bg-card p-4">
         <CheckRow k="consent" />
         <CheckRow k="welcomeSms" />
+        {live && <p className="text-xs text-muted-foreground">{tc("thirdParty")}</p>}
       </section>
     </div>
   )
@@ -804,8 +977,9 @@ function Summary({ dupShown, checked, count }: { dupShown: boolean; checked: boo
 
 /* ================================================================== done */
 
-function Success({ mrn, name, sms, onAnother }: { mrn: string; name: string; sms: boolean; onAnother: () => void }) {
+function Success({ mrn, fileId, name, sms, live, onAnother }: { mrn: string; fileId: string; name: string; sms: boolean; live: boolean; onAnother: () => void }) {
   const t = useTranslations("patients.new")
+  const tc = useTranslations("common.availability")
   return (
     <div className="flex justify-center md:py-8 xl:py-12">
       <section className="flex w-full max-w-140 flex-col items-center gap-4 rounded-2xl border bg-card p-8 text-center" role="status">
@@ -814,6 +988,7 @@ function Success({ mrn, name, sms, onAnother }: { mrn: string; name: string; sms
         </span>
         <h2 className="text-2xl font-semibold">{t("done.title")}</h2>
         <p className="text-sm text-muted-foreground">{sms ? t("done.text", { name }) : t("done.textNoSms", { name })}</p>
+        {live && sms && <p className="text-xs text-muted-foreground">{tc("thirdParty")}</p>}
         <p className="flex items-center gap-2 rounded-lg bg-muted px-3.5 py-2">
           <span className="text-xs text-muted-foreground">{t("done.fileNumber")}</span>
           <bdi dir="ltr" className="text-sm font-medium tabular-nums">
@@ -825,19 +1000,29 @@ function Success({ mrn, name, sms, onAnother }: { mrn: string; name: string; sms
             id="appointments"
             fallback={
               <Button size="lg" asChild>
-                <Link href={patientHref(mrn)}>
+                <Link href={patientHref(fileId)}>
                   <Icon name="profile-circle" size={20} />
                   {t("done.open")}
                 </Link>
               </Button>
             }
           >
-            <Button size="lg" asChild>
-              <Link href={patientHref(mrn, undefined, { action: "book" })}>
-                <Icon name="calendar-add" size={20} />
-                {t("done.book")}
-              </Link>
-            </Button>
+            {live ? (
+              <div className="flex flex-col items-center gap-1">
+                <Button size="lg" disabled>
+                  <Icon name="calendar-add" size={20} />
+                  {t("done.book")}
+                </Button>
+                <p className="text-xs text-muted-foreground">{tc("notAvailable")}</p>
+              </div>
+            ) : (
+              <Button size="lg" asChild>
+                <Link href={patientHref(fileId, undefined, { action: "book" })}>
+                  <Icon name="calendar-add" size={20} />
+                  {t("done.book")}
+                </Link>
+              </Button>
+            )}
           </IfModule>
           <Button size="lg" variant="outline" onClick={onAnother}>
             <Icon name="user-add" size={20} />

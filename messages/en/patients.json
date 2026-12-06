@@ -731,7 +731,7 @@
       "text": "This file was changed by someone else while you were editing. Reload to see the latest version, then make your changes again.",
       "reload": "Reload the file"
     },
-    "matchFound": "{name} (MRN {mrn}) already has this ID number or mobile. Check that file first; press Save again to keep both."
+    "matchFound": "{name} (MRN {mrn}) already has the same ID number, or the same mobile and birth date. Check that file first; press Save again to keep both."
   },
   "new": {
     "title": "Add new patient",

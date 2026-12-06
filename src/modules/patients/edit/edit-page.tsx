@@ -45,6 +45,7 @@ import {
   type EditForm,
   type AnyKey,
   type ErrorKey,
+  type ServerText,
   type FieldKey,
   type SectionKey,
 } from "./form"
@@ -180,7 +181,7 @@ function LiveEdit() {
     age: ageFrom(a.birth_date ?? ""),
     initial: toForm(a),
     duplicate: a.duplicate_of ? { id: String(a.duplicate_of.id), mrn: a.duplicate_of.mrn, name: { en: a.duplicate_of.name_en, ar: a.duplicate_of.name_ar } } : null,
-    updated: a.updated.at && a.updated.by ? { date: a.updated.at.slice(0, 10), by: a.updated.by } : null,
+    updated: a.updated.at && a.updated.by ? { date: riyadhDay(a.updated.at), by: a.updated.by } : null,
     options: lists.options,
     live: true,
     submit: (form, overridden) => savePatientEdit(id, form, a.version, overridden),
@@ -189,7 +190,14 @@ function LiveEdit() {
   return <EditBody key={source.version} source={source} />
 }
 
-type Banner = "failed" | "forbidden" | "stale" | { match: { name: string; mrn: string } }
+/** The calendar day of a stored timestamp in the clinic's time zone (Asia/Riyadh), as YYYY-MM-DD. */
+function riyadhDay(at: string): string {
+  const d = new Date(at)
+  if (Number.isNaN(d.getTime())) return at.slice(0, 10)
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(d)
+}
+
+type Banner = "failed" | "forbidden" | "stale" | { match: { name: string; mrn: string } } | { server: string }
 
 function EditBody({ source }: { source: EditSource }) {
   const t = useTranslations("patients.edit")
@@ -203,13 +211,16 @@ function EditBody({ source }: { source: EditSource }) {
   const [saving, setSaving] = React.useState(false)
   const [banner, setBanner] = React.useState<Banner | null>(null)
   // The server's own refusals, kept for the value they were given for; changing the field clears its message.
-  const [refused, setRefused] = React.useState<Partial<Record<FieldKey, { error: ErrorKey; value: string }>>>({})
+  const [refused, setRefused] = React.useState<Partial<Record<FieldKey, { error: ErrorKey | ServerText; value: string }>>>({})
   const [askedFor, setAskedFor] = React.useState<string | null>(null)
   const summaryRef = React.useRef<HTMLDivElement>(null)
+  const bannerRef = React.useRef<HTMLDivElement>(null)
+  // A stale file cannot be saved over: Save stays off until the file is loaded again (the reload remounts this form).
   const canSave = can("patients", "edit")
+  const stale = banner === "stale"
 
   const errors = React.useMemo(() => {
-    const e = validate(form)
+    const e: Partial<Record<FieldKey, ErrorKey | ServerText>> = validate(form)
     for (const k of Object.keys(refused) as FieldKey[]) {
       const r = refused[k]
       if (r && !e[k] && JSON.stringify(form[k]) === r.value) e[k] = r.error
@@ -256,7 +267,7 @@ function EditBody({ source }: { source: EditSource }) {
   }
 
   const onSave = async () => {
-    if (!canSave || saving) return
+    if (!canSave || saving || stale) return
     if (visibleErrors.length) {
       setSubmitted(true)
       window.requestAnimationFrame(() => {
@@ -282,15 +293,21 @@ function EditBody({ source }: { source: EditSource }) {
     if (r.kind === "fields") {
       setRefused((prev) => {
         const next = { ...prev }
-        for (const [k, error] of Object.entries(r.fields) as [FieldKey, ErrorKey][]) next[k] = { error, value: JSON.stringify(form[k]) }
+        for (const [k, error] of Object.entries(r.fields) as [FieldKey, ErrorKey | ServerText][]) next[k] = { error, value: JSON.stringify(form[k]) }
         return next
       })
       setSubmitted(true)
+      if (r.other.length) setBanner({ server: r.other[0] })
       window.requestAnimationFrame(() => summaryRef.current?.focus({ preventScroll: true }))
     } else if (r.kind === "duplicate") {
       setAskedFor(matchKey)
       const m = r.matches[0]
-      setBanner({ match: { name: m ? b({ en: m.name_en, ar: m.name_ar }) ?? "" : "", mrn: m?.mrn ?? "" } })
+      setBanner(m ? { match: { name: b({ en: m.name_en, ar: m.name_ar }) ?? "", mrn: m.mrn } } : "failed")
+      // Same as the error summary: bring the notice into view so a second Save is a choice made after reading it.
+      window.requestAnimationFrame(() => {
+        bannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
+        bannerRef.current?.focus({ preventScroll: true })
+      })
     } else if (r.kind === "stale") setBanner("stale")
     else setBanner(r.kind === "forbidden" ? "forbidden" : "failed")
   }
@@ -314,11 +331,11 @@ function EditBody({ source }: { source: EditSource }) {
             { label: b(source.name), href: patientHref(source.id) },
           ]}
         />
-        <Heading onCancel={leave} onSave={onSave} canSave={canSave} saving={saving} />
+        <Heading onCancel={leave} onSave={onSave} canSave={canSave} saving={saving} stale={stale} />
 
         {banner && (
-          <div role="alert" className="flex flex-col items-start gap-2 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
-            <p>{typeof banner === "object" ? t("matchFound", banner.match) : t(banner === "stale" ? "stale.text" : banner === "forbidden" ? "saveForbidden" : "saveFailed")}</p>
+          <div ref={bannerRef} tabIndex={-1} role="alert" className="flex flex-col items-start gap-2 rounded-xl bg-destructive/10 p-4 text-sm text-destructive outline-none">
+            <p>{typeof banner === "object" ? ("server" in banner ? banner.server : t("matchFound", banner.match)) : t(banner === "stale" ? "stale.text" : banner === "forbidden" ? "saveForbidden" : "saveFailed")}</p>
             {banner === "stale" && source.reload && (
               <Button variant="outline" size="sm" onClick={source.reload}>
                 {t("stale.reload")}
@@ -331,7 +348,7 @@ function EditBody({ source }: { source: EditSource }) {
           <div ref={summaryRef} tabIndex={-1} role="alert" className="flex flex-col gap-2 rounded-xl bg-destructive-soft p-4 text-destructive-soft-foreground outline-none">
             <p className="flex items-center gap-2 text-sm font-medium">
               <Icon name="danger" size={18} />
-              {visibleErrors.some((k) => !["required", "idRequired", "streetRequired"].includes(errors[k]!))
+              {visibleErrors.some((k) => typeof errors[k] !== "string" || !["required", "idRequired", "streetRequired"].includes(errors[k] as string))
                 ? t("summary.titleInvalid", { count: visibleErrors.length })
                 : t("summary.title", { count: visibleErrors.length })}
             </p>
@@ -403,7 +420,7 @@ function EditBody({ source }: { source: EditSource }) {
 
       {canSave && (
         <MobileActionBar>
-          <Button size="lg" onClick={onSave} disabled={saving}>
+          <Button size="lg" onClick={onSave} disabled={saving || stale}>
             <Icon name="tick-circle" size={20} />
             {saving ? t("saving") : t("save")}
           </Button>
@@ -423,7 +440,7 @@ function LastUpdated({ date, by }: { date: string; by: string }) {
 
 /* ================================================================== heading */
 
-function Heading({ onCancel, onSave, canSave, saving }: { onCancel: () => void; onSave: () => void; canSave: boolean; saving: boolean }) {
+function Heading({ onCancel, onSave, canSave, saving, stale }: { onCancel: () => void; onSave: () => void; canSave: boolean; saving: boolean; stale: boolean }) {
   const t = useTranslations("patients")
   return (
     <div className="hidden items-center justify-end gap-3 md:flex">
@@ -433,7 +450,7 @@ function Heading({ onCancel, onSave, canSave, saving }: { onCancel: () => void; 
           {t("edit.cancel")}
         </Button>
         {canSave && (
-          <Button onClick={onSave} disabled={saving}>
+          <Button onClick={onSave} disabled={saving || stale}>
             <Icon name="tick-circle" size={20} />
             {saving ? t("edit.saving") : t("edit.save")}
           </Button>
@@ -495,7 +512,7 @@ function SectionNav({ sections }: { sections: { key: SectionKey; icon: IconName;
 
 /* ================================================================== completeness */
 
-function Completeness({ errors, onGo }: { errors: Partial<Record<FieldKey, ErrorKey>>; onGo: (k: FieldKey) => void }) {
+function Completeness({ errors, onGo }: { errors: Partial<Record<FieldKey, ErrorKey | ServerText>>; onGo: (k: FieldKey) => void }) {
   const t = useTranslations("patients.edit")
   const missing = CORE_REQUIRED.filter((k) => errors[k])
   const done = CORE_REQUIRED.length - missing.length

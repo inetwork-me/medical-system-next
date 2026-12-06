@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch"
 import { useText } from "../profile/use-patient"
 import type { Bi } from "@/lib/mock/bi"
-import { OPTIONS, type AnyKey, type ErrorKey, type FullForm, type OptionKey, type PatientForm } from "./form"
+import { OPTIONS, type AnyKey, type ErrorKey, type ServerText, type FullForm, type OptionKey, type PatientForm } from "./form"
 
 /**
  * Patient form controls shared by Edit patient and the Add-patient wizard: label + control + helper / error
@@ -23,7 +23,7 @@ export type FormCtxValue = {
   form: PatientForm
   set: <K extends AnyKey>(k: K, v: FullForm[K]) => void
   touch: (k: AnyKey) => void
-  error: (k: AnyKey) => ErrorKey | undefined
+  error: (k: AnyKey) => ErrorKey | ServerText | undefined
   /** Lists from the API replace the sample ones (Register a patient on a real session). */
   options?: Partial<Record<OptionKey, { value: string; label: Bi }[]>>
 }
@@ -51,7 +51,7 @@ export function F({
   const err = error(k)
   return (
     <div id={`field-${k}`} className={cn("scroll-mt-24", wide && "@min-[30rem]/sec:col-span-2")}>
-      <Field label={t(`fields.${k}`)} required={required} helper={helper} error={err && t(`errors.${err}`)}>
+      <Field label={t(`fields.${k}`)} required={required} helper={helper} error={err && (typeof err === "string" ? t(`errors.${err}`) : err.text)}>
         {children}
       </Field>
     </div>
@@ -191,7 +191,7 @@ export function CheckRow({ k, wide }: { k: "sameWhatsapp" | "noAllergies" | "con
         <Checkbox checked={!!form[k]} onCheckedChange={(v) => set(k, v === true)} aria-invalid={err ? true : undefined} />
         {t(`fields.${k}`)}
       </label>
-      {err && <p className="text-xs text-destructive">{t(`errors.${err}`)}</p>}
+      {err && <p className="text-xs text-destructive">{typeof err === "string" ? t(`errors.${err}`) : err.text}</p>}
     </div>
   )
 }

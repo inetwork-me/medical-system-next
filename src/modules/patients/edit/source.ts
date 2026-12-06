@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { ApiError, getPatientEdit, updatePatient, type ApiPatientEdit, type ApiPatientMatch, type UpdatePatientInput } from "@/lib/api"
-import { ageFrom, toIntl, type EditForm, type ErrorKey, type FieldKey } from "./form"
+import { ageFrom, toIntl, type EditForm, type ErrorKey, type FieldKey, type ServerText } from "./form"
 
 /**
  * Edit a patient file on the real session (PAT-04): GET /api/patients/{id}/edit fills the form, PUT /api/patients/{id} saves it
@@ -81,7 +81,7 @@ export function toForm(a: ApiPatientEdit): EditForm {
 }
 
 /** The body of the save. The branch, the file number and the registration details are the server's: never sent. */
-export function toInput(f: EditForm, version: string, overridden: boolean): UpdatePatientInput {
+export function toInput(f: EditForm, version: number, overridden: boolean): UpdatePatientInput {
   const age = ageFrom(f.birthDate)
   const text = (v: string) => v.trim() || undefined
   return {
@@ -123,7 +123,7 @@ export type SaveResult =
   | { ok: true }
   | { ok: false; kind: "stale" | "forbidden" | "notfound" | "failed" }
   | { ok: false; kind: "duplicate"; matches: ApiPatientMatch[] }
-  | { ok: false; kind: "fields"; fields: Partial<Record<FieldKey, ErrorKey>> }
+  | { ok: false; kind: "fields"; fields: Partial<Record<FieldKey, ErrorKey | ServerText>>; other: string[] }
 
 /** API field -> form field. */
 const FIELD: Record<string, FieldKey> = {
@@ -171,24 +171,32 @@ const PROBLEM: Partial<Record<FieldKey, ErrorKey>> = {
 }
 
 /** Save the form. A stale file, a match and a 422 each come back as their own kind; nothing else leaks the API's words. */
-export async function savePatientEdit(id: string, f: EditForm, version: string, overridden: boolean): Promise<SaveResult> {
+export async function savePatientEdit(id: string, f: EditForm, version: number, overridden: boolean): Promise<SaveResult> {
   try {
     await updatePatient(id, toInput(f, version, overridden))
     return { ok: true }
   } catch (e) {
     if (e instanceof ApiError) {
-      if (e.status === 409) return { ok: false, kind: "stale" }
+      if (e.status === 409 && e.code === "stale_file") return { ok: false, kind: "stale" }
       if (e.code === "duplicate_found") return { ok: false, kind: "duplicate", matches: e.matches ?? [] }
       if (e.status === 403) return { ok: false, kind: "forbidden" }
       if (e.status === 404) return { ok: false, kind: "notfound" }
       if (e.status === 422 && e.fieldErrors) {
-        const fields: Partial<Record<FieldKey, ErrorKey>> = {}
-        for (const key of Object.keys(e.fieldErrors)) {
+        const fields: Partial<Record<FieldKey, ErrorKey | ServerText>> = {}
+        const other: string[] = []
+        for (const [key, messages] of Object.entries(e.fieldErrors)) {
+          const said = (messages ?? []).find((m) => typeof m === "string" && m.trim()) ?? ""
           const field = FIELD[key] ?? FIELD[key.split(".")[0]]
-          if (field) fields[field] = PROBLEM[field] ?? "required"
+          if (!field) {
+            if (said) other.push(said)
+            continue
+          }
+          // The fixed text fits when the rule is the one it was written for; any other rule shows the server's own words.
+          if (/required|must be present/i.test(said) || !said) fields[field] = "required"
+          else if (field === "idNumber") fields[field] = f.idType === "iqama" ? "iqama" : f.idType === "passport" ? "passport" : "nationalId"
+          else fields[field] = !/greater than|at most|characters/i.test(said) && PROBLEM[field] ? PROBLEM[field] : { text: said }
         }
-        if (fields.idNumber) fields.idNumber = f.idType === "iqama" ? "iqama" : f.idType === "passport" ? "passport" : "nationalId"
-        if (Object.keys(fields).length) return { ok: false, kind: "fields", fields }
+        if (Object.keys(fields).length || other.length) return { ok: false, kind: "fields", fields, other }
       }
     }
     return { ok: false, kind: "failed" }

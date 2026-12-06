@@ -6,7 +6,7 @@ export type ApiPatientEdit = {
   id: number
   mrn: string
   /** The version the form was opened at; sent back on save so a file changed in between is refused. */
-  version: string
+  version: number
   name_en: string
   name_ar: string
   gender: "male" | "female"
@@ -42,7 +42,7 @@ export type ApiPatientEdit = {
 
 /** The body of PUT /api/patients/{id}. The branch, the file number and the consent are not part of this page. */
 export type UpdatePatientInput = {
-  version: string
+  version: number
   name_en: string
   name_ar: string
   gender: "male" | "female"
@@ -74,7 +74,7 @@ export type UpdatePatientInput = {
   duplicate_overridden: boolean
 }
 
-export type ApiPatientSaved = { id: number; version: string; changed: string[]; tags: string[] }
+export type ApiPatientSaved = { id: number; version: number; changed: string[]; tags: string[] }
 
 export const getPatientEdit = (id: string, signal?: AbortSignal) => api.get<{ data: ApiPatientEdit }>(`/api/patients/${id}/edit`, { signal })
 

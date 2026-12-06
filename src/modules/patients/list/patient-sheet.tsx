@@ -144,12 +144,19 @@ function SheetBodyContent({ patient: p, d }: { patient: ListPatient; d: SheetDet
             )}
           </IfCan>
           <IfModule id="appointments">
-            <Button size="sm" asChild>
-              <Link href={patientHref(p.id, undefined, { action: "book" })}>
+            {live ? (
+              <Pending>
                 <Icon name="calendar-add" size={16} />
                 {t("sheet.book")}
-              </Link>
-            </Button>
+              </Pending>
+            ) : (
+              <Button size="sm" asChild>
+                <Link href={patientHref(p.id, undefined, { action: "book" })}>
+                  <Icon name="calendar-add" size={16} />
+                  {t("sheet.book")}
+                </Link>
+              </Button>
+            )}
           </IfModule>
         </div>
       </div>
@@ -268,6 +275,8 @@ function SheetBodyContent({ patient: p, d }: { patient: ListPatient; d: SheetDet
                 </li>
               ))}
             </ul>
+          ) : live ? (
+            <NotYet />
           ) : (
             <div className="rounded-xl border">
               <EmptyState icon="document-text" title={t("sheet.noFiles")} description={t("sheet.noFilesText")} />

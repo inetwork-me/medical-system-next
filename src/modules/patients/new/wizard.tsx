@@ -1007,12 +1007,22 @@ function Success({ mrn, fileId, name, sms, live, onAnother }: { mrn: string; fil
               </Button>
             }
           >
-            <Button size="lg" asChild>
-              <Link href={patientHref(fileId, undefined, { action: "book" })}>
-                <Icon name="calendar-add" size={20} />
-                {t("done.book")}
-              </Link>
-            </Button>
+            {live ? (
+              <div className="flex flex-col items-center gap-1">
+                <Button size="lg" disabled>
+                  <Icon name="calendar-add" size={20} />
+                  {t("done.book")}
+                </Button>
+                <p className="text-xs text-muted-foreground">{tc("notAvailable")}</p>
+              </div>
+            ) : (
+              <Button size="lg" asChild>
+                <Link href={patientHref(fileId, undefined, { action: "book" })}>
+                  <Icon name="calendar-add" size={20} />
+                  {t("done.book")}
+                </Link>
+              </Button>
+            )}
           </IfModule>
           <Button size="lg" variant="outline" onClick={onAnother}>
             <Icon name="user-add" size={20} />

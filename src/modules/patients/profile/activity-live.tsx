@@ -93,7 +93,7 @@ export function LiveActivityTab() {
       saveBlob(csvBlob([tp("date"), tp("time"), tp("by"), tp("type"), tp("details")], rows), name)
       toast.success(tp("ready"), { description: tp("readyText", { name }) })
     } catch (e) {
-      const big = e instanceof ApiError && e.status === 422
+      const big = e instanceof ApiError && e.code === "export_too_large"
       toast.error(tp("failed"), { description: big ? ta("exportTooBig") : tp("failedText"), retry: () => void exportCsv() })
     } finally {
       setBusy(false)
@@ -110,7 +110,7 @@ export function LiveActivityTab() {
       description={ta("description", { name: pickName(locale, file.name_en, file.name_ar).split(" ")[0] })}
       action={
         can("patients", "export") ? (
-          <Button variant="ghost" size="sm" loading={busy} disabled={act.status !== "ready"} onClick={() => void exportCsv()}>
+          <Button variant="ghost" size="sm" loading={busy} disabled={act.status !== "ready" || act.total === 0} onClick={() => void exportCsv()}>
             {!busy && <Icon name="export" size={16} />}
             {ta("export")}
           </Button>

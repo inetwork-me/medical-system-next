@@ -19,6 +19,8 @@ import { RadioGroup } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { shiftRange } from "../booking"
+import { isNabdiEnabled } from "@/lib/integrations/nabdi"
+import { nabdiSwitched } from "../nabdi"
 import { CLINICS_TODAY, WEEKDAYS, type BookingRules, type Clinic, type Closure, type Weekday } from "../data"
 import { SwitchCard } from "../parts"
 import { updateClinic } from "../store"
@@ -35,12 +37,11 @@ export function ClinicSchedule() {
   return (
     <ClinicPage>
       <div className="@container/sc">
-        <div className="grid grid-cols-1 gap-4 @xl/sc:grid-cols-2 @5xl/sc:grid-cols-[minmax(0,1fr)_22.5rem] @5xl/sc:items-start @5xl/sc:gap-6">
+        {/* Wide: Opening hours and Booking rules share the first row (equal height), Closures sits under Booking rules. */}
+        <div className="grid grid-cols-1 gap-4 @xl/sc:grid-cols-2 @5xl/sc:grid-cols-[minmax(0,1fr)_22.5rem] @5xl/sc:gap-6">
           <Hours clinic={c} className="@xl/sc:col-span-2 @5xl/sc:col-span-1" />
-          <div className="contents @5xl/sc:flex @5xl/sc:flex-col @5xl/sc:gap-6">
-            <Rules clinic={c} className="@xl/sc:self-start @5xl/sc:self-stretch" />
-            <Closures clinic={c} className="@xl/sc:self-start @5xl/sc:self-stretch" />
-          </div>
+          <Rules clinic={c} />
+          <Closures clinic={c} className="@5xl/sc:col-start-2 @5xl/sc:self-start" />
         </div>
       </div>
     </ClinicPage>
@@ -224,6 +225,17 @@ function Rules({ clinic: c, className }: { clinic: Clinic; className?: string })
       </div>
       {pick(t("ahead"), r.maxDaysAhead, AHEAD, (n) => t("aheadValue", { n }), "maxDaysAhead")}
       <SwitchCard label={t("online")} hint={t("onlineText")} checked={r.online} onCheckedChange={(v) => set({ online: v })} />
+      {isNabdiEnabled() && (
+        <SwitchCard
+          label={t("nabdi")}
+          hint={t("nabdiText")}
+          checked={r.nabdi}
+          onCheckedChange={(v) => {
+            set({ nabdi: v })
+            nabdiSwitched({ kind: "clinic", id: c.key }, c.name, v)
+          }}
+        />
+      )}
       <SwitchCard
         label={t("walkIns")}
         hint={r.walkIns ? t("walkInsText", { n: r.walkInsPerHour }) : t("walkInsOff")}

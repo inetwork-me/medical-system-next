@@ -150,7 +150,8 @@
     "visitFilter": {
       "label": "Visit type",
       "all": "All visit types"
-    }
+    },
+    "nabdiBadge": "Nabdi"
   },
   "waiting": {
     "columns": {
@@ -317,11 +318,12 @@
       "via": {
         "phone": "phone",
         "online": "online",
+        "nabdi": "Nabdi",
         "desk": "reception"
       },
       "timeline": "Timeline",
       "ev": {
-        "booked": "{via, select, phone {Booked by phone} online {Booked online} other {Booked at reception}}",
+        "booked": "{via, select, phone {Booked by phone} online {Booked online} nabdi {Booked through Nabdi} other {Booked at reception}}",
         "bookedMeta": "{date} · {time} · {who}",
         "reminder": "Reminder sent",
         "reminderMeta": "{date} · {time} · SMS",
@@ -602,9 +604,11 @@
     "channels": {
       "channel": {
         "online": "Online",
+        "nabdi": "Nabdi",
         "phone": "Phone",
         "walkIn": "Walk-in",
-        "referral": "Referral"
+        "referral": "Referral",
+        "onlineNabdi": "Online & Nabdi"
       },
       "kWalkCap": "visits",
       "kLead": "Avg lead time",
@@ -750,6 +754,7 @@
       "bookedVia": {
         "phone": "phone",
         "online": "online",
+        "nabdi": "Nabdi",
         "desk": "desk"
       },
       "address": "Address",
@@ -758,7 +763,7 @@
       "call": "Call",
       "timeline": "Timeline",
       "ev": {
-        "booked": "Booked {via, select, phone {by phone} online {online} other {at the desk}}",
+        "booked": "Booked {via, select, phone {by phone} online {online} nabdi {through Nabdi} other {at the desk}}",
         "bookedMeta": "{who} · {date}",
         "reminder": "Reminder sent",
         "reminderMeta": "{date} · 6:00 pm",

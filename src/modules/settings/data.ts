@@ -159,7 +159,7 @@ export const USAGE_WARN = 0.8
 /* ------------------------------------------------------------------ modules per branch */
 
 /** What each branch has switched off (module ids, and "<module>.<tab>" incl. the record tabs "patients.eyes" / "patients.dental"). */
-export type BranchModules = { hiddenModules: string[]; hiddenTabs: string[] }
+export type BranchModules = { hiddenModules: string[]; hiddenTabs: string[]; integrations?: { nabdi?: boolean } }
 
 /**
  * Seed (design): Olaya, the main branch, runs everything. Malaz has no Finance or Official returns reports (the main branch

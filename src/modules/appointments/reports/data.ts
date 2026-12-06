@@ -125,9 +125,11 @@ export const LONGEST_WAITS: { name: Bi; doctor: string; checkIn: string; calledI
 
 /* ---------------------------------------------------------------- channels */
 
-export type ChannelKey = "online" | "phone" | "walkIn" | "referral"
+export type ChannelKey = "online" | "nabdi" | "phone" | "walkIn" | "referral"
+/** v13.6: Nabdi (outside booking system) split out of Online; the total stays 1,946. */
 export const CHANNELS: { key: ChannelKey; share: number; bookings: number; noShow: number; cancelled: number; lead: number; color: string }[] = [
-  { key: "online", share: 46, bookings: 895, noShow: 4.1, cancelled: 5.2, lead: 4.8, color: "var(--chart-1)" },
+  { key: "online", share: 38, bookings: 740, noShow: 4.1, cancelled: 5.2, lead: 4.8, color: "var(--chart-1)" },
+  { key: "nabdi", share: 8, bookings: 155, noShow: 2.6, cancelled: 3.9, lead: 3.1, color: "var(--chart-5)" },
   { key: "phone", share: 31, bookings: 603, noShow: 6.8, cancelled: 7.9, lead: 3.1, color: "var(--chart-2)" },
   { key: "walkIn", share: 15, bookings: 292, noShow: 0, cancelled: 1.2, lead: 0, color: "var(--chart-3)" },
   { key: "referral", share: 8, bookings: 156, noShow: 9, cancelled: 6.4, lead: 6.2, color: "var(--chart-4)" },

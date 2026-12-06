@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
+import { nabdiSwitched } from "@/modules/clinics/nabdi"
 import { useRouter } from "@/i18n/navigation"
 import { Icon } from "@/components/ds/icon"
 import { toast } from "@/components/ds/toast"
@@ -51,6 +52,7 @@ export function DoctorSettings() {
     setTried(true)
     if (Object.keys(validateProfile(form, tp)).length) return focusInvalid()
     updateDoctor(d.key, profileFields(form, d, gradeLabel))
+    if (form.nabdi !== d.booking.nabdi) nabdiSwitched({ kind: "doctor", id: d.key }, d.name, form.nabdi)
     setTried(false)
     toast.success(t("saved"), { description: t("savedText") })
   }

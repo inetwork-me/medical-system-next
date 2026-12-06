@@ -26,7 +26,7 @@ function useWhere() {
   const { t } = useUserText()
   return (w: AuditEntry["where"]) => {
     if (w === "signin") return t("audit.signin")
-    if (["reports", "billing", "records", "messages", "patients"].includes(w)) return t(`modules.${w as "billing"}`)
+    if (["reports", "billing", "records", "messages", "patients", "clinics", "doctors"].includes(w)) return t(`modules.${w as "billing"}`)
     return t(`sections.${w as "users"}`)
   }
 }

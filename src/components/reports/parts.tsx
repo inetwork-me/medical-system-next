@@ -20,13 +20,24 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 export type SelectSpec = { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; label: string; width?: string }
 
+/** A select's given width becomes its minimum (written out so Tailwind sees the classes). */
+const MIN_W: Record<string, string> = { "md:w-37.5": "md:min-w-37.5", "md:w-40.5": "md:min-w-40.5", "md:w-42": "md:min-w-42", "md:w-45": "md:min-w-45", "md:w-50": "md:min-w-50" }
+
 /** Filters row: selects (full width on mobile) + chips that wrap (sheet 08 filter bar). */
 export function ReportFilters({ selects, chips, className }: { selects: SelectSpec[]; chips?: React.ReactNode; className?: string }) {
   return (
     <div className={cn("flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:gap-2", className)}>
       {selects.map((s, i) => (
         <Select key={s.label} value={s.value} onValueChange={s.onChange}>
-          <SelectTrigger aria-label={s.label} className={cn("w-full", s.width ?? "md:w-37.5", i > 0 && "hidden md:flex")}>
+          {/*
+           * The trigger grows to fit its value from md up (the width given is the minimum), so long Hijri ranges such as
+           * «21 جمادى الأولى – 5 جمادى الآخرة 1448» show whole. On a phone it's full width; the title carries the full text.
+           */}
+          <SelectTrigger
+            aria-label={s.label}
+            title={s.options.find((o) => o.value === s.value)?.label}
+            className={cn("w-full md:w-auto", MIN_W[s.width ?? "md:w-37.5"] ?? s.width, i > 0 && "hidden md:flex")}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

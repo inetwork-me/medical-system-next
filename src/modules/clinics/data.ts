@@ -47,7 +47,16 @@ export type ClinicDoctor = {
   month: number
   rating: string
 }
-export type BookingRules = { slotMin: number; gapMin: number; maxDaysAhead: number; online: boolean; walkIns: boolean; walkInsPerHour: number }
+export type BookingRules = {
+  slotMin: number
+  gapMin: number
+  maxDaysAhead: number
+  online: boolean
+  /** v13.6 · Book through Nabdi (outside booking system). A paused clinic keeps the value but isn't published while paused. */
+  nabdi: boolean
+  walkIns: boolean
+  walkInsPerHour: number
+}
 export type Closure = { date: string; reason: Bi; kind: "halfDay" | "holiday" }
 
 export type Clinic = {
@@ -180,12 +189,14 @@ const DAY = ["08:00–14:00", "16:00–22:00"]
 const PEDS_HOURS: Record<Weekday, string[]> = { sun: DAY, mon: DAY, tue: DAY, wed: DAY, thu: ["08:00–14:00", "16:00–20:00"], fri: [], sat: ["16:00–22:00"] }
 // Other clinics also run Saturday mornings (Appointments: Dr. Khaled Mansour and Dr. Sami Odeh work Saturdays 09–13).
 const STD_HOURS: Record<Weekday, string[]> = { sun: DAY, mon: DAY, tue: DAY, wed: DAY, thu: DAY, fri: [], sat: DAY }
-const STD_RULES: BookingRules = { slotMin: 15, gapMin: 5, maxDaysAhead: 30, online: true, walkIns: true, walkInsPerHour: 2 }
+const STD_RULES: BookingRules = { slotMin: 15, gapMin: 5, maxDaysAhead: 30, online: true, nabdi: true, walkIns: true, walkInsPerHour: 2 }
 /** Visit length + gap = the Appointments slot of the clinic's doctors (Pediatrics 15 + 5 = Dr. Ahmed Zaki's 20 min). */
 const RULES: Record<string, Partial<BookingRules>> = {
   cardio: { slotMin: 25 },
   dental: { slotMin: 40 },
   ortho: { slotMin: 25 },
+  // Home visits need the address flow, so Home care starts with Nabdi off (v13.6).
+  homecare: { nabdi: false },
 }
 
 /** Appointments doctors (data shared with that module) → their clinic. */

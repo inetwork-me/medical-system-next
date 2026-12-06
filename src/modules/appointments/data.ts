@@ -84,7 +84,12 @@ export type Appointment = {
   since?: number
   /** v13.0: a home visit (the nurse or therapist goes to the patient). */
   home?: HomeVisit
+  /** How it was booked when it's known (v13.6 seeds the Nabdi ones); otherwise the overlays derive it. */
+  bookedVia?: BookedVia
 }
+
+/** Booking channel: phone, online (app, website, WhatsApp), the desk, or Nabdi (outside booking system, v13.6). */
+export type BookedVia = "phone" | "online" | "desk" | "nabdi"
 
 /** Home visit tracking: booked → on the way → arrived → completed (or the patient wasn't home). */
 export type HomeStatus = "booked" | "onTheWay" | "arrived" | "completed" | "notHome"
@@ -101,7 +106,7 @@ export type HomeVisit = {
   service: string
   bookedBy: Bi
   bookedOn: string
-  bookedVia: "phone" | "online" | "desk"
+  bookedVia: BookedVia
   status: HomeStatus
   /** Minutes from midnight. */
   onTheWayAt?: number
@@ -179,7 +184,10 @@ const fromRow = (date: string, [doctor, start, duration, en, ar, ren, rar, statu
   status,
   telehealth: tele,
   since: SINCE[en] ? t(SINCE[en]) : undefined,
+  ...(NABDI_BOOKED.includes(en) ? { bookedVia: "nabdi" as const } : {}),
 })
+/** v13.6 sample: today's visits booked through Nabdi (both with Dr. Ahmed Zaki, Pediatrics). */
+const NABDI_BOOKED = ["Layan Ali", "Tala Ahmed"]
 
 /* ---------------------------------------------------------------- Dr. Khaled Mansour's week (design · Week view) */
 

@@ -140,7 +140,18 @@ export function openItems(d: Doctor) {
 }
 
 /** Booking settings that override the clinic rules; visitMin null = the clinic's visit length. */
-export type DoctorBooking = { visitMin: number | null; maxPerDay: number; online: boolean; acceptsNew: boolean; telehealth: boolean }
+export type DoctorBooking = {
+  visitMin: number | null
+  maxPerDay: number
+  online: boolean
+  /**
+   * v13.6 · Book through Nabdi. Bookable there only while the doctor's clinic has Nabdi on; a doctor on leave stays on but
+   * Nabdi gets no slots in the leave dates.
+   */
+  nabdi: boolean
+  acceptsNew: boolean
+  telehealth: boolean
+}
 
 export type Weekday = "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"
 export const WEEKDAYS: Weekday[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
@@ -511,7 +522,7 @@ function profile(b: Base, i: number): Doctor {
     birthHijri: hijriIsoOf(birthDate),
     languages: i % 3 === 2 ? { en: "Arabic · English · French", ar: "عربي · إنجليزي · فرنسي" } : { en: "Arabic · English", ar: "عربي · إنجليزي" },
     ages: b.clinic === "peds" ? [0, 14] : null,
-    booking: { visitMin: zaki ? 15 : null, maxPerDay: zaki ? 24 : 20, online: true, acceptsNew: b.status !== "leave", telehealth: zaki },
+    booking: { visitMin: zaki ? 15 : null, maxPerDay: zaki ? 24 : 20, online: true, nabdi: true, acceptsNew: b.status !== "leave", telehealth: zaki },
     week,
     booked,
     leaveUsed: zaki ? 9 : b.key === "qahtani" ? 8 : 4 + (i % 8),
@@ -547,7 +558,7 @@ export function blankDoctor(key: string, f: Partial<Doctor> & { scfhs: string })
     yearsExp: 0,
     languages: bi("Arabic", "عربي"),
     ages: null,
-    booking: { visitMin: null, maxPerDay: 20, online: true, acceptsNew: true, telehealth: false },
+    booking: { visitMin: null, maxPerDay: 20, online: true, nabdi: true, acceptsNew: true, telehealth: false },
     week: { sun: [], mon: [], tue: [], wed: [], thu: [], fri: [], sat: [] },
     booked: none,
     leaveUsed: 0,

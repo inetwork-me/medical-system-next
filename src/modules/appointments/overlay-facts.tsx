@@ -41,7 +41,7 @@ export function useFacts(a: LiveAppointment) {
   const name = a.patient ? bi(a.patient, locale) : t("calendar.bookedSlot")
   // Home visits keep who booked them and how (v13.0); the rest are derived.
   const bookedOn = a.home?.bookedOn ?? addDays(a.date, -(2 + (h % 5)))
-  const via = a.home?.bookedVia ?? (["phone", "online", "desk"] as const)[h % 3]
+  const via = a.bookedVia ?? a.home?.bookedVia ?? (["phone", "online", "desk"] as const)[h % 3]
   return {
     p,
     doc,
@@ -60,7 +60,8 @@ export function useFacts(a: LiveAppointment) {
     time: hhmm(a.start),
     range: `${hhmm(a.start)}–${hhmm(a.start + a.duration)}`,
     bookedOn,
-    bookedBy: a.home ? bi(a.home.bookedBy, locale) : bi([{ en: "Reem", ar: "ريم" }, { en: "Huda", ar: "هدى" }, { en: "Sami", ar: "سامي" }][h % 3], locale),
+    // Booked on Nabdi: the patient booked it themselves (v13.6).
+    bookedBy: a.home ? bi(a.home.bookedBy, locale) : via === "nabdi" ? name.split(" ")[0] : bi([{ en: "Reem", ar: "ريم" }, { en: "Huda", ar: "هدى" }, { en: "Sami", ar: "سامي" }][h % 3], locale),
     via,
     noShows: 1 + (h % 2),
   }

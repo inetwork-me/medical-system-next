@@ -13,6 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch"
 import { SwitchCard } from "@/modules/clinics/parts"
 import { useClinics } from "@/modules/clinics/store"
+import { nabdiSwitched } from "@/modules/clinics/nabdi"
+import { isNabdiEnabled } from "@/lib/integrations/nabdi"
 import { WEEKDAYS, assignmentsOn, type Doctor, type DoctorBooking, type Shift, type Weekday } from "../data"
 import { EditHoursDialog } from "../edit-hours"
 import { updateDoctor } from "../store"
@@ -30,11 +32,12 @@ export function DoctorSchedule() {
   return (
     <DoctorPage>
       <div className="@container/sc">
-        <div className="grid grid-cols-1 gap-4 @xl/sc:grid-cols-2 @5xl/sc:grid-cols-[minmax(0,1fr)_22.5rem] @5xl/sc:items-start @5xl/sc:gap-6">
+        {/* Equal-height rows: Weekly hours and the right column stretch to the taller one (the Leave card takes the slack). */}
+        <div className="grid grid-cols-1 gap-4 @xl/sc:grid-cols-2 @5xl/sc:grid-cols-[minmax(0,1fr)_22.5rem] @5xl/sc:gap-6">
           <WeekHours doctor={d} className="@xl/sc:col-span-2 @5xl/sc:col-span-1" />
           <div className="contents @5xl/sc:flex @5xl/sc:flex-col @5xl/sc:gap-6">
-            <BookingSettings doctor={d} className="@xl/sc:self-start @5xl/sc:self-stretch" />
-            <LeaveCard doctor={d} className="@xl/sc:self-start @5xl/sc:self-stretch" />
+            <BookingSettings doctor={d} />
+            <LeaveCard doctor={d} className="@5xl/sc:flex-1" />
           </div>
         </div>
       </div>
@@ -148,6 +151,8 @@ function BookingSettings({ doctor: d, className }: { doctor: Doctor; className?:
   const clinic = useClinics().find((c) => c.key === d.clinic)
   const set = (patch: Partial<DoctorBooking>) => updateDoctor(d.key, (x) => ({ booking: { ...x.booking, ...patch } }))
   const bk = d.booking
+  // v13.6: Nabdi works clinic first: with the clinic's switch off, the doctor's row is off and locked.
+  const clinicNabdi = clinic?.rules.nabdi ?? false
   const rule = clinic?.rules.slotMin ?? 15
   const teleDays = WEEKDAYS.filter((w) => d.week[w].some((s) => s.telehealth))
   const sun = (w: Weekday) => `2026-11-${String(15 + WEEKDAYS.indexOf(w)).padStart(2, "0")}`
@@ -180,6 +185,18 @@ function BookingSettings({ doctor: d, className }: { doctor: Doctor; className?:
         {select(t("max"), String(bk.maxPerDay), (v) => set({ maxPerDay: Number(v) }), (MAX.includes(bk.maxPerDay) ? MAX : [...MAX, bk.maxPerDay].sort((a, z) => a - z)).map((n) => ({ value: String(n), label: t("patients", { n }) })))}
       </div>
       <SwitchCard label={t("online")} hint={t("onlineText")} checked={bk.online} onCheckedChange={(v) => set({ online: v })} />
+      {isNabdiEnabled() && (
+        <SwitchCard
+          label={t("nabdi")}
+          hint={clinicNabdi ? t(d.female ? "nabdiTextF" : "nabdiText") : t("nabdiClinicOff")}
+          checked={clinicNabdi && bk.nabdi}
+          disabled={!clinicNabdi}
+          onCheckedChange={(v) => {
+            set({ nabdi: v })
+            nabdiSwitched({ kind: "doctor", id: d.key }, d.name, v)
+          }}
+        />
+      )}
       <SwitchCard label={t(d.female ? "acceptsNewF" : "acceptsNew")} checked={bk.acceptsNew} onCheckedChange={(v) => set({ acceptsNew: v })} />
       <SwitchCard
         label={t("telehealth")}

@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { bi } from "@/lib/mock/bi"
 import { useRouter } from "@/i18n/navigation"
+import { isNabdiEnabled } from "@/lib/integrations/nabdi"
 import { useDates } from "@/i18n/dates"
 import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
@@ -237,13 +238,20 @@ function TableRow({ a }: { a: LiveAppointment }) {
         </span>
       </td>
       <td className="truncate px-2 font-medium">
-        <button
-          type="button"
-          onClick={() => overlay.open("details", a)}
-          className={cn("cursor-pointer truncate text-start hover:underline", a.status === "cancelled" && "text-muted-foreground line-through")}
-        >
-          {x.name}
-        </button>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => overlay.open("details", a)}
+            className={cn("cursor-pointer truncate text-start hover:underline", a.status === "cancelled" && "text-muted-foreground line-through")}
+          >
+            {x.name}
+          </button>
+          {a.bookedVia === "nabdi" && isNabdiEnabled() && (
+            <span className="inline-flex h-5 shrink-0 items-center rounded-full border border-rose-200 bg-rose-50 px-1.5 text-[11px] font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-300">
+              {t("nabdiBadge")}
+            </span>
+          )}
+        </span>
       </td>
       <td className="px-2">
         <span className="flex flex-col">

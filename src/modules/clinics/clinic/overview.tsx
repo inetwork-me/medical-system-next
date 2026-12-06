@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
+import { isNabdiEnabled } from "@/lib/integrations/nabdi"
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { IfModule } from "@/lib/modules"
@@ -64,6 +65,8 @@ export function ClinicHeader({ clinic: c }: { clinic: Clinic }) {
     c.hasRooms ? t("rooms", { n: c.rooms.length }) : null,
     !c.ages ? t("allAges") : c.ages[1] >= 120 ? t("agesFrom", { from: c.ages[0] }) : t("ages", { from: c.ages[0], to: c.ages[1] }),
     c.rules.online ? t("online") : t("onlineOff"),
+    // v13.6: "Nabdi on" after the online chip; nothing when it's off (or when the branch isn't linked to Nabdi).
+    isNabdiEnabled() && c.rules.nabdi ? t("nabdiOn") : null,
   ]
   return (
     <section className="@container/hd rounded-xl border bg-card p-5">

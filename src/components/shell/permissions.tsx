@@ -40,7 +40,7 @@ export function PermissionsGate({ children }: { children: React.ReactNode }) {
     () => readBranchModules(branch),
     () => null
   )
-  const config = modules ? { hiddenModules: modules.hiddenModules as ModuleId[], hiddenTabs: modules.hiddenTabs } : null
+  const config = modules ? { hiddenModules: modules.hiddenModules as ModuleId[], hiddenTabs: modules.hiddenTabs, integrations: modules.integrations } : null
   // General (the center's identity on printed documents) and Numbering (next invoice / credit note numbers), as saved.
   const orgSaved = React.useSyncExternalStore(subscribeSettings, readOrg, () => null)
   const formats = React.useSyncExternalStore(subscribeSettings, readFormats, () => null)

@@ -8,16 +8,18 @@ import type { ModuleId } from "./modules"
 export type BranchConfig = {
   hiddenModules: ModuleId[]
   hiddenTabs: string[]
+  /** v13.6: outside systems the branch is linked to. Missing = on; `nabdi: false` hides every Nabdi switch, chip and badge. */
+  integrations?: { nabdi?: boolean }
 }
 
 export const BRANCHES: Record<string, BranchConfig> = {
-  main: { hiddenModules: [], hiddenTabs: [] },
+  main: { hiddenModules: [], hiddenTabs: [], integrations: { nabdi: true } },
   // Example: a small clinic without inpatient lab or billing, and without the eye / dental specialties.
   "olaya-clinic": { hiddenModules: ["lab", "billing"], hiddenTabs: ["patients.payments", "patients.eyes", "patients.dental"] },
   // Example: a cash-only branch — Billing without insurance claims or insurer partners, contracts handled at HQ.
   "cash-branch": { hiddenModules: [], hiddenTabs: ["billing.claims", "billing.insurers", "billing.contracts"] },
   // Example: a satellite clinic whose records office and privacy review sit at HQ (only the clinical tabs stay).
-  "satellite-clinic": { hiddenModules: [], hiddenTabs: ["records.overview", "records.requests", "records.access", "reports.returns"] },
+  "satellite-clinic": { hiddenModules: [], hiddenTabs: ["records.overview", "records.requests", "records.access", "reports.returns"], integrations: { nabdi: false } },
 }
 
 export const ACTIVE_BRANCH = process.env.NEXT_PUBLIC_BRANCH ?? "main"

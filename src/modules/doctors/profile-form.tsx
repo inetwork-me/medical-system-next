@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
+import { isNabdiEnabled } from "@/lib/integrations/nabdi"
 import { cn } from "@/lib/utils"
 import { hijriIsoOf, ymdOf } from "@/lib/hijri"
 import type { Bi } from "@/lib/mock/bi"
@@ -39,6 +40,8 @@ export type ProfileForm = {
   clinic: string
   room: string
   online: boolean
+  /** v13.6 · Book through Nabdi (only while the clinic has it on). */
+  nabdi: boolean
   acceptsNew: boolean
   mobile: string
   email: string
@@ -69,6 +72,7 @@ export function profileOf(d: Doctor, clinicSpecialty?: Bi): ProfileForm {
     clinic: d.clinic,
     room: d.room,
     online: d.booking.online,
+    nabdi: d.booking.nabdi,
     acceptsNew: d.booking.acceptsNew,
     mobile: c.mobile,
     email: c.email,
@@ -93,6 +97,7 @@ export const EMPTY_PROFILE: ProfileForm = {
   clinic: "",
   room: "",
   online: true,
+  nabdi: true,
   acceptsNew: true,
   mobile: "",
   email: "",
@@ -138,7 +143,7 @@ export function profileFields(f: ProfileForm, base: Doctor, gradeLabel: (g: Grad
     yearsExp: Number(f.years) || 0,
     clinic: f.clinic,
     room: f.room,
-    booking: { ...base.booking, online: f.online, acceptsNew: f.acceptsNew },
+    booking: { ...base.booking, online: f.online, nabdi: f.nabdi, acceptsNew: f.acceptsNew },
     mobile: f.mobile.trim(),
     email: f.email.trim(),
     role: f.role,
@@ -299,6 +304,15 @@ export function DoctorProfileForm({
         </>,
         <>
           <SwitchCard label={t("online")} hint={t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
+          {isNabdiEnabled() && (
+            <SwitchCard
+              label={t("nabdi")}
+              hint={clinic && !clinic.rules.nabdi ? t("nabdiClinicOff") : t(form.gender === "female" ? "nabdiTextF" : "nabdiText")}
+              checked={form.nabdi && (!clinic || clinic.rules.nabdi)}
+              disabled={!!clinic && !clinic.rules.nabdi}
+              onCheckedChange={(v) => set("nabdi", v)}
+            />
+          )}
           <SwitchCard label={t("acceptsNew")} checked={form.acceptsNew} onCheckedChange={(v) => set("acceptsNew", v)} />
         </>
       )}

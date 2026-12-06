@@ -150,7 +150,8 @@
     "visitFilter": {
       "label": "نوع الزيارة",
       "all": "كل أنواع الزيارات"
-    }
+    },
+    "nabdiBadge": "نبضي"
   },
   "waiting": {
     "columns": {
@@ -317,11 +318,12 @@
       "via": {
         "phone": "اتصال",
         "online": "أونلاين",
+        "nabdi": "نبضي",
         "desk": "الاستقبال"
       },
       "timeline": "التسلسل",
       "ev": {
-        "booked": "انحجز {via, select, phone {بالاتصال} online {أونلاين} other {من الاستقبال}}",
+        "booked": "انحجز {via, select, phone {بالاتصال} online {أونلاين} nabdi {عن طريق نبضي} other {من الاستقبال}}",
         "bookedMeta": "{date} · {time} · {who}",
         "reminder": "انرسل التذكير",
         "reminderMeta": "{date} · {time} · رسالة",
@@ -602,9 +604,11 @@
     "channels": {
       "channel": {
         "online": "أونلاين",
+        "nabdi": "نبضي",
         "phone": "اتصال",
         "walkIn": "حضوري",
-        "referral": "تحويل"
+        "referral": "تحويل",
+        "onlineNabdi": "أونلاين ونبضي"
       },
       "kWalkCap": "زيارة",
       "kLead": "متوسط مدة الحجز",
@@ -750,6 +754,7 @@
       "bookedVia": {
         "phone": "بالجوال",
         "online": "أونلاين",
+        "nabdi": "نبضي",
         "desk": "من الاستقبال"
       },
       "address": "العنوان",
@@ -758,7 +763,7 @@
       "call": "اتصل",
       "timeline": "التسلسل",
       "ev": {
-        "booked": "انحجز {via, select, phone {بالجوال} online {أونلاين} other {من الاستقبال}}",
+        "booked": "انحجز {via, select, phone {بالجوال} online {أونلاين} nabdi {عن طريق نبضي} other {من الاستقبال}}",
         "bookedMeta": "{who} · {date}",
         "reminder": "انرسل التذكير",
         "reminderMeta": "{date} · 6:00 م",

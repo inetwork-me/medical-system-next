@@ -96,9 +96,9 @@ function hijriFormatter(locale: string, g: Fmt): Fmt {
     return `${x.d} ${name(x.m)} ${x.y} – ${y.d} ${name(y.m)} ${y.y}`
   }
   return {
-    short: (d) => h(d, (x) => `${pad(x.d)} ${name(x.m)} ${x.y}`, () => g.short(d)),
+    short: (d) => h(d, (x) => `${x.d} ${name(x.m)} ${x.y}`, () => g.short(d)),
     numeric: (d) => h(d, (x) => `${pad(x.d)}/${pad(x.m)}/${x.y}`, () => g.numeric(d)),
-    long: (d) => h(d, (x) => `${pad(x.d)} ${name(x.m)} ${x.y}`, () => g.long(d)),
+    long: (d) => h(d, (x) => `${x.d} ${name(x.m)} ${x.y}`, () => g.long(d)),
     dayMonth: (d) => h(d, (x) => `${x.d} ${name(x.m)}`, () => g.dayMonth(d)),
     weekday: (d) => h(d, (x) => `${g.weekdayLong(d)}${ar ? "،" : ""} ${x.d} ${name(x.m)}`, () => g.weekday(d)),
     full: (d) => h(d, (x) => `${g.weekdayLong(d)}${ar ? "،" : ""} ${x.d} ${name(x.m)} ${x.y}`, () => g.full(d)),

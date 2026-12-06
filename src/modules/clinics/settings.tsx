@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import { Link, useRouter } from "@/i18n/navigation"
 import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
+import { isNabdiEnabled, syncNabdi } from "@/lib/integrations/nabdi"
 import type { Bi } from "@/lib/mock/bi"
 import { Icon } from "@/components/ds/icon"
 import { Field } from "@/components/ds/field"
@@ -40,6 +41,7 @@ import {
 import { addToWaitlist } from "@/modules/appointments/waitlist"
 import { ltr } from "@/modules/doctors/text"
 import { clinicHref, type ClinicTab } from "./href"
+import { nabdiSwitched } from "./nabdi"
 import { nextOpenDays, siteCandidates, type SiteCover } from "./reassign"
 import { SwitchCard } from "./parts"
 import { addClinic, updateClinic, useClinics } from "./store"
@@ -62,6 +64,8 @@ type Form = {
   ext: string
   whatsapp: string
   online: boolean
+  /** v13.6 · Book through Nabdi. */
+  nabdi: boolean
   walkIns: boolean
   /** v13.2: "Offers home visits" (visit type Home visit; Physiotherapy has it on). */
   home: boolean
@@ -84,6 +88,7 @@ function formOf(c: Clinic, placeText: string): Form {
     ext: c.ext,
     whatsapp: c.whatsapp,
     online: c.rules.online,
+    nabdi: c.rules.nabdi,
     walkIns: c.rules.walkIns,
     home: c.visitTypes.includes("home"),
     eyes: c.specialtyTools.eyes,
@@ -118,7 +123,7 @@ function fieldsOf(f: Form, list: Clinic[], base: Clinic): Partial<Clinic> {
     wing,
     ext: f.ext,
     whatsapp: f.whatsapp,
-    rules: { ...base.rules, online: f.online, walkIns: f.walkIns },
+    rules: { ...base.rules, online: f.online, nabdi: f.nabdi, walkIns: f.walkIns },
     visitTypes: [...base.visitTypes.filter((v) => v !== "home"), ...(f.home ? (["home"] as const) : [])],
     specialtyTools: { eyes: f.eyes, dental: f.dental },
   }
@@ -215,6 +220,7 @@ function ClinicForm({
       )}
       <Widget title={t("booking")} description={t("bookingText")} className="gap-4 p-4 md:p-6">
         <SwitchCard label={t("online")} hint={t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
+        {isNabdiEnabled() && <SwitchCard label={t("nabdi")} hint={t("nabdiText")} checked={form.nabdi} onCheckedChange={(v) => set("nabdi", v)} />}
         <SwitchCard label={t("walkIns")} checked={form.walkIns} onCheckedChange={(v) => set("walkIns", v)} />
         <SwitchCard label={t("home")} hint={t("homeText")} checked={form.home} onCheckedChange={(v) => set("home", v)} />
       </Widget>
@@ -261,11 +267,13 @@ export function ClinicSettingsPage() {
     setTried(true)
     if (Object.keys(validate(form, t)).length) return focusInvalid()
     updateClinic(c.key, fieldsOf(form, clinics, c))
+    if (form.nabdi !== c.rules.nabdi) nabdiSwitched({ kind: "clinic", id: c.key }, c.name, form.nabdi)
     toast.success(t("saved"), { description: t("savedText") })
   }
   const paused = c.status === "paused" || (!!c.pausedFrom && !!c.pausedUntil && c.pausedUntil > CLINICS_TODAY)
   const resume = () => {
     updateClinic(c.key, { status: "open", pausedFrom: undefined, pausedUntil: undefined, pauseNote: undefined })
+    if (c.rules.nabdi && isNabdiEnabled()) void syncNabdi({ kind: "clinic", id: c.key }, true)
     toast.success(t("resumed"), { description: t("resumedText", { clinic: b(c.name) }) })
   }
   const actions = (
@@ -421,6 +429,8 @@ function PauseDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChange
         ar: `موقفة ${enRange} · ${REASON_TEXT[reason].ar}`,
       },
     })
+    // A paused clinic keeps its Nabdi switch but isn't listed on Nabdi while paused (v13.6).
+    if (c.rules.nabdi && isNabdiEnabled()) void syncNabdi({ kind: "clinic", id: c.key }, false)
     let description: string
     if (choice === "cancel") description = t("toastCancelled", { n, notified: sms ? t("notified") : t("notNotified") })
     else {
@@ -602,7 +612,7 @@ export function NewClinicPage() {
   const clinics = useClinics()
   const router = useRouter()
   const empty = blankClinic("", {})
-  const { form, set, tried, setTried } = useForm(() => ({ ...formOf(empty, ""), online: true, walkIns: true, ages: "all" as Ages, head: "" }))
+  const { form, set, tried, setTried } = useForm(() => ({ ...formOf(empty, ""), online: true, nabdi: true, walkIns: true, ages: "all" as Ages, head: "" }))
   const errors = tried ? validate(form, ts) : {}
   const heads = ALL_DOCTORS(clinics)
   const draft: Clinic = { ...empty, ...fieldsOf(form, clinics, empty) }
@@ -625,6 +635,7 @@ export function NewClinicPage() {
         ]
       : []
     addClinic(blankClinic(key, { ...fieldsOf(form, clinics, empty), doctors, doctorCount: doctors.length }))
+    if (form.nabdi && isNabdiEnabled()) nabdiSwitched({ kind: "clinic", id: key }, { en: form.nameEn.trim(), ar: form.nameAr.trim() }, true)
     toast.success(t("toast"), { description: t("toastText") })
     router.push(clinicHref(key))
   }

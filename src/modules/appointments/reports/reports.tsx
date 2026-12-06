@@ -8,6 +8,7 @@ import { bi } from "@/lib/mock/bi"
 import { csvBlob, saveBlob, stamp } from "@/lib/export/files"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
+import { isNabdiEnabled } from "@/lib/integrations/nabdi"
 import { Donut, HBars, Kpis, ReportCard, ReportFilters, ReportTable, VBars, type Column, type Kpi } from "@/components/reports/parts"
 import { Icon } from "@/components/ds/icon"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
@@ -625,6 +626,12 @@ function WaitingBody() {
 
 const noShowTone = (v: number): StatusTone => (v < 5 ? "success" : v < 8 ? "warning" : "destructive")
 
+/**
+ * v13.6: the channels in the report. A branch not linked to Nabdi drops the Nabdi channel, unless it has historic Nabdi
+ * bookings (then they stay in the report).
+ */
+const channelsShown = () => CHANNELS.filter((c) => c.key !== "nabdi" || isNabdiEnabled() || c.bookings > 0)
+
 function ChannelsReport() {
   return (
     <ReportShell
@@ -632,7 +639,7 @@ function ChannelsReport() {
       csv={({ scale }) => ({
         name: "booking-channels",
         head: ["Channel", "Bookings", "No-show %", "Cancelled %", "Avg lead (days)"],
-        rows: CHANNELS.map((c) => [c.key, scale(c.bookings), c.noShow, c.cancelled, c.lead]),
+        rows: channelsShown().map((c) => [c.key, scale(c.bookings), c.noShow, c.cancelled, c.lead]),
       })}
     >
       <ChannelsBody />
@@ -643,9 +650,12 @@ function ChannelsReport() {
 function ChannelsBody() {
   const t = useTranslations("appointments.reports")
   const { scale, n } = useR()
-  const total = CHANNELS.reduce((s, c) => s + scale(c.bookings), 0)
+  const channels = channelsShown()
+  const withNabdi = channels.some((c) => c.key === "nabdi")
+  const online = channels.filter((c) => c.key === "online" || c.key === "nabdi").reduce((s, c) => s + c.share, 0)
+  const total = channels.reduce((s, c) => s + scale(c.bookings), 0)
   const kpis: Kpi[] = [
-    { icon: "global", label: t("channels.channel.online"), value: "46%", delta: t("pts", { n: "+5" }), tone: "success", caption: t("vsPrev") },
+    { icon: "global", label: t(withNabdi ? "channels.channel.onlineNabdi" : "channels.channel.online"), value: `${online}%`, delta: t("pts", { n: "+5" }), tone: "success", caption: t("vsPrev") },
     { icon: "call", label: t("channels.channel.phone"), value: "31%", delta: t("pts", { n: "−3" }), tone: "neutral", caption: t("vsPrev") },
     { icon: "profile-2user", tile: "warning", label: t("channels.channel.walkIn"), value: "15%", delta: n(scale(292)), tone: "neutral", caption: t("channels.kWalkCap") },
     { icon: "calendar-2", label: t("channels.kLead"), value: t("days", { n: "3.4" }), delta: t("channels.kLeadDelta"), tone: "info", caption: t("channels.kLeadCap") },
@@ -662,7 +672,7 @@ function ChannelsBody() {
       <Kpis items={kpis} />
       <Grid2>
         <ReportCard title={t("channels.donut")} description={t("channels.donutSub", { n: n(total) })}>
-          <Donut rows={CHANNELS.map((c) => ({ key: c.key, label: t(`channels.channel.${c.key}`), value: c.share, color: c.color }))} center="46%" caption="" />
+          <Donut rows={channels.map((c) => ({ key: c.key, label: t(`channels.channel.${c.key}`), value: c.share, color: c.color }))} center={`${channels[0].share}%`} caption="" />
         </ReportCard>
         <ReportCard title={t("channels.lead")} description={t("channels.leadSub", { avg: "3.4" })}>
           <div className="@max-[30rem]/rpt:hidden">
@@ -693,7 +703,7 @@ function ChannelsBody() {
       </Grid2>
       <ReportCard title={t("channels.byChannel")} description={t("channels.byChannelSub")}>
         <ReportTable
-          rows={CHANNELS}
+          rows={channels}
           columns={cols}
           rowKey={(c) => c.key}
           item={(c) => (

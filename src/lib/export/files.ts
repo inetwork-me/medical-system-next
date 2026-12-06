@@ -12,9 +12,14 @@ export function saveBlob(file: Blob | string, name: string) {
   if (typeof file !== "string") window.setTimeout(() => URL.revokeObjectURL(href), 1000)
 }
 
+/** Stop spreadsheet apps running a cell as a formula: cells starting with = + - @ tab or CR get a leading quote. Plain negative numbers stay as they are. */
+export function neutralise(c: string) {
+  return /^[=+\-@\t\r]/.test(c) && !/^-\d+(\.\d+)?$/.test(c) ? `'${c}` : c
+}
+
 /** CSV with a BOM so Excel opens Arabic text correctly. */
 export function csvBlob(head: string[], rows: string[][]) {
-  const cell = (c: string) => `"${c.replaceAll('"', '""')}"`
+  const cell = (c: string) => `"${neutralise(c).replaceAll('"', '""')}"`
   const text = [head, ...rows].map((r) => r.map(cell).join(",")).join("\r\n")
   return new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" })
 }

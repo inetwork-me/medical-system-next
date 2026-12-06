@@ -16,23 +16,46 @@ import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { RadioGroup } from "@/components/ui/radio-group"
-import { REGIONS, type Patient } from "../data"
+import { useAuthMode } from "@/components/shell/session"
+import { ApiError } from "@/lib/api"
+import { exportPatients, type ExportColumn } from "@/lib/api/patients-list"
+import { REGIONS, type Patient, type PatientQuery } from "../data"
+import { toApiQuery } from "./source"
 
 type Col = "name" | "contact" | "lastVisit" | "tags"
+
+const toIso = (d?: Date) => (d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` : undefined)
 
 /**
  * Overlay · Export (centred dialog; mobile bottom sheet): format (Excel / PDF / CSV), period, columns.
  * The file (Excel workbook / PDF / CSV) is generated in the browser from the current (filtered) list, then a DS
  * success toast confirms it (server-side exports later).
  */
-export function ExportDialog({ open, onOpenChange, rows }: { open: boolean; onOpenChange: (o: boolean) => void; rows: Patient[] }) {
+export function ExportDialog({
+  open,
+  onOpenChange,
+  rows,
+  count,
+  query,
+}: {
+  open: boolean
+  onOpenChange: (o: boolean) => void
+  /** Sample build: the rows of the list; the file is made from them. */
+  rows: Patient[]
+  /** Files the list's filters match (the number in the description). */
+  count: number
+  /** The list's filters, sent to the API with the export. */
+  query: PatientQuery
+}) {
   const t = useTranslations("patients.exportDialog")
   const tTags = useTranslations("patients.tags")
   const tc = useTranslations("common.actions")
   const format = useFormatter()
   const locale = useLocale()
   const [fmt, setFmt] = React.useState<"excel" | "pdf" | "csv">("excel")
-  const [period, setPeriod] = React.useState<DateRange | undefined>({ from: new Date(2026, 10, 1), to: new Date(2026, 10, 15) })
+  const live = useAuthMode() === "api"
+  // The sample build keeps the design's example period; on a real session the period narrows the last visit, so it starts empty.
+  const [period, setPeriod] = React.useState<DateRange | undefined>(live ? undefined : { from: new Date(2026, 10, 1), to: new Date(2026, 10, 15) })
   const [cols, setCols] = React.useState<Record<Col, boolean>>({ name: true, contact: true, lastVisit: true, tags: false })
 
   const [busy, setBusy] = React.useState(false)
@@ -43,14 +66,39 @@ export function ExportDialog({ open, onOpenChange, rows }: { open: boolean; onOp
     if (cols.contact) head.push(t("mobile"), t("region"))
     if (cols.lastVisit) head.push(t("colLastVisit"))
     if (cols.tags) head.push(t("colTags"))
-    const lines = rows.map((p) => {
-      const r: string[] = []
-      if (cols.name) r.push(bi(p.name, locale), p.mrn)
-      if (cols.contact) r.push(p.mobile ?? "", bi(REGIONS[p.region].short, locale))
-      if (cols.lastVisit) r.push(p.lastVisit)
-      if (cols.tags) r.push(p.tags.map((x) => tTags(x)).join(" | "))
-      return r
-    })
+    let lines: string[][]
+    let made = rows.length
+    if (live) {
+      const ticked = (Object.keys(cols) as Col[]).filter((k) => cols[k]) as ExportColumn[]
+      setBusy(true)
+      try {
+        const res = await exportPatients(toApiQuery(query), { format: fmt, columns: ticked, periodFrom: toIso(period?.from), periodTo: toIso(period?.to) })
+        made = res.meta.count
+        lines = res.data.map((p) => {
+          const r: string[] = []
+          if (cols.name) r.push(locale === "ar" ? (p.name_ar ?? "") : (p.name_en ?? ""), p.mrn ?? "")
+          if (cols.contact) r.push(p.mobile ?? "", p.city ? bi({ en: p.city.name_en, ar: p.city.name_ar }, locale) : p.region ? bi(REGIONS[p.region].short, locale) : "")
+          if (cols.lastVisit) r.push((p.last_visit_at ?? "").slice(0, 10))
+          if (cols.tags) r.push((p.tags ?? []).map((x) => tTags(x)).join(" | "))
+          return r
+        })
+      } catch (e) {
+        setBusy(false)
+        // The API refuses over 5,000 files with a 422 that has no field errors.
+        if (e instanceof ApiError && e.code === "validation" && !e.fieldErrors) toast.warning(t("tooLarge"), { description: t("tooLargeText") })
+        else toast.error(t("failed"), { description: t("failedText"), retry: () => void run() })
+        return
+      }
+    } else {
+      lines = rows.map((p) => {
+        const r: string[] = []
+        if (cols.name) r.push(bi(p.name, locale), p.mrn)
+        if (cols.contact) r.push(p.mobile ?? "", bi(REGIONS[p.region].short, locale))
+        if (cols.lastVisit) r.push(p.lastVisit)
+        if (cols.tags) r.push(p.tags.map((x) => tTags(x)).join(" | "))
+        return r
+      })
+    }
     const base = `patients-${stamp()}`
     const label = { excel: "Excel", pdf: "PDF", csv: "CSV" }[fmt]
     setBusy(true)
@@ -64,7 +112,7 @@ export function ExportDialog({ open, onOpenChange, rows }: { open: boolean; onOp
               { kind: "title", text: t("pdfTitle") },
               {
                 kind: "meta",
-                text: t("pdfMeta", { count: format.number(rows.length, "integer"), date: format.dateTime(new Date(), { dateStyle: "medium" }) }),
+                text: t("pdfMeta", { count: format.number(made, "integer"), date: format.dateTime(new Date(), { dateStyle: "medium" }) }),
               },
               { kind: "table", head, rows: lines },
             ],
@@ -73,7 +121,7 @@ export function ExportDialog({ open, onOpenChange, rows }: { open: boolean; onOp
           `${base}.pdf`,
         )
       onOpenChange(false)
-      toast.success(t("downloaded"), { description: t("downloadedText", { count: format.number(rows.length, "integer"), format: label }) })
+      toast.success(t("downloaded"), { description: t("downloadedText", { count: format.number(made, "integer"), format: label }) })
     } catch {
       toast.error(t("failed"), { description: t("failedText"), retry: () => void run() })
     } finally {
@@ -87,7 +135,7 @@ export function ExportDialog({ open, onOpenChange, rows }: { open: boolean; onOp
       onOpenChange={onOpenChange}
       icon="export"
       title={t("title")}
-      description={t("description", { count: format.number(rows.length, "integer") })}
+      description={t("description", { count: format.number(count, "integer") })}
       width="sm:max-w-125"
       secondary={
         <Button variant="outline" onClick={() => onOpenChange(false)}>
@@ -95,7 +143,7 @@ export function ExportDialog({ open, onOpenChange, rows }: { open: boolean; onOp
         </Button>
       }
       primary={
-        <Button onClick={run} loading={busy}>
+        <Button onClick={run} loading={busy} disabled={!Object.values(cols).some(Boolean)}>
           {!busy && <Icon name="export" size={20} />}
           {t("confirm")}
         </Button>

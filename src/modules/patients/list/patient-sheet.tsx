@@ -129,19 +129,12 @@ function SheetBodyContent({ patient: p, d }: { patient: ListPatient; d: SheetDet
         </div>
         <div className="flex items-center gap-2">
           <IfCan module="patients" action="edit">
-            {live ? (
-              <Pending>
+            <Button variant="outline" size="sm" asChild>
+              <Link href={patientHref(p.id, "edit")}>
                 <Icon name="edit-2" size={16} />
                 {t("sheet.edit")}
-              </Pending>
-            ) : (
-              <Button variant="outline" size="sm" asChild>
-                <Link href={patientHref(p.id, "edit")}>
-                  <Icon name="edit-2" size={16} />
-                  {t("sheet.edit")}
-                </Link>
-              </Button>
-            )}
+              </Link>
+            </Button>
           </IfCan>
           <IfModule id="appointments">
             {live ? (
@@ -165,13 +158,9 @@ function SheetBodyContent({ patient: p, d }: { patient: ListPatient; d: SheetDet
       {p.tags.includes("incomplete") && (
         <Callout tone="warning" icon="warning-2" title={t("sheet.missingTitle")} text={t("sheet.missingText")}>
           <IfCan module="patients" action="edit">
-            {live ? (
-              <Pending>{t("sheet.completeNow")}</Pending>
-            ) : (
-              <Button variant="outline" size="sm" asChild>
-                <Link href={patientHref(p.id, "edit")}>{t("sheet.completeNow")}</Link>
-              </Button>
-            )}
+            <Button variant="outline" size="sm" asChild>
+              <Link href={patientHref(p.id, "edit")}>{t("sheet.completeNow")}</Link>
+            </Button>
           </IfCan>
         </Callout>
       )}

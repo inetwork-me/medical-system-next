@@ -8,6 +8,7 @@ import type { ApiPatientMatch } from "./patients.ts"
 export type ApiErrorCode =
   | "invalid_credentials"
   | "export_too_large"
+  | "stale_file"
   | "locked"
   | "inactive"
   | "no_branch"
@@ -55,6 +56,7 @@ export type ApiErrorCode =
 const KNOWN: readonly string[] = [
   "invalid_credentials",
   "export_too_large",
+  "stale_file",
   "locked",
   "inactive",
   "no_branch",

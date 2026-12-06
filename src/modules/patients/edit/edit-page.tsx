@@ -1,6 +1,5 @@
 "use client"
 
-import { patientHref } from "@/modules/patients/href"
 import * as React from "react"
 import { useTranslations } from "next-intl"
 import { toast } from "@/components/ds/toast"
@@ -19,9 +18,17 @@ import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Textarea } from "@/components/ui/textarea"
-import type { Patient, Tag } from "../data"
+import type { Bi } from "@/lib/mock/bi"
+import { can } from "@/lib/permissions"
+import { useAuthMode } from "@/components/shell/session"
+import { UnavailableTip } from "@/components/shell/unavailable-tip"
+import { Skeleton } from "@/components/ui/skeleton"
+import { patientHref, usePatientId } from "@/modules/patients/href"
+import type { Tag } from "../data"
+import { usePatientLists } from "../new/source"
 import { usePatient, useText } from "../profile/use-patient"
 import { usePatientsStore } from "../store"
+import { savePatientEdit, toForm, usePatientEdit, type SaveResult } from "./source"
 import { UnsavedDialog, useLeaveGuard } from "./leave-guard"
 import { ChipsField, F, FormCtx, SelectField, SwitchRow, TextField, useFormCtx, type FormCtxValue } from "./fields"
 import {
@@ -38,6 +45,7 @@ import {
   type EditForm,
   type AnyKey,
   type ErrorKey,
+  type ServerText,
   type FieldKey,
   type SectionKey,
 } from "./form"
@@ -49,37 +57,176 @@ import {
  *  · <md  edit bar (close · title) instead of the app bar, fields stacked, fixed Save bar
  * Fields that were already missing show their error at once (as designed); others after blur or Save.
  */
+/** What the form needs from a source: the values, the file's identity, and how to save. The sample build and the real session each make one. */
+type EditSource = {
+  id: string
+  /** Part of the form's key: a new version rebuilds the form. */
+  version: string
+  name: Bi
+  age: number | null
+  initial: EditForm
+  duplicate: { id: string; mrn: string; name: Bi } | null
+  updated: { date: string; by: string } | null
+  options?: FormCtxValue["options"]
+  /** Live: the file shows as "Merge not available yet" while Merge is not built. */
+  live: boolean
+  submit: (form: EditForm, overridden: boolean) => Promise<SaveResult>
+  reload?: () => void
+}
+
 export function EditPatient() {
+  return useAuthMode() === "api" ? <LiveEdit /> : <MockEdit />
+}
+
+function NotFound() {
   const t = useTranslations("patients")
+  return (
+    <PageContainer>
+      <div className="rounded-xl border bg-card">
+        <EmptyState icon="profile-2user" title={t("page.notFoundTitle")} description={t("page.notFoundText")} className="py-16" />
+      </div>
+    </PageContainer>
+  )
+}
+
+/** The sample build: the session store holds the patients. */
+function MockEdit() {
   const data = usePatient()
-  if (!data) {
+  const { save, savedForm } = usePatientsStore()
+  const { locale } = useText()
+  if (!data) return <NotFound />
+  const { patient: p, record } = data
+  const source: EditSource = {
+    id: p.id,
+    version: p.id,
+    name: p.name,
+    age: p.age,
+    initial: savedForm(p.id) ?? initialForm(p, record, locale),
+    duplicate: record.details.duplicate ? { id: p.id, mrn: record.details.duplicate.mrn, name: record.details.duplicate.name } : null,
+    updated: record.activity[0] ? { date: record.activity[0].date, by: pickBi(record.activity[0].by, locale) } : null,
+    live: false,
+    submit: async (form) => {
+      const age = ageFrom(form.birthDate)
+      const region = CITY_REGION[form.city] ?? "other"
+      const tags: Tag[] = [...p.tags.filter((x) => x !== "vip" && x !== "incomplete"), ...(form.classification === "vip" ? (["vip"] as Tag[]) : [])]
+      const nameEn = form.nameEn.trim()
+      save(
+        p.id,
+        {
+          name: { en: nameEn, ar: form.nameAr.trim() },
+          initials:
+            nameEn
+              .split(/\s+/)
+              .filter(Boolean)
+              .map((w) => w.replace(/^Al-/i, "")[0])
+              .slice(0, 2)
+              .join("")
+              .toUpperCase() || p.initials,
+          gender: form.gender,
+          age: age ?? p.age,
+          mobile: toLocal(form.mobile),
+          region,
+          city: region === "other" ? optionLabel("city", form.city) : undefined,
+          tags,
+        },
+        form
+      )
+      return { ok: true }
+    },
+  }
+  return <EditBody key={source.version} source={source} />
+}
+
+const pickBi = (v: Bi, locale: string) => (locale === "ar" ? v.ar : v.en)
+
+/** The real session: the form values come from the API and Save is one PUT. */
+function LiveEdit() {
+  const t = useTranslations("patients.edit")
+  const id = usePatientId()
+  const q = usePatientEdit(id)
+  const lists = usePatientLists()
+  const retry = () => {
+    q.reload()
+    lists?.reload()
+  }
+  if (q.state === "notfound") return <NotFound />
+  if (q.state === "error" || lists?.status === "failed") {
     return (
       <PageContainer>
-        <div className="rounded-xl border bg-card">
-          <EmptyState icon="profile-2user" title={t("page.notFoundTitle")} description={t("page.notFoundText")} className="py-16" />
+        <section role="alert" className="flex flex-col items-start gap-3 rounded-xl border bg-card p-6">
+          <p className="text-sm text-muted-foreground">{t("load.failed")}</p>
+          <Button variant="outline" onClick={retry}>
+            {t("load.retry")}
+          </Button>
+        </section>
+      </PageContainer>
+    )
+  }
+  if (q.state === "loading" || !q.data || lists?.status !== "ready") {
+    return (
+      <PageContainer>
+        <div role="status" aria-label={t("load.loading")} className="flex flex-col gap-4">
+          <Skeleton className="h-10 w-64" />
+          <Skeleton className="h-56 w-full rounded-xl" />
+          <Skeleton className="h-56 w-full rounded-xl" />
         </div>
       </PageContainer>
     )
   }
-  return <EditForm_ key={data.patient.id} patient={data.patient} record={data.record} />
+  const a = q.data
+  const source: EditSource = {
+    id,
+    version: `${a.id}:${a.version}`,
+    name: { en: a.name_en, ar: a.name_ar },
+    age: ageFrom(a.birth_date ?? ""),
+    initial: toForm(a),
+    duplicate: a.duplicate_of ? { id: String(a.duplicate_of.id), mrn: a.duplicate_of.mrn, name: { en: a.duplicate_of.name_en, ar: a.duplicate_of.name_ar } } : null,
+    updated: a.updated.at && a.updated.by ? { date: riyadhDay(a.updated.at), by: a.updated.by } : null,
+    options: lists.options,
+    live: true,
+    submit: (form, overridden) => savePatientEdit(id, form, a.version, overridden),
+    reload: q.reload,
+  }
+  return <EditBody key={source.version} source={source} />
 }
 
-type Data = NonNullable<ReturnType<typeof usePatient>>
+/** The calendar day of a stored timestamp in the clinic's time zone (Asia/Riyadh), as YYYY-MM-DD. */
+function riyadhDay(at: string): string {
+  const d = new Date(at)
+  if (Number.isNaN(d.getTime())) return at.slice(0, 10)
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(d)
+}
 
+type Banner = "failed" | "forbidden" | "stale" | { match: { name: string; mrn: string } } | { server: string }
 
-function EditForm_({ patient: p, record }: { patient: Patient; record: Data["record"] }) {
+function EditBody({ source }: { source: EditSource }) {
   const t = useTranslations("patients.edit")
   const tp = useTranslations("patients")
   const { b, locale } = useText()
   const router = useRouter()
-  const { save, savedForm } = usePatientsStore()
-  const [initial] = React.useState<EditForm>(() => savedForm(p.id) ?? initialForm(p, record, locale))
+  const [initial] = React.useState<EditForm>(source.initial)
   const [form, setForm] = React.useState(initial)
   const [touched, setTouched] = React.useState<Set<string>>(() => new Set())
   const [submitted, setSubmitted] = React.useState(false)
+  const [saving, setSaving] = React.useState(false)
+  const [banner, setBanner] = React.useState<Banner | null>(null)
+  // The server's own refusals, kept for the value they were given for; changing the field clears its message.
+  const [refused, setRefused] = React.useState<Partial<Record<FieldKey, { error: ErrorKey | ServerText; value: string }>>>({})
+  const [askedFor, setAskedFor] = React.useState<string | null>(null)
   const summaryRef = React.useRef<HTMLDivElement>(null)
+  const bannerRef = React.useRef<HTMLDivElement>(null)
+  // A stale file cannot be saved over: Save stays off until the file is loaded again (the reload remounts this form).
+  const canSave = can("patients", "edit")
+  const stale = banner === "stale"
 
-  const errors = validate(form)
+  const errors = React.useMemo(() => {
+    const e: Partial<Record<FieldKey, ErrorKey | ServerText>> = validate(form)
+    for (const k of Object.keys(refused) as FieldKey[]) {
+      const r = refused[k]
+      if (r && !e[k] && JSON.stringify(form[k]) === r.value) e[k] = r.error
+    }
+    return e
+  }, [form, refused])
   const initiallyMissing = React.useMemo(() => new Set(Object.keys(validate(initial)) as FieldKey[]), [initial])
   const shown = (k: AnyKey) => {
     const e = errors[k as FieldKey]
@@ -91,9 +238,12 @@ function EditForm_({ patient: p, record }: { patient: Patient; record: Data["rec
   const minor = age !== null && age < 18
   const sections = SECTIONS.filter((s) => s.key !== "guardian" || minor)
   const visibleErrors = (Object.keys(errors) as FieldKey[]).filter((k) => sections.some((s) => s.key === sectionOf(k)))
+  // A match the person went past holds for the identity they saw it for.
+  const matchKey = [form.idNumber.replace(/\s/g, ""), form.mobile.replace(/\s/g, ""), form.birthDate].join("|")
 
   const ctx: FormCtxValue = {
     form,
+    options: source.options,
     set: (k, v) =>
       setForm((f) => {
         const next = { ...f, [k]: v }
@@ -106,7 +256,7 @@ function EditForm_({ patient: p, record }: { patient: Patient; record: Data["rec
     error: shown,
   }
 
-  const back = patientHref(p.id)
+  const back = patientHref(source.id)
   const guard = useLeaveGuard(dirty)
   const leave = () => guard.leave(`/${locale}${back}`)
 
@@ -116,7 +266,8 @@ function EditForm_({ patient: p, record }: { patient: Patient; record: Data["rec
     window.setTimeout(() => el?.querySelector<HTMLElement>("input:not([type=hidden]),button,textarea")?.focus({ preventScroll: true }), 350)
   }
 
-  const onSave = () => {
+  const onSave = async () => {
+    if (!canSave || saving || stale) return
     if (visibleErrors.length) {
       setSubmitted(true)
       window.requestAnimationFrame(() => {
@@ -129,33 +280,36 @@ function EditForm_({ patient: p, record }: { patient: Patient; record: Data["rec
       toast.info(t("noChanges"), { description: t("noChangesText") })
       return
     }
-    const region = CITY_REGION[form.city] ?? "other"
-    const tags: Tag[] = [...p.tags.filter((x) => x !== "vip" && x !== "incomplete"), ...(form.classification === "vip" ? (["vip"] as Tag[]) : [])]
-    const nameEn = form.nameEn.trim()
-    save(
-      p.id,
-      {
-        name: { en: nameEn, ar: form.nameAr.trim() },
-        initials:
-          nameEn
-            .split(/\s+/)
-            .filter(Boolean)
-            .map((w) => w.replace(/^Al-/i, "")[0])
-            .slice(0, 2)
-            .join("")
-            .toUpperCase() || p.initials,
-        gender: form.gender,
-        age: age ?? p.age,
-        mobile: toLocal(form.mobile),
-        region,
-        city: region === "other" ? optionLabel("city", form.city) : undefined,
-        tags,
-      },
-      form
-    )
-    guard.allow()
-    toast.success(t("saved"), { description: t("savedText", { name: b({ en: nameEn, ar: form.nameAr.trim() }) }) })
-    router.push(back)
+    setSaving(true)
+    setBanner(null)
+    const r = await source.submit(form, askedFor === matchKey)
+    setSaving(false)
+    if (r.ok) {
+      guard.allow()
+      toast.success(t("saved"), { description: t("savedText", { name: b({ en: form.nameEn.trim(), ar: form.nameAr.trim() }) }) })
+      router.push(back)
+      return
+    }
+    if (r.kind === "fields") {
+      setRefused((prev) => {
+        const next = { ...prev }
+        for (const [k, error] of Object.entries(r.fields) as [FieldKey, ErrorKey | ServerText][]) next[k] = { error, value: JSON.stringify(form[k]) }
+        return next
+      })
+      setSubmitted(true)
+      if (r.other.length) setBanner({ server: r.other[0] })
+      window.requestAnimationFrame(() => summaryRef.current?.focus({ preventScroll: true }))
+    } else if (r.kind === "duplicate") {
+      setAskedFor(matchKey)
+      const m = r.matches[0]
+      setBanner(m ? { match: { name: b({ en: m.name_en, ar: m.name_ar }) ?? "", mrn: m.mrn } } : "failed")
+      // Same as the error summary: bring the notice into view so a second Save is a choice made after reading it.
+      window.requestAnimationFrame(() => {
+        bannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
+        bannerRef.current?.focus({ preventScroll: true })
+      })
+    } else if (r.kind === "stale") setBanner("stale")
+    else setBanner(r.kind === "forbidden" ? "forbidden" : "failed")
   }
 
   return (
@@ -174,16 +328,27 @@ function EditForm_({ patient: p, record }: { patient: Patient; record: Data["rec
           back={back}
           crumbs={[
             { label: tp("title"), href: "/patients" },
-            { label: b(p.name), href: patientHref(p.id) },
+            { label: b(source.name), href: patientHref(source.id) },
           ]}
         />
-        <Heading onCancel={leave} onSave={onSave} />
+        <Heading onCancel={leave} onSave={onSave} canSave={canSave} saving={saving} stale={stale} />
+
+        {banner && (
+          <div ref={bannerRef} tabIndex={-1} role="alert" className="flex flex-col items-start gap-2 rounded-xl bg-destructive/10 p-4 text-sm text-destructive outline-none">
+            <p>{typeof banner === "object" ? ("server" in banner ? banner.server : t("matchFound", banner.match)) : t(banner === "stale" ? "stale.text" : banner === "forbidden" ? "saveForbidden" : "saveFailed")}</p>
+            {banner === "stale" && source.reload && (
+              <Button variant="outline" size="sm" onClick={source.reload}>
+                {t("stale.reload")}
+              </Button>
+            )}
+          </div>
+        )}
 
         {submitted && visibleErrors.length > 0 && (
           <div ref={summaryRef} tabIndex={-1} role="alert" className="flex flex-col gap-2 rounded-xl bg-destructive-soft p-4 text-destructive-soft-foreground outline-none">
             <p className="flex items-center gap-2 text-sm font-medium">
               <Icon name="danger" size={18} />
-              {visibleErrors.some((k) => !["required", "idRequired", "streetRequired"].includes(errors[k]!))
+              {visibleErrors.some((k) => typeof errors[k] !== "string" || !["required", "idRequired", "streetRequired"].includes(errors[k] as string))
                 ? t("summary.titleInvalid", { count: visibleErrors.length })
                 : t("summary.title", { count: visibleErrors.length })}
             </p>
@@ -217,7 +382,7 @@ function EditForm_({ patient: p, record }: { patient: Patient; record: Data["rec
                 {s.key === "guardian" && (
                   <p className="flex items-center gap-2.5 rounded-lg bg-info-soft p-3 text-xs text-info-soft-foreground sm:col-span-full">
                     <Icon name="info-circle" size={18} className="shrink-0" />
-                    {t("guardianNotice", { name: (b(p.name) ?? "").split(" ")[0], age: age ?? p.age })}
+                    {t("guardianNotice", { name: (b(source.name) ?? "").split(" ")[0], age: age ?? source.age ?? 0 })}
                   </p>
                 )}
                 <SectionFields sectionKey={s.key} />
@@ -228,29 +393,39 @@ function EditForm_({ patient: p, record }: { patient: Patient; record: Data["rec
           </form>
           <aside className="order-first flex flex-col gap-4 xl:sticky xl:top-22 xl:order-none">
             <Completeness errors={errors} onGo={goTo} />
-            {record.details.duplicate && (
+            {source.duplicate && (
               <div className="flex flex-col gap-2 rounded-xl bg-info-soft p-4 text-info-soft-foreground">
                 <p className="flex items-center gap-2 text-sm font-medium">
                   <Icon name="people" size={18} />
                   {t("duplicate.title")}
                 </p>
-                <p className="text-xs">{t("duplicate.text", { mrn: record.details.duplicate.mrn, name: b(record.details.duplicate.name) })}</p>
-                <Button variant="outline" size="sm" className="w-fit" asChild>
-                  <Link href={`/patients/merge?a=${p.id}&b=${record.details.duplicate.mrn}`}>{t("duplicate.action")}</Link>
-                </Button>
+                <p className="text-xs">{t("duplicate.text", { mrn: source.duplicate.mrn, name: b(source.duplicate.name) })}</p>
+                {source.live ? (
+                  <UnavailableTip>
+                    <Button variant="outline" size="sm" className="w-fit" disabled>
+                      {t("duplicate.action")}
+                    </Button>
+                  </UnavailableTip>
+                ) : (
+                  <Button variant="outline" size="sm" className="w-fit" asChild>
+                    <Link href={`/patients/merge?a=${source.id}&b=${source.duplicate.mrn}`}>{t("duplicate.action")}</Link>
+                  </Button>
+                )}
               </div>
             )}
-            {record.activity[0] && <LastUpdated date={record.activity[0].date} by={b(record.activity[0].by)} />}
+            {source.updated && <LastUpdated date={source.updated.date} by={source.updated.by} />}
           </aside>
         </div>
       </PageContainer>
 
-      <MobileActionBar>
-        <Button size="lg" onClick={onSave}>
-          <Icon name="tick-circle" size={20} />
-          {t("save")}
-        </Button>
-      </MobileActionBar>
+      {canSave && (
+        <MobileActionBar>
+          <Button size="lg" onClick={onSave} disabled={saving || stale}>
+            <Icon name="tick-circle" size={20} />
+            {saving ? t("saving") : t("save")}
+          </Button>
+        </MobileActionBar>
+      )}
 
       <UnsavedDialog guard={guard} count={changed.length} />
     </FormCtx.Provider>
@@ -265,7 +440,7 @@ function LastUpdated({ date, by }: { date: string; by: string }) {
 
 /* ================================================================== heading */
 
-function Heading({ onCancel, onSave }: { onCancel: () => void; onSave: () => void }) {
+function Heading({ onCancel, onSave, canSave, saving, stale }: { onCancel: () => void; onSave: () => void; canSave: boolean; saving: boolean; stale: boolean }) {
   const t = useTranslations("patients")
   return (
     <div className="hidden items-center justify-end gap-3 md:flex">
@@ -274,10 +449,12 @@ function Heading({ onCancel, onSave }: { onCancel: () => void; onSave: () => voi
           <Icon name="close-circle" size={20} />
           {t("edit.cancel")}
         </Button>
-        <Button onClick={onSave}>
-          <Icon name="tick-circle" size={20} />
-          {t("edit.save")}
-        </Button>
+        {canSave && (
+          <Button onClick={onSave} disabled={saving || stale}>
+            <Icon name="tick-circle" size={20} />
+            {saving ? t("edit.saving") : t("edit.save")}
+          </Button>
+        )}
       </div>
     </div>
   )
@@ -335,7 +512,7 @@ function SectionNav({ sections }: { sections: { key: SectionKey; icon: IconName;
 
 /* ================================================================== completeness */
 
-function Completeness({ errors, onGo }: { errors: Partial<Record<FieldKey, ErrorKey>>; onGo: (k: FieldKey) => void }) {
+function Completeness({ errors, onGo }: { errors: Partial<Record<FieldKey, ErrorKey | ServerText>>; onGo: (k: FieldKey) => void }) {
   const t = useTranslations("patients.edit")
   const missing = CORE_REQUIRED.filter((k) => errors[k])
   const done = CORE_REQUIRED.length - missing.length

@@ -178,15 +178,16 @@ function HeaderTitle() {
 
 function HeadingActions() {
   const t = useTranslations("patients.page")
+  const f = useFile()
   return (
     <div className="hidden items-center gap-2 md:flex">
       {can("patients", "edit") && (
-        <Unavailable>
-          <Button variant="outline" disabled>
+        <Button variant="outline" asChild>
+          <Link href={patientHref(String(f.id), "edit")}>
             <Icon name="edit-2" size={20} />
             {t("edit")}
-          </Button>
-        </Unavailable>
+          </Link>
+        </Button>
       )}
       <IfModule id="appointments">
         {can("appointments", "create") && (
@@ -466,7 +467,7 @@ export function LivePersonalInfo({ className }: { className?: string }) {
   )
 }
 
-/** Widget / Patient Attention: Missing data → edit (waits for the Edit page), Possible duplicate → merge (waits for the Merge page). */
+/** Widget / Patient Attention: Missing data → edit, Possible duplicate → merge (waits for the Merge page). */
 export function LiveAttention({ className }: { className?: string }) {
   const t = useTranslations("patients.page.attention")
   const locale = useLocale()
@@ -481,6 +482,7 @@ export function LiveAttention({ className }: { className?: string }) {
       text: t("missingText", { fields: fields.charAt(0).toUpperCase() + fields.slice(1) }),
       action: t("completeNow"),
       allowed: can("patients", "edit"),
+      href: patientHref(String(f.id), "edit"),
     },
     f.duplicate_of && {
       key: "duplicate",
@@ -490,8 +492,9 @@ export function LiveAttention({ className }: { className?: string }) {
       text: t("duplicateText", { mrn: f.duplicate_of.mrn }),
       action: t("reviewMerge"),
       allowed: can("patients", "approve"),
+      href: null,
     },
-  ].filter(Boolean) as { key: string; icon: IconName; tile: string; title: string; text: string; action: string; allowed: boolean }[]
+  ].filter(Boolean) as { key: string; icon: IconName; tile: string; title: string; text: string; action: string; allowed: boolean; href: string | null }[]
   if (!alerts.length) return null
   return (
     <PCard className={className} title={t("title")} description={t("count", { count: alerts.length })}>
@@ -504,7 +507,12 @@ export function LiveAttention({ className }: { className?: string }) {
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <p className="text-sm font-medium">{a.title}</p>
               <p className="text-xs text-muted-foreground">{a.text}</p>
-              {a.allowed && (
+              {a.allowed && a.href && (
+                <Button variant="link" size="sm" className="h-7 w-fit px-0" asChild>
+                  <Link href={a.href}>{a.action}</Link>
+                </Button>
+              )}
+              {a.allowed && !a.href && (
                 <Unavailable className="mt-0.5 inline-flex w-fit cursor-not-allowed rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                   <Button variant="link" size="sm" className="h-7 w-fit px-0" disabled>
                     {a.action}

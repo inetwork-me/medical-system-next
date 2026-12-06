@@ -241,6 +241,9 @@ export type ErrorKey =
   | "nameArabic"
   | "consent"
 
+/** A refusal the server worded itself, shown as it came when no fixed text fits. */
+export type ServerText = { text: string }
+
 export function validate(f: EditForm): Partial<Record<FieldKey, ErrorKey>> {
   const e: Partial<Record<FieldKey, ErrorKey>> = {}
   const age = ageFrom(f.birthDate)

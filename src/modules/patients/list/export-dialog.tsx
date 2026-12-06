@@ -85,7 +85,7 @@ export function ExportDialog({
       } catch (e) {
         setBusy(false)
         // The API refuses over 5,000 files with a 422 that has no field errors.
-        if (e instanceof ApiError && e.code === "validation" && !e.fieldErrors) toast.warning(t("tooLarge"), { description: t("tooLargeText") })
+        if (e instanceof ApiError && e.code === "export_too_large") toast.warning(t("tooLarge"), { description: t("tooLargeText") })
         else toast.error(t("failed"), { description: t("failedText"), retry: () => void run() })
         return
       }

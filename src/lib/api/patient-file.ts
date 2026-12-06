@@ -60,3 +60,40 @@ export const addPatientNote = (id: string, input: NewPatientNoteInput) => api.po
 /** Tell the API the profile was printed or saved as a PDF, so the audit log can say so. */
 export const recordPatientProfileExport = (id: string, kind: "print" | "pdf") =>
   api.post<{ data: { kind: string } }>(`/api/patients/${encodeURIComponent(id)}/profile-exports`, { kind })
+
+/** Patients > Patient file > Activity (PAT-11): the entries of the audit log that are about this file (docs/api/patient-activity.md in the API repo). */
+export type ApiActivityKind = "added" | "edited" | "flagged"
+export type ApiActivityEvent = "created" | "note_added" | "updated" | "vip_changed" | "banned" | "duplicate_warning_overridden"
+
+export type ApiPatientActivity = {
+  id: number
+  event: ApiActivityEvent
+  kind: ApiActivityKind
+  /** The real user who made the change; null when no person made it. */
+  actor: { id: number; name: string; initials: string } | null
+  detail: { vip?: boolean; reason?: "no_shows" | "unpaid" | "abusive" | "other" | null; type?: ApiPatientNoteType | null }
+  at: string
+}
+
+export type ApiPatientActivityPage = {
+  data: ApiPatientActivity[]
+  /** The whole file, whatever the filters are. */
+  counts: Record<"all" | ApiActivityKind, number>
+  staff: { id: number; name: string }[]
+  meta: { page: number; per_page: number; total: number; has_more: boolean }
+}
+
+export type PatientActivityFilter = { staff?: number | null; kind?: "all" | ApiActivityKind }
+
+export const getPatientActivity = (id: string, f: PatientActivityFilter, page: number, signal?: AbortSignal) =>
+  api.get<ApiPatientActivityPage>(`/api/patients/${encodeURIComponent(id)}/activity`, {
+    query: { staff: f.staff ?? undefined, kind: f.kind && f.kind !== "all" ? f.kind : undefined, page },
+    signal,
+  })
+
+/** The entries of the current filter for the CSV; writes `patient.activity_exported`. Refused with a 422 over 5,000 entries. */
+export const exportPatientActivity = (id: string, f: PatientActivityFilter) =>
+  api.post<{ data: ApiPatientActivity[]; meta: { count: number } }>(`/api/patients/${encodeURIComponent(id)}/activity/export`, {
+    staff: f.staff ?? undefined,
+    kind: f.kind && f.kind !== "all" ? f.kind : undefined,
+  })

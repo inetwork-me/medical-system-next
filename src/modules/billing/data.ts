@@ -2,6 +2,8 @@ import { org } from "@/lib/org"
 import type { Bi } from "@/lib/mock/bi"
 import { PARTNER_ORGS, type PartnerOrg } from "@/lib/mock/partners"
 import type { ContractTemplate as EngineTemplate, TemplateClause, TemplateVersion as EngineVersion } from "@/lib/contract-templates/engine"
+import { OTHER_STAFF_CONTRACTS, STAFF_CLAUSES, STAFF_INSERTABLE, STAFF_TEMPLATES, staffContracts } from "./staff-data"
+import type { StaffTerms } from "./staff-terms"
 
 const bi = (en: string, ar: string): Bi => ({ en, ar })
 
@@ -355,7 +357,7 @@ export type BillUser = {
 }
 
 export const BILL_USERS = {
-  nora: { id: "u-nora", email: "nora.f@clinic.sa", initials: "NF", name: bi("Nora Al-Fahad", "نورة الفهد"), role: bi("Reception", "الاستقبال"), nationalId: "1066102338", mobile: "+966 55 410 2338", signatory: false, female: true },
+  nora: { id: "u-nora", email: "nora.f@clinic.sa", initials: "NF", name: bi("Nora Al-Fahad", "نورة الفهد"), role: bi("HR", "الموارد البشرية"), team: bi("HR", "الموارد البشرية"), nationalId: "1066102338", mobile: "+966 55 410 2338", signatory: false, female: true },
   faisal: { id: "u-faisal", email: "faisal.q@clinic.sa", initials: "FQ", name: bi("Faisal Al-Qahtani", "فيصل القحطاني"), role: bi("CEO", "الرئيس التنفيذي"), nationalId: "1029384482", mobile: "+966 50 100 2482", signatory: true, female: false },
   // Finance manager: approves refunds over REFUND_APPROVAL_LIMIT (Needs attention · Refund to approve).
   abeer: { id: "u-abeer", email: "abeer.s@clinic.sa", initials: "AS", name: bi("Abeer Al-Sulami", "عبير السلمي"), role: bi("Finance manager", "المدير المالي"), team: bi("finance", "المالية"), nationalId: "1052907714", mobile: "+966 55 902 1146", signatory: false, female: true },
@@ -1041,11 +1043,11 @@ export const REJECTION_CODES: Record<string, Bi> = {
 /* ------------------------------------------------------------------ contracts */
 
 /**
- * Billing contracts are with companies only: partners (labs, suppliers, services) and insurers (design v9.3). Contracts
- * with the people the center hires belong to the HR module, which reuses the shared Nafath signing (sign-dialog /
- * nafath) and template engine (templates-store).
+ * Billing contracts: staff (employment and locum, drafted by HR · v13.4), partners (labs, suppliers, services) and
+ * insurers. The staff pieces live in their own files (staff-data, staff-terms, staff-form, staff-roster) so they can
+ * move to an HR module later; signing (components/signing) and templates (lib/contract-templates) are shared.
  */
-export type ContractKind = "partner" | "insurer"
+export type ContractKind = "staff" | "partner" | "insurer"
 export type ContractStatus = "draft" | "awaitingYou" | "awaitingThem" | "signed" | "ending" | "ended"
 export type SignerStatus = "waiting" | "signed"
 
@@ -1078,8 +1080,15 @@ export type Clause = { key: string; title: Bi; text: Bi }
 /** Contract activity: the design's lines carry their text; session events carry facts, worded in the reader's language. */
 export type ContractEvent = { at: string; text?: Bi; kind?: "signed" | "locked" | "copies" | "filed" | "sent" | "drafted"; who?: Bi }
 
-/** The other side of a contract: a company (partner or insurer). */
+/** The other side of a contract: an employee (staff) or a company (partner or insurer). */
 export type Party = {
+  /** Staff contracts: the employee (avatar, national ID and SCFHS licence lines). */
+  kind?: "employee"
+  /** Arabic agreement for an employee ("الموظفة"). */
+  female?: boolean
+  /** Employee: national ID (stored in full, shown masked) and SCFHS licence. */
+  nationalId?: string
+  licence?: { no: string; validTo: string }
   initials: string
   name: Bi
   /** How sentences name the party ("Al Borg"). */
@@ -1090,9 +1099,10 @@ export type Party = {
   cr?: string
   city?: Bi
   contact?: { name: Bi; role: Bi; mobile: string; female?: boolean }
-  /** Billing insurer id, or the shared partner record id (lib/mock/partners), where the party exists elsewhere. */
+  /** Billing insurer id, the shared partner record id (lib/mock/partners) or the staff roster key, where the party exists elsewhere. */
   ref?: string
 }
+export type { StaffTerms }
 
 export type PartnerTerms = { pricing: Bi; paymentDays: number; serviceLevel?: Bi; accreditation?: Bi; liabilityInsurance?: boolean }
 export type InsurerTerms = {
@@ -1124,11 +1134,13 @@ export type Contract = {
   version: number
   draftedAt: string
   draftedBy: BillUserKey
+  /** Staff: the clinic and branch they work in ("Pediatrics · Riyadh"). */
+  department?: Bi
   start: string
   end: string
   autoRenew: boolean
   noticeDays: number
-  terms: { partner?: PartnerTerms; insurer?: InsurerTerms }
+  terms: { staff?: StaffTerms; partner?: PartnerTerms; insurer?: InsurerTerms }
   clauses: Clause[]
   files: BillDocument[]
   signers: Signer[]
@@ -1173,6 +1185,7 @@ const signedBy = (s: Omit<Signer, "order" | "method" | "status">, order: number,
  * added when ticked). Stored in Arabic and English.
  */
 export const CLAUSES: Record<ContractKind, Clause[]> = {
+  staff: STAFF_CLAUSES,
   partner: [
     { key: "pdpl", title: bi("Patient data protection (PDPL)", "حماية بيانات المرضى (نظام حماية البيانات)"), text: bi("", "") },
     { key: "confidentiality", title: bi("Confidentiality", "السرية"), text: bi("", "") },
@@ -1228,8 +1241,12 @@ const SMILE = PARTNER_ORGS.smile
 /** Al Borg's CEO (the party signer on CTR-26-030 and their registered contact). */
 const MAJED = { initials: "MG", name: bi("Majed Al-Ghamdi", "ماجد الغامدي"), mobile: "+966 55 310 2290", nationalId: "1033829105" }
 
-/** The design's 8 contracts, in the list's order (Contracts · "Showing 8 of 26"). */
+/** The drawn staff contracts (v13.4): Dr. Lama Al-Saud, Hanan Al-Otaibi, Dr. Ahmed Zaki (staff-data). */
+const STAFF_DRAWN = staffContracts({ centerSigner, signedBy, signatory: CENTER.signatory })
+
+/** The design's 11 contracts, in the list's order (Contracts · "Showing 11 of 64"). */
 export const CONTRACTS: Contract[] = [
+  STAFF_DRAWN.lama,
   {
     no: "CTR-26-030",
     kind: "partner",
@@ -1382,6 +1399,7 @@ export const CONTRACTS: Contract[] = [
     verifyCode: "CTR-4NH2",
     events: [{ at: "2026-11-21", text: bi("Drafted by Abeer Al-Sulami", "كتبته عبير السلمي") }],
   },
+  STAFF_DRAWN.hanan,
   {
     no: "CTR-25-118",
     kind: "insurer",
@@ -1518,13 +1536,15 @@ export const CONTRACTS: Contract[] = [
     verifyCode: "CTR-5HL8",
     events: [],
   },
+  STAFF_DRAWN.zaki,
 ]
 
-/** Contracts beyond the design's rows (26 in all: 17 partners, 9 insurers). */
+/** Contracts beyond the design's rows (64 in all: 38 staff, 17 partners, 9 insurers). */
 export const OTHER_CONTRACTS = {
+  staff: OTHER_STAFF_CONTRACTS,
   partner: 12,
   insurer: 6,
-  /** Of those, waiting for the other side's signature (To sign · 3 = 2 sample + 1 here). */
+  /** Of those, waiting for the other side's signature (To sign · 4 = 3 sample + 1 here). */
   awaitingThem: 1,
   awaitingYou: 0,
   /** Ending within 90 days (KPI "2 ending" = MedGulf + Saudi German Hospital here). */
@@ -1585,18 +1605,25 @@ export const MONTH_PAID_TOTAL = 612_800
  */
 export type TemplateVersion = EngineVersion<BillUserKey>
 export type { TemplateClause }
-export type ContractTemplate = EngineTemplate<ContractKind, BillUserKey>
+export type ContractTemplate = EngineTemplate<ContractKind, BillUserKey> & {
+  /** Staff: a locum template (New contract preselects Locum). */
+  locum?: boolean
+}
 
 /**
  * Template editor · "Insert a blank": the blanks New contract fills, per type (partner as drawn in the v9.3 editor;
  * insurer: its template placeholders).
  */
 export const INSERTABLE: Record<ContractKind, string[]> = {
+  staff: STAFF_INSERTABLE,
   partner: ["{partner_name}", "{price_list}", "{discount}", "{payment_days}", "{start_date}", "{results_hours}"],
   insurer: ["{insurer_name}", "{cchi_licence}", "{discount}", "{copay}", "{preauth_rule}", "{start_date}"],
 }
 
-/** Clause text as written in the published templates (keyed by the English title; others start empty). */
+/**
+ * Clause text as written in the published partner and insurer templates (keyed by the English title; others start
+ * empty). Staff templates keep their own wording (STAFF_TEMPLATE_TEXTS in staff-data).
+ */
 export const TEMPLATE_TEXTS: Record<string, Bi> = {
   Services: bi("The reference tests we send to {partner_name}, as listed in Annex A.", "التحاليل المرجعية اللي نرسلها لـ {partner_name}، حسب الملحق أ."),
   Term: bi("1 year from {start_date}. Renews for the same term unless either side gives notice.", "سنة من {start_date}، ويتجدد لنفس المدة إلا إذا أشعر أحد الطرفين."),
@@ -1612,6 +1639,7 @@ const PARTNER_PH = ["{partner_name}", "{cr_number}", "{price_list}", "{discount}
 const INSURER_PH = ["{insurer_name}", "{cchi_licence}", "{discount}", "{copay}", "{preauth_rule}", "{start_date}"]
 
 export const TEMPLATE_LIBRARY: ContractTemplate[] = [
+  ...STAFF_TEMPLATES,
   {
     id: "partner-reference-lab",
     kind: "partner",
@@ -1745,8 +1773,10 @@ export type PartyCandidate = Party & {
   cchiLicence?: string
   /** Who signs for the company when it isn't the contact (insurers: the network director). */
   signatory?: { initials: string; name: Bi; role: Bi; mobile: string; nationalId: string; female?: boolean }
-  /** Papers on file that New contract attaches (price list, accreditation). */
+  /** Papers on file that New contract attaches (price list, accreditation; staff: SCFHS licence, offer letter). */
   papers?: BillDocument[]
+  /** Staff: the clinic key they work in (Clinics core entity). */
+  clinic?: string
 }
 
 /** A partner from the shared partner record (lib/mock/partners), with who they sign through. */
@@ -1763,6 +1793,8 @@ const fromOrg = (o: PartnerOrg, extra: Omit<PartyCandidate, keyof Party | "id"> 
 })
 
 export const PARTY_CANDIDATES: Record<ContractKind, PartyCandidate[]> = {
+  // Employees come from the shared staff roster (staff-roster.ts · partyCandidates), never a Billing-only list.
+  staff: [],
   partner: [
     fromOrg(PARTNER_ORGS.alborg, {
       contact: { name: bi("Majed Al-Ghamdi", "ماجد الغامدي"), role: bi("CEO", "الرئيس التنفيذي"), mobile: "+966 55 310 2290" },

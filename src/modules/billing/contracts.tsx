@@ -15,17 +15,21 @@ import { CONTRACTS, type Contract, type ContractKind } from "./data"
 import { contractCounts } from "./counts"
 import { contractHref, newContractHref, TEMPLATES_HREF } from "./href"
 import { ContractStatusBadge, InitialsAvatar, KindChip, Latin, SignatureDots, ltrRun, useShowMore } from "./parts"
-import { billCan, canDraft } from "./roles"
+import { billCan, canDraft, DEMO_DOCTOR_KEY, type BillRole } from "./roles"
 import { contractStatus, daysLeft, signedCount, toSign } from "./rules"
 import { useAllContracts, useBillRole, useContracts } from "./store"
 import { usePublishListView } from "./list-view"
 import { useBillText } from "./text"
 
 export type ContractFilter = "all" | ContractKind | "toSign"
-const FILTERS: ContractFilter[] = ["all", "partner", "insurer", "toSign"]
-const FILTERS_COMPACT: ContractFilter[] = ["all", "partner", "insurer", "toSign"]
-const PAGE_WIDE = 8
+const FILTERS: ContractFilter[] = ["all", "staff", "partner", "insurer", "toSign"]
+const PAGE_WIDE = 11
 const PAGE_COMPACT = 6
+
+/** Contracts a role may open: doctors only their own (party = their roster key); everyone else all. */
+export function visibleContracts(list: Contract[], role: BillRole) {
+  return role === "doctor" ? list.filter((c) => c.party.ref === DEMO_DOCTOR_KEY) : list
+}
 
 export const inContractFilter = (c: Contract, f: ContractFilter) => f === "all" || (f === "toSign" ? toSign(contractStatus(c)) : c.kind === f)
 
@@ -67,21 +71,23 @@ function RowAction({ c, onSign }: { c: Contract; onSign: (no: string) => void })
 }
 
 /**
- * Widget / Bill Contracts: "Contracts" · "Partners and insurers · signed with Nafath" · Templates; search + filter
- * (All 26 · Partners 17 · Insurers 9 · To sign 3); table Contract · Party (avatar + role) · Type chip ·
- * Period · Signed (dots + "1 of 2") · Status · action (Sign / Open / Renew). "Waiting for you" rows are tinted warning.
- * Compact: card list, 4 filters, "Show 58 more".
+ * Widget / Bill Contracts: "Contracts" · "Staff, partners and insurers · signed with Nafath" · Templates; search +
+ * filter (All 64 · Staff 38 · Partners 17 · Insurers 9 · To sign 4); table Contract · Party (avatar + role) · Type chip
+ * (Staff violet) · Period · Signed (dots + "1 of 2") · Status · action (Sign / Open / Renew). "Waiting for you" rows are
+ * tinted warning. Compact: card list, the same filters (scrolling), "Show more". Doctors see only their own contract.
  */
 export function ContractsList({ onSign }: { onSign: (no: string) => void }) {
   const t = useTranslations("billing.contracts")
-  const all = useContracts()
-  const listed = useAllContracts()
+  const role = useBillRole()
+  const all = visibleContracts(useContracts(), role)
+  const listed = visibleContracts(useAllContracts(), role)
+  const own = role === "doctor"
   const [query, setQuery] = React.useState("")
   const [filter, setFilter] = React.useState<ContractFilter>("all")
   usePublishListView("contracts", { filter, query: query.trim() })
   const { extra, more } = useShowMore(`${filter}|${query.trim()}`)
   const c = contractCounts(all)
-  const count = (f: ContractFilter) => (f === "all" ? c.all : f === "toSign" ? c.toSign : c[f])
+  const count = (f: ContractFilter) => (own ? all.filter((x) => inContractFilter(x, f)).length : f === "all" ? c.all : f === "toSign" ? c.toSign : c[f])
   const q = query.trim().toLowerCase()
   const matches = (x: Contract) => !q || [x.no, x.party.name.en, x.party.role.en].some((v) => v.toLowerCase().includes(q)) || [x.party.name.ar, x.party.role.ar].some((v) => v.includes(query.trim()))
   const rows = listed.filter((x) => matches(x) && inContractFilter(x, filter)).sort(byPriority)
@@ -99,12 +105,14 @@ export function ContractsList({ onSign }: { onSign: (no: string) => void }) {
           </h2>
           <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
         </div>
-        <Button variant="outline" size="sm" asChild>
-          <Link href={TEMPLATES_HREF}>
-            <Icon name="note-2" size={24} />
-            {t("templates")}
-          </Link>
-        </Button>
+        {!own && (
+          <Button variant="outline" size="sm" asChild>
+            <Link href={TEMPLATES_HREF}>
+              <Icon name="note-2" size={24} />
+              {t("templates")}
+            </Link>
+          </Button>
+        )}
       </header>
 
       <div className="flex flex-col gap-2 @4xl/ct:flex-row @4xl/ct:items-center">
@@ -125,14 +133,16 @@ export function ContractsList({ onSign }: { onSign: (no: string) => void }) {
           className="hidden @4xl/ct:ms-auto @4xl/ct:flex *:h-6"
           options={FILTERS.map((f) => ({ value: f, label: label(f) }))}
         />
-        <Segmented
-          size="sm"
-          value={FILTERS_COMPACT.includes(filter) ? filter : "all"}
-          onValueChange={setFilter}
-          aria-label={t("filter.label")}
-          className="*:h-6 *:flex-1 @4xl/ct:hidden"
-          options={FILTERS_COMPACT.map((f) => ({ value: f, label: label(f) }))}
-        />
+        <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] @4xl/ct:hidden">
+          <Segmented
+            size="sm"
+            value={filter}
+            onValueChange={setFilter}
+            aria-label={t("filter.label")}
+            className="w-max min-w-full *:h-6 *:flex-1"
+            options={FILTERS.map((f) => ({ value: f, label: label(f) }))}
+          />
+        </div>
       </div>
 
       {rows.length === 0 ? (

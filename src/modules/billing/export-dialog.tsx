@@ -15,7 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { BILL_TODAY, CENTER, insurerOf, type Claim, type Contract, type Invoice } from "./data"
 import { inClaimFilter, type ClaimFilter } from "./claims"
-import { inContractFilter, type ContractFilter } from "./contracts"
+import { inContractFilter, visibleContracts, type ContractFilter } from "./contracts"
 import { claimCounts, contractCounts, invoiceCounts } from "./counts"
 import { useListView } from "./list-view"
 import { formatMoney } from "./money"
@@ -55,8 +55,8 @@ export function ExportDialog({ initial, onOpenChange }: { initial: ExportWhat; o
   const invoicesAll = useAllInvoices()
   const invoices = useInvoices()
   const claims = useClaims()
-  const contractsAll = useAllContracts()
-  const contracts = useContracts()
+  const contractsAll = visibleContracts(useAllContracts(), role)
+  const contracts = visibleContracts(useContracts(), role)
   const batchSent = useBatchSent()
   const views = { invoices: useListView("invoices"), claims: useListView("claims"), contracts: useListView("contracts") }
   const allowed: ExportWhat[] = (["summary", "invoices", "claims", "contracts"] as ExportWhat[]).filter((w) =>

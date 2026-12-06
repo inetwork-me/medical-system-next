@@ -1,7 +1,7 @@
 /*
- * The rest of November behind the drawn rows: the lists say "Showing 8 of 214 invoices" and "8 of 26 contracts", and
+ * The rest of November behind the drawn rows: the lists say "Showing 8 of 214 invoices" and "11 of 64 contracts", and
  * Show more pages through these. Generated deterministically (same rows every load) to match the module's aggregates
- * exactly — OTHER_INVOICES (7 unpaid · 3 partly paid · 194 paid · 1 refunded) and OTHER_CONTRACTS (12 partners incl.
+ * exactly — OTHER_INVOICES (7 unpaid · 3 partly paid · 194 paid · 1 refunded) and OTHER_CONTRACTS (35 staff · 12 partners incl.
  * Gulf Medical Supplies' CTR-25-097 · 6 insurers; 1 waiting for the other side, 1 ending) — so filters, counters and
  * pages agree. The counts
  * keep using the aggregates; these records exist so the rows can be listed, opened and acted on.
@@ -26,6 +26,7 @@ import {
 } from "./data"
 import { round2 } from "./money"
 import { copayRuleFor, invoiceStatus, totals } from "./rules"
+import { archiveEmployee } from "./staff-data"
 
 const bi = (en: string, ar: string): Bi => ({ en, ar })
 const pad = (n: number, w: number) => String(n).padStart(w, "0")
@@ -184,6 +185,8 @@ const initialsOf = (en: string) => {
 }
 
 const SOURCE: Record<ContractKind, Contract> = {
+  // Dr. Ahmed Zaki's employment contract (CTR-25-071), signed by both sides.
+  staff: CONTRACTS.find((c) => c.kind === "staff" && c.no === "CTR-25-071")!,
   partner: CONTRACTS.find((c) => c.kind === "partner" && c.no === "CTR-26-022")!,
   insurer: CONTRACTS.find((c) => c.kind === "insurer")!,
 }
@@ -199,7 +202,9 @@ function olderContract(kind: ContractKind, i: number, no: string, state: "signed
   const [en, ar, role] = kind === "partner" ? PARTNERS[i % PARTNERS.length] : [...INSURERS_X[i % INSURERS_X.length], bi("Insurer", "شركة تأمين")]
   const party: Contract["party"] = org
     ? { initials: org.initials, name: org.name, short: org.short, role: org.role, cr: org.cr, city: org.city, ref: org.id }
-    : { initials: initialsOf(en), name: bi(en, ar), role, cr: `1010${pad((kind === "partner" ? 300000 : 200000) + i * 4111, 6)}`, city: bi("Riyadh", "الرياض") }
+    : kind === "staff"
+      ? archiveEmployee(i)
+      : { initials: initialsOf(en), name: bi(en, ar), role, cr: `1010${pad((kind === "partner" ? 300000 : 200000) + i * 4111, 6)}`, city: bi("Riyadh", "الرياض") }
   // Signed Jul–Dec 2025 for 2 years, so they all run past Rawabi's 30 Jun 2027 (the design's renewals list); the one
   // ending is Saudi German Hospital (15 Feb 2027, inside the 90-day window); waiting ones start next year.
   const month = pad(7 + (i % 6), 2)
@@ -219,6 +224,7 @@ function olderContract(kind: ContractKind, i: number, no: string, state: "signed
     no,
     kindDetail: org ? bi(org.role.en.toLowerCase(), org.role.ar) : kind === "partner" ? bi(role.en.toLowerCase(), role.ar) : src.kindDetail,
     party,
+    ...(kind === "staff" && src.terms.staff ? { department: undefined, terms: { ...src.terms, staff: { ...src.terms.staff, jobTitle: party.role } } } : {}),
     start,
     end,
     signers: ordered,
@@ -237,12 +243,16 @@ function buildContracts(): Contract[] {
   const taken = new Set([...CONTRACTS.map((c) => c.no), GULF.contract, SGH.contract])
   const nos: string[] = []
   // Gulf Medical's and Saudi German Hospital's contracts are two of the partners; the rest are numbered down from CTR-25-120.
-  const others = OTHER_CONTRACTS.partner - 2 + OTHER_CONTRACTS.insurer
+  const others = OTHER_CONTRACTS.staff + OTHER_CONTRACTS.partner - 2 + OTHER_CONTRACTS.insurer
   for (let n = 120; nos.length < others && n > 0; n--) {
     const no = `CTR-25-${pad(n, 3)}`
     if (!taken.has(no)) nos.push(no)
   }
-  const kinds: ContractKind[] = [...Array<ContractKind>(OTHER_CONTRACTS.partner - 2).fill("partner"), ...Array<ContractKind>(OTHER_CONTRACTS.insurer).fill("insurer")]
+  const kinds: ContractKind[] = [
+    ...Array<ContractKind>(OTHER_CONTRACTS.staff).fill("staff"),
+    ...Array<ContractKind>(OTHER_CONTRACTS.partner - 2).fill("partner"),
+    ...Array<ContractKind>(OTHER_CONTRACTS.insurer).fill("insurer"),
+  ]
   // Interleave the types so pages mix them; the first partner waits for the other side.
   const order = kinds.map((k, i) => [k, i] as const).sort((a, b) => ((a[1] * 7) % kinds.length) - ((b[1] * 7) % kinds.length))
   let waiting = OTHER_CONTRACTS.awaitingThem
@@ -258,5 +268,5 @@ export const ARCHIVE_CONTRACTS: Contract[] = buildContracts()
 // Dev check: the generated contracts must match the aggregates.
 if (process.env.NODE_ENV !== "production") {
   const n = (k: ContractKind) => ARCHIVE_CONTRACTS.filter((c) => c.kind === k).length
-  if (n("partner") !== OTHER_CONTRACTS.partner || n("insurer") !== OTHER_CONTRACTS.insurer) console.warn("[billing] archive contracts don't match OTHER_CONTRACTS")
+  if (n("staff") !== OTHER_CONTRACTS.staff || n("partner") !== OTHER_CONTRACTS.partner || n("insurer") !== OTHER_CONTRACTS.insurer) console.warn("[billing] archive contracts don't match OTHER_CONTRACTS")
 }

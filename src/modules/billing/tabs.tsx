@@ -65,9 +65,15 @@ function NewInvoiceButton() {
 function NewContractButton({ label = "newContract" }: { label?: "newContract" | "newAgreement" }) {
   const t = useTranslations("billing.actions")
   const role = useBillRole()
-  // New agreement → Insurer; New contract → Partner, or Insurer when the role only drafts insurer agreements.
+  // New agreement → Insurer; New contract → Partner, or the first type this role drafts (HR: Staff).
   const kind =
-    label === "newAgreement" ? billCan(role, "draftInsurer") && "insurer" : billCan(role, "draftPartner") ? "partner" : billCan(role, "draftInsurer") && "insurer"
+    label === "newAgreement"
+      ? billCan(role, "draftInsurer") && "insurer"
+      : billCan(role, "draftPartner")
+        ? "partner"
+        : billCan(role, "draftStaff")
+          ? "staff"
+          : billCan(role, "draftInsurer") && "insurer"
   if (!kind) return null
   if (!isTabEnabled("billing", "contracts")) return null
   return (

@@ -15,18 +15,21 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import type { Bi } from "@/lib/mock/bi"
-import { CENTER, CLAUSE_LIBRARY, PARTY_CANDIDATES, type ContractKind, type LibraryClause, type PartyCandidate } from "./data"
+import { CENTER, CLAUSE_LIBRARY, type ContractKind, type LibraryClause, type PartyCandidate } from "./data"
+import { partyCandidates } from "./staff-roster"
 import { InitialsTile, ltrRun } from "./parts"
 import { useBillText } from "./text"
 
 /* ------------------------------------------------------------------ shared */
 
-/** "Reference lab · CR 1010234567 · Riyadh" / "CCHI licence 44 · Al Khobar". */
+/** "Consultant pediatrician · SCFHS 22RM0417" / "Reference lab · CR 1010234567 · Riyadh" / "CCHI licence 44 · Al Khobar". */
 export function usePartyLine() {
   const t = useTranslations("billing.newContract")
   const { b } = useBillText()
   return (p: PartyCandidate, { short }: { short?: boolean } = {}) =>
-    p.cchiLicence
+    p.kind === "employee"
+      ? t("employeeLine", { role: b(p.role), licence: ltrRun(p.licence?.no ?? "—") })
+      : p.cchiLicence
       ? short
         ? t("insurerLineShort", { licence: ltrRun(p.cchiLicence), city: p.city ? b(p.city) : "" })
         : t("insurerLine", { role: b(p.role), licence: ltrRun(p.cchiLicence), city: p.city ? b(p.city) : "" })
@@ -47,19 +50,18 @@ const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim()
 
 /* ------------------------------------------------------------------ Choose party */
 
-/** Which candidates match: name (both languages), role, CR or CCHI licence. */
+/** Which candidates match: name (both languages), role, CR, CCHI licence, national ID or SCFHS number. */
 export function matchParties(kind: ContractKind, query: string) {
   const q = norm(query)
-  if (!q) return PARTY_CANDIDATES[kind]
-  return PARTY_CANDIDATES[kind].filter((c) =>
-    [c.name.en, c.name.ar, c.role.en, c.role.ar, c.cr, c.cchiLicence].some((v) => v && norm(v).includes(q))
-  )
+  const all = partyCandidates(kind)
+  if (!q) return all
+  return all.filter((c) => [c.name.en, c.name.ar, c.role.en, c.role.ar, c.cr, c.cchiLicence, c.nationalId, c.licence?.no].some((v) => v && norm(v).includes(q)))
 }
 
 /**
- * Choose party · Partner / Insurer (✕ on the selected party card, or the empty party field): search, radio result
- * cards (partner: initials tile + CR; insurer: initials tile + CCHI licence) and
- * the hint. "Use this …" closes the dialog and swaps the party.
+ * Choose party · Staff / Partner / Insurer (✕ on the selected party card, or the empty party field): search, radio
+ * result cards (employee: initials tile + job + SCFHS, from the shared staff roster; partner: initials tile + CR;
+ * insurer: initials tile + CCHI licence; the roster list scrolls after three) and the hint. "Use this …" closes the dialog and swaps the party.
  */
 export function ChoosePartyDialog({
   kind,
@@ -118,7 +120,12 @@ export function ChoosePartyDialog({
         />
       </Field>
       {results.length ? (
-        <RadioGroupPrimitive.Root value={value ?? ""} onValueChange={setPicked} className="flex flex-col gap-2" aria-label={t(`title.${kind}`)}>
+        <RadioGroupPrimitive.Root
+          value={value ?? ""}
+          onValueChange={setPicked}
+          className={cn("flex flex-col gap-2", kind === "staff" && "-m-1 max-h-[244px] overflow-y-auto p-1")}
+          aria-label={t(`title.${kind}`)}
+        >
           {results.map((c) => (
             <RadioGroupPrimitive.Item
               key={c.id}

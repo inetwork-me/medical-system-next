@@ -1,6 +1,7 @@
 import type { Bi } from "@/lib/mock/bi"
 import { CENTER, type Clause, type Contract } from "./data"
 import { formatMoney } from "./money"
+import { probationPhrase, staffClauses } from "./staff-terms"
 
 /*
  * Contract templates: the clause text each kind of contract prints, filled from the contract's own terms. Only
@@ -24,13 +25,14 @@ const dateAr = (iso: string) =>
   new Intl.DateTimeFormat("ar", { day: "numeric", month: "long", year: "numeric", numberingSystem: "latn", calendar: "gregory" }).format(new Date(`${iso}T12:00`))
 
 function termText(c: Contract): Bi {
+  const probation = c.terms.staff ? probationPhrase(c.terms.staff) : bi("", "")
   const { years, months } = yearsBetween(c.start, c.end)
   const en = years >= 1 && months % 12 === 0 ? `${years === 1 ? "1 year" : `${years} years`}` : `${months} months`
   const ar = years >= 1 && months % 12 === 0 ? (years === 1 ? "سنة" : years === 2 ? "سنتين" : `${years} سنوات`) : `${months} شهر`
   const renew = c.autoRenew
   return bi(
-    `${en} from ${dateEn(c.start)}.${renew ? " Renews for the same term unless either side gives notice." : ""}`,
-    `${ar} من ${dateAr(c.start)}.${renew ? " يتجدد لنفس المدة إلا إذا أشعر أحد الطرفين." : ""}`
+    `${en} from ${dateEn(c.start)}${probation.en}.${renew ? " Renews for the same term unless either side gives notice." : ""}`,
+    `${ar} من ${dateAr(c.start)}${probation.ar}.${renew ? " يتجدد لنفس المدة إلا إذا أشعر أحد الطرفين." : ""}`
   )
 }
 
@@ -104,6 +106,7 @@ export function clausesOf(c: Contract): Clause[] {
     ...c.clauses.filter((x) => texts[x.key] && !skip.includes(x.key)).map((x) => ({ ...x, text: texts[x.key] })),
     ...c.clauses.filter((x) => x.key.startsWith("custom-") || x.key.startsWith("lib-")),
   ]
+  if (c.kind === "staff" && c.terms.staff) return staffClauses(c, termText(c))
   if (c.kind === "partner" && c.terms.partner) return partnerClauses(c)
   if (c.kind === "insurer" && c.terms.insurer) return [...insurerClauses(c), ...optional(INSURER_OPTIONAL)]
   return c.clauses

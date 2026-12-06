@@ -50,6 +50,8 @@ export const ROLE_LABEL: Record<BillRole, Bi> = {
   finance: { en: "finance", ar: "المالية" },
   lead: { en: "billing lead", ar: "مسؤول الفوترة" },
   signatory: { en: "management", ar: "الإدارة" },
+  hr: { en: "HR", ar: "الموارد البشرية" },
+  doctor: { en: "doctor", ar: "طبيب" },
 }
 
 /** "Nora" from "Nora Al-Fahad" (the toast names the requester by first name). */

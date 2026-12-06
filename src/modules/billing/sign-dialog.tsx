@@ -14,7 +14,9 @@ import { Input } from "@/components/ui/input"
 import { BILL_NOW, CENTER, type Contract } from "./data"
 import { KvBox, Strip } from "./claim-dialogs"
 import { NafathApproval, NafathOutcome, useNafathSigning } from "@/components/signing/nafath-signing"
+import { formatMoney } from "./money"
 import { arabicLam, ltrRun, shortPricing } from "./parts"
+import { monthlyPay } from "./staff-terms"
 import { billCan } from "./roles"
 import { canSignNow, insurerFromContract, maskId, nextSigner, pdfHashOf, signContract } from "./rules"
 import { clausesOf } from "./templates"
@@ -120,7 +122,8 @@ export function SignDialog({ contractNo, onOpenChange, initialStep }: { contract
         </span>,
       ])
     rows.push([t("term"), term(c)])
-    if (c.terms.partner) rows.push([t("pricing"), <bdi key="p">{shortPricing(b(c.terms.partner.pricing))}</bdi>])
+    if (c.terms.staff) rows.push([t("pay"), t("payValue", { amount: formatMoney(monthlyPay(c.terms.staff), locale, { whole: true }) })])
+    else if (c.terms.partner) rows.push([t("pricing"), <bdi key="p">{shortPricing(b(c.terms.partner.pricing))}</bdi>])
 
     return (
       <ResponsiveDialog

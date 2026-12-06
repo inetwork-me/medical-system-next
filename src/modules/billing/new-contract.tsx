@@ -17,15 +17,12 @@ import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Switch } from "@/components/ui/switch"
 import {
   BILL_TODAY,
   CENTER,
   CLASS_OPTIONS,
   CLAUSES,
   centerSigner,
-  PARTY_CANDIDATES,
   PREAUTH_RULES,
   PRICE_LISTS,
   PRICING_OPTIONS,
@@ -47,6 +44,22 @@ import { Strip } from "./claim-dialogs"
 import { AddClausesDialog, AddSignerDialog, ChoosePartyDialog, useOrdinal, usePartyLine, type AddedClause, type ExtraSigner } from "./contract-dialogs"
 import { publishedTemplates, templateById, useTemplates } from "./templates-store"
 import { useBillText } from "./text"
+import { Card, NumberInput, Row, SelectField, SwitchRow, useDates } from "./contract-form-parts"
+import { partyCandidates } from "./staff-roster"
+import {
+  BLANK_STAFF,
+  EmployeeFields,
+  PaySection,
+  StaffTermsFields,
+  employeeSigner,
+  staffContractParts,
+  staffSample,
+  staffTemplateDefaults,
+  useClinicName,
+  useStaffSummary,
+  validateStaff,
+  type StaffFields,
+} from "./staff-form"
 
 /* ------------------------------------------------------------------ form model */
 
@@ -54,10 +67,10 @@ import { useBillText } from "./text"
 type ClauseRow = { key: string; title: { en: string; ar: string }; on: boolean; custom?: boolean; text?: { en: string; ar: string } }
 
 /**
- * One form for both contract types (partner, insurer). Fields the types share (dates, Nafath) keep their values when the type
+ * One form for the three contract types (staff, partner, insurer). Fields the types share (dates, Nafath) keep their values when the type
  * switches; the party, terms, clauses, papers and the type-only fields reset to the new type's template.
  */
-export type ContractForm = {
+export type ContractForm = StaffFields & {
   kind: ContractKind
   partyId: string | null
   /** "" = the party's registered contact, worded in the reader's language. */
@@ -110,6 +123,7 @@ const INSURER_PAPERS: BillDocument[] = [
 
 /** "Filled from the template": the terms each template starts with (the drawn values). */
 function templateDefaults(kind: ContractKind, template: string, locale = "en"): Partial<ContractForm> {
+  if (kind === "staff") return staffTemplateDefaults(template, locale)
   if (kind === "insurer")
     return { autoRenew: true, noticeDays: 90, priceList: "pl-2027", discount: "12", insurerPays: 45, copay: "20", cap: "100", classes: "all", preauth: "over500-dental", nphies: true }
   return {
@@ -121,21 +135,24 @@ function templateDefaults(kind: ContractKind, template: string, locale = "en"): 
   }
 }
 
-/** Default term length per type: insurer agreements 2 years, partners 1 year. */
+/** Default term length per type: employment and insurer agreements 2 years, partners 1 year. */
 const termMonths = (kind: ContractKind) => (kind === "partner" ? 12 : 24)
 
 const clauseRows = (kind: ContractKind): ClauseRow[] =>
-  CLAUSES[kind].map((c) => ({ key: c.key, title: { ...c.title }, on: !["nonCompete", "pricesPrivate"].includes(c.key) }))
+  CLAUSES[kind].map((c) => ({ key: c.key, title: { ...c.title }, on: !["nonCompete", "pricesPrivate", "noPrivate"].includes(c.key) }))
 
 /**
  * New contract · Partner as drawn (design v9.3): Delta Medical Labs, Rami Al-Sayed (CEO) signs first, 1 Jan – 31 Dec 2027,
  * their price list and CAP accreditation attached. Applies when the form opens on the reference lab template.
  */
 function partnerSample(): Partial<ContractForm> {
-  const delta = PARTY_CANDIDATES.partner.find((p) => p.id === "co-deltalabs")
+  const delta = findCandidate("partner", "co-deltalabs")
   if (!delta) return {}
   return { partyId: delta.id, mobile: delta.contact?.mobile ?? delta.mobile, start: "2027-01-01", end: "2027-12-31", papers: delta.papers ?? [], signers: ["party", "center"] }
 }
+
+/** Partner and insurer candidates come from Billing; employees from the shared staff roster (staff-roster). */
+const findCandidate = (kind: ContractKind, id: string | null) => (id ? partyCandidates(kind).find((p) => p.id === id) : undefined)
 
 export function blankForm(kind: ContractKind, locale = "en", template?: string): ContractForm {
   const tpl = template && templateById(template)?.kind === kind ? template : publishedTemplates(kind)[0]?.id ?? ""
@@ -165,8 +182,10 @@ export function blankForm(kind: ContractKind, locale = "en", template?: string):
     signers: ["center"],
     extras: [],
     nafath: true,
+    ...BLANK_STAFF,
     ...templateDefaults(kind, tpl, locale),
     ...(kind === "partner" && tpl === "partner-reference-lab" ? partnerSample() : {}),
+    ...(kind === "staff" ? staffSample(tpl, findCandidate("staff", "emp-saud")) : {}),
   }
 }
 
@@ -176,7 +195,7 @@ export function switchKind(f: ContractForm, kind: ContractKind, locale = "en"): 
   return { ...blankForm(kind, locale), start: f.start, end: f.end, nafath: f.nafath }
 }
 
-const candidateOf = (f: Pick<ContractForm, "kind" | "partyId">): PartyCandidate | undefined => PARTY_CANDIDATES[f.kind].find((p) => p.id === f.partyId)
+const candidateOf = (f: Pick<ContractForm, "kind" | "partyId">): PartyCandidate | undefined => findCandidate(f.kind, f.partyId)
 
 /** "Majed Al-Ghamdi · CEO": what the user typed, else the party's registered contact in the reader's language. */
 export function contactText(f: Pick<ContractForm, "kind" | "partyId" | "contactName">, b: (v: { en: string; ar: string }) => string) {
@@ -206,13 +225,16 @@ type ErrorKey =
   | "copay"
   | "preauth"
   | "signers"
+  | "clinic"
+  | "basic"
+  | "hours"
 type Errors = Partial<Record<ErrorKey, true>>
 
 /** Required fields per type; Save draft needs only a party to name it. */
 export function validate(f: ContractForm): Errors {
   const e: Errors = {}
   if (!f.partyId) e.party = true
-  if (!f.contactName.trim() && !candidateOf(f)?.contact) e.contact = true
+  if (f.kind !== "staff" && !f.contactName.trim() && !candidateOf(f)?.contact) e.contact = true
   if (!mobileOk(f.mobile)) e.mobile = true
   if (!f.template) e.template = true
   if (!f.start) e.starts = true
@@ -224,6 +246,7 @@ export function validate(f: ContractForm): Errors {
     if (f.copay === "" || toNum(f.copay) > 100) e.copay = true
     if (!f.preauth) e.preauth = true
   }
+  if (f.kind === "staff") Object.assign(e, validateStaff(f))
   if (!(f.signers.includes("party") && f.signers.includes("center"))) e.signers = true
   return e
 }
@@ -235,10 +258,11 @@ export function nextContractNo(list: Contract[]) {
   return `CTR-${yy}-${String(max + 1).padStart(3, "0")}`
 }
 
-/** Who signs for the other side: the partner's contact, or the insurer's signatory (network director). */
+/** Who signs for the other side: the employee, the partner's contact, or the insurer's signatory (network director). */
 function partySignerOf(f: ContractForm): Omit<Signer, "order"> | undefined {
   const p = candidateOf(f)
   if (!p) return undefined
+  if (p.kind === "employee") return employeeSigner(p, f.mobile)
   if (p.signatory)
     return {
       initials: p.signatory.initials,
@@ -285,11 +309,13 @@ function extraSigner(f: ContractForm, x: ExtraSigner, order: number): Signer {
 }
 
 /** The form as a Contract (draft or sent): stores the template id + the published version it was made from. */
-export function buildContract(f: ContractForm, no: string, sent: boolean): Contract {
+export function buildContract(f: ContractForm, no: string, sent: boolean, department?: { en: string; ar: string }): Contract {
   const p = candidateOf(f)!
+  const staff = f.kind === "staff" ? staffContractParts(f, p, department) : undefined
   const tpl = templateById(f.template)
   const published = tpl?.versions.find((v) => v.status === "published")?.version ?? 1
-  const kindDetail = {
+  const kindDetail = staff?.kindDetail ?? {
+    staff: { en: "employment", ar: "عقد عمل" },
     partner: { en: p.role.en.toLowerCase(), ar: p.role.ar },
     insurer: { en: "provider agreement", ar: "اتفاقية مقدم خدمة" },
   }[f.kind]
@@ -310,17 +336,19 @@ export function buildContract(f: ContractForm, no: string, sent: boolean): Contr
     no,
     kind: f.kind,
     kindDetail,
-    party: { initials: p.initials, name: p.name, short: p.short, role: p.role, cr: p.cr, city: p.city, ref: p.ref, contact: p.contact ? { ...p.contact, mobile: f.mobile } : undefined },
+    party: staff?.party ?? { initials: p.initials, name: p.name, short: p.short, role: p.role, cr: p.cr, city: p.city, ref: p.ref, contact: p.contact ? { ...p.contact, mobile: f.mobile } : undefined },
+    department: staff?.department,
     template: f.template,
     templateVersion: published,
     version: 1,
     draftedAt: BILL_TODAY,
-    draftedBy: currentUser()?.key ?? "abeer",
+    draftedBy: currentUser()?.key ?? (f.kind === "staff" ? "nora" : "abeer"),
     start: f.start,
     end: f.end,
     autoRenew: f.autoRenew,
     noticeDays: f.noticeDays,
     terms: {
+      staff: staff?.terms,
       partner:
         f.kind === "partner"
           ? {
@@ -355,108 +383,15 @@ export function buildContract(f: ContractForm, no: string, sent: boolean): Contr
     locked: false,
     pages: 4,
     verifyCode: `CTR-${no.slice(-3)}X`,
-    events: [{ at: BILL_TODAY, kind: "drafted", who: (currentUser() ?? BILL_USERS.abeer).name }, ...(sent ? [{ at: BILL_TODAY, kind: "sent" as const, who: signers[0]?.name }] : [])],
+    events: [{ at: BILL_TODAY, kind: "drafted", who: (currentUser() ?? BILL_USERS[f.kind === "staff" ? "nora" : "abeer"]).name }, ...(sent ? [{ at: BILL_TODAY, kind: "sent" as const, who: signers[0]?.name }] : [])],
   }
-}
-
-/* ------------------------------------------------------------------ building blocks */
-
-function Card({ title, description, action, children, className }: { title: string; description?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
-  return (
-    <section className={cn("flex flex-col gap-4 rounded-xl border bg-card p-4 @xl/nc:p-6", className)}>
-      <header className="flex items-start gap-3">
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h2 className="text-lg font-semibold text-foreground">{title}</h2>
-          {description && <p className="text-xs text-muted-foreground">{description}</p>}
-        </div>
-        {action}
-      </header>
-      {children}
-    </section>
-  )
-}
-
-const Row = ({ children, three }: { children: React.ReactNode; three?: boolean }) => (
-  <div className={cn("grid gap-4 @xl/nc:gap-3", three ? "@xl/nc:grid-cols-3" : "@xl/nc:grid-cols-2")}>{children}</div>
-)
-
-function SelectField({
-  label,
-  value,
-  onChange,
-  options,
-  required,
-  error,
-  helper,
-}: {
-  label: string
-  value: string
-  onChange: (v: string) => void
-  options: { value: string; label: string }[]
-  required?: boolean
-  error?: string
-  helper?: string
-}) {
-  return (
-    <Field label={label} required={required} error={error} helper={helper}>
-      {(fp) => (
-        <Select value={value} onValueChange={onChange}>
-          <SelectTrigger {...fp} className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map((o) => (
-              <SelectItem key={o.value} value={o.value}>
-                {o.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-    </Field>
-  )
-}
-
-/** A number field: bare value (percent fields carry the unit in the label), or with the currency inside ("SAR 24,000"). */
-function NumberInput({ value, onChange, currency }: { value: string; onChange: (v: string) => void; currency?: boolean }) {
-  const { ar } = useBillText()
-  const unit = currency ? <span className="shrink-0 text-sm text-foreground ltr:-me-1 rtl:-ms-1">{ar ? "ر.س" : "SAR"}</span> : undefined
-  return (
-    <Input
-      inputMode="decimal"
-      value={value}
-      onChange={(e) => onChange(e.target.value.replace(/[^\d.,]/g, ""))}
-      startIcon={!ar ? unit : undefined}
-      end={ar ? unit : undefined}
-      className="tabular-nums"
-    />
-  )
-}
-
-function SwitchRow({ label, hint, checked, onCheckedChange }: { label: string; hint: string; checked: boolean; onCheckedChange: (v: boolean) => void }) {
-  const id = React.useId()
-  return (
-    <div className="flex items-center gap-3 rounded-[10px] border p-3">
-      <label htmlFor={id} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5">
-        <span className="text-sm text-foreground">{label}</span>
-        <span className="text-xs text-muted-foreground">{hint}</span>
-      </label>
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
-    </div>
-  )
-}
-
-function useDates() {
-  const toDate = (iso: string) => (iso ? new Date(`${iso}T12:00`) : undefined)
-  const fromDate = (d: Date | undefined) => (d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` : "")
-  return { toDate, fromDate }
 }
 
 /* ------------------------------------------------------------------ cards */
 
-const KINDS: ContractKind[] = ["partner", "insurer"]
+const KINDS: ContractKind[] = ["staff", "partner", "insurer"]
 
-const KIND_ICON: Record<ContractKind, IconName> = { partner: "briefcase", insurer: "shield-tick" }
+const KIND_ICON: Record<ContractKind, IconName> = { staff: "profile-2user", partner: "briefcase", insurer: "shield-tick" }
 
 /** Contract type radio cards; types the signed-in role can't draft are hidden. */
 function TypeCards({ f, set, role }: { f: ContractForm; set: (k: ContractKind) => void; role: BillRole }) {
@@ -464,7 +399,7 @@ function TypeCards({ f, set, role }: { f: ContractForm; set: (k: ContractKind) =
   const kinds = KINDS.filter((k) => canDraft(role, k))
   return (
     <Card title={t("type")} description={t("typeText")}>
-      <RadioGroupPrimitive.Root value={f.kind} onValueChange={(v) => set(v as ContractKind)} className="grid gap-2.5 @xl/nc:grid-cols-2" aria-label={t("type")}>
+      <RadioGroupPrimitive.Root value={f.kind} onValueChange={(v) => set(v as ContractKind)} className={cn("grid gap-2.5", kinds.length > 2 ? "@3xl/nc:grid-cols-3" : "@xl/nc:grid-cols-2")} aria-label={t("type")}>
         {kinds.map((k) => (
           <RadioGroupPrimitive.Item
             key={k}
@@ -497,13 +432,14 @@ function PartySection({ f, patch, errors }: { f: ContractForm; patch: (p: Partia
   const p = candidateOf(f)
   // Swapping the party keeps the shared fields; the party's own details (contact, mobile, papers on file) follow it.
   const pick = (id: string) => {
-    const c = PARTY_CANDIDATES[f.kind].find((x) => x.id === id)
+    const c = findCandidate(f.kind, id)
     if (!c || id === f.partyId) return
     patch({
       partyId: id,
       contactName: "",
       mobile: c.contact?.mobile ?? c.mobile,
       ...(c.papers ? { papers: c.papers } : {}),
+      ...(c.kind === "employee" && c.clinic ? { clinic: c.clinic } : {}),
       signers: f.signers.includes("party") ? f.signers : ["party", ...f.signers],
     })
   }
@@ -538,14 +474,18 @@ function PartySection({ f, patch, errors }: { f: ContractForm; patch: (p: Partia
         </Field>
       )}
       {choosing && <ChoosePartyDialog kind={f.kind} current={f.partyId} onOpenChange={setChoosing} onPick={pick} />}
-      <Row>
-        <Field label={t("contact")} required error={errors.contact ? te("contact") : undefined}>
-          <Input value={contactText(f, b)} onChange={(e) => patch({ contactName: e.target.value })} />
-        </Field>
-        <Field label={t("mobile")} required error={errors.mobile ? te("mobile") : undefined}>
-          <Input dir="ltr" inputMode="tel" value={f.mobile} onChange={(e) => patch({ mobile: e.target.value })} startIcon={<Icon name="call" size={20} className="text-muted-foreground" />} />
-        </Field>
-      </Row>
+      {f.kind === "staff" ? (
+        <EmployeeFields f={f} patch={patch} errors={errors} />
+      ) : (
+        <Row>
+          <Field label={t("contact")} required error={errors.contact ? te("contact") : undefined}>
+            <Input value={contactText(f, b)} onChange={(e) => patch({ contactName: e.target.value })} />
+          </Field>
+          <Field label={t("mobile")} required error={errors.mobile ? te("mobile") : undefined}>
+            <Input dir="ltr" inputMode="tel" value={f.mobile} onChange={(e) => patch({ mobile: e.target.value })} startIcon={<Icon name="call" size={20} className="text-muted-foreground" />} />
+          </Field>
+        </Row>
+      )}
     </Card>
   )
 }
@@ -559,7 +499,8 @@ function TermsSection({ f, patch, errors }: { f: ContractForm; patch: (p: Partia
   const tpl = templateById(f.template)
   const days = (ns: number[], key: "payWithinValue" | "claimValue") => ns.map((n) => ({ value: String(n), label: t(key, { n }) }))
   const templateOptions = publishedTemplates(f.kind).map((x) => ({ value: x.id, label: `${b(x.name)} · ${t("versionShort", { v: x.versions.find((v) => v.status === "published")?.version ?? 1 })}` }))
-  const description = tpl?.basis ? t("termsBasis", { basis: b(tpl.basis) }) : t("termsText")
+  // Staff shows "Filled from the template · you can edit" as drawn; the law it follows is on the template page.
+  const description = tpl?.basis && f.kind !== "staff" ? t("termsBasis", { basis: b(tpl.basis) }) : t("termsText")
   const dates = (
     <Row>
       <Field label={t("starts")} required error={errors.starts ? te("starts") : undefined}>
@@ -583,6 +524,8 @@ function TermsSection({ f, patch, errors }: { f: ContractForm; patch: (p: Partia
 
   return (
     <Card title={t("terms")} description={description}>
+      {f.kind === "staff" && <StaffTermsFields f={f} patch={patch} errors={errors} template={template} />}
+
       {f.kind === "partner" && (
         <>
           <Row>
@@ -755,7 +698,7 @@ function PapersSection({ f, patch }: { f: ContractForm; patch: (p: Partial<Contr
   }
   // "ends Mar 2028" — the month and year an expiring paper (licence, certificate) runs out.
   const endsOn = (iso: string) => t("paperEnds", { date: date(iso).replace(/^\d+\s/, "") })
-  const description = f.kind === "insurer" && p ? t("papersInsurer", { insurer: b(p.short ?? p.name) }) : t("papersText")
+  const description = f.kind === "insurer" && p ? t("papersInsurer", { insurer: b(p.short ?? p.name) }) : t(f.kind === "staff" ? "papersStaff" : "papersText")
   return (
     <Card title={t("papers")} description={description}>
       {f.papers.length > 0 && (
@@ -852,7 +795,9 @@ function SignersSection({ f, patch, errors }: { f: ContractForm; patch: (p: Part
           const initials = isParty ? party!.initials : x ? initialsOf(x.name) : signer.initials
           const line = x
             ? extraLine(x)
-            : isParty
+            : isParty && p!.kind === "employee"
+              ? t("employeeSigner", { role: b(party!.role), mobile: ltrRun(party!.mobile || "—") })
+              : isParty
               ? t("signerLine", {
                   org: b(p!.short ?? p!.name),
                   role: p!.signatory ? b(p!.signatory.role) : (contactText(f, b).split(" · ")[1] ?? b(p!.contact?.role ?? p!.role)),
@@ -923,6 +868,7 @@ function SignersSection({ f, patch, errors }: { f: ContractForm; patch: (p: Part
 export function ContractSummary({ f, className }: { f: ContractForm; className?: string }) {
   const t = useTranslations("billing.newContract.summary")
   const { b, locale } = useBillText()
+  const staffRows = useStaffSummary()
   const p = candidateOf(f)
   const none = t("none")
   const months = f.start && f.end > f.start ? (Number(f.end.slice(0, 4)) - Number(f.start.slice(0, 4))) * 12 + (Number(f.end.slice(5, 7)) - Number(f.start.slice(5, 7))) + 1 : 0
@@ -935,7 +881,9 @@ export function ContractSummary({ f, className }: { f: ContractForm; className?:
   const papers = t("papersValue", { n: f.papers.length })
 
   const rows: [string, React.ReactNode][] =
-    f.kind === "insurer"
+    f.kind === "staff"
+      ? [...staffRows(f, p, months), [t("clauses"), clauses], [t("papers"), papers], [t("signers"), signers]]
+      : f.kind === "insurer"
         ? [
             [t("party.insurer"), p ? b(p.name) : none],
             [t("term"), term],
@@ -981,6 +929,7 @@ export function ContractSummary({ f, className }: { f: ContractForm; className?:
       const name = firstName(b(party.name))
       const g = party.female ? "female" : "male"
       if (f.kind === "insurer") return t("firstInsurer", { name, insurer: b(p.short ?? p.name) })
+      if (f.kind === "staff") return t("firstStaff", { name, g })
       return t("first", { name, g })
     }
     return BILL_USERS[signatoryFor()].id === currentUser()?.id
@@ -1023,7 +972,7 @@ export function useContractForm(kind: ContractKind, initial?: Partial<ContractFo
   return { f, patch, setKind }
 }
 
-/** The form's cards: type → party → terms → (insurer: patient share) → clauses → papers → who signs. */
+/** The form's cards: type → party → terms → (staff: monthly pay · insurer: patient share) → clauses → papers → who signs. */
 export function ContractFormCards({
   f,
   patch,
@@ -1042,6 +991,7 @@ export function ContractFormCards({
       <TypeCards f={f} set={setKind} role={role} />
       <PartySection f={f} patch={patch} errors={errors} />
       <TermsSection f={f} patch={patch} errors={errors} />
+      {f.kind === "staff" && <PaySection f={f} patch={patch} errors={errors} />}
       {f.kind === "insurer" && <ShareSection f={f} patch={patch} errors={errors} />}
       <ClausesSection f={f} patch={patch} />
       <PapersSection f={f} patch={patch} />
@@ -1051,7 +1001,7 @@ export function ContractFormCards({
 }
 
 /**
- * New contract (`/billing/contracts/new?type=partner|insurer[&template=…]`): one page and one form; the type cards
+ * New contract (`/billing/contracts/new?type=staff|partner|insurer[&template=…]`): one page and one form; the type cards
  * switch the type in place (and the URL). Header Back · "Billing / Contracts" — Insurer: "Billing / Insurers", Back to
  * Insurers. Actions Save draft · Send for signature (mobile: a fixed action bar). Desktop: the form beside "Before you
  * send"; tablet and mobile: the card on top. Send names the first signer (sent-for-signature / sent-insurer) and opens
@@ -1067,9 +1017,11 @@ export function NewContractPage() {
   const role = useBillRole()
   const params = useSearchParams()
   const asked = (params.get("type") ?? params.get("kind")) as ContractKind | null
-  const firstAllowed = KINDS.find((k) => canDraft(role, k)) ?? "partner"
+  // No type asked: Partner when the role drafts partner contracts, else its first type (HR: Staff).
+  const firstAllowed = canDraft(role, "partner") ? "partner" : (KINDS.find((k) => canDraft(role, k)) ?? "partner")
   const kind = asked && KINDS.includes(asked) && canDraft(role, asked) ? asked : firstAllowed
   const { f, patch, setKind } = useContractForm(kind, undefined, params.get("template") ?? undefined)
+  const clinicName = useClinicName()
   const [tried, setTried] = React.useState(false)
   const [draftNo, setDraftNo] = React.useState<string | null>(null)
   const errors = tried ? validate(f) : {}
@@ -1092,7 +1044,7 @@ export function NewContractPage() {
       return
     }
     const no = draftNo ?? nextContractNo(getContracts())
-    addContract(buildContract(f, no, false))
+    addContract(buildContract(f, no, false, clinicName(f.clinic)))
     setDraftNo(no)
     toast.success(t("draftToast"), { description: t("draftToastText") })
   }
@@ -1105,10 +1057,11 @@ export function NewContractPage() {
       return
     }
     const no = draftNo ?? nextContractNo(getContracts())
-    const c = buildContract(f, no, true)
+    const c = buildContract(f, no, true, clinicName(f.clinic))
     addContract(c)
     const first = b(c.signers[0].name)
-    if (f.kind === "insurer") toast.success(t("sentInsurerToast", { insurer: b(c.party.short ?? c.party.name) }), { description: t("sentToastText", { name: first }) })
+    if (f.kind === "staff") toast.success(t("sentToast"), { description: t("sentStaffText", { name: b(c.party.short ?? c.party.name), g: c.party.female ? "female" : "male" }) })
+    else if (f.kind === "insurer") toast.success(t("sentInsurerToast", { insurer: b(c.party.short ?? c.party.name) }), { description: t("sentToastText", { name: first }) })
     else toast.success(t("sentToast"), { description: t("sentToastText", { name: first }) })
     router.push(contractHref(no))
   }

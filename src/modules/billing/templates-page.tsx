@@ -29,7 +29,7 @@ import { clausesOfVersion, createTemplate, duplicateTemplate, newVersion, publis
 import { useBillText } from "./text"
 
 type Filter = "all" | ContractKind
-const FILTERS: Filter[] = ["all", "partner", "insurer"]
+const FILTERS: Filter[] = ["all", "staff", "partner", "insurer"]
 
 /**
  * A library row is one version of a template: the published one, and a draft next to it when one exists
@@ -368,7 +368,7 @@ export function TemplatePreview({ rowKey }: { rowKey: string }) {
 /* ------------------------------------------------------------------ new template */
 
 /**
- * Overlay · New template: name, Type (Partner / Insurer — the types the user owns), Start from (a copy of an
+ * Overlay · New template: name, Type (Staff / Partner / Insurer — the types the user owns), Start from (a copy of an
  * existing template or blank), "Arabic and English side by side", the draft note → template-created.
  */
 export function NewTemplateDialog({ onOpenChange, onCreated }: { onOpenChange: (open: boolean) => void; onCreated?: (key: string) => void }) {
@@ -378,12 +378,14 @@ export function NewTemplateDialog({ onOpenChange, onCreated }: { onOpenChange: (
   const { b } = useBillText()
   const role = useBillRole()
   const list = useTemplates()
-  const kinds = (["partner", "insurer"] as ContractKind[]).filter((k) => canDraft(role, k))
+  const kinds = (["staff", "partner", "insurer"] as ContractKind[]).filter((k) => canDraft(role, k))
   const [name, setName] = React.useState("")
-  const [kind, setKind] = React.useState<ContractKind>(kinds[0] ?? "partner")
+  // Opens on Partner when the user drafts partner contracts (as drawn), else their first type (HR: Staff).
+  const firstKind: ContractKind = kinds.includes("partner") ? "partner" : (kinds[0] ?? "partner")
+  const [kind, setKind] = React.useState<ContractKind>(firstKind)
   // Starts from a copy of the type's first published template (as drawn: "Copy of Reference lab services · v3").
   const firstOf = (k: ContractKind) => list.find((x) => x.kind === k && publishedVersion(x))?.id ?? "blank"
-  const [from, setFrom] = React.useState(() => firstOf(kinds[0] ?? "partner"))
+  const [from, setFrom] = React.useState(() => firstOf(firstKind))
   const [bilingual, setBilingual] = React.useState(true)
   const [tried, setTried] = React.useState(false)
   const bothId = React.useId()
@@ -392,7 +394,7 @@ export function NewTemplateDialog({ onOpenChange, onCreated }: { onOpenChange: (
   const create = () => {
     setTried(true)
     if (!name.trim() || !kinds.length) return
-    const tpl = createTemplate({ name, kind, from: from === "blank" ? undefined : from, bilingual }, currentUser()?.key ?? "abeer")
+    const tpl = createTemplate({ name, kind, from: from === "blank" ? undefined : from, bilingual }, currentUser()?.key ?? (kind === "staff" ? "nora" : "abeer"))
     onOpenChange(false)
     toast.success(tt("createdToast"), { description: tt("createdToastText", { name: b(tpl.name) }) })
     onCreated?.(`${tpl.id}@1`)
@@ -480,7 +482,7 @@ export function TemplatesPage() {
   const selected = rows.find((r) => r.key === asked)?.key ?? rows[0]?.key
   const [creating, setCreating] = React.useState(false)
   const previewRef = React.useRef<HTMLDivElement>(null)
-  const canCreate = (["partner", "insurer"] as ContractKind[]).some((k) => canDraft(role, k))
+  const canCreate = (["staff", "partner", "insurer"] as ContractKind[]).some((k) => canDraft(role, k))
 
   const select = (key: string) => {
     router.replace(templatesHref(key), { scroll: false })

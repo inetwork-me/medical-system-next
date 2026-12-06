@@ -157,14 +157,18 @@ export function SignerBadge({ signer, yourTurn, className }: { signer: Pick<Sign
 
 /* ------------------------------------------------------------------ chips, tiles, dots */
 
-/** Contract type chip: pill 22, 12 Regular; Insurer in accent (primary text), Partner outlined. */
+/** Contract type chip: pill 22, 12 Regular; Staff violet (v13.4), Insurer in accent (primary text), Partner outlined. */
 export function KindChip({ kind, className }: { kind: ContractKind; className?: string }) {
   const t = useTranslations("billing.kind")
   return (
     <span
       className={cn(
         "inline-flex h-[22px] w-fit shrink-0 items-center rounded-full px-2.5 text-xs leading-4 whitespace-nowrap",
-        kind === "insurer" ? "bg-accent text-primary" : "border bg-card text-foreground",
+        kind === "insurer"
+          ? "bg-accent text-primary"
+          : kind === "staff"
+            ? "border border-[#ddd6ff] bg-[#f5f3ff] text-[#7008e7] dark:border-violet-400/30 dark:bg-violet-400/10 dark:text-violet-300"
+            : "border bg-card text-foreground",
         className
       )}
     >

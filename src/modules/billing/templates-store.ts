@@ -14,6 +14,10 @@ import {
   type TemplateChange,
 } from "@/lib/contract-templates/engine"
 import { BILL_TODAY, TEMPLATE_LIBRARY, TEMPLATE_TEXTS, type ContractKind, type ContractTemplate, type BillUserKey, type TemplateClause } from "./data"
+import { STAFF_TEMPLATE_TEXTS } from "./staff-data"
+
+/** The library wording a template's clauses start from: staff templates keep their own (Labor Law) text. */
+const textsFor = (t: Pick<ContractTemplate, "kind">) => (t.kind === "staff" ? STAFF_TEMPLATE_TEXTS : TEMPLATE_TEXTS)
 
 /*
  * Billing's templates library, with this session's changes (new versions, duplicates, new templates). The rules are the
@@ -41,7 +45,6 @@ function load() {
     if (raw) state = { ...state, ...(JSON.parse(raw) as Partial<State>) }
   } catch {}
   // Templates saved before v9.3 can be of a type Billing no longer has.
-  state = { ...state, added: state.added.filter((t) => t.kind === "partner" || t.kind === "insurer") }
 }
 function commit(next: State) {
   state = next
@@ -91,7 +94,7 @@ export function newVersion(id: string, by: BillUserKey): { template: ContractTem
   if (!t) return null
   const draft = draftVersion(t)
   if (draft) return { template: t, version: draft.version, created: false }
-  const next = withNewDraft(t, by, BILL_TODAY, TEMPLATE_TEXTS)!
+  const next = withNewDraft(t, by, BILL_TODAY, textsFor(t))!
   save(next.template)
   return { template: next.template, version: next.version, created: true }
 }
@@ -146,7 +149,7 @@ export function createTemplate(input: { name: string; kind: ContractKind; from?:
 export { clausesOfVersion }
 
 /** A version's clauses with their text (the library's published wording for versions never opened in the editor). */
-export const versionClauses = (t: ContractTemplate, version: number) => engineVersionClauses(t, version, TEMPLATE_TEXTS)
+export const versionClauses = (t: ContractTemplate, version: number) => engineVersionClauses(t, version, textsFor(t))
 
 /** Save draft (template editor): the draft's clauses, stamped with the save time. */
 export function saveTemplateDraft(id: string, version: number, clauses: TemplateClause[], at: string) {

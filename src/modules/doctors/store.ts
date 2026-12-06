@@ -93,3 +93,9 @@ export function addDoctor(d: Doctor) {
   load()
   commit({ ...state, added: [...state.added, d] })
 }
+
+/**
+ * The roster outside React (Billing's employee picker, v13.4): the same list as useDoctors, read on demand. The roster is
+ * shared data, so this works even when the Doctors module is hidden for the branch.
+ */
+export const getDoctors = (): Doctor[] => list()

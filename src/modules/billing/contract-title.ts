@@ -20,6 +20,11 @@ export function useContractTitle() {
       const detail = b(c.kindDetail)
       return { title: t("kindTitleDetail", { detail: capitalize(detail) }), lower: t("kindTitleDetail", { detail }), short: capitalize(detail) }
     }
+    if (c.kind === "staff") {
+      // "Employment contract" / "Locum contract" (v13.4); the short form names it in the sign dialog ("Employment").
+      const locum = c.terms.staff?.employment === "locum"
+      return { title: t(locum ? "kindTitle.locum" : "kindTitle.staff"), lower: ts(locum ? "kindLower.locum" : "kindLower.staff"), short: ts(locum ? "kindShort.locum" : "kindShort.staff") }
+    }
     return { title: t("kindTitle.insurer"), lower: ts("kindLower.insurer"), short: ts("kindShort.insurer") }
   }
 }

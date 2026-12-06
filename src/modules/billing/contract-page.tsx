@@ -17,8 +17,11 @@ import { Button } from "@/components/ui/button"
 import { CENTER, BILL_USERS, userById, type BillDocument, type BillUser, type Contract, type ContractEvent, type Signer } from "./data"
 import { CONTRACTS_HREF } from "./href"
 import { FactRow } from "./insurers"
+import { formatMoney } from "./money"
 import { ContractStatusBadge, InitialsAvatar, SignerBadge, arabicLam, ltrRun, shortPricing } from "./parts"
 import { billCan } from "./roles"
+import { visibleContracts } from "./contracts"
+import { idTail, monthlyPay } from "./staff-terms"
 import { contractStatus, daysLeft, nextSigner, ordered, signedCount } from "./rules"
 import { SignDialog } from "./sign-dialog"
 import { clausesOf } from "./templates"
@@ -83,7 +86,8 @@ function SignatureBox({ label, s, yourTurn, role }: { label: string; s: Signer; 
 
 /**
  * Widget / Bill Contract — the contract paper (prints on A4): letterhead, title, no. + version, status; first party
- * (the center + its representative) and second party (the company, who represents it and its CR); numbered clauses; signature boxes (signed = success with time + Nafath, your
+ * (the center + its representative) and second party (the employee with job, national ID ending and SCFHS no.; or the
+ * company, who represents it and its CR); numbered clauses; signature boxes (signed = success with time + Nafath, your
  * turn = dashed primary); the verify line.
  */
 export function ContractPaper({ c, className }: { c: Contract; className?: string }) {
@@ -97,7 +101,9 @@ export function ContractPaper({ c, className }: { c: Contract; className?: strin
   // The center is represented by the user who signs for it on this contract.
   const rep = userById(center?.userId) ?? BILL_USERS[CENTER.signatory]
   // "Represented by Majed Al-Ghamdi, CEO · CR 1010234567" when the company's signer is known, else CR · city.
-  const idText = p.contact
+  const idText = p.kind === "employee"
+    ? t(p.licence ? "employeeIds" : "employeeId", { role: b(p.role), tail: ltrRun(idTail(p.nationalId ?? "")), licence: ltrRun(p.licence?.no ?? "") })
+    : p.contact
     ? t("representedCr", { name: b(p.contact.name), role: b(p.contact.role), cr: ltrRun(p.cr ?? "—") })
     : t("companyIds", { cr: ltrRun(p.cr ?? "—"), city: p.city ? b(p.city) : b(CENTER.city) })
   // "Reference lab contract" (partners are titled by what they do), "Provider agreement" (insurers).
@@ -105,7 +111,10 @@ export function ContractPaper({ c, className }: { c: Contract; className?: strin
   const next = nextSigner(c)
   // "Majed Al-Ghamdi · Al Borg CEO" / "ماجد الغامدي · الرئيس التنفيذي للبرج" when the company's signer is its contact.
   const org = b(p.short ?? p.name)
-  const partyRole = p.contact && party && b(party.name) === b(p.contact.name) ? (ar ? `${b(p.contact.role)} ${arabicLam(org)}` : `${org} ${b(p.contact.role)}`) : undefined
+  const partyRole =
+    p.kind === "employee"
+      ? t("employeeLower", { female: p.female ? "yes" : "no" })
+      : p.contact && party && b(party.name) === b(p.contact.name) ? (ar ? `${b(p.contact.role)} ${arabicLam(org)}` : `${org} ${b(p.contact.role)}`) : undefined
   return (
     <article data-bill-paper aria-label={title} className={cn("@container/paper rounded-lg border bg-card shadow-md", className)}>
       <div className="flex flex-col gap-5 p-4 @xl/paper:p-9">
@@ -139,7 +148,11 @@ export function ContractPaper({ c, className }: { c: Contract; className?: strin
             name={b(CENTER.name)}
             lines={t("represented", { name: b(rep.name), role: b(rep.role) })}
           />
-          <PartyBox label={c.kind === "partner" ? t("secondRoleDetail", { detail: b(c.kindDetail) }) : t("secondRole.insurer")} name={b(p.name)} lines={<bdi>{idText}</bdi>} />
+          <PartyBox
+            label={c.kind === "partner" ? t("secondRoleDetail", { detail: b(c.kindDetail) }) : t(`secondRole.${c.kind}`, { female: p.female ? "yes" : "no" })}
+            name={b(p.name)}
+            lines={<bdi>{idText}</bdi>}
+          />
         </div>
 
         <ol className="flex flex-col gap-4">
@@ -213,7 +226,7 @@ function fileMetaKey(f: BillDocument) {
 export function ContractSide({ c, onSign }: { c: Contract; onSign?: () => void }) {
   const t = useTranslations("billing.contract")
   const tk = useTranslations("billing.kind")
-  const { b, date } = useBillText()
+  const { b, date, locale } = useBillText()
   const dates = useDates()
   const myTurn = useMyTurn(c)
   const me = useBillUser()
@@ -266,6 +279,7 @@ export function ContractSide({ c, onSign }: { c: Contract; onSign?: () => void }
       <Card title={t("details")}>
         <div className="flex flex-col">
           <FactRow label={t("d.type")}>{t("d.typeValue", { kind: tk(c.kind), detail: b(c.kindDetail) })}</FactRow>
+          {c.terms.staff && <FactRow label={t("d.pay")}>{t("d.payValue", { amount: formatMoney(monthlyPay(c.terms.staff), locale, { whole: true }) })}</FactRow>}
           {c.terms.partner && (
             <FactRow label={t("d.pricing")}>
               <bdi>{shortPricing(b(c.terms.partner.pricing))}</bdi>
@@ -279,6 +293,7 @@ export function ContractSide({ c, onSign }: { c: Contract; onSign?: () => void }
           <FactRow label={t("d.starts")}>{date(c.start)}</FactRow>
           <FactRow label={t("d.ends")}>{c.autoRenew ? t("d.endsRenews", { date: date(c.end) }) : date(c.end)}</FactRow>
           {(c.terms.partner ?? c.terms.insurer) && <FactRow label={t("d.payWithin")}>{t("d.days", { n: (c.terms.partner ?? c.terms.insurer)!.paymentDays })}</FactRow>}
+          {c.department && <FactRow label={t("d.department")}>{b(c.department)}</FactRow>}
           <FactRow label={t("d.preparedBy")} last>
             {t("d.preparedValue", { name: b(by.name), role: b(by.team ?? by.role) })}
           </FactRow>
@@ -363,6 +378,7 @@ function MobileBar({ c, onDownload, onSign }: { c: Contract; onDownload: () => v
  * Contract page (`/billing/contracts/contract?no=CTR-26-031`): header Back · "Billing / Contracts" over
  * "CTR-26-031 · Dr. Lama Al-Saud"; actions Download PDF · Sign with Nafath (your turn only). Desktop: paper beside the
  * side column; tablet: paper, then the side column; mobile: the side column first, then the paper (as drawn).
+ * Doctors open only their own contract.
  */
 export function ContractPage() {
   const t = useTranslations("billing.contract")
@@ -370,7 +386,9 @@ export function ContractPage() {
   const tt = useTranslations("shell.tabs.billing")
   const tp = useTranslations("billing.pdf")
   const { b } = useBillText()
-  const c = useContract(useSearchParams().get("no") ?? "")
+  const role = useBillRole()
+  const found = useContract(useSearchParams().get("no") ?? "")
+  const c = found && visibleContracts([found], role).length ? found : undefined
   const myTurn = useMyTurn(c)
   const [signing, setSigning] = React.useState(false)
   const download = () => toast.success(tp("done"), { description: tp("doneText") })

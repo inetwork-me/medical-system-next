@@ -63,7 +63,7 @@ export function claimCounts(claims: Claim[], batchSent: boolean) {
 }
 
 export function contractCounts(contracts: Contract[]) {
-  const kind: Record<ContractKind, number> = { partner: OTHER_CONTRACTS.partner, insurer: OTHER_CONTRACTS.insurer }
+  const kind: Record<ContractKind, number> = { staff: OTHER_CONTRACTS.staff, partner: OTHER_CONTRACTS.partner, insurer: OTHER_CONTRACTS.insurer }
   let awaitingYou = OTHER_CONTRACTS.awaitingYou
   let awaitingThem = OTHER_CONTRACTS.awaitingThem
   let ending = OTHER_CONTRACTS.ending
@@ -75,7 +75,7 @@ export function contractCounts(contracts: Contract[]) {
     if (s === "ending") ending++
   }
   const sign = awaitingYou + awaitingThem
-  return { all: kind.partner + kind.insurer, ...kind, toSign: sign, awaitingYou, awaitingThem, ending, toAct: sign + ending }
+  return { all: kind.staff + kind.partner + kind.insurer, ...kind, toSign: sign, awaitingYou, awaitingThem, ending, toAct: sign + ending }
 }
 
 export const inSign = (c: Contract) => toSign(contractStatus(c))

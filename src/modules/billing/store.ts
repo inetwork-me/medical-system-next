@@ -50,7 +50,6 @@ function load() {
   } catch {}
   // Sessions saved before v9.3 can hold a removed role or a contract type Billing no longer has.
   if (!BILL_ROLES.includes(state.role)) state = { ...state, role: "lead" }
-  state = { ...state, addedContracts: state.addedContracts.filter((c) => c.kind === "partner" || c.kind === "insurer") }
 }
 function commit(next: State) {
   state = next

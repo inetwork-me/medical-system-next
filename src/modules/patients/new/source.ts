@@ -101,7 +101,7 @@ export async function findMatches(q: { nationalId?: string; mobile?: string; bir
 export type SaveResult =
   | { ok: true; id: number; mrn: string }
   | { ok: false; kind: "duplicate"; matches: Match[] }
-  | { ok: false; kind: "fields"; fields: Partial<Record<AnyKey, ErrorKey>> }
+  | { ok: false; kind: "fields"; fields: Partial<Record<AnyKey, ErrorKey>>; card: boolean; other: boolean }
   | { ok: false; kind: "forbidden" | "failed" }
 
 /** API field -> form field. */
@@ -202,12 +202,16 @@ export async function savePatient(f: FullForm, card: File | null, overridden: bo
       if (e.status === 403) return { ok: false, kind: "forbidden" }
       if (e.status === 422 && e.fieldErrors) {
         const fields: Partial<Record<AnyKey, ErrorKey>> = {}
+        let card = false
+        let other = false
         for (const key of Object.keys(e.fieldErrors)) {
           const field = FIELD[key] ?? FIELD[key.split(".")[0]]
           if (field) fields[field] = PROBLEM[field] ?? "required"
+          else if (key === "insurance_card") card = true
+          else other = true
         }
         if (fields.idNumber) fields.idNumber = f.idType === "iqama" ? "iqama" : f.idType === "passport" ? "passport" : "nationalId"
-        if (Object.keys(fields).length) return { ok: false, kind: "fields", fields }
+        if (Object.keys(fields).length || card || other) return { ok: false, kind: "fields", fields, card, other }
       }
     }
     return { ok: false, kind: "failed" }

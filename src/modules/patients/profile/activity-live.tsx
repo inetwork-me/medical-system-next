@@ -80,7 +80,15 @@ export function LiveActivityTab() {
   const filter = React.useMemo(() => ({ staff: staff === "all" ? null : Number(staff), kind }), [staff, kind])
   const act = usePatientActivity(id, filter)
 
-  const day = (iso: string) => riyadh("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso))
+  // The day key is YYYY-MM-DD in Riyadh time, whatever the page locale.
+  const day = (iso: string) => {
+    const p = Object.fromEntries(
+      riyadh("en", { year: "numeric", month: "2-digit", day: "2-digit" })
+        .formatToParts(new Date(iso))
+        .map((x) => [x.type, x.value])
+    )
+    return `${p.year}-${p.month}-${p.day}`
+  }
   const time = (iso: string) => riyadh(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso))
   const actorName = (a: ApiPatientActivity) => a.actor?.name ?? ta("system")
 

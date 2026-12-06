@@ -28,6 +28,7 @@ export type ApiPatientRow = {
   visits_count: number
   registered_at: string | null
   duplicate_of: ({ id: number; mrn: string } & Named) | null
+  duplicate_restricted: boolean
 }
 
 export type ApiPatientCounts = Record<ApiPatientChip, number>
@@ -103,7 +104,8 @@ export const listPatients = (q: PatientListQuery, page: number, perPage: number,
 
 export const countPatients = (q: PatientListQuery, signal?: AbortSignal) => api.get<{ data: { count: number } }>("/api/patients/count", { query: filters(q), signal })
 
-export const getPatientStats = (signal?: AbortSignal) => api.get<{ data: ApiPatientStats }>("/api/patients/stats", { signal })
+export const getPatientStats = (signal?: AbortSignal, fresh = false) =>
+  api.get<{ data: ApiPatientStats }>(fresh ? "/api/patients/stats?fresh=1" : "/api/patients/stats", { signal })
 
 export const listPatientBranches = (signal?: AbortSignal) => api.get<{ data: ApiPatientBranch[] }>("/api/patients/branches", { signal })
 

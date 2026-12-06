@@ -132,7 +132,7 @@ const publishStats = (next: StatsState) => {
 function loadStats(force = false) {
   if (statsInflight) return statsInflight
   if (!force && stats.data && Date.now() - stats.at < STATS_FRESH_MS) return Promise.resolve()
-  statsInflight = getPatientStats()
+  statsInflight = getPatientStats(undefined, force)
     .then(
       (res) => publishStats({ data: toStats(res.data), failed: false, at: Date.now() }),
       () => publishStats({ ...stats, failed: true })

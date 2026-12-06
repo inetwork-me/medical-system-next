@@ -374,7 +374,13 @@
     "cancel": "Cancel",
     "whenOffLine": "When off: {what}",
     "switch": "{module} at {branch}",
-    "tabSwitch": "{tab} tab at {branch}"
+    "tabSwitch": "{tab} tab at {branch}",
+    "nabdi": "Book through Nabdi",
+    "nabdiLine": "Patients find and book this branch's clinics and doctors on Nabdi",
+    "nabdiWhenOff": "Nabdi switches, chips and badges hide; bookings already made stay",
+    "nabdiOn": "Nabdi booking is on at {branch}",
+    "nabdiOff": "Nabdi booking is off at {branch}",
+    "nabdiText": "Clinic and doctor switches follow this."
   },
   "whenOff": {
     "appointments": "Bookings by phone only",

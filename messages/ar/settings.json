@@ -374,7 +374,13 @@
     "cancel": "إلغاء",
     "whenOffLine": "لو انقفل: {what}",
     "switch": "{module} في {branch}",
-    "tabSwitch": "تبويب {tab} في {branch}"
+    "tabSwitch": "تبويب {tab} في {branch}",
+    "nabdi": "الحجز عن طريق نبضي",
+    "nabdiLine": "المرضى يلقون عيادات ودكاترة هالفرع ويحجزون من نبضي",
+    "nabdiWhenOff": "تختفي مفاتيح نبضي وشاراته، والحجوزات اللي انحجزت تبقى",
+    "nabdiOn": "حجز نبضي شغّال في {branch}",
+    "nabdiOff": "حجز نبضي مقفل في {branch}",
+    "nabdiText": "مفاتيح العيادات والدكاترة تمشي على هذا."
   },
   "whenOff": {
     "appointments": "الحجز بالجوال بس",

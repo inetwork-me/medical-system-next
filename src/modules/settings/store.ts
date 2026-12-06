@@ -313,6 +313,14 @@ export function setTab(b: BranchKey, key: string, on: boolean) {
   })
 }
 
+/** v13.6: an outside system (Nabdi) on / off at a branch. Off hides every Nabdi switch, chip and badge there. */
+export function setIntegration(b: BranchKey, key: "nabdi", on: boolean) {
+  commit((s) => {
+    const cur = branchOf(s, b)
+    return { ...s, branchModules: { ...s.branchModules, [b]: { ...cur, integrations: { ...cur.integrations, [key]: on } } } }
+  })
+}
+
 /* ------------------------------------------------------------------ branches */
 
 export function useBranches(): Branch[] {

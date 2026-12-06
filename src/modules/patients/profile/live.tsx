@@ -573,7 +573,10 @@ export function LiveNotes({ className }: { className?: string }) {
   const f = useFile()
   const ov = usePatientOverview(String(f.id))
   const [adding, setAdding] = React.useState(false)
-  const notes: ApiPatientNote[] = ov.data?.notes.items ?? []
+  const notes: ApiPatientNote[] = ov.data?.notes?.items ?? []
+
+  // No records access: the API sends no notes, so the card is not shown at all (D2).
+  if (ov.data && ov.data.notes === null) return null
 
   return (
     <>

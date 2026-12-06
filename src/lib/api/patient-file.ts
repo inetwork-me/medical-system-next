@@ -45,8 +45,8 @@ export type ApiPatientNote = {
   created_at: string
 }
 
-/** The Overview widgets: the two newest notes and the total. */
-export type ApiPatientOverview = { notes: { total: number; items: ApiPatientNote[] } }
+/** The Overview widgets: the two newest notes and the total; `notes` is null for a user without records access. */
+export type ApiPatientOverview = { notes: { total: number; items: ApiPatientNote[] } | null }
 
 export type NewPatientNoteInput = { type: ApiPatientNoteType; text: string; shared_with_patient: boolean }
 

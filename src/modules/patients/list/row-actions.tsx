@@ -69,7 +69,10 @@ export function RowActions({ patient, trigger }: { patient: ListPatient; trigger
               (live
                 ? { key: "edit", icon: "edit-2", label: <NotYetLabel>{t("rowMenu.edit")}</NotYetLabel>, disabled: true }
                 : { key: "edit", icon: "edit-2", label: t("rowMenu.edit"), href: patientHref(patient.id, "edit") }),
-            isModuleEnabled("appointments") && { key: "book", icon: "calendar-add", label: t("rowMenu.book"), href: patientHref(patient.id, undefined, { action: "book" }) },
+            isModuleEnabled("appointments") &&
+              (live
+                ? { key: "book", icon: "calendar-add", label: <NotYetLabel>{t("rowMenu.book")}</NotYetLabel>, disabled: true }
+                : { key: "book", icon: "calendar-add", label: t("rowMenu.book"), href: patientHref(patient.id, undefined, { action: "book" }) }),
           ],
           [
             can("patients", "edit") && {

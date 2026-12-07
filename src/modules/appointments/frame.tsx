@@ -1,35 +1,65 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { useTranslations } from "next-intl"
+import * as React from "react";
+import { useTranslations } from "next-intl";
 
-import { Link } from "@/i18n/navigation"
-import { Icon } from "@/components/ds/icon"
-import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
-import { Button } from "@/components/ui/button"
-import { IfCan } from "@/components/shell/permissions"
-import { can } from "@/lib/permissions"
-import { TODAY } from "./data"
-import { AppointmentOverlays } from "./overlays"
-import { useAppointmentsOn } from "./store"
+import { Link } from "@/i18n/navigation";
+import { Icon } from "@/components/ds/icon";
+import {
+  ModuleTabsNav,
+  PageContainer,
+  PageHeader,
+} from "@/components/shell/page";
+import { Button } from "@/components/ui/button";
+import { IfCan } from "@/components/shell/permissions";
+import { can } from "@/lib/permissions";
+import { useTabCounts } from "./calendar/data";
+import { CalendarOverlays } from "./calendar/overlays";
+import { AppointmentOverlays } from "./overlays";
 
 /**
  * Shared Appointments frame (every tab): module tabs (Calendar · n, List · n, Waiting room · n, Doctor schedules,
  * Reports) with Export + New appointment at the end. Mobile: New appointment full width above the tabs.
+ * The tab numbers come from the API (today's appointments and the arrived patients). `api` is the Calendar, whose
+ * dialogs run on the API; the other tabs still use the session overlays until their own stories.
  */
-export function AppointmentsFrame({ onExport, children }: { onExport?: () => void; children?: React.ReactNode }) {
-  const t = useTranslations("appointments")
-  const today = useAppointmentsOn()(TODAY)
-  const count = today.length
-  const waiting = today.filter((a) => a.status === "arrived").length
+export function AppointmentsFrame({
+  onExport,
+  api,
+  children,
+}: {
+  onExport?: () => void;
+  api?: boolean;
+  children?: React.ReactNode;
+}) {
+  const t = useTranslations("appointments");
+  const counts = useTabCounts();
+  const Overlays = api ? CalendarOverlays : AppointmentOverlays;
   return (
     <PageContainer>
       <PageHeader
-        tabs={<ModuleTabsNav module="appointments" counts={{ calendar: count, list: count, waiting }} />}
+        tabs={
+          <ModuleTabsNav
+            module="appointments"
+            counts={
+              counts
+                ? {
+                    calendar: counts.calendar,
+                    list: counts.list,
+                    waiting: counts.waiting,
+                  }
+                : undefined
+            }
+          />
+        }
         actions={
           <>
             {onExport && can("appointments", "export") && (
-              <Button variant="outline" className="hidden md:inline-flex" onClick={onExport}>
+              <Button
+                variant="outline"
+                className="hidden md:inline-flex"
+                onClick={onExport}
+              >
                 <Icon name="export" size={24} />
                 {t("export")}
               </Button>
@@ -45,7 +75,7 @@ export function AppointmentsFrame({ onExport, children }: { onExport?: () => voi
           </>
         }
       />
-      <AppointmentOverlays>{children}</AppointmentOverlays>
+      <Overlays>{children}</Overlays>
     </PageContainer>
-  )
+  );
 }

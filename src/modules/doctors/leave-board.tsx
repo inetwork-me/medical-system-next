@@ -10,6 +10,7 @@ import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
 import { Widget } from "@/components/ds/widget"
+import { useAuthMode } from "@/components/shell/session"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -17,6 +18,7 @@ import { ANNUAL_LEAVE, AWAY_WEEK, DOCTORS_TODAY, awayKind, countsAgainstBalance,
 import { shortName } from "./doctor/patients"
 import { DoctorsFrame } from "./frame"
 import { RequestLeaveDialog } from "./leave-dialog"
+import { LiveLeaveBoard } from "./leave-live"
 import { DoctorName } from "./link"
 import { updateDoctor, updateLeave, useDoctors, useLeaves } from "./store"
 import { ltr, useDoctorText } from "./text"
@@ -41,6 +43,11 @@ function useRange() {
  * leave / day off / training cells (today highlighted; Sun first in reading order in both languages), and Add leave.
  */
 export function LeaveBoard() {
+  // The real session reads the API (leave-live.tsx); the sample build keeps this screen on its mock data.
+  return useAuthMode() === "api" ? <LiveLeaveBoard /> : <MockLeaveBoard />
+}
+
+function MockLeaveBoard() {
   const t = useTranslations("doctors.leaveBoard")
   const tl = useTranslations("doctors.leave")
   const { b, dates, locale } = useDoctorText()

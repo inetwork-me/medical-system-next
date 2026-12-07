@@ -266,7 +266,10 @@
     "sent": "Leave request sent",
     "sentText": "{dates} · waiting for approval",
     "sub": "Goes to the medical director for approval",
-    "notify": "Text patients about the change"
+    "notify": "Text patients about the change",
+    "overlap": "This doctor already has leave in these dates",
+    "sendFailed": "Request could not be sent",
+    "sendFailedText": "Nothing was saved. Check your connection and try again."
   },
   "patients": {
     "title": "{name}'s patients",
@@ -467,7 +470,12 @@
     },
     "noneAway": "Everyone's in this week",
     "today": "Today",
-    "toCancel": "{n, plural, =0 {No bookings to cancel} one {# booking to cancel} other {# bookings to cancel}}"
+    "toCancel": "{n, plural, =0 {No bookings to cancel} one {# booking to cancel} other {# bookings to cancel}}",
+    "spread": "Spread across the clinic's doctors",
+    "loadFailed": "Leave requests could not be loaded",
+    "loadFailedText": "Check your connection and try again.",
+    "declineFailed": "Could not decline the request",
+    "undoFailed": "Could not undo the decline"
   },
   "review": {
     "title": "Approve leave?",
@@ -496,7 +504,12 @@
       "conference": "Conference",
       "training": "Training",
       "dayOff": "Day off"
-    }
+    },
+    "spread": "Spread across the clinic's doctors",
+    "spreadShort": "the clinic's doctors",
+    "moveLabel": "Moving the bookings",
+    "approveFailed": "Leave could not be approved",
+    "approveFailedText": "Nothing was saved. Check your connection and try again."
   },
   "profile": {
     "personal": "Personal details",

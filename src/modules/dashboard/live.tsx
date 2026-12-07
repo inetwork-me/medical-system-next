@@ -153,7 +153,7 @@ export function KpiRowLive() {
         <StatCard
           icon="clock"
           label={t("waitTime")}
-          value={w.minutes === null ? none : t("minutes", { n: w.minutes })}
+          value={w.minutes === null ? "—" : t("minutes", { n: w.minutes })}
           delta={
             w.delta_minutes === null
               ? undefined
@@ -292,7 +292,7 @@ export function AppointmentsWidgetLive({ className }: { className?: string }) {
                         </Avatar>
                         <div className="min-w-0">
                           <p className="truncate font-medium">{a.patient ? name(a.patient) : ""}</p>
-                          <p className="text-xs text-muted-foreground">{a.patient && <bdi dir="ltr">{t("mrn", { mrn: a.patient.mrn })}</bdi>}</p>
+                          <p className="text-xs text-muted-foreground">{a.patient && <bdi dir="ltr">{t("mrn", { mrn: a.patient.mrn.replace(/^MRN-?/, "") })}</bdi>}</p>
                         </div>
                       </div>
                     </TableCell>
@@ -321,7 +321,7 @@ export function AppointmentsWidgetLive({ className }: { className?: string }) {
                   </p>
                   {a.patient && (
                     <p className="text-xs text-muted-foreground tabular-nums">
-                      <bdi dir="ltr">{t("mrn", { mrn: a.patient.mrn })}</bdi>
+                      <bdi dir="ltr">{t("mrn", { mrn: a.patient.mrn.replace(/^MRN-?/, "") })}</bdi>
                     </p>
                   )}
                 </div>

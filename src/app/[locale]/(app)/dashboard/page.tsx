@@ -9,6 +9,7 @@ import { PageContainer } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { DashboardGreeting } from "@/modules/dashboard/greeting"
 import { DashboardExport } from "@/modules/dashboard/export"
+import { DashboardData } from "@/modules/dashboard/live"
 import { AppointmentsWidget, AttentionWidget, BedsWidget, KpiRow, VisitsWidget } from "@/modules/dashboard/widgets"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -29,6 +30,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
 
   return (
     <PageContainer>
+      <DashboardData>
       {/* Dashboard only: the greeting sits in the page, beside Export / New appointment — the top bar stays empty. */}
       <PageTitle title="" />
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-3">
@@ -52,6 +54,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
         <AppointmentsWidget className="order-3 md:order-2 md:col-span-2 xl:order-3" />
         <BedsWidget className="order-4" />
       </div>
+      </DashboardData>
     </PageContainer>
   )
 }

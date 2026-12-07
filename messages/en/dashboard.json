@@ -43,7 +43,10 @@
     "status": "Status",
     "actions": "Actions",
     "openPatient": "Open patient file",
-    "mrn": "MRN {mrn}"
+    "mrn": "MRN {mrn}",
+    "empty": "No appointments today",
+    "emptyText": "Appointments booked for today show here.",
+    "noShow": "No-show"
   },
   "beds": {
     "title": "Bed occupancy",
@@ -74,5 +77,9 @@
     "pdfTitle": "Dashboard summary",
     "pdfMeta": "{date} · updated {time}",
     "downloadedText": "{count, plural, one {1 section} other {# sections}} saved as {format}."
-  }
+  },
+  "titleMorning": "Good morning, {name}",
+  "titleAfternoon": "Good afternoon, {name}",
+  "titleEvening": "Good evening, {name}",
+  "loadFailed": "Couldn't load this widget."
 }

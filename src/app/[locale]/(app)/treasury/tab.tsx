@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server"
 import { isTabEnabled } from "@/lib/modules"
 import { ModuleUnavailable } from "@/components/shell/module-unavailable"
 
-export type TreasuryTab = "overview" | "shifts" | "vouchers" | "deposits" | "custody" | "reconciliation" | "requests" | "reports"
+export type TreasuryTab = "overview" | "shifts" | "vouchers" | "deposits" | "custody" | "reconciliation" | "requests" | "ledger" | "reports"
 
 /** Page title: the module ("Treasury") for Overview, the tab name for the others. */
 export async function treasuryTitle(tab: TreasuryTab) {

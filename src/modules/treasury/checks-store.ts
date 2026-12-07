@@ -8,6 +8,7 @@ import { PAYMENT_TREASURY, type PersonId, type TreasuryId } from "./data"
 import { NEXT_REQUEST, REQUEST_FIGURES, REQUESTS, TERMINALS, type RequestType, type Resolution, type TerminalMatch, type TreasuryRequest } from "./checks-data"
 import { clock, merged, sessionStore } from "./kit"
 import { round2 } from "./rules"
+import { postDiscount } from "./ledger/posting"
 
 /**
  * Treasury checks store: card machine matches and the discount / cancel / reprint requests decided here, with this
@@ -64,7 +65,12 @@ function decide(id: string, patch: Partial<TreasuryRequest>, note?: Bi) {
   store.commit({ ...s, requests: { ...s.requests, [id]: { ...r, ...patch } }, notes: note ? { ...s.notes, [id]: note } : s.notes })
 }
 /** Approve (a discount within the treasurer's limit, or a receipt cancellation). A cancelled receipt stays in the log. */
-export const approveRequest = (id: string, note?: Bi) => decide(id, { status: "approved", decidedBy: "abdullah", decidedAt: clock() }, note)
+export function approveRequest(id: string, note?: Bi) {
+  decide(id, { status: "approved", decidedBy: "abdullah", decidedAt: clock() }, note)
+  // v15.1: an approved discount → Dr discounts given · Cr patients owe us.
+  const r = requestsOf(store.read()).find((x) => x.id === id)
+  if (r?.type === "discount" && r.amount) postDiscount({ id: r.id, amount: Math.abs(r.amount), target: r.target, by: "abdullah" })
+}
 export const rejectRequest = (id: string, note?: Bi) => decide(id, { status: "rejected", decidedBy: "abdullah", decidedAt: clock() }, note)
 /** Over the treasurer's 15% limit: sent on to the finance manager (it leaves the treasurer's queue). */
 export const forwardRequest = (id: string, note?: Bi) => decide(id, { status: "forwarded", decidedAt: clock() }, note)

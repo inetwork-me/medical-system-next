@@ -100,6 +100,7 @@
       "custody": "Custody",
       "reconciliation": "Reconciliation",
       "requests": "Requests",
+      "ledger": "Ledger",
       "reports": "Reports"
     },
     "stock": {

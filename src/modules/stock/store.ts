@@ -25,6 +25,7 @@ import {
   type Supplier,
   type Transfer,
 } from "./data"
+import { postDispensed } from "@/modules/treasury/ledger/posting"
 import { addDays, branchStock, countNeedsApproval, fefo, isBlocked, needsPoApproval, poTotal } from "./rules"
 
 /**
@@ -393,6 +394,11 @@ export function takeStock(lines: { productId: string; qty: number }[], branch: B
   let s = state
   for (const l of lines) if (l.qty > 0) s = applyQty(s, l.productId, branch, -l.qty, type, { ref })
   commit(s)
+  // v15.1: medicines dispensed post at cost to the general ledger (Dr 5201 · Cr 1151).
+  if (type === "dispense") {
+    const cost = lines.reduce((n, l) => n + Math.max(0, l.qty) * (PRODUCTS.find((p) => p.id === l.productId)?.prices.cost ?? 0), 0)
+    if (cost > 0) postDispensed({ ref, cost })
+  }
 }
 
 /** A returned, unopened item goes back on the shelf (logged against its receipt). */

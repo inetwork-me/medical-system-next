@@ -3,8 +3,8 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { Link } from "@/i18n/navigation"
-import { isModuleEnabled } from "@/lib/modules"
+import { Link, useRouter } from "@/i18n/navigation"
+import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
 import { cn } from "@/lib/utils"
 import { Icon } from "@/components/ds/icon"
 import { Segmented } from "@/components/ds/segmented"
@@ -15,7 +15,9 @@ import { Input } from "@/components/ui/input"
 import { builderHref } from "@/modules/reports/href"
 import { TODAY } from "./data"
 import { REPORTS, type ReportArea, type TreasuryReport } from "./checks-data"
-import { TreasuryFrame } from "./frame"
+import { TreasuryFrame, ledgerHref } from "./frame"
+import { personOf, useAllExports } from "./ledger/store"
+import { defaultPeriod, periodText } from "./ledger/format"
 import { Card, MobileList, MobileRow, TD, Table, downloadCsv, num, useTreasuryText } from "./parts"
 
 type Filter = "all" | ReportArea | "scheduled"
@@ -29,23 +31,44 @@ const AREA_TONE: Record<ReportArea, StatusTone> = { treasury: "info", bank: "neu
 export function ReportsTab() {
   const t = useTranslations("treasuryChecks.rep")
   const tt = useTranslations("treasuryChecks.toast")
-  const { b, date } = useTreasuryText()
+  const { b, date, locale } = useTreasuryText()
+  const tl = useTranslations("treasury.ledger.reports")
+  const router = useRouter()
+  // v15.1: with the Ledger on, the general ledger is a report (scheduled monthly), and every ledger export is kept here.
+  const ledgerOn = isTabEnabled("treasury", "ledger")
+  const exportsList = useAllExports()
+  const ledgerReports: TreasuryReport[] = ledgerOn
+    ? [
+        { id: "ledger", name: { en: tl("name"), ar: tl("name") }, desc: { en: tl("desc"), ar: tl("desc") }, area: "treasury", lastRun: { date: TODAY }, schedule: { freq: "monthly", at: { en: "1st", ar: "يوم 1" } } },
+        ...exportsList.map((x): TreasuryReport => {
+          const v = { accounts: x.accounts.length > 3 ? `${x.accounts[0]}–${x.accounts[x.accounts.length - 1]}` : x.accounts.join(", "), month: periodText(x.period, locale).month }
+          const d = { format: x.format.toUpperCase(), code: x.code, by: b(personOf(x.by).name) }
+          return { id: `ledger:${x.code}`, name: { en: tl("copy", v), ar: tl("copy", v) }, desc: { en: tl("copyDesc", d), ar: tl("copyDesc", d) }, area: "treasury", lastRun: x.at.slice(0, 10) === TODAY ? { today: x.at.slice(11) } : { date: x.at.slice(0, 10) }, schedule: null }
+        }),
+      ]
+    : []
+  const periodOfCopy = (id: string) => exportsList.find((x) => `ledger:${x.code}` === id)
   const [q, setQ] = React.useState("")
   const [filter, setFilter] = React.useState<Filter>("all")
   const reportsOn = isModuleEnabled("reports")
   const query = q.trim().toLowerCase()
-  const rows = REPORTS.filter(
+  const all = [...ledgerReports, ...REPORTS]
+  const rows = all.filter(
     (r) =>
       (!query || [r.name.en, r.name.ar, r.desc.en, r.desc.ar].some((v) => v.toLowerCase().includes(query))) &&
       (filter === "all" || (filter === "scheduled" ? !!r.schedule : r.area === filter))
   )
-  const scheduled = REPORTS.filter((r) => r.schedule).length
+  const scheduled = all.filter((r) => r.schedule).length
   const lastRun = (r: TreasuryReport) => (r.lastRun.today ? t("todayAt", { time: r.lastRun.today }) : date(r.lastRun.date ?? TODAY))
   const scheduleBadge = (r: TreasuryReport) => (
     <StatusBadge tone={r.schedule ? "success" : "neutral"}>{r.schedule ? t(`schedule.${r.schedule.freq}`, { at: b(r.schedule.at) }) : t("schedule.none")}</StatusBadge>
   )
   const areaBadge = (r: TreasuryReport) => <StatusBadge tone={AREA_TONE[r.area]}>{t(`area.${r.area}`)}</StatusBadge>
   const open = (r: TreasuryReport) => {
+    if (r.id.startsWith("ledger")) {
+      const copy = periodOfCopy(r.id)
+      return router.push(ledgerHref(copy?.accounts[0] ?? "1101", copy?.period ?? defaultPeriod()))
+    }
     downloadCsv(`${r.id}-${TODAY}.csv`, [["Report", "Area", "Date"], [r.name.en, r.area, TODAY]])
     toast.success(tt("reportReady"), { description: tt("reportReadyText", { name: b(r.name) }) })
   }
@@ -119,7 +142,7 @@ export function ReportsTab() {
                 />
               ))}
             </MobileList>
-            <footer className="text-xs text-muted-foreground">{t("footer", { n: num(REPORTS.length), s: num(scheduled) })}</footer>
+            <footer className="text-xs text-muted-foreground">{t("footer", { n: num(all.length), s: num(scheduled) })}</footer>
           </>
         )}
       </Card>

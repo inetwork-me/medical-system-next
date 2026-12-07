@@ -38,7 +38,7 @@ export type AuditEntry = {
   initials?: string
   kind: AuditKind
   what: Bi
-  where: SectionId | "signin" | "reports" | "billing" | "records" | "messages" | "patients" | "clinics" | "doctors"
+  where: SectionId | "signin" | "reports" | "billing" | "records" | "messages" | "patients" | "clinics" | "doctors" | "treasury"
   ip: string
 }
 

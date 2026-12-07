@@ -2,9 +2,10 @@
 
 import type { Bi } from "@/lib/mock/bi"
 import { isModuleEnabled } from "@/lib/modules"
-import { COLLECTED, NEXT_SHIFT, PAYMENT_TREASURY, SHIFTS, TREASURER, type PersonId, type Shift, type TreasuryId } from "./data"
+import { COLLECTED, NEXT_SHIFT, PAYMENT_TREASURY, SHIFTS, TREASURER, shiftExpected, treasury, type PersonId, type Shift, type TreasuryId } from "./data"
 import { clock, merged, sessionStore } from "./kit"
 import { countedFrom, round2, type Method, type NoteCount, type ShortfallDecision } from "./rules"
+import { postHandover, postInvoicePayment, postSale } from "./ledger/posting"
 
 /**
  * Treasury shifts and movements. Every cash payment taken in Billing or Sales posts a movement into the open shift of
@@ -116,6 +117,10 @@ export function postPayment(p: { source: MoveSource; method: Method; amount: num
   const s = store.read()
   const t = PAYMENT_TREASURY[p.source]
   const sh = openShiftOf(shiftsOf(s), t)
+  // v15.1: the sale or invoice payment posts to the general ledger whether or not the drawer has an open shift.
+  const post = { ref: p.ref, method: p.method, amount: p.amount, treasury: t, by: sh?.cashier }
+  if (p.source === "billing") postInvoicePayment(post)
+  else postSale(post)
   if (!sh) return null
   const m: Movement = { id: `MV-${s.seq.move}`, shift: sh.id, treasury: t, source: p.source, method: p.method, amount: round2(p.amount), ref: p.ref, by: p.by, at: clock() }
   store.commit({ ...s, moves: [m, ...s.moves], seq: { ...s.seq, move: s.seq.move + 1 } })
@@ -162,8 +167,11 @@ export function acceptHandover(id: string, decision: ShortfallDecision | undefin
   const sh = rawShift(id)
   if (!sh || !sh.counted) return
   const counted = countedFrom(sh.counted.byNote)
+  const expected = shiftExpected(read().find((x) => x.id === id) ?? sh)
   const s = store.read()
   save({ ...sh, status: "accepted", accepted: { by: TREASURER, at: clock() }, decision, reviewNote: note }, { toMain: s.toMain + counted })
+  // v15.1: Dr 1101 counted · Cr 1102 expected · the difference to cash over / short.
+  postHandover({ shift: id, treasury: sh.treasury, counted, expected, by: TREASURER, label: treasury(sh.treasury).name })
   return counted
 }
 

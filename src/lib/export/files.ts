@@ -88,7 +88,8 @@ const crc32 = (d: Uint8Array) => {
   return (c ^ 0xffffffff) >>> 0
 }
 
-function zip(entries: [string, string][]) {
+/** Minimal zip (stored) of text files — the xlsx container; v15.1 ledger workbooks build their own sheets on it. */
+export function zip(entries: [string, string][]) {
   const enc = new TextEncoder()
   const chunks: Uint8Array[] = []
   const central: Uint8Array[] = []

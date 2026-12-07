@@ -365,6 +365,10 @@
         "welcome": "Discounts, cancelled receipts and reprints asked for in Billing and Sales.",
         "list": "Review a request to approve or reject it; big ones go on to the finance manager."
       },
+      "ledger": {
+        "welcome": "Every account's posted entries, with a running balance.",
+        "list": "Open an entry to see its lines, print it or reverse it."
+      },
       "reports": {
         "welcome": "Ready-made treasury, bank and collection reports.",
         "list": "Open a report to run it, export it or put it on a schedule."

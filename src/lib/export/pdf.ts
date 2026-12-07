@@ -26,7 +26,8 @@ const C = {
   white: "#FFFFFF",
 }
 
-function fontFamily() {
+/** The app's font stack, for documents drawn on canvas. */
+export function fontFamily() {
   return getComputedStyle(document.body).fontFamily || "system-ui, sans-serif"
 }
 
@@ -191,8 +192,8 @@ function jpegBytes(c: HTMLCanvasElement) {
   return out
 }
 
-/** Minimal PDF: one A4 page per canvas, each page = one full-bleed JPEG image. */
-function writePdf(pages: HTMLCanvasElement[], title: string) {
+/** Minimal PDF: one page per canvas (A4 portrait unless a size is given, in pt), each page = one full-bleed JPEG image. */
+function writePdf(pages: HTMLCanvasElement[], title: string, size: { w: number; h: number } = { w: PT_W, h: PT_H }) {
   const parts: Uint8Array[] = []
   const offsets: number[] = []
   let length = 0
@@ -218,9 +219,9 @@ function writePdf(pages: HTMLCanvasElement[], title: string) {
   pages.forEach((c, i) => {
     const id = pageId(i)
     const img = jpegBytes(c)
-    const content = `q ${PT_W} 0 0 ${PT_H} 0 0 cm /Im0 Do Q`
+    const content = `q ${size.w} 0 0 ${size.h} 0 0 cm /Im0 Do Q`
     obj(id, () =>
-      push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PT_W} ${PT_H}] /Contents ${id + 1} 0 R /Resources << /XObject << /Im0 ${id + 2} 0 R >> >> >>`),
+      push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${size.w} ${size.h}] /Contents ${id + 1} 0 R /Resources << /XObject << /Im0 ${id + 2} 0 R >> >> >>`),
     )
     obj(id + 1, () => push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`))
     obj(id + 2, () => {
@@ -243,4 +244,13 @@ function writePdf(pages: HTMLCanvasElement[], title: string) {
 export async function pdfDocument(blocks: PdfBlock[], { dir, title }: { dir: "ltr" | "rtl"; title: string }) {
   await document.fonts.ready
   return writePdf(drawPages(blocks, dir), title)
+}
+
+/** A4 page sizes in pt (v15.1: the formal ledger prints A4 landscape). */
+export const A4 = { portrait: { w: PT_W, h: PT_H }, landscape: { w: PT_H, h: PT_W } }
+
+/** Build a PDF from pages the caller drew on canvas (ruled ledgers, vouchers), at the given page size in pt. */
+export async function pdfFromCanvases(draw: () => HTMLCanvasElement[], { title, size }: { title: string; size: { w: number; h: number } }) {
+  await document.fonts.ready
+  return writePdf(draw(), title, size)
 }

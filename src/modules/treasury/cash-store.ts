@@ -4,6 +4,7 @@ import type { Bi } from "@/lib/mock/bi"
 import { NOW, TODAY, TREASURER, person, type PersonId, type TreasuryId } from "./data"
 import { clock, merged, sessionStore } from "./kit"
 import { postCash } from "./store"
+import { postCustodyGiven, postCustodySettled, postDeposit, postHomeVisitCash, postVoucher } from "./ledger/posting"
 import { custodyLeft, round2, voucherApprover } from "./rules"
 import {
   CUSTODY,
@@ -128,6 +129,7 @@ export function approveVoucher(id: string, note?: Bi) {
   const ok = postCash({ treasury: v.treasury, amount: v.type === "payment" ? -v.amount : v.amount, ref: v.id, label: { en: v.reason.en.toLowerCase(), ar: v.reason.ar } })
   if (!ok) return false
   saveVoucher({ ...v, status: v.type === "payment" ? "paid" : "done", approvedBy: TREASURER, note })
+  postVoucher({ id: v.id, type: v.type, amount: v.amount, treasury: v.treasury, reason: v.reason, by: v.askedBy, approvedBy: TREASURER })
   return true
 }
 
@@ -162,7 +164,10 @@ export function recordDeposit(o: { id?: string; from: TreasuryId; amount: number
 /** The bank's reference arrived: the deposit is confirmed. */
 export function confirmDeposit(id: string, bankRef: string) {
   const d = depositsOf(store.read()).find((x) => x.id === id)
-  if (d) saveDeposit({ ...d, status: "confirmed", bankRef }, false)
+  if (!d) return
+  saveDeposit({ ...d, status: "confirmed", bankRef }, false)
+  // v15.1: confirmed by the bank → Dr Al Rajhi · Cr the treasury's cash.
+  postDeposit({ id: d.id, amount: d.amount, from: d.from, bankRef, by: TREASURER })
 }
 
 /* ------------------------------------------------------------------ custody */
@@ -191,6 +196,7 @@ export function giveCustody(o: { person: PersonId; amount: number; purpose: Bi; 
   const c: Custody = { id, person: o.person, purpose: o.purpose, given: TODAY, amount: round2(o.amount), spent: 0, receipts: 0, due: o.due, from: o.from }
   const next = store.read()
   store.commit({ ...next, addedCustody: [c, ...next.addedCustody], seq: { ...next.seq, cu: next.seq.cu + 1 } })
+  postCustodyGiven({ id, amount: c.amount, from: o.from, person: who(o.person).name, by: TREASURER })
   return id
 }
 
@@ -202,10 +208,12 @@ export function settleCustody(id: string, left: "returned" | "keep", note?: Bi) 
   if (left === "returned") {
     if (rest > 0 && !postCash({ treasury: c.from, amount: rest, ref: c.id, label: { en: `custody returned · ${who(c.person).first.en}`, ar: `عهدة رجعت · ${who(c.person).first.ar}` } })) return false
     saveCustody({ ...c, settled: TODAY, note })
+    postCustodySettled({ id: c.id, spent: c.spent, returned: rest, from: c.from, person: who(c.person).name, by: TREASURER })
   } else {
     // The receipts are settled; the rest carries on as the same custody, due a week from today.
     const due = new Date(Date.parse(TODAY) + 7 * 86_400_000).toISOString().slice(0, 10)
     saveCustody({ ...c, amount: rest, spent: 0, receipts: 0, given: TODAY, due, receiptsUploaded: false, note })
+    if (c.spent > 0) postCustodySettled({ id: c.id, spent: c.spent, returned: 0, from: c.from, person: who(c.person).name, by: TREASURER })
   }
   return true
 }
@@ -224,11 +232,13 @@ export function collectIntoCustody(o: { person: PersonId; amount: number; from?:
   const open = custodyOf(s).find((c) => c.person === o.person && !c.settled && c.purpose.en === purpose.en)
   if (open) {
     saveCustody({ ...open, amount: round2(open.amount + o.amount), note: o.note ?? open.note })
+    postHomeVisitCash({ id: open.id, amount: o.amount, person: who(o.person).name })
     return open.id
   }
   const id = cu(s.seq.cu)
   const due = new Date(Date.parse(TODAY) + 86_400_000).toISOString().slice(0, 10)
   const c: Custody = { id, person: o.person, purpose, given: TODAY, amount: round2(o.amount), spent: 0, receipts: 0, due, from: o.from ?? "main", note: o.note }
   store.commit({ ...s, addedCustody: [c, ...s.addedCustody], seq: { ...s.seq, cu: s.seq.cu + 1 } })
+  postHomeVisitCash({ id, amount: o.amount, person: who(o.person).name })
   return id
 }

@@ -255,6 +255,8 @@ export const MODULES: ModuleDef[] = [
       { key: "custody", href: "/treasury/custody", ownTitle: true },
       { key: "reconciliation", href: "/treasury/reconciliation", ownTitle: true },
       { key: "requests", href: "/treasury/requests", ownTitle: true },
+      // v15.1: General ledger «دفتر الأستاذ» — the branch flag treasury.ledger is this tab's switch (Settings › Modules).
+      { key: "ledger", href: "/treasury/ledger", ownTitle: true },
       { key: "reports", href: "/treasury/reports", ownTitle: true },
     ],
   },

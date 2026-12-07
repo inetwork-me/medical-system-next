@@ -440,6 +440,12 @@ export const ARTICLES: Article[] = [
     s("Check the reason and the amount", "شيّك على السبب والمبلغ", "Over 15% goes on to the finance manager.", "اللي فوق 15% يروح للمدير المالي."),
     s("Approve or reject", "وافق أو ارفض", "The cashier sees your answer on the invoice.", "الكاشير يشوف ردّك على الفاتورة."),
   ]),
+  // v15.1: the general ledger tab.
+  A("print-ledger", undefined, 3, ["Print the general ledger", "اطبع دفتر الأستاذ"], ["Export an account's ledger as the formal signed print, Excel or CSV.", "صدّر دفتر أستاذ أي حساب كنسخة رسمية للتوقيع أو Excel أو CSV."], [
+    s("Open Treasury › Ledger", "افتح الخزينة › دفتر الأستاذ", "Pick the account and the month.", "اختار الحساب والشهر."),
+    s("Press Export", "اضغط «تصدير»", "PDF formal print is the default: every page carries the brought-forward balance, page totals and a verification code.", "النسخة الرسمية PDF هي الأساس: كل صفحة فيها رصيد ما قبله ومجموع الصفحة ورمز تحقق."),
+    s("Sign and file it", "وقّعها واحفظها", "Check a printed copy any time from ⋯ › Verify a printed copy.", "تقدر تتحقق من أي نسخة مطبوعة من ⋯ › تحقق من نسخة مطبوعة."),
+  ]),
 ]
 export const articleBySlug = (slug: string) => ARTICLES.find((a) => a.slug === slug)
 
@@ -948,7 +954,7 @@ export const PANEL: Record<string, { articles: string[]; guide?: string; news?: 
   settings: { articles: ["reset-2step", "module-off", "invite-user"] },
   stock: { articles: ["receive-delivery", "move-stock", "stock-count"], news: bi("Sales and stock are here", "المبيعات والمخزون وصلت") },
   sales: { articles: ["sell-counter", "dispense-rx", "refill-plan"], news: bi("Sales and stock are here", "المبيعات والمخزون وصلت") },
-  treasury: { articles: ["hand-over-drawer", "open-shift", "approve-discount"], news: bi("Treasury is here", "الخزينة وصلت") },
+  treasury: { articles: ["hand-over-drawer", "open-shift", "approve-discount", "print-ledger"], news: bi("Treasury is here", "الخزينة وصلت") },
   help: { articles: ["home-numbers", "find-patient", "switch-branch"] },
 }
 /** Request areas (New request › Where), one per module. */

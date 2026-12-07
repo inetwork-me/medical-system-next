@@ -313,9 +313,10 @@ function NotifyBox({
   label: string
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-2 text-sm">
+    <label className="flex cursor-not-allowed items-start gap-2 text-sm">
       <Checkbox
         className="mt-0.5"
+        disabled
         checked={checked}
         onCheckedChange={(v) => onChange(v === true)}
       />
@@ -684,10 +685,21 @@ function DetailsSheet({
       </ol>
       <div className="flex flex-wrap gap-2">
         {edit && isOpen(a.status) && (
-          <Button variant="outline" size="sm" onClick={() => s.go("sms")}>
-            <Icon name="sms" size={24} />
-            {t("details.sendReminder")}
-          </Button>
+          <div className="flex flex-col items-start gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled
+              title={tc("thirdParty")}
+              onClick={() => s.go("sms")}
+            >
+              <Icon name="sms" size={24} />
+              {t("details.sendReminder")}
+            </Button>
+            <span className="text-xs text-muted-foreground">
+              {tc("thirdParty")}
+            </span>
+          </div>
         )}
         {edit && (isOpen(a.status) || a.status === "arrived") && (
           <Button variant="outline" size="sm" onClick={() => s.go("noShow")}>

@@ -13,7 +13,7 @@ import {
 } from "@/lib/api"
 
 export { riyadhToday, weekdayOf } from "./booking-day.ts"
-export { bookFailure, pickExact, type BookFailure } from "./booking-rules.ts"
+export { bookFailure, otherBranchName, pickExact, type BookFailure } from "./booking-rules.ts"
 import { pickExact } from "./booking-rules.ts"
 
 /**

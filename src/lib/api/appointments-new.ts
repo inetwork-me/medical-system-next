@@ -11,6 +11,9 @@ export type ApiBookingPatient = {
   age: number | null
   guardian: { name: string } | null
   insurance: { insurer_en: string; insurer_ar: string; class_en: string | null; class_ar: string | null } | null
+  /** Where the file was registered; `other_branch` is true when that is not the session branch (D89). */
+  branch: { id: number; name_en: string; name_ar: string } | null
+  other_branch: boolean
   /** Always null until Billing is built. */
   balance: number | null
 }

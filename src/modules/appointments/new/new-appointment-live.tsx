@@ -17,6 +17,7 @@ import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { IfCan } from "@/components/shell/permissions"
 import { Segmented } from "@/components/ds/segmented"
+import { StatusBadge } from "@/components/ds/status-badge"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
 import { PageContainer } from "@/components/shell/page"
@@ -29,7 +30,7 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { UnsavedDialog, useLeaveGuard } from "@/modules/patients/edit/leave-guard"
 import { addMonths, monthCells } from "../data"
-import { bookFailure, riyadhToday, useBookingOptions, useDoctorDay, usePatientSearch, usePrefilledPatient, weekdayOf, type BookFailure } from "./booking-source"
+import { bookFailure, otherBranchName, riyadhToday, useBookingOptions, useDoctorDay, usePatientSearch, usePrefilledPatient, weekdayOf, type BookFailure } from "./booking-source"
 import { Step, type NewAppointmentInitial } from "./new-appointment"
 
 /** The name of a bilingual API row in the page language. */
@@ -552,6 +553,7 @@ function PatientCard({ p, selected, onClick, label }: { p: ApiBookingPatient; se
   const ta = useTranslations("common.availability")
   const locale = useLocale()
   const plan = insuranceOf(p, locale)
+  const branch = otherBranchName(p, locale)
   const meta = [p.age === null ? t("metaMrn", { mrn: p.mrn }) : t("meta", { mrn: p.mrn, age: p.age }), p.guardian && t("guardian", { name: p.guardian.name }), plan]
     .filter(Boolean)
     .join(" · ")
@@ -568,7 +570,10 @@ function PatientCard({ p, selected, onClick, label }: { p: ApiBookingPatient; se
     >
       <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-medium text-accent-foreground", !selected && "bg-accent")}>{p.initials}</span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-sm font-medium">{pick(p, locale)}</span>
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium">{pick(p, locale)}</span>
+          {branch && <StatusBadge tone="info">{t("otherBranch", { branch })}</StatusBadge>}
+        </span>
         <span className="text-xs text-muted-foreground">{meta}</span>
         {selected && (
           <span className="text-xs text-muted-foreground">

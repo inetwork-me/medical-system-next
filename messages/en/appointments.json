@@ -231,7 +231,8 @@
       "searchFailed": "Couldn't search patients.",
       "retry": "Try again",
       "metaMrn": "MRN {mrn}",
-      "balanceLabel": "Balance"
+      "balanceLabel": "Balance",
+      "otherBranch": "Registered at {branch}"
     },
     "service": {
       "title": "Service",

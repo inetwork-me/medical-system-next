@@ -231,7 +231,8 @@
       "searchFailed": "تعذّر البحث عن المرضى.",
       "retry": "حاول مرة أخرى",
       "metaMrn": "رقم الملف {mrn}",
-      "balanceLabel": "الرصيد"
+      "balanceLabel": "الرصيد",
+      "otherBranch": "مسجل في {branch}"
     },
     "service": {
       "title": "الخدمة",

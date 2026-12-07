@@ -2,43 +2,66 @@
 
 import * as React from "react"
 
-import { ApiError, listAppointments, type ApiApptChip, type ApiApptList, type ApiApptRow } from "@/lib/api"
+import { ApiError, getAppointmentTabCounts, listAppointments, type ApiApptChip, type ApiApptList, type ApiApptRow, type ApiApptTabCounts } from "@/lib/api"
 
 const PAGE = 10
 const REFRESH_MS = 30_000
+/** A focus or visibility event this soon after a fetch is ignored. */
+const QUIET_MS = 5_000
 const BIG = 100
 
 export type TodayListState = {
   /** The last answer (it also feeds the KPI cards while another chip or page loads). */
   list: ApiApptList | null
+  /** The module tab numbers (GET /api/appointments/tab-counts). */
+  tabs: ApiApptTabCounts | null
+  /** The page in view (clamped to the last page the server reports). */
+  page: number
   /** The rows of the chip and page asked for; null while they load. */
   rows: ApiApptRow[] | null
-  /** True while no answer has come for the first time and the request failed. */
+  /** The first page of the chip, for the compact list. */
+  head: ApiApptRow[] | null
+  /** True when the first answer failed. */
   failed: boolean
   /** Every row of the chip, loaded when "Show all" is pressed on narrow screens. */
   all: ApiApptRow[] | null
   loadingAll: boolean
   showAll: () => void
+  forgetAll: () => void
+  /** After the user's own action or "Try again": re-reads the page and the "Show all" set. */
   reload: () => void
 }
 
 type Result = { chip: ApiApptChip; page: number; res: ApiApptList }
 
 /**
- * Today's appointments for a chip, one server page at a time. Refreshes when the tab regains focus and every 30 seconds; a
- * chip or page change aborts the request in flight. "Show all" reads the rest of the chip in pages of 100.
+ * Today's appointments for a chip, one server page at a time. The 30 s timer and a returning tab re-read only the page in view
+ * and the tab numbers; the "Show all" set is re-read only when it is pressed or after the user's own action. Focus events
+ * within 5 s of the last fetch are ignored. A chip or page change aborts the request in flight.
  */
-export function useTodayList(chip: ApiApptChip, page: number): TodayListState {
+export function useTodayList(chip: ApiApptChip, wanted: number): TodayListState {
   const [result, setResult] = React.useState<Result | null>(null)
+  const [headOf, setHeadOf] = React.useState<{ chip: ApiApptChip; rows: ApiApptRow[] } | null>(null)
+  const [tabs, setTabs] = React.useState<ApiApptTabCounts | null>(null)
   const [failedFor, setFailedFor] = React.useState<string | null>(null)
   const [allOf, setAllOf] = React.useState<{ chip: ApiApptChip; rows: ApiApptRow[] | null } | null>(null)
   const [tick, setTick] = React.useState(0)
-  const key = `${chip}:${page}`
+  const [userTick, setUserTick] = React.useState(0)
+  const lastFetch = React.useRef(0)
 
-  const reload = React.useCallback(() => setTick((n) => n + 1), [])
+  // Never ask for a page past the last one the server reported for this chip.
+  const lastKnown = result && result.chip === chip ? result.res.meta.last_page : null
+  const page = lastKnown !== null && lastKnown >= 1 ? Math.min(wanted, lastKnown) : wanted
+  const failKey = `${chip}:${page}#${userTick}`
+
+  const reload = React.useCallback(() => {
+    setUserTick((n) => n + 1)
+    setTick((n) => n + 1)
+  }, [])
 
   React.useEffect(() => {
     const ctl = new AbortController()
+    lastFetch.current = Date.now()
     listAppointments(chip, page, PAGE, ctl.signal)
       .then((res) => {
         setResult({ chip, page, res })
@@ -47,10 +70,25 @@ export function useTodayList(chip: ApiApptChip, page: number): TodayListState {
       .catch((e: unknown) => {
         if (e instanceof DOMException && e.name === "AbortError") return
         if (e instanceof ApiError && e.status === 401) return
-        setFailedFor(`${chip}:${page}`)
+        setFailedFor(`${chip}:${page}#${userTick}`)
       })
+    getAppointmentTabCounts(ctl.signal).then(
+      (r) => setTabs(r.data),
+      () => undefined
+    )
     return () => ctl.abort()
-  }, [chip, page, tick])
+  }, [chip, page, tick, userTick])
+
+  // The compact list always starts from the first page, whatever page the table is on.
+  React.useEffect(() => {
+    if (page === 1) return
+    const ctl = new AbortController()
+    listAppointments(chip, 1, PAGE, ctl.signal).then(
+      (res) => setHeadOf({ chip, rows: res.data }),
+      () => undefined
+    )
+    return () => ctl.abort()
+  }, [chip, page, tick, userTick])
 
   const wantAll = allOf?.chip === chip
   React.useEffect(() => {
@@ -71,30 +109,41 @@ export function useTodayList(chip: ApiApptChip, page: number): TodayListState {
     }
     void run()
     return () => ctl.abort()
-  }, [chip, wantAll, tick])
+    // Re-read only when "Show all" is pressed (wantAll) or after the user's own action (userTick), never on the timer.
+  }, [chip, wantAll, userTick])
 
   React.useEffect(() => {
     const again = () => {
-      if (document.visibilityState === "visible") setTick((n) => n + 1)
+      if (document.visibilityState !== "visible") return
+      if (Date.now() - lastFetch.current < QUIET_MS) return
+      setTick((n) => n + 1)
     }
     const timer = window.setInterval(again, REFRESH_MS)
     document.addEventListener("visibilitychange", again)
+    window.addEventListener("focus", again)
     return () => {
       window.clearInterval(timer)
       document.removeEventListener("visibilitychange", again)
+      window.removeEventListener("focus", again)
     }
   }, [])
 
   const showAll = React.useCallback(() => setAllOf({ chip, rows: null }), [chip])
+  const forgetAll = React.useCallback(() => setAllOf(null), [])
   const fresh = result && result.chip === chip && result.page === page ? result.res.data : null
+  const head = page === 1 ? fresh : headOf?.chip === chip ? headOf.rows : null
 
   return {
     list: result?.res ?? null,
+    tabs,
+    page,
     rows: fresh,
-    failed: failedFor === key && fresh === null,
+    head,
+    failed: failedFor === failKey && fresh === null,
     all: wantAll ? (allOf?.rows ?? null) : null,
     loadingAll: wantAll && allOf?.rows === null,
     showAll,
+    forgetAll,
     reload,
   }
 }

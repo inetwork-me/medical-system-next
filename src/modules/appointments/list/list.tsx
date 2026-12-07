@@ -5,77 +5,66 @@ import { useLocale, useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
 
 import { cn } from "@/lib/utils"
-import { APPT_CHIPS, ApiError, callInAppointment, finishAppointment, undoAppointment, type ApiApptChip, type ApiApptKpis, type ApiApptRow, type ApiApptStatus } from "@/lib/api"
-import { can } from "@/lib/permissions"
+import { bi } from "@/lib/mock/bi"
 import { useRouter } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
 import { FilterChip, Pagination } from "@/components/ds/module-controls"
 import { StatCard } from "@/components/ds/stat-card"
-import { EmptyState, SkeletonCard, SkeletonRow } from "@/components/ds/states"
+import { EmptyState } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { STATUS_TONE } from "../calendar/agenda"
-import type { ApptStatus } from "../data"
-import type { LiveAppointment } from "../store"
+import { ExportDialog } from "../calendar/export"
+import { DOCTORS, doctorById, hhmm, TODAY, type ApptStatus } from "../data"
+import { useAuthMode } from "@/components/shell/session"
 import { AppointmentsFrame } from "../frame"
-import { ExportListDialog } from "./export-dialog"
-import { useTodayList } from "./use-today-list"
+import { LiveAppointmentsList } from "./live-list"
+import { useApptOverlay } from "../overlays"
+import { useAppointmentActions, useAppointmentsOn, type LiveAppointment } from "../store"
 
+type Chip = "all" | "waiting" | "withDoctor" | "completed" | "noShow" | "cancelled"
+const CHIPS: Chip[] = ["all", "waiting", "withDoctor", "completed", "noShow", "cancelled"]
+const match = (c: Chip, s: ApptStatus) => c === "all" || (c === "waiting" ? s === "arrived" : s === c)
 const PAGE = 10
 
-/** The API sends snake_case statuses; the screen's keys are camelCase. */
-const STATUS: Record<ApiApptStatus, ApptStatus> = {
-  booked: "booked",
-  confirmed: "confirmed",
-  arrived: "arrived",
-  with_doctor: "withDoctor",
-  completed: "completed",
-  no_show: "noShow",
-  cancelled: "cancelled",
-}
-
 /**
- * Appointments · List (1440 / 768 / 390): KPIs (md+) + "Today's appointments" card with status chips, on the API. The server
- * pages the rows (10 a page) and sends the chip counts and the four KPI numbers with them. Wide card: table (Time · Patient ·
- * Doctor & clinic · Type · Reminder · Status · ⋯). Narrow (tablet, mobile): compact rows; tapping a row opens its actions
- * (bottom sheet on mobile); "Show all" reads the rest.
+ * Appointments · List (1440 / 768 / 390): KPIs (md+) + "Today's appointments" card with status chips.
+ * Wide card: table (Time · Patient · Doctor & clinic · Type · Reminder · Status · ⋯). Narrow (tablet, mobile):
+ * compact rows; tapping a row opens its actions (bottom sheet on mobile).
  */
-export function AppointmentsList() {
+function MockAppointmentsList() {
   const t = useTranslations("appointments.list")
   const dates = useDates()
-  const locale = useLocale()
-  // `?status=noShow` opens the list on that chip (Reports drill-down); an unknown value means All.
-  const asked = useSearchParams().get("status") as ApiApptChip | null
-  const [chip, setChip] = React.useState<ApiApptChip>(asked && APPT_CHIPS.includes(asked) ? asked : "all")
+  const list = useAppointmentsOn()(TODAY)
+  // `?status=noShow` opens the list on that chip (Reports drill-down: No-shows by clinic › Open).
+  const asked = useSearchParams().get("status") as Chip | null
+  const [chip, setChip] = React.useState<Chip>(asked && CHIPS.includes(asked) ? asked : "all")
   const [page, setPage] = React.useState(1)
+  const [all, setAll] = React.useState(false)
   const [exporting, setExporting] = React.useState(false)
-  const data = useTodayList(chip, page)
-  const meta = data.list?.meta
-  const total = meta?.total ?? 0
-  const counts = meta?.counts
-  const pick = (c: ApiApptChip) => {
+
+  const rows = list.filter((a) => match(chip, a.status))
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE))
+  const current = Math.min(page, pageCount)
+  const paged = rows.slice((current - 1) * PAGE, current * PAGE)
+  const compact = all ? rows : rows.slice(0, PAGE)
+  const pick = (c: Chip) => {
     setChip(c)
     setPage(1)
+    setAll(false)
   }
-  const rows = data.rows
-  const compact = data.all ?? rows?.slice(0, PAGE) ?? []
-  const day = meta?.date
-  const weekday = day ? new Intl.DateTimeFormat(locale === "ar" ? "ar" : "en-GB", { weekday: "long", timeZone: "Asia/Riyadh", numberingSystem: "latn" }).format(new Date(`${day}T12:00:00Z`)) : ""
-  const tabCounts = meta ? { calendar: meta.kpis.today, list: meta.kpis.today, waiting: meta.kpis.waiting } : undefined
 
   return (
-    <AppointmentsFrame onExport={() => setExporting(true)} counts={tabCounts}>
-      <ListKpis kpis={meta?.kpis} weekday={weekday} />
+    <AppointmentsFrame onExport={() => setExporting(true)}>
+      <Kpis list={list} />
       <section className="@container/list flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-6">
         <header className="flex items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <h2 className="text-lg font-semibold">{t("title")}</h2>
-            <p className="text-xs text-muted-foreground">
-              {day ? t("subtitle", { date: `${dates.weekdayShort(day)} ${dates.short(day)}`, count: counts?.all ?? 0 }) : " "}
-            </p>
+            <p className="text-xs text-muted-foreground">{t("subtitle", { date: `${dates.weekdayShort(TODAY)} ${dates.short(TODAY)}`, count: list.length })}</p>
           </div>
           <ActionMenu
             title={t("title")}
@@ -87,7 +76,7 @@ export function AppointmentsList() {
             }
             groups={[
               [
-                can("appointments", "export") && { key: "export", icon: "export", label: t("exportToday"), onSelect: () => setExporting(true) },
+                { key: "export", icon: "export", label: t("exportToday"), onSelect: () => setExporting(true) },
                 { key: "print", icon: "printer", label: t("print"), onSelect: () => window.print() },
               ],
             ]}
@@ -95,32 +84,14 @@ export function AppointmentsList() {
         </header>
 
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("col.status")}>
-          {APPT_CHIPS.map((c) => (
-            <FilterChip key={c} selected={chip === c} count={counts?.[c]} onClick={() => pick(c)}>
+          {CHIPS.map((c) => (
+            <FilterChip key={c} selected={chip === c} count={list.filter((a) => match(c, a.status)).length} onClick={() => pick(c)}>
               {t(`chips.${c}`)}
             </FilterChip>
           ))}
         </div>
 
-        {data.failed ? (
-          <EmptyState
-            icon="warning-2"
-            title={t("loadFailed")}
-            description={t("loadFailedText")}
-            className="py-12"
-            actions={
-              <Button variant="outline" onClick={data.reload}>
-                <TryAgainLabel />
-              </Button>
-            }
-          />
-        ) : rows === null ? (
-          <div className="overflow-hidden rounded-lg border" aria-busy="true">
-            {Array.from({ length: PAGE }, (_, i) => (
-              <SkeletonRow key={i} className="border-b last:border-0" />
-            ))}
-          </div>
-        ) : total === 0 ? (
+        {rows.length === 0 ? (
           <EmptyState icon="calendar-2" title={t("empty")} description={t("emptyText")} className="py-12" />
         ) : (
           <>
@@ -133,14 +104,7 @@ export function AppointmentsList() {
                     <th scope="col" className="px-2 text-start font-medium">{t("col.patient")}</th>
                     <th scope="col" className="w-56.5 px-2 text-start font-medium">{t("col.doctor")}</th>
                     <th scope="col" className="w-39 px-2 text-start font-medium">{t("col.type")}</th>
-                    <th scope="col" className="w-31.5 px-2 text-start font-medium">
-                      <span className="inline-flex items-center gap-1">
-                        {t("col.reminder")}
-                        <span title={t("reminderNotConnected")} className="inline-flex">
-                          <Icon name="info-circle" size={14} aria-label={t("reminderNotConnected")} />
-                        </span>
-                      </span>
-                    </th>
+                    <th scope="col" className="w-31.5 px-2 text-start font-medium">{t("col.reminder")}</th>
                     <th scope="col" className="w-34 px-2 text-start font-medium">{t("col.status")}</th>
                     <th scope="col" className="w-14 pe-4">
                       <span className="sr-only">{t("col.actions")}</span>
@@ -148,28 +112,28 @@ export function AppointmentsList() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((a) => (
-                    <TableRow key={a.id} a={a} onChanged={data.reload} />
+                  {paged.map((a) => (
+                    <TableRow key={a.id} a={a} />
                   ))}
                 </tbody>
               </table>
             </div>
             <Pagination
               className="hidden @min-[60rem]/list:flex"
-              page={page}
-              pageCount={Math.max(1, meta?.last_page ?? 1)}
+              page={current}
+              pageCount={pageCount}
               onPage={setPage}
-              info={t("showing", { from: (page - 1) * PAGE + 1, to: Math.min(page * PAGE, total), total })}
+              info={t("showing", { from: (current - 1) * PAGE + 1, to: Math.min(current * PAGE, rows.length), total: rows.length })}
             />
 
             {/* Narrow: compact rows */}
             <ul className="flex flex-col @min-[60rem]/list:hidden">
               {compact.map((a) => (
-                <CompactRow key={a.id} a={a} onChanged={data.reload} />
+                <CompactRow key={a.id} a={a} />
               ))}
             </ul>
-            {compact.length < total && (
-              <Button variant="outline" className="h-10 @min-[60rem]/list:hidden" onClick={data.showAll} loading={data.loadingAll}>
+            {compact.length < rows.length && (
+              <Button variant="outline" className="h-10 @min-[60rem]/list:hidden" onClick={() => setAll(true)}>
                 {t("showAll")}
               </Button>
             )}
@@ -177,62 +141,8 @@ export function AppointmentsList() {
         )}
       </section>
 
-      {exporting && <ExportListDialog open={exporting} onOpenChange={setExporting} chip={chip} count={counts?.[chip] ?? 0} day={day ?? ""} />}
+      {exporting && <ExportDialog open={exporting} onOpenChange={setExporting} days={[TODAY]} doctors={DOCTORS.map((d) => d.id)} rangeLabel={dates.full(TODAY)} fileStem={`list-${TODAY}`} />}
     </AppointmentsFrame>
-  )
-}
-
-function TryAgainLabel() {
-  const t = useTranslations("common.actions")
-  return <>{t("tryAgain")}</>
-}
-
-/**
- * KPI row (design · Stat Card ×4): today · waiting now (average wait) · completed (% of today) · no-show (% this week). Every
- * figure and change comes from the server (D10, D24); a change the server cannot work out yet shows a dash.
- */
-export function ListKpis({ kpis, weekday, className }: { kpis?: ApiApptKpis; weekday: string; className?: string }) {
-  const t = useTranslations("appointments.list.kpi")
-  if (!kpis) {
-    return (
-      <div className={cn("hidden gap-4 md:grid md:grid-cols-2 xl:grid-cols-4", className)} aria-busy="true">
-        {Array.from({ length: 4 }, (_, i) => (
-          <SkeletonCard key={i} />
-        ))}
-      </div>
-    )
-  }
-  const sign = kpis.today_delta > 0 ? "+" : ""
-  return (
-    <div className={cn("hidden gap-4 md:grid md:grid-cols-2 xl:grid-cols-4", className)}>
-      <StatCard
-        icon="calendar-tick"
-        label={t("today")}
-        value={kpis.today}
-        delta={`${sign}${kpis.today_delta}`}
-        deltaTone={kpis.today_delta < 0 ? "destructive" : "success"}
-        caption={t("vsLastWeekday", { weekday })}
-      />
-      <StatCard
-        icon="clock"
-        tile="warning"
-        label={t("waiting")}
-        value={kpis.waiting}
-        delta={kpis.average_wait_minutes === null ? "—" : t("minutes", { n: kpis.average_wait_minutes })}
-        deltaTone="warning"
-        caption={t("avgWait")}
-      />
-      <StatCard icon="tick-circle" tile="success" label={t("completed")} value={kpis.completed} delta={`${kpis.completed_percent}%`} caption={t("ofToday")} />
-      <StatCard
-        icon="close-circle"
-        tile="destructive"
-        label={t("noShow")}
-        value={kpis.no_show}
-        delta={kpis.no_show_week_percent === null ? "—" : `${kpis.no_show_week_percent}%`}
-        deltaTone="destructive"
-        caption={t("thisWeek")}
-      />
-    </div>
   )
 }
 
@@ -273,23 +183,23 @@ export function Kpis({ list, className }: { list: LiveAppointment[]; className?:
   )
 }
 
-function useRowText(a: ApiApptRow) {
+function useRowText(a: LiveAppointment) {
   const t = useTranslations("appointments")
   const locale = useLocale()
-  const ar = locale === "ar"
-  const pick = (n: { name_en: string; name_ar: string } | null) => (n ? (ar ? n.name_ar : n.name_en) : "—")
+  const doc = doctorById(a.doctor)
   return {
-    name: pick(a.patient),
-    doctor: pick(a.doctor),
-    clinic: pick(a.clinic),
-    reason: a.reason ? (ar ? a.reason.ar : a.reason.en) : "—",
-    time: `${a.start}–${a.end}`,
-    status: t(`status.${STATUS[a.status]}`),
+    name: a.patient ? bi(a.patient, locale) : t("calendar.bookedSlot"),
+    doctor: bi(doc.name, locale),
+    clinic: bi(doc.clinic, locale),
+    reason: a.reason ? bi(a.reason, locale) : "—",
+    time: `${hhmm(a.start)}–${hhmm(a.start + a.duration)}`,
+    status: t(`status.${a.status}`),
   }
 }
 
-function TableRow({ a, onChanged }: { a: ApiApptRow; onChanged: () => void }) {
+function TableRow({ a }: { a: LiveAppointment }) {
   const t = useTranslations("appointments.list")
+  const overlay = useApptOverlay()
   const x = useRowText(a)
   return (
     <tr className="h-14 border-b last:border-b-0">
@@ -298,10 +208,18 @@ function TableRow({ a, onChanged }: { a: ApiApptRow; onChanged: () => void }) {
           <bdi dir="ltr" className="w-fit font-medium tabular-nums">
             {x.time}
           </bdi>
-          <span className="text-xs text-muted-foreground">{t("duration", { n: a.minutes })}</span>
+          <span className="text-xs text-muted-foreground">{t("duration", { n: a.duration })}</span>
         </span>
       </td>
-      <td className={cn("truncate px-2 font-medium", a.status === "cancelled" && "text-muted-foreground line-through")}>{x.name}</td>
+      <td className="truncate px-2 font-medium">
+        <button
+          type="button"
+          onClick={() => overlay.open("details", a)}
+          className={cn("cursor-pointer truncate text-start hover:underline", a.status === "cancelled" && "text-muted-foreground line-through")}
+        >
+          {x.name}
+        </button>
+      </td>
       <td className="px-2">
         <span className="flex flex-col">
           <span className="truncate">{x.doctor}</span>
@@ -315,24 +233,17 @@ function TableRow({ a, onChanged }: { a: ApiApptRow; onChanged: () => void }) {
         </span>
       </td>
       <td className="px-2">
-        {a.reminder_sent_at ? (
-          <span className="flex items-center gap-1.5 text-xs">
-            <Icon name="tick-circle" size={14} className="shrink-0 text-success" />
-            {t("sent")}
-          </span>
-        ) : (
-          <span className="text-xs text-muted-foreground" title={t("reminderNotConnected")}>
-            —
-          </span>
-        )}
+        <span className="flex items-center gap-1.5 text-xs">
+          <Icon name="tick-circle" size={14} className="shrink-0 text-success" />
+          {t("sent")}
+        </span>
       </td>
       <td className="px-2">
-        <StatusBadge tone={STATUS_TONE[STATUS[a.status]]}>{x.status}</StatusBadge>
+        <StatusBadge tone={STATUS_TONE[a.status]}>{x.status}</StatusBadge>
       </td>
       <td className="pe-4 text-end">
         <RowMenu
           a={a}
-          onChanged={onChanged}
           trigger={
             <Button variant="ghost" size="icon-sm" aria-label={t("menu.label", { name: x.name })}>
               <Icon name="more" size={16} />
@@ -344,14 +255,13 @@ function TableRow({ a, onChanged }: { a: ApiApptRow; onChanged: () => void }) {
   )
 }
 
-function CompactRow({ a, onChanged }: { a: ApiApptRow; onChanged: () => void }) {
+function CompactRow({ a }: { a: LiveAppointment }) {
   const t = useTranslations("appointments")
   const x = useRowText(a)
   return (
     <li className="border-b last:border-b-0">
       <RowMenu
         a={a}
-        onChanged={onChanged}
         trigger={
           <button
             type="button"
@@ -359,8 +269,8 @@ function CompactRow({ a, onChanged }: { a: ApiApptRow; onChanged: () => void }) 
             className="flex w-full cursor-pointer items-start gap-3 py-3 text-start outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <span className="flex w-12 shrink-0 flex-col">
-              <span className="text-sm font-medium tabular-nums">{a.start}</span>
-              <span className="text-xs text-muted-foreground">{t("calendar.minutes", { n: a.minutes })}</span>
+              <span className="text-sm font-medium tabular-nums">{hhmm(a.start)}</span>
+              <span className="text-xs text-muted-foreground">{t("calendar.minutes", { n: a.duration })}</span>
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className={cn("text-sm font-medium", a.status === "cancelled" && "text-muted-foreground line-through")}>{x.name}</span>
@@ -368,7 +278,7 @@ function CompactRow({ a, onChanged }: { a: ApiApptRow; onChanged: () => void }) 
                 {x.doctor} · {x.reason}
               </span>
             </span>
-            <StatusBadge tone={STATUS_TONE[STATUS[a.status]]}>{x.status}</StatusBadge>
+            <StatusBadge tone={STATUS_TONE[a.status]}>{x.status}</StatusBadge>
           </button>
         }
       />
@@ -378,89 +288,74 @@ function CompactRow({ a, onChanged }: { a: ApiApptRow; onChanged: () => void }) 
 
 /**
  * Row actions by status: check in (booked / confirmed) → call in (arrived) → finish (with doctor); send reminder,
- * reschedule, mark no-show and cancel while the visit hasn't started. Call in and Finish visit use the endpoints of the calendar
- * story (APT-01). The items that open a dialog or the details sheet (those are the calendar story's screens, still on sample
- * data) stay visible, switched off and labelled (D49). "Show in calendar" works. A view-only role gets View details and Show in calendar only.
+ * mark no-show and cancel while the visit hasn't started. Each change shows a DS toast with Undo.
  */
-function RowMenu({ a, trigger, onChanged }: { a: ApiApptRow; trigger: React.ReactElement; onChanged: () => void }) {
+function RowMenu({ a, trigger }: { a: LiveAppointment; trigger: React.ReactElement }) {
   const t = useTranslations("appointments.list")
   const ts = useTranslations("appointments.status")
-  const tc = useTranslations("common.availability")
   const router = useRouter()
+  const { setStatus } = useAppointmentActions()
+  const overlay = useApptOverlay()
   const x = useRowText(a)
-  const editable = can("appointments", "edit")
-  const open = a.status === "booked" || a.status === "confirmed"
-  const early = open || a.status === "arrived"
+  const doc = doctorById(a.doctor)
+  const vars = { name: x.name, doctor: x.doctor, time: hhmm(a.start), room: doc.room }
 
-  const vars = { name: x.name, doctor: x.doctor, time: a.start }
-
-  // Call in and Finish visit change the status at once; the toast offers Undo, which puts the previous status back.
-  const move = async (run: () => Promise<unknown>, title: string, description: string) => {
-    const from = STATUS[a.status]
-    try {
-      await run()
-    } catch (e) {
-      toast.error(t("actionFailed"), {
-        description: e instanceof ApiError && e.status === 409 ? t("actionStale") : t("actionFailedText"),
-        retry: () => void move(run, title, description),
-      })
-      onChanged()
-      return
-    }
-    onChanged()
-    toast.success(title, {
+  const move = (to: ApptStatus, title: string, description: string, tone: "success" | "info" = "success") => {
+    const from = a.status
+    const since = a.since
+    setStatus(a.id, to)
+    toast[tone](title, {
       description,
       action: {
         label: t("toast.undo"),
         onClick: () => {
-          undoAppointment(a.id).then(
-            () => {
-              onChanged()
-              toast.info(t("toast.undone"), { description: t("toast.undoneText", { name: x.name, status: ts(from) }) })
-            },
-            () => toast.error(t("actionFailed"), { description: t("actionFailedText"), retry: onChanged })
-          )
+          setStatus(a.id, from, since)
+          toast.info(t("toast.undone"), { description: t("toast.undoneText", { name: x.name, status: ts(from) }) })
         },
       },
     })
   }
 
-  const off = (key: string, icon: ActionItem["icon"], label: string, destructive = false): ActionItem => ({
-    key,
-    icon,
-    label: (
-      <span className="flex flex-col">
-        <span>{label}</span>
-        <span className="text-xs font-normal text-muted-foreground">{tc("notAvailable")}</span>
-      </span>
-    ),
-    disabled: true,
-    destructive,
-  })
-
+  const open = a.status === "booked" || a.status === "confirmed"
   const items: (ActionItem | false)[][] = [
     [
-      off("details", "document-text", t("menu.details")),
-      editable && open && off("checkIn", "tick-circle", t("menu.checkIn")),
-      editable && a.status === "arrived" && { key: "callIn", icon: "people", label: t("menu.callIn"), onSelect: () => void move(() => callInAppointment(a.id, a.version), t("toast.calledIn"), t("toast.calledInText", vars)) },
-      editable && a.status === "with_doctor" && { key: "finish", icon: "tick-square", label: t("menu.finish"), onSelect: () => void move(() => finishAppointment(a.id, a.version), t("toast.finished"), t("toast.finishedText", vars)) },
-      { key: "day", icon: "calendar-2", label: t("menu.openDay"), onSelect: () => router.push("/appointments") },
+      { key: "details", icon: "document-text", label: t("menu.details"), onSelect: () => overlay.open("details", a) },
+      open && { key: "checkIn", icon: "tick-circle", label: t("menu.checkIn"), onSelect: () => overlay.open("checkIn", a) },
+      a.status === "arrived" && { key: "callIn", icon: "people", label: t("menu.callIn"), onSelect: () => move("withDoctor", t("toast.calledIn"), t("toast.calledInText", vars)) },
+      a.status === "withDoctor" && { key: "finish", icon: "tick-square", label: t("menu.finish"), onSelect: () => move("completed", t("toast.finished"), t("toast.finishedText", vars)) },
+      { key: "day", icon: "calendar-2", label: t("menu.openDay"), onSelect: () => router.push(a.date === TODAY ? "/appointments" : `/appointments?date=${a.date}`) },
     ],
     [
-      editable && open && {
+      open && {
         key: "remind",
         icon: "sms",
-        label: (
-          <span className="flex flex-col">
-            <span>{t("menu.remind")}</span>
-            <span className="text-xs font-normal text-muted-foreground">{tc("thirdParty")}</span>
-          </span>
-        ),
-        disabled: true,
+        label: t("menu.remind"),
+        onSelect: () => overlay.open("sms", a),
       },
-      editable && early && off("reschedule", "calendar-add", t("menu.reschedule")),
+      (open || a.status === "arrived") && { key: "reschedule", icon: "calendar-add", label: t("menu.reschedule"), onSelect: () => overlay.open("reschedule", a) },
     ],
-    [editable && early && off("noShow", "close-circle", t("menu.noShow"), true), editable && early && off("cancel", "trash", t("menu.cancel"), true)],
+    [
+      (open || a.status === "arrived") && {
+        key: "noShow",
+        icon: "close-circle",
+        label: t("menu.noShow"),
+        destructive: true,
+        onSelect: () => overlay.open("noShow", a),
+      },
+      (open || a.status === "arrived") && {
+        key: "cancel",
+        icon: "trash",
+        label: t("menu.cancel"),
+        destructive: true,
+        onSelect: () => overlay.open("cancel", a),
+      },
+    ],
   ]
   return <ActionMenu title={x.name} description={`${x.time} · ${x.doctor}`} align="end" width="w-56" trigger={trigger} groups={items.filter((g) => g.some(Boolean))} />
+}
+
+/** Appointments · List: the API when signed in to a real tenant, the sample data in the static and sample builds. */
+export function AppointmentsList() {
+  const live = useAuthMode() === "api"
+  return live ? <LiveAppointmentsList /> : <MockAppointmentsList />
 }

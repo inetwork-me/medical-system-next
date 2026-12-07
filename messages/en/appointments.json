@@ -155,7 +155,9 @@
     "exportTooManyText": "Pick a status chip to export fewer rows.",
     "actionFailed": "Couldn't update the appointment",
     "actionFailedText": "Nothing was changed. Try again.",
-    "actionStale": "Someone changed this appointment first. The list was refreshed."
+    "actionStale": "Someone changed this appointment first. The list was refreshed.",
+    "undoFailed": "Couldn't undo the change",
+    "undoFailedText": "It can only be undone for two minutes, and only if nobody changed the appointment since."
   },
   "waiting": {
     "columns": {

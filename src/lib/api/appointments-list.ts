@@ -48,10 +48,14 @@ export const listAppointments = (chip: ApiApptChip, page: number, perPage: numbe
 
 /** The CSV of the chip on screen, built on the server (more than 5,000 rows is a 422 `export_too_large`). */
 export const exportAppointments = (chip: ApiApptChip, locale: "en" | "ar") =>
-  api.blob("/api/appointments/list/export", { query: { date: "today", status: chip, locale, format: "csv" } })
+  api.blob("/api/appointments/list/export", { query: { status: chip, locale, format: "csv" } })
 
 /** The status changes the list's row menu makes without a dialog (the endpoints of the calendar story, APT-01). Each takes the row's version. */
 export const callInAppointment = (id: number, version: number) => api.post<{ data: { id: number; status: ApiApptStatus; version: number } }>(`/api/appointments/${id}/call-in`, { version })
 export const finishAppointment = (id: number, version: number) => api.post<{ data: { id: number; status: ApiApptStatus; version: number } }>(`/api/appointments/${id}/finish`, { version })
 /** Puts back the last change of the same user, within two minutes. */
 export const undoAppointment = (id: number) => api.post<{ data: { id: number; status: ApiApptStatus; version: number } }>(`/api/appointments/${id}/undo`)
+
+/** The numbers on the module tabs (APT-01): today's appointments for Calendar and List, arrived patients for Waiting room. */
+export type ApiApptTabCounts = { today: string; calendar: number; list: number; waiting: number }
+export const getAppointmentTabCounts = (signal?: AbortSignal) => api.get<{ data: ApiApptTabCounts }>("/api/appointments/tab-counts", { signal })

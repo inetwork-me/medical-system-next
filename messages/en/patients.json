@@ -906,8 +906,8 @@
       "action": "Show possible duplicates"
     },
     "sameFile": "These are the same file."
-  },
-  "reports": {
+  },
+  "reports": {
     "open": "Open report",
     "loadFailed": "Couldn't load the reports",
     "loadFailedText": "Check your connection and try again. Nothing was changed.",

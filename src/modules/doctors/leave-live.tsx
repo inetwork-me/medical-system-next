@@ -382,6 +382,7 @@ function LiveRequestDialog({ src, onOpenChange }: { src: LeaveBoardSource; onOpe
   const tre = useTranslations("common.reassign")
   const name = useName()
   const { dates } = useDoctorText()
+  const { ownOnly } = useLeaveRights()
   const [doctors, setDoctors] = React.useState<ApiDoctorRow[] | null>(null)
   const [who, setWho] = React.useState("")
   const [type, setType] = React.useState<ApiLeaveType>("annual")
@@ -398,14 +399,16 @@ function LiveRequestDialog({ src, onOpenChange }: { src: LeaveBoardSource; onOpe
     const ctl = new AbortController()
     listDoctors({ search: "", clinicId: null }, 1, 100, ctl.signal)
       .then((r) => {
-        setDoctors(r.data)
-        setWho((w) => w || String(r.data[0]?.id ?? ""))
+        // A doctor who may only request for themselves sees their own row and nothing else (D94).
+        const rows = ownOnly ? r.data.filter((d) => d.mine) : r.data
+        setDoctors(rows)
+        setWho((w) => w || String(rows[0]?.id ?? ""))
       })
       .catch(() => {
         if (!ctl.signal.aborted) setDoctors([])
       })
     return () => ctl.abort()
-  }, [])
+  }, [ownOnly])
 
   const doctor = doctors?.find((d) => String(d.id) === who)
   const today = riyadhToday()
@@ -473,7 +476,7 @@ function LiveRequestDialog({ src, onOpenChange }: { src: LeaveBoardSource; onOpe
     >
       <Field label={tc("doctor")}>
         {(p) => (
-          <Select value={who} onValueChange={setWho} disabled={!doctors}>
+          <Select value={who} onValueChange={setWho} disabled={!doctors || ownOnly}>
             <SelectTrigger {...p} className="w-full">
               <SelectValue />
             </SelectTrigger>

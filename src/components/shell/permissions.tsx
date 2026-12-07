@@ -107,23 +107,30 @@ export function ActionAccess({ module, action, children }: { module: Exclude<Per
 }
 
 function AccessDenied({ module, action }: { module: Exclude<PermModule, "settings">; action?: PermAction }) {
+  return (
+    <PageContainer>
+      <NoAccessCard module={module} action={action} />
+    </PageContainer>
+  )
+}
+
+/** The no-access card without its page container, for a panel inside a page that already has one. */
+export function NoAccessCard({ module, action }: { module: Exclude<PermModule, "settings">; action?: PermAction }) {
   const t = useTranslations("shell")
   const name = t(`nav.${module}` as "nav.patients")
   return (
-    <PageContainer>
-      <div className="rounded-xl border bg-card">
-        <EmptyState
-          icon="lock"
-          title={action ? t("noAccess.actionTitle", { module: name, action }) : t("noAccess.title", { module: name })}
-          description={t("noAccess.text")}
-          className="py-16"
-          actions={
-            <Button variant="outline" asChild>
-              <Link href={action && can(module, "view") ? `/${module}` : "/dashboard"}>{action && can(module, "view") ? name : t("noAccess.home")}</Link>
-            </Button>
-          }
-        />
-      </div>
-    </PageContainer>
+    <div className="rounded-xl border bg-card">
+      <EmptyState
+        icon="lock"
+        title={action ? t("noAccess.actionTitle", { module: name, action }) : t("noAccess.title", { module: name })}
+        description={t("noAccess.text")}
+        className="py-16"
+        actions={
+          <Button variant="outline" asChild>
+            <Link href={action && can(module, "view") ? `/${module}` : "/dashboard"}>{action && can(module, "view") ? name : t("noAccess.home")}</Link>
+          </Button>
+        }
+      />
+    </div>
   )
 }

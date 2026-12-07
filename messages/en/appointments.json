@@ -266,7 +266,8 @@
       "loadFailed": "Couldn't load the available times.",
       "retry": "Try again",
       "closedDay": "The clinic is closed on this day.",
-      "taken": "That time was just taken by someone else. Pick another time."
+      "taken": "That time was just taken by someone else. Pick another time.",
+      "tooFar": "The clinic does not book this far ahead yet."
     },
     "reminders": {
       "title": "Reminders & notes",

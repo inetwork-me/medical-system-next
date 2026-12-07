@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils"
 import { can } from "@/lib/permissions"
 import {
   bookAppointment,
-  type ApiBookingDoctor,
   type ApiBookingPatient,
   type ApiBookingService,
   type ApiSlot,
@@ -108,14 +107,6 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
 
   const dirty = !!patient || time !== null || !!note.trim()
   const guard = useLeaveGuard(dirty)
-
-  const clinics = React.useMemo(() => {
-    const seen = new Map<number, ApiBookingDoctor>()
-    for (const d of doctors) if (d.clinic.id !== null && !seen.has(d.clinic.id)) seen.set(d.clinic.id, d)
-    return [...seen.values()]
-  }, [doctors])
-  const clinicId = doctor?.clinic.id ?? null
-  const inClinic = doctors.filter((d) => d.clinic.id === clinicId)
 
   const reset = () => {
     setTime(null)
@@ -301,18 +292,15 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
                     <Field label={t("service.clinic")} required>
                       {(p) => (
                         <Select
-                          value={clinicId === null ? "" : String(clinicId)}
-                          onValueChange={(v) => {
-                            const first = doctors.find((d) => d.clinic.id === Number(v))
-                            if (first) pickDoctor(first.id)
-                          }}
+                          value={doctorId === null ? "" : String(doctorId)}
+                          onValueChange={(v) => pickDoctor(Number(v))}
                         >
                           <SelectTrigger {...p} className="w-full">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            {clinics.map((d) => (
-                              <SelectItem key={d.clinic.id} value={String(d.clinic.id)}>
+                            {doctors.map((d) => (
+                              <SelectItem key={d.id} value={String(d.id)}>
                                 {pick(d.clinic, locale)}
                               </SelectItem>
                             ))}
@@ -327,7 +315,7 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            {inClinic.map((d) => (
+                            {doctors.map((d) => (
                               <SelectItem key={d.id} value={String(d.id)}>
                                 {pick(d, locale)}
                               </SelectItem>
@@ -385,7 +373,7 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
             <Step n={3} title={t("when.title")} text={t("when.text", { doctor: docName })}>
               <div className="@container/when flex flex-col gap-4">
                 <div className="grid gap-5 @min-[36rem]/when:grid-cols-[17.5rem_minmax(0,1fr)]">
-                  <LiveMonthPicker date={date} today={today} weekdays={options.data?.working_weekdays ?? null} onPick={pickDate} />
+                  <LiveMonthPicker date={date} today={today} weekdays={options.data?.working_weekdays ?? null} last={options.data?.last_date ?? null} onPick={pickDate} />
                   <LiveSlots
                     label={`${dates.weekdayShort(date)} ${dates.dayMonth(date)}`}
                     state={day.state}
@@ -580,7 +568,7 @@ function PatientCard({ p, selected, onClick, label }: { p: ApiBookingPatient; se
 }
 
 /** Month for booking: today outlined, picked = primary; past days, the doctor's days off and other months greyed. */
-function LiveMonthPicker({ date, today, weekdays, onPick }: { date: string; today: string; weekdays: number[] | null; onPick: (d: string) => void }) {
+function LiveMonthPicker({ date, today, weekdays, last, onPick }: { date: string; today: string; weekdays: number[] | null; last: string | null; onPick: (d: string) => void }) {
   const t = useTranslations("appointments.calendar")
   const dates = useDates()
   const [month, setMonth] = React.useState(date.slice(0, 7))
@@ -607,7 +595,7 @@ function LiveMonthPicker({ date, today, weekdays, onPick }: { date: string; toda
         ))}
         {cells.map((d) => {
           const out = !d.startsWith(month)
-          const off = d < today || (weekdays !== null && !weekdays.includes(weekdayOf(d)))
+          const off = d < today || (last !== null && d > last) || (weekdays !== null && !weekdays.includes(weekdayOf(d)))
           return (
             <button
               key={d}
@@ -647,7 +635,7 @@ function LiveSlots({
   label: string
   state: "loading" | "error" | "ready"
   slots: ApiSlot[]
-  reason: "not_working" | "leave" | "closed" | null
+  reason: "not_working" | "leave" | "closed" | "too_far" | null
   doctor: string
   value: string | null
   onPick: (start: string) => void
@@ -676,7 +664,7 @@ function LiveSlots({
       </p>
     )
   if (!slots.length) {
-    const empty = reason === "leave" ? t("onLeave", { doctor }) : reason === "closed" ? t("closedDay") : t("noSlots", { doctor })
+    const empty = reason === "leave" ? t("onLeave", { doctor }) : reason === "closed" ? t("closedDay") : reason === "too_far" ? t("tooFar") : t("noSlots", { doctor })
     return <p className="rounded-lg bg-muted p-4 text-sm text-muted-foreground">{empty}</p>
   }
   const groups = [

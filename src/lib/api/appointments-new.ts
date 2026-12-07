@@ -33,6 +33,8 @@ export type ApiBookingOptions = {
   services: ApiBookingService[]
   /** 0 is Sunday. */
   working_weekdays: number[]
+  /** The last day the clinic books (YYYY-MM-DD), or null when there is no limit. */
+  last_date: string | null
 }
 
 export type ApiSlot = {
@@ -44,7 +46,7 @@ export type ApiSlot = {
   conflict: { start: string; end: string; patient_name_en: string | null; patient_name_ar: string | null } | null
 }
 
-export type ApiSlotsDay = { date: string; reason: "not_working" | "leave" | "closed" | null; minutes: number; step: number; slots: ApiSlot[] }
+export type ApiSlotsDay = { date: string; reason: "not_working" | "leave" | "closed" | "too_far" | null; minutes: number; step: number; slots: ApiSlot[] }
 
 export type NewAppointmentInput = {
   patient_id: number

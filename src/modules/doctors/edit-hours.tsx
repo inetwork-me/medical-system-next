@@ -22,10 +22,14 @@ import { ltr, useDoctorText } from "./text"
 
 /* ================================================================== model */
 
+/** What the editor needs of a doctor: the sample doctor, or the doctor of the API (no mock-only fields). */
+export type EditorDoctor = Pick<Doctor, "key" | "room" | "female" | "clinic" | "week">
+const isSample = (d: EditorDoctor): d is Doctor => "booked" in d
+
 type Draft = { id: string; from: string; to: string; /** "tele" or a room number */ loc: string }
 type Week = Record<Weekday, Draft[]>
-type ErrorKind = "order" | "overlap" | "room"
-export type HoursError = { kind: ErrorKind; room?: string; doctor?: string }
+type ErrorKind = "order" | "overlap" | "room" | "room_unknown"
+export type HoursError = { kind: ErrorKind; room?: string; /** A doctor key (sample) or the doctor's name (API). */ doctor?: string }
 
 const mins = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`
@@ -45,7 +49,7 @@ const hoursOf = (shifts: { from: string; to: string }[]) => shifts.reduce((n, s)
 const fmtH = (h: number) => (Number.isInteger(h) ? String(h) : h.toFixed(1))
 
 let seq = 0
-const draftOf = (d: Doctor): Week =>
+const draftOf = (d: EditorDoctor): Week =>
   Object.fromEntries(WEEKDAYS.map((w) => [w, d.week[w].map((s) => ({ id: `s${++seq}`, from: s.from, to: s.to, loc: s.telehealth ? "tele" : (s.room ?? d.room) }))])) as Week
 
 /** Bookings the new hours leave outside them in the first week they apply (design: 2 on Thu 26 Nov after 12:00). */
@@ -81,11 +85,11 @@ function conflictsOf(d: Doctor, week: Week, applies: string) {
 }
 
 /** Edit hours state: the draft week, Applies from, validation, totals and the booking conflict. */
-export function useHoursEditor(d: Doctor, seed?: (w: Week) => Week) {
+export function useHoursEditor(d: EditorDoctor, seed?: (w: Week) => Week, initialApplies?: string) {
   const all = useDoctors()
   const [week, setWeek] = React.useState<Week>(() => (seed ? seed(draftOf(d)) : draftOf(d)))
   const parked = React.useRef<Partial<Week>>({})
-  const [applies, setApplies] = React.useState<string>(() => nextSunday())
+  const [applies, setApplies] = React.useState<string>(() => initialApplies ?? nextSunday())
   const [focusId, setFocusId] = React.useState<string>()
 
   const setDay = (w: Weekday, shifts: Draft[]) => setWeek((x) => ({ ...x, [w]: shifts }))
@@ -118,7 +122,7 @@ export function useHoursEditor(d: Doctor, seed?: (w: Week) => Week) {
     for (const s of week[w]) {
       if (mins(s.to) <= mins(s.from)) errors[s.id] = { kind: "order" }
       else if (week[w].some((o) => o.id !== s.id && mins(o.to) > mins(o.from) && overlaps(o, s))) errors[s.id] = { kind: "overlap" }
-      else if (s.loc !== "tele") {
+      else if (s.loc !== "tele" && isSample(d)) {
         const other = all.find(
           (x) => x.key !== d.key && x.active && x.clinic === d.clinic && weekOn(x, applies)[w].some((o) => !o.telehealth && (o.room ?? x.room) === s.loc && overlaps(o, s))
         )
@@ -129,7 +133,7 @@ export function useHoursEditor(d: Doctor, seed?: (w: Week) => Week) {
   const h = WEEKDAYS.reduce((n, w) => n + hoursOf(week[w]), 0)
   const was = WEEKDAYS.reduce((n, w) => n + hoursOf(d.week[w]), 0)
   const workdays = WEEKDAYS.filter((w) => week[w].length > 0).length
-  const conflicts = applies ? conflictsOf(d, week, applies) : []
+  const conflicts = applies && isSample(d) ? conflictsOf(d, week, applies) : []
   const affected = conflicts.reduce((n, c) => n + c.n, 0)
   const toWeek = (): Record<Weekday, Shift[]> =>
     Object.fromEntries(
@@ -158,19 +162,28 @@ export function HoursEditorBody({
   setPlan,
   reassign,
   appliesError,
+  rooms: roomsIn,
+  errorText,
+  conflictNote,
 }: {
   editor: HoursEditor
   plan: "keep" | "move"
   setPlan: (p: "keep" | "move") => void
   reassign?: React.ReactNode
   appliesError?: string
+  /** The rooms to pick from (the API sends them); the sample build reads the clinic's. */
+  rooms?: string[]
+  /** Text of a refused shift (the API names the doctor who holds the room). */
+  errorText?: (x: HoursError) => string
+  /** The warning above the bookings the hours leave outside them (the API counts them). */
+  conflictNote?: string
 }) {
   const t = useTranslations("doctors.editHours")
   const th = useTranslations("doctors.hours")
   const { b, dates, locale } = useDoctorText()
   const all = useDoctors()
   const clinic = useClinics().find((c) => c.key === e.d.clinic)
-  const rooms = [...new Set([e.d.room, ...(clinic?.rooms.map((r) => r.number) ?? [])])]
+  const rooms = roomsIn ?? [...new Set([e.d.room, ...(clinic?.rooms.map((r) => r.number) ?? [])])]
   const starts = React.useRef<Record<string, HTMLButtonElement | null>>({})
   // Add shift: focus moves to the new shift's Start select.
   React.useEffect(() => {
@@ -179,9 +192,11 @@ export function HoursEditorBody({
 
   const dayLabel = (iso: string) => (locale === "ar" ? dates.weekday(iso) : `${dates.weekdayShort(iso)} ${dates.dayMonth(iso)}`)
   const errText = (x: HoursError) =>
-    x.kind === "order" ? t("errOrder") : x.kind === "overlap" ? t("errOverlap") : t("errRoom", { room: x.room ?? "", doctor: b(all.find((y) => y.key === x.doctor)?.name ?? { en: "", ar: "" }) })
+    errorText ? errorText(x) : x.kind === "order" ? t("errOrder") : x.kind === "overlap" ? t("errOverlap") : t("errRoom", { room: x.room ?? "", doctor: b(all.find((y) => y.key === x.doctor)?.name ?? { en: "", ar: "" }) })
   const first = e.conflicts[0]
-  const conflictText = !first
+  const conflictText = conflictNote !== undefined
+    ? conflictNote
+    : !first
     ? ""
     : e.conflicts.length > 1
       ? t("conflictMany", { n: e.affected, date: dayLabel(first.date) })

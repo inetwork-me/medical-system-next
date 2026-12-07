@@ -707,6 +707,29 @@
     "cancel": "Cancel",
     "save": "Save hours",
     "saved": "Weekly hours saved",
-    "savedText": "From {date} · {h} h a week"
+    "savedText": "From {date} · {h} h a week",
+    "errRoomUnknown": "That room is not in this clinic",
+    "checkFailed": "The hours could not be checked. Change a time or try again."
+  },
+  "scheduleTab": {
+    "loadFailed": "The schedule could not be loaded",
+    "loadFailedText": "Check your connection and try again.",
+    "saveFailed": "Not saved",
+    "saveFailedText": "Nothing was changed. Try again.",
+    "stale": "A booking changed in the meantime. Check the list and try again.",
+    "slotTaken": "That time was taken. Pick another one.",
+    "forbidden": "You do not have permission to change this.",
+    "affectedDayTitle": "{day} has booked visits",
+    "affectedDayText": "Keep each visit or move it to a free time before this day is switched off.",
+    "affectedSettingsTitle": "Some booked visits are affected",
+    "affectedSettingsText": "Keep each visit as it is or move it to a free time.",
+    "settingsSaved": "Booking settings saved",
+    "movedKept": "{moved} moved · {kept} kept",
+    "refusal": {
+      "not_in_list": "Pick a value from the list.",
+      "no_fit": "A {visit} minute visit does not fit the clinic's longest shift.",
+      "over_capacity": "The clinic's hours allow at most {capacity} visits a day with a {visit} minute visit.",
+      "online_off": "The clinic does not take online booking."
+    }
   }
 }

@@ -15,7 +15,7 @@ import { addDays, addMonths, monthCells, weekStart } from "../data";
 import { Agenda } from "./agenda";
 import { DayBoard, WeekBoard, weekDays } from "./boards";
 import { CalendarDataContext, useCalendarData } from "./data";
-import { ExportDialog } from "./export";
+import { CalendarExportDialog } from "./calendar-export";
 import { MonthGrid } from "./month";
 import { SidePanel } from "./side-panel";
 
@@ -229,7 +229,7 @@ export function CalendarScreen({
         </div>
 
         {exporting && (
-          <ExportDialog
+          <CalendarExportDialog
             open={exporting}
             onOpenChange={setExporting}
             from={exportFrom}

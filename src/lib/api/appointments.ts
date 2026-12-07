@@ -237,9 +237,18 @@ export const remindAppointment = (
     template,
     body,
   });
-export const logAppointmentExport = (body: {
+/** The visible range and ticked doctors as a CSV built on the server; more than 10,000 rows is a 422 `export_too_large`. */
+export const exportAppointments = (q: {
   from: string;
   to: string;
-  format: "xlsx" | "pdf" | "csv";
-  rows: number;
-}) => api.post<unknown>("/api/appointments/exports", body);
+  doctorIds: number[];
+  locale: "en" | "ar";
+}) =>
+  api.blob("/api/appointments/export", {
+    query: {
+      from: q.from,
+      to: q.to,
+      locale: q.locale,
+      ...Object.fromEntries(q.doctorIds.map((id, i) => [`doctor_ids[${i}]`, id])),
+    },
+  });

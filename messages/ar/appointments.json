@@ -80,7 +80,9 @@
     "downloaded": "نزل الملف",
     "downloadedText": "{count, plural, one {انحفظ موعد واحد} two {انحفظ موعدين} few {انحفظت # مواعيد} many {انحفظ # موعد} other {انحفظ # موعد}} كملف {format}.",
     "failed": "ما قدرنا نصدّر",
-    "failedText": "ما نزل أي ملف."
+    "failedText": "ما نزل أي ملف.",
+    "tooLarge": "المواعيد كثيرة جداً",
+    "tooLargeText": "قلّل المدة أو الأطباء وحاول مرة ثانية."
   },
   "list": {
     "kpi": {

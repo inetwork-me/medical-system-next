@@ -112,6 +112,7 @@ export function CalendarOverlays({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     if (id === undefined) return;
     let alive = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- back to loading when the request changes
     setDetail({ state: "loading" });
     getAppointment(id)
       .then((r) => alive && setDetail({ state: "ready", data: r.data }))
@@ -1190,6 +1191,7 @@ function RescheduleDialog({ s }: { s: Shared }) {
   // A move never double-books: the free times come from the API for the picked day, ignoring this appointment.
   React.useEffect(() => {
     let alive = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- back to loading when the request changes
     setSlots({ state: "loading" });
     getDoctorSlots(a.doctor, date, a.duration, a.id)
       .then((r) => alive && setSlots({ state: "ready", data: r.data }))

@@ -80,7 +80,9 @@
     "downloaded": "Export downloaded",
     "downloadedText": "{count, plural, one {1 appointment} other {# appointments}} saved as {format}.",
     "failed": "Couldn't export",
-    "failedText": "Nothing was downloaded."
+    "failedText": "Nothing was downloaded.",
+    "tooLarge": "Too many appointments",
+    "tooLargeText": "Narrow the range or the doctors and try again."
   },
   "list": {
     "kpi": {

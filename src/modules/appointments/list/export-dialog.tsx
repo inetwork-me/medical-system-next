@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { ApiError, exportAppointments, type ApiApptChip } from "@/lib/api"
+import { ApiError, exportAppointmentList, type ApiApptChip } from "@/lib/api"
 import { saveBlob } from "@/lib/export/files"
 import { useDates } from "@/i18n/dates"
 import { Icon } from "@/components/ds/icon"
@@ -29,7 +29,7 @@ export function ExportListDialog({ open, onOpenChange, chip, count, day }: { ope
   const run = async () => {
     setBusy(true)
     try {
-      const blob = await exportAppointments(chip, locale === "ar" ? "ar" : "en")
+      const blob = await exportAppointmentList(chip, locale === "ar" ? "ar" : "en")
       saveBlob(blob, `appointments-list-${day}.csv`)
       onOpenChange(false)
       toast.success(tx("downloaded"), { description: tx("downloadedText", { count, format: "CSV" }) })

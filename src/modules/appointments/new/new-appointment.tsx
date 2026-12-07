@@ -326,7 +326,7 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
 
 /* ================================================================== pieces */
 
-function Step({ n, title, text, children }: { n: number; title: string; text: string; children: React.ReactNode }) {
+export function Step({ n, title, text, children }: { n: number; title: string; text: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-6" aria-labelledby={`step-${n}`}>
       <header className="flex items-start gap-3">

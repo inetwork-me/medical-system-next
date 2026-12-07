@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { ApiError, getAppointmentTabCounts, listAppointments, type ApiApptChip, type ApiApptList, type ApiApptRow, type ApiApptTabCounts } from "@/lib/api"
+import { ApiError, getAppointmentTabCounts, listAppointments, type ApiApptChip, type ApiApptList, type ApiApptListRow, type ApiApptTabCounts } from "@/lib/api"
 
 const PAGE = 10
 const REFRESH_MS = 30_000
@@ -18,13 +18,13 @@ export type TodayListState = {
   /** The page in view (clamped to the last page the server reports). */
   page: number
   /** The rows of the chip and page asked for; null while they load. */
-  rows: ApiApptRow[] | null
+  rows: ApiApptListRow[] | null
   /** The first page of the chip, for the compact list. */
-  head: ApiApptRow[] | null
+  head: ApiApptListRow[] | null
   /** True when the first answer failed. */
   failed: boolean
   /** Every row of the chip, loaded when "Show all" is pressed on narrow screens. */
-  all: ApiApptRow[] | null
+  all: ApiApptListRow[] | null
   loadingAll: boolean
   showAll: () => void
   forgetAll: () => void
@@ -41,10 +41,10 @@ type Result = { chip: ApiApptChip; page: number; res: ApiApptList }
  */
 export function useTodayList(chip: ApiApptChip, wanted: number): TodayListState {
   const [result, setResult] = React.useState<Result | null>(null)
-  const [headOf, setHeadOf] = React.useState<{ chip: ApiApptChip; rows: ApiApptRow[] } | null>(null)
+  const [headOf, setHeadOf] = React.useState<{ chip: ApiApptChip; rows: ApiApptListRow[] } | null>(null)
   const [tabs, setTabs] = React.useState<ApiApptTabCounts | null>(null)
   const [failedFor, setFailedFor] = React.useState<string | null>(null)
-  const [allOf, setAllOf] = React.useState<{ chip: ApiApptChip; rows: ApiApptRow[] | null } | null>(null)
+  const [allOf, setAllOf] = React.useState<{ chip: ApiApptChip; rows: ApiApptListRow[] | null } | null>(null)
   const [tick, setTick] = React.useState(0)
   const [userTick, setUserTick] = React.useState(0)
   const lastFetch = React.useRef(0)
@@ -96,7 +96,7 @@ export function useTodayList(chip: ApiApptChip, wanted: number): TodayListState 
     const ctl = new AbortController()
     const run = async () => {
       try {
-        const rows: ApiApptRow[] = []
+        const rows: ApiApptListRow[] = []
         for (let p = 1; p <= 20; p++) {
           const res = await listAppointments(chip, p, BIG, ctl.signal)
           rows.push(...res.data)

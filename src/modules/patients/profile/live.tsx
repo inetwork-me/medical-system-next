@@ -191,12 +191,12 @@ function HeadingActions() {
       )}
       <IfModule id="appointments">
         {can("appointments", "create") && (
-          <Unavailable>
-            <Button disabled>
+          <Button asChild>
+            <Link href={`/appointments/new?patient=${encodeURIComponent(f.mrn)}`}>
               <Icon name="calendar-add" size={20} />
               {t("book")}
-            </Button>
-          </Unavailable>
+            </Link>
+          </Button>
         )}
       </IfModule>
       <MoreActions />

@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
 
 import { cn } from "@/lib/utils"
-import { APPT_CHIPS, ApiError, callInAppointment, finishAppointment, undoAppointment, type ApiApptChip, type ApiApptKpis, type ApiApptRow, type ApiApptStatus } from "@/lib/api"
+import { APPT_CHIPS, ApiError, callInAppointment, finishAppointment, undoAppointment, type ApiApptChip, type ApiApptKpis, type ApiApptListRow, type ApiApptStatus } from "@/lib/api"
 import { can } from "@/lib/permissions"
 import { useRouter } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
@@ -20,7 +20,9 @@ import { Button } from "@/components/ui/button"
 import { STATUS_TONE } from "../calendar/agenda"
 import type { ApptStatus } from "../data"
 import { AppointmentsFrame } from "../frame"
+import { useCalOverlay } from "../calendar/overlays"
 import { ExportListDialog } from "./export-dialog"
+import { ListOverlayData } from "./overlay-data"
 import { useTodayList } from "./use-today-list"
 
 const PAGE = 10
@@ -70,7 +72,8 @@ export function LiveAppointmentsList() {
   const tabCounts = data.tabs ? { calendar: data.tabs.calendar, list: data.tabs.list, waiting: data.tabs.waiting } : undefined
 
   return (
-    <AppointmentsFrame onExport={() => setExporting(true)} counts={tabCounts}>
+    <ListOverlayData rows={rows} reload={data.reload}>
+    <AppointmentsFrame api onExport={() => setExporting(true)} counts={tabCounts}>
       <ListKpis kpis={meta?.kpis} weekday={weekday} />
       {data.failed && (
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4">
@@ -182,6 +185,7 @@ export function LiveAppointmentsList() {
 
       {exporting && <ExportListDialog open={exporting} onOpenChange={setExporting} chip={chip} count={counts?.[chip] ?? 0} day={day ?? ""} />}
     </AppointmentsFrame>
+    </ListOverlayData>
   )
 }
 
@@ -239,7 +243,7 @@ export function ListKpis({ kpis, weekday, className }: { kpis?: ApiApptKpis; wee
   )
 }
 
-function useRowText(a: ApiApptRow) {
+function useRowText(a: ApiApptListRow) {
   const t = useTranslations("appointments")
   const locale = useLocale()
   const ar = locale === "ar"
@@ -254,9 +258,10 @@ function useRowText(a: ApiApptRow) {
   }
 }
 
-function TableRow({ a, onChanged }: { a: ApiApptRow; onChanged: () => void }) {
+function TableRow({ a, onChanged }: { a: ApiApptListRow; onChanged: () => void }) {
   const t = useTranslations("appointments.list")
   const x = useRowText(a)
+  const overlay = useCalOverlay()
   return (
     <tr className="h-14 border-b last:border-b-0">
       <td className="ps-4">
@@ -267,7 +272,15 @@ function TableRow({ a, onChanged }: { a: ApiApptRow; onChanged: () => void }) {
           <span className="text-xs text-muted-foreground">{t("duration", { n: a.minutes })}</span>
         </span>
       </td>
-      <td className={cn("truncate px-2 font-medium", a.status === "cancelled" && "text-muted-foreground line-through")}>{x.name}</td>
+      <td className="truncate px-2 font-medium">
+        <button
+          type="button"
+          onClick={() => overlay.open("details", a)}
+          className={cn("max-w-full cursor-pointer truncate rounded-sm text-start font-medium outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50", a.status === "cancelled" && "text-muted-foreground line-through")}
+        >
+          {x.name}
+        </button>
+      </td>
       <td className="px-2">
         <span className="flex flex-col">
           <span className="truncate">{x.doctor}</span>
@@ -310,7 +323,7 @@ function TableRow({ a, onChanged }: { a: ApiApptRow; onChanged: () => void }) {
   )
 }
 
-function CompactRow({ a, onChanged }: { a: ApiApptRow; onChanged: () => void }) {
+function CompactRow({ a, onChanged }: { a: ApiApptListRow; onChanged: () => void }) {
   const t = useTranslations("appointments")
   const x = useRowText(a)
   return (
@@ -345,14 +358,15 @@ function CompactRow({ a, onChanged }: { a: ApiApptRow; onChanged: () => void }) 
 /**
  * Row actions by status: check in (booked / confirmed) → call in (arrived) → finish (with doctor); send reminder,
  * reschedule, mark no-show and cancel while the visit hasn't started. Call in and Finish visit use the endpoints of the calendar
- * story (APT-01). The items that open a dialog or the details sheet (those are the calendar story's screens, still on sample
- * data) stay visible, switched off and labelled (D49). "Show in calendar" works. A view-only role gets View details and Show in calendar only.
+ * story (APT-01). View details, Check in, Reschedule, Mark no-show and Cancel open the calendar's dialogs, which run on the API; the list is read
+ * again after each change. "Show in calendar" works. Send reminder stays switched off (D49). A view-only role gets View details and Show in calendar only.
  */
-function RowMenu({ a, trigger, onChanged }: { a: ApiApptRow; trigger: React.ReactElement; onChanged: () => void }) {
+function RowMenu({ a, trigger, onChanged }: { a: ApiApptListRow; trigger: React.ReactElement; onChanged: () => void }) {
   const t = useTranslations("appointments.list")
   const ts = useTranslations("appointments.status")
   const tc = useTranslations("common.availability")
   const router = useRouter()
+  const overlay = useCalOverlay()
   const x = useRowText(a)
   const editable = can("appointments", "edit")
   const open = a.status === "booked" || a.status === "confirmed"
@@ -397,23 +411,10 @@ function RowMenu({ a, trigger, onChanged }: { a: ApiApptRow; trigger: React.Reac
     })
   }
 
-  const off = (key: string, icon: ActionItem["icon"], label: string, destructive = false): ActionItem => ({
-    key,
-    icon,
-    label: (
-      <span className="flex flex-col">
-        <span>{label}</span>
-        <span className="text-xs font-normal text-muted-foreground">{tc("notAvailable")}</span>
-      </span>
-    ),
-    disabled: true,
-    destructive,
-  })
-
   const items: (ActionItem | false)[][] = [
     [
-      off("details", "document-text", t("menu.details")),
-      editable && open && off("checkIn", "tick-circle", t("menu.checkIn")),
+      { key: "details", icon: "document-text", label: t("menu.details"), onSelect: () => overlay.open("details", a) },
+      editable && open && { key: "checkIn", icon: "tick-circle", label: t("menu.checkIn"), onSelect: () => overlay.open("checkIn", a) },
       editable && a.status === "arrived" && { key: "callIn", icon: "people", label: t("menu.callIn"), onSelect: () => void move(() => callInAppointment(a.id, a.version), t("toast.calledIn"), t("toast.calledInText", vars)) },
       editable && a.status === "with_doctor" && { key: "finish", icon: "tick-square", label: t("menu.finish"), onSelect: () => void move(() => finishAppointment(a.id, a.version), t("toast.finished"), t("toast.finishedText", vars)) },
       { key: "day", icon: "calendar-2", label: t("menu.openDay"), onSelect: () => router.push("/appointments") },
@@ -430,9 +431,12 @@ function RowMenu({ a, trigger, onChanged }: { a: ApiApptRow; trigger: React.Reac
         ),
         disabled: true,
       },
-      editable && early && off("reschedule", "calendar-add", t("menu.reschedule")),
+      editable && early && { key: "reschedule", icon: "calendar-add", label: t("menu.reschedule"), onSelect: () => overlay.open("reschedule", a) },
     ],
-    [editable && early && off("noShow", "close-circle", t("menu.noShow"), true), editable && early && off("cancel", "trash", t("menu.cancel"), true)],
+    [
+      editable && early && { key: "noShow", icon: "close-circle", label: t("menu.noShow"), destructive: true, onSelect: () => overlay.open("noShow", a) },
+      editable && early && { key: "cancel", icon: "trash", label: t("menu.cancel"), destructive: true, onSelect: () => overlay.open("cancel", a) },
+    ],
   ]
   return <ActionMenu title={x.name} description={`${x.time} · ${x.doctor}`} align="end" width="w-56" trigger={trigger} groups={items.filter((g) => g.some(Boolean))} />
 }

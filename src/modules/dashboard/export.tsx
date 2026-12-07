@@ -3,6 +3,8 @@
 import * as React from "react"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
 
+import { exportDashboard } from "@/lib/api"
+import { can } from "@/lib/permissions"
 import { bi } from "@/lib/mock/bi"
 import { ATTENTION, ATTENTION_UPDATED, BEDS, ER_CAPACITY, KPIS, TODAY_APPOINTMENTS, VISITS, VISITS_YEAR } from "@/lib/mock/dashboard"
 import { csvBlob, saveBlob, stamp, xlsxBook, type XlsxSheet } from "@/lib/export/files"
@@ -10,7 +12,6 @@ import { pdfDocument, type PdfBlock } from "@/lib/export/pdf"
 import { useDates } from "@/i18n/dates"
 import { Icon } from "@/components/ds/icon"
 import { useSampleData } from "@/components/shell/session"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { RadioOption } from "@/components/ds/radio-option"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { toast } from "@/components/ds/toast"
@@ -29,25 +30,84 @@ const SECTIONS: Section[] = ["kpis", "visits", "attention", "appointments", "bed
 export function DashboardExport() {
   const t = useTranslations("dashboard")
   const [open, setOpen] = React.useState(false)
-  // The file is built from the dashboard data; with none yet on the API it would be sample data (D49).
-  if (!useSampleData()) {
-    return (
-      <UnavailableTip className="inline-flex cursor-not-allowed rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 max-md:flex-1 max-md:*:flex-1">
-        <Button variant="outline" disabled>
-          <Icon name="export" size={20} />
-          {t("export")}
-        </Button>
-      </UnavailableTip>
-    )
-  }
+  const sample = useSampleData()
+  // On the API the server builds the CSV (D33) and only who holds Reports export sees the button; the sample build builds every format in the browser.
+  if (!sample && !can("reports", "export")) return null
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>
         <Icon name="export" size={20} />
         {t("export")}
       </Button>
-      <DashboardExportDialog open={open} onOpenChange={setOpen} />
+      {sample ? <DashboardExportDialog open={open} onOpenChange={setOpen} /> : <LiveExportDialog open={open} onOpenChange={setOpen} />}
     </>
+  )
+}
+
+/** The API's export: format Excel and PDF stay visible and switched off (D49); the CSV is built on the server from the ticked sections. */
+function LiveExportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const t = useTranslations("dashboard")
+  const tx = useTranslations("dashboard.exportDialog")
+  const tp = useTranslations("patients.exportDialog")
+  const tc = useTranslations("common")
+  const locale = useLocale()
+  const [pick, setPick] = React.useState<Record<Section, boolean>>({ kpis: true, visits: true, attention: true, appointments: true, beds: true })
+  const [busy, setBusy] = React.useState(false)
+  const chosen = SECTIONS.filter((s) => pick[s])
+
+  const run = async () => {
+    if (!chosen.length) return
+    setBusy(true)
+    try {
+      const blob = await exportDashboard(chosen, locale === "ar" ? "ar" : "en")
+      saveBlob(blob, `dashboard-${stamp()}.csv`)
+      onOpenChange(false)
+      toast.success(tp("downloaded"), { description: tx("downloadedText", { count: chosen.length, format: "CSV" }) })
+    } catch {
+      toast.error(tp("failed"), { description: tp("failedText"), retry: () => void run() })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <ResponsiveDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      icon="export"
+      title={tp("title")}
+      description={tx("description")}
+      width="sm:max-w-125"
+      secondary={
+        <Button variant="outline" onClick={() => onOpenChange(false)}>
+          {tc("actions.cancel")}
+        </Button>
+      }
+      primary={
+        <Button onClick={run} loading={busy} disabled={!chosen.length}>
+          {!busy && <Icon name="export" size={20} />}
+          {tp("confirm")}
+        </Button>
+      }
+    >
+      <div className="flex flex-col gap-2">
+        <p className="text-xs font-medium">{tp("format")}</p>
+        <RadioGroup value="csv" className="gap-2">
+          <RadioOption value="excel" disabled title={tp("excel")} description={tc("availability.notAvailable")} />
+          <RadioOption value="pdf" disabled title={tp("pdf")} description={tc("availability.notAvailable")} />
+          <RadioOption value="csv" title={tp("csv")} />
+        </RadioGroup>
+      </div>
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-2 text-xs font-medium">{tx("include")}</legend>
+        {SECTIONS.map((k) => (
+          <label key={k} className="flex cursor-pointer items-center gap-2 text-sm">
+            <Checkbox checked={pick[k]} onCheckedChange={(v) => setPick((s) => ({ ...s, [k]: v === true }))} />
+            {k === "kpis" ? tx("sections.kpis") : t(`${k}.title`)}
+          </label>
+        ))}
+      </fieldset>
+    </ResponsiveDialog>
   )
 }
 

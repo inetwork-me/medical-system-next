@@ -43,7 +43,10 @@
     "status": "الحالة",
     "actions": "إجراءات",
     "openPatient": "افتح ملف المريض",
-    "mrn": "MRN {mrn}"
+    "mrn": "MRN {mrn}",
+    "empty": "ما فيه مواعيد اليوم",
+    "emptyText": "المواعيد اللي تنحجز لليوم تظهر هنا.",
+    "noShow": "ما حضر"
   },
   "beds": {
     "title": "إشغال الأسرّة",
@@ -74,5 +77,9 @@
     "pdfTitle": "ملخص لوحة التحكم",
     "pdfMeta": "{date} · آخر تحديث {time}",
     "downloadedText": "{count, plural, one {انحفظ قسم واحد} two {انحفظ قسمين} other {انحفظت # أقسام}} كملف {format}."
-  }
+  },
+  "titleMorning": "صباح الخير {name}",
+  "titleAfternoon": "نهارك سعيد {name}",
+  "titleEvening": "مساء الخير {name}",
+  "loadFailed": "ما قدرنا نحمّل هالقسم."
 }

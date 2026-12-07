@@ -70,3 +70,5 @@ export type {
 
 export { callInAppointment, cancelAppointment, checkInAppointment, finishAppointment, getAppointment, getAppointmentDayCounts, getAppointmentRows, getAppointmentTabCounts, getBoardDoctors, getDoctorSlots, exportAppointments, noShowAppointment, remindAppointment, rescheduleAppointment, undoAppointment } from "./appointments.ts"
 export type { ApiApptDetail, ApiApptRow, ApiApptStatus, ApiBoardDoctor, ApiDayCount, ApiRows, ApiSlots, ApiSlotState, ApiTabCounts, ApiTimelineType, CancelReason, CheckInBody, PaymentMethod, ReminderTemplate } from "./appointments.ts"
+export { exportDashboard, getDashboardToday } from "./dashboard.ts"
+export type { ApiDashboardAppointment, ApiDashboardAppointments, ApiDashboardKpis, ApiDashboardSection, ApiDashboardToday, ApiDashboardWidget } from "./dashboard.ts"

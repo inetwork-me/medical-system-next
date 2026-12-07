@@ -33,6 +33,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } f
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useSampleData } from "@/components/shell/session"
+import { AppointmentsWidgetLive, KpiRowLive } from "./live"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 /* ------------------------------------------------------------------ shared */
@@ -53,22 +54,7 @@ function useElementWidth<T extends HTMLElement>() {
 
 /** KPI row: 1 col on mobile, 2 from sm, 4 from xl (sheet 06). Icon tiles tinted by meaning. */
 export function KpiRow() {
-  return useSampleData() ? <KpiRowSample /> : <KpiRowUnavailable />
-}
-
-/** Without the modules the numbers come from (D49): each card keeps its icon and label and says "Not available yet". */
-function KpiRowUnavailable() {
-  const t = useTranslations("dashboard.kpi")
-  const ta = useTranslations("common.availability")
-  const value = <span className="text-sm font-normal text-muted-foreground">{ta("notAvailable")}</span>
-  return (
-    <div className="grid gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
-      <StatCard icon="profile-2user" label={t("totalPatients")} value={value} />
-      <StatCard icon="calendar-tick" tile="info" label={t("appointmentsToday")} value={value} />
-      <StatCard icon="danger" tile="destructive" label={t("critical")} value={value} />
-      <StatCard icon="clock" label={t("waitTime")} value={value} />
-    </div>
-  )
+  return useSampleData() ? <KpiRowSample /> : <KpiRowLive />
 }
 
 /** A widget that keeps its frame and title but has no data yet (D49). */
@@ -298,7 +284,7 @@ function RowMenu({ mrn }: { mrn: string }) {
  * Widget / Appointments List (mobile: one row per appointment with avatar, time · doctor, MRN, status).
  */
 export function AppointmentsWidget({ className }: { className?: string }) {
-  return useSampleData() ? <AppointmentsWidgetSample className={className} /> : <UnavailableWidget ns="appointments" className={className} />
+  return useSampleData() ? <AppointmentsWidgetSample className={className} /> : <AppointmentsWidgetLive className={className} />
 }
 
 function AppointmentsWidgetSample({ className }: { className?: string }) {

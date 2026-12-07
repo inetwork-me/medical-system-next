@@ -295,7 +295,7 @@ function TableRow({ a, onChanged }: { a: ApiApptListRow; onChanged: () => void }
       </td>
       <td className="px-2">
         {a.reminder_sent_at ? (
-          <span className="flex items-center gap-1.5 text-xs">
+          <span className="flex items-center gap-1.5 text-xs" title={t("reminderNotConnected")}>
             <Icon name="tick-circle" size={14} className="shrink-0 text-success" />
             {t("sent")}
           </span>

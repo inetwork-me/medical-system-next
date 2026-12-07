@@ -9,11 +9,13 @@ import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { Icon } from "@/components/ds/icon"
-import { EmptyState } from "@/components/ds/states"
+import { EmptyState, SkeletonCard } from "@/components/ds/states"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { useAuthMode } from "@/components/shell/session"
+import { listPatientReports } from "@/lib/api/patients-reports"
 import { allPatients, MISSING_FIELDS, type BranchKey, type MissingField } from "../data"
 import { useText } from "../profile/use-patient"
 import { toggleTag, usePatientsStore } from "../store"
@@ -79,33 +81,111 @@ const VISIT_TONE: Record<VStatus, StatusTone> = { completed: "success", inProgre
 /* ================================================================== index (Reports tab) */
 
 export function ReportsIndex() {
+  return useAuthMode() === "api" ? <LiveReportsIndex /> : <MockReportsIndex />
+}
+
+const GRID = "grid gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3"
+
+function MockReportsIndex() {
+  const t = useTranslations("patients.reports")
+  return (
+    <div className={GRID}>
+      {REPORTS.map((r) => (
+        <ReportTile key={r.key} report={r}>
+          <Button variant="outline" size="sm" asChild>
+            <Link href={`/patients/reports/${r.key}`}>
+              {t("open")}
+              <Icon name="arrow-right-1" size={16} />
+            </Link>
+          </Button>
+        </ReportTile>
+      ))}
+    </div>
+  )
+}
+
+/** The cards the API lists for this user. The report pages are not built yet (PAT-15), so Open stays visible and switched off. */
+function LiveReportsIndex() {
+  const t = useTranslations("patients.reports")
+  const ta = useTranslations("common.actions")
+  const tn = useTranslations("common.availability")
+  const [state, setState] = React.useState<{ keys: ReportKey[] | null; failed: boolean }>({ keys: null, failed: false })
+  const [tick, setTick] = React.useState(0)
+
+  React.useEffect(() => {
+    const ctl = new AbortController()
+    listPatientReports(ctl.signal)
+      .then((res) => setState({ keys: res.data.map((r) => r.key), failed: false }))
+      .catch((e: unknown) => {
+        if (!ctl.signal.aborted) setState({ keys: null, failed: true })
+        void e
+      })
+    return () => ctl.abort()
+  }, [tick])
+
+  if (state.failed) {
+    return (
+      <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4">
+        <Icon name="warning-2" size={20} className="shrink-0 text-destructive" />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <p className="text-sm font-medium">{t("loadFailed")}</p>
+          <p className="text-xs text-muted-foreground">{t("loadFailedText")}</p>
+        </div>
+        <Button
+          variant="outline"
+          onClick={() => {
+            setState({ keys: null, failed: false })
+            setTick((n) => n + 1)
+          }}
+        >
+          {ta("tryAgain")}
+        </Button>
+      </div>
+    )
+  }
+  if (!state.keys) {
+    return (
+      <div className={GRID} aria-busy>
+        {REPORTS.map((r) => (
+          <SkeletonCard key={r.key} className="h-56" />
+        ))}
+      </div>
+    )
+  }
+  const shown = REPORTS.filter((r) => state.keys?.includes(r.key))
+  return (
+    <div className={GRID}>
+      {shown.map((r) => (
+        <ReportTile key={r.key} report={r}>
+          <Button variant="outline" size="sm" disabled title={tn("notAvailable")} aria-label={`${t("open")} · ${tn("notAvailable")}`}>
+            {t("open")}
+            <Icon name="arrow-right-1" size={16} />
+          </Button>
+        </ReportTile>
+      ))}
+    </div>
+  )
+}
+
+function ReportTile({ report: r, children }: { report: (typeof REPORTS)[number]; children: React.ReactNode }) {
   const t = useTranslations("patients.reports")
   const { b } = useText()
   return (
-    <div className="grid gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
-      {REPORTS.map((r) => (
-        <article key={r.key} className="flex flex-col gap-3.5 rounded-xl border bg-card p-6">
-          <div className="flex items-center gap-3">
-            <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-primary">
-              <Icon name={r.icon} size={22} />
-            </span>
-            <span className="flex-1" />
-            <Badge variant="secondary">{b(r.badge)}</Badge>
-          </div>
-          <h2 className="text-lg font-semibold">{t(`cards.${r.key}.title`)}</h2>
-          <p className="flex-1 text-sm text-muted-foreground">{t(`cards.${r.key}.desc`)}</p>
-          <div className="flex items-center gap-2">
-            <span className="flex-1 text-xs text-muted-foreground">{t("meta")}</span>
-            <Button variant="outline" size="sm" asChild>
-              <Link href={`/patients/reports/${r.key}`}>
-                {t("open")}
-                <Icon name="arrow-right-1" size={16} />
-              </Link>
-            </Button>
-          </div>
-        </article>
-      ))}
-    </div>
+    <article className="flex flex-col gap-3.5 rounded-xl border bg-card p-6">
+      <div className="flex items-center gap-3">
+        <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-primary">
+          <Icon name={r.icon} size={22} />
+        </span>
+        <span className="flex-1" />
+        <Badge variant="secondary">{b(r.badge)}</Badge>
+      </div>
+      <h2 className="text-lg font-semibold">{t(`cards.${r.key}.title`)}</h2>
+      <p className="flex-1 text-sm text-muted-foreground">{t(`cards.${r.key}.desc`)}</p>
+      <div className="flex items-center gap-2">
+        <span className="flex-1 text-xs text-muted-foreground">{t("meta")}</span>
+        {children}
+      </div>
+    </article>
   )
 }
 

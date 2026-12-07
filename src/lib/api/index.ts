@@ -47,6 +47,9 @@ export type { ApiBookingRules, ApiBookingRulesChange, ApiClosure, ApiSchedule, A
 export { checkPatientDuplicates, createPatient, getPatientLists } from "./patients.ts"
 export type { ApiPatientCreated, ApiPatientLists, ApiPatientMatch, NewPatientInput } from "./patients.ts"
 
+export { listPatientReports } from "./patients-reports.ts"
+export type { ApiPatientReport, ApiPatientReportKey } from "./patients-reports.ts"
+
 export { addPatientNote, exportPatientActivity, getPatientActivity, getPatientFile, getPatientOverview, recordPatientProfileExport } from "./patient-file.ts"
 export type { ApiActivityEvent, ApiActivityKind, ApiPatientActivity, ApiPatientActivityPage, PatientActivityFilter, ApiPatientFile, ApiPatientMissing, ApiPatientName, ApiPatientNote, ApiPatientNoteType, ApiPatientOverview, NewPatientNoteInput } from "./patient-file.ts"
 

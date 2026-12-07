@@ -47,7 +47,13 @@
     "noDoctors": "اختر طبيب واحد على الأقل",
     "noDoctorsText": "علّم على الأطباء من اللوحة الجانبية عشان تطلع أعمدتهم.",
     "openDay": "افتح {date}",
-    "apptLabel": "{time}، {patient}، {doctor}، {status}"
+    "apptLabel": "{time}، {patient}، {doctor}، {status}",
+    "loading": "جارٍ تحميل المواعيد",
+    "loadingText": "لحظة من فضلك.",
+    "loadError": "تعذّر تحميل التقويم",
+    "loadErrorText": "تحقق من الاتصال وحاول مرة أخرى.",
+    "noBoardDoctors": "لا يوجد أطباء في اللوحة",
+    "noBoardDoctorsText": "لا يوجد أطباء نشطون في هذا الفرع بعد."
   },
   "exportDialog": {
     "title": "تصدير المواعيد",
@@ -74,7 +80,9 @@
     "downloaded": "نزل الملف",
     "downloadedText": "{count, plural, one {انحفظ موعد واحد} two {انحفظ موعدين} few {انحفظت # مواعيد} many {انحفظ # موعد} other {انحفظ # موعد}} كملف {format}.",
     "failed": "ما قدرنا نصدّر",
-    "failedText": "ما نزل أي ملف."
+    "failedText": "ما نزل أي ملف.",
+    "tooLarge": "المواعيد كثيرة جداً",
+    "tooLargeText": "قلّل المدة أو الأطباء وحاول مرة ثانية."
   },
   "list": {
     "kpi": {
@@ -327,7 +335,8 @@
         "calledInMeta": "{date} · {time} · عيادة {room}",
         "finished": "خلصت الزيارة",
         "noShow": "انعلّم ما حضر",
-        "cancelled": "انلغى الموعد"
+        "cancelled": "انلغى الموعد",
+        "rescheduled": "تمت إعادة جدولة الموعد"
       },
       "sendReminder": "أرسل تذكير",
       "noShow": "ما حضر",
@@ -337,7 +346,10 @@
       "callIn": "ناده",
       "finish": "خلّص الزيارة",
       "rebook": "احجز له من جديد",
-      "openFile": "افتح ملف المريض"
+      "openFile": "افتح ملف المريض",
+      "loading": "جارٍ تحميل الموعد",
+      "error": "تعذّر تحميل هذا الموعد",
+      "errorText": "حاول مرة أخرى بعد قليل."
     },
     "checkIn": {
       "title": "تسجيل وصول {name}",
@@ -356,7 +368,8 @@
       "room": "الغرفة",
       "roomValue": "عيادة {n}",
       "confirm": "سجّل الوصول",
-      "toastText": "{name} ينتظر في عيادة {room}."
+      "toastText": "{name} ينتظر في عيادة {room}.",
+      "insuranceUntil": "بطاقة التأمين سارية · {plan} حتى {until}"
     },
     "noShow": {
       "title": "تعلّم {name} إنه ما حضر؟",
@@ -365,7 +378,8 @@
       "second": "هذي ثاني مرة ما يحضر هالسنة. بعد 3 مرات ينقفل الحجز الأونلاين تلقائي.",
       "rebook": "أرسل له رابط يحجز من جديد",
       "confirm": "علّمه ما حضر",
-      "toastText": "{name} · {time} · {doctor}.{sms, select, yes { انرسل رابط الحجز.} other {}}"
+      "toastText": "{name} · {time} · {doctor}.{sms, select, yes { انرسل رابط الحجز.} other {}}",
+      "nth": "هذه حالة عدم الحضور رقم {n} للمريض {name} هذا العام. بعد 3 يُحظر الحجز عبر الإنترنت تلقائيًا."
     },
     "cancelAppt": {
       "title": "تلغي الموعد؟",
@@ -395,7 +409,11 @@
       "confirm": "أكّد الموعد الجديد",
       "pick": "اختر وقت جديد",
       "toast": "انتقل الموعد",
-      "toastText": "{name} · {from} ← {to}.{sms, select, yes { انرسلت رسالة.} other {}}"
+      "toastText": "{name} · {from} ← {to}.{sms, select, yes { انرسلت رسالة.} other {}}",
+      "taken": "محجوز مسبقًا",
+      "closedDay": "العيادة مغلقة في هذا اليوم.",
+      "loading": "جارٍ تحميل الأوقات المتاحة",
+      "loadError": "تعذّر تحميل الأوقات المتاحة."
     },
     "sms": {
       "title": "أرسل رسالة",
@@ -419,6 +437,15 @@
       "required": "اكتب الرسالة",
       "toast": "انرسلت الرسالة",
       "toastText": "إلى {to} · {template}"
+    },
+    "errors": {
+      "stale": "عدّل شخص آخر هذا الموعد أولًا. تم تحديث التقويم.",
+      "status": "حالة هذا الموعد لم تعد تسمح بذلك.",
+      "slotTaken": "هذا الوقت لم يعد متاحًا. اختر وقتًا آخر.",
+      "nothingToUndo": "لا يوجد ما يمكن التراجع عنه.",
+      "forbidden": "ليست لديك صلاحية لتنفيذ ذلك.",
+      "gone": "هذا الموعد لم يعد متاحًا.",
+      "generic": "حدث خطأ. حاول مرة أخرى."
     }
   },
   "reports": {

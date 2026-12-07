@@ -23,7 +23,7 @@ import { ClinicCard } from "./clinic-card"
 
 type Chip = "all" | ClinicStatus
 const CHIPS: Chip[] = ["all", "open", "busy", "paused"]
-/** Mobile shows the first 5 clinics, then "Show 4 more clinics". */
+/** Mobile shows the first 5 clinics, then "Show 28 more clinics" (counted). */
 const MOBILE_FIRST = 5
 
 /**

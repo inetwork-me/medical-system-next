@@ -1,5 +1,6 @@
 import type { Bi } from "@/lib/mock/bi"
 import { allPatients, type Patient } from "../data"
+import { clinicName } from "@/modules/clinics/data"
 
 /**
  * Patients › Payments tab (mock). The design's 8 transactions first, then generated ones so the chips match the
@@ -23,7 +24,7 @@ const TX_DESIGN: [number, string, string, string, Bi, Method, number, TxStatus, 
   [15, "09:55", "INV-20480", "004833", { en: "Echo + ECG", ar: "إيكو + تخطيط قلب" }, "insurance", 1200, "pending", { en: "Dr. Reem Alotaibi", ar: "د. ريم العتيبي" }],
   [14, "18:10", "INV-20472", "004891", { en: "Pediatrics visit", ar: "زيارة أطفال" }, "cash", 350, "paid", { en: "Dr. Ahmed Zaki", ar: "د. أحمد زكي" }],
   [14, "13:02", "INV-20466", "004880", { en: "Dental cleaning", ar: "تنظيف أسنان" }, "applePay", 520, "partial", { en: "Dr. Sami Odeh", ar: "د. سامي عودة" }],
-  [13, "11:45", "INV-20451", "004870", { en: "Dermatology", ar: "جلدية" }, "card", 300, "refunded", { en: "Dr. Lama Nasser", ar: "د. لمى ناصر" }],
+  [13, "11:45", "INV-20451", "004870", clinicName("derma"), "card", 300, "refunded", { en: "Dr. Lama Nasser", ar: "د. لمى ناصر" }],
   [13, "09:30", "INV-20447", "004874", { en: "VIP check-up package", ar: "باقة فحص VIP" }, "mada", 2800, "paid", { en: "Dr. Khaled Mansour", ar: "د. خالد منصور" }],
   [12, "16:40", "INV-20430", "004861", { en: "Lab · HbA1c, lipids", ar: "تحاليل · سكر تراكمي ودهون" }, "insurance", 640, "pending", { en: "Lab team", ar: "فريق المختبر" }],
   [12, "10:05", "INV-20422", "004857", { en: "Vaccination", ar: "تطعيم" }, "cash", 150, "paid", { en: "Dr. Ahmed Zaki", ar: "د. أحمد زكي" }],
@@ -34,7 +35,7 @@ const SERVICES: [Bi, number[], Bi][] = [
   [{ en: "Pediatrics visit", ar: "زيارة أطفال" }, [250, 350], { en: "Dr. Ahmed Zaki", ar: "د. أحمد زكي" }],
   [{ en: "Dental cleaning", ar: "تنظيف أسنان" }, [300, 520], { en: "Dr. Sami Odeh", ar: "د. سامي عودة" }],
   [{ en: "Lab · CBC", ar: "تحاليل · CBC" }, [120, 180, 280], { en: "Lab team", ar: "فريق المختبر" }],
-  [{ en: "Dermatology", ar: "جلدية" }, [300, 450], { en: "Dr. Lama Nasser", ar: "د. لمى ناصر" }],
+  [clinicName("derma"), [300, 450], { en: "Dr. Lama Nasser", ar: "د. لمى ناصر" }],
   [{ en: "Orthopedics consult", ar: "استشارة عظام" }, [400, 640], { en: "Dr. Huda Fares", ar: "د. هدى فارس" }],
   [{ en: "X-ray", ar: "أشعة" }, [220, 300], { en: "Radiology", ar: "الأشعة" }],
   [{ en: "Vaccination", ar: "تطعيم" }, [150], { en: "Dr. Ahmed Zaki", ar: "د. أحمد زكي" }],

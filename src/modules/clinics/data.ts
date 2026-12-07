@@ -1,5 +1,6 @@
 import type { IconName } from "@/components/ds/icon"
 import type { Bi } from "@/lib/mock/bi"
+import { NABDI_SPECIALTIES, nabdiSpecialty, staffLabelOf } from "@/lib/data/nabdi-specialties"
 import { DOCTORS, doctorByName, headOf, staffIn } from "@/modules/doctors/data"
 
 /**
@@ -64,7 +65,13 @@ export type Clinic = {
   name: Bi
   /** Shorter name for chart axes. */
   short: Bi
+  /** Specialty name: the Nabdi specialty's name, or free text when the clinic isn't on Nabdi ("Orthopedics"). */
   specialty: Bi
+  /**
+   * v15.2 · Nabdi specialty code (lib/data/nabdi-specialties). null = "Not on Nabdi": booked in the system only, and the
+   * "Book through Nabdi" switch stays off and disabled.
+   */
+  specialtyCode: string | null
   icon: IconName
   tone: TileTone
   head: Bi
@@ -194,9 +201,14 @@ const STD_RULES: BookingRules = { slotMin: 15, gapMin: 5, maxDaysAhead: 30, onli
 const RULES: Record<string, Partial<BookingRules>> = {
   cardio: { slotMin: 25 },
   dental: { slotMin: 40 },
-  ortho: { slotMin: 25 },
   // Home visits need the address flow, so Home care starts with Nabdi off (v13.6).
   homecare: { nabdi: false },
+  // v15.2: Orthopedics isn't a Nabdi specialty, so it can't be listed there.
+  ortho: { slotMin: 25, nabdi: false },
+  er: { slotMin: 10, gapMin: 0, walkInsPerHour: 8 },
+  psych: { slotMin: 40 },
+  nsurg: { slotMin: 25 },
+  cts: { slotMin: 25 },
 }
 
 /** Appointments doctors (data shared with that module) → their clinic. */
@@ -210,6 +222,18 @@ const STD_CLOSURES: Closure[] = [
 type BoardRoom = { number: string; status: RoomStatus; clinic: string }
 const board = (rows: [string, RoomStatus, string][]): BoardRoom[] => rows.map(([number, status, clinic]) => ({ number, status, clinic }))
 export const BOARD: { floor: number; rooms: BoardRoom[] }[] = [
+  {
+    // v15.2: ground floor rooms are numbered G01…
+    floor: 0,
+    rooms: board([
+      ["G01", "inUse", "er"],
+      ["G02", "inUse", "er"],
+      ["G03", "free", "er"],
+      ["G04", "cleaning", "er"],
+      ["G10", "inUse", "alt"],
+      ["G11", "free", "alt"],
+    ]),
+  },
   {
     floor: 1,
     rooms: board([
@@ -225,6 +249,17 @@ export const BOARD: { floor: number; rooms: BoardRoom[] }[] = [
       ["121", "free", "ortho"],
       ["130", "inUse", "physio"],
       ["131", "free", "physio"],
+      ["140", "inUse", "nut"],
+      ["141", "inUse", "fm"],
+      ["142", "inUse", "fm"],
+      ["143", "free", "fm"],
+      ["150", "inUse", "pain"],
+      ["151", "inUse", "ger"],
+      ["152", "free", "sport"],
+      ["153", "inUse", "endo"],
+      ["154", "free", "endo"],
+      ["160", "inUse", "ot"],
+      ["161", "inUse", "slp"],
     ]),
   },
   {
@@ -240,6 +275,13 @@ export const BOARD: { floor: number; rooms: BoardRoom[] }[] = [
       ["220", "inUse", "obgyn"],
       ["221", "free", "obgyn"],
       ["222", "cleaning", "obgyn"],
+      ["230", "inUse", "gi"],
+      ["231", "free", "gi"],
+      ["232", "inUse", "onc"],
+      ["233", "inUse", "rheum"],
+      ["240", "free", "id"],
+      ["241", "inUse", "uro"],
+      ["242", "cleaning", "uro"],
     ]),
   },
   {
@@ -252,9 +294,27 @@ export const BOARD: { floor: number; rooms: BoardRoom[] }[] = [
       ["311", "free", "derma"],
       ["320", "closed", "ent"],
       ["321", "closed", "ent"],
+      ["330", "inUse", "neuro"],
+      ["331", "free", "nsurg"],
+      ["332", "inUse", "cts"],
+      ["333", "inUse", "chest"],
+      ["334", "free", "chest"],
+      ["335", "inUse", "vasc"],
+      ["340", "inUse", "gs"],
+      ["341", "free", "gs"],
+    ]),
+  },
+  {
+    floor: 4,
+    rooms: board([
+      ["401", "inUse", "psych"],
+      ["402", "free", "psych"],
     ]),
   },
 ]
+
+/** Floor of a room number: "G01" is the ground floor (0), "305" floor 3. */
+export const floorOfRoom = (number: string) => (/^g/i.test(number) ? 0 : Number(number[0]))
 
 /* ---------------------------------------------------------------- other clinics' details (derived; the design details Pediatrics only) */
 /** Each clinic's doctors after the head, from the shared roster (Doctors module). */
@@ -302,6 +362,14 @@ const ROOM_TYPE: Record<string, [Bi, Bi[]]> = {
   eyes: [bi("Eye exam", "فحص عيون"), [bi("Slit lamp", "مصباح شقي"), bi("Eye chart", "لوحة نظر")]],
   cardio: [bi("Consultation", "كشف"), [bi("ECG", "جهاز تخطيط"), bi("Exam bed", "سرير كشف")]],
   ent: [bi("Consultation", "كشف"), [bi("Endoscope", "منظار"), bi("Exam chair", "كرسي كشف")]],
+  gi: [bi("Endoscopy", "مناظير"), [bi("Endoscope", "منظار"), bi("Exam bed", "سرير كشف")]],
+  er: [bi("Emergency bay", "سرير طوارئ"), [bi("Monitor", "جهاز مراقبة"), bi("Oxygen", "أكسجين"), bi("Defibrillator", "جهاز صدمات")]],
+  chest: [bi("Consultation", "كشف"), [bi("Spirometer", "جهاز قياس التنفس"), bi("Exam bed", "سرير كشف")]],
+  nut: [bi("Consultation", "استشارة"), [bi("Body composition scale", "ميزان تحليل الجسم")]],
+  ot: [bi("Therapy room", "غرفة علاج"), [bi("Hand therapy kit", "أدوات تأهيل اليد")]],
+  slp: [bi("Therapy room", "غرفة علاج"), [bi("Speech mirror", "مراية تخاطب")]],
+  psych: [bi("Consultation", "استشارة"), [bi("Quiet room", "غرفة هادية")]],
+  alt: [bi("Cupping room", "غرفة حجامة"), [bi("Cupping set", "أدوات حجامة"), bi("Treatment bed", "سرير علاج")]],
 }
 const DEFAULT_ROOM: [Bi, Bi[]] = [bi("Consultation", "كشف"), [bi("Exam bed", "سرير كشف")]]
 
@@ -329,7 +397,23 @@ const SERVICES_BY_CLINIC: Record<string, Service[]> = {
     svc("cardio-ecg", bi("ECG", "تخطيط القلب"), "93000", 15, 200, 170, 160, 175),
     svc("cardio-echo", bi("Echocardiogram", "إيكو القلب"), "93306", 40, 950, 800, 780, 820),
   ],
+  gi: [svc("gi-scope", bi("Upper endoscopy", "منظار علوي"), "43235", 30, 1600, 1350, 1300, 1400)],
+  er: [svc("er-triage", bi("Emergency visit", "زيارة طوارئ"), "99284", 30, 450, 400, 390, 410)],
 }
+/**
+ * v15.2: Nabdi's service chips are services, not clinics — injections and IV fluids, dressing, vaccinations, medical
+ * solutions, surgical procedures and consultation — under General internal medicine and Family medicine.
+ */
+const NABDI_SERVICES = (key: string): Service[] => [
+  svc(`${key}-inj`, bi("Medication, injections and IV fluids", "إعطاء الأدوية والحقن والمحاليل"), "96372", 20, 120, 100, 95, 100),
+  svc(`${key}-dress`, bi("Dressing", "ضماد"), "97597", 20, 150, 130, 125, 130),
+  svc(`${key}-vacc`, bi("Vaccinations", "تطعيمات"), "90471", 10, 120, 100, 100, 100),
+  svc(`${key}-sol`, bi("Medical solutions", "محاليل طبية"), "96360", 45, 220, 190, 180, 190),
+  svc(`${key}-minor`, bi("Minor surgical procedure", "إجراء جراحي بسيط"), "10060", 30, 600, 520, 500, 530),
+  svc(`${key}-consult`, bi("Consultation", "استشارة"), "99242", 20, 300, 260, 250, 260),
+]
+SERVICES_BY_CLINIC.internal = NABDI_SERVICES("internal")
+SERVICES_BY_CLINIC.fm = NABDI_SERVICES("fm")
 /** v13.2: Physiotherapy and Home care have their own services (no generic consultation). Home visits add the distance fee band. */
 const OWN_SERVICES: Record<string, Service[]> = {
   physio: [
@@ -378,22 +462,100 @@ type Row = [
 const HEAD = (clinic: string) => headOf(clinic)!.name
 
 const ROWS: Row[] = [
-  ["peds", "happyemoji", bi("Pediatrics", "الأطفال"), bi("Peds", "أطفال"), bi("Pediatrics", "طب الأطفال"), "info", HEAD("peds"), 3, 4, 42, 56, 4, 11, "open", 1, "A", "1120", [1048, 82, 5.8, 312]],
-  ["dental", "health", bi("Dental", "الأسنان"), bi("Dental", "أسنان"), bi("Dentistry", "طب الأسنان"), "accent", HEAD("dental"), 4, 5, 31, 38, 3, 9, "open", 2, "B", "1210", [702, 88, 4.1, 486]],
-  ["eyes", "eye", bi("Ophthalmology", "العيون"), bi("Eyes", "عيون"), bi("Ophthalmology", "طب العيون"), "success", HEAD("eyes"), 2, 3, 18, 24, 2, 14, "open", 2, "A", "1230", [418, 74, 6.2, 168]],
-  ["cardio", "heart", bi("Cardiology", "القلب"), bi("Cardio", "قلب"), bi("Cardiology", "طب القلب"), "destructive", HEAD("cardio"), 2, 3, 22, 26, 6, 23, "busy", 3, "A", "1310", [506, 91, 3.9, 402]],
-  ["internal", "health", bi("Internal medicine", "الباطنية"), bi("Internal", "باطنية"), bi("Internal medicine", "الطب الباطني"), "accent", HEAD("internal"), 4, 5, 48, 60, 5, 15, "open", 1, "B", "1140", [1210, 79, 7.4, 338]],
-  ["derma", "brush-2", bi("Dermatology", "الجلدية"), bi("Derma", "جلدية"), bi("Dermatology", "الأمراض الجلدية"), "warning", HEAD("derma"), 2, 2, 19, 22, 1, 8, "open", 3, "B", "1330", [455, 85, 5.1, 221]],
-  ["ortho", "activity", bi("Orthopedics", "العظام"), bi("Ortho", "عظام"), bi("Orthopedics", "جراحة العظام"), "info", HEAD("ortho"), 2, 3, 14, 20, 2, 12, "open", 1, "C", "1160", [330, 68, 6.8, 190]],
-  ["obgyn", "lovely", bi("Obstetrics & gynecology", "النساء والولادة"), bi("OB/GYN", "نساء"), bi("Obstetrics & gynecology", "النساء والولادة"), "destructive", HEAD("obgyn"), 3, 4, 25, 30, 3, 10, "open", 2, "C", "1250", [590, 81, 4.4, 260]],
-  ["ent", "sound", bi("Ear, nose & throat", "الأنف والأذن والحنجرة"), bi("ENT", "أنف"), bi("Otolaryngology", "الأنف والأذن والحنجرة"), "muted", HEAD("ent"), 1, 2, 0, 0, 0, 0, "paused", 3, "C", "1350", [96, 22, 0, 31]],
+  // v15.2: names match Nabdi's specialties (same ids, all history kept). Specialty codes are in CODES below.
+  ["peds", "happyemoji", bi("Pediatrics & newborns", "طب الأطفال وحديثي الولادة"), bi("Peds", "أطفال"), bi("Pediatrics & newborns", "طب الأطفال وحديثي الولادة"), "info", HEAD("peds"), 3, 4, 42, 56, 4, 11, "open", 1, "A", "1120", [1048, 82, 5.8, 312]],
+  ["dental", "health", bi("Dentistry", "طب الأسنان"), bi("Dental", "أسنان"), bi("Dentistry", "طب الأسنان"), "accent", HEAD("dental"), 4, 5, 31, 38, 3, 9, "open", 2, "B", "1210", [702, 88, 4.1, 486]],
+  ["eyes", "eye", bi("Ophthalmology", "طب وجراحة العيون"), bi("Eyes", "عيون"), bi("Ophthalmology", "طب وجراحة العيون"), "success", HEAD("eyes"), 2, 3, 18, 24, 2, 14, "open", 2, "A", "1230", [418, 74, 6.2, 168]],
+  ["cardio", "heart", bi("Heart & blood vessels", "القلب والأوعية الدموية"), bi("Heart", "قلب"), bi("Heart & blood vessels", "القلب والأوعية الدموية"), "destructive", HEAD("cardio"), 2, 3, 22, 26, 6, 23, "busy", 3, "A", "1310", [506, 91, 3.9, 402]],
+  ["internal", "health", bi("General internal medicine", "الباطنة العامة"), bi("Internal", "باطنة"), bi("General internal medicine", "الباطنة العامة"), "accent", HEAD("internal"), 4, 5, 48, 60, 5, 15, "open", 1, "B", "1140", [1210, 79, 7.4, 338]],
+  ["derma", "brush-2", bi("Dermatology & beauty", "الجلدية وجراحات التجميل"), bi("Derma", "جلدية"), bi("Dermatology & beauty", "الجلدية وجراحات التجميل"), "warning", HEAD("derma"), 2, 2, 19, 22, 1, 8, "open", 3, "B", "1330", [455, 85, 5.1, 221]],
+  ["ortho", "activity", bi("Orthopedics", "العظام"), bi("Ortho", "عظام"), bi("Orthopedics", "العظام"), "info", HEAD("ortho"), 2, 3, 14, 20, 2, 12, "open", 1, "C", "1160", [330, 68, 6.8, 190]],
+  ["obgyn", "lovely", bi("Women & childbirth", "النساء والولادة"), bi("Women", "نساء"), bi("Women & childbirth", "النساء والولادة"), "destructive", HEAD("obgyn"), 3, 4, 25, 30, 3, 10, "open", 2, "C", "1250", [590, 81, 4.4, 260]],
+  ["ent", "sound", bi("Nose, ear & throat", "الأنف والأذن والحنجرة"), bi("ENT", "أنف وأذن"), bi("Nose, ear & throat", "الأنف والأذن والحنجرة"), "muted", HEAD("ent"), 1, 2, 0, 0, 0, 0, "paused", 3, "C", "1350", [96, 22, 0, 31]],
   // v13.2 (Figma · Clinics list): Physiotherapy (in clinic and at home) and Home care (home visits only, no rooms).
   // Home care's "today" counts visits: seen = done 6 of 9, waiting = the nurse on the way (1), avgWait = visits left (3).
   ["physio", "weight", bi("Physiotherapy", "العلاج الطبيعي"), bi("Physio", "علاج طبيعي"), bi("Physiotherapy", "العلاج الطبيعي"), "info", HEAD("physio"), 2, 2, 12, 18, 2, 7, "open", 1, "C", "1170", [384, 83, 4.6, 104]],
-  ["homecare", "house-2", bi("Home care", "الرعاية المنزلية"), bi("Home care", "منزلية"), bi("Home care", "الرعاية المنزلية"), "info", HEAD("homecare"), 2, 0, 6, 9, 1, 3, "open", 0, "", "1180", [168, 72, 2.4, 41]],
+  ["homecare", "house-2", bi("Home healthcare", "الرعاية الصحية المنزلية"), bi("Home care", "منزلية"), bi("Home healthcare", "الرعاية الصحية المنزلية"), "info", HEAD("homecare"), 2, 0, 6, 9, 1, 3, "open", 0, "", "1180", [168, 72, 2.4, 41]],
+  // v15.2 (Figma · Clinics list, 33 clinics): the 22 Nabdi specialties the centre didn't have yet, in Figma's order.
+  ["gi", "scan", bi("Digestive system, liver & endoscopy", "الجهاز الهضمي والكبد والمناظير"), bi("Digestive", "هضمي"), bi("", ""), "success", HEAD("gi"), 2, 2, 11, 16, 2, 13, "open", 2, "B", "1260", [312, 80, 4.8, 214]],
+  ["neuro", "record-circle", bi("Brain & nerves", "المخ والأعصاب"), bi("Neuro", "أعصاب"), bi("", ""), "muted", HEAD("neuro"), 1, 1, 9, 14, 1, 9, "open", 3, "B", "1360", [268, 77, 5.2, 156]],
+  ["nsurg", "activity", bi("Brain, nerve & spine surgery", "جراحة المخ والأعصاب والعمود الفقري"), bi("Neurosurgery", "جراحة أعصاب"), bi("", ""), "info", HEAD("nsurg"), 1, 1, 5, 8, 1, 16, "open", 3, "B", "1370", [142, 71, 3.6, 238]],
+  ["cts", "heart", bi("Heart & chest surgery", "جراحة القلب والصدر"), bi("Heart surgery", "جراحة قلب"), bi("", ""), "destructive", HEAD("cts"), 1, 1, 4, 6, 1, 12, "open", 3, "A", "1320", [104, 66, 3.1, 226]],
+  ["onc", "chart-2", bi("Blood diseases & tumors", "أمراض الدم والأورام"), bi("Oncology", "أورام"), bi("", ""), "destructive", HEAD("onc"), 1, 1, 7, 10, 1, 11, "open", 2, "A", "1240", [196, 78, 2.9, 188]],
+  ["id", "warning-2", bi("Infectious diseases", "الأمراض المعدية"), bi("Infectious", "معدية"), bi("", ""), "muted", HEAD("id"), 1, 1, 6, 9, 0, 6, "open", 2, "C", "1270", [172, 69, 5.5, 96]],
+  ["nut", "clipboard-text", bi("Therapeutic nutrition", "التغذية العلاجية"), bi("Nutrition", "تغذية"), bi("", ""), "warning", HEAD("nut"), 2, 1, 14, 18, 2, 8, "open", 1, "C", "1190", [384, 84, 6.1, 92]],
+  ["gs", "health", bi("General surgery", "الجراحة العامة"), bi("Surgery", "جراحة"), bi("", ""), "info", HEAD("gs"), 2, 2, 13, 18, 2, 14, "open", 3, "C", "1380", [352, 82, 4.2, 298]],
+  ["rheum", "category", bi("Rheumatism & immunity", "الروماتيزم والمناعة"), bi("Rheum", "روماتيزم"), bi("", ""), "success", HEAD("rheum"), 1, 1, 8, 12, 1, 10, "open", 2, "B", "1280", [228, 76, 4.9, 124]],
+  ["chest", "sound", bi("Chest & respiratory system", "الصدر والجهاز التنفسي"), bi("Chest", "صدرية"), bi("", ""), "info", HEAD("chest"), 2, 2, 15, 20, 2, 12, "open", 3, "A", "1340", [402, 81, 5.0, 176]],
+  ["fm", "people", bi("Family medicine", "طب الأسرة"), bi("Family", "أسرة"), bi("", ""), "info", HEAD("fm"), 3, 3, 36, 44, 4, 10, "open", 1, "A", "1110", [946, 86, 6.4, 284]],
+  ["pain", "health", bi("Pain medicine", "طب الألم"), bi("Pain", "ألم"), bi("", ""), "warning", HEAD("pain"), 1, 1, 6, 10, 1, 9, "open", 1, "B", "1150", [176, 72, 5.8, 118]],
+  ["er", "warning-2", bi("Emergency & intensive care", "طب الطوارئ والعناية المركزة"), bi("Emergency", "طوارئ"), bi("", ""), "destructive", HEAD("er"), 4, 4, 27, 40, 3, 6, "open", 0, "A", "1100", [1186, 88, 1.2, 412]],
+  ["ger", "profile-2user", bi("Geriatric medicine", "طب كبار السن"), bi("Geriatrics", "كبار السن"), bi("", ""), "info", HEAD("ger"), 1, 1, 10, 14, 1, 12, "open", 1, "B", "1155", [264, 79, 4.4, 102]],
+  ["sport", "weight", bi("Sports medicine", "الطب الرياضي"), bi("Sports", "رياضي"), bi("", ""), "success", HEAD("sport"), 1, 1, 7, 12, 0, 5, "open", 1, "C", "1175", [214, 70, 6.3, 98]],
+  ["uro", "health", bi("Kidneys & urinary tract", "الكلى والمسالك البولية"), bi("Urology", "مسالك"), bi("", ""), "success", HEAD("uro"), 2, 2, 12, 16, 2, 11, "open", 2, "A", "1245", [336, 80, 4.7, 202]],
+  ["endo", "chart-2", bi("Endocrine glands & diabetes", "الغدد الصماء والسكري"), bi("Endocrine", "غدد"), bi("", ""), "warning", HEAD("endo"), 2, 2, 19, 24, 3, 13, "open", 1, "B", "1165", [548, 85, 5.6, 196]],
+  ["vasc", "heart", bi("Blood vessels", "الأوعية الدموية"), bi("Vascular", "أوعية"), bi("", ""), "destructive", HEAD("vasc"), 1, 1, 6, 9, 1, 10, "open", 3, "A", "1325", [168, 73, 4.0, 152]],
+  ["ot", "category", bi("Occupational therapy", "العلاج الوظيفي"), bi("OT", "علاج وظيفي"), bi("", ""), "info", HEAD("ot"), 2, 1, 9, 12, 1, 6, "open", 1, "C", "1185", [256, 82, 3.8, 64]],
+  ["slp", "message-question", bi("Speech & language therapy", "علاج النطق واللغة والبلع"), bi("Speech", "نطق"), bi("", ""), "info", HEAD("slp"), 2, 1, 8, 10, 1, 5, "open", 1, "C", "1195", [228, 84, 4.1, 58]],
+  ["psych", "message", bi("Psychiatry & mental health", "الطب النفسي والصحة النفسية"), bi("Psychiatry", "نفسية"), bi("", ""), "success", HEAD("psych"), 2, 2, 11, 14, 1, 9, "open", 4, "A", "1410", [302, 83, 7.2, 186]],
+  ["alt", "glass", bi("Cupping & alternative medicine", "الحجامة والطب البديل"), bi("Cupping", "حجامة"), bi("", ""), "warning", HEAD("alt"), 2, 2, 8, 12, 1, 7, "open", 0, "B", "1105", [236, 78, 3.4, 72]],
 ]
-/** v13.2: visit types each clinic offers (Dental is in clinic only). */
-const VISIT_TYPES: Record<string, VisitType[]> = { dental: ["inPerson"], physio: ["inPerson", "home"], homecare: ["home"] }
+/** v15.2 · each clinic's Nabdi specialty (lib/data/nabdi-specialties). Orthopedics isn't on Nabdi (null). */
+const CODES: Record<string, string | null> = {
+  peds: "MED-PEDS",
+  dental: "DEN",
+  eyes: "MED-OPH",
+  cardio: "MED-CARD",
+  internal: "MED-INT",
+  derma: "DERM",
+  ortho: null,
+  obgyn: "MED-OBGYN",
+  ent: "MED-ENT",
+  physio: "PT",
+  homecare: "HHC",
+  gi: "MED-GI",
+  neuro: "MED-NEURO",
+  nsurg: "MED-NSURG",
+  cts: "MED-CTS",
+  onc: "MED-ONC",
+  id: "MED-ID",
+  nut: "MED-NUT",
+  gs: "MED-GS",
+  rheum: "MED-RHEUM",
+  chest: "MED-CHEST",
+  fm: "MED-FM",
+  pain: "MED-PAIN",
+  er: "MED-ER",
+  ger: "MED-GER",
+  sport: "MED-SPORT",
+  uro: "MED-URO",
+  endo: "MED-ENDO",
+  vasc: "MED-VASC",
+  ot: "OT",
+  slp: "SLP",
+  psych: "PSY",
+  alt: "ALT",
+}
+/** Clinics added in v15.2: their lead's initials come from the roster (Figma: BS, RH, FZ…). */
+const V152 = new Set(["gi", "neuro", "nsurg", "cts", "onc", "id", "nut", "gs", "rheum", "chest", "fm", "pain", "er", "ger", "sport", "uro", "endo", "vasc", "ot", "slp", "psych", "alt"])
+
+/** v13.2: visit types each clinic offers (Dental is in clinic only). Emergency and the hands-on therapies are in person only. */
+const VISIT_TYPES: Record<string, VisitType[]> = {
+  dental: ["inPerson"],
+  physio: ["inPerson", "home"],
+  homecare: ["home"],
+  er: ["inPerson"],
+  gs: ["inPerson"],
+  nsurg: ["inPerson"],
+  cts: ["inPerson"],
+  alt: ["inPerson"],
+  ot: ["inPerson"],
+}
+/** Emergency & intensive care is open around the clock, every day. */
+const ALL_DAY = ["00:00–24:00"]
+const ER_HOURS: Record<Weekday, string[]> = { sun: ALL_DAY, mon: ALL_DAY, tue: ALL_DAY, wed: ALL_DAY, thu: ALL_DAY, fri: ALL_DAY, sat: ALL_DAY }
+/** Open 24 hours (its status reads "Open · 24 hours"). */
+export const isAllDay = (c: Pick<Clinic, "hours">) => WEEKDAYS.every((d) => c.hours[d].length === 1 && c.hours[d][0] === ALL_DAY[0])
 /** Home care runs visits 8 AM–8 PM, Sunday to Thursday. */
 const VISIT_DAY = ["08:00–20:00"]
 const HOMECARE_HOURS: Record<Weekday, string[]> = { sun: VISIT_DAY, mon: VISIT_DAY, tue: VISIT_DAY, wed: VISIT_DAY, thu: VISIT_DAY, fri: [], sat: [] }
@@ -409,16 +571,20 @@ const initialsOf = (name: string) =>
 
 export const CLINICS: Clinic[] = ROWS.map(([key, icon, name, short, specialty, tone, head, docs, rooms, seen, booked, waiting, wait, status, floor, wing, ext, rep]) => {
   const peds = key === "peds"
+  const code = CODES[key] ?? null
+  const nabdi = nabdiSpecialty(code)
   return {
     key,
     name,
     short,
-    specialty,
+    specialty: nabdi ? bi(nabdi.nameEn, nabdi.nameAr) : specialty,
+    specialtyCode: code,
     icon,
     tone,
     head,
     // Nurses and therapists use their roster initials (Figma: HQ, BH); doctors keep the card's initials.
-    headInitials: (doctorByName(head.en)?.staffRole ?? "doctor") !== "doctor" ? doctorByName(head.en)!.initials : initialsOf(head.en),
+    headInitials:
+      V152.has(key) || (doctorByName(head.en)?.staffRole ?? "doctor") !== "doctor" ? doctorByName(head.en)!.initials : initialsOf(head.en),
     floor,
     wing,
     ext,
@@ -432,7 +598,7 @@ export const CLINICS: Clinic[] = ROWS.map(([key, icon, name, short, specialty, t
           pauseNote: bi("Dr. Tariq is on leave. 12 bookings moved to 20–24 Nov.", "د. طارق في إجازة، وانتقلت 12 حجوزات لـ 20–24 نوفمبر."),
         }
       : {}),
-    closesAt: key === "homecare" ? "20:00" : "22:00",
+    closesAt: key === "homecare" ? "20:00" : key === "er" ? "24:00" : "22:00",
     doctorCount: docs,
     roomCount: roomsOf(key).length || rooms,
     today: { seen, booked, waiting, avgWait: wait },
@@ -449,7 +615,7 @@ export const CLINICS: Clinic[] = ROWS.map(([key, icon, name, short, specialty, t
     },
     doctors: peds ? PEDS_DOCTORS : doctorsOf(key, head, status),
     rooms: peds ? PEDS_ROOMS : roomsOf(key),
-    hours: peds ? PEDS_HOURS : key === "homecare" ? HOMECARE_HOURS : STD_HOURS,
+    hours: peds ? PEDS_HOURS : key === "homecare" ? HOMECARE_HOURS : key === "er" ? ER_HOURS : STD_HOURS,
     rules: { ...STD_RULES, ...RULES[key] },
     closures: STD_CLOSURES,
     services: peds ? PEDS_SERVICES : servicesOf(key),
@@ -512,10 +678,8 @@ export function flowOf(c: Clinic): number[] {
 /** The current hour (10 AM) is highlighted on the chart. */
 export const NOW_HOUR = 10
 
-/** Doctors on duty today across all clinics (design KPI: 18 of 23). */
-export const DOCTORS_ON_DUTY = 18
-/** Patients seen on the same weekday last week (design KPI: +8% vs last Wed). */
-export const PATIENTS_LAST_WEEK = 203
+/** Patients seen on the same weekday last week (design KPI: +8% vs last Wed; 452 for the 33 clinics since v15.2). */
+export const PATIENTS_LAST_WEEK = 452
 
 /** Module KPIs, computed from the clinics where the design figures allow it. */
 export function clinicKpis(list: Clinic[] = CLINICS) {
@@ -524,14 +688,20 @@ export function clinicKpis(list: Clinic[] = CLINICS) {
   // Home care has no waiting room (its "avgWait" counts visits left), so waits come from the clinics.
   const waits = running.filter((c) => c.kind !== "homecare")
   const longest = [...waits].sort((a, b) => b.today.avgWait - a.today.avgWait)[0]
+  const keys = new Set(list.map((c) => c.key))
+  const roster = DOCTORS.filter((d) => d.active && keys.has(d.clinic))
   return {
     clinics: list.length,
     open: running.length,
-    doctors: list.reduce((s, c) => s + c.doctorCount, 0),
-    onDuty: DOCTORS_ON_DUTY,
+    // v15.2: from the shared staff roster (Figma: 41 on duty of 52) — staff away today (off or on leave) aren't on duty.
+    doctors: roster.length,
+    onDuty: roster.filter((d) => d.status !== "off" && d.status !== "leave").length,
     seen,
     seenDelta: Math.round(((seen - PATIENTS_LAST_WEEK) / PATIENTS_LAST_WEEK) * 100),
-    avgWait: Math.floor(waits.reduce((s, c) => s + c.today.avgWait, 0) / Math.max(1, waits.length)),
+    // v15.2: weighted by the patients waiting now, so a busy clinic counts more than an empty one (Figma: 12 min).
+    avgWait: Math.round(
+      waits.reduce((s, c) => s + c.today.avgWait * c.today.waiting, 0) / Math.max(1, waits.reduce((s, c) => s + c.today.waiting, 0))
+    ),
     longest,
   }
 }
@@ -544,10 +714,10 @@ export type ChecklistKey = "name" | "location" | "hours" | "services" | "doctor"
 export const CHECKLIST: ChecklistKey[] = ["name", "location", "hours", "services", "doctor"]
 
 /** "Before you open it": which of the 5 steps a clinic has done. */
-export function checklistOf(c: Pick<Clinic, "name" | "specialty" | "branch" | "floor" | "hours" | "services" | "doctors">): Record<ChecklistKey, boolean> {
+export function checklistOf(c: Pick<Clinic, "name" | "specialty" | "branch" | "floor" | "wing" | "hours" | "services" | "doctors">): Record<ChecklistKey, boolean> {
   return {
     name: !!c.name.en.trim() && !!c.name.ar.trim() && !!c.specialty.en.trim(),
-    location: !!c.branch.en && c.floor > 0,
+    location: !!c.branch.en && (c.floor > 0 || !!c.wing),
     hours: WEEKDAYS.some((d) => c.hours[d].length > 0),
     services: c.services.some((s) => s.active),
     doctor: c.doctors.length > 0,
@@ -566,6 +736,7 @@ export function blankClinic(key: string, fields: Partial<Clinic>): Clinic {
     name: bi("", ""),
     short: bi("", ""),
     specialty: bi("", ""),
+    specialtyCode: null,
     icon: "hospital",
     tone: "accent",
     head: bi("", ""),
@@ -597,11 +768,13 @@ export function blankClinic(key: string, fields: Partial<Clinic>): Clinic {
   }
 }
 
-/** Specialties offered in Settings / New clinic (the 9 clinics' plus two common ones). */
+/** Third stat box on the clinic card: Doctors, Therapists, Dietitians or Practitioners (from the Nabdi specialty). */
+export const staffLabel = (c: Pick<Clinic, "specialtyCode">) => staffLabelOf(c.specialtyCode)
+
+/** Doctor specialties (Doctors · profile): the Nabdi list plus the specialties of clinics that aren't on Nabdi (Orthopedics). */
 export const SPECIALTIES: Bi[] = [
-  ...CLINICS.map((c) => c.specialty),
-  bi("Family medicine", "طب الأسرة"),
-  bi("General surgery", "الجراحة العامة"),
+  ...NABDI_SPECIALTIES.map((s) => bi(s.nameEn, s.nameAr)),
+  ...CLINICS.filter((c) => !c.specialtyCode).map((c) => c.specialty),
 ]
 
 /** Shared doctors list (heads and clinic doctors) for "Head of clinic". */
@@ -610,3 +783,9 @@ export const ALL_DOCTORS = (list: Clinic[]) => {
   for (const c of list) for (const d of c.doctors) if (!seen.has(d.name.en)) seen.set(d.name.en, { name: d.name, initials: d.initials })
   return [...seen.values()]
 }
+
+/**
+ * v15.2 · a clinic's name by key, for other modules' mock data (Billing lines, records, messages…): the Clinics seed is
+ * the only clinic list (v13.2), so renaming a clinic renames it everywhere.
+ */
+export const clinicName = (key: string): Bi => clinicByKey(key)?.name ?? bi(key, key)

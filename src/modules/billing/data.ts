@@ -1,5 +1,6 @@
 import { org } from "@/lib/org"
 import type { Bi } from "@/lib/mock/bi"
+import { clinicName } from "@/modules/clinics/data"
 import { formatDate } from "@/i18n/dates"
 import { PARTNER_ORGS, type PartnerOrg } from "@/lib/mock/partners"
 import type { ContractTemplate as EngineTemplate, TemplateClause, TemplateVersion as EngineVersion } from "@/lib/contract-templates/engine"
@@ -508,11 +509,14 @@ const pay = (invoiceNo: string, amount: number, method: PayMethod, at: string, e
   ...extra,
 })
 
-const PEDS = bi("Pediatrics", "الأطفال")
-const GP = bi("General practice", "الطب العام")
-const DERM = bi("Dermatology", "الجلدية")
-const IM = bi("Internal medicine", "الباطنة")
-const DENT = bi("Dentistry", "الأسنان")
+// v15.2: clinic names come from the Clinics seed (the only clinic list); General practice is Family medicine.
+const PEDS = clinicName("peds")
+const GP = clinicName("fm")
+const DERM = clinicName("derma")
+const IM = clinicName("internal")
+const DENT = clinicName("dental")
+/** "Consultation · Pediatrics & newborns" / «كشفية · طب الأطفال وحديثي الولادة» */
+const consult = (c: Bi) => bi(`Consultation · ${c.en}`, `كشفية · ${c.ar}`)
 
 export const INVOICES: Invoice[] = [
   {
@@ -526,7 +530,7 @@ export const INVOICES: Invoice[] = [
     payer: "bupa",
     class: "B",
     lines: [
-      line("CONS-PED", "Consultation · Pediatrics", "كشفية · الأطفال", 300, "standard", { kind: "consult" }),
+      line("CONS-PED", consult(PEDS).en, consult(PEDS).ar, 300, "standard", { kind: "consult" }),
       line("LAB-HBA1C", "HbA1c", "HbA1c", 90, "standard", { kind: "lab", ref: "LAB-0142" }),
       line("LAB-KFT", "Kidney function", "وظائف الكلى", 95, "standard", { kind: "lab", ref: "LAB-0142" }),
       line("LAB-LYTES", "Electrolytes", "الأملاح", 80, "standard", { kind: "lab", ref: "LAB-0142" }),
@@ -556,7 +560,7 @@ export const INVOICES: Invoice[] = [
     doctor: "odeh",
     payer: "tawuniya",
     class: "A",
-    lines: [line("CONS-GP", "Consultation · General practice", "كشفية · الطب العام", 250, "citizen", { kind: "consult" }), line("LAB-CBC", "Complete blood count", "صورة الدم الكاملة", 90, "citizen", { kind: "lab" }), line("LAB-TSH", "TSH", "TSH", 80, "citizen", { kind: "lab" })],
+    lines: [line("CONS-GP", consult(GP).en, consult(GP).ar, 250, "citizen", { kind: "consult" }), line("LAB-CBC", "Complete blood count", "صورة الدم الكاملة", 90, "citizen", { kind: "lab" }), line("LAB-TSH", "TSH", "TSH", 80, "citizen", { kind: "lab" })],
     copay: { pct: 10 },
     payments: [pay("INV-2611-0240", 42, "mada", "2026-11-19T10:14", { terminal: "POS-2", approvalCode: "551203" })],
     zatca: zatca("1b7e9c20-3d41-4f8a-8c2b-6e0f1a9d4c40", "2026-11-19T10:12"),
@@ -572,7 +576,7 @@ export const INVOICES: Invoice[] = [
     clinic: PEDS,
     doctor: "zaki",
     payer: "cash",
-    lines: [line("CONS-PED", "Consultation · Pediatrics", "كشفية · الأطفال", 200, "standard", { kind: "consult" }), line("LAB-CBC", "Complete blood count", "صورة الدم الكاملة", 70, "standard", { kind: "lab" })],
+    lines: [line("CONS-PED", consult(PEDS).en, consult(PEDS).ar, 200, "standard", { kind: "consult" }), line("LAB-CBC", "Complete blood count", "صورة الدم الكاملة", 70, "standard", { kind: "lab" })],
     copay: { pct: 100 },
     payments: [],
     zatca: zatca("c4a0d1e8-92f3-4b6d-a7c1-5e2b8f3d0239", "2026-11-19T09:47", "simplified"),
@@ -588,7 +592,7 @@ export const INVOICES: Invoice[] = [
     doctor: "otaibi",
     payer: "medgulf",
     class: "B",
-    lines: [line("CONS-DERM", "Consultation · Dermatology", "كشفية · الجلدية", 300, "standard", { kind: "consult" }), line("PROC-CRYO", "Cryotherapy", "علاج بالتبريد", 200, "standard", { kind: "procedure" })],
+    lines: [line("CONS-DERM", consult(DERM).en, consult(DERM).ar, 300, "standard", { kind: "consult" }), line("PROC-CRYO", "Cryotherapy", "علاج بالتبريد", 200, "standard", { kind: "procedure" })],
     copay: { pct: 10 },
     payments: [pay("INV-2611-0238", 57.5, "card", "2026-11-18T16:22", { terminal: "POS-1", approvalCode: "309114" })],
     zatca: zatca("e7f21c09-6a4d-4e3b-91c8-0d5a2b6f0238", "2026-11-18T16:20"),
@@ -604,7 +608,7 @@ export const INVOICES: Invoice[] = [
     clinic: IM,
     doctor: "mansour",
     payer: "cash",
-    lines: [line("CONS-IM", "Consultation · Internal medicine", "كشفية · الباطنة", 240, "citizen", { kind: "consult" })],
+    lines: [line("CONS-IM", consult(IM).en, consult(IM).ar, 240, "citizen", { kind: "consult" })],
     copay: { pct: 100 },
     payments: [pay("INV-2611-0237", 240, "cash", "2026-11-18T12:06")],
     zatca: zatca("5d9b3e7a-0c18-4f62-b4a9-7e1d2c3f0237", "2026-11-18T12:05", "simplified"),
@@ -638,7 +642,7 @@ export const INVOICES: Invoice[] = [
     doctor: "saud",
     payer: "alrajhi",
     class: "A",
-    lines: [line("CONS-PED", "Consultation · Pediatrics", "كشفية · الأطفال", 300, "standard", { kind: "consult" }), line("PROC-NEB", "Nebulizer session", "جلسة بخار", 300, "standard", { kind: "procedure" })],
+    lines: [line("CONS-PED", consult(PEDS).en, consult(PEDS).ar, 300, "standard", { kind: "consult" }), line("PROC-NEB", "Nebulizer session", "جلسة بخار", 300, "standard", { kind: "procedure" })],
     copay: { pct: 10 },
     payments: [],
     zatca: zatca("f0b8d2c6-4e1a-4a7f-b3d5-2c9e6a1f0235", "2026-11-17T13:15"),
@@ -654,7 +658,7 @@ export const INVOICES: Invoice[] = [
     clinic: GP,
     doctor: "odeh",
     payer: "cash",
-    lines: [line("CONS-GP", "Consultation · General practice", "كشفية · الطب العام", 160, "citizen", { kind: "consult" })],
+    lines: [line("CONS-GP", consult(GP).en, consult(GP).ar, 160, "citizen", { kind: "consult" })],
     copay: { pct: 100 },
     payments: [pay("INV-2611-0234", 160, "applepay", "2026-11-17T11:03", { terminal: "POS-1", approvalCode: "772415" })],
     zatca: zatca("2e6f9a1b-8c3d-4b70-a5e2-1d4c7b9e0234", "2026-11-17T11:02", "simplified"),
@@ -672,7 +676,7 @@ export const INVOICES: Invoice[] = [
     doctor: "odeh",
     payer: "cash",
     lines: [
-      line("CONS-DEN", "Consultation · Dentistry", "كشفية · الأسنان", 460, "citizen", { kind: "consult" }),
+      line("CONS-DEN", consult(DENT).en, consult(DENT).ar, 460, "citizen", { kind: "consult" }),
       line("IMG-CBCT", "CBCT scan", "أشعة CBCT", 920, "citizen", { kind: "procedure" }),
     ],
     copay: { pct: 100 },
@@ -691,11 +695,11 @@ export const INVOICES: Invoice[] = [
  */
 export type PriceItem = { code: string; item: Bi; price: number; kind: "consult" | "lab" | "procedure" }
 export const PRICE_LIST: PriceItem[] = [
-  { code: "CONS-DER", item: bi("Consultation · Dermatology", "كشفية · الجلدية"), price: 350, kind: "consult" },
-  { code: "CONS-GP", item: bi("Consultation · General practice", "كشفية · الطب العام"), price: 250, kind: "consult" },
-  { code: "CONS-IM", item: bi("Consultation · Internal medicine", "كشفية · الباطنة"), price: 240, kind: "consult" },
-  { code: "CONS-PED", item: bi("Consultation · Pediatrics", "كشفية · الأطفال"), price: 300, kind: "consult" },
-  { code: "CONS-DEN", item: bi("Consultation · Dentistry", "كشفية · الأسنان"), price: 460, kind: "consult" },
+  { code: "CONS-DER", item: consult(DERM), price: 350, kind: "consult" },
+  { code: "CONS-GP", item: consult(GP), price: 250, kind: "consult" },
+  { code: "CONS-IM", item: consult(IM), price: 240, kind: "consult" },
+  { code: "CONS-PED", item: consult(PEDS), price: 300, kind: "consult" },
+  { code: "CONS-DEN", item: consult(DENT), price: 460, kind: "consult" },
   { code: "PROC-BX", item: bi("Skin biopsy", "خزعة جلد"), price: 450, kind: "procedure" },
   { code: "LAB-HIS", item: bi("Histopathology", "فحص الأنسجة"), price: 280, kind: "lab" },
   { code: "PROC-CRY", item: bi("Cryotherapy · per lesion", "علاج بالتبريد · لكل آفة"), price: 220, kind: "procedure" },

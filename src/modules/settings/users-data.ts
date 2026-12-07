@@ -1,5 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
-import { CLINICS } from "@/modules/clinics/data"
+import { CLINICS, clinicName as clinicNameOf } from "@/modules/clinics/data"
 import type { BranchKey } from "./data"
 import type { RoleKey } from "./roles-data"
 
@@ -53,7 +53,7 @@ const D = "2026-11-25"
 const NAMED: SetUser[] = [
   {
     id: "khaled", initials: "KM", name: bi("Dr. Khaled Mansour", "د. خالد منصور"), email: "khaled.mansour@alnoor.sa", mobile: "0551234567",
-    roles: ["director"], title: bi("admin", "مشرف"), branches: "all", clinics: bi("Cardiology", "القلب"), status: "active", twoStep: true, twoStepMethod: "app",
+    roles: ["director"], title: bi("admin", "مشرف"), branches: "all", clinics: clinicNameOf("cardio"), status: "active", twoStep: true, twoStepMethod: "app",
     since: "2019-09-01", nafath: true, lastActive: `${D}T11:00`,
     devices: [
       { id: "d1", kind: "pc", name: bi("This PC · Olaya", "هالجهاز · العليا"), browser: bi("Chrome", "كروم"), ip: "10.20.1.5", at: `${D}T11:00` },
@@ -85,7 +85,7 @@ const NAMED: SetUser[] = [
   },
   {
     id: "sami", initials: "SA", name: bi("Dr. Sami Al-Otaibi", "د. سامي العتيبي"), email: "sami.alotaibi@alnoor.sa", mobile: "0554471209",
-    roles: ["doctor"], title: bi("cardiology", "القلب"), branches: ["olaya", "malaz"], clinics: bi("Cardiology", "القلب"), status: "active", twoStep: false,
+    roles: ["doctor"], title: bi("cardiology", "القلب"), branches: ["olaya", "malaz"], clinics: clinicNameOf("cardio"), status: "active", twoStep: false,
     since: "2022-01-16", nafath: true, lastActive: `${D}T10:00`,
     openItems: { count: 2, what: bi("2 notes to sign", "ملاحظتين تنتظر توقيع") },
   },
@@ -97,7 +97,7 @@ const NAMED: SetUser[] = [
   },
   {
     id: "amal", initials: "AM", name: bi("Nurse Amal Al-Zahrani", "الممرضة أمل الزهراني"), female: true, email: "amal.alzahrani@alnoor.sa", mobile: "0556678120",
-    roles: ["nurse"], branches: ["olaya"], clinics: bi("Cardiology", "القلب"), status: "active", twoStep: true, twoStepMethod: "sms", since: "2021-11-07", lastActive: `${D}T10:40`,
+    roles: ["nurse"], branches: ["olaya"], clinics: clinicNameOf("cardio"), status: "active", twoStep: true, twoStepMethod: "sms", since: "2021-11-07", lastActive: `${D}T10:40`,
   },
   {
     id: "majed", initials: "MS", name: bi("Majed Al-Sahli", "ماجد السهلي"), email: "majed.alsahli@alnoor.sa", mobile: "0557723410",
@@ -105,22 +105,22 @@ const NAMED: SetUser[] = [
   },
   {
     id: "fawaz", initials: "FS", name: bi("Dr. Fawaz Al-Shehri", "د. فواز الشهري"), email: "fawaz.alshehri@alnoor.sa", mobile: "0559876543",
-    roles: ["doctor"], title: bi("fellow", "زميل"), branches: ["olaya"], clinics: bi("Cardiology", "القلب"), status: "invited", twoStep: false,
+    roles: ["doctor"], title: bi("fellow", "زميل"), branches: ["olaya"], clinics: clinicNameOf("cardio"), status: "invited", twoStep: false,
     since: "2026-12-01", nafath: true, invitedAt: "2026-11-20T09:30",
   },
   {
     id: "lama", initials: "LH", name: bi("Dr. Lama Al-Harbi", "د. لمى الحربي"), female: true, email: "lama.alharbi@alnoor.sa", mobile: "0552210984",
-    roles: ["doctor"], title: bi("cardiology", "القلب"), branches: ["olaya"], clinics: bi("Cardiology", "القلب"), status: "active", twoStep: true, twoStepMethod: "app",
+    roles: ["doctor"], title: bi("cardiology", "القلب"), branches: ["olaya"], clinics: clinicNameOf("cardio"), status: "active", twoStep: true, twoStepMethod: "app",
     since: "2023-02-05", nafath: true, lastActive: `${D}T10:30`,
   },
   {
     id: "hala", initials: "HN", name: bi("Dr. Hala Nasser", "د. هالة ناصر"), female: true, email: "hala.nasser@alnoor.sa", mobile: "0553390176",
-    roles: ["doctor"], title: bi("dermatology", "الجلدية"), branches: ["jeddah"], clinics: bi("Dermatology", "الجلدية"), status: "active", twoStep: false,
+    roles: ["doctor"], title: bi("dermatology", "الجلدية"), branches: ["jeddah"], clinics: clinicNameOf("derma"), status: "active", twoStep: false,
     since: "2024-10-01", lastActive: "2026-11-24T12:10",
   },
   {
     id: "huda", initials: "HM", name: bi("Nurse Huda Al-Mutairi", "الممرضة هدى المطيري"), female: true, email: "huda.almutairi@alnoor.sa", mobile: "0558841732",
-    roles: ["nurse"], branches: ["olaya"], clinics: bi("Cardiology", "القلب"), status: "active", twoStep: true, twoStepMethod: "sms", since: "2022-06-19", lastActive: `${D}T09:45`,
+    roles: ["nurse"], branches: ["olaya"], clinics: clinicNameOf("cardio"), status: "active", twoStep: true, twoStepMethod: "sms", since: "2022-06-19", lastActive: `${D}T09:45`,
   },
   {
     id: "omar", initials: "OH", name: bi("Omar Al-Harbi", "عمر الحربي"), email: "omar.alharbi@alnoor.sa", mobile: "0550091827",
@@ -146,7 +146,7 @@ const NAMED: SetUser[] = [
   },
   {
     id: "rana", initials: "RS", name: bi("Dr. Rana Al-Shammari", "د. رنا الشمري"), female: true, email: "rana.alshammari@alnoor.sa", mobile: "0553307718",
-    roles: ["doctor"], title: bi("dermatology", "الجلدية"), branches: ["jeddah"], clinics: bi("Dermatology", "الجلدية"), status: "invited", twoStep: false,
+    roles: ["doctor"], title: bi("dermatology", "الجلدية"), branches: ["jeddah"], clinics: clinicNameOf("derma"), status: "invited", twoStep: false,
     since: "2026-12-01", nafath: true, invitedAt: "2026-11-19T11:00",
   },
   {
@@ -172,11 +172,13 @@ const LAST: [string, string][] = [
   ["Al-Zahrani", "الزهراني"], ["Al-Shammari", "الشمري"], ["Al-Otaibi", "العتيبي"], ["Al-Mutairi", "المطيري"], ["Al-Asmari", "الأسمري"], ["Al-Balawi", "البلوي"],
   ["Al-Tamimi", "التميمي"], ["Al-Rasheed", "الرشيد"], ["Al-Yami", "اليامي"], ["Al-Khathami", "الخثعمي"],
 ]
-const SPECIALTIES: Bi[] = [
-  bi("family medicine", "طب الأسرة"), bi("pediatrics", "الأطفال"), bi("internal medicine", "الباطنة"), bi("dermatology", "الجلدية"), bi("ENT", "الأنف والأذن"),
-  bi("ophthalmology", "العيون"), bi("dental", "الأسنان"), bi("orthopedics", "العظام"), bi("OB/GYN", "النساء والولادة"), bi("cardiology", "القلب"),
-]
-const CLINIC_OF: Record<string, Bi> = Object.fromEntries(SPECIALTIES.map((s) => [s.en, bi(s.en[0].toUpperCase() + s.en.slice(1), s.ar)]))
+/** v15.2: generated doctors work in the seeded clinics (names from the Clinics seed); the title is the clinic in lower case. */
+const DOCTOR_CLINICS = ["fm", "peds", "internal", "derma", "ent", "eyes", "dental", "ortho", "obgyn", "cardio"]
+const SPECIALTIES: Bi[] = DOCTOR_CLINICS.map((k) => {
+  const n = CLINICS.find((c) => c.key === k)!.name
+  return bi(n.en[0].toLowerCase() + n.en.slice(1), n.ar)
+})
+const CLINIC_OF: Record<string, Bi> = Object.fromEntries(DOCTOR_CLINICS.map((k, i) => [SPECIALTIES[i].en, CLINICS.find((c) => c.key === k)!.name]))
 
 const PREFIX: Record<string, [string, string, string]> = { doctor: ["Dr. ", "د. ", "د. "], nurse: ["Nurse ", "الممرض ", "الممرضة "] }
 

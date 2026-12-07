@@ -581,11 +581,15 @@ function WaitingBody() {
   const { doctors, n, scale } = useR()
   const rows = LONGEST_WAITS.filter((w) => doctors.some((d) => d.key === w.doctor))
   const doc = (k: string) => bi(RDOCTORS.find((d) => d.key === k)!.name, locale)
+  // v15.2: the longest wait's clinic, named from the Clinics module (no report-only names).
+  const clinics = useClinics()
+  const top = [...LONGEST_WAITS].sort((a, b) => b.wait - a.wait)[0]
+  const topClinic = clinics.find((c) => c.key === RDOCTORS.find((d) => d.key === top.doctor)?.clinic)
   const kpis: Kpi[] = [
     { icon: "timer-1", label: t("waiting.kAvg"), value: t("min", { n: 12 }), delta: t("min", { n: "−2" }), tone: "success", caption: t("vsPrev") },
     { icon: "activity", label: t("waiting.kMedian"), value: t("min", { n: 9 }), delta: t("min", { n: "−1" }), tone: "info", caption: t("vsPrev") },
     { icon: "warning-2", tile: "warning", label: t("waiting.kOver"), value: "4%", delta: n(scale(71)), tone: "warning", caption: t("waiting.kOverCap") },
-    { icon: "danger", tile: "destructive", label: t("waiting.kLongest"), value: t("min", { n: 52 }), delta: t("waiting.kLongestDelta"), tone: "destructive", caption: t("waiting.kLongestCap") },
+    { icon: "danger", tile: "destructive", label: t("waiting.kLongest"), value: t("min", { n: top.wait }), delta: topClinic ? bi(topClinic.name, locale) : "", tone: "destructive", caption: t("waiting.kLongestCap") },
   ]
   const waitBadge = (m: number) => <StatusBadge tone={m > 45 ? "destructive" : "warning"}>{t("min", { n: m })}</StatusBadge>
   const cols: Column<(typeof LONGEST_WAITS)[number]>[] = [

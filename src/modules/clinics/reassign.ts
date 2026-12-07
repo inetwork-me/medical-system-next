@@ -1,5 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
-import { WEEKDAYS, type Clinic } from "./data"
+import { WEEKDAYS, clinicName, type Clinic } from "./data"
 
 /**
  * Pause clinic · Move bookings block maths (design v4.7).
@@ -62,9 +62,9 @@ export type Site = {
 }
 
 export const SITES: Site[] = [
-  { key: "peds-malqa", name: { en: "Pediatrics · Al-Malqa branch", ar: "الأطفال · فرع الملقا" }, takes: ["peds"], minutesAway: 12, freePerDay: 6 },
-  { key: "family", name: { en: "Family medicine", ar: "طب الأسرة" }, takes: ["peds", "internal"], floor: 1, freePerDay: 5 },
-  { key: "peds-rawdah", name: { en: "Pediatrics · Al-Rawdah branch", ar: "الأطفال · فرع الروضة" }, takes: ["peds"], minutesAway: 25, freePerDay: 6, paused: ["2026-11-20", "2026-11-22"] },
+  { key: "peds-malqa", name: { en: `${clinicName("peds").en} · Al-Malqa branch`, ar: `${clinicName("peds").ar} · فرع الملقا` }, takes: ["peds"], minutesAway: 12, freePerDay: 6 },
+  { key: "family", name: clinicName("fm"), takes: ["peds", "internal"], floor: 1, freePerDay: 5 },
+  { key: "peds-rawdah", name: { en: `${clinicName("peds").en} · Al-Rawdah branch`, ar: `${clinicName("peds").ar} · فرع الروضة` }, takes: ["peds"], minutesAway: 25, freePerDay: 6, paused: ["2026-11-20", "2026-11-22"] },
 ]
 
 export type SiteCover =

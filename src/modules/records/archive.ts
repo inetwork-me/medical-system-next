@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import { clinicName } from "@/modules/clinics/data"
 import type { AccessEvent, Encounter, RecDocument, RecPatient, RecordsRequest, UserKey, VisitNote } from "./data"
 
 /*
@@ -38,7 +39,7 @@ const KINDS: [Bi, string, Bi][] = [
   [bi("Follow-up", "متابعة"), "I48", bi("atrial fibrillation", "رجفان أذيني")],
   [bi("Follow-up", "متابعة"), "E78.5", bi("lipids", "الدهون")],
 ]
-const CARDIO = bi("Cardiology", "القلب")
+const CARDIO = clinicName("cardio")
 
 export const ARCHIVE_PATIENTS: Record<string, RecPatient> = {}
 export const ARCHIVE_ENCOUNTERS: Encounter[] = []

@@ -11,8 +11,7 @@ import { StatusBadge } from "@/components/ds/status-badge"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import { staffIn, staffRoleOf } from "@/modules/doctors/data"
-import { LONG_WAIT, type Clinic } from "../data"
+import { LONG_WAIT, staffLabel, type Clinic } from "../data"
 import { clinicHref } from "../href"
 import { ClinicTile, StatBox } from "../parts"
 import { statusTone, useClinicText } from "../text"
@@ -31,9 +30,8 @@ export function ClinicCard({ clinic: c }: { clinic: Clinic }) {
   // v13.2 (Figma · Clinic Card · Home care): visits today / on the way / left today / staff.
   const home = c.kind === "homecare"
   const seenLabel = home ? t("card.visitsToday") : t("card.seenToday")
-  // A clinic whose staff are all therapists (Physiotherapy) counts "Therapists".
-  const staff = staffIn(c.key)
-  const therapists = staff.length > 0 && staff.every((d) => staffRoleOf(d) === "therapist")
+  // v15.2: Doctors, Therapists, Dietitians or Practitioners — from the clinic's Nabdi specialty.
+  const staff = staffLabel(c)
   return (
     <article className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-5" aria-label={b(c.name)}>
       <div className="flex items-center gap-3">
@@ -94,7 +92,7 @@ export function ClinicCard({ clinic: c }: { clinic: Clinic }) {
                 valueClassName={cn(c.today.avgWait > LONG_WAIT && "text-warning-soft-foreground")}
               />
             )}
-            <StatBox label={t(home ? "card.staff" : therapists ? "card.therapists" : "card.doctors")} value={c.doctorCount} />
+            <StatBox label={t(home ? "card.staff" : `card.${staff}`)} value={c.doctorCount} />
           </div>
         </>
       )}

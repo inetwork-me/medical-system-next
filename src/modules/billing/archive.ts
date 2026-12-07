@@ -7,6 +7,7 @@
  * keep using the aggregates; these records exist so the rows can be listed, opened and acted on.
  */
 import type { Bi } from "@/lib/mock/bi"
+import { clinicName } from "@/modules/clinics/data"
 import { PARTNER_ORGS, type PartnerOrg } from "@/lib/mock/partners"
 import {
   CONTRACTS,
@@ -34,12 +35,13 @@ const pad = (n: number, w: number) => String(n).padStart(w, "0")
 /* ------------------------------------------------------------------ invoices */
 
 const KEYS = Object.keys(PATIENTS) as PatientKey[]
+/** v15.2: from the Clinics seed (General practice is Family medicine). */
 const CLINIC: Record<string, Bi> = {
-  "CONS-DER": bi("Dermatology", "الجلدية"),
-  "CONS-GP": bi("General practice", "الطب العام"),
-  "CONS-IM": bi("Internal medicine", "الباطنة"),
-  "CONS-PED": bi("Pediatrics", "الأطفال"),
-  "CONS-DEN": bi("Dentistry", "الأسنان"),
+  "CONS-DER": clinicName("derma"),
+  "CONS-GP": clinicName("fm"),
+  "CONS-IM": clinicName("internal"),
+  "CONS-PED": clinicName("peds"),
+  "CONS-DEN": clinicName("dental"),
 }
 const DOCTOR: Record<string, string> = { "CONS-DER": "qahtani", "CONS-GP": "odeh", "CONS-IM": "mansour", "CONS-PED": "saud", "CONS-DEN": "odeh" }
 const CONSULTS = PRICE_LIST.filter((p) => p.kind === "consult")

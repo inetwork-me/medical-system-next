@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { bi, type Bi } from "@/lib/mock/bi"
 import { useDates } from "@/i18n/dates"
 import { useHomeVisits } from "@/lib/home-visits"
-import { CHECKLIST, checklistOf, isSettingUp, type Clinic } from "./data"
+import { CHECKLIST, checklistOf, isAllDay, isSettingUp, type Clinic } from "./data"
 
 /** "22:00" → "10 PM" / "10 م"; minutes only when not on the hour ("1:30 PM"). */
 export function clock12(hhmm: string, locale: string) {
@@ -36,11 +36,13 @@ export function useClinicText() {
     b,
     /** "11 min" / "11 د" */
     min: (n: number) => t("min", { n }),
-    /** "Floor 1 · Wing A" */
+    /** "Floor 1 · Wing A" · "Ground floor · Wing A" */
     place: (c: Clinic) =>
       c.kind === "homecare"
         ? t("homeArea", { km: hv.radiusKm })
-        : c.floor
+        : c.floor === 0 && c.wing
+          ? t("placeGround", { wing: c.wing })
+          : c.floor
           ? c.visitTypes.includes("home")
             ? t("placeHome", { place: t("place", { floor: c.floor, wing: c.wing }) })
             : t("place", { floor: c.floor, wing: c.wing })
@@ -55,6 +57,8 @@ export function useClinicText() {
           ? t("status.busy")
           : c.kind === "homecare"
             ? t("status.openVisits", visitHours(c))
+            : isAllDay(c)
+              ? t("status.open24")
             : t("status.open", { time: clock12(c.closesAt, locale) }),
   }
 }

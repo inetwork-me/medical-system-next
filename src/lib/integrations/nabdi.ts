@@ -14,9 +14,14 @@ export type NabdiSlot = { date: string; start: string; minutes: number }
 /** A booking made on Nabdi; importing it creates an appointment with `bookedVia: "nabdi"`. */
 export type NabdiBooking = { ref: string; target: NabdiTarget; slot: NabdiSlot; patient: { name: string; mobile: string; nationalId?: string } }
 export type NabdiResult = { ok: true } | { ok: false; error: string }
+/**
+ * v15.2 · how a clinic is filed on Nabdi: its Nabdi specialty code and category slug (lib/data/nabdi-specialties), so the
+ * go-live connection lists it under the right specialty. A clinic without a specialty ("Not on Nabdi") is never published.
+ */
+export type NabdiClinicListing = { id: string; name: { en: string; ar: string }; specialtyCode: string; categorySlug: string }
 
 export interface NabdiAdapter {
-  publishAvailability(target: NabdiTarget, slots: NabdiSlot[]): Promise<NabdiResult>
+  publishAvailability(target: NabdiTarget, slots: NabdiSlot[], listing?: NabdiClinicListing): Promise<NabdiResult>
   unpublish(target: NabdiTarget): Promise<NabdiResult>
   /** Subscribe to bookings made on Nabdi; returns the unsubscribe. */
   onBooking(cb: (b: NabdiBooking) => void): () => void
@@ -32,8 +37,8 @@ const listeners = new Set<(b: NabdiBooking) => void>()
 
 /** Mock until go-live: logs and returns success. */
 export const nabdi: NabdiAdapter = {
-  async publishAvailability(target, slots) {
-    log("publish", target, `${slots.length} slots`)
+  async publishAvailability(target, slots, listing) {
+    log("publish", target, `${slots.length} slots`, listing ? `${listing.specialtyCode} · ${listing.categorySlug}` : "")
     return { ok: true }
   },
   async unpublish(target) {
@@ -58,7 +63,7 @@ export const nabdi: NabdiAdapter = {
 /** Branch flag (config/branches · `integrations.nabdi`, on unless set to false): off hides every Nabdi switch, chip and badge. */
 export const isNabdiEnabled = () => branchConfig().integrations?.nabdi !== false
 
-/** A switch was turned on or off: publish or unpublish on Nabdi. */
-export function syncNabdi(target: NabdiTarget, on: boolean) {
-  return on ? nabdi.publishAvailability(target, []) : nabdi.unpublish(target)
+/** A switch was turned on or off: publish (clinics with their Nabdi specialty listing) or unpublish on Nabdi. */
+export function syncNabdi(target: NabdiTarget, on: boolean, listing?: NabdiClinicListing) {
+  return on ? nabdi.publishAvailability(target, [], listing) : nabdi.unpublish(target)
 }

@@ -24,6 +24,7 @@ import { AddContactDialog } from "./partners"
 import { canOpenThread } from "./rules"
 import { useContacts, useMailboxes, useMe, useMemberships, useThreads } from "./store"
 import type { Partner, Thread } from "./types"
+import { clinicName } from "@/modules/clinics/data"
 
 /** Pre-auths this month (Billing doesn't track pre-auth requests yet; the design's Bupa figure). */
 const PREAUTHS: Record<string, { n: number; waiting: number }> = { bupa: { n: 41, waiting: 2 } }
@@ -31,7 +32,7 @@ const PREAUTHS: Record<string, { n: number; waiting: number }> = { bupa: { n: 41
 const TEAM: Record<string, { en: string; ar: string }> = {
   claims: { en: "Claims", ar: "المطالبات" },
   billing: { en: "Billing", ar: "الفواتير" },
-  cardiology: { en: "Cardiology", ar: "القلب" },
+  cardiology: clinicName("cardio"),
   referrals: { en: "Referrals", ar: "التحويلات" },
   "reception-olaya": { en: "Olaya reception", ar: "استقبال العليا" },
 }

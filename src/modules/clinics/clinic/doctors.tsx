@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import type { Bi } from "@/lib/mock/bi"
 import { DoctorName } from "@/modules/doctors/link"
-import type { Clinic, ClinicDoctor } from "../data"
+import { clinicName, type Clinic, type ClinicDoctor } from "../data"
 import { arFor } from "../parts"
 import { updateClinic, useClinics } from "../store"
 import { useClinicText } from "../text"
@@ -162,12 +162,12 @@ function RowMenu({ d, onRemove }: { d: ClinicDoctor; onRemove: () => void }) {
 /* ================================================================== Add doctor */
 
 type Candidate = { initials: string; name: Bi; specialty: Bi }
-/** Doctors on the branch's staff who can join a clinic (design: Dr. Rana Al-Mutlaq · Pediatrics first). */
+/** Doctors on the branch's staff who can join a clinic (design: Dr. Rana Al-Mutlaq · Pediatrics first); specialties from the Clinics seed (v15.2). */
 const CANDIDATES: Candidate[] = [
-  { initials: "RA", name: { en: "Dr. Rana Al-Mutlaq", ar: "د. رنا المطلق" }, specialty: { en: "Pediatrics", ar: "أطفال" } },
-  { initials: "HA", name: { en: "Dr. Hatem Al-Juhani", ar: "د. حاتم الجهني" }, specialty: { en: "Family medicine", ar: "طب أسرة" } },
-  { initials: "SA", name: { en: "Dr. Sara Al-Otaibi", ar: "د. سارة العتيبي" }, specialty: { en: "General practice", ar: "طب عام" } },
-  { initials: "MA", name: { en: "Dr. Mazen Al-Ahmadi", ar: "د. مازن الأحمدي" }, specialty: { en: "Internal medicine", ar: "باطنية" } },
+  { initials: "RA", name: { en: "Dr. Rana Al-Mutlaq", ar: "د. رنا المطلق" }, specialty: clinicName("peds") },
+  { initials: "HA", name: { en: "Dr. Hatem Al-Juhani", ar: "د. حاتم الجهني" }, specialty: clinicName("fm") },
+  { initials: "SA", name: { en: "Dr. Sara Al-Otaibi", ar: "د. سارة العتيبي" }, specialty: clinicName("fm") },
+  { initials: "MA", name: { en: "Dr. Mazen Al-Ahmadi", ar: "د. مازن الأحمدي" }, specialty: clinicName("internal") },
 ]
 const ROLES = ["specialist", "consultant", "resident"] as const
 const DAYS = ["sunTueThu", "sunThu", "satWed", "monWed"] as const

@@ -12,12 +12,13 @@ import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { EmptyState } from "@/components/ds/states"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
+import { Truncate } from "@/components/ds/truncate"
 import { Widget } from "@/components/ds/widget"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ClinicPage, useCurrentClinic } from "./clinic/frame"
-import type { Clinic, Room, RoomStatus } from "./data"
+import { floorOfRoom, type Clinic, type Room, type RoomStatus } from "./data"
 import { ClinicsFrame } from "./frame"
 import { clinicHref } from "./href"
 import { updateClinic, useClinics } from "./store"
@@ -114,8 +115,7 @@ export function RoomsBoardPage() {
   const clinics = useClinics()
   // Home care has no rooms (v13.2): it stays off the board.
   const rooms = clinics.filter((c) => c.hasRooms).flatMap((c) => c.rooms.map((r) => ({ c, r })))
-  const floors = [...new Set(rooms.map(({ r }) => Number(r.number[0])))].sort()
-  const name = (c: Clinic) => (t.has(`names.${c.key}` as "names.peds") ? t(`names.${c.key}` as "names.peds") : null)
+  const floors = [...new Set(rooms.map(({ r }) => floorOfRoom(r.number)))].sort()
   const { b } = useClinicText()
   return (
     <ClinicsFrame>
@@ -130,25 +130,28 @@ export function RoomsBoardPage() {
         </ul>
         {floors.map((f) => (
           <section key={f} className="flex flex-col gap-2">
-            <h3 className="text-xs font-medium">{t("floor", { n: f })}</h3>
+            <h3 className="text-xs font-medium">{f === 0 ? t("ground") : t("floor", { n: f })}</h3>
             <ul className="flex flex-wrap gap-2">
               {rooms
-                .filter(({ r }) => Number(r.number[0]) === f)
+                .filter(({ r }) => floorOfRoom(r.number) === f)
                 .sort((x, y) => x.r.number.localeCompare(y.r.number))
                 .map(({ c, r }) => {
-                  const clinic = name(c) ?? b(c.short)
+                  // v15.2: the clinic's own name (no board-only list); long names clamp to 2 lines with the full name in a tooltip.
+                  const clinic = b(c.name)
                   return (
                     <li key={r.number}>
                       <Link
                         href={clinicHref(c.key, "rooms")}
                         aria-label={t("open", { n: r.number, clinic, status: tr(`status.${r.status}`) })}
                         className={cn(
-                          "flex w-18 flex-col gap-0.5 rounded-lg p-2.5 outline-none transition-opacity hover:opacity-80 focus-visible:ring-[3px] focus-visible:ring-ring/50 @xl/widget:w-24",
+                          "flex h-full w-24 flex-col gap-0.5 rounded-lg p-2.5 outline-none transition-opacity hover:opacity-80 focus-visible:ring-[3px] focus-visible:ring-ring/50 @xl/widget:w-32",
                           ROOM_TILE[r.status]
                         )}
                       >
                         <span className="text-sm font-medium tabular-nums">{r.number}</span>
-                        <span className="text-xs break-words">{clinic}</span>
+                        <Truncate lines={2} className="text-xs">
+                          {clinic}
+                        </Truncate>
                       </Link>
                     </li>
                   )

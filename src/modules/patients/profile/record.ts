@@ -1,5 +1,6 @@
 import type { Bi } from "@/lib/mock/bi"
 import type { IconName } from "@/components/ds/icon"
+import { clinicName } from "@/modules/clinics/data"
 import type { Collection, PatientChanges } from "../store"
 import { TODAY, missingOf, patientDetails, type MissingField, type Patient, type PatientDetails } from "../data"
 
@@ -140,8 +141,9 @@ const HF: Bi = { en: "Huda Fares", ar: "هدى فارس" }
 const RA: Bi = { en: "Reem Alotaibi", ar: "ريم العتيبي" }
 const SYS: Bi = { en: "System", ar: "النظام" }
 
-const PEDS: Bi = { en: "Pediatrics", ar: "الأطفال" }
-const DENTAL: Bi = { en: "Dental", ar: "الأسنان" }
+// v15.2: visit history reads the Clinics seed's names.
+const PEDS: Bi = clinicName("peds")
+const DENTAL: Bi = clinicName("dental")
 const LAB: Bi = { en: "Lab", ar: "التحاليل" }
 
 /* ---------------------------------------------------------------- Fahad (design sample) */

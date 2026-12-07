@@ -1,6 +1,10 @@
 import type { Bi } from "@/lib/mock/bi"
 import { formatDate } from "@/i18n/dates"
 import type { BillDocument, BillUserKey, Clause, Contract, ContractTemplate, Signer, SignerStatus } from "./data"
+import { clinicName } from "@/modules/clinics/data"
+
+/** v15.2: the department reads the Clinics seed's name (the clinic · branch city). */
+const PEDS_RIYADH: Bi = { en: `${clinicName("peds").en} · Riyadh`, ar: `${clinicName("peds").ar} · الرياض` }
 
 /*
  * v13.4 · Employee (staff) contracts are back in Billing (design file 4 › Billing): the employment templates, their
@@ -186,7 +190,7 @@ export function staffContracts({ centerSigner, signedBy, signatory }: SignerKit)
     version: 2,
     draftedAt: "2026-11-18",
     draftedBy: "nora",
-    department: bi("Pediatrics · Riyadh", "الأطفال · الرياض"),
+    department: PEDS_RIYADH,
     start: "2026-12-01",
     end: "2028-11-30",
     autoRenew: true,
@@ -300,7 +304,7 @@ export function staffContracts({ centerSigner, signedBy, signatory }: SignerKit)
     version: 1,
     draftedAt: "2025-02-10",
     draftedBy: "nora",
-    department: bi("Pediatrics · Riyadh", "الأطفال · الرياض"),
+    department: PEDS_RIYADH,
     start: "2025-03-01",
     end: "2027-02-28",
     autoRenew: true,

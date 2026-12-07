@@ -226,13 +226,15 @@ function Rules({ clinic: c, className }: { clinic: Clinic; className?: string })
       {pick(t("ahead"), r.maxDaysAhead, AHEAD, (n) => t("aheadValue", { n }), "maxDaysAhead")}
       <SwitchCard label={t("online")} hint={t("onlineText")} checked={r.online} onCheckedChange={(v) => set({ online: v })} />
       {isNabdiEnabled() && (
+        // v15.2: only a clinic with a Nabdi specialty can be listed on Nabdi (Orthopedics: off and disabled, with the hint).
         <SwitchCard
           label={t("nabdi")}
-          hint={t("nabdiText")}
-          checked={r.nabdi}
+          hint={c.specialtyCode ? t("nabdiText") : t("nabdiNeedsSpecialty")}
+          checked={r.nabdi && !!c.specialtyCode}
+          disabled={!c.specialtyCode}
           onCheckedChange={(v) => {
             set({ nabdi: v })
-            nabdiSwitched({ kind: "clinic", id: c.key }, c.name, v)
+            nabdiSwitched({ kind: "clinic", id: c.key }, c.name, v, c.specialtyCode)
           }}
         />
       )}

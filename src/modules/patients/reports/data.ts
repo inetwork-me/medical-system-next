@@ -1,6 +1,7 @@
 import type { Bi } from "@/lib/mock/bi"
 import type { IconName } from "@/components/ds/icon"
 import { allPatients, missingOf, patientDetails, type BranchKey, type MissingField, type Patient } from "../data"
+import { clinicName } from "@/modules/clinics/data"
 
 /**
  * Patients › Reports (mock data). Each report starts with the design's rows, then deterministic generated rows so
@@ -50,8 +51,8 @@ export const STAFF: Record<string, Staff> = {
   HF: { initials: "HF", name: { en: "Huda Fares", ar: "هدى فارس" }, role: { en: "Records", ar: "الملفات الطبية" } },
   SO: { initials: "SO", name: { en: "Sami Odeh", ar: "سامي عودة" }, role: { en: "Admin", ar: "الإدارة" } },
   MQ: { initials: "MQ", name: { en: "Majed Al-Qahtani", ar: "ماجد القحطاني" }, role: { en: "Reception", ar: "الاستقبال" } },
-  KM: { initials: "KM", name: { en: "Dr. Khaled Mansour", ar: "د. خالد منصور" }, role: { en: "Cardiology", ar: "القلب" } },
-  AZ: { initials: "AZ", name: { en: "Dr. Ahmed Zaki", ar: "د. أحمد زكي" }, role: { en: "Pediatrics", ar: "الأطفال" } },
+  KM: { initials: "KM", name: { en: "Dr. Khaled Mansour", ar: "د. خالد منصور" }, role: clinicName("cardio") },
+  AZ: { initials: "AZ", name: { en: "Dr. Ahmed Zaki", ar: "د. أحمد زكي" }, role: clinicName("peds") },
 }
 const DESK = ["RA", "HF", "SO", "MQ"]
 
@@ -181,11 +182,12 @@ export function registrationRows(): RegRow[] {
 
 export type Dept = "emergency" | "cardiology" | "pediatrics" | "dental" | "dermatology" | "lab"
 export const DEPT: Record<Dept, Bi> = {
-  emergency: { en: "Emergency", ar: "الطوارئ" },
-  cardiology: { en: "Cardiology", ar: "القلب" },
-  pediatrics: { en: "Pediatrics", ar: "الأطفال" },
-  dental: { en: "Dental", ar: "الأسنان" },
-  dermatology: { en: "Dermatology", ar: "الجلدية" },
+  // v15.2: clinic departments read the Clinics seed's names.
+  emergency: clinicName("er"),
+  cardiology: clinicName("cardio"),
+  pediatrics: clinicName("peds"),
+  dental: clinicName("dental"),
+  dermatology: clinicName("derma"),
   lab: { en: "Lab only", ar: "تحاليل فقط" },
 }
 /** Average minutes per department (design chart). */
@@ -244,11 +246,12 @@ export const isOutpatient = (d: Dept) => d !== "emergency" && d !== "lab"
 export type VClinic = "lab" | "pediatrics" | "cardiology" | "dental" | "orthopedics" | "dermatology"
 export const CLINIC: Record<VClinic, Bi> = {
   lab: { en: "Lab", ar: "التحاليل" },
-  pediatrics: { en: "Pediatrics", ar: "الأطفال" },
-  cardiology: { en: "Cardiology", ar: "القلب" },
-  dental: { en: "Dental", ar: "الأسنان" },
-  orthopedics: { en: "Orthopedics", ar: "العظام" },
-  dermatology: { en: "Dermatology", ar: "الجلدية" },
+  // v15.2: from the Clinics seed.
+  pediatrics: clinicName("peds"),
+  cardiology: clinicName("cardio"),
+  dental: clinicName("dental"),
+  orthopedics: clinicName("ortho"),
+  dermatology: clinicName("derma"),
 }
 export const CLINIC_COUNTS: [VClinic, number][] = [["lab", 491], ["pediatrics", 428], ["cardiology", 312], ["dental", 276], ["orthopedics", 241], ["dermatology", 198]]
 export const DOCTOR: Record<string, { name: Bi; clinic: VClinic }> = {

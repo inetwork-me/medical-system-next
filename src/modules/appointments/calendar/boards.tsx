@@ -26,6 +26,7 @@ import {
 import { useHomeLine } from "../home-ui"
 import { useApptOverlay } from "../overlays"
 import { useAppointmentsOn } from "../store"
+import { Truncate } from "@/components/ds/truncate"
 
 /** 88px per hour (design · Day Board / Week Board). */
 const HOUR = 88
@@ -242,7 +243,8 @@ function DoctorHead({ doctor, count }: { doctor: Doctor; count: number }) {
       </span>
       <span className="flex min-w-0 flex-1 flex-col text-xs leading-4">
         <span className="truncate font-medium">{bi(doctor.name, locale)}</span>
-        <span className="text-muted-foreground">{t("clinicAppts", { clinic: bi(doctor.clinic, locale), count })}</span>
+        {/* v15.2: long clinic names cut with "…" and show in full in the tooltip. */}
+        <Truncate className="text-muted-foreground">{t("clinicAppts", { clinic: bi(doctor.clinic, locale), count })}</Truncate>
       </span>
       <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: doctor.color }} />
     </div>

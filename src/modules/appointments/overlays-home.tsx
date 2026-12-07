@@ -39,6 +39,7 @@ import { roleOf, travelMin, useAddressText } from "./home-ui"
 import { KV, useFacts } from "./overlay-facts"
 import type { OverlayKind } from "./overlays"
 import { useAppointmentActions, useAppointmentsOn, type LiveAppointment } from "./store"
+import { clinicName } from "@/modules/clinics/data"
 
 /**
  * Overlays · Appointment details · Home visit (v13.0): end sheet on md+, bottom sheet on mobile. Blue status badge with
@@ -51,7 +52,8 @@ import { useAppointmentActions, useAppointmentsOn, type LiveAppointment } from "
 const STAFF_PERSON: Record<string, string> = { nh: "huda", pt: "bandar" }
 const VACCINE = "vaxigrip-tetra"
 const BRANCH = "olaya"
-const HOME_CARE: Bi = { en: "Home care", ar: "الرعاية المنزلية" }
+/** v15.2: the Home healthcare clinic's name from the Clinics seed. */
+const HOME_CARE: Bi = clinicName("homecare")
 
 /** Where the shot went (stored on the record in both languages). */
 const SITES: Record<string, Bi> = {

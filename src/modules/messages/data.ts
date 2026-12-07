@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import { clinicName } from "@/modules/clinics/data"
 import { dateFormatter } from "@/i18n/dates"
 import { PARTNER_ORGS } from "@/lib/mock/partners"
 import type {
@@ -30,6 +31,8 @@ import type {
  */
 
 const bi = (en: string, ar: string): Bi => ({ en, ar })
+/** v15.2: clinic teams and appointment clinics read the Clinics seed's names. */
+const CARDIO_TEAM = clinicName("cardio")
 /** v13.5.1 · "Accreditation · valid to …" from a stored ISO day, in the main calendar (read on render, so it follows Settings). */
 const validTo = (iso: string): Bi => ({
   get en() {
@@ -70,20 +73,20 @@ const HR = bi("HR", "الموارد البشرية")
 export const STAFF: Record<StaffKey, Staff> = {
   khaled: s("khaled", "KM", "Dr. Khaled Mansour", "د. خالد منصور", bi("Head of cardiology", "رئيس القلب"), "doctor", {
     email: "khaled.mansour@alnoor.sa",
-    team: bi("Cardiology", "القلب"),
+    team: CARDIO_TEAM,
     presence: "online",
     recUser: "khaled",
   }),
   sami: s("sami", "SA", "Dr. Sami Al-Otaibi", "د. سامي العتيبي", bi("Cardiologist", "استشاري قلب"), "doctor", {
     email: "sami.otaibi@alnoor.sa",
     availability: bi("In clinic until 14:00", "في العيادة لين 14:00"),
-    team: bi("Cardiology", "القلب"),
+    team: CARDIO_TEAM,
     presence: "online",
     recUser: "sami",
   }),
   lama: s("lama", "LH", "Dr. Lama Al-Harbi", "د. لمى الحربي", bi("Cardiologist", "استشارية قلب"), "doctor", {
     email: "lama.harbi@alnoor.sa",
-    team: bi("Cardiology", "القلب"),
+    team: CARDIO_TEAM,
     female: true,
     presence: "online",
   }),
@@ -108,13 +111,13 @@ export const STAFF: Record<StaffKey, Staff> = {
   }),
   hala: s("hala", "HN", "Dr. Hala Nasser", "د. هالة ناصر", bi("Dermatologist", "استشارية جلدية"), "doctor", {
     email: "hala.nasser@alnoor.sa",
-    team: bi("Dermatology", "الجلدية"),
+    team: clinicName("derma"),
     female: true,
     recUser: "hala",
   }),
-  fawaz: s("fawaz", "FS", "Dr. Fawaz Al-Shehri", "د. فواز الشهري", bi("Cardiology fellow", "زميل القلب"), "doctor", { team: bi("Cardiology", "القلب") }),
+  fawaz: s("fawaz", "FS", "Dr. Fawaz Al-Shehri", "د. فواز الشهري", bi("Cardiology fellow", "زميل القلب"), "doctor", { team: CARDIO_TEAM }),
   huda: s("huda", "HM", "Nurse Huda Al-Mutairi", "الممرضة هدى المطيري", bi("Cardiology nurse", "ممرضة القلب"), "nurse", {
-    team: bi("Cardiology", "القلب"),
+    team: CARDIO_TEAM,
     female: true,
     presence: "online",
   }),
@@ -144,7 +147,7 @@ export const STAFF: Record<StaffKey, Staff> = {
 /** Groups a role rule or a new shared mailbox can grant access to. */
 export type RoleGroup = { id: string; who: Bi; match: (x: Staff) => boolean }
 export const ROLE_GROUPS: RoleGroup[] = [
-  { id: "cardioDoctors", who: bi("Cardiology doctors", "أطباء القلب"), match: (x) => x.role === "doctor" && x.team?.en === "Cardiology" },
+  { id: "cardioDoctors", who: bi(`${CARDIO_TEAM.en} doctors`, `أطباء ${CARDIO_TEAM.ar}`), match: (x) => x.role === "doctor" && x.team?.en === CARDIO_TEAM.en },
   { id: "cardioNurses", who: bi("Cardiology nurses", "ممرضات القلب"), match: (x) => x.role === "nurse" },
   { id: "claims", who: bi("Claims team", "فريق المطالبات"), match: (x) => x.role === "claims" },
   { id: "billing", who: bi("Billing team", "فريق الفواتير"), match: (x) => x.role === "billing" },
@@ -867,7 +870,7 @@ export const PATIENT_THREADS: PatientThread[] = [
     ],
     appointment: {
       at: "2026-11-26T10:30",
-      clinic: bi("Dermatology", "الجلدية"),
+      clinic: clinicName("derma"),
       doctor: bi("Dr. Hala Nasser", "د. هالة ناصر"),
       status: bi("Asked to move to 12:00", "تبي تغيّره للساعة 12:00"),
       statusTone: "warning",
@@ -901,7 +904,7 @@ export const PATIENT_THREADS: PatientThread[] = [
     channel: "whatsapp",
     language: "ar",
     last: { text: bi("Reminder for 26 Nov", "تذكير بموعد 26 نوفمبر"), at: "2026-11-25T08:00", state: "delivered" },
-    appointment: { at: "2026-11-26T09:00", clinic: bi("Cardiology", "القلب"), doctor: bi("Dr. Sami Al-Otaibi", "د. سامي العتيبي"), status: bi("Reminder delivered · no reply yet", "وصل التذكير · ما رد للحين") },
+    appointment: { at: "2026-11-26T09:00", clinic: CARDIO_TEAM, doctor: bi("Dr. Sami Al-Otaibi", "د. سامي العتيبي"), status: bi("Reminder delivered · no reply yet", "وصل التذكير · ما رد للحين") },
     messages: [
       {
         id: "pm-omar-1",
@@ -924,7 +927,7 @@ export const PATIENT_THREADS: PatientThread[] = [
     channel: "sms",
     language: "ar",
     last: { text: bi("Number not reachable", "الرقم ما يرد"), at: "2026-11-25T08:00", state: "failed" },
-    appointment: { at: "2026-11-26T11:00", clinic: bi("Pediatrics", "الأطفال"), doctor: bi("Dr. Ahmed Zaki", "د. أحمد زكي"), status: bi("Reminder not delivered · call the father", "ما وصل التذكير · كلّم الأب"), statusTone: "warning" },
+    appointment: { at: "2026-11-26T11:00", clinic: clinicName("peds"), doctor: bi("Dr. Ahmed Zaki", "د. أحمد زكي"), status: bi("Reminder not delivered · call the father", "ما وصل التذكير · كلّم الأب"), statusTone: "warning" },
     hint: bi("The SMS gateway couldn't reach 0592330871 · check the number on his file", "بوابة الرسائل ما وصلت للرقم · راجع الرقم في ملفه · 0592330871"),
     needsAction: true,
     messages: [
@@ -949,7 +952,7 @@ export const PATIENT_THREADS: PatientThread[] = [
     channel: "whatsapp",
     language: "en",
     last: { text: bi("Thank you, see you Sunday", "مشكورين، أشوفكم الأحد"), at: "2026-11-24T19:10", state: "replied" },
-    appointment: { at: "2026-11-29T08:00", clinic: bi("Pediatrics", "الأطفال"), doctor: bi("Dr. Ahmed Zaki", "د. أحمد زكي"), status: bi("Confirmed by the patient", "أكدها المريض") },
+    appointment: { at: "2026-11-29T08:00", clinic: clinicName("peds"), doctor: bi("Dr. Ahmed Zaki", "د. أحمد زكي"), status: bi("Confirmed by the patient", "أكدها المريض") },
     messages: [
       {
         id: "pm-lina-1",
@@ -975,7 +978,7 @@ export const PATIENT_THREADS: PatientThread[] = [
     language: "ar",
     last: { text: bi("1", "1"), at: "2026-11-24T18:40", state: "replied" },
     // Replying "1" to a reminder confirms the appointment on its own: nothing left for reception.
-    appointment: { at: "2026-11-26T12:30", clinic: bi("Cardiology", "القلب"), doctor: bi("Dr. Khaled Mansour", "د. خالد منصور"), status: bi("Confirmed by reply 1", "انأكد بالرد 1") },
+    appointment: { at: "2026-11-26T12:30", clinic: CARDIO_TEAM, doctor: bi("Dr. Khaled Mansour", "د. خالد منصور"), status: bi("Confirmed by reply 1", "انأكد بالرد 1") },
     messages: [
       {
         id: "pm-mona-1",

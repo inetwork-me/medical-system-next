@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import { clinicName } from "@/modules/clinics/data"
 import type {
   AidAdvice,
   CareType,
@@ -135,7 +136,9 @@ const ref = (doctorId: string, clinicEn: string, clinicAr: string, dxEn: string,
   icd,
   ...extra,
 })
-const ORTHO: [string, string] = ["Orthopedics", "العظام"]
+// v15.2: referring clinics read the Clinics seed's names.
+const nameOf = (key: string): [string, string] => [clinicName(key).en, clinicName(key).ar]
+const ORTHO = nameOf("ortho")
 const plan = (p: Omit<PlanOfCare, "reportEvery" | "lastReportAt" | "status" | "goals"> & Partial<Pick<PlanOfCare, "lastReportAt" | "status" | "goals">>): PlanOfCare => ({
   reportEvery: REPORT_EVERY,
   lastReportAt: 0,
@@ -243,7 +246,7 @@ export const PLANS: PlanOfCare[] = [
   plan({
     id: "PT-0237",
     patient: PT_PATIENTS.reem,
-    referral: ref("saud", "Pediatrics", "الأطفال", "Congenital torticollis", "صعر الرقبة الخلقي", "Q68.0"),
+    referral: ref("saud", ...nameOf("peds"), "Congenital torticollis", "صعر الرقبة الخلقي", "Q68.0"),
     therapistId: "abeer",
     type: "pediatric",
     program: [B("Torticollis", "ميلان الرقبة")],
@@ -366,7 +369,7 @@ export const PLANS: PlanOfCare[] = [
   plan({
     id: "PT-0229",
     patient: PT_PATIENTS.ghada,
-    referral: ref("shehri", "Obstetrics", "النساء والولادة", "Postnatal pelvic floor weakness", "ضعف عضلات الحوض بعد الولادة", "O90.89"),
+    referral: ref("shehri", ...nameOf("obgyn"), "Postnatal pelvic floor weakness", "ضعف عضلات الحوض بعد الولادة", "O90.89"),
     therapistId: "ola",
     type: "clinic",
     program: [B("Post-natal", "بعد الولادة")],

@@ -49,6 +49,7 @@ const STATUS: Record<ApiApptStatus, ApptStatus> = {
  */
 export function LiveAppointmentsList() {
   const t = useTranslations("appointments.list")
+  const tc = useTranslations("common.availability")
   const dates = useDates()
   // `?status=noShow` opens the list on that chip (Reports drill-down); an unknown value means All.
   const asked = useSearchParams().get("status") as ApiApptChip | null
@@ -142,8 +143,8 @@ export function LiveAppointmentsList() {
                     <th scope="col" className="w-31.5 px-2 text-start font-medium">
                       <span className="inline-flex items-center gap-1">
                         {t("col.reminder")}
-                        <span title={t("reminderNotConnected")} className="inline-flex">
-                          <Icon name="info-circle" size={14} aria-label={t("reminderNotConnected")} />
+                        <span title={tc("thirdParty")} className="inline-flex">
+                          <Icon name="info-circle" size={14} aria-label={tc("thirdParty")} />
                         </span>
                       </span>
                     </th>
@@ -260,6 +261,7 @@ function useRowText(a: ApiApptListRow) {
 
 function TableRow({ a, onChanged }: { a: ApiApptListRow; onChanged: () => void }) {
   const t = useTranslations("appointments.list")
+  const tc = useTranslations("common.availability")
   const x = useRowText(a)
   const overlay = useCalOverlay()
   return (
@@ -295,12 +297,12 @@ function TableRow({ a, onChanged }: { a: ApiApptListRow; onChanged: () => void }
       </td>
       <td className="px-2">
         {a.reminder_sent_at ? (
-          <span className="flex items-center gap-1.5 text-xs" title={t("reminderNotConnected")}>
+          <span className="flex items-center gap-1.5 text-xs" title={tc("thirdParty")}>
             <Icon name="tick-circle" size={14} className="shrink-0 text-success" />
             {t("sent")}
           </span>
         ) : (
-          <span className="text-xs text-muted-foreground" title={t("reminderNotConnected")}>
+          <span className="text-xs text-muted-foreground" title={tc("thirdParty")}>
             —
           </span>
         )}

@@ -158,7 +158,6 @@
     },
     "loadFailed": "Couldn't load today's appointments",
     "loadFailedText": "Check your connection and try again. Nothing was changed.",
-    "reminderNotConnected": "Third-party service, not connected yet",
     "exportTooMany": "Too many appointments for one export",
     "exportTooManyText": "Pick a status chip to export fewer rows.",
     "actionFailed": "Couldn't update the appointment",

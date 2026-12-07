@@ -1,0 +1,99 @@
+import { api } from "./client.ts"
+
+/** Doctors > Schedule (DOC-07): shapes and calls of /api/doctors/{id}/schedule (docs/api/doctor-schedule.md in the API repo). */
+
+export type ApiWeekday = "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"
+
+export type ApiShift = { from: string; to: string; room: string | null; telehealth: boolean }
+
+export type ApiWeek = Record<ApiWeekday, ApiShift[]>
+
+export type ApiBi = { name_en: string; name_ar: string }
+
+/** One booking a change leaves at risk. Shared by hours, day switch, booking settings and (later) leave and time off. */
+export type ApiAffectedBooking = {
+  id: number
+  version: number
+  date: string
+  start: string
+  end: string
+  telehealth: boolean
+  status: "booked" | "confirmed"
+  /** outside_hours, day_off, telehealth_off, over_daily_max (more codes come with leave and time off). */
+  reason: string
+  /** Null when the user may not see patient names. */
+  patient: ApiBi | null
+  service: ApiBi | null
+}
+
+export type ApiAffected = { total: number; shown: number; truncated: boolean; items: ApiAffectedBooking[] }
+
+/** The decision for one booking. `date` and `time` only for a move. */
+export type AffectedChoice = { appointment_id: number; version: number; action: "keep" | "move"; date?: string; time?: string }
+
+export type AffectedDecisions = { choices?: AffectedChoice[]; keep_rest?: boolean }
+
+export type ApiScheduleBooking = {
+  visit_min: number | null
+  max_per_day: number | null
+  online: boolean
+  accepts_new: boolean
+  telehealth: boolean
+  clinic_visit_min: number
+}
+
+export type ApiDoctorSchedule = {
+  doctor: { id: number; name_en: string; name_ar: string; female: boolean; room: string | null; clinic: (ApiBi & { id: number }) | null }
+  week: ApiWeek
+  /** True while no hours version exists: the week is the clinic's hours cut to the doctor's days. */
+  derived: boolean
+  hours_total: number
+  booked: Partial<Record<ApiWeekday, number>>
+  booked_dates: Partial<Record<ApiWeekday, string>>
+  versions: { id: number; applies_from: string; applies_until: string | null; hours: number }[]
+  rooms: string[]
+  other_clinics: unknown[]
+  booking: ApiScheduleBooking
+  leave: null
+}
+
+export type ApiHoursError = { weekday: number; index: number; kind: "order" | "overlap" | "room_unknown" | "room"; room?: string; doctor?: ApiBi & { id: number } }
+
+export type ApiHoursPreview = {
+  valid: boolean
+  errors: ApiHoursError[]
+  applies_error: string | null
+  hours: { total: number; days: number; was: number }
+  affected: ApiAffected
+}
+
+/** Why a booking setting was refused (D91): the screen words it from `reason` and `params`. */
+export type ApiSettingsRefusal = { field: string; reason: string; params: Record<string, number> }
+
+export type ApiMoveSlots = { date: string; reason: string | null; slots: { start: string; end: string }[] }
+
+export type ApiBookingSettingsPatch = Partial<{ visit_min: number | null; max_per_day: number; online: boolean; accepts_new: boolean; telehealth: boolean }>
+
+export type HoursInput = { applies_from: string; week: Partial<Record<ApiWeekday, { from: string; to: string; room: string | null; telehealth: boolean }[]>> }
+
+/** What a write answers besides its own fields: how many bookings were moved and kept. The page reloads the schedule after a write. */
+export type ApiWriteResult = { moved?: number; kept?: number }
+
+const base = (id: string | number) => `/api/doctors/${id}`
+
+export const getDoctorSchedule = (id: string | number, signal?: AbortSignal) => api.get<{ data: ApiDoctorSchedule }>(`${base(id)}/schedule`, { signal })
+
+export const toggleDoctorDay = (id: string | number, weekday: ApiWeekday, on: boolean, d: AffectedDecisions = {}) =>
+  api.put<{ data: ApiWriteResult }>(`${base(id)}/day-toggle`, { weekday, on, ...d })
+
+export const previewDoctorHours = (id: string | number, input: HoursInput, signal?: AbortSignal) =>
+  api.post<{ data: ApiHoursPreview }>(`${base(id)}/hours/preview`, input, { signal })
+
+export const saveDoctorHours = (id: string | number, input: HoursInput, d: AffectedDecisions = {}) =>
+  api.post<{ data: ApiWriteResult }>(`${base(id)}/hours`, { ...input, ...d })
+
+export const saveBookingSettings = (id: string | number, patch: ApiBookingSettingsPatch, d: AffectedDecisions = {}) =>
+  api.patch<{ data: { booking: ApiScheduleBooking; moved: number; kept: number } }>(`${base(id)}/booking-settings`, { ...patch, ...d })
+
+export const getMoveSlots = (id: string | number, body: { date: string; appointment_id: number; applies_from?: string; week?: HoursInput["week"] }, signal?: AbortSignal) =>
+  api.post<{ data: ApiMoveSlots }>(`${base(id)}/move-slots`, body, { signal })

@@ -243,7 +243,8 @@
       "visitType": "Visit type",
       "inPerson": "In person",
       "telehealth": "Telehealth",
-      "noDoctors": "No doctor is open for booking in this branch."
+      "noDoctors": "No doctor is open for booking in this branch.",
+      "loadFailed": "Couldn't load the services."
     },
     "when": {
       "title": "Date & time",

@@ -77,7 +77,6 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
   const startDoctor = initial.doctor && /^\d{1,12}$/.test(initial.doctor) ? Number(initial.doctor) : undefined
   const [wanted, setWanted] = React.useState<number | undefined>(startDoctor)
   const options = useBookingOptions(wanted)
-  const doctorId = wanted ?? options.data?.doctor_id ?? null
 
   const prefilled = usePrefilledPatient(initial.patient)
   const [chosen, setChosen] = React.useState<ApiBookingPatient | null | undefined>(undefined)
@@ -97,6 +96,8 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
   const [failure, setFailure] = React.useState<BookFailure | null>(null)
 
   const doctors = React.useMemo(() => options.doctors ?? [], [options.doctors])
+  // An unknown ?doctor= falls back to the API's own pick, then to the first doctor; `wanted` only drives the request.
+  const doctorId = (wanted !== undefined && doctors.some((d) => d.id === wanted) ? wanted : (options.data?.doctor_id ?? doctors[0]?.id)) ?? null
   const doctor = doctors.find((d) => d.id === doctorId) ?? null
   const services = options.data?.services ?? []
   const service: ApiBookingService | null = services.find((s) => s.id === serviceId) ?? services[0] ?? null
@@ -166,6 +167,7 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
         // Someone took the time first: keep everything typed, drop the time and read the day again.
         setTime(null)
         setUrgent(false)
+        setTried(false)
         day.refresh()
       }
       setBusy(false)
@@ -328,6 +330,13 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
                       {(p) =>
                         options.state === "loading" ? (
                           <Skeleton className="h-9 w-full" />
+                        ) : options.state === "error" ? (
+                          <p role="alert" className="flex items-center gap-2 text-xs text-destructive">
+                            {t("service.loadFailed")}
+                            <Button variant="link" size="sm" onClick={options.reload}>
+                              {t("error.retry")}
+                            </Button>
+                          </p>
                         ) : (
                           <Select
                             value={service ? String(service.id) : ""}
@@ -478,7 +487,11 @@ function PatientPicker({ value, loading, onChange, error }: { value: ApiBookingP
               {...p}
               value={value ? pick(value, locale) : q}
               onChange={(e) => {
-                if (value) onChange(null)
+                if (value) {
+                  onChange(null)
+                  setQ("")
+                  return
+                }
                 setQ(e.target.value)
               }}
               placeholder={t("placeholder")}
@@ -583,7 +596,7 @@ function LiveMonthPicker({ date, today, weekdays, last, onPick }: { date: string
         <Button variant="ghost" size="icon-sm" aria-label={t("prevMonth")} disabled={month <= today.slice(0, 7)} onClick={() => setMonth(addMonths(`${month}-01`, -1).slice(0, 7))}>
           <Icon name="arrow-left-1" size={20} />
         </Button>
-        <Button variant="ghost" size="icon-sm" aria-label={t("nextMonth")} onClick={() => setMonth(addMonths(`${month}-01`, 1).slice(0, 7))}>
+        <Button variant="ghost" size="icon-sm" aria-label={t("nextMonth")} disabled={last !== null && addMonths(`${month}-01`, 1).slice(0, 7) > last.slice(0, 7)} onClick={() => setMonth(addMonths(`${month}-01`, 1).slice(0, 7))}>
           <Icon name="arrow-right-1" size={20} />
         </Button>
       </div>

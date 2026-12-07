@@ -3,7 +3,6 @@
 import * as React from "react"
 
 import {
-  ApiError,
   getBookingOptions,
   getDoctorSlots,
   searchBookingPatients,
@@ -14,6 +13,8 @@ import {
 } from "@/lib/api"
 
 export { riyadhToday, weekdayOf } from "./booking-day.ts"
+export { bookFailure, pickExact, type BookFailure } from "./booking-rules.ts"
+import { pickExact } from "./booking-rules.ts"
 
 /**
  * New appointment on the real session (APT-03): the lists of the form, the doctor's day and the patient search, each loaded
@@ -118,7 +119,7 @@ export function usePrefilledPatient(mrn: string | undefined) {
     if (!mrn || mrn.length < 2) return
     const ctl = new AbortController()
     searchBookingPatients(mrn, ctl.signal).then(
-      (res) => setGot({ mrn, patient: res.data.find((p) => p.mrn === mrn) ?? (res.data.length === 1 ? res.data[0] : null) }),
+      (res) => setGot({ mrn, patient: pickExact(res.data, mrn) }),
       (e) => {
         if (!aborted(e)) setGot({ mrn, patient: null })
       }
@@ -129,16 +130,4 @@ export function usePrefilledPatient(mrn: string | undefined) {
   if (!mrn || mrn.length < 2) return { loading: false, patient: null }
   if (!got || got.mrn !== mrn) return { loading: true, patient: null }
   return { loading: false, patient: got.patient }
-}
-
-/** What a failed booking means for the form. */
-export type BookFailure = "taken" | "forbidden" | "failed"
-
-export function bookFailure(e: unknown): BookFailure {
-  if (e instanceof ApiError) {
-    if (e.code === "slot_taken") return "taken"
-    if (e.status === 403) return "forbidden"
-    if (e.status === 422 && e.fieldErrors?.start) return "taken"
-  }
-  return "failed"
 }

@@ -188,7 +188,7 @@ export const ARTICLES: Article[] = [
   A("release-results", "lab", 3, ["Release results", "اعتماد النتائج"], ["Check and release results to the doctor and patient.", "راجع واعتمد النتائج للطبيب والمريض."], [
     s("Open Results to check", "افتح النتائج اللي تبي مراجعة"),
     s("Check values and flags", "راجع القيم والتنبيهات"),
-    s("Press Release", "اضغط «اعتمد»", "The doctor and the patient app get them.", "توصل للطبيب ولتطبيق المريض."),
+    s("Press Release", "اضغط «اعتمد»", "The doctor gets them, and the patient by SMS, WhatsApp, email or print, plus the Nabdi app.", "توصل للطبيب، وللمريض برسالة نصية أو واتساب أو إيميل أو مطبوعة، ومعها تطبيق نبضي."),
   ]),
   // Imaging (v14.0)
   A("start-scan", "imaging", 2, ["Check in and start a scan", "تسجيل الحضور وبدء التصوير"], ["Check the patient's ID, tick the exams and start.", "تأكد من هوية المريض، علّم على الفحوصات وابدأ."], [
@@ -201,7 +201,7 @@ export const ARTICLES: Article[] = [
     s("Press Log critical call", "اضغط «سجّل البلاغ الحرج»", "Who you spoke to, the time, read-back and their instruction.", "مين كلّمت، والوقت، وإنه عاد النتيجة، وتوجيهه."),
     s("Sign and send", "وقّع وأرسل", "The report can't go out until the call is logged.", "التقرير ما يطلع إلا بعد ما ينسجل البلاغ."),
   ]),
-  A("sign-report", "imaging", 3, ["Write, sign and send a report", "كتابة التقرير وتوقيعه وإرساله"], ["From template to the patient app.", "من القالب لين تطبيق المريض."], [
+  A("sign-report", "imaging", 3, ["Write, sign and send a report", "كتابة التقرير وتوقيعه وإرساله"], ["From template to the patient.", "من القالب لين يوصل المريض."], [
     s("Open Write report", "افتح «اكتب التقرير»", "The template fills most sections; add what's missing.", "القالب يعبّي أغلب الأقسام، كمّل الناقص."),
     s("Send to sign", "أرسل للتوقيع", "A radiologist checks it.", "يراجعه طبيب الأشعة."),
     s("Sign & send", "وقّع وأرسل", "Pick the app, SMS or the doctor's inbox.", "اختار التطبيق أو الرسالة أو بريد الطبيب."),
@@ -232,7 +232,7 @@ export const ARTICLES: Article[] = [
   A("physio-progress-report", "physiotherapy", 3, ["Send a progress report to the doctor", "إرسال تقرير التقدم للطبيب"], ["Every 6 sessions, from today's measures to the doctor and the insurer.", "كل 6 جلسات، من قياسات اليوم للطبيب والتأمين."], [
     s("Add today's measures", "أضف قياسات اليوم", "Assessment & progress › Measures.", "التقييم والتقدم › القياسات."),
     s("Open Progress report", "افتح «تقرير التقدم»", "It fills itself from the measures and notes.", "يتعبّى من القياسات والملاحظات."),
-    s("Sign & send", "وقّع وأرسل", "The doctor's inbox, the insurer and the patient app.", "بريد الطبيب والتأمين وتطبيق المريض."),
+    s("Sign & send", "وقّع وأرسل", "The doctor's inbox, the insurer and the patient by SMS, WhatsApp, email or print.", "بريد الطبيب والتأمين، والمريض برسالة نصية أو واتساب أو إيميل أو مطبوعة."),
   ]),
   A("physio-check-in", "physiotherapy", 1, ["Check in physio patients", "تسجيل حضور مرضى العلاج الطبيعي"], ["Scan the app QR or the wristband.", "امسح كود التطبيق أو السوار."], [
     s("Open Check in on Today", "افتح «تسجيل الحضور» من اليوم"),
@@ -240,7 +240,7 @@ export const ARTICLES: Article[] = [
   ]),
   A("physio-home-program", "physiotherapy", 2, ["Prescribe a home exercise program", "وصف برنامج تمارين منزلي"], ["Pick exercises from the library and set each dose.", "اختار التمارين من المكتبة وحدد جرعة كل واحد."], [
     s("Open Prescriptions › Edit program", "افتح الوصفات › عدّل البرنامج"),
-    s("Send to the patient app or print", "أرسله لتطبيق المريض أو اطبعه", "Medicines show read-only from the doctor.", "الأدوية تظهر من الطبيب للقراءة بس."),
+    s("Send it to the patient", "أرسله للمريض", "Medicines show read-only from the doctor.", "الأدوية تظهر من الطبيب للقراءة بس."),
   ]),
   A("physio-food-plan", "physiotherapy", 2, ["Give a food plan", "إعطاء خطة غذائية"], ["Start from a template; the dietitian signs it.", "ابدأ من قالب، وأخصائي التغذية يوقّعها."], [
     s("Open Food plan › Edit food plan", "افتح الخطة الغذائية › عدّل الخطة الغذائية"),

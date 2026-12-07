@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import type { PatientSendEvent } from "@/lib/patient-send"
 import type { CriticalFinding } from "@/modules/imaging/types"
 
 /* Physiotherapy data model (brief v15.0 §1). Dates are ISO Gregorian; times "YYYY-MM-DDTHH:MM". */
@@ -174,6 +175,8 @@ export type HomeProgram = {
   items: { exerciseCode: string; dose: Bi; notes?: Bi; done?: number; isNew?: boolean }[]
   perDay: number
   sentToApp: boolean
+  /** How it last went to the patient (v15.4): the channel and whether the Nabdi app got it too. */
+  sent?: PatientSendEvent
 }
 
 export type AidAdvice = {
@@ -197,6 +200,8 @@ export type FoodPlan = {
   signedBy?: string
   signedAt?: string
   sentToApp: boolean
+  /** How it last went to the patient (v15.4). */
+  sent?: PatientSendEvent
 }
 
 export type FoodGoal = "weight" | "muscle" | "bone" | "diabetes" | "other"
@@ -225,4 +230,6 @@ export type ProgressReport = {
   signedAt?: string
   sentTo: ReportTarget[]
   note?: string
+  /** Every send to the patient (v15.4): channel, destination, link expiry, Nabdi app, when, who. */
+  patientSends?: PatientSendEvent[]
 }

@@ -25,7 +25,7 @@ import { SendDialog } from "./send-dialog"
 export const reportPanels = (o: LabOrder, audience: "staff" | "patient") =>
   o.panels.filter((p) => (audience === "patient" ? p.state === "released" : p.state === "validate" || p.state === "released") && p.results.length)
 
-/** Everything the report says, for the page, the PDF and the patient app alike. */
+/** Everything the report says, for the page, the PDF and the Nabdi app alike. */
 export function useReportModel(o: LabOrder, audience: "staff" | "patient") {
   const t = useTranslations("labs.report")
   const tsex = useTranslations("labs.order.sex")

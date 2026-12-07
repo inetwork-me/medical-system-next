@@ -1,3 +1,4 @@
+import type { PatientSendEvent, SendChannel } from "@/lib/patient-send"
 import type { Bi } from "@/lib/mock/bi"
 
 /* Imaging (v14.0): scan centres / radiology. Separate from Lab; only the critical-call shape matches Lab's rule. */
@@ -109,6 +110,9 @@ export type ImgPatient = {
   kidney?: { at: string; egfr: number }
 }
 
+/** Report destinations (v15.4): one patient channel (SMS · WhatsApp · Email · Printed) + the Nabdi app, the ordering doctor's inbox, the PACS link. */
+export type ImgChannel = SendChannel | "app" | "doctor" | "pacs"
+
 export type ImgEventKind = "ordered" | "checkedIn" | "metal" | "dose" | "pregnancy" | "contrast" | "allergy" | "started" | "scanned" | "reported" | "submitted" | "critical" | "signed" | "sent" | "rescan" | "cd"
 
 export type ImgEvent = { at: string; kind: ImgEventKind; by?: string; note?: Bi; tone?: "info" | "warning" | "destructive" }
@@ -140,8 +144,10 @@ export type ImagingOrder = {
   readFlag?: "compare" | "suspicious" | "normal"
   /** Note typed when signing (printed on the report). */
   signNote?: string
-  /** Where the patient app / SMS went (Send report). */
-  sentVia?: string[]
+  /** Where the report went (Sign & send, Send report): the patient's channel, the Nabdi app, the doctor's inbox, PACS. */
+  sentVia?: ImgChannel[]
+  /** Every send to the patient (v15.4): channel, destination, link expiry, Nabdi app, when, who. */
+  patientSends?: PatientSendEvent[]
 }
 
 export type ScannerStatus = "ready" | "busy" | "down" | "maintenance" | "cleaning"

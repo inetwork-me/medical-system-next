@@ -11,7 +11,10 @@ import { isTabEnabled } from "@/lib/modules"
 import { ActionMenu } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
+import { SendToPatientDialog, useSendWords } from "@/components/ds/send-to-patient"
 import { toast } from "@/components/ds/toast"
+import { reachOf } from "@/lib/patient-reach"
+import { sendEvent, sendNote, type SendChoice } from "@/lib/patient-send"
 import { PageContainer, PageHeader } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
@@ -290,6 +293,7 @@ function useEventText() {
         method: tm(`methodIn.${e.paid.method}`),
         name: b(e.paid.byName),
       })
+    if (e.sent?.note) return t("sentVia", { line: b(e.sent.note) })
     if (e.sent) return t("sent", { who: tw(e.sent.to) })
     if (e.credited) return t("credited", { cn: ltrRun(e.credited.cn), amount: money(e.credited.total), name: b(e.credited.byName) })
     return ""
@@ -434,19 +438,36 @@ export function InvoiceSide({ inv, onRecord, onRequest }: { inv: Invoice; onReco
 
 /* ------------------------------------------------------------------ page */
 
-/** Send to patient (toast-only): SMS + email to the guardian for children, else the patient; logged in History. */
-function useSendInvoice() {
-  const t = useTranslations("billing.invoice")
-  const { patient } = useBillText()
-  return (no: string) => {
-    const inv = getInvoice(no)
-    if (!inv) return
-    const to = patient(inv.patient).guardian ? "guardian" : "patient"
-    saveInvoice(sendInvoice(inv, to, BILL_NOW))
-    toast.success(t("sentToast"), {
-      description: t(to === "guardian" ? "sentGuardian" : "sentPatient"),
-    })
+/**
+ * Overlay · Send invoice (v15.4): the Summary (Patient pays / Paid / Balance) and the Send to the patient block —
+ * Email first when there's one on file, else WhatsApp → SMS → Printed; a child's go to the guardian. Logged in History
+ * with the channel used; the toast says what went where ("Email to the father · password by SMS · Nabdi app").
+ */
+function SendInvoiceDialog({ inv, onOpenChange }: { inv: Invoice; onOpenChange: (open: boolean) => void }) {
+  const t = useTranslations("send.invoice")
+  const tp = useTranslations("billing.invoice.pay")
+  const { b, patient } = useBillText()
+  const money = useMoney()
+  const pt = patient(inv.patient)
+  const reach = React.useMemo(() => reachOf(pt), [pt])
+  const words = useSendWords(reach)
+  const tt = totals(inv)
+  const rq = useInvoiceRequests(inv)
+  const sent = (c: SendChoice) => {
+    const cur = getInvoice(inv.no)
+    if (!cur) return
+    saveInvoice(sendInvoice(cur, reach.child ? "guardian" : "patient", BILL_NOW, { event: sendEvent(c, BILL_NOW, "reception"), note: sendNote(c, reach) }))
+    toast.success(t("toast"), { description: <bdi>{words.line(c)}</bdi> })
   }
+  return (
+    <SendToPatientDialog title={t("title")} description={<bdi>{`${ltrRun(inv.no)} · ${b(pt.name)}`}</bdi>} reach={reach} doc="invoice" no={inv.no} where="billing" prefer="email" width="sm:max-w-140" onSent={sent} onOpenChange={onOpenChange}>
+      <div className="flex flex-col rounded-lg border px-3">
+        <SumRow label={tp("patientPays")} value={money(tt.net.patient)} />
+        <SumRow label={tp("paid")} value={money(rq.paid)} tone="success" />
+        <SumRow label={tp("balance")} value={money(rq.balance)} tone={rq.balance > 0 ? "destructive" : undefined} last />
+      </div>
+    </SendToPatientDialog>
+  )
 }
 
 function MobileBar({ inv, onCredit }: { inv: Invoice; onCredit?: () => void }) {
@@ -494,7 +515,7 @@ export function InvoicePage() {
   const { b, patient } = useBillText()
   const role = useBillRole()
   const inv = useInvoice(useSearchParams().get("no") ?? "")
-  const send = useSendInvoice()
+  const [sending, setSending] = React.useState(false)
   const [paying, setPaying] = React.useState(false)
   const [crediting, setCrediting] = React.useState(false)
   const [request, setRequest] = React.useState<InvoiceRequestKind | null>(null)
@@ -547,7 +568,7 @@ export function InvoicePage() {
                 </Button>
               )}
               {billCan(role, "sendInvoice") && (
-                <Button variant="outline" onClick={() => send(inv.no)}>
+                <Button variant="outline" onClick={() => setSending(true)}>
                   <Icon name="send-2" size={24} />
                   {t("send")}
                 </Button>
@@ -566,6 +587,7 @@ export function InvoicePage() {
           <InvoiceSide inv={inv} onRecord={() => setPaying(true)} onRequest={setRequest} />
         </div>
       </PageContainer>
+      {sending && <SendInvoiceDialog inv={inv} onOpenChange={setSending} />}
       {paying && <RecordPaymentDialog invoiceNo={inv.no} onOpenChange={setPaying} />}
       {crediting && <CreditNoteDialog invoiceNo={inv.no} onOpenChange={setCrediting} />}
       {request === "discount" && <AskDiscountDialog inv={inv} onOpenChange={() => setRequest(null)} />}

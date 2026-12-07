@@ -1,5 +1,6 @@
 import { PT_NOW, PT_TODAY, addDays, addMins, minsBetween } from "./data"
 import type { MissReason, PlanOfCare, PlanStatus, ProgressReport, RedFlag, Session, SoapNote } from "./types"
+import type { PatientSendEvent } from "@/lib/patient-send"
 
 /*
  * Physiotherapy status machine (brief v15.0 §2). Pure functions: each step takes the current plan / session and returns
@@ -154,8 +155,8 @@ export function logRedFlag(s: Session, p: PlanOfCare, flag: Omit<RedFlag, "sessi
 
 /* ------------------------------------------------------------------ report */
 
-export function sendReport(r: ProgressReport, to: ProgressReport["sentTo"], note?: string, at: string = PT_NOW): ProgressReport {
-  return { ...r, signedAt: r.signedAt ?? at, sentTo: [...new Set([...r.sentTo, ...to])], note: note ?? r.note }
+export function sendReport(r: ProgressReport, to: ProgressReport["sentTo"], note?: string, at: string = PT_NOW, patient?: PatientSendEvent): ProgressReport {
+  return { ...r, signedAt: r.signedAt ?? at, sentTo: [...new Set([...r.sentTo, ...to])], note: note ?? r.note, patientSends: patient ? [...(r.patientSends ?? []), patient] : r.patientSends }
 }
 
 /** First 2 sessions of a new plan: the next working days at the therapist's free time. */

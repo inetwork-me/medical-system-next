@@ -211,14 +211,9 @@
     "called": "{n, plural, one {Critical finding} other {# critical findings}} called · {time}",
     "nothing": "Nothing to sign yet",
     "later": "Not signed yet — these go out later",
-    "app": "Send to the patient app",
-    "appGuardian": "Guardian account",
-    "appPatient": "{name}'s file",
     "note": "Note to the doctor",
     "noteHint": "Optional",
-    "toast": "Report signed",
-    "toastApp": "{no} · {n, plural, one {# exam} other {# exams}} · sent to the app",
-    "toastText": "{no} · {n, plural, one {# exam} other {# exams}}"
+    "toast": "Report signed"
   },
   "send": {
     "title": "Send report",
@@ -226,14 +221,6 @@
     "cancel": "Cancel",
     "confirm": "Send",
     "notSigned": "Sign the report first — only signed reports can be sent.",
-    "app": "Patient app",
-    "appGuardian": "{name}'s file · guardian account",
-    "appPatient": "{name}'s file",
-    "sms": "SMS with a secure link",
-    "smsTo": "{phone} · {rel}",
-    "noMobile": "No mobile on file",
-    "email": "Email the PDF",
-    "noEmail": "No email on file",
     "doctor": "Ordering doctor's inbox",
     "pacs": "Image link (PACS)",
     "pacsHint": "Doctor can open the images with the report",
@@ -244,8 +231,6 @@
       "en": "English"
     },
     "via": {
-      "app": "app",
-      "sms": "SMS",
       "doctor": "the doctor's inbox",
       "pacs": "image link",
       "and": "and"

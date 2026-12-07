@@ -23,8 +23,8 @@ import { QUIET_DEFAULT, RULES, type QuietHours, type Rule } from "./notify-data"
 
 /* ------------------------------------------------------------------ audit */
 
-/** Audit filters (brief §2 · Audit log): settings changes, sign-ins, failed sign-ins, exports. */
-export type AuditKind = "settings" | "signin" | "failed" | "export"
+/** Audit filters (brief §2 · Audit log): settings changes, sign-ins, failed sign-ins, exports; "send" = a result, report or invoice sent to a patient (v15.4, shown under All). */
+export type AuditKind = "settings" | "signin" | "failed" | "export" | "send"
 
 /**
  * One audit row: time, who, what, where (the section, or "signin" / a module for exports), IP. Kept 10 years, read-only,
@@ -38,7 +38,7 @@ export type AuditEntry = {
   initials?: string
   kind: AuditKind
   what: Bi
-  where: SectionId | "signin" | "reports" | "billing" | "records" | "messages" | "patients" | "clinics" | "doctors" | "treasury"
+  where: SectionId | "signin" | "reports" | "billing" | "records" | "messages" | "patients" | "clinics" | "doctors" | "treasury" | "lab" | "imaging" | "physiotherapy"
   ip: string
 }
 

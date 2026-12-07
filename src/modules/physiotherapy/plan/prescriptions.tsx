@@ -7,9 +7,12 @@ import { cn } from "@/lib/utils"
 import { Icon } from "@/components/ds/icon"
 import { Combobox } from "@/components/ds/pickers"
 import { EmptyState } from "@/components/ds/states"
+import { SendToPatientDialog, useSendWords } from "@/components/ds/send-to-patient"
 import { toast } from "@/components/ds/toast"
+import { reachOf } from "@/lib/patient-reach"
+import { sendEvent } from "@/lib/patient-send"
 import { Button } from "@/components/ui/button"
-import { AIDS } from "../data"
+import { AIDS, PT_NOW } from "../data"
 import { DotLabel, Latin, PtCard, PtChip, ltrRun } from "../parts"
 import { ptCan } from "../roles"
 import { putProgram, usePrograms } from "../store"
@@ -23,7 +26,7 @@ const TAG_DOT: Record<string, string> = { info: "bg-success", success: "bg-succe
 
 /**
  * Plan page · Prescriptions: the home exercise program (each exercise with its code, dose and how many days the
- * patient did it; Send to app) and Aids and advice (brace, crutches, ice, return to sport). Medicines show read-only
+ * patient did it; Send to patient — SMS · WhatsApp · Email · Printed + the Nabdi app, v15.4) and Aids and advice (brace, crutches, ice, return to sport). Medicines show read-only
  * from the doctor's prescription — a physiotherapist can't prescribe drugs. Edit program adds or removes exercises
  * from the library; Print for patient prints the program with the shared document header.
  */
@@ -49,14 +52,21 @@ export function PlanPrescriptions() {
       </Button>
     </>
   )
-  const send = () => {
-    putProgram(p.id, { planId: p.id, items, perDay: prog?.perDay ?? 2, sentToApp: true })
-    toast.success(t("sent"), { description: <bdi>{items.map((x) => exName(x.exerciseCode)).join(t("sep"))}</bdi> })
+  const [sending, setSending] = React.useState(false)
+  const reach = React.useMemo(() => reachOf(p.patient), [p.patient])
+  const words = useSendWords(reach)
+  const tt = useTranslations("send")
+  const sent = (c: Parameters<typeof sendEvent>[0]) => {
+    putProgram(p.id, { planId: p.id, items, perDay: prog?.perDay ?? 2, sentToApp: c.app && reach.app, sent: sendEvent(c, PT_NOW, p.therapistId) })
+    toast.success(t("sent"), { description: <bdi>{`${words.cap(words.sentBy(c))} · ${items.map((x) => exName(x.exerciseCode)).join(t("sep"))}`}</bdi> })
   }
   return (
     <PlanPage actions={actions} side>
-      <ProgramCard program={prog} editing={editing} onSend={send} />
+      <ProgramCard program={prog} editing={editing} onSend={() => setSending(true)} />
       <AidsCard />
+      {sending && (
+        <SendToPatientDialog title={tt("program.title")} description={<bdi>{`${exName(items[0]?.exerciseCode ?? "")}${items.length > 1 ? ` +${items.length - 1}` : ""} · ${ltrRun(p.id)}`}</bdi>} reach={reach} no={p.id} where="physiotherapy" onSent={sent} onOpenChange={setSending} />
+      )}
     </PlanPage>
   )
 }
@@ -64,6 +74,7 @@ export function PlanPrescriptions() {
 function ProgramCard({ program, editing, onSend }: { program?: HomeProgram; editing: boolean; onSend: () => void }) {
   const t = useTranslations("physiotherapy.rx")
   const { plan: p } = usePlanPage()
+  const words = useSendWords(React.useMemo(() => reachOf(p.patient), [p.patient]))
   const { b, exName, exercises, ar } = usePtText()
   const items = program?.items ?? []
   const perDay = program?.perDay ?? 2
@@ -77,7 +88,13 @@ function ProgramCard({ program, editing, onSend }: { program?: HomeProgram; edit
   return (
     <PtCard
       title={t("program")}
-      text={items.length ? t(program?.sentToApp ? "programTextSent" : "programText", { n: items.length, perDay }) : t("programEmpty")}
+      text={
+        items.length
+          ? program?.sent
+            ? t("programTextVia", { n: items.length, perDay, via: words.sentBy(program.sent) })
+            : t(program?.sentToApp ? "programTextSent" : "programText", { n: items.length, perDay })
+          : t("programEmpty")
+      }
       action={
         items.length > 0 &&
         ptCan("prescribe") && (

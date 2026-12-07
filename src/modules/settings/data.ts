@@ -33,7 +33,7 @@ export type Branch = {
   opens?: string
   closes?: string
   friday: FridayRule
-  /** Shown on patient booking (patient app / website). */
+  /** Shown on patient booking (Nabdi app / website). */
   booking: boolean
   /** A draft's planned opening ("Opening Feb 2027"). */
   opening?: string

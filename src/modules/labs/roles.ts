@@ -61,5 +61,5 @@ export function labCan(role: LabRole, action: LabAction): boolean {
   return MATRIX[role].includes(action)
 }
 
-/** Patients only ever see released panels (patient app report). */
+/** Patients only ever see released panels (Nabdi app report). */
 export const seesUnreleased = (role: LabRole) => role !== "patient"

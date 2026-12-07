@@ -9,7 +9,7 @@ import type { Exercise, FoodPlan, FoodPlanTemplate, HomeProgram, PlanOfCare, Pro
 /**
  * Physiotherapy session store: today's sessions and the plans of care with this session's changes (checked in,
  * started, notes, missed, red flags, reports), the exercise library and food templates (Active switches, added items),
- * and what was sent to the patient app. Kept in sessionStorage like the other module stores; machine.ts decides every
+ * and what was sent to the patient (channel + Nabdi app). Kept in sessionStorage like the other module stores; machine.ts decides every
  * change, the store only applies it.
  */
 type State = {

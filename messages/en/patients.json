@@ -1388,7 +1388,7 @@
       "bodies": {
         "reminder": "Reminder: {name} has a {clinic} visit with {doctor} on {when}. Reply 1 to confirm.",
         "reminderNone": "Hello from Al Noor Hospital. Reply 1 to book your next visit.",
-        "results": "{name}'s results are ready. Open the app or call us to review them with the doctor.",
+        "results": "{name}'s results are ready. Open the secure link we sent or call us to go over them with the doctor.",
         "payment": "A balance of SAR {amount} is due on {name}'s file. Pay at the desk or in the app."
       },
       "noPhone": "No mobile number on this file.",

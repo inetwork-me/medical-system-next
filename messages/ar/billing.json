@@ -209,6 +209,7 @@
       "title": "السجل",
       "paid": "انتدفع {amount} {method} · {name}",
       "sent": "انرسلت الفاتورة {who} برسالة",
+      "sentVia": "انرسلت الفاتورة · {line}",
       "credited": "صدر إشعار دائن {cn} · {amount} · {name}"
     },
     "sentToast": "انرسلت الفاتورة",

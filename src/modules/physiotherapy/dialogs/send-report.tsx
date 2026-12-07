@@ -3,48 +3,51 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { isModuleEnabled } from "@/lib/modules"
 import { Field } from "@/components/ds/field"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
+import { SendToPatient, useDeliver, useSendToPatient, useSendWords } from "@/components/ds/send-to-patient"
+import { reachOf } from "@/lib/patient-reach"
+import { sendEvent } from "@/lib/patient-send"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { PT_NOW } from "../data"
 import { sendReport } from "../machine"
-import { Latin, ltrRun } from "../parts"
+import { ltrRun } from "../parts"
 import { ptCan } from "../roles"
 import { putReport, usePlans, useReports } from "../store"
 import { usePtText } from "../text"
-
-type Channel = "app" | "sms" | "email" | "doctor"
-/** The patient's mobile on file (design: +966 55 218 4410). */
-const phoneOf = (mrn: string) => `+966 55 ${mrn.slice(4, 7)} ${mrn.slice(-4)}`.replace("+966 55 155 5530", "+966 55 218 4410")
+import type { PlanOfCare, ProgressReport } from "../types"
 
 /**
- * Overlay · Send report: the patient app, an SMS with a secure link (while Messages is on), the PDF by email (no email
- * on file → off), the referring doctor's inbox, and the report language. Swaps to the "report-sent" toast.
+ * Overlay · Send report: the "Send to the patient" block (v15.4: SMS · WhatsApp · Email · Printed + the Nabdi app),
+ * the referring doctor's inbox and the report language. Swaps to the "report-sent" toast built from what was used.
  */
 export function SendReportDialog({ planId, onOpenChange }: { planId: string; onOpenChange: (open: boolean) => void }) {
-  const t = useTranslations("physiotherapy.send")
-  const { b, doctorName } = usePtText()
   const p = usePlans().find((x) => x.id === planId)
   const r = useReports()[planId]
-  const sms = isModuleEnabled("messages")
-  const [on, setOn] = React.useState<Record<Channel, boolean>>({ app: true, sms, email: false, doctor: true })
+  return p && r ? <SendReportForm p={p} r={r} onOpenChange={onOpenChange} /> : null
+}
+
+function SendReportForm({ p, r, onOpenChange }: { p: PlanOfCare; r: ProgressReport; onOpenChange: (open: boolean) => void }) {
+  const t = useTranslations("physiotherapy.send")
+  const { b, doctorName } = usePtText()
+  const [doctor, setDoctor] = React.useState(true)
   const [lang, setLang] = React.useState("both")
-  if (!p || !r) return null
-  const first = b(p.patient.name).split(" ")[0]
-  const rows: { key: Channel; title: string; text: React.ReactNode; disabled?: boolean }[] = [
-    { key: "app", title: t("app"), text: t("appText", { name: first }) },
-    ...(sms ? [{ key: "sms" as const, title: t("sms"), text: <Latin>{phoneOf(p.patient.mrn)}</Latin> }] : []),
-    { key: "email", title: t("email"), text: t("noEmail"), disabled: true },
-    { key: "doctor", title: t("doctor"), text: doctorName(p.referral.doctorId) },
-  ]
-  const picked = rows.filter((x) => on[x.key] && !x.disabled).map((x) => x.key)
+  const reach = React.useMemo(() => reachOf(p.patient), [p.patient])
+  const patient = useSendToPatient(reach)
+  const words = useSendWords(reach)
+  const deliverIt = useDeliver()
+  const id = React.useId()
   const send = () => {
-    putReport(sendReport(r, [...(on.app ? (["patient"] as const) : []), ...(on.doctor ? (["doctor"] as const) : [])]))
+    patient.setTried(true)
+    if (!patient.valid) return
+    const c = patient.choice
+    putReport(sendReport(r, ["patient", ...(doctor ? (["doctor"] as const) : [])], undefined, PT_NOW, sendEvent(c, PT_NOW, r.signedBy)))
+    deliverIt(c, reach, { no: p.id, where: "physiotherapy" })
     onOpenChange(false)
-    toast.success(t("toast"), { description: picked.map((k) => t(`short.${k}`)).join(t("and")) })
+    toast.success(t("toast"), { description: <bdi>{words.cap(words.join([...(doctor ? [doctorName(p.referral.doctorId)] : []), ...words.parts(c)]))}</bdi> })
   }
   return (
     <ResponsiveDialog
@@ -60,24 +63,19 @@ export function SendReportDialog({ planId, onOpenChange }: { planId: string; onO
         </Button>
       }
       primary={
-        <Button onClick={send} disabled={!picked.length || !ptCan("send")}>
+        <Button onClick={send} disabled={!patient.valid || !ptCan("send")}>
           {t("confirm")}
         </Button>
       }
     >
-      <ul className="flex flex-col overflow-hidden rounded-lg border">
-        {rows.map((x) => (
-          <li key={x.key} className="border-b last:border-b-0">
-            <label className={x.disabled ? "flex items-center gap-2.5 px-3 py-2.5 opacity-60" : "flex cursor-pointer items-center gap-2.5 px-3 py-2.5"}>
-              <Checkbox checked={on[x.key] && !x.disabled} disabled={x.disabled} onCheckedChange={(v) => setOn((s) => ({ ...s, [x.key]: v === true }))} />
-              <span className="flex min-w-0 flex-col">
-                <span className="text-sm">{x.title}</span>
-                <span className="text-xs text-muted-foreground">{x.text}</span>
-              </span>
-            </label>
-          </li>
-        ))}
-      </ul>
+      <SendToPatient state={patient} />
+      <div className="flex items-center gap-3 rounded-lg border p-3">
+        <label htmlFor={`${id}-doc`} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5">
+          <span className="text-sm font-medium">{t("doctor")}</span>
+          <span className="text-xs text-muted-foreground">{doctorName(p.referral.doctorId)}</span>
+        </label>
+        <Switch id={`${id}-doc`} checked={doctor} onCheckedChange={setDoctor} />
+      </div>
       <Field label={t("lang")}>
         {(f) => (
           <Select value={lang} onValueChange={setLang}>

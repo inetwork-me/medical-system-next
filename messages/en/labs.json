@@ -332,15 +332,10 @@
     "critical": "{n} critical",
     "high": "{n} high",
     "low": "{n} low",
-    "app": "Show in the patient app now",
-    "appGuardian": "The guardian gets a notification",
-    "appPatient": "The patient gets a notification",
     "comment": "Comment on the report (optional)",
     "cancel": "Cancel",
     "confirm": "Validate & release",
     "toast": "Results released",
-    "toastApp": "{doctor} and the patient app",
-    "toastDoctor": "{doctor}",
     "nothing": "No results are waiting for validation."
   },
   "results": {
@@ -479,14 +474,6 @@
   "send": {
     "title": "Send results",
     "text": "{no} · {name}",
-    "app": "Patient app",
-    "appGuardian": "{name}'s file · guardian account",
-    "appPatient": "{name}'s file",
-    "sms": "SMS with a secure link",
-    "smsTo": "{phone} · {rel}",
-    "noMobile": "No mobile on file",
-    "email": "Email the PDF",
-    "noEmail": "No email on file",
     "doctor": "Ordering doctor's inbox",
     "language": "Report language",
     "lang": {
@@ -499,8 +486,6 @@
     "confirm": "Send",
     "toast": "Results sent",
     "via": {
-      "app": "app",
-      "sms": "SMS",
       "doctor": "the doctor's inbox",
       "and": "and"
     }

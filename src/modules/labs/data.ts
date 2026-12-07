@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import type { PatientSendEvent } from "@/lib/patient-send"
 
 const bi = (en: string, ar: string): Bi => ({ en, ar })
 
@@ -413,7 +414,7 @@ export type Panel = {
   validatedBy?: string
   validatedAt?: string
   releasedAt?: string
-  /** Results shown in the patient app once released (Validate & release switch). */
+  /** Results shown in the Nabdi app once released (Validate & release · Also show it in the Nabdi app). */
   inPatientApp?: boolean
   /** Flag counts for sample orders whose individual results aren't in the design (validation queue). */
   mockFlags?: { C?: number; H?: number; L?: number }
@@ -470,6 +471,8 @@ export type LabOrder = {
   /** Report verification code (patient report footer). */
   verifyCode?: string
   sentAt?: string
+  /** Every send to the patient (v15.4): channel, destination, link expiry, Nabdi app, when, who. */
+  patientSends?: PatientSendEvent[]
 }
 
 /** "S" + yymmdd + order seq + "-" + tube no (S2611190142-01). The leading letter keeps it from flipping inside Arabic. */

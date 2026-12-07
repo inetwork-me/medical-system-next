@@ -1,3 +1,4 @@
+import type { PatientSendEvent } from "@/lib/patient-send"
 import {
   BILL_TODAY,
   REFUND_APPROVAL_LIMIT,
@@ -392,9 +393,9 @@ export function recordPayment(inv: Invoice, p: Payment): Invoice {
   return { ...inv, payments: [...inv.payments, { ...p, amount }], events: [...inv.events, event] }
 }
 
-/** Send to patient: SMS + email to the guardian (children) or the patient; logged in the history. */
-export function sendInvoice(inv: Invoice, to: "guardian" | "patient", at: string): Invoice {
-  return { ...inv, events: [...inv.events, { at, kind: "sent", sent: { to } }] }
+/** Send to patient (v15.4): the channel chosen in Send invoice, to the guardian (children) or the patient; logged in the history. */
+export function sendInvoice(inv: Invoice, to: "guardian" | "patient", at: string, patient?: { event: PatientSendEvent; note: Bi }): Invoice {
+  return { ...inv, events: [...inv.events, { at, kind: "sent", sent: { to, send: patient?.event, note: patient?.note } }] }
 }
 
 /* ------------------------------------------------------------------ claims flow */

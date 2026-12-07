@@ -3,15 +3,16 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { cn } from "@/lib/utils"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
+import { SendToPatient, useDeliver, useSendToPatient, useSendWords } from "@/components/ds/send-to-patient"
+import { reachOf } from "@/lib/patient-reach"
+import { sendEvent, sendNote } from "@/lib/patient-send"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
-import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
-import { LAB_NOW, analyteOf, testOf, timeOf, type Flag, type Panel } from "../data"
+import { LAB_NOW, analyteOf, testOf, timeOf, type Flag, type LabOrder, type Panel } from "../data"
 import { canRelease, release, uncalledCriticals } from "../machine"
 import { labCan } from "../roles"
 import { applyStep, useLabOrder, useLabRole } from "../store"
@@ -27,19 +28,25 @@ const countFlags = (p: Panel) => {
 
 /**
  * Overlay · Validate & release (primary). Info summary of the flags (and when the critical call was logged), one row
- * per submitted panel with its flag counts, the panels not ready as "Release later", "Show in the patient app now"
- * and a comment for the report. Releases the submitted panels (partial release: the rest go later) and swaps to the
+ * per submitted panel with its flag counts, the panels not ready as "Release later", the "Send to the patient" block
+ * (v15.4: SMS · WhatsApp · Email · Printed + the Nabdi app) and a comment for the report. Releases the submitted panels (partial release: the rest go later) and swaps to the
  * "results-released" toast. While a critical value isn't called in, the dialog says so, offers Log call and can't
  * release.
  */
 export function ReleaseDialog({ orderNo, onOpenChange, onLogCall }: { orderNo: string; onOpenChange: (open: boolean) => void; onLogCall: () => void }) {
+  const o = useLabOrder(orderNo)
+  return o ? <ReleaseForm o={o} onOpenChange={onOpenChange} onLogCall={onLogCall} /> : null
+}
+
+function ReleaseForm({ o, onOpenChange, onLogCall }: { o: LabOrder; onOpenChange: (open: boolean) => void; onLogCall: () => void }) {
   const t = useTranslations("labs.release")
   const { b, short, doctorName } = useLabText()
   const role = useLabRole()
-  const o = useLabOrder(orderNo)
-  const [app, setApp] = React.useState(true)
   const [comment, setComment] = React.useState("")
-  if (!o) return null
+  const reach = React.useMemo(() => reachOf(o.patient), [o.patient])
+  const patient = useSendToPatient(reach)
+  const words = useSendWords(reach)
+  const deliverIt = useDeliver()
 
   const ready = o.panels.filter((p) => p.state === "validate")
   const later = o.panels.filter((p) => p.state !== "validate" && p.state !== "released")
@@ -72,11 +79,16 @@ export function ReleaseDialog({ orderNo, onOpenChange, onLogCall }: { orderNo: s
   }
 
   const confirm = () => {
-    if (!guard.ok || !labCan(role, "release")) return
-    const step = applyStep(o.no, (x) => release(x, ready.map((p) => p.test), "salma", LAB_NOW, { inPatientApp: app, comment: comment.trim() || undefined }))
+    patient.setTried(true)
+    if (!guard.ok || !labCan(role, "release") || !patient.valid) return
+    const c = patient.choice
+    const step = applyStep(o.no, (x) =>
+      release(x, ready.map((p) => p.test), "salma", LAB_NOW, { inPatientApp: c.app && reach.app, comment: comment.trim() || undefined, patient: { event: sendEvent(c, LAB_NOW, "salma"), note: sendNote(c, reach) } })
+    )
     if (!step.ok) return
+    deliverIt(c, reach, { no: o.no, where: "lab" })
     onOpenChange(false)
-    toast.success(t("toast"), { description: app ? t("toastApp", { doctor: doctorName(o.doctorId) }) : t("toastDoctor", { doctor: doctorName(o.doctorId) }) })
+    toast.success(t("toast"), { description: <bdi>{words.join([doctorName(o.doctorId), ...words.parts(c)])}</bdi> })
   }
 
   return (
@@ -93,7 +105,7 @@ export function ReleaseDialog({ orderNo, onOpenChange, onLogCall }: { orderNo: s
         </Button>
       }
       primary={
-        <Button onClick={confirm} disabled={!guard.ok || !labCan(role, "release")}>
+        <Button onClick={confirm} disabled={!guard.ok || !labCan(role, "release") || !patient.valid}>
           {t("confirm")}
         </Button>
       }
@@ -138,24 +150,10 @@ export function ReleaseDialog({ orderNo, onOpenChange, onLogCall }: { orderNo: s
         </dl>
       )}
 
-      <SwitchRow label={t("app")} hint={o.patient.ageMonths < 18 * 12 ? t("appGuardian") : t("appPatient")} checked={app} onCheckedChange={setApp} />
+      <SendToPatient state={patient} />
       <Field label={t("comment")}>{(p) => <Textarea {...p} rows={3} value={comment} onChange={(e) => setComment(e.target.value)} />}</Field>
     </ResponsiveDialog>
   )
 }
 
 const lowerFirst = (s: string) => (/[A-Z].*[A-Z0-9]/.test(s) || /[؀-ۿ]/.test(s) ? s : s.toLowerCase())
-
-function SwitchRow({ label, hint, checked, onCheckedChange }: { label: string; hint?: string; checked: boolean; onCheckedChange: (v: boolean) => void }) {
-  const id = React.useId()
-  return (
-    <div className={cn("flex items-center gap-3 rounded-lg border p-3")}>
-      <label htmlFor={id} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5">
-        <span className="text-sm font-medium">{label}</span>
-        {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
-      </label>
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
-    </div>
-  )
-}
-

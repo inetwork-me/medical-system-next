@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import type { PatientSendEvent } from "@/lib/patient-send"
 import {
   LAB_NOW,
   ORDER_OF_DRAW,
@@ -306,7 +307,10 @@ export function logCall(o: LabOrder, call: CriticalCall): Step {
  * Validate & release the chosen submitted panels (partial release: the rest stay for later).
  * Refused while a critical value hasn't been called in.
  */
-export function release(o: LabOrder, tests: string[], by: string, at: string, opts: { inPatientApp: boolean; comment?: string }): Step {
+/** The patient's part of a release / send (v15.4): the event to store and its history line. */
+export type PatientSend = { event: PatientSendEvent; note: Bi }
+
+export function release(o: LabOrder, tests: string[], by: string, at: string, opts: { inPatientApp: boolean; comment?: string; patient?: PatientSend }): Step {
   const g = canRelease(o)
   if (!g.ok) return g
   const picks = o.panels.filter((p) => tests.includes(p.test) && p.state === "validate")
@@ -316,14 +320,15 @@ export function release(o: LabOrder, tests: string[], by: string, at: string, op
     panels: o.panels.map((p) =>
       picks.includes(p) ? { ...p, state: "released" as const, validatedBy: by, validatedAt: at, releasedAt: at, inPatientApp: opts.inPatientApp, comment: opts.comment ?? p.comment } : p
     ),
-    events: [...o.events, { at, kind: "validated", by }, { at, kind: "released", by }],
+    events: [...o.events, { at, kind: "validated", by }, { at, kind: "released", by }, ...(opts.patient ? [{ at, kind: "sent" as const, by, note: opts.patient.note }] : [])],
+    ...(opts.patient ? { sentAt: at, patientSends: [...(o.patientSends ?? []), opts.patient.event] } : {}),
   })
 }
 
 /** Send results (report): only released panels can go out. */
-export function send(o: LabOrder, by: string, at: string): Step {
+export function send(o: LabOrder, by: string, at: string, patient?: PatientSend): Step {
   if (!releasedCount(o)) return no("notReleased")
-  return ok({ ...o, sentAt: at, events: log(o, { at, kind: "sent", by }) })
+  return ok({ ...o, sentAt: at, patientSends: patient ? [...(o.patientSends ?? []), patient.event] : o.patientSends, events: log(o, { at, kind: "sent", by, note: patient?.note }) })
 }
 
 /* ------------------------------------------------------------------ stepper */

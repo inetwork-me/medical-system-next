@@ -6,9 +6,11 @@ import { useTranslations } from "next-intl"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
+import { SendToPatient, useDeliver, useSendToPatient, useSendWords } from "@/components/ds/send-to-patient"
+import { reachOf } from "@/lib/patient-reach"
+import { sendEvent, sendNote } from "@/lib/patient-send"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
-import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { IMG_NOW, SIGNER, timeOf } from "../data"
 import { criticals, isActive, sign, uncalledCriticals } from "../machine"
@@ -16,7 +18,7 @@ import { FlagChip, ImgChip, Notice, ltrRun } from "../parts"
 import { imgCan } from "../roles"
 import { applyStep, useImagingOrder } from "../store"
 import { useImgText } from "../text"
-import type { FindingFlag, ImagingExam } from "../types"
+import type { FindingFlag, ImagingExam, ImagingOrder } from "../types"
 
 const RANK: FindingFlag[] = ["normal", "mild", "abnormal", "critical"]
 const worst = (flags: (FindingFlag | undefined)[]) => flags.reduce<FindingFlag>((w, f) => (f && RANK.indexOf(f) > RANK.indexOf(w) ? f : w), "normal")
@@ -34,17 +36,24 @@ export function useGroups() {
 
 /**
  * Overlay · Sign and send the report?: what's being signed (each report part with its flag), what goes later, the
- * critical-call state, "Show in the patient app now", an optional note. Blocked — with Log critical call — while a
+ * critical-call state, the "Send to the patient" block (v15.4: SMS · WhatsApp · Email · Printed + the Nabdi app), an
+ * optional note. Blocked — with Log critical call — while a
  * critical finding isn't called in (Lab's critical-value rule). Swaps to the "report-signed" toast.
  */
 export function SignDialog({ orderId, onOpenChange, onLogCall }: { orderId: string; onOpenChange: (open: boolean) => void; onLogCall: () => void }) {
-  const t = useTranslations("imaging.sign")
-  const { b, examName, ar } = useImgText()
-  const groups = useGroups()
   const o = useImagingOrder(orderId)
-  const [app, setApp] = React.useState(true)
+  return o ? <SignForm o={o} onOpenChange={onOpenChange} onLogCall={onLogCall} /> : null
+}
+
+function SignForm({ o, onOpenChange, onLogCall }: { o: ImagingOrder; onOpenChange: (open: boolean) => void; onLogCall: () => void }) {
+  const t = useTranslations("imaging.sign")
+  const { examName, ar, doctorName } = useImgText()
+  const groups = useGroups()
   const [note, setNote] = React.useState("")
-  if (!o) return null
+  const reach = React.useMemo(() => reachOf(o.patient), [o.patient])
+  const patient = useSendToPatient(reach)
+  const words = useSendWords(reach)
+  const deliverIt = useDeliver()
 
   const active = o.exams.filter(isActive)
   const toSign = active.filter((e) => e.status === "to_sign")
@@ -52,17 +61,18 @@ export function SignDialog({ orderId, onOpenChange, onLogCall }: { orderId: stri
   const reported = active.filter((e) => e.status === "to_sign" || e.status === "reported").length
   const open = uncalledCriticals(o)
   const called = criticals(o).filter((e) => e.critical?.calledAt)
-  const child = o.patient.ageMonths < 18 * 12
-  const first = b(o.patient.name).split(" ")[0]
   const blocked = open.length > 0
   const canSign = !blocked && toSign.length > 0 && imgCan("sign")
 
   const confirm = () => {
-    if (!canSign) return
-    const step = applyStep(o.id, (x) => sign(x, SIGNER, IMG_NOW, app, note.trim() || undefined))
+    patient.setTried(true)
+    if (!canSign || !patient.valid) return
+    const c = patient.choice
+    const step = applyStep(o.id, (x) => sign(x, SIGNER, IMG_NOW, { event: sendEvent(c, IMG_NOW, SIGNER), note: sendNote(c, reach) }, note.trim() || undefined))
     if (!step.ok) return
+    deliverIt(c, reach, { no: o.id, where: "imaging" })
     onOpenChange(false)
-    toast.success(t("toast"), { description: <bdi>{t(app ? "toastApp" : "toastText", { no: ltrRun(o.id), n: toSign.length })}</bdi> })
+    toast.success(t("toast"), { description: <bdi>{words.join([doctorName(o.orderedBy), ...words.parts(c)])}</bdi> })
   }
 
   return (
@@ -79,7 +89,7 @@ export function SignDialog({ orderId, onOpenChange, onLogCall }: { orderId: stri
         </Button>
       }
       primary={
-        <Button onClick={confirm} disabled={!canSign}>
+        <Button onClick={confirm} disabled={!canSign || !patient.valid}>
           <Icon name="tick-circle" size={20} />
           {t("confirm")}
         </Button>
@@ -123,13 +133,7 @@ export function SignDialog({ orderId, onOpenChange, onLogCall }: { orderId: stri
         </ul>
       )}
 
-      <label className="flex cursor-pointer items-center gap-3 rounded-lg border p-3">
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-sm font-medium">{t("app")}</span>
-          <span className="text-xs text-muted-foreground">{child ? t("appGuardian") : t("appPatient", { name: first })}</span>
-        </span>
-        <Switch checked={app} onCheckedChange={setApp} />
-      </label>
+      <SendToPatient state={patient} />
 
       <Field label={t("note")}>{(p) => <Textarea {...p} rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("noteHint")} />}</Field>
     </ResponsiveDialog>

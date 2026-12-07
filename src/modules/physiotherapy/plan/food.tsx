@@ -8,7 +8,10 @@ import { useDates } from "@/i18n/dates"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
+import { SendToPatientDialog, useSendWords } from "@/components/ds/send-to-patient"
 import { toast } from "@/components/ds/toast"
+import { reachOf } from "@/lib/patient-reach"
+import { sendEvent, type SendChoice } from "@/lib/patient-send"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { B, DIETITIAN, PT_NOW } from "../data"
@@ -140,9 +143,13 @@ function MealsCard({ food }: { food: FoodPlan }) {
   const { b, staffName } = usePtText()
   const dates = useDates()
   const canSign = ptCan("foodSign") && !food.signedAt
-  const send = () => {
-    putFood(p.id, { sentToApp: true })
-    toast.success(t("sent"), { description: t("sentText") })
+  const tt = useTranslations("send")
+  const [sending, setSending] = React.useState(false)
+  const reach = React.useMemo(() => reachOf(p.patient), [p.patient])
+  const words = useSendWords(reach)
+  const sent = (c: SendChoice) => {
+    putFood(p.id, { sentToApp: c.app && reach.app, sent: sendEvent(c, PT_NOW, food.dietitianId) })
+    toast.success(t("sent"), { description: `${words.cap(words.sentBy(c))} · ${t("sentText")}` })
   }
   const sign = () => {
     putFood(p.id, { signedBy: DIETITIAN.key, signedAt: PT_NOW })
@@ -151,7 +158,7 @@ function MealsCard({ food }: { food: FoodPlan }) {
   return (
     <PtCard
       title={t("meals")}
-      text={<bdi>{t("mealsText", { kcal: fmt(food.kcal), protein: food.proteinG, name: staffName(food.dietitianId) })}</bdi>}
+      text={<bdi>{`${t("mealsText", { kcal: fmt(food.kcal), protein: food.proteinG, name: staffName(food.dietitianId) })}${food.sent ? ` · ${words.sentBy(food.sent)}` : ""}`}</bdi>}
       action={
         <div className="flex flex-wrap justify-end gap-2">
           {canSign && (
@@ -160,7 +167,7 @@ function MealsCard({ food }: { food: FoodPlan }) {
               {t("sign")}
             </Button>
           )}
-          <Button variant="outline" size="sm" onClick={send}>
+          <Button variant="outline" size="sm" onClick={() => setSending(true)}>
             <Icon name="send-2" size={20} />
             {t("send")}
           </Button>
@@ -188,6 +195,7 @@ function MealsCard({ food }: { food: FoodPlan }) {
       ) : (
         <Notice tone="info">{ptCan("foodSign") ? t("unsigned") : t("unsignedNoDietitian")}</Notice>
       )}
+      {sending && <SendToPatientDialog title={tt("food.title")} description={<bdi>{`${b(p.patient.name)} · ${t("kcal", { n: fmt(food.kcal) })}`}</bdi>} reach={reach} no={p.id} where="physiotherapy" onSent={sent} onOpenChange={setSending} />}
     </PtCard>
   )
 }

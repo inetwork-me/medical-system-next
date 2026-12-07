@@ -209,6 +209,7 @@
       "title": "History",
       "paid": "{amount} paid {method} · {name}",
       "sent": "Invoice sent to the {who} by SMS",
+      "sentVia": "Invoice sent · {line}",
       "credited": "Credit note {cn} issued · {amount} · {name}"
     },
     "sentToast": "Invoice sent",

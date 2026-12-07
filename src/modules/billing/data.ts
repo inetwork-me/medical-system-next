@@ -1,3 +1,4 @@
+import type { PatientSendEvent } from "@/lib/patient-send"
 import { org } from "@/lib/org"
 import type { Bi } from "@/lib/mock/bi"
 import { clinicName } from "@/modules/clinics/data"
@@ -321,6 +322,8 @@ export type BillPatient = {
   mobileOwner?: Bi
   /** Receipts / invoices go to the guardian (children). */
   guardian?: boolean
+  /** Email on file (the guardian's for children): invoices go by email first when there is one (v15.4). */
+  email?: string
   /** For sentences about the patient ("He paid in cash", "his new share"). */
   sex?: "m" | "f"
   /**
@@ -333,11 +336,11 @@ export type BillPatient = {
 const pt = (initials: string, en: string, ar: string, mrn: string, extra: Partial<BillPatient> = {}): BillPatient => ({ initials, name: bi(en, ar), mrn, ...extra })
 
 export const PATIENTS = {
-  shammari: pt("AS", "Abdullah Al-Shammari", "عبدالله الشمري", "MRN-15530", { mobile: "+966 55 218 4410", mobileOwner: bi("father", "الأب"), guardian: true, sex: "m", file: { payer: "insurance", insurer: "bupa", class: "B", policyNo: "BUP-4410-7731", vat: "standard" } }),
+  shammari: pt("AS", "Abdullah Al-Shammari", "عبدالله الشمري", "MRN-15530", { mobile: "+966 55 218 4410", mobileOwner: bi("father", "الأب"), guardian: true, email: "f.alshammari@example.com", sex: "m", file: { payer: "insurance", insurer: "bupa", class: "B", policyNo: "BUP-4410-7731", vat: "standard" } }),
   haddad: pt("LH", "Lina Haddad", "لينا حداد", "MRN-19022", { patientId: "004857", mobile: "+966 50 771 2045", sex: "f", file: { payer: "insurance", insurer: "tawuniya", class: "A", policyNo: "TAW-2045-0193", vat: "citizen" } }),
   harbi: pt("OH", "Omar Al-Harbi", "عمر الحربي", "MRN-22310", { mobile: "+966 54 120 9931", mobileOwner: bi("mother", "الأم"), guardian: true, sex: "m", file: { payer: "cash", vat: "citizen" } }),
-  ahmed: pt("SA", "Sara Ahmed", "سارة أحمد", "MRN-23118", { patientId: "004812", mobile: "+966 53 640 1187", sex: "f", file: { payer: "insurance", insurer: "medgulf", class: "B", policyNo: "MGF-1187-5520", vat: "standard" } }),
-  qahtani: pt("MQ", "Mona Al-Qahtani", "منى القحطاني", "MRN-14402", { mobile: "+966 56 902 3318", sex: "f", file: { payer: "cash", vat: "citizen" } }),
+  ahmed: pt("SA", "Sara Ahmed", "سارة أحمد", "MRN-23118", { patientId: "004812", mobile: "+966 53 640 1187", email: "sara.ahmed@example.com", sex: "f", file: { payer: "insurance", insurer: "medgulf", class: "B", policyNo: "MGF-1187-5520", vat: "standard" } }),
+  qahtani: pt("MQ", "Mona Al-Qahtani", "منى القحطاني", "MRN-14402", { mobile: "+966 56 902 3318", email: "mona.qahtani@example.com", sex: "f", file: { payer: "cash", vat: "citizen" } }),
   dosari: pt("FD", "Fahad Al-Dosari", "فهد الدوسري", "MRN-17654", { patientId: "004891", mobile: "+966 55 404 7712", mobileOwner: bi("father", "الأب"), guardian: true, sex: "m", file: { payer: "insurance", insurer: "bupa", class: "B", policyNo: "BUP-7712-0418", vat: "standard" } }),
   mutairi: pt("RM", "Reem Al-Mutairi", "ريم المطيري", "MRN-23001", { mobile: "+966 50 318 6604", mobileOwner: bi("mother", "الأم"), guardian: true, sex: "f", file: { payer: "insurance", insurer: "alrajhi", class: "A", policyNo: "ART-7781-2290", vat: "standard" } }),
   amri: pt("YA", "Yousef Al-Amri", "يوسف العمري", "MRN-20418", { mobile: "+966 59 233 0871", mobileOwner: bi("father", "الأب"), guardian: true, file: { payer: "cash", vat: "citizen" } }),
@@ -432,7 +435,8 @@ export type InvoiceEvent = {
   kind: "paid" | "issued" | "claimSent" | "sent" | "refunded" | "credited"
   text?: Bi
   paid?: { amount: number; method: PayMethod; byName: Bi }
-  sent?: { to: "guardian" | "patient" }
+  /** v15.4: the channel used (SMS · WhatsApp · Email · Printed + the Nabdi app) and its history line. */
+  sent?: { to: "guardian" | "patient"; send?: PatientSendEvent; note?: Bi }
   credited?: { cn: string; total: number; byName: Bi }
 }
 

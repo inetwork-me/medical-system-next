@@ -1,6 +1,7 @@
 import { CRITICAL_CALL_MIN, IMG_NOW, KIDNEY_TEST_DAYS, OTHER_TODAY, addMins, minsBetween } from "./data"
 import type { Bi } from "@/lib/mock/bi"
-import type { CriticalFinding, ImagingExam, ImagingOrder, ImgEvent, OrderStatus, RescanReason, ReportSection, Series } from "./types"
+import type { CriticalFinding, ImagingExam, ImagingOrder, ImgChannel, ImgEvent, OrderStatus, RescanReason, ReportSection, Series } from "./types"
+import type { PatientSendEvent } from "@/lib/patient-send"
 
 /**
  * Imaging status machine. Every change to an order goes through one of these pure steps; the store only applies
@@ -211,21 +212,37 @@ export function logCall(o: ImagingOrder, examId: string, call: Required<Pick<Cri
 }
 
 /** Sign & send: every exam waiting for signature is signed. Refused while a critical finding isn't called in. */
-export function sign(o: ImagingOrder, by: string, at: string, appNow: boolean, note?: string): Step {
+/** The patient's part of a send (v15.4): the event to store and its history line. */
+export type PatientSend = { event: PatientSendEvent; note: Bi }
+
+const toPatient = (o: ImagingOrder, p: PatientSend, at: string, by: string, extra: ImgChannel[] = []): ImagingOrder =>
+  withEvent(
+    {
+      ...o,
+      sentAt: at,
+      sentVia: [...new Set([...(o.sentVia ?? []), p.event.channel, ...(p.event.app ? (["app"] as ImgChannel[]) : []), ...extra])],
+      patientSends: [...(o.patientSends ?? []), p.event],
+    },
+    { at, kind: "sent", by, note: p.note }
+  )
+
+export function sign(o: ImagingOrder, by: string, at: string, patient: PatientSend | null, note?: string): Step {
   const ids = o.exams.filter((e) => e.status === "to_sign").map((e) => e.id)
   if (!ids.length) return { ok: false, reason: "nothing" }
   if (uncalledCriticals(o).some((c) => ids.includes(c.exam.id))) return { ok: false, reason: "critical" }
   let next = mapExams(o, ids, (e) => ({ ...e, status: "reported", signedAt: at, report: e.report ? { ...e.report, signedBy: by } : e.report }))
   if (note) next = { ...next, signNote: note }
   next = withEvent(next, { at, kind: "signed", by })
-  if (appNow) next = withEvent({ ...next, sentAt: at, sentVia: [...new Set([...(next.sentVia ?? []), "app"])] }, { at, kind: "sent", by })
+  if (patient) next = toPatient(next, patient, at, by)
   return { ok: true, order: next }
 }
 
 export const signedCount = (o: ImagingOrder) => o.exams.filter((e) => e.status === "reported").length
 
-export function send(o: ImagingOrder, via: string[], at: string, by: string): Step {
+/** Send report: the patient's channel (+ Nabdi app) and the doctor's inbox / PACS link (`via`). */
+export function send(o: ImagingOrder, via: ImgChannel[], at: string, by: string, patient?: PatientSend): Step {
   if (!signedCount(o)) return { ok: false, reason: "nothing" }
+  if (patient) return { ok: true, order: toPatient(o, patient, at, by, via) }
   return { ok: true, order: withEvent({ ...o, sentAt: at, sentVia: [...new Set([...(o.sentVia ?? []), ...via])] }, { at, kind: "sent", by }) }
 }
 

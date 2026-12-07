@@ -574,10 +574,11 @@
     "printedText": "{n, plural, one {# page} other {# pages}} · with the clinic header and both dates",
     "program": "Home exercise program",
     "programText": "{n, plural, one {# exercise} other {# exercises}} · {perDay} times a day",
-    "programTextSent": "{n, plural, one {# exercise} other {# exercises}} · {perDay} times a day · sent to the patient app",
+    "programTextSent": "{n, plural, one {# exercise} other {# exercises}} · {perDay} times a day · sent to the Nabdi app",
+    "programTextVia": "{n, plural, one {# exercise} other {# exercises}} · {perDay} times a day · {via}",
     "programEmpty": "No exercises yet",
-    "send": "Send to app",
-    "sent": "Home program sent to the patient app",
+    "send": "Send to patient",
+    "sent": "Home program sent",
     "sep": ", ",
     "none": "No home program yet",
     "noneText": "Edit program to add exercises from the library.",
@@ -603,8 +604,8 @@
     "applied": "Food plan updated",
     "meals": "Daily meal plan",
     "mealsText": "3 meals + 2 snacks · {kcal} kcal · {protein} g protein · {name}, dietitian",
-    "send": "Send to app",
-    "sent": "Food plan sent to the patient app",
+    "send": "Send to patient",
+    "sent": "Food plan sent",
     "sentText": "The patient gets a reminder before each meal.",
     "sign": "Sign",
     "signed": "Food plan signed",
@@ -663,7 +664,7 @@
     "to": {
       "doctor": "the referring doctor",
       "insurer": "the insurer",
-      "patient": "the patient app"
+      "patient": "the patient"
     }
   },
   "start": {
@@ -770,38 +771,21 @@
     "warnShort": "{n, plural, one {# measure is} other {# measures are}} below goal.",
     "plannedTests": "Planned tests",
     "later": "Later",
-    "showApp": "Show it in the patient app",
-    "notify": "{name} gets a notification",
-    "app": "the patient app",
     "note": "Note to the doctor",
     "noteHint": "e.g. Asking for {n} more sessions, {w} a week",
     "cancel": "Cancel",
     "confirm": "Sign & send",
-    "toast": "Report signed and sent",
-    "toastText": "Sent to {list}",
-    "and": ", "
+    "toast": "Report signed and sent"
   },
   "send": {
     "title": "Send report",
-    "app": "Patient app",
-    "appText": "{name} sees it in the app",
-    "sms": "SMS with a secure link",
-    "email": "Email the PDF",
-    "noEmail": "No email on file",
-    "doctor": "Referring doctor",
+    "doctor": "Referring doctor's inbox",
     "lang": "Report language",
     "langOpt": {
       "both": "Arabic and English",
       "ar": "Arabic",
       "en": "English"
     },
-    "short": {
-      "app": "app",
-      "sms": "SMS",
-      "email": "email",
-      "doctor": "doctor"
-    },
-    "and": ", ",
     "cancel": "Cancel",
     "confirm": "Send",
     "toast": "Report sent"

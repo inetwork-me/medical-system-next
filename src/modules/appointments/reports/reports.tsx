@@ -16,7 +16,9 @@ import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/pag
 import { PageTitle } from "@/components/shell/page-title"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { useAuthMode } from "@/components/shell/session"
 import { ExportDialog } from "../calendar/export"
+import { LiveAppointmentsReportsIndex } from "./live-reports"
 import { DOCTORS, TODAY } from "../data"
 import { AppointmentsFrame } from "../frame"
 import { useAppointmentsOn } from "../store"
@@ -52,7 +54,7 @@ import {
 /* ================================================================== index */
 
 /** Appointments · Reports tab: the module's six reports (icon · area badge · title · description · Open report). */
-export function AppointmentsReportsIndex() {
+function MockAppointmentsReportsIndex() {
   const t = useTranslations("appointments.reports")
   const dates = useDates()
   const [exporting, setExporting] = React.useState(false)
@@ -85,6 +87,10 @@ export function AppointmentsReportsIndex() {
       {exporting && <ExportDialog open={exporting} onOpenChange={setExporting} days={[TODAY]} doctors={DOCTORS.map((d) => d.id)} rangeLabel={dates.full(TODAY)} fileStem={`reports-${TODAY}`} />}
     </AppointmentsFrame>
   )
+}
+
+export function AppointmentsReportsIndex() {
+  return useAuthMode() === "api" ? <LiveAppointmentsReportsIndex /> : <MockAppointmentsReportsIndex />
 }
 
 /* ================================================================== shell */

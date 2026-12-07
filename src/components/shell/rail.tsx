@@ -38,7 +38,7 @@ export function Rail() {
         href="/dashboard"
         className="flex shrink-0 flex-col items-center gap-2 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
-        <NabdiLogo height={16} alt="" />
+        <NabdiLogo height={13} alt="" />
         <CustomerLogo src={ten.logoUrl} size={32} />
         <span className="sr-only">{`${tc("app.name")} · ${tenantName(ten, locale)}`}</span>
       </Link>

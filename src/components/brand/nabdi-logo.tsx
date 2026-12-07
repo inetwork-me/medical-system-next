@@ -2,18 +2,20 @@
 import { cn } from "@/lib/utils"
 import { asset } from "@/lib/static"
 
-/** The mark is 1117 × 456 (≈ 2.45 : 1). It's sized by height only and never shrinks inside a flex row. */
+/** Nabdi's own logo file from nabdiapp.com, used exactly as published (no edits). 1117 × 456 (≈ 2.45 : 1): sized by height only, never shrinks in a flex row. */
 const RATIO = 1117 / 456
-const SRC = { light: "/brand/nabdi-logo-mark-on-light.svg", dark: "/brand/nabdi-logo-mark-on-dark.svg" }
+const SRC = "/brand/nabdi-logo-mark.svg"
+
+/** Nabdi's deep purple (taken from the logo itself). The logo's ECG line is white, so the untouched file always sits on this tile. */
+const TILE = "#31225F"
 
 /**
- * DS "Brand / Nabdi logo" (v15.3): Nabdi owns the system. `light` = purple heart with a #4B2B78 ECG line for light
- * surfaces (and the white pill on the auth brand panel); `dark` = the original white ECG line; `auto` follows the theme
- * (`.dark` on <html>). Alt "Nabdi" / «نبضي»; pass `alt=""` when a label next to it already names it.
+ * DS "Brand / Nabdi logo". The untouched logo file on a deep-purple tile, so its white ECG line shows on light surfaces.
+ * `height` is the logo's own height; the tile adds 20% top/bottom and 30% start/end padding.
+ * Alt "Nabdi" / «نبضي»; pass `alt=""` when a label next to it already names it. `variant` is kept for callers; it's the same in every theme.
  */
 export function NabdiLogo({
   height = 20,
-  variant = "auto",
   alt,
   locale,
   className,
@@ -26,14 +28,11 @@ export function NabdiLogo({
 }) {
   const label = alt ?? (locale === "ar" ? "نبضي" : "Nabdi")
   const box = { height, width: Math.round(height * RATIO) }
-  const img = (v: "light" | "dark", extra?: string) => (
-    <img src={asset(SRC[v])} alt={label} width={box.width} height={box.height} draggable={false} className={cn("block shrink-0 select-none", extra, className)} style={box} />
-  )
-  if (variant !== "auto") return img(variant)
+  const py = Math.round(height * 0.2)
+  const px = Math.round(height * 0.3)
   return (
-    <>
-      {img("light", "dark:hidden")}
-      {img("dark", "hidden dark:block")}
-    </>
+    <span className={cn("inline-flex shrink-0 rounded-md", className)} style={{ background: TILE, padding: `${py}px ${px}px` }}>
+      <img src={asset(SRC)} alt={label} width={box.width} height={box.height} draggable={false} className="block shrink-0 select-none" style={box} />
+    </span>
   )
 }

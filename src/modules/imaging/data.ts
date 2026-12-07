@@ -37,7 +37,7 @@ export const KIDNEY_TEST_DAYS = 90
 
 /** The radiology letterhead on the printed report. */
 export const IMG_FACILITY = {
-  name: B("Al Noor Medical Center · Radiology", "مركز النور الطبي · الأشعة"),
+  name: B("Al Noor Hospital · Radiology", "مستشفى النور · الأشعة"),
   line: B("CBAHI accredited · Riyadh", "معتمد من سباهي · الرياض"),
   phone: "+966 11 400 2200",
   verifyUrl: "alnoor.sa/verify",

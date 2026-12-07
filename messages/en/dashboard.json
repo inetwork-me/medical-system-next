@@ -70,7 +70,7 @@
       "total": "Beds",
       "rate": "Occupancy"
     },
-    "pdfBrand": "Medical System · Main branch",
+    "pdfBrand": "{tenant} · Main branch",
     "pdfTitle": "Dashboard summary",
     "pdfMeta": "{date} · updated {time}",
     "downloadedText": "{count, plural, one {1 section} other {# sections}} saved as {format}."

@@ -1445,7 +1445,7 @@
     "readyToastText": "{file} · انحفظ في التنزيلات",
     "failed": "ما قدرنا نسوي الملف",
     "failedText": "ما انحفظ شي. جرّب مرة ثانية.",
-    "pdfNote": "{n, plural, one {صف واحد} two {صفين} few {# صفوف} other {# صف}} · مصدّرة من النظام الطبي",
+    "pdfNote": "{n, plural, one {صف واحد} two {صفين} few {# صفوف} other {# صف}} · مصدّرة من نبضي",
     "filterName": {
       "invoices": {
         "all": "الكل",

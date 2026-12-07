@@ -471,7 +471,7 @@
       "all": "All"
     },
     "pdf": {
-      "clinic": "Medical System · Main branch",
+      "clinic": "Al Noor Hospital · Main branch",
       "generated": "Patient summary · {date}",
       "meta": "MRN {mrn} · {gender} · {age} yrs",
       "gender": {
@@ -1195,7 +1195,7 @@
       "text": "{status} {date} · {method}",
       "paidOn": "Paid",
       "issuedOn": "Issued",
-      "clinic": "Medical System · Main branch",
+      "clinic": "Al Noor Hospital · Main branch",
       "vat": "VAT 300 123 456 700 003 · Riyadh",
       "patient": "Patient",
       "service": "Service",
@@ -1387,7 +1387,7 @@
       "sentText": "Sent to {phone}.",
       "bodies": {
         "reminder": "Reminder: {name} has a {clinic} visit with {doctor} on {when}. Reply 1 to confirm.",
-        "reminderNone": "Hello from Medical System. Reply 1 to book your next visit.",
+        "reminderNone": "Hello from Al Noor Hospital. Reply 1 to book your next visit.",
         "results": "{name}'s results are ready. Open the app or call us to review them with the doctor.",
         "payment": "A balance of SAR {amount} is due on {name}'s file. Pay at the desk or in the app."
       },

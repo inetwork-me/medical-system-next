@@ -50,7 +50,7 @@ export const MSG_TODAY = "2026-11-25"
 export const MSG_NOW = `${MSG_TODAY}T11:00`
 
 export const ORG_DOMAIN = "alnoor.sa"
-export const CENTER = bi("Al Noor Medical Center", "مجمع النور الطبي")
+export const CENTER = bi("Al Noor Hospital", "مستشفى النور")
 
 /* ------------------------------------------------------------------ staff */
 
@@ -1258,8 +1258,8 @@ export const TEMPLATES: Template[] = [
     audience: "patients",
     channels: ["sms", "whatsapp"],
     text: bi(
-      "Hi {first_name}, Al Noor Medical Center Olaya: maps.app/alnoor-olaya · parking at the back entrance.",
-      "هلا {first_name}، مجمع النور الطبي بالعليا: maps.app/alnoor-olaya · المواقف عند المدخل الخلفي."
+      "Hi {first_name}, Al Noor Hospital Olaya: maps.app/alnoor-olaya · parking at the back entrance.",
+      "هلا {first_name}، مستشفى النور بالعليا: maps.app/alnoor-olaya · المواقف عند المدخل الخلفي."
     ),
     used: 96,
     whatsapp: { state: "approved", on: "2026-09-14" },
@@ -1372,8 +1372,8 @@ export const SIGNATURES: Signature[] = [
     title: bi("Your signature", "توقيعك"),
     sub: bi("khaled.mansour@alnoor.sa", "khaled.mansour@alnoor.sa"),
     lines: {
-      en: ["Dr. Khaled Mansour", "Consultant cardiologist · Head of cardiology", "Al Noor Medical Center · Olaya"],
-      ar: ["د. خالد منصور", "استشاري قلب · رئيس قسم القلب", "مجمع النور الطبي · العليا"],
+      en: ["Dr. Khaled Mansour", "Consultant cardiologist · Head of cardiology", "Al Noor Hospital · Olaya"],
+      ar: ["د. خالد منصور", "استشاري قلب · رئيس قسم القلب", "مستشفى النور · العليا"],
     },
     logo: true,
     onReplies: true,
@@ -1384,7 +1384,7 @@ export const SIGNATURES: Signature[] = [
     owner: "cardiology",
     title: bi("Cardiology clinic team", "فريق عيادة القلب"),
     sub: bi("cardiology@alnoor.sa · you manage it", "cardiology@alnoor.sa · أنت تديره"),
-    lines: { en: ["Cardiology clinic team", "Al Noor Medical Center · 920000000"], ar: ["فريق عيادة القلب", "مجمع النور الطبي · 920000000"] },
+    lines: { en: ["Cardiology clinic team", "Al Noor Hospital · 920000000"], ar: ["فريق عيادة القلب", "مستشفى النور · 920000000"] },
     onReplies: true,
   },
   {

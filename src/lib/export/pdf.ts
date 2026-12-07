@@ -215,7 +215,7 @@ function writePdf(pages: HTMLCanvasElement[], title: string, size: { w: number; 
   obj(1, () => push("<< /Type /Catalog /Pages 2 0 R >>"))
   obj(2, () => push(`<< /Type /Pages /Kids [${pages.map((_, i) => `${pageId(i)} 0 R`).join(" ")}] /Count ${n} >>`))
   const safeTitle = title.replace(/[^\x20-\x7E]/g, "").replace(/[\\()]/g, "")
-  obj(3, () => push(`<< /Title (${safeTitle}) /Producer (Medical System) >>`))
+  obj(3, () => push(`<< /Title (${safeTitle}) /Producer (Nabdi) >>`))
   pages.forEach((c, i) => {
     const id = pageId(i)
     const img = jpegBytes(c)

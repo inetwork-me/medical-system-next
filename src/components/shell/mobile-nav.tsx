@@ -10,6 +10,9 @@ import { bi } from "@/lib/mock/bi"
 import { NAV_BADGES, SESSION_USER } from "@/lib/mock/shell"
 import { Icon } from "@/components/ds/icon"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { CustomerLogo } from "@/components/brand/customer-logo"
+import { NabdiLogo } from "@/components/brand/nabdi-logo"
+import { tenant, tenantName } from "@/lib/tenant"
 import { Button } from "@/components/ui/button"
 import { usePageTitleValue } from "./page-title"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerBody } from "@/components/ui/drawer"
@@ -142,6 +145,7 @@ function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
   const tc = useTranslations("common.language")
   const { other, switchLocale } = useLocaleSwitch()
   const tiles = visibleModules().filter((m) => m.mobile === "more")
+  const ten = tenant()
   const close = () => onOpenChange(false)
   const row = "flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-sm font-medium text-foreground outline-none hover:bg-muted/60 focus-visible:bg-muted/60"
 
@@ -159,7 +163,7 @@ function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-sm font-medium text-foreground">{bi(SESSION_USER.name, locale)}</span>
               <span className="truncate text-xs text-muted-foreground">
-                {bi(SESSION_USER.role, locale)} · {bi(SESSION_USER.facility, locale)}
+                {bi(SESSION_USER.role, locale)} · {tenantName(ten, locale)}
               </span>
             </span>
             <Icon name="arrow-right-1" size={16} className="text-muted-foreground" />
@@ -204,6 +208,13 @@ function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
               <Icon name="logout" size={20} />
               <span className="flex-1">{t("nav.logout")}</span>
             </Link>
+          </div>
+          {/* v15.3 · Brand row: customer logo 24 · hospital name 13 SemiBold · 1×20 divider · Nabdi h18 (RTL reverses it). */}
+          <div className="flex shrink-0 items-center justify-center gap-2 py-1">
+            <CustomerLogo src={ten.logoUrl} size={24} />
+            <span className="min-w-0 truncate text-[13px] leading-4 font-semibold text-primary">{tenantName(ten, locale)}</span>
+            <span aria-hidden className="h-5 w-px shrink-0 bg-border" />
+            <NabdiLogo height={18} locale={locale} />
           </div>
         </DrawerBody>
       </DrawerContent>

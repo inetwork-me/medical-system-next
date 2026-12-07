@@ -69,7 +69,7 @@
     },
     "inClinic": "In clinic",
     "video": "Video",
-    "pdfBrand": "Medical System · Main branch",
+    "pdfBrand": "{tenant} · Main branch",
     "pdfTitle": "Appointments",
     "downloaded": "Export downloaded",
     "downloadedText": "{count, plural, one {1 appointment} other {# appointments}} saved as {format}.",

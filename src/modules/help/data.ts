@@ -741,7 +741,7 @@ export const ROADMAP: { title: Bi; when: Bi; status: RoadmapStatus }[] = [
 export type ServiceState = "ok" | "delays" | "down"
 const days = (issues: number[]) => Array.from({ length: 30 }, (_, i) => (issues.includes(i) ? "issue" : "ok")) as ("ok" | "issue")[]
 export const SERVICES: { id: string; name: Bi; usedFor: Bi; state: ServiceState; uptime: string; days: ("ok" | "issue")[]; onHome?: boolean }[] = [
-  { id: "app", name: bi("Medical System app", "النظام الطبي"), usedFor: bi("Everything you use every day", "كل اللي تستخدمونه يومياً"), state: "ok", uptime: "99.98%", days: days([]), onHome: true },
+  { id: "app", name: bi("Nabdi app", "تطبيق نبضي"), usedFor: bi("Everything you use every day", "كل اللي تستخدمونه يومياً"), state: "ok", uptime: "99.98%", days: days([]), onHome: true },
   { id: "nphies", name: bi("NPHIES claims", "مطالبات نفيس"), usedFor: bi("Insurance checks, pre-auth and claims", "التحقق والموافقات والمطالبات"), state: "ok", uptime: "99.71%", days: days([8]), onHome: true },
   { id: "zatca", name: bi("ZATCA · Fatoora", "زاتكا · فاتورة"), usedFor: bi("E-invoices", "الفواتير الإلكترونية"), state: "ok", uptime: "100%", days: days([]) },
   { id: "nafath", name: bi("Nafath", "نفاذ"), usedFor: bi("Sign-in and e-signatures", "الدخول والتوقيع الإلكتروني"), state: "ok", uptime: "99.94%", days: days([22]), onHome: true },
@@ -796,7 +796,7 @@ export type SupportRequest = {
 }
 const RAWAN = bi("Rawan Al-Saleh", "روان الصالح")
 const TURKI = bi("Turki Al-Mutlaq", "تركي المطلق")
-const SUPPORT = bi("Medical System support", "دعم النظام الطبي")
+const SUPPORT = bi("Nabdi support", "دعم نبضي")
 const CLAIMS_TEAM = bi("Claims · Al Noor", "المطالبات · مجمع النور")
 export const REQUESTS: SupportRequest[] = [
   {

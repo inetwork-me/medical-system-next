@@ -69,7 +69,7 @@
     },
     "inClinic": "في العيادة",
     "video": "فيديو",
-    "pdfBrand": "النظام الطبي · الفرع الرئيسي",
+    "pdfBrand": "{tenant} · الفرع الرئيسي",
     "pdfTitle": "المواعيد",
     "downloaded": "نزل الملف",
     "downloadedText": "{count, plural, one {انحفظ موعد واحد} two {انحفظ موعدين} few {انحفظت # مواعيد} many {انحفظ # موعد} other {انحفظ # موعد}} كملف {format}.",

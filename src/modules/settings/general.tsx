@@ -2,7 +2,9 @@
 
 import * as React from "react"
 
-import { VALID, type OrgIdentity } from "@/lib/org"
+import { cn } from "@/lib/utils"
+import { ORG_DEFAULT, VALID, type OrgIdentity } from "@/lib/org"
+import { CustomerLogo } from "@/components/brand/customer-logo"
 import { Field } from "@/components/ds/field"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { DatePicker } from "@/components/ds/pickers"
@@ -95,25 +97,14 @@ export function GeneralPage() {
   }
 
   const actions = edit ? <Button onClick={save}>{t("general.save")}</Button> : undefined
-  const initials = f.short.en
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase()
-
   return (
     <SettingsFrame section="general" actions={actions}>
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <fieldset disabled={!edit} className="contents">
         <SetCard title={t("general.identity")} sub={t("general.identitySub")}>
           <div className="flex items-center gap-4">
-            {f.logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={f.logo} alt="" className="size-16 shrink-0 rounded-xl border object-contain" />
-            ) : (
-              <span className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-primary text-xl font-semibold text-primary-foreground">{initials}</span>
-            )}
+            {/* v15.3: the preview is the customer logo the sidebar shows (uploaded image, or the teal fallback tile). */}
+            <CustomerLogo src={f.logo} size={64} className={cn("rounded-xl", f.logo && "border")} />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-sm text-foreground">{t("general.logo")}</span>
               <span className="text-xs text-muted-foreground">{t("general.logoHint")}</span>
@@ -126,7 +117,7 @@ export function GeneralPage() {
           </div>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
             <Field label={t(lang === "ar" ? "general.nameAr" : "general.nameEn")} required helper={t(lang === "ar" ? "general.nameArHint" : "general.nameEnHint")} error={e("name")}>
-              <Input value={f.name[lang]} onChange={(ev) => set("name", { ...f.name, [lang]: ev.target.value })} />
+              <Input value={f.name[lang]} placeholder={lang === "ar" ? ORG_DEFAULT.name.ar : ORG_DEFAULT.name.en} onChange={(ev) => set("name", { ...f.name, [lang]: ev.target.value })} />
             </Field>
             <Field label={t("general.short")} helper={t("general.shortHint")} error={e("short")}>
               <Input value={f.short[lang]} onChange={(ev) => set("short", { ...f.short, [lang]: ev.target.value })} />

@@ -70,7 +70,7 @@
       "total": "الأسرّة",
       "rate": "نسبة الإشغال"
     },
-    "pdfBrand": "النظام الطبي · الفرع الرئيسي",
+    "pdfBrand": "{tenant} · الفرع الرئيسي",
     "pdfTitle": "ملخص لوحة التحكم",
     "pdfMeta": "{date} · آخر تحديث {time}",
     "downloadedText": "{count, plural, one {انحفظ قسم واحد} two {انحفظ قسمين} other {انحفظت # أقسام}} كملف {format}."

@@ -10,6 +10,9 @@ import { activeTab, visibleModules, moduleHome, moduleTabs } from "@/lib/modules
 import { NAV_BADGES, SESSION_USER } from "@/lib/mock/shell"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { CustomerLogo } from "@/components/brand/customer-logo"
+import { NabdiLogo } from "@/components/brand/nabdi-logo"
+import { tenant, tenantName } from "@/lib/tenant"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useNav } from "./use-shell"
@@ -23,16 +26,21 @@ import { useNav } from "./use-shell"
 export function Rail() {
   const { current, t, inSettings, inHelp } = useNav()
   const mods = visibleModules()
+  const locale = useLocale()
+  const tc = useTranslations("common")
+  const ten = tenant()
   const groups = NAV_GROUPS.map((g) => mods.filter((m) => m.group === g)).filter((g) => g.length)
 
   return (
     <div className="flex h-full flex-col items-center gap-4 px-3 pt-5 pb-4">
+      {/* v15.3: Nabdi (40 wide) stacked over the customer logo (32), gap 8. */}
       <Link
         href="/dashboard"
-        className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="flex shrink-0 flex-col items-center gap-2 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
-        <Icon name="hospital" size={20} />
-        <span className="sr-only">{useTranslations("common")("app.name")}</span>
+        <NabdiLogo height={16} alt="" />
+        <CustomerLogo src={ten.logoUrl} size={32} />
+        <span className="sr-only">{`${tc("app.name")} · ${tenantName(ten, locale)}`}</span>
       </Link>
       <nav aria-label={t("header.mainNav")} className="flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto [scrollbar-width:none]">
         {groups.map((items, i) => (

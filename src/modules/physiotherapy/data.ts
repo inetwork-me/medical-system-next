@@ -46,7 +46,7 @@ export const REPORT_EVERY = 6
 
 /** The physiotherapy letterhead on the printed progress report and home program. */
 export const PT_FACILITY = {
-  name: B("Al Noor Medical Center · Physiotherapy", "مركز النور الطبي · العلاج الطبيعي"),
+  name: B("Al Noor Hospital · Physiotherapy", "مستشفى النور · العلاج الطبيعي"),
   line: B("CBAHI accredited · Riyadh", "معتمد من سباهي · الرياض"),
   phone: "+966 11 400 2200",
   verifyUrl: "alnoor.sa/verify",

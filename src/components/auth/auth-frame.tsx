@@ -1,4 +1,8 @@
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
+
+import { CustomerLogo } from "@/components/brand/customer-logo"
+import { NabdiLogo } from "@/components/brand/nabdi-logo"
+import { TENANT_DEFAULT, tenantName } from "@/lib/tenant"
 
 import { Icon } from "@/components/ds/icon"
 import { StatusBadge } from "@/components/ds/status-badge"
@@ -32,14 +36,15 @@ export async function AuthFrame({ children }: { children: React.ReactNode }) {
   )
 }
 
+/** v15.3 · Top bar (768 / 390): Nabdi h22 · 1×24 divider · hospital logo 32 · name 15 SemiBold, gap 10. */
 async function SmallBrand() {
-  const tc = await getTranslations("common.app")
+  const locale = await getLocale()
   return (
-    <div className="flex items-center gap-2.5 lg:hidden">
-      <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-        <Icon name="hospital" size={20} />
-      </span>
-      <span className="text-lg font-semibold text-foreground">{tc("name")}</span>
+    <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
+      <NabdiLogo height={22} locale={locale} />
+      <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
+      <CustomerLogo src={TENANT_DEFAULT.logoUrl} size={32} />
+      <span className="truncate text-[15px] leading-[18px] font-semibold text-foreground">{tenantName(TENANT_DEFAULT, locale)}</span>
     </div>
   )
 }
@@ -49,7 +54,7 @@ const BARS = [18, 26, 22, 34, 30, 40, 46]
 
 async function BrandPanel() {
   const t = await getTranslations("auth.brand")
-  const tc = await getTranslations("common.app")
+  const locale = await getLocale()
   const features = [
     ["profile-2user", t("feature1")],
     ["calendar-tick", t("feature2")],
@@ -57,11 +62,14 @@ async function BrandPanel() {
   ] as const
   return (
     <aside className="sticky top-0 hidden h-dvh w-155 shrink-0 flex-col justify-between overflow-hidden bg-primary p-14 text-primary-foreground lg:flex">
+      {/* v15.3 · Nabdi on a white pill (padding 10/6, radius 8) · divider (white 35%) · hospital logo 32 · name 15 SemiBold. */}
       <div className="flex items-center gap-2.5">
-        <span className="flex size-10 items-center justify-center rounded-lg bg-primary-foreground text-primary">
-          <Icon name="hospital" size={22} />
+        <span className="flex shrink-0 rounded-lg bg-white px-2.5 py-1.5">
+          <NabdiLogo height={22} variant="light" locale={locale} />
         </span>
-        <span className="text-lg font-semibold">{tc("name")}</span>
+        <span aria-hidden className="h-6 w-px shrink-0 bg-white/35" />
+        <CustomerLogo src={TENANT_DEFAULT.logoUrl} size={32} />
+        <span className="truncate text-[15px] leading-[18px] font-semibold">{tenantName(TENANT_DEFAULT, locale)}</span>
       </div>
       <div className="flex flex-col gap-5">
         <p className="text-3xl font-semibold tracking-tight">{t("pitch")}</p>

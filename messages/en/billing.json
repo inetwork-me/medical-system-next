@@ -1445,7 +1445,7 @@
     "readyToastText": "{file} · saved to Downloads",
     "failed": "Couldn't make the file",
     "failedText": "Nothing was saved. Try again.",
-    "pdfNote": "{n, plural, one {1 row} other {# rows}} · exported from the Medical System",
+    "pdfNote": "{n, plural, one {1 row} other {# rows}} · exported from Nabdi",
     "filterName": {
       "invoices": {
         "all": "All",

@@ -4,6 +4,7 @@ import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
 import { bi } from "@/lib/mock/bi"
+import { tenant, tenantName } from "@/lib/tenant"
 import { csvBlob, saveBlob, xlsxBlob } from "@/lib/export/files"
 import { pdfDocument } from "@/lib/export/pdf"
 import { useDates } from "@/i18n/dates"
@@ -70,7 +71,7 @@ export function ExportDialog({
       else {
         const blob = await pdfDocument(
           [
-            { kind: "brand", title: tx("pdfBrand"), subtitle: rangeLabel },
+            { kind: "brand", title: tx("pdfBrand", { tenant: tenantName(tenant(), locale) }), subtitle: rangeLabel },
             { kind: "title", text: tx("pdfTitle") },
             { kind: "meta", text: tx("description", { range: rangeLabel, count: list.length }) },
             { kind: "table", head, rows, weights: [1.1, 1.1, 0.6, 1.6, 1.6, 1.1, 1.3, 0.9, 1] },

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import pkg from "./package.json";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -11,6 +12,8 @@ const nextConfig: NextConfig = {
   // request locale dynamically, and the app runs on mock data. Revisit when a real backend lands.
   // The floating dev-tools bubble sits on top of the bottom nav / RTL "More" tab; keep it off.
   devIndicators: false,
+  // v15.3: Settings › Plan › About Nabdi reads the version from package.json.
+  env: { NEXT_PUBLIC_APP_VERSION: pkg.version },
   turbopack: {
     rules: {
       "*.css": {

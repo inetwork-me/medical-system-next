@@ -11,6 +11,9 @@ import { bi } from "@/lib/mock/bi"
 import { NAV_BADGES, SESSION_USER } from "@/lib/mock/shell"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { CustomerLogo } from "@/components/brand/customer-logo"
+import { NabdiLogo } from "@/components/brand/nabdi-logo"
+import { tenant, tenantName } from "@/lib/tenant"
 import { useNav } from "./use-shell"
 
 /**
@@ -50,18 +53,26 @@ export function SidebarPanel({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
+/**
+ * v15.3 · Brand lockup (frame "Brand", gap 8, from the leading edge): Nabdi logo h20 · 1×24 divider · customer logo 28 ·
+ * hospital name 13/16 SemiBold, 2 lines max then an ellipsis. The Nabdi logo never shrinks; RTL mirrors it (Nabdi rightmost).
+ */
 function Brand({ onNavigate }: { onNavigate?: () => void }) {
+  const locale = useLocale()
   const tc = useTranslations("common")
+  const ten = tenant()
+  const name = tenantName(ten, locale)
   return (
     <Link
       href="/dashboard"
       onClick={onNavigate}
-      className="flex items-center gap-2.5 rounded-md px-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      aria-label={`${tc("app.name")} · ${name}`}
+      className="flex min-h-8 items-center gap-2 rounded-md px-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-        <Icon name="hospital" size={18} />
-      </span>
-      <span className="truncate text-lg font-semibold text-foreground">{tc("app.name")}</span>
+      <NabdiLogo height={20} alt="" />
+      <span aria-hidden className="h-6 w-px shrink-0 bg-sidebar-border" />
+      <CustomerLogo src={ten.logoUrl} size={28} />
+      <span className="line-clamp-2 min-w-0 flex-1 text-[13px] leading-4 font-semibold break-words text-foreground">{name}</span>
     </Link>
   )
 }

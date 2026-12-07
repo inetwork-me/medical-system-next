@@ -39,12 +39,12 @@ const BALANCE: Record<string, number> = { "004891": 180 }
 const FIRST_NAME = "{first_name}"
 const TEMPLATES: Record<"flu" | "follow" | "none", Bi> = {
   flu: {
-    en: `Hi ${FIRST_NAME}, flu vaccines are now available at Al Noor Medical Center. Book from the app or call 920 000 123.`,
-    ar: `هلا ${FIRST_NAME}، لقاح الإنفلونزا صار متوفر في مركز النور الطبي. احجز من التطبيق أو كلمنا على 920 000 123.`,
+    en: `Hi ${FIRST_NAME}, flu vaccines are now available at Al Noor Hospital. Book from the app or call 920 000 123.`,
+    ar: `هلا ${FIRST_NAME}، لقاح الإنفلونزا صار متوفر في مستشفى النور. احجز من التطبيق أو كلمنا على 920 000 123.`,
   },
   follow: {
-    en: `Hi ${FIRST_NAME}, it's time for your follow-up visit at Al Noor Medical Center. Book from the app or call 920 000 123.`,
-    ar: `هلا ${FIRST_NAME}، جا وقت موعد المتابعة في مركز النور الطبي. احجز من التطبيق أو كلمنا على 920 000 123.`,
+    en: `Hi ${FIRST_NAME}, it's time for your follow-up visit at Al Noor Hospital. Book from the app or call 920 000 123.`,
+    ar: `هلا ${FIRST_NAME}، جا وقت موعد المتابعة في مستشفى النور. احجز من التطبيق أو كلمنا على 920 000 123.`,
   },
   none: { en: "", ar: "" },
 }

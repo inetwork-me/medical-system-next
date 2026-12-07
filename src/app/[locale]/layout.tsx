@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { Providers } from "@/components/providers";
 import { dirOf, routing } from "@/i18n/routing";
 import { inter, plexArabic } from "@/lib/fonts";
+import { TENANT_DEFAULT, tenantShort } from "@/lib/tenant";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -18,8 +19,11 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   await setLocaleFrom(params)
   const { locale } = await params;
-  const t = await getTranslations({ locale: hasLocale(routing.locales, locale) ? locale : "en", namespace: "common" });
-  return { title: { default: t("app.name"), template: `%s · ${t("app.name")}` } };
+  const loc = hasLocale(routing.locales, locale) ? locale : "en";
+  const t = await getTranslations({ locale: loc, namespace: "common" });
+  // v15.3: "{page} · Nabdi · {tenant short name}", e.g. "Billing · Nabdi · Al Noor".
+  const brand = `${t("app.name")} · ${tenantShort(TENANT_DEFAULT, loc)}`;
+  return { title: { default: brand, template: `%s · ${brand}` } };
 }
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {

@@ -115,7 +115,7 @@ export type ApiSlots = {
     minutes: number
     slot_minutes: number
     unavailable:
-      null | "clinic_closed" | "doctor_not_working" | "doctor_on_leave"
+      null | "clinic_closed" | "doctor_not_working" | "doctor_on_leave" | "too_far"
     slots: { time: string; minute: number; state: ApiSlotState }[]
   }
 }

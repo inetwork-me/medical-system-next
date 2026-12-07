@@ -90,11 +90,12 @@
       "waiting": "ينتظرون الحين",
       "completed": "مكتملة",
       "noShow": "ما حضروا",
-      "vsLastMonday": "عن الاثنين اللي فات",
       "avgWait": "متوسط الانتظار",
       "ofToday": "من اليوم",
       "thisWeek": "هالأسبوع",
-      "minutes": "{n} دقيقة"
+      "minutes": "{n} دقيقة",
+      "vsLastWeekday": "مقارنة بـ{weekday} الماضي",
+      "vsLastMonday": "عن الاثنين اللي فات"
     },
     "title": "مواعيد اليوم",
     "subtitle": "{date} · {count, plural, one {موعد واحد} two {موعدين} few {# مواعيد} many {# موعد} other {# موعد}}",
@@ -154,7 +155,16 @@
       "undo": "تراجع",
       "undone": "تم التراجع",
       "undoneText": "رجع {name} لحالة {status}."
-    }
+    },
+    "loadFailed": "تعذر تحميل مواعيد اليوم",
+    "loadFailedText": "تأكد من الاتصال وحاول مرة ثانية. ما تغير شيء.",
+    "exportTooMany": "المواعيد أكثر من أن تُصدَّر مرة وحدة",
+    "exportTooManyText": "اختر حالة من الأزرار لتصدير عدد أقل.",
+    "actionFailed": "تعذر تحديث الموعد",
+    "actionFailedText": "ما تغير شيء. حاول مرة ثانية.",
+    "actionStale": "أحد غيّر هذا الموعد قبلك. تم تحديث القائمة.",
+    "undoFailed": "تعذر التراجع عن التغيير",
+    "undoFailedText": "التراجع ممكن لمدة دقيقتين فقط، وبشرط ما يغيّر أحد الموعد بعده."
   },
   "waiting": {
     "columns": {
@@ -234,7 +244,13 @@
       "balance": "عليه {n} ر.س",
       "change": "غيّر المريض",
       "notRegistered": "مو مسجّل؟ أضف مريض جديد",
-      "required": "اختر المريض أول"
+      "required": "اختر المريض أول",
+      "searching": "جارٍ البحث عن المرضى…",
+      "searchFailed": "تعذّر البحث عن المرضى.",
+      "retry": "حاول مرة أخرى",
+      "metaMrn": "رقم الملف {mrn}",
+      "balanceLabel": "الرصيد",
+      "otherBranch": "مسجل في {branch}"
     },
     "service": {
       "title": "الخدمة",
@@ -245,7 +261,9 @@
       "serviceOption": "{name} · {n} دقيقة · {fee} ر.س",
       "visitType": "نوع الزيارة",
       "inPerson": "حضوري",
-      "telehealth": "عن بُعد"
+      "telehealth": "عن بُعد",
+      "noDoctors": "لا يوجد طبيب متاح للحجز في هذا الفرع.",
+      "loadFailed": "تعذّر تحميل الخدمات."
     },
     "when": {
       "title": "اليوم والوقت",
@@ -263,7 +281,13 @@
       "doubleBookText": "يحتاج سبب وينحفظ في السجل",
       "reason": "سبب الحجز فوق موعد",
       "reasonPlaceholder": "مثلاً: حرارة عالية وما يقدر ينتظر",
-      "reasonRequired": "اكتب السبب"
+      "reasonRequired": "اكتب السبب",
+      "loading": "جارٍ تحميل المواعيد",
+      "loadFailed": "تعذّر تحميل المواعيد المتاحة.",
+      "retry": "حاول مرة أخرى",
+      "closedDay": "العيادة مغلقة في هذا اليوم.",
+      "taken": "تم حجز هذا الموعد للتو من قبل شخص آخر. اختر موعدًا آخر.",
+      "tooFar": "لا تقبل العيادة الحجز لموعد بعيد إلى هذا الحد."
     },
     "reminders": {
       "title": "التذكير والملاحظات",
@@ -290,11 +314,21 @@
       "insured": "{plan} · يدفع {n} ر.س",
       "selfPay": "على حسابه",
       "conflict": "فيه تعارض بالوقت، اختر وقت ثاني",
-      "book": "احجز الموعد"
+      "book": "احجز الموعد",
+      "insuredUnknown": "{plan} · يدفع المريض: {na}"
     },
     "booked": "انحجز الموعد",
     "bookedText": "{name} · {date} · {time} · {doctor}. {reminder, select, yes {التذكير مجدول.} other {بدون تذكير.}}",
-    "view": "اعرض"
+    "view": "اعرض",
+    "error": {
+      "failed": "تعذّر حجز الموعد. راجع النموذج وحاول مرة أخرى.",
+      "forbidden": "ليس لديك صلاحية حجز المواعيد.",
+      "load": "تعذّر فتح نموذج الحجز",
+      "loadText": "تحقق من اتصالك وحاول مرة أخرى.",
+      "retry": "حاول مرة أخرى"
+    },
+    "noAccess": "لا يمكنك حجز المواعيد",
+    "noAccessText": "اطلب من المسؤول إذا احتجت إلى ذلك."
   },
   "ov": {
     "close": "إغلاق",

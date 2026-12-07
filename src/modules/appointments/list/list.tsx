@@ -19,7 +19,9 @@ import { Button } from "@/components/ui/button"
 import { STATUS_TONE } from "../calendar/agenda"
 import { ExportDialog } from "../calendar/export"
 import { DOCTORS, doctorById, hhmm, TODAY, type ApptStatus } from "../data"
+import { useAuthMode } from "@/components/shell/session"
 import { AppointmentsFrame } from "../frame"
+import { LiveAppointmentsList } from "./live-list"
 import { useApptOverlay } from "../overlays"
 import { useAppointmentActions, useAppointmentsOn, type LiveAppointment } from "../store"
 
@@ -33,7 +35,7 @@ const PAGE = 10
  * Wide card: table (Time · Patient · Doctor & clinic · Type · Reminder · Status · ⋯). Narrow (tablet, mobile):
  * compact rows; tapping a row opens its actions (bottom sheet on mobile).
  */
-export function AppointmentsList() {
+function MockAppointmentsList() {
   const t = useTranslations("appointments.list")
   const dates = useDates()
   const list = useAppointmentsOn()(TODAY)
@@ -350,4 +352,10 @@ function RowMenu({ a, trigger }: { a: LiveAppointment; trigger: React.ReactEleme
     ],
   ]
   return <ActionMenu title={x.name} description={`${x.time} · ${x.doctor}`} align="end" width="w-56" trigger={trigger} groups={items.filter((g) => g.some(Boolean))} />
+}
+
+/** Appointments · List: the API when signed in to a real tenant, the sample data in the static and sample builds. */
+export function AppointmentsList() {
+  const live = useAuthMode() === "api"
+  return live ? <LiveAppointmentsList /> : <MockAppointmentsList />
 }

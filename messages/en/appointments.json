@@ -90,11 +90,12 @@
       "waiting": "Waiting now",
       "completed": "Completed",
       "noShow": "No-show",
-      "vsLastMonday": "vs last Monday",
       "avgWait": "average wait",
       "ofToday": "of today",
       "thisWeek": "this week",
-      "minutes": "{n} min"
+      "minutes": "{n} min",
+      "vsLastWeekday": "vs last {weekday}",
+      "vsLastMonday": "vs last Monday"
     },
     "title": "Today's appointments",
     "subtitle": "{date} · {count, plural, one {1 appointment} other {# appointments}}",
@@ -154,7 +155,16 @@
       "undo": "Undo",
       "undone": "Change undone",
       "undoneText": "{name} is back to {status}."
-    }
+    },
+    "loadFailed": "Couldn't load today's appointments",
+    "loadFailedText": "Check your connection and try again. Nothing was changed.",
+    "exportTooMany": "Too many appointments for one export",
+    "exportTooManyText": "Pick a status chip to export fewer rows.",
+    "actionFailed": "Couldn't update the appointment",
+    "actionFailedText": "Nothing was changed. Try again.",
+    "actionStale": "Someone changed this appointment first. The list was refreshed.",
+    "undoFailed": "Couldn't undo the change",
+    "undoFailedText": "It can only be undone for two minutes, and only if nobody changed the appointment since."
   },
   "waiting": {
     "columns": {
@@ -234,7 +244,13 @@
       "balance": "Balance SAR {n}",
       "change": "Change patient",
       "notRegistered": "Not registered? Add a new patient",
-      "required": "Pick the patient first"
+      "required": "Pick the patient first",
+      "searching": "Searching patients…",
+      "searchFailed": "Couldn't search patients.",
+      "retry": "Try again",
+      "metaMrn": "MRN {mrn}",
+      "balanceLabel": "Balance",
+      "otherBranch": "Registered at {branch}"
     },
     "service": {
       "title": "Service",
@@ -245,7 +261,9 @@
       "serviceOption": "{name} · {n} min · SAR {fee}",
       "visitType": "Visit type",
       "inPerson": "In person",
-      "telehealth": "Telehealth"
+      "telehealth": "Telehealth",
+      "noDoctors": "No doctor is open for booking in this branch.",
+      "loadFailed": "Couldn't load the services."
     },
     "when": {
       "title": "Date & time",
@@ -263,7 +281,13 @@
       "doubleBookText": "Needs a reason and is logged",
       "reason": "Reason for double-booking",
       "reasonPlaceholder": "e.g. high fever, can't wait",
-      "reasonRequired": "Write the reason"
+      "reasonRequired": "Write the reason",
+      "loading": "Loading times",
+      "loadFailed": "Couldn't load the available times.",
+      "retry": "Try again",
+      "closedDay": "The clinic is closed on this day.",
+      "taken": "That time was just taken by someone else. Pick another time.",
+      "tooFar": "The clinic does not book this far ahead yet."
     },
     "reminders": {
       "title": "Reminders & notes",
@@ -290,11 +314,21 @@
       "insured": "{plan} · patient pays SAR {n}",
       "selfPay": "Self-pay",
       "conflict": "Time conflict — choose another slot",
-      "book": "Book appointment"
+      "book": "Book appointment",
+      "insuredUnknown": "{plan} · patient pays: {na}"
     },
     "booked": "Appointment booked",
     "bookedText": "{name} · {date} · {time} · {doctor}. {reminder, select, yes {Reminder scheduled.} other {No reminder.}}",
-    "view": "View"
+    "view": "View",
+    "error": {
+      "failed": "Couldn't book the appointment. Check the form and try again.",
+      "forbidden": "You don't have access to book appointments.",
+      "load": "Couldn't open the booking form",
+      "loadText": "Check your connection and try again.",
+      "retry": "Try again"
+    },
+    "noAccess": "You can't book appointments",
+    "noAccessText": "Ask your admin if you need it."
   },
   "ov": {
     "close": "Close",

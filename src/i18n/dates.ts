@@ -51,6 +51,8 @@ export function dateFormatter(locale: string) {
       const dm = (d: Date) => fmt({ day: "numeric", month: locale === "ar" ? "long" : "short" }).format(d)
       return `${dm(x)}${sep}${dm(y)} ${y.getUTCFullYear()}`
     },
+    /** Monday */
+    weekdayLong: (d: Date | string) => fmt({ weekday: "long" }).format(toDate(d)),
     /** Mon (week strips, column heads) */
     weekdayShort: (d: Date | string) => fmt({ weekday: "short" }).format(toDate(d)),
     /** 1 – 15 Nov 2026 */

@@ -138,10 +138,14 @@ function SheetBodyContent({ patient: p, d }: { patient: ListPatient; d: SheetDet
           </IfCan>
           <IfModule id="appointments">
             {live ? (
-              <Pending>
-                <Icon name="calendar-add" size={16} />
-                {t("sheet.book")}
-              </Pending>
+              <IfCan module="appointments" action="create">
+                <Button size="sm" asChild>
+                  <Link href={`/appointments/new?patient=${encodeURIComponent(p.mrn)}`}>
+                    <Icon name="calendar-add" size={16} />
+                    {t("sheet.book")}
+                  </Link>
+                </Button>
+              </IfCan>
             ) : (
               <Button size="sm" asChild>
                 <Link href={patientHref(p.id, undefined, { action: "book" })}>

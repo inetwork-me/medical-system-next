@@ -23,6 +23,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { toggleTag, usePatientsStore } from "../store"
 import { notifyPatientsChanged, type ListPatient } from "./source"
 
+/** Book visit on the real session opens New appointment with the patient filled in (APT-03). */
+const bookHref = (mrn: string) => `/appointments/new?patient=${encodeURIComponent(mrn)}`
+
 const REASONS: Record<string, BanReason> = { noShows: "no_shows", unpaid: "unpaid", abusive: "abusive", other: "other" }
 
 /** A row of a menu that waits for a page or module that is not on the API yet: shown, switched off, with the D49 label. */
@@ -68,7 +71,7 @@ export function RowActions({ patient, trigger }: { patient: ListPatient; trigger
             can("patients", "edit") && { key: "edit", icon: "edit-2", label: t("rowMenu.edit"), href: patientHref(patient.id, "edit") },
             isModuleEnabled("appointments") &&
               (live
-                ? { key: "book", icon: "calendar-add", label: <NotYetLabel>{t("rowMenu.book")}</NotYetLabel>, disabled: true }
+                ? can("appointments", "create") && { key: "book", icon: "calendar-add", label: t("rowMenu.book"), href: bookHref(patient.mrn) }
                 : { key: "book", icon: "calendar-add", label: t("rowMenu.book"), href: patientHref(patient.id, undefined, { action: "book" }) }),
           ],
           [

@@ -1,18 +1,18 @@
-"use client";
+"use client"
 
-import * as React from "react";
-import { useLocale, useTranslations } from "next-intl";
+import * as React from "react"
+import { useLocale, useTranslations } from "next-intl"
 
-import { cn } from "@/lib/utils";
-import { bi } from "@/lib/mock/bi";
-import { useDates } from "@/i18n/dates";
-import { EmptyState } from "@/components/ds/states";
-import { StatusBadge, type StatusTone } from "@/components/ds/status-badge";
-import { Button } from "@/components/ui/button";
-import { addDays, hhmm, isClosed, weekStart, type ApptStatus } from "../data";
-import { useCalendarContext, type CalAppt } from "./data";
-import { useCalOverlay } from "./overlays";
-import { CalendarError, CalendarLoading } from "./status";
+import { cn } from "@/lib/utils"
+import { bi } from "@/lib/mock/bi"
+import { useDates } from "@/i18n/dates"
+import { EmptyState } from "@/components/ds/states"
+import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
+import { Button } from "@/components/ui/button"
+import { addDays, hhmm, isClosed, weekStart, type ApptStatus } from "../data"
+import { useCalendarContext, type CalAppt } from "./data"
+import { useCalOverlay } from "./overlays"
+import { CalendarError, CalendarLoading } from "./status"
 
 export const STATUS_TONE: Record<ApptStatus, StatusTone> = {
   booked: "neutral",
@@ -22,9 +22,9 @@ export const STATUS_TONE: Record<ApptStatus, StatusTone> = {
   completed: "success",
   noShow: "destructive",
   cancelled: "neutral",
-};
+}
 
-const FIRST = 11;
+const FIRST = 11
 
 /**
  * Mobile · Calendar · Day (design · Widget / Appt · Agenda): week strip (Sun–Sat, Friday dimmed) + one card per
@@ -35,27 +35,27 @@ export function Agenda({
   date,
   onPick,
 }: {
-  date: string;
-  onPick: (d: string) => void;
+  date: string
+  onPick: (d: string) => void
 }) {
-  const t = useTranslations("appointments.calendar");
-  const dates = useDates();
-  const [more, setMore] = React.useState(false);
-  const [earlier, setEarlier] = React.useState(false);
+  const t = useTranslations("appointments.calendar")
+  const dates = useDates()
+  const [more, setMore] = React.useState(false)
+  const [earlier, setEarlier] = React.useState(false)
 
   const { rowsOn, shown, rowsState, doctorsState, clock } =
-    useCalendarContext();
-  const all = rowsOn(date).filter((a) => shown.some((d) => d.id === a.doctor));
-  const today = date === clock.today;
+    useCalendarContext()
+  const all = rowsOn(date).filter((a) => shown.some((d) => d.id === a.doctor))
+  const today = date === clock.today
   // Today: visits already over (completed / no-show) are folded away above the list.
   const done = today
     ? all.filter((a) => a.status === "completed" || a.status === "noShow")
-    : [];
-  const rest = all.filter((a) => !done.includes(a));
-  const visible = more ? rest : rest.slice(0, FIRST);
-  const hidden = rest.length - visible.length;
-  const nowAt = today ? visible.findIndex((a) => a.start > clock.nowMin) : -1;
-  const sunday = weekStart(date);
+    : []
+  const rest = all.filter((a) => !done.includes(a))
+  const visible = more ? rest : rest.slice(0, FIRST)
+  const hidden = rest.length - visible.length
+  const nowAt = today ? visible.findIndex((a) => a.start > clock.nowMin) : -1
+  const sunday = weekStart(date)
 
   return (
     <div className="flex flex-col gap-3">
@@ -65,8 +65,8 @@ export function Agenda({
         className="flex gap-1.5"
       >
         {Array.from({ length: 7 }, (_, i) => addDays(sunday, i)).map((d) => {
-          const on = d === date;
-          const closed = isClosed(d);
+          const on = d === date
+          const closed = isClosed(d)
           return (
             <button
               key={d}
@@ -101,7 +101,7 @@ export function Agenda({
                 {Number(d.slice(8, 10))}
               </span>
             </button>
-          );
+          )
         })}
       </div>
 
@@ -159,12 +159,12 @@ export function Agenda({
         </>
       )}
     </div>
-  );
+  )
 }
 
 function NowDivider() {
-  const t = useTranslations("appointments.calendar");
-  const { clock } = useCalendarContext();
+  const t = useTranslations("appointments.calendar")
+  const { clock } = useCalendarContext()
   return (
     <li
       aria-label={t("nowLine", { time: clock.nowLabel })}
@@ -173,15 +173,15 @@ function NowDivider() {
       <span className="tabular-nums">{t("now", { time: clock.nowLabel })}</span>
       <span aria-hidden className="h-px flex-1 bg-destructive" />
     </li>
-  );
+  )
 }
 
 function Item({ a }: { a: CalAppt }) {
-  const t = useTranslations("appointments");
-  const overlay = useCalOverlay();
-  const locale = useLocale();
-  const { doctors } = useCalendarContext();
-  const doc = doctors.find((d) => d.id === a.doctor);
+  const t = useTranslations("appointments")
+  const overlay = useCalOverlay()
+  const locale = useLocale()
+  const { doctors } = useCalendarContext()
+  const doc = doctors.find((d) => d.id === a.doctor)
   return (
     <li>
       <button
@@ -221,5 +221,5 @@ function Item({ a }: { a: CalAppt }) {
         </span>
       </button>
     </li>
-  );
+  )
 }

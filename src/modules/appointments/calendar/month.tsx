@@ -1,14 +1,14 @@
-"use client";
+"use client"
 
-import * as React from "react";
-import { useTranslations } from "next-intl";
+import * as React from "react"
+import { useTranslations } from "next-intl"
 
-import { cn } from "@/lib/utils";
-import { useDates } from "@/i18n/dates";
-import { StatusBadge } from "@/components/ds/status-badge";
-import { ALMOST_FULL, monthCells } from "../data";
-import { useCalendarContext } from "./data";
-import { CalendarError, CalendarLoading } from "./status";
+import { cn } from "@/lib/utils"
+import { useDates } from "@/i18n/dates"
+import { StatusBadge } from "@/components/ds/status-badge"
+import { ALMOST_FULL, monthCells } from "../data"
+import { useCalendarContext } from "./data"
+import { CalendarError, CalendarLoading } from "./status"
 
 /**
  * Calendar · Month (design · Widget / Appt · Month): Sunday-first grid. md+: date + "n appts" chip (muted for past
@@ -19,19 +19,19 @@ export function MonthGrid({
   date,
   onOpenDay,
 }: {
-  date: string;
-  onOpenDay: (d: string) => void;
+  date: string
+  onOpenDay: (d: string) => void
 }) {
-  const t = useTranslations("appointments.calendar");
-  const dates = useDates();
-  const cells = monthCells(date);
-  const month = date.slice(0, 7);
-  const weekdays = t("weekdaysMini").split(",");
-  const heads = cells.slice(0, 7).map((d) => dates.weekdayShort(d));
-  const { days, daysState } = useCalendarContext();
-  if (daysState.error) return <CalendarError onRetry={daysState.reload} />;
-  if (daysState.loading) return <CalendarLoading className="min-h-120" />;
-  const byDay = new Map(days.map((d) => [d.date, d]));
+  const t = useTranslations("appointments.calendar")
+  const dates = useDates()
+  const cells = monthCells(date)
+  const month = date.slice(0, 7)
+  const weekdays = t("weekdaysMini").split(",")
+  const heads = cells.slice(0, 7).map((d) => dates.weekdayShort(d))
+  const { days, daysState } = useCalendarContext()
+  if (daysState.error) return <CalendarError onRetry={daysState.reload} />
+  if (daysState.loading) return <CalendarLoading className="min-h-120" />
+  const byDay = new Map(days.map((d) => [d.date, d]))
 
   return (
     <div className="min-w-0 overflow-hidden rounded-xl border bg-card">
@@ -67,7 +67,7 @@ export function MonthGrid({
         ))}
       </div>
     </div>
-  );
+  )
 }
 
 function Cell({
@@ -76,27 +76,27 @@ function Cell({
   info,
   onOpen,
 }: {
-  day: string;
-  out: boolean;
-  info?: { count: number; closed: boolean };
-  onOpen: () => void;
+  day: string
+  out: boolean
+  info?: { count: number; closed: boolean }
+  onOpen: () => void
 }) {
-  const t = useTranslations("appointments.calendar");
-  const dates = useDates();
-  const { clock } = useCalendarContext();
-  const closed = info?.closed ?? false;
-  const today = day === clock.today;
-  const past = day < clock.today;
-  const count = out || closed ? 0 : (info?.count ?? 0);
-  const dots = count >= 30 ? 3 : count >= 15 ? 2 : count > 0 ? 1 : 0;
-  const n = Number(day.slice(8, 10));
+  const t = useTranslations("appointments.calendar")
+  const dates = useDates()
+  const { clock } = useCalendarContext()
+  const closed = info?.closed ?? false
+  const today = day === clock.today
+  const past = day < clock.today
+  const count = out || closed ? 0 : (info?.count ?? 0)
+  const dots = count >= 30 ? 3 : count >= 15 ? 2 : count > 0 ? 1 : 0
+  const n = Number(day.slice(8, 10))
   const label = [
     dates.full(day),
     closed ? t("closed") : t("apptsFull", { count }),
     count >= ALMOST_FULL && t("almostFull"),
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(" · ")
 
   return (
     <div
@@ -175,5 +175,5 @@ function Cell({
         )}
       </button>
     </div>
-  );
+  )
 }

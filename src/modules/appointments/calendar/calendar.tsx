@@ -1,25 +1,25 @@
-"use client";
+"use client"
 
-import * as React from "react";
-import { useLocale, useTranslations } from "next-intl";
+import * as React from "react"
+import { useLocale, useTranslations } from "next-intl"
 
-import { cn } from "@/lib/utils";
-import { bi } from "@/lib/mock/bi";
-import { useDates } from "@/i18n/dates";
-import { Icon } from "@/components/ds/icon";
-import { EmptyState } from "@/components/ds/states";
-import { Button } from "@/components/ui/button";
-import { AppointmentsFrame } from "../frame";
-import { useIsMobile } from "@/hooks/use-media-query";
-import { addDays, addMonths, monthCells, weekStart } from "../data";
-import { Agenda } from "./agenda";
-import { DayBoard, WeekBoard, weekDays } from "./boards";
-import { CalendarDataContext, useCalendarData } from "./data";
-import { CalendarExportDialog } from "./calendar-export";
-import { MonthGrid } from "./month";
-import { SidePanel } from "./side-panel";
+import { cn } from "@/lib/utils"
+import { bi } from "@/lib/mock/bi"
+import { useDates } from "@/i18n/dates"
+import { Icon } from "@/components/ds/icon"
+import { EmptyState } from "@/components/ds/states"
+import { Button } from "@/components/ui/button"
+import { AppointmentsFrame } from "../frame"
+import { useIsMobile } from "@/hooks/use-media-query"
+import { addDays, addMonths, monthCells, weekStart } from "../data"
+import { Agenda } from "./agenda"
+import { DayBoard, WeekBoard, weekDays } from "./boards"
+import { CalendarDataContext, useCalendarData } from "./data"
+import { CalendarExportDialog } from "./calendar-export"
+import { MonthGrid } from "./month"
+import { SidePanel } from "./side-panel"
 
-import type { CalendarView } from "./params";
+import type { CalendarView } from "./params"
 
 /**
  * Appointments · Calendar (Day / Week / Month · 1440 / 768 / 390).
@@ -32,45 +32,45 @@ export function CalendarScreen({
   initialView,
   initialDate,
 }: {
-  initialView: CalendarView;
-  initialDate: string;
+  initialView: CalendarView
+  initialDate: string
 }) {
-  const t = useTranslations("appointments.calendar");
-  const locale = useLocale();
-  const dates = useDates();
-  const [view, setView] = React.useState<CalendarView>(initialView);
-  const [date, setDate] = React.useState(initialDate);
+  const t = useTranslations("appointments.calendar")
+  const locale = useLocale()
+  const dates = useDates()
+  const [view, setView] = React.useState<CalendarView>(initialView)
+  const [date, setDate] = React.useState(initialDate)
   // Doctors the user unticked in the side panel; the rows stay, so ticking again needs no request.
-  const [hidden, setHidden] = React.useState<number[]>([]);
-  const [exporting, setExporting] = React.useState(false);
-  const mobile = useIsMobile();
+  const [hidden, setHidden] = React.useState<number[]>([])
+  const [exporting, setExporting] = React.useState(false)
+  const mobile = useIsMobile()
 
   // Mobile has no Week view: ?view=week shows that day's agenda, so the rows read are the day's.
-  const shown = view;
+  const shown = view
   const data = useCalendarData({
     view: mobile && view === "week" ? "day" : view,
     date,
     hidden,
-  });
-  const { today } = data.clock;
-  const doctors = data.shown;
+  })
+  const { today } = data.clock
+  const doctors = data.shown
 
   React.useEffect(() => {
-    const q = new URLSearchParams(window.location.search);
-    if (view === "day") q.delete("view");
-    else q.set("view", view);
-    if (date === today) q.delete("date");
-    else q.set("date", date);
-    const s = q.toString();
+    const q = new URLSearchParams(window.location.search)
+    if (view === "day") q.delete("view")
+    else q.set("view", view)
+    if (date === today) q.delete("date")
+    else q.set("date", date)
+    const s = q.toString()
     window.history.replaceState(
       null,
       "",
       `${window.location.pathname}${s ? `?${s}` : ""}`,
-    );
-  }, [view, date, today]);
+    )
+  }, [view, date, today])
 
-  const sunday = weekStart(date);
-  const weekDoctor = doctors[0];
+  const sunday = weekStart(date)
+  const weekDoctor = doctors[0]
   const step = (k: number) =>
     setDate(
       shown === "day"
@@ -78,7 +78,7 @@ export function CalendarScreen({
         : shown === "week"
           ? addDays(date, 7 * k)
           : addMonths(date, k),
-    );
+    )
   const title =
     shown === "day"
       ? dates.full(date)
@@ -89,44 +89,55 @@ export function CalendarScreen({
               doctor: bi(weekDoctor.name, locale),
             })
           : dates.dayRange(sunday, addDays(sunday, 4))
-        : dates.monthLong(date);
+        : dates.monthLong(date)
 
   // Export covers what's on screen.
-  const month = monthCells(date).filter((d) => d.startsWith(date.slice(0, 7)));
+  const month = monthCells(date).filter((d) => d.startsWith(date.slice(0, 7)))
   const exportFrom =
-    shown === "day" ? date : shown === "week" ? sunday : month[0];
+    shown === "day" ? date : shown === "week" ? sunday : month[0]
   const exportTo =
     shown === "day"
       ? date
       : shown === "week"
         ? weekDays(sunday)[4]
-        : month[month.length - 1];
+        : month[month.length - 1]
   const exportDoctors = (
     shown === "week" ? (weekDoctor ? [weekDoctor] : []) : doctors
-  ).map((d) => d.id);
+  ).map((d) => d.id)
+  // The count the export dialog shows comes from what is already loaded: the rows of the range, or the month's day counts.
+  const rangeLoaded =
+    data.range?.from === exportFrom && data.range?.to === exportTo
+  const exportCount =
+    shown === "month"
+      ? doctors.length === data.doctors.length && !data.daysState.loading
+        ? data.days.reduce((n, d) => n + d.count, 0)
+        : null
+      : rangeLoaded && !data.rowsState.loading
+        ? data.rows.filter((r) => exportDoctors.includes(r.doctor)).length
+        : null
   const rangeLabel =
     shown === "day"
       ? dates.full(date)
       : shown === "week"
         ? dates.dayRange(sunday, addDays(sunday, 4))
-        : dates.monthLong(date);
+        : dates.monthLong(date)
   const stem =
     shown === "month"
       ? date.slice(0, 7)
       : shown === "week"
         ? `week-${sunday}`
-        : date;
+        : date
 
   const prevLabel = {
     day: t("prevDay"),
     week: t("prevWeek"),
     month: t("prevMonth"),
-  }[shown];
+  }[shown]
   const nextLabel = {
     day: t("nextDay"),
     week: t("nextWeek"),
     month: t("nextMonth"),
-  }[shown];
+  }[shown]
 
   return (
     <CalendarDataContext.Provider value={data}>
@@ -206,8 +217,8 @@ export function CalendarScreen({
               <MonthGrid
                 date={date}
                 onOpenDay={(d) => {
-                  setDate(d);
-                  setView("day");
+                  setDate(d)
+                  setView("day")
                 }}
               />
             ) : (
@@ -235,13 +246,14 @@ export function CalendarScreen({
             from={exportFrom}
             to={exportTo}
             doctors={exportDoctors}
+            count={exportCount}
             rangeLabel={rangeLabel}
             fileStem={stem}
           />
         )}
       </AppointmentsFrame>
     </CalendarDataContext.Provider>
-  );
+  )
 }
 
 /** Day · Week · Month switch (design · View switch: muted track, active = card pill, 12 Medium). */
@@ -251,12 +263,12 @@ function ViewSwitch({
   onChange,
   className,
 }: {
-  views: CalendarView[];
-  value: CalendarView;
-  onChange: (v: CalendarView) => void;
-  className?: string;
+  views: CalendarView[]
+  value: CalendarView
+  onChange: (v: CalendarView) => void
+  className?: string
 }) {
-  const t = useTranslations("appointments.calendar");
+  const t = useTranslations("appointments.calendar")
   return (
     <div
       role="radiogroup"
@@ -279,5 +291,5 @@ function ViewSwitch({
         </button>
       ))}
     </div>
-  );
+  )
 }

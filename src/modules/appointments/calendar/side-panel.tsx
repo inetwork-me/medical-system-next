@@ -1,22 +1,22 @@
-"use client";
+"use client"
 
-import * as React from "react";
-import { useLocale, useTranslations } from "next-intl";
+import * as React from "react"
+import { useLocale, useTranslations } from "next-intl"
 
-import { cn } from "@/lib/utils";
-import { bi } from "@/lib/mock/bi";
-import { useDates } from "@/i18n/dates";
-import { Icon } from "@/components/ds/icon";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils"
+import { bi } from "@/lib/mock/bi"
+import { useDates } from "@/i18n/dates"
+import { Icon } from "@/components/ds/icon"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   addMonths,
   isClosed,
   monthCells,
   STATUSES,
   type ApptStatus,
-} from "../data";
-import { useCalendarContext } from "./data";
+} from "../data"
+import { useCalendarContext } from "./data"
 
 /** Legend swatches (design · Side Panel · Status). */
 const SWATCH: Record<ApptStatus, string> = {
@@ -27,9 +27,9 @@ const SWATCH: Record<ApptStatus, string> = {
   completed: "border-success bg-success-soft",
   noShow: "border-destructive bg-destructive-soft",
   cancelled: "border-border bg-muted",
-};
+}
 
-const card = "flex flex-col rounded-xl border bg-card p-4";
+const card = "flex flex-col rounded-xl border bg-card p-4"
 
 /** Calendar side panel (xl+): mini month, doctors to show (with today's count), status legend. */
 export function SidePanel({
@@ -39,21 +39,21 @@ export function SidePanel({
   onHidden,
   className,
 }: {
-  date: string;
-  onPick: (d: string) => void;
+  date: string
+  onPick: (d: string) => void
   /** Doctors the user unticked: the rows are kept, so ticking again needs no request. */
-  hidden: number[];
-  onHidden: (ids: number[]) => void;
-  className?: string;
+  hidden: number[]
+  onHidden: (ids: number[]) => void
+  className?: string
 }) {
-  const t = useTranslations("appointments");
-  const tc = useTranslations("common.availability");
-  const ta = useTranslations("common.actions");
-  const locale = useLocale();
-  const { doctors, doctorsState, rowsOn, range } = useCalendarContext();
+  const t = useTranslations("appointments")
+  const tc = useTranslations("common.availability")
+  const ta = useTranslations("common.actions")
+  const locale = useLocale()
+  const { doctors, doctorsState, rowsOn, range } = useCalendarContext()
   // On the Day view the live rows give the counts; elsewhere the API's count for the date.
-  const live = range?.from === date && range.to === date;
-  const list = live ? rowsOn(date).filter((a) => a.status !== "cancelled") : [];
+  const live = range?.from === date && range.to === date
+  const list = live ? rowsOn(date).filter((a) => a.status !== "cancelled") : []
   return (
     <aside className={cn("flex flex-col gap-4", className)}>
       <MiniMonth date={date} onPick={onPick} />
@@ -75,7 +75,7 @@ export function SidePanel({
           </>
         )}
         {doctors.map((d) => {
-          const on = !hidden.includes(d.id);
+          const on = !hidden.includes(d.id)
           return (
             <label
               key={d.id}
@@ -103,7 +103,7 @@ export function SidePanel({
                 {live ? list.filter((a) => a.doctor === d.id).length : d.count}
               </span>
             </label>
-          );
+          )
         })}
       </section>
       <section className={cn(card, "gap-2")}>
@@ -130,28 +130,28 @@ export function SidePanel({
         </ul>
       </section>
     </aside>
-  );
+  )
 }
 
 function MiniMonth({
   date,
   onPick,
 }: {
-  date: string;
-  onPick: (d: string) => void;
+  date: string
+  onPick: (d: string) => void
 }) {
-  const t = useTranslations("appointments.calendar");
-  const { clock } = useCalendarContext();
-  const dates = useDates();
-  const [month, setMonth] = React.useState(date.slice(0, 7));
+  const t = useTranslations("appointments.calendar")
+  const { clock } = useCalendarContext()
+  const dates = useDates()
+  const [month, setMonth] = React.useState(date.slice(0, 7))
   // Follow the picked date when it moves to another month (toolbar, Today).
-  const [seen, setSeen] = React.useState(date);
+  const [seen, setSeen] = React.useState(date)
   if (seen !== date) {
-    setSeen(date);
-    setMonth(date.slice(0, 7));
+    setSeen(date)
+    setMonth(date.slice(0, 7))
   }
-  const cells = monthCells(`${month}-01`);
-  const weekdays = t("weekdays").split(",");
+  const cells = monthCells(`${month}-01`)
+  const weekdays = t("weekdays").split(",")
   return (
     <section className={cn(card, "gap-2.5")} aria-label={t("miniCalendar")}>
       <header className="flex items-center gap-1.5">
@@ -190,9 +190,9 @@ function MiniMonth({
         {Array.from({ length: cells.length / 7 }, (_, w) => (
           <div key={w} role="row" className="grid grid-cols-7 gap-0.5">
             {cells.slice(w * 7, w * 7 + 7).map((d) => {
-              const on = d === date;
-              const out = !d.startsWith(month);
-              const muted = out || isClosed(d);
+              const on = d === date
+              const out = !d.startsWith(month)
+              const muted = out || isClosed(d)
               return (
                 <button
                   key={d}
@@ -213,11 +213,11 @@ function MiniMonth({
                 >
                   {Number(d.slice(8, 10))}
                 </button>
-              );
+              )
             })}
           </div>
         ))}
       </div>
     </section>
-  );
+  )
 }

@@ -1,25 +1,25 @@
-"use client";
+"use client"
 
-import * as React from "react";
-import { useLocale, useTranslations } from "next-intl";
+import * as React from "react"
+import { useLocale, useTranslations } from "next-intl"
 
-import { cn } from "@/lib/utils";
-import { bi } from "@/lib/mock/bi";
-import { useDates } from "@/i18n/dates";
+import { cn } from "@/lib/utils"
+import { bi } from "@/lib/mock/bi"
+import { useDates } from "@/i18n/dates"
 import { Icon } from "@/components/ds/icon"
-import { EmptyState } from "@/components/ds/states";
-import { addDays, hhmm, type ApptStatus } from "../data";
-import { useCalendarContext, type CalAppt, type CalDoctor } from "./data";
-import { useCalOverlay } from "./overlays";
-import { CalendarError, CalendarLoading } from "./status";
+import { EmptyState } from "@/components/ds/states"
+import { addDays, hhmm, type ApptStatus } from "../data"
+import { useCalendarContext, type CalAppt, type CalDoctor } from "./data"
+import { useCalOverlay } from "./overlays"
+import { CalendarError, CalendarLoading } from "./status"
 
 /** 88px per hour (design · Day Board / Week Board). The board is 08:00 to 16:00 and grows only when an appointment falls outside. */
-const HOUR = 88;
-type Grid = { start: number; end: number };
-const px = (g: Grid, min: number) => ((min - g.start) * HOUR) / 60;
+const HOUR = 88
+type Grid = { start: number; end: number }
+const px = (g: Grid, min: number) => ((min - g.start) * HOUR) / 60
 const hoursOf = (g: Grid) =>
-  Array.from({ length: (g.end - g.start) / 60 }, (_, i) => g.start + i * 60);
-const heightOf = (g: Grid) => px(g, g.end);
+  Array.from({ length: (g.end - g.start) / 60 }, (_, i) => g.start + i * 60)
+const heightOf = (g: Grid) => px(g, g.end)
 
 /** Block look per status (design · Status legend). */
 const LOOK: Record<
@@ -67,7 +67,7 @@ const LOOK: Record<
     bar: "bg-border",
     sub: "text-muted-foreground",
   },
-};
+}
 
 /** One appointment (or lunch break) on a board column: 3px status bar + time / name / reason. */
 function Block({
@@ -81,22 +81,22 @@ function Block({
   label,
   onOpen,
 }: {
-  grid: Grid;
-  start: number;
-  duration: number;
-  name: string;
-  reason?: string;
-  status: ApptStatus | "break";
-  telehealth?: boolean;
-  label?: string;
-  onOpen?: () => void;
+  grid: Grid
+  start: number
+  duration: number
+  name: string
+  reason?: string
+  status: ApptStatus | "break"
+  telehealth?: boolean
+  label?: string
+  onOpen?: () => void
 }) {
-  const t = useTranslations("appointments.calendar");
-  const look = LOOK[status];
-  const Tag = onOpen ? "button" : "div";
-  const compact = duration < 30;
-  const top = px(grid, start) + 2;
-  const height = (duration * HOUR) / 60 - 4;
+  const t = useTranslations("appointments.calendar")
+  const look = LOOK[status]
+  const Tag = onOpen ? "button" : "div"
+  const compact = duration < 30
+  const top = px(grid, start) + 2
+  const height = (duration * HOUR) / 60 - 4
   return (
     <Tag
       type={onOpen ? "button" : undefined}
@@ -143,26 +143,26 @@ function Block({
         </span>
       )}
     </Tag>
-  );
+  )
 }
 
 function useApptText() {
-  const locale = useLocale();
-  const t = useTranslations("appointments");
-  const { doctors } = useCalendarContext();
+  const locale = useLocale()
+  const t = useTranslations("appointments")
+  const { doctors } = useCalendarContext()
   return {
     name: (a: CalAppt) => bi(a.patient.name, locale),
     reason: (a: CalAppt) => (a.reason ? bi(a.reason, locale) : undefined),
     label: (a: CalAppt) => {
-      const d = doctors.find((x) => x.id === a.doctor);
+      const d = doctors.find((x) => x.id === a.doctor)
       return t("calendar.apptLabel", {
         time: `${hhmm(a.start)}–${hhmm(a.start + a.duration)}`,
         patient: bi(a.patient.name, locale),
         doctor: d ? bi(d.name, locale) : "",
         status: t(`status.${a.status}`),
-      });
+      })
     },
-  };
+  }
 }
 
 /** Hour lines (full) + half-hour lines (50%), like the design grid. */
@@ -184,13 +184,13 @@ function Lines({ grid }: { grid: Grid }) {
         />,
       ])}
     </>
-  );
+  )
 }
 
 /** Time gutter (56px) with the red "now" pill when the board shows today. */
 function Times({ today, grid }: { today: boolean; grid: Grid }) {
-  const t = useTranslations("appointments.calendar");
-  const { clock } = useCalendarContext();
+  const t = useTranslations("appointments.calendar")
+  const { clock } = useCalendarContext()
   return (
     <div className="relative" style={{ height: heightOf(grid) }}>
       {hoursOf(grid).map((h, i) => (
@@ -212,18 +212,18 @@ function Times({ today, grid }: { today: boolean; grid: Grid }) {
         </span>
       )}
     </div>
-  );
+  )
 }
 
 function NowLine({ grid }: { grid: Grid }) {
-  const { clock } = useCalendarContext();
+  const { clock } = useCalendarContext()
   return (
     <span
       aria-hidden
       className="absolute inset-x-0 z-10 h-0.5 bg-destructive"
       style={{ top: px(grid, clock.nowMin) }}
     />
-  );
+  )
 }
 
 /** Board shell: card, horizontal scroll when columns don't fit (tablet shows ~2 doctors at a time). */
@@ -233,10 +233,10 @@ function BoardShell({
   head,
   body,
 }: {
-  cols: number;
-  colMin: string;
-  head: React.ReactNode;
-  body: React.ReactNode;
+  cols: number
+  colMin: string
+  head: React.ReactNode
+  body: React.ReactNode
 }) {
   return (
     <div className="min-w-0 overflow-hidden rounded-xl border bg-card">
@@ -252,20 +252,20 @@ function BoardShell({
         </div>
       </div>
     </div>
-  );
+  )
 }
 
 /* ================================================================== day */
 
 /** Calendar · Day: one column per ticked doctor (avatar · name · clinic · count · colour swatch). */
 export function DayBoard({ date }: { date: string }) {
-  const t = useTranslations("appointments.calendar");
-  const locale = useLocale();
-  const text = useApptText();
+  const t = useTranslations("appointments.calendar")
+  const locale = useLocale()
+  const text = useApptText()
   const { shown, rowsOn, rowsState, doctorsState, doctors, grid, clock } =
-    useCalendarContext();
-  const overlay = useCalOverlay();
-  const today = date === clock.today;
+    useCalendarContext()
+  const overlay = useCalOverlay()
+  const today = date === clock.today
   if (doctorsState.error || rowsState.error)
     return (
       <CalendarError
@@ -273,11 +273,11 @@ export function DayBoard({ date }: { date: string }) {
           doctorsState.error ? doctorsState.reload() : rowsState.reload()
         }
       />
-    );
+    )
   if (doctorsState.loading || rowsState.loading)
-    return <CalendarLoading className="min-h-120" />;
-  if (!doctors.length) return <CalendarEmpty />;
-  const list = rowsOn(date);
+    return <CalendarLoading className="min-h-120" />
+  if (!doctors.length) return <CalendarEmpty />
+  const list = rowsOn(date)
   return (
     <BoardShell
       cols={shown.length}
@@ -342,12 +342,12 @@ export function DayBoard({ date }: { date: string }) {
         </>
       }
     />
-  );
+  )
 }
 
 /** The branch has no doctor on the board for this date. */
 function CalendarEmpty() {
-  const t = useTranslations("appointments.calendar");
+  const t = useTranslations("appointments.calendar")
   return (
     <div className="rounded-xl border bg-card">
       <EmptyState
@@ -357,12 +357,12 @@ function CalendarEmpty() {
         className="py-16"
       />
     </div>
-  );
+  )
 }
 
 function DoctorHead({ doctor, count }: { doctor: CalDoctor; count: number }) {
-  const t = useTranslations("appointments.calendar");
-  const locale = useLocale();
+  const t = useTranslations("appointments.calendar")
+  const locale = useLocale()
   return (
     <div className="flex items-center gap-2 border-b p-2.5">
       <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-medium text-accent-foreground">
@@ -380,23 +380,23 @@ function DoctorHead({ doctor, count }: { doctor: CalDoctor; count: number }) {
         style={{ background: doctor.color }}
       />
     </div>
-  );
+  )
 }
 
 /* ================================================================== week */
 
 /** Sunday → Thursday of the week of `date` (design · Week view). */
 export const weekDays = (sunday: string) =>
-  [0, 1, 2, 3, 4].map((i) => addDays(sunday, i));
+  [0, 1, 2, 3, 4].map((i) => addDays(sunday, i))
 
 /** Calendar · Week: one doctor, Sunday–Thursday; today's column tinted, "now" line across it. */
 export function WeekBoard({ sunday }: { sunday: string }) {
-  const dates = useDates();
-  const text = useApptText();
+  const dates = useDates()
+  const text = useApptText()
   const { rowsOn, rowsState, doctorsState, doctors, shown, grid, clock } =
-    useCalendarContext();
-  const overlay = useCalOverlay();
-  const days = weekDays(sunday);
+    useCalendarContext()
+  const overlay = useCalOverlay()
+  const days = weekDays(sunday)
   if (doctorsState.error || rowsState.error)
     return (
       <CalendarError
@@ -404,11 +404,11 @@ export function WeekBoard({ sunday }: { sunday: string }) {
           doctorsState.error ? doctorsState.reload() : rowsState.reload()
         }
       />
-    );
+    )
   if (doctorsState.loading || rowsState.loading)
-    return <CalendarLoading className="min-h-120" />;
-  if (!doctors.length) return <CalendarEmpty />;
-  const doctor = shown[0]?.id;
+    return <CalendarLoading className="min-h-120" />
+  if (!doctors.length) return <CalendarEmpty />
+  const doctor = shown[0]?.id
   return (
     <BoardShell
       cols={days.length}
@@ -417,7 +417,7 @@ export function WeekBoard({ sunday }: { sunday: string }) {
         <>
           <div className="border-b" />
           {days.map((d) => {
-            const today = d === clock.today;
+            const today = d === clock.today
             return (
               <div
                 key={d}
@@ -441,7 +441,7 @@ export function WeekBoard({ sunday }: { sunday: string }) {
                   {Number(d.slice(8, 10))}
                 </span>
               </div>
-            );
+            )
           })}
         </>
       }
@@ -481,5 +481,5 @@ export function WeekBoard({ sunday }: { sunday: string }) {
         </>
       }
     />
-  );
+  )
 }

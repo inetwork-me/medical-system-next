@@ -1,7 +1,7 @@
-"use client";
+"use client"
 
-import * as React from "react";
-import { useLocale, useTranslations } from "next-intl";
+import * as React from "react"
+import { useLocale, useTranslations } from "next-intl"
 
 import {
   ApiError,
@@ -21,106 +21,110 @@ import {
   type CancelReason,
   type PaymentMethod,
   type ReminderTemplate,
-} from "@/lib/api";
-import { can } from "@/lib/permissions";
-import { cn } from "@/lib/utils";
-import { bi } from "@/lib/mock/bi";
-import { Link } from "@/i18n/navigation";
-import { useDates } from "@/i18n/dates";
-import { useIsMobile } from "@/hooks/use-media-query";
-import { patientHref } from "@/modules/patients/href";
-import { Field } from "@/components/ds/field";
-import { Icon, type IconName } from "@/components/ds/icon";
-import { RadioOption } from "@/components/ds/radio-option";
-import { ResponsiveDialog } from "@/components/ds/responsive-dialog";
-import { EmptyState, LoadingState } from "@/components/ds/states";
-import { StatusBadge } from "@/components/ds/status-badge";
-import { toast } from "@/components/ds/toast";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+} from "@/lib/api"
+import { can } from "@/lib/permissions"
+import { cn } from "@/lib/utils"
+import { bi } from "@/lib/mock/bi"
+import { Link } from "@/i18n/navigation"
+import { useDates } from "@/i18n/dates"
+import { useIsMobile } from "@/hooks/use-media-query"
+import { patientHref } from "@/modules/patients/href"
+import { Field } from "@/components/ds/field"
+import { Icon, type IconName } from "@/components/ds/icon"
+import { RadioOption } from "@/components/ds/radio-option"
+import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
+import { EmptyState, LoadingState } from "@/components/ds/states"
+import { StatusBadge } from "@/components/ds/status-badge"
+import { toast } from "@/components/ds/toast"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Drawer,
   DrawerContent,
   DrawerDescription,
   DrawerHeader,
   DrawerTitle,
-} from "@/components/ui/drawer";
-import { RadioGroup } from "@/components/ui/radio-group";
+} from "@/components/ui/drawer"
+import { RadioGroup } from "@/components/ui/radio-group"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/components/ui/select"
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetTitle,
-} from "@/components/ui/sheet";
-import { Textarea } from "@/components/ui/textarea";
+} from "@/components/ui/sheet"
+import { Textarea } from "@/components/ui/textarea"
 import {
   addMonths,
   hhmm,
   isClosed,
   monthCells,
   type ApptStatus,
-} from "../data";
-import { STATUS_TONE } from "./agenda";
-import { toAppt, useCalendarContext, type CalAppt } from "./data";
+} from "../data"
+import { STATUS_TONE } from "./agenda"
+import { withNotConnected } from "./notes"
+import { toAppt, useCalendarContext, type CalAppt } from "./data"
 
 /* ================================================================== context */
 
 export type OverlayKind =
-  "details" | "checkIn" | "noShow" | "cancel" | "reschedule" | "sms";
-type Open = { kind: OverlayKind; id: number };
-const Ctx = React.createContext<{ open: (o: Open) => void } | null>(null);
+  "details" | "checkIn" | "noShow" | "cancel" | "reschedule" | "sms"
+type Open = { kind: OverlayKind; id: number }
+const Ctx = React.createContext<{ open: (o: Open) => void } | null>(null)
 
 type Detail =
   | { state: "loading" }
   | { state: "error" }
-  | { state: "ready"; data: ApiApptDetail };
+  | { state: "ready"; data: ApiApptDetail }
 
 /** What every dialog needs: the appointment as the API holds it now (details), the row's latest version, and the calendar to update. */
 type Shared = {
-  a: CalAppt;
-  d: ApiApptDetail;
-  doctorName: string;
-  clinicName: string;
-  room: string | null;
-  name: string;
-  first: string;
-  time: string;
-  when: string;
-  close: () => void;
-  go: (k: OverlayKind) => void;
-  fail: (e: unknown) => void;
-  after: (row: ApiApptRow, undoable?: boolean) => CalAppt;
-  undo: (id: number, name: string) => void;
-};
+  a: CalAppt
+  d: ApiApptDetail
+  doctorName: string
+  clinicName: string
+  room: string | null
+  name: string
+  first: string
+  time: string
+  when: string
+  close: () => void
+  go: (k: OverlayKind) => void
+  fail: (e: unknown, again: () => void) => void
+  after: (row: ApiApptRow, undoable?: boolean) => CalAppt
+  undo: (id: number, name: string) => void
+}
 
 /** Overlays of the Calendar screen: open("details", appointment) from a block, a card or the agenda. Everything they show and do goes through the API. */
 export function CalendarOverlays({ children }: { children: React.ReactNode }) {
-  const [state, setState] = React.useState<Open | null>(null);
-  const [detail, setDetail] = React.useState<Detail>({ state: "loading" });
-  const [attempt, setAttempt] = React.useState(0);
-  const ctx = React.useMemo(() => ({ open: (o: Open) => setState(o) }), []);
-  const id = state?.id;
+  const [state, setState] = React.useState<Open | null>(null)
+  const [detail, setDetail] = React.useState<Detail>({ state: "loading" })
+  const [attempt, setAttempt] = React.useState(0)
+  const ctx = React.useMemo(() => ({ open: (o: Open) => setState(o) }), [])
+  const id = state?.id
 
   // The details are read when an appointment is opened, and kept while its dialogs follow one another.
   React.useEffect(() => {
-    if (id === undefined) return;
-    let alive = true;
+    if (id === undefined) return
+    const ctl = new AbortController()
+    // A re-read of the same appointment keeps showing what it has; another appointment starts from loading.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- back to loading when the request changes
-    setDetail({ state: "loading" });
-    getAppointment(id)
-      .then((r) => alive && setDetail({ state: "ready", data: r.data }))
-      .catch(() => alive && setDetail({ state: "error" }));
-    return () => {
-      alive = false;
-    };
-  }, [id, attempt]);
+    setDetail((prev) =>
+      prev.state === "ready" && prev.data.id === id ? prev : { state: "loading" },
+    )
+    getAppointment(id, ctl.signal)
+      .then((r) => setDetail({ state: "ready", data: r.data }))
+      .catch(() => {
+        if (!ctl.signal.aborted) setDetail({ state: "error" })
+      })
+    return () => ctl.abort()
+  }, [id, attempt])
 
   return (
     <Ctx.Provider value={ctx}>
@@ -134,15 +138,15 @@ export function CalendarOverlays({ children }: { children: React.ReactNode }) {
         />
       )}
     </Ctx.Provider>
-  );
+  )
 }
 
 export function useCalOverlay() {
-  const ctx = React.useContext(Ctx);
+  const ctx = React.useContext(Ctx)
   return {
     open: (kind: OverlayKind, a: Pick<CalAppt, "id">) =>
       ctx?.open({ kind, id: a.id }),
-  };
+  }
 }
 
 function Overlay({
@@ -151,52 +155,58 @@ function Overlay({
   setState,
   retry,
 }: {
-  state: Open;
-  detail: Detail;
-  setState: (s: Open | null) => void;
-  retry: () => void;
+  state: Open
+  detail: Detail
+  setState: (s: Open | null) => void
+  retry: () => void
 }) {
-  const locale = useLocale();
-  const t = useTranslations("appointments.ov");
-  const tl = useTranslations("appointments.list");
-  const ts = useTranslations("appointments.status");
-  const dates = useDates();
-  const { rowById, apply, doctors, rowsState } = useCalendarContext();
+  const locale = useLocale()
+  const t = useTranslations("appointments.ov")
+  const tl = useTranslations("appointments.list")
+  const ts = useTranslations("appointments.status")
+  const dates = useDates()
+  const { rowById, apply, doctors, rowsState } = useCalendarContext()
 
   const close = React.useCallback(
     (o?: boolean) => {
-      if (o === false || o === undefined) setState(null);
+      if (o === false || o === undefined) setState(null)
     },
     [setState],
-  );
+  )
 
-  if (detail.state !== "ready") {
+  // The details of an earlier appointment never show with the one just opened.
+  if (detail.state !== "ready" || detail.data.id !== state.id) {
     return (
       <DetailsShell
         open
         onOpenChange={close}
         header={null}
         footer={null}
-        body={<DetailsState detail={detail} retry={retry} />}
+        body={
+          <DetailsState
+            detail={detail.state === "error" ? detail : { state: "loading" }}
+            retry={retry}
+          />
+        }
         label={t("details.loading")}
       />
-    );
+    )
   }
-  const d = detail.data;
+  const d = detail.data
   // The row on the board is newer than the details when a change was just made.
-  const live = rowById(state.id);
-  const a = live ?? toAppt(d);
-  const doc = doctors.find((x) => x.id === a.doctor);
-  const name = bi(a.patient.name, locale);
+  const live = rowById(state.id)
+  const a = live ?? toAppt(d)
+  const doc = doctors.find((x) => x.id === a.doctor)
+  const name = bi(a.patient.name, locale)
   const doctorName = d.doctor
     ? bi({ en: d.doctor.name_en, ar: d.doctor.name_ar }, locale)
-    : "";
+    : ""
   const clinicName = d.clinic
     ? bi({ en: d.clinic.name_en, ar: d.clinic.name_ar }, locale)
-    : "";
+    : ""
 
-  const fail = (e: unknown) => {
-    const code = e instanceof ApiError ? e.code : "unknown";
+  const fail = (e: unknown, again: () => void) => {
+    const code = e instanceof ApiError ? e.code : "unknown"
     const map: Record<string, string> = {
       stale_appointment: t("errors.stale"),
       status_not_allowed: t("errors.status"),
@@ -204,31 +214,31 @@ function Overlay({
       nothing_to_undo: t("errors.nothingToUndo"),
       forbidden: t("errors.forbidden"),
       not_found: t("errors.gone"),
-    };
+    }
     if (
       code === "stale_appointment" ||
       code === "status_not_allowed" ||
       code === "not_found"
     )
-      rowsState.reload();
-    toast.error(map[code] ?? t("errors.generic"), {
-      retry: () => rowsState.reload(),
-    });
-  };
+      rowsState.reload()
+    // The details are read again too, so the next try starts from the version the API holds now.
+    if (code === "stale_appointment" || code === "status_not_allowed") retry()
+    toast.error(map[code] ?? t("errors.generic"), { retry: again })
+  }
 
   const undo = (id: number, who: string) => {
     undoAppointment(id)
       .then((r) => {
-        const row = apply(r.data);
+        const row = apply(r.data)
         toast.success(tl("toast.undone"), {
           description: tl("toast.undoneText", {
             name: who,
             status: ts(row.status),
           }),
-        });
+        })
       })
-      .catch(fail);
-  };
+      .catch((e) => fail(e, () => undo(id, who)))
+  }
 
   const shared: Shared = {
     a,
@@ -245,7 +255,7 @@ function Overlay({
     fail,
     after: (row) => apply(row),
     undo,
-  };
+  }
 
   return (
     <>
@@ -260,7 +270,7 @@ function Overlay({
       {state.kind === "reschedule" && <RescheduleDialog s={shared} />}
       {state.kind === "sms" && <SmsDialog s={shared} />}
     </>
-  );
+  )
 }
 
 /* ================================================================== helpers */
@@ -276,19 +286,20 @@ function KV({ rows }: { rows: [string, React.ReactNode][] }) {
         </div>
       ))}
     </dl>
-  );
+  )
 }
 
-const isOpen = (s: ApptStatus) => s === "booked" || s === "confirmed";
+const isOpen = (s: ApptStatus) => s === "booked" || s === "confirmed"
+
 
 /** "Third-party service, not connected yet" under an SMS control: the choice is kept, nothing is sent (D49). */
 function NotConnected() {
-  const tc = useTranslations("common.availability");
+  const tc = useTranslations("common.availability")
   return (
     <span className="block text-xs text-muted-foreground">
       {tc("thirdParty")}
     </span>
-  );
+  )
 }
 
 /** A Yes/No box whose service is not connected: stays on screen and keeps the choice. */
@@ -297,9 +308,9 @@ function NotifyBox({
   onChange,
   label,
 }: {
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  label: string;
+  checked: boolean
+  onChange: (v: boolean) => void
+  label: string
 }) {
   return (
     <label className="flex cursor-pointer items-start gap-2 text-sm">
@@ -313,11 +324,11 @@ function NotifyBox({
         <NotConnected />
       </span>
     </label>
-  );
+  )
 }
 
-const timeOf = (iso: string) => iso.slice(11, 16);
-const dayOf = (iso: string) => iso.slice(0, 10);
+const timeOf = (iso: string) => iso.slice(11, 16)
+const dayOf = (iso: string) => iso.slice(0, 10)
 
 /* ================================================================== details */
 
@@ -325,11 +336,11 @@ function DetailsState({
   detail,
   retry,
 }: {
-  detail: Detail;
-  retry: () => void;
+  detail: Detail
+  retry: () => void
 }) {
-  const t = useTranslations("appointments.ov");
-  const tc = useTranslations("common.actions");
+  const t = useTranslations("appointments.ov")
+  const tc = useTranslations("common.actions")
   if (detail.state === "error") {
     return (
       <EmptyState
@@ -339,11 +350,11 @@ function DetailsState({
         actions={<Button onClick={retry}>{tc("tryAgain")}</Button>}
         className="py-10"
       />
-    );
+    )
   }
   return (
     <LoadingState title={t("details.loading")} className="min-h-40 border-0" />
-  );
+  )
 }
 
 /** The sheet (end, 440) on md+, bottom sheet on mobile: used for the loading and error states and for the details themselves. */
@@ -355,15 +366,15 @@ function DetailsShell({
   body,
   label,
 }: {
-  open: boolean;
-  onOpenChange: (o: boolean) => void;
-  header: React.ReactNode;
-  footer: React.ReactNode;
-  body: React.ReactNode;
-  label: string;
+  open: boolean
+  onOpenChange: (o: boolean) => void
+  header: React.ReactNode
+  footer: React.ReactNode
+  body: React.ReactNode
+  label: string
 }) {
-  const t = useTranslations("appointments.ov");
-  const mobile = useIsMobile();
+  const t = useTranslations("appointments.ov")
+  const mobile = useIsMobile()
   if (mobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
@@ -382,7 +393,7 @@ function DetailsShell({
           )}
         </DrawerContent>
       </Drawer>
-    );
+    )
   }
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -409,7 +420,7 @@ function DetailsShell({
         {footer && <div className="flex justify-end gap-2">{footer}</div>}
       </SheetContent>
     </Sheet>
-  );
+  )
 }
 
 /**
@@ -421,29 +432,29 @@ function DetailsSheet({
   open,
   onOpenChange,
 }: {
-  s: Shared;
-  open: boolean;
-  onOpenChange: (o: boolean) => void;
+  s: Shared
+  open: boolean
+  onOpenChange: (o: boolean) => void
 }) {
-  const { a, d } = s;
-  const locale = useLocale();
-  const t = useTranslations("appointments.ov");
-  const ts = useTranslations("appointments.status");
-  const tl = useTranslations("appointments.list");
-  const tc = useTranslations("common.availability");
-  const dates = useDates();
-  const { clock } = useCalendarContext();
-  const [busy, setBusy] = React.useState(false);
-  const edit = can("appointments", "edit");
-  const mins = a.since !== undefined ? Math.max(0, clock.nowMin - a.since) : 0;
-  const facts = d.patient_facts;
+  const { a, d } = s
+  const locale = useLocale()
+  const t = useTranslations("appointments.ov")
+  const ts = useTranslations("appointments.status")
+  const tl = useTranslations("appointments.list")
+  const tc = useTranslations("common.availability")
+  const dates = useDates()
+  const { clock } = useCalendarContext()
+  const [busy, setBusy] = React.useState(false)
+  const edit = can("appointments", "edit")
+  const mins = a.since !== undefined ? Math.max(0, clock.nowMin - a.since) : 0
+  const facts = d.patient_facts
 
   const badge =
     a.status === "arrived"
       ? t("details.waiting", { n: mins })
       : a.status === "withDoctor"
         ? t("details.withDoctor", { n: mins })
-        : ts(a.status);
+        : ts(a.status)
   const header = (
     <>
       <span className="text-lg font-semibold">{s.name}</span>
@@ -456,17 +467,18 @@ function DetailsSheet({
           .join(" · ")}
       </span>
     </>
-  );
+  )
 
   const quick = (to: "withDoctor" | "completed") => {
-    setBusy(true);
-    (to === "withDoctor"
-      ? callInAppointment(a.id, a.version)
-      : finishAppointment(a.id, a.version)
-    )
+    setBusy(true)
+    const call =
+      to === "withDoctor"
+        ? callInAppointment(a.id, a.version)
+        : finishAppointment(a.id, a.version)
+    call
       .then((r) => {
-        s.after(r.data);
-        s.close();
+        s.after(r.data)
+        s.close()
         toast.success(
           to === "withDoctor" ? tl("toast.calledIn") : tl("toast.finished"),
           {
@@ -486,11 +498,11 @@ function DetailsSheet({
               onClick: () => s.undo(a.id, s.name),
             },
           },
-        );
+        )
       })
-      .catch(s.fail)
-      .finally(() => setBusy(false));
-  };
+      .catch((e) => s.fail(e, () => quick(to)))
+      .finally(() => setBusy(false))
+  }
 
   const next = !edit ? null : isOpen(a.status) ? (
     <Button onClick={() => s.go("checkIn")}>
@@ -513,46 +525,54 @@ function DetailsSheet({
       <Icon name="calendar-add" size={24} />
       {t("details.rebook")}
     </Button>
-  ) : null;
+  ) : null
   const reschedule = edit && (isOpen(a.status) || a.status === "arrived") && (
     <Button variant="outline" onClick={() => s.go("reschedule")}>
       <Icon name="calendar-2" size={24} />
       {t("details.reschedule")}
     </Button>
-  );
+  )
 
-  const who = d.booked_by?.name ?? "—";
+  const who = d.booked_by?.name ?? "—"
   const via =
     d.channel === "online"
       ? "online"
       : d.channel === "phone"
         ? "phone"
-        : "desk";
-  const bookedOn = d.booked_at ? dates.dayMonth(dayOf(d.booked_at)) : "—";
-  const events: { icon: IconName; title: string; meta: string }[] =
+        : "desk"
+  const bookedOn = d.booked_at ? dates.dayMonth(dayOf(d.booked_at)) : "—"
+  const events: {
+    icon: IconName
+    title: string
+    meta: string
+    /** The row names a message service that is not connected yet (D49). */
+    unconnected?: boolean
+  }[] =
     d.timeline.map((e) => {
-      const date = dates.dayMonth(dayOf(e.at));
-      const time = timeOf(e.at);
-      const by = e.by ?? "—";
+      const date = dates.dayMonth(dayOf(e.at))
+      const time = timeOf(e.at)
+      const by = e.by ?? "—"
       switch (e.type) {
         case "booked":
           return {
             icon: "calendar-add",
             title: t("details.ev.booked", { via }),
             meta: t("details.ev.bookedMeta", { date, time, who: by }),
-          };
+          }
         case "reminder_sent":
           return {
             icon: "sms",
             title: t("details.ev.reminder"),
             meta: t("details.ev.reminderMeta", { date, time }),
-          };
+            unconnected: true,
+          }
         case "confirmed":
           return {
             icon: "tick-circle",
             title: t("details.ev.confirmed"),
             meta: t("details.ev.confirmedMeta", { date, time }),
-          };
+            unconnected: true,
+          }
         case "arrived":
           return {
             icon: "profile-2user",
@@ -560,7 +580,7 @@ function DetailsSheet({
             meta: d.checkin?.id_verified
               ? t("details.ev.arrivedMeta", { date, time })
               : t("details.ev.confirmedMeta", { date, time }),
-          };
+          }
         case "called_in":
           return {
             icon: "people",
@@ -568,43 +588,43 @@ function DetailsSheet({
             meta: e.room
               ? t("details.ev.calledInMeta", { date, time, room: e.room })
               : t("details.ev.confirmedMeta", { date, time }),
-          };
+          }
         case "finished":
           return {
             icon: "tick-square",
             title: t("details.ev.finished"),
             meta: `${date} · ${time}`,
-          };
+          }
         case "no_show":
           return {
             icon: "close-circle",
             title: t("details.ev.noShow"),
             meta: `${date} · ${time}`,
-          };
+          }
         case "cancelled":
           return {
             icon: "close-circle",
             title: t("details.ev.cancelled"),
             meta: `${date} · ${time}`,
-          };
+          }
         case "rescheduled":
           return {
             icon: "calendar-2",
             title: t("details.ev.rescheduled"),
             meta: t("details.ev.bookedMeta", { date, time, who: by }),
-          };
+          }
       }
-    });
+    })
 
   const plan = d.insurance
     ? [d.insurance.payer, d.insurance.class].filter(Boolean).join(" ")
-    : null;
+    : null
   const service = d.service
     ? bi({ en: d.service.name_en, ar: d.service.name_ar }, locale)
     : a.reason
       ? bi(a.reason, locale)
-      : "—";
-  const range = `${hhmm(a.start)}–${hhmm(a.start + a.duration)}`;
+      : "—"
+  const range = `${hhmm(a.start)}–${hhmm(a.start + a.duration)}`
 
   const body = (
     <div className="flex flex-col gap-4">
@@ -653,6 +673,7 @@ function DetailsSheet({
             <span className="flex min-w-0 flex-col text-xs">
               <span className="font-medium">{e.title}</span>
               <span className="text-muted-foreground">{e.meta}</span>
+              {e.unconnected && <NotConnected />}
             </span>
           </li>
         ))}
@@ -684,7 +705,7 @@ function DetailsSheet({
         )}
       </div>
     </div>
-  );
+  )
 
   const footer =
     next || reschedule ? (
@@ -692,7 +713,7 @@ function DetailsSheet({
         {reschedule}
         {next}
       </>
-    ) : null;
+    ) : null
 
   return (
     <DetailsShell
@@ -703,34 +724,34 @@ function DetailsSheet({
       body={body}
       label={range}
     />
-  );
+  )
 }
 
 /* ================================================================== check in */
 
 function CheckInDialog({ s }: { s: Shared }) {
-  const { a, d } = s;
-  const t = useTranslations("appointments.ov");
-  const tl = useTranslations("appointments.list");
-  const tf = useTranslations("appointments.new.summary");
+  const { a, d } = s
+  const t = useTranslations("appointments.ov")
+  const tl = useTranslations("appointments.list")
+  const tf = useTranslations("appointments.new.summary")
   const plan = d.insurance
     ? [d.insurance.payer, d.insurance.class].filter(Boolean).join(" ")
-    : null;
+    : null
   const until = d.insurance?.until
     ? `${d.insurance.until.slice(5, 7)}/${d.insurance.until.slice(0, 4)}`
-    : "";
+    : ""
   const [checks, setChecks] = React.useState({
     id: true,
     insurance: !!plan,
     contact: false,
-  });
-  const [pay, setPay] = React.useState<PaymentMethod>("mada");
-  const [room, setRoom] = React.useState(s.room ?? "1");
-  const [busy, setBusy] = React.useState(false);
-  const rooms = Array.from(new Set(["1", "2", "3", "4", "5", room]));
+  })
+  const [pay, setPay] = React.useState<PaymentMethod>("mada")
+  const [room, setRoom] = React.useState(s.room ?? "1")
+  const [busy, setBusy] = React.useState(false)
+  const rooms = Array.from(new Set(["1", "2", "3", "4", "5", room]))
 
   const confirm = () => {
-    setBusy(true);
+    setBusy(true)
     checkInAppointment(a.id, a.version, {
       id_verified: checks.id,
       insurance_valid: checks.insurance,
@@ -740,19 +761,19 @@ function CheckInDialog({ s }: { s: Shared }) {
       copay_amount: d.copay.amount,
     })
       .then((r) => {
-        s.after(r.data);
-        s.close();
+        s.after(r.data)
+        s.close()
         toast.success(tl("toast.checkedIn"), {
           description: t("checkIn.toastText", { name: s.first, room }),
           action: {
             label: tl("toast.undo"),
             onClick: () => s.undo(a.id, s.name),
           },
-        });
+        })
       })
-      .catch(s.fail)
-      .finally(() => setBusy(false));
-  };
+      .catch((e) => s.fail(e, confirm))
+      .finally(() => setBusy(false))
+  }
   const check = (k: keyof typeof checks, label: string) => (
     <label className="flex cursor-pointer items-center gap-2 text-sm">
       <Checkbox
@@ -761,7 +782,7 @@ function CheckInDialog({ s }: { s: Shared }) {
       />
       {label}
     </label>
-  );
+  )
 
   return (
     <ResponsiveDialog
@@ -825,41 +846,46 @@ function CheckInDialog({ s }: { s: Shared }) {
         )}
       </Field>
     </ResponsiveDialog>
-  );
+  )
 }
 
 /* ================================================================== no-show */
 
 function NoShowDialog({ s }: { s: Shared }) {
-  const { a, d } = s;
-  const t = useTranslations("appointments.ov");
-  const tl = useTranslations("appointments.list");
-  const [sms, setSms] = React.useState(true);
-  const [busy, setBusy] = React.useState(false);
+  const { a, d } = s
+  const t = useTranslations("appointments.ov")
+  const tl = useTranslations("appointments.list")
+  const ta = useTranslations("common.availability")
+  const [sms, setSms] = React.useState(true)
+  const [busy, setBusy] = React.useState(false)
   // The count the API holds is before this one: this no-show is the next.
-  const nth = d.patient_facts.no_shows_this_year + 1;
+  const nth = d.patient_facts.no_shows_this_year + 1
   const confirm = () => {
-    setBusy(true);
+    setBusy(true)
     noShowAppointment(a.id, a.version, sms)
       .then((r) => {
-        s.after(r.data);
-        s.close();
+        s.after(r.data)
+        s.close()
         toast.info(tl("toast.noShow"), {
-          description: t("noShow.toastText", {
-            name: s.name,
-            time: s.time,
-            doctor: s.doctorName,
-            sms: sms ? "yes" : "no",
-          }),
+          description: withNotConnected(
+            t("noShow.toastText", {
+              name: s.name,
+              time: s.time,
+              doctor: s.doctorName,
+              sms: sms ? "yes" : "no",
+            }),
+            sms,
+            ta("thirdParty"),
+          ),
           action: {
             label: tl("toast.undo"),
             onClick: () => s.undo(a.id, s.name),
           },
-        });
+        })
       })
-      .catch(s.fail)
-      .finally(() => setBusy(false));
-  };
+      .catch((e) => s.fail(e, confirm))
+      .finally(() => setBusy(false))
+  }
   return (
     <ResponsiveDialog
       open
@@ -894,31 +920,31 @@ function NoShowDialog({ s }: { s: Shared }) {
       </p>
       <NotifyBox checked={sms} onChange={setSms} label={t("noShow.rebook")} />
     </ResponsiveDialog>
-  );
+  )
 }
 
 /* ================================================================== cancel */
 
 const CANCEL_REASONS: {
-  key: "patient" | "doctor" | "mistake";
-  code: CancelReason;
+  key: "patient" | "doctor" | "mistake"
+  code: CancelReason
 }[] = [
   { key: "patient", code: "patient_request" },
   { key: "doctor", code: "doctor_unavailable" },
   { key: "mistake", code: "booked_by_mistake" },
-];
+]
 
 function CancelDialog({ s }: { s: Shared }) {
-  const { a, d } = s;
-  const t = useTranslations("appointments.ov");
-  const tl = useTranslations("appointments.list");
+  const { a, d } = s
+  const t = useTranslations("appointments.ov")
+  const tl = useTranslations("appointments.list")
   const [reason, setReason] = React.useState<"patient" | "doctor" | "mistake">(
     "patient",
-  );
-  const [sms, setSms] = React.useState(true);
-  const [busy, setBusy] = React.useState(false);
+  )
+  const [sms, setSms] = React.useState(true)
+  const [busy, setBusy] = React.useState(false)
   const confirm = () => {
-    setBusy(true);
+    setBusy(true)
     cancelAppointment(
       a.id,
       a.version,
@@ -926,8 +952,8 @@ function CancelDialog({ s }: { s: Shared }) {
       sms,
     )
       .then((r) => {
-        s.after(r.data);
-        s.close();
+        s.after(r.data)
+        s.close()
         toast.info(tl("toast.cancelled"), {
           description: t("cancelAppt.toastText", {
             name: s.name,
@@ -938,11 +964,11 @@ function CancelDialog({ s }: { s: Shared }) {
             label: tl("toast.undo"),
             onClick: () => s.undo(a.id, s.name),
           },
-        });
+        })
       })
-      .catch(s.fail)
-      .finally(() => setBusy(false));
-  };
+      .catch((e) => s.fail(e, confirm))
+      .finally(() => setBusy(false))
+  }
   return (
     <ResponsiveDialog
       open
@@ -998,7 +1024,7 @@ function CancelDialog({ s }: { s: Shared }) {
         }
       />
     </ResponsiveDialog>
-  );
+  )
 }
 
 /* ================================================================== reschedule */
@@ -1009,15 +1035,15 @@ function MonthPicker({
   onPick,
   today,
 }: {
-  date: string;
-  onPick: (d: string) => void;
-  today: string;
+  date: string
+  onPick: (d: string) => void
+  today: string
 }) {
-  const t = useTranslations("appointments.calendar");
-  const dates = useDates();
-  const [month, setMonth] = React.useState(date.slice(0, 7));
-  const cells = monthCells(`${month}-01`);
-  const weekdays = t("weekdays").split(",");
+  const t = useTranslations("appointments.calendar")
+  const dates = useDates()
+  const [month, setMonth] = React.useState(date.slice(0, 7))
+  const cells = monthCells(`${month}-01`)
+  const weekdays = t("weekdays").split(",")
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-1">
@@ -1053,8 +1079,8 @@ function MonthPicker({
           </span>
         ))}
         {cells.map((d) => {
-          const out = !d.startsWith(month);
-          const off = d < today || isClosed(d);
+          const out = !d.startsWith(month)
+          const off = d < today || isClosed(d)
           return (
             <button
               key={d}
@@ -1079,11 +1105,11 @@ function MonthPicker({
             >
               {Number(d.slice(8, 10))}
             </button>
-          );
+          )
         })}
       </div>
     </div>
-  );
+  )
 }
 
 /** The doctor's slots of the picked day as the API answers them: only free ones can be picked. */
@@ -1094,21 +1120,21 @@ function SlotPicker({
   onPick,
   error,
 }: {
-  label: string;
-  slots: ApiSlots["data"]["slots"];
-  value: number | null;
-  onPick: (m: number) => void;
-  error?: string;
+  label: string
+  slots: ApiSlots["data"]["slots"]
+  value: number | null
+  onPick: (m: number) => void
+  error?: string
 }) {
-  const t = useTranslations("appointments.new.when");
-  const to = useTranslations("appointments.ov.reschedule");
+  const t = useTranslations("appointments.new.when")
+  const to = useTranslations("appointments.ov.reschedule")
   const groups = [
     {
       title: t("morning", { date: label }),
       list: slots.filter((s) => s.minute < 12 * 60),
     },
     { title: t("afternoon"), list: slots.filter((s) => s.minute >= 12 * 60) },
-  ].filter((g) => g.list.length);
+  ].filter((g) => g.list.length)
   return (
     <div
       className="flex flex-col gap-2"
@@ -1121,8 +1147,8 @@ function SlotPicker({
           <span className="text-sm font-medium">{g.title}</span>
           <div className="flex flex-wrap gap-2">
             {g.list.map((s) => {
-              const off = s.state !== "free";
-              const on = value === s.minute;
+              const off = s.state !== "free"
+              const on = value === s.minute
               return (
                 <button
                   key={s.minute}
@@ -1151,88 +1177,93 @@ function SlotPicker({
                 >
                   {s.time}
                 </button>
-              );
+              )
             })}
           </div>
         </React.Fragment>
       ))}
       {error && <p className="text-xs text-destructive">{error}</p>}
     </div>
-  );
+  )
 }
 
 function RescheduleDialog({ s }: { s: Shared }) {
-  const { a, d } = s;
-  const t = useTranslations("appointments.ov");
-  const tn = useTranslations("appointments.new.when");
-  const tl = useTranslations("appointments.list");
-  const tc = useTranslations("common.actions");
-  const locale = useLocale();
-  const dates = useDates();
-  const { clock } = useCalendarContext();
+  const { a, d } = s
+  const t = useTranslations("appointments.ov")
+  const tn = useTranslations("appointments.new.when")
+  const tl = useTranslations("appointments.list")
+  const tc = useTranslations("common.actions")
+  const ta = useTranslations("common.availability")
+  const locale = useLocale()
+  const dates = useDates()
+  const { clock } = useCalendarContext()
   const firstOpen = (() => {
-    let day = a.date < clock.today ? clock.today : a.date;
+    let day = a.date < clock.today ? clock.today : a.date
     for (let i = 0; i < 14 && (isClosed(day) || day === a.date); i++)
-      day = nextDay(day);
-    return day;
-  })();
-  const [date, setDate] = React.useState(firstOpen);
-  const [time, setTime] = React.useState<number | null>(null);
-  const [sms, setSms] = React.useState(true);
-  const [tried, setTried] = React.useState(false);
-  const [busy, setBusy] = React.useState(false);
+      day = nextDay(day)
+    return day
+  })()
+  const [date, setDate] = React.useState(firstOpen)
+  const [time, setTime] = React.useState<number | null>(null)
+  const [sms, setSms] = React.useState(true)
+  const [tried, setTried] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
   const [slots, setSlots] = React.useState<
     | { state: "loading" }
     | { state: "error" }
     | { state: "ready"; data: ApiSlots["data"] }
-  >({ state: "loading" });
-  const [attempt, setAttempt] = React.useState(0);
+  >({ state: "loading" })
+  const [attempt, setAttempt] = React.useState(0)
 
   // A move never double-books: the free times come from the API for the picked day, ignoring this appointment.
   React.useEffect(() => {
-    let alive = true;
+    const ctl = new AbortController()
     // eslint-disable-next-line react-hooks/set-state-in-effect -- back to loading when the request changes
-    setSlots({ state: "loading" });
-    getDoctorSlots(a.doctor, date, a.duration, a.id)
-      .then((r) => alive && setSlots({ state: "ready", data: r.data }))
-      .catch(() => alive && setSlots({ state: "error" }));
-    return () => {
-      alive = false;
-    };
-  }, [a.doctor, a.duration, a.id, date, attempt]);
+    setSlots({ state: "loading" })
+    getDoctorSlots(a.doctor, date, a.duration, a.id, ctl.signal)
+      .then((r) => setSlots({ state: "ready", data: r.data }))
+      .catch(() => {
+        if (!ctl.signal.aborted) setSlots({ state: "error" })
+      })
+    return () => ctl.abort()
+  }, [a.doctor, a.duration, a.id, date, attempt])
 
   const confirm = () => {
-    setTried(true);
-    if (time === null) return;
-    setBusy(true);
+    setTried(true)
+    if (time === null) return
+    setBusy(true)
     rescheduleAppointment(a.id, a.version, date, hhmm(time), sms)
       .then((r) => {
-        s.after(r.data);
-        s.close();
+        s.after(r.data)
+        s.close()
         toast.success(t("reschedule.toast"), {
-          description: t("reschedule.toastText", {
-            name: s.name,
-            from: `${s.when} · ${s.time}`,
-            to: `${dates.weekdayShort(date)} ${dates.dayMonth(date)} · ${hhmm(time)}`,
-            sms: sms ? "yes" : "no",
-          }),
+          description: withNotConnected(
+            t("reschedule.toastText", {
+              name: s.name,
+              from: `${s.when} · ${s.time}`,
+              to: `${dates.weekdayShort(date)} ${dates.dayMonth(date)} · ${hhmm(time)}`,
+              sms: sms ? "yes" : "no",
+            }),
+            sms,
+            ta("thirdParty"),
+          ),
           action: {
             label: tl("toast.undo"),
             onClick: () => s.undo(a.id, s.name),
           },
-        });
+        })
       })
       .catch((e) => {
         if (e instanceof ApiError && e.code === "slot_taken") {
-          setTime(null);
-          setAttempt((n) => n + 1);
+          setTime(null)
+          setAttempt((n) => n + 1)
         }
-        s.fail(e);
+        s.fail(e, confirm)
       })
-      .finally(() => setBusy(false));
-  };
+      .finally(() => setBusy(false))
+  }
 
-  const ready = slots.state === "ready" ? slots.data : null;
+  const ready = slots.state === "ready" ? slots.data : null
   const empty =
     ready?.unavailable === "doctor_on_leave"
       ? tn("onLeave", { doctor: s.doctorName })
@@ -1240,7 +1271,7 @@ function RescheduleDialog({ s }: { s: Shared }) {
         ? isClosed(date)
           ? tn("closed")
           : t("reschedule.closedDay")
-        : tn("noSlots", { doctor: s.doctorName });
+        : tn("noSlots", { doctor: s.doctorName })
 
   return (
     <ResponsiveDialog
@@ -1279,8 +1310,8 @@ function RescheduleDialog({ s }: { s: Shared }) {
           date={date}
           today={clock.today}
           onPick={(day) => {
-            setDate(day);
-            setTime(null);
+            setDate(day)
+            setTime(null)
           }}
         />
         <div className="flex flex-col gap-3">
@@ -1332,24 +1363,25 @@ function RescheduleDialog({ s }: { s: Shared }) {
         {locale && time !== null ? `${dates.full(date)} ${hhmm(time)}` : ""}
       </span>
     </ResponsiveDialog>
-  );
+  )
 }
 
 const nextDay = (day: string) => {
-  const x = new Date(`${day}T12:00:00Z`);
-  x.setUTCDate(x.getUTCDate() + 1);
-  return x.toISOString().slice(0, 10);
-};
+  const x = new Date(`${day}T12:00:00Z`)
+  x.setUTCDate(x.getUTCDate() + 1)
+  return x.toISOString().slice(0, 10)
+}
 
 /* ================================================================== SMS */
 
 function SmsDialog({ s }: { s: Shared }) {
-  const { a, d } = s;
-  const t = useTranslations("appointments.ov.sms");
-  const tc = useTranslations("appointments.ov");
-  const dates = useDates();
-  const guardian = d.patient_facts.guardian;
-  const mobile = d.patient_facts.mobile;
+  const { a, d } = s
+  const t = useTranslations("appointments.ov.sms")
+  const tc = useTranslations("appointments.ov")
+  const ta = useTranslations("common.availability")
+  const dates = useDates()
+  const guardian = d.patient_facts.guardian
+  const mobile = d.patient_facts.mobile
   const to: Record<string, string> = {
     patient: mobile ? t("toPatient", { name: s.name, mobile }) : s.name,
     ...(guardian
@@ -1362,11 +1394,11 @@ function SmsDialog({ s }: { s: Shared }) {
             : (guardian.name ?? ""),
         }
       : {}),
-  };
+  }
   const [recipient, setRecipient] = React.useState<"patient" | "guardian">(
     guardian ? "guardian" : "patient",
-  );
-  const [template, setTemplate] = React.useState<ReminderTemplate>("reminder");
+  )
+  const [template, setTemplate] = React.useState<ReminderTemplate>("reminder")
   const body = (k: ReminderTemplate) =>
     t(`body.${k}`, {
       name: s.first,
@@ -1374,28 +1406,32 @@ function SmsDialog({ s }: { s: Shared }) {
       doctor: s.doctorName,
       date: `${dates.weekdayShort(a.date)} ${dates.dayMonth(a.date)}`,
       time: s.time,
-    });
-  const [text, setText] = React.useState(() => body("reminder"));
-  const [tried, setTried] = React.useState(false);
-  const [busy, setBusy] = React.useState(false);
+    })
+  const [text, setText] = React.useState(() => body("reminder"))
+  const [tried, setTried] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
   const send = () => {
-    setTried(true);
-    if (!text.trim()) return;
-    setBusy(true);
+    setTried(true)
+    if (!text.trim()) return
+    setBusy(true)
     remindAppointment(a.id, [recipient], template, text)
       .then((r) => {
-        s.after(r.data);
-        s.close();
+        s.after(r.data)
+        s.close()
         toast.success(t("toast"), {
-          description: t("toastText", {
-            to: to[recipient].split(" · ").slice(0, 2).join(" · "),
-            template: t(`templates.${template}`),
-          }),
-        });
+          description: withNotConnected(
+            t("toastText", {
+              to: to[recipient].split(" · ").slice(0, 2).join(" · "),
+              template: t(`templates.${template}`),
+            }),
+            true,
+            ta("thirdParty"),
+          ),
+        })
       })
-      .catch(s.fail)
-      .finally(() => setBusy(false));
-  };
+      .catch((e) => s.fail(e, send))
+      .finally(() => setBusy(false))
+  }
   return (
     <ResponsiveDialog
       open
@@ -1409,7 +1445,12 @@ function SmsDialog({ s }: { s: Shared }) {
         </Button>
       }
       primary={
-        <Button onClick={send} loading={busy}>
+        <Button
+          onClick={send}
+          loading={busy}
+          disabled
+          title={ta("thirdParty")}
+        >
           {!busy && <Icon name="sms" size={24} />}
           {t("send")}
         </Button>
@@ -1440,8 +1481,8 @@ function SmsDialog({ s }: { s: Shared }) {
             <Select
               value={template}
               onValueChange={(v) => {
-                setTemplate(v as ReminderTemplate);
-                setText(body(v as ReminderTemplate));
+                setTemplate(v as ReminderTemplate)
+                setText(body(v as ReminderTemplate))
               }}
             >
               <SelectTrigger {...p} className="w-full">
@@ -1474,5 +1515,5 @@ function SmsDialog({ s }: { s: Shared }) {
       </Field>
       <NotConnected />
     </ResponsiveDialog>
-  );
+  )
 }

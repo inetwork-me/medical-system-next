@@ -82,11 +82,12 @@
       "waiting": "Waiting now",
       "completed": "Completed",
       "noShow": "No-show",
-      "vsLastMonday": "vs last Monday",
       "avgWait": "average wait",
       "ofToday": "of today",
       "thisWeek": "this week",
-      "minutes": "{n} min"
+      "minutes": "{n} min",
+      "vsLastWeekday": "vs last {weekday}",
+      "vsLastMonday": "vs last Monday"
     },
     "title": "Today's appointments",
     "subtitle": "{date} · {count, plural, one {1 appointment} other {# appointments}}",
@@ -146,7 +147,15 @@
       "undo": "Undo",
       "undone": "Change undone",
       "undoneText": "{name} is back to {status}."
-    }
+    },
+    "loadFailed": "Couldn't load today's appointments",
+    "loadFailedText": "Check your connection and try again. Nothing was changed.",
+    "reminderNotConnected": "Third-party service, not connected yet",
+    "exportTooMany": "Too many appointments for one export",
+    "exportTooManyText": "Pick a status chip to export fewer rows.",
+    "actionFailed": "Couldn't update the appointment",
+    "actionFailedText": "Nothing was changed. Try again.",
+    "actionStale": "Someone changed this appointment first. The list was refreshed."
   },
   "waiting": {
     "columns": {

@@ -17,15 +17,15 @@ import { useAppointmentsOn } from "./store"
  * Shared Appointments frame (every tab): module tabs (Calendar · n, List · n, Waiting room · n, Doctor schedules,
  * Reports) with Export + New appointment at the end. Mobile: New appointment full width above the tabs.
  */
-export function AppointmentsFrame({ onExport, children }: { onExport?: () => void; children?: React.ReactNode }) {
+export function AppointmentsFrame({ onExport, counts, children }: { onExport?: () => void; counts?: { calendar: number; list: number; waiting: number }; children?: React.ReactNode }) {
   const t = useTranslations("appointments")
   const today = useAppointmentsOn()(TODAY)
-  const count = today.length
-  const waiting = today.filter((a) => a.status === "arrived").length
+  const count = counts?.calendar ?? today.length
+  const waiting = counts?.waiting ?? today.filter((a) => a.status === "arrived").length
   return (
     <PageContainer>
       <PageHeader
-        tabs={<ModuleTabsNav module="appointments" counts={{ calendar: count, list: count, waiting }} />}
+        tabs={<ModuleTabsNav module="appointments" counts={{ calendar: count, list: counts?.list ?? count, waiting }} />}
         actions={
           <>
             {onExport && can("appointments", "export") && (

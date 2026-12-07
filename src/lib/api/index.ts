@@ -52,3 +52,6 @@ export type { ApiActivityEvent, ApiActivityKind, ApiPatientActivity, ApiPatientA
 
 export { getPatientEdit, updatePatient } from "./patient-edit.ts"
 export type { ApiPatientEdit, ApiPatientSaved, UpdatePatientInput } from "./patient-edit.ts"
+
+export { APPT_CHIPS, callInAppointment, exportAppointments, finishAppointment, listAppointments, undoAppointment } from "./appointments-list.ts"
+export type { ApiApptChip, ApiApptKpis, ApiApptList, ApiApptRow, ApiApptStatus } from "./appointments-list.ts"

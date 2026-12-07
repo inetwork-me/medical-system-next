@@ -441,7 +441,6 @@ function DetailsSheet({
   const t = useTranslations("appointments.ov")
   const ts = useTranslations("appointments.status")
   const tl = useTranslations("appointments.list")
-  const tc = useTranslations("common.availability")
   const dates = useDates()
   const { clock } = useCalendarContext()
   const [busy, setBusy] = React.useState(false)
@@ -520,11 +519,16 @@ function DetailsSheet({
       {t("details.finish")}
     </Button>
   ) : a.status === "noShow" || a.status === "cancelled" ? (
-    // Book again opens New appointment with the doctor and patient filled in: that page is not on the API yet.
-    <Button disabled title={tc("notAvailable")}>
-      <Icon name="calendar-add" size={24} />
-      {t("details.rebook")}
-    </Button>
+    can("appointments", "create") ? (
+      <Button asChild>
+        <Link
+          href={`/appointments/new?patient=${encodeURIComponent(a.patient.mrn)}${a.doctor ? `&doctor=${a.doctor}` : ""}`}
+        >
+          <Icon name="calendar-add" size={24} />
+          {t("details.rebook")}
+        </Link>
+      </Button>
+    ) : null
   ) : null
   const reschedule = edit && (isOpen(a.status) || a.status === "arrived") && (
     <Button variant="outline" onClick={() => s.go("reschedule")}>
@@ -1267,11 +1271,13 @@ function RescheduleDialog({ s }: { s: Shared }) {
   const empty =
     ready?.unavailable === "doctor_on_leave"
       ? tn("onLeave", { doctor: s.doctorName })
-      : ready?.unavailable === "clinic_closed"
-        ? isClosed(date)
-          ? tn("closed")
-          : t("reschedule.closedDay")
-        : tn("noSlots", { doctor: s.doctorName })
+      : ready?.unavailable === "too_far"
+        ? tn("tooFar")
+        : ready?.unavailable === "clinic_closed"
+          ? isClosed(date)
+            ? tn("closed")
+            : t("reschedule.closedDay")
+          : tn("noSlots", { doctor: s.doctorName })
 
   return (
     <ResponsiveDialog

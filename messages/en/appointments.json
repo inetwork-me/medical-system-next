@@ -485,6 +485,7 @@
   "reports": {
     "open": "Open report",
     "meta": "Updated today · PDF · Excel",
+    "metaLive": "Updated today",
     "back": "Reports",
     "print": "Print",
     "export": "Export",

@@ -1,5 +1,6 @@
 "use client"
 
+import { withNotConnected } from "../calendar/notes"
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
@@ -152,13 +153,13 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
       })
       guard.allow()
       toast.success(t("booked"), {
-        description: t("bookedText", {
+        description: withNotConnected(t("bookedText", {
           name: pick(res.data.patient, locale).split(" ")[0] ?? "",
           date: `${dates.weekdayShort(res.data.date)} ${dates.dayMonth(res.data.date)}`,
           time: res.data.start,
           doctor: pick(res.data.doctor, locale),
           reminder: sms || whatsapp ? "yes" : "no",
-        }),
+        }), sms || whatsapp, ta("thirdParty")),
       })
       router.push(res.data.date === today ? "/appointments" : `/appointments?date=${res.data.date}`)
     } catch (e) {
@@ -460,13 +461,13 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
 /** A reminder switch: stored with the booking, nothing is sent yet, so the card says the sending service is not connected (D49). */
 function SwitchCard({ label, hint, note, checked, onChange }: { label: string; hint: string; note: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-center gap-3 rounded-lg border p-3">
+    <label className="flex cursor-not-allowed items-center gap-3 rounded-lg border p-3">
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-sm font-medium">{label}</span>
         <span className="text-xs text-muted-foreground">{hint}</span>
         <span className="text-xs text-muted-foreground">{note}</span>
       </span>
-      <Switch checked={checked} onCheckedChange={onChange} />
+      <Switch checked={checked} onCheckedChange={onChange} disabled />
     </label>
   )
 }

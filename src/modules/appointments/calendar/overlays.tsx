@@ -442,6 +442,7 @@ function DetailsSheet({
   const t = useTranslations("appointments.ov")
   const ts = useTranslations("appointments.status")
   const tl = useTranslations("appointments.list")
+  const tc = useTranslations("common.availability")
   const dates = useDates()
   const { clock } = useCalendarContext()
   const [busy, setBusy] = React.useState(false)

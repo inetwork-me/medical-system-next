@@ -114,5 +114,31 @@
   "availability": {
     "notAvailable": "Not available yet",
     "thirdParty": "Third-party service, not connected yet"
+  },
+  "affectedBookings": {
+    "count": "{n, plural, one {# booked visit is affected} other {# booked visits are affected}}",
+    "keepAll": "Keep all as they are",
+    "truncated": "Showing the first {shown} of {total}. The rest stay as booked.",
+    "patientHidden": "Patient",
+    "telehealth": "Telehealth",
+    "keep": "Keep",
+    "move": "Move",
+    "moveForbidden": "You need the right to edit appointments to move a visit",
+    "date": "New date",
+    "time": "New time",
+    "pickTime": "Pick a time",
+    "loadingSlots": "Loading free times",
+    "noSlots": "No free times on this day. Pick another day.",
+    "slotsFailed": "Free times could not be loaded. Pick the day again.",
+    "smsNote": "Patients who are moved get an SMS with the new time.",
+    "reason": {
+      "outside_hours": "Outside the new hours",
+      "day_off": "The day is off",
+      "telehealth_off": "Telehealth is switched off",
+      "over_daily_max": "Over the daily maximum",
+      "other": "Affected by this change"
+    },
+    "cancel": "Cancel",
+    "confirm": "Save the change"
   }
 }

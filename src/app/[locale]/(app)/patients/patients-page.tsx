@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl"
 import { Link } from "@/i18n/navigation"
 import { Icon } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
+import { can } from "@/lib/permissions"
 import { IfCan } from "@/components/shell/permissions"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
 import { allPatients, filterPatients } from "@/modules/patients/data"
@@ -29,7 +30,7 @@ export function PatientsFrame({ children }: { tab: "list" | "reports" | "payment
   return (
     <PageContainer>
       <PageHeader
-        tabs={<ModuleTabsNav module="patients" counts={stats.live && !stats.data ? undefined : { list: total.toLocaleString("en-US") }} />}
+        tabs={<ModuleTabsNav module="patients" only={can("reports", "view") ? undefined : ["list", "payments"]} counts={stats.live && !stats.data ? undefined : { list: total.toLocaleString("en-US") }} />}
         actions={
           <>
             <IfCan module="patients" action="export">

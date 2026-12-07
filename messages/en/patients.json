@@ -912,6 +912,7 @@
     "loadFailed": "Couldn't load the reports",
     "loadFailedText": "Check your connection and try again. Nothing was changed.",
     "meta": "Updated today · PDF · Excel",
+    "metaLive": "Updated today",
     "back": "Reports",
     "print": "Print",
     "export": "Export",

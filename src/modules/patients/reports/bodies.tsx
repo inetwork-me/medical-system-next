@@ -15,6 +15,9 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useAuthMode } from "@/components/shell/session"
+import { ApiError } from "@/lib/api"
+import { can } from "@/lib/permissions"
+import { NoAccessCard } from "@/components/shell/permissions"
 import { listPatientReports } from "@/lib/api/patients-reports"
 import { allPatients, MISSING_FIELDS, type BranchKey, type MissingField } from "../data"
 import { useText } from "../profile/use-patient"
@@ -109,20 +112,22 @@ function LiveReportsIndex() {
   const t = useTranslations("patients.reports")
   const ta = useTranslations("common.actions")
   const tn = useTranslations("common.availability")
-  const [state, setState] = React.useState<{ keys: ReportKey[] | null; failed: boolean }>({ keys: null, failed: false })
+  const denied = !can("reports", "view")
+  const [state, setState] = React.useState<{ keys: ReportKey[] | null; failed: boolean; forbidden: boolean }>({ keys: null, failed: false, forbidden: false })
   const [tick, setTick] = React.useState(0)
 
   React.useEffect(() => {
+    if (denied) return
     const ctl = new AbortController()
     listPatientReports(ctl.signal)
-      .then((res) => setState({ keys: res.data.map((r) => r.key), failed: false }))
+      .then((res) => setState({ keys: res.data.map((r) => r.key), failed: false, forbidden: false }))
       .catch((e: unknown) => {
-        if (!ctl.signal.aborted) setState({ keys: null, failed: true })
-        void e
+        if (!ctl.signal.aborted) setState({ keys: null, failed: true, forbidden: e instanceof ApiError && e.status === 403 })
       })
     return () => ctl.abort()
-  }, [tick])
+  }, [tick, denied])
 
+  if (denied || state.forbidden) return <NoAccessCard module="reports" action="view" />
   if (state.failed) {
     return (
       <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4">
@@ -134,7 +139,7 @@ function LiveReportsIndex() {
         <Button
           variant="outline"
           onClick={() => {
-            setState({ keys: null, failed: false })
+            setState({ keys: null, failed: false, forbidden: false })
             setTick((n) => n + 1)
           }}
         >
@@ -156,18 +161,21 @@ function LiveReportsIndex() {
   return (
     <div className={GRID}>
       {shown.map((r) => (
-        <ReportTile key={r.key} report={r}>
-          <Button variant="outline" size="sm" disabled title={tn("notAvailable")} aria-label={`${t("open")} · ${tn("notAvailable")}`}>
-            {t("open")}
-            <Icon name="arrow-right-1" size={16} />
-          </Button>
+        <ReportTile key={r.key} report={r} meta={t("metaLive")}>
+          <div className="flex flex-col items-end gap-1">
+            <Button variant="outline" size="sm" disabled aria-label={`${t("open")} · ${tn("notAvailable")}`}>
+              {t("open")}
+              <Icon name="arrow-right-1" size={16} />
+            </Button>
+            <span className="text-xs text-muted-foreground">{tn("notAvailable")}</span>
+          </div>
         </ReportTile>
       ))}
     </div>
   )
 }
 
-function ReportTile({ report: r, children }: { report: (typeof REPORTS)[number]; children: React.ReactNode }) {
+function ReportTile({ report: r, meta, children }: { report: (typeof REPORTS)[number]; meta?: string; children: React.ReactNode }) {
   const t = useTranslations("patients.reports")
   const { b } = useText()
   return (
@@ -182,7 +190,7 @@ function ReportTile({ report: r, children }: { report: (typeof REPORTS)[number];
       <h2 className="text-lg font-semibold">{t(`cards.${r.key}.title`)}</h2>
       <p className="flex-1 text-sm text-muted-foreground">{t(`cards.${r.key}.desc`)}</p>
       <div className="flex items-center gap-2">
-        <span className="flex-1 text-xs text-muted-foreground">{t("meta")}</span>
+        <span className="flex-1 text-xs text-muted-foreground">{meta ?? t("meta")}</span>
         {children}
       </div>
     </article>

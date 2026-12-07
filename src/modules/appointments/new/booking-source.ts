@@ -4,7 +4,7 @@ import * as React from "react"
 
 import {
   getBookingOptions,
-  getDoctorSlots,
+  getBookingSlots,
   searchBookingPatients,
   type ApiBookingDoctor,
   type ApiBookingOptions,
@@ -65,7 +65,7 @@ export function useDoctorDay(doctorId: number | null, date: string, minutes: num
   React.useEffect(() => {
     if (doctorId === null || minutes === null) return
     const ctl = new AbortController()
-    getDoctorSlots(doctorId, date, minutes, ctl.signal).then(
+    getBookingSlots(doctorId, date, minutes, ctl.signal).then(
       (res) => setGot({ key, state: "ready", data: res.data }),
       (e) => {
         if (!aborted(e)) setGot({ key, state: "error" })

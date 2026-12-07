@@ -53,7 +53,7 @@ export type { ApiActivityEvent, ApiActivityKind, ApiPatientActivity, ApiPatientA
 export { getPatientEdit, updatePatient } from "./patient-edit.ts"
 export type { ApiPatientEdit, ApiPatientSaved, UpdatePatientInput } from "./patient-edit.ts"
 
-export { bookAppointment, getBookingOptions, getDoctorSlots, searchBookingPatients } from "./appointments-new.ts"
+export { bookAppointment, getBookingOptions, getBookingSlots, searchBookingPatients } from "./appointments-new.ts"
 export type {
   ApiBookedAppointment,
   ApiBookingDoctor,
@@ -64,3 +64,6 @@ export type {
   ApiSlotsDay,
   NewAppointmentInput,
 } from "./appointments-new.ts"
+
+export { callInAppointment, cancelAppointment, checkInAppointment, finishAppointment, getAppointment, getAppointmentDayCounts, getAppointmentRows, getAppointmentTabCounts, getBoardDoctors, getDoctorSlots, exportAppointments, noShowAppointment, remindAppointment, rescheduleAppointment, undoAppointment } from "./appointments.ts"
+export type { ApiApptDetail, ApiApptRow, ApiApptStatus, ApiBoardDoctor, ApiDayCount, ApiRows, ApiSlots, ApiSlotState, ApiTabCounts, ApiTimelineType, CancelReason, CheckInBody, PaymentMethod, ReminderTemplate } from "./appointments.ts"

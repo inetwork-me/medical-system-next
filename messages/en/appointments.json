@@ -47,7 +47,13 @@
     "noDoctors": "Pick at least one doctor",
     "noDoctorsText": "Tick doctors in the side panel to show their columns.",
     "openDay": "Open {date}",
-    "apptLabel": "{time}, {patient}, {doctor}, {status}"
+    "apptLabel": "{time}, {patient}, {doctor}, {status}",
+    "loading": "Loading appointments",
+    "loadingText": "Just a moment.",
+    "loadError": "Couldn't load the calendar",
+    "loadErrorText": "Check your connection and try again.",
+    "noBoardDoctors": "No doctors on the board",
+    "noBoardDoctorsText": "There are no active doctors in this branch yet."
   },
   "exportDialog": {
     "title": "Export appointments",
@@ -74,7 +80,9 @@
     "downloaded": "Export downloaded",
     "downloadedText": "{count, plural, one {1 appointment} other {# appointments}} saved as {format}.",
     "failed": "Couldn't export",
-    "failedText": "Nothing was downloaded."
+    "failedText": "Nothing was downloaded.",
+    "tooLarge": "Too many appointments",
+    "tooLargeText": "Narrow the range or the doctors and try again."
   },
   "list": {
     "kpi": {
@@ -351,7 +359,8 @@
         "calledInMeta": "{date} · {time} · Clinic {room}",
         "finished": "Visit finished",
         "noShow": "Marked as no-show",
-        "cancelled": "Appointment cancelled"
+        "cancelled": "Appointment cancelled",
+        "rescheduled": "Appointment rescheduled"
       },
       "sendReminder": "Send reminder",
       "noShow": "Mark no-show",
@@ -361,7 +370,10 @@
       "callIn": "Call in",
       "finish": "Finish visit",
       "rebook": "Book again",
-      "openFile": "Open patient file"
+      "openFile": "Open patient file",
+      "loading": "Loading appointment",
+      "error": "Couldn't load this appointment",
+      "errorText": "Try again in a moment."
     },
     "checkIn": {
       "title": "Check in {name}",
@@ -380,7 +392,8 @@
       "room": "Room",
       "roomValue": "Clinic {n}",
       "confirm": "Check in",
-      "toastText": "{name} is waiting for Clinic {room}."
+      "toastText": "{name} is waiting for Clinic {room}.",
+      "insuranceUntil": "Insurance card valid · {plan} until {until}"
     },
     "noShow": {
       "title": "Mark {name} as no-show?",
@@ -389,7 +402,8 @@
       "second": "This is {name}'s 2nd no-show this year. After 3, online booking is blocked automatically.",
       "rebook": "Send a rebooking link by SMS",
       "confirm": "Mark no-show",
-      "toastText": "{name} · {time} · {doctor}.{sms, select, yes { Rebooking link sent.} other {}}"
+      "toastText": "{name} · {time} · {doctor}.{sms, select, yes { Rebooking link sent.} other {}}",
+      "nth": "This is {name}'s no-show number {n} this year. After 3, online booking is blocked automatically."
     },
     "cancelAppt": {
       "title": "Cancel this appointment?",
@@ -419,7 +433,11 @@
       "confirm": "Confirm new time",
       "pick": "Pick a new time",
       "toast": "Appointment moved",
-      "toastText": "{name} · {from} → {to}.{sms, select, yes { SMS sent.} other {}}"
+      "toastText": "{name} · {from} → {to}.{sms, select, yes { SMS sent.} other {}}",
+      "taken": "Already booked",
+      "closedDay": "The clinic is closed on this day.",
+      "loading": "Loading available times",
+      "loadError": "Couldn't load the available times."
     },
     "sms": {
       "title": "Send SMS",
@@ -443,6 +461,15 @@
       "required": "Write the message",
       "toast": "SMS sent",
       "toastText": "To {to} · {template}"
+    },
+    "errors": {
+      "stale": "Someone changed this appointment first. The calendar was refreshed.",
+      "status": "This appointment's status no longer allows that.",
+      "slotTaken": "That time is no longer free. Pick another.",
+      "nothingToUndo": "Nothing left to undo.",
+      "forbidden": "You don't have permission to do that.",
+      "gone": "This appointment is no longer available.",
+      "generic": "Something went wrong. Try again."
     }
   },
   "reports": {

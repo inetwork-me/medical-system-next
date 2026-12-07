@@ -83,7 +83,7 @@ export const searchBookingPatients = (q: string, signal?: AbortSignal) =>
 export const getBookingOptions = (doctorId?: number, signal?: AbortSignal) =>
   api.get<{ data: ApiBookingOptions }>("/api/appointments/booking-options", { query: { doctor_id: doctorId }, signal })
 
-export const getDoctorSlots = (doctorId: number, date: string, minutes: number | undefined, signal?: AbortSignal) =>
+export const getBookingSlots = (doctorId: number, date: string, minutes: number | undefined, signal?: AbortSignal) =>
   api.get<{ data: ApiSlotsDay }>(`/api/doctors/${doctorId}/slots`, { query: { date, minutes }, signal })
 
 export const bookAppointment = (body: NewAppointmentInput) => api.post<{ data: ApiBookedAppointment }>("/api/appointments", body)

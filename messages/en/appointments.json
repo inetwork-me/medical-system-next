@@ -226,7 +226,12 @@
       "balance": "Balance SAR {n}",
       "change": "Change patient",
       "notRegistered": "Not registered? Add a new patient",
-      "required": "Pick the patient first"
+      "required": "Pick the patient first",
+      "searching": "Searching patients…",
+      "searchFailed": "Couldn't search patients.",
+      "retry": "Try again",
+      "metaMrn": "MRN {mrn}",
+      "balanceLabel": "Balance"
     },
     "service": {
       "title": "Service",
@@ -237,7 +242,8 @@
       "serviceOption": "{name} · {n} min · SAR {fee}",
       "visitType": "Visit type",
       "inPerson": "In person",
-      "telehealth": "Telehealth"
+      "telehealth": "Telehealth",
+      "noDoctors": "No doctor is open for booking in this branch."
     },
     "when": {
       "title": "Date & time",
@@ -255,7 +261,12 @@
       "doubleBookText": "Needs a reason and is logged",
       "reason": "Reason for double-booking",
       "reasonPlaceholder": "e.g. high fever, can't wait",
-      "reasonRequired": "Write the reason"
+      "reasonRequired": "Write the reason",
+      "loading": "Loading times",
+      "loadFailed": "Couldn't load the available times.",
+      "retry": "Try again",
+      "closedDay": "The clinic is closed on this day.",
+      "taken": "That time was just taken by someone else. Pick another time."
     },
     "reminders": {
       "title": "Reminders & notes",
@@ -282,11 +293,21 @@
       "insured": "{plan} · patient pays SAR {n}",
       "selfPay": "Self-pay",
       "conflict": "Time conflict — choose another slot",
-      "book": "Book appointment"
+      "book": "Book appointment",
+      "insuredUnknown": "{plan} · patient pays: {na}"
     },
     "booked": "Appointment booked",
     "bookedText": "{name} · {date} · {time} · {doctor}. {reminder, select, yes {Reminder scheduled.} other {No reminder.}}",
-    "view": "View"
+    "view": "View",
+    "error": {
+      "failed": "Couldn't book the appointment. Check the form and try again.",
+      "forbidden": "You don't have access to book appointments.",
+      "load": "Couldn't open the booking form",
+      "loadText": "Check your connection and try again.",
+      "retry": "Try again"
+    },
+    "noAccess": "You can't book appointments",
+    "noAccessText": "Ask your admin if you need it."
   },
   "ov": {
     "close": "Close",

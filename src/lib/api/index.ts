@@ -52,3 +52,15 @@ export type { ApiActivityEvent, ApiActivityKind, ApiPatientActivity, ApiPatientA
 
 export { getPatientEdit, updatePatient } from "./patient-edit.ts"
 export type { ApiPatientEdit, ApiPatientSaved, UpdatePatientInput } from "./patient-edit.ts"
+
+export { bookAppointment, getBookingOptions, getDoctorSlots, searchBookingPatients } from "./appointments-new.ts"
+export type {
+  ApiBookedAppointment,
+  ApiBookingDoctor,
+  ApiBookingOptions,
+  ApiBookingPatient,
+  ApiBookingService,
+  ApiSlot,
+  ApiSlotsDay,
+  NewAppointmentInput,
+} from "./appointments-new.ts"

@@ -49,6 +49,7 @@ export type ApiErrorCode =
   | "forbidden"
   | "not_found"
   | "duplicate_found"
+  | "slot_taken"
   | "network"
   | "server"
   | "unknown"
@@ -93,6 +94,7 @@ const KNOWN: readonly string[] = [
   "not_invited",
   "group_suspended",
   "duplicate_found",
+  "slot_taken",
 ]
 
 export class ApiError extends Error {

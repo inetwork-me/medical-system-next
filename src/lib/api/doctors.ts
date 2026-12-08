@@ -24,6 +24,8 @@ export type ApiDoctorRow = {
   next_free: null
   rating: null
   month_visits: null
+  /** True on the signed-in user's own doctor row. */
+  mine: boolean
 }
 
 /** Only `all` has a number: In clinic, Later today and Away have no source yet. */

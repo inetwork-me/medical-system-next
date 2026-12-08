@@ -509,7 +509,9 @@
     "spreadShort": "the clinic's doctors",
     "moveLabel": "Moving the bookings",
     "approveFailed": "Leave could not be approved",
-    "approveFailedText": "Nothing was saved. Check your connection and try again."
+    "approveFailedText": "Nothing was saved. Check your connection and try again.",
+    "affectedTitle": "Visits inside this leave",
+    "affectedText": "Keep or move each booked visit before the leave is approved. Nothing is cancelled."
   },
   "profile": {
     "personal": "Personal details",

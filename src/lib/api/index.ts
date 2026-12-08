@@ -33,7 +33,7 @@ export type { ApiCmeCourse, ApiCredentialRow, ApiCredentialTiles, ApiIssuer, Api
 export { createTimeOff, getSchedules, previewTimeOff, withdrawLeave } from "./appointments-schedules.ts"
 export type { ApiScheduleCell, ApiScheduleDoctor, ApiSchedulesPage, ApiScheduleTimeOff, ApiTimeOffPreview, ApiTimeOffReason, ApiTimeOffSaved, NewTimeOffInput } from "./appointments-schedules.ts"
 export { approveLeave, createLeave, declineLeave, getLeavePreview, listAwayLeaves, listPendingLeaves } from "./doctor-leave.ts"
-export type { ApiAwayKind, ApiAwayRow, ApiLeaveMove, ApiLeavePreview, ApiLeaveRequest, ApiLeaveType, LeaveRequestPage, NewLeaveInput } from "./doctor-leave.ts"
+export type { ApiAwayKind, ApiAwayRow, ApiCoverage, ApiCoverCandidate, ApiLeaveMove, ApiLeavePreview, ApiLeaveRequest, ApiLeaveType, LeaveRequestPage, NewLeaveInput } from "./doctor-leave.ts"
 export { addTrustedNetwork, getSecurity, putSecurity, removeTrustedNetwork } from "./security.ts"
 export type { ApiNetwork, ApiPolicy, ApiSecurityPage, ApiSecurityRole, NetworkInput, NetworkOne, SecurityInput, SecurityPageAnswer } from "./security.ts"
 export { getNotificationRules, putNotificationRule, putQuietHours } from "./notifications.ts"

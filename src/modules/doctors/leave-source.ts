@@ -24,11 +24,15 @@ const useHolds = (names: string[]) =>
     () => false
   )
 
-/** Add leave needs doctors create; Decline and Review need doctors approve (the API checks both too). */
-export function useLeaveRights(): { canRequest: boolean; canApprove: boolean } {
+/**
+ * Add leave needs doctors create, or the doctor's own request permission (D94, for their own leave only); Decline and Review
+ * need doctors approve (the API checks all of them too). `ownOnly` is true for a doctor who may request for themselves only.
+ */
+export function useLeaveRights(): { canRequest: boolean; canApprove: boolean; ownOnly: boolean } {
   const create = useHolds(["doctors.create", "doctors.create.own"])
+  const own = useHolds(["doctors.leave.request.own"])
   const approve = useHolds(["doctors.approve", "doctors.approve.own"])
-  return { canRequest: create, canApprove: approve }
+  return { canRequest: create || own, canApprove: approve, ownOnly: own && !create }
 }
 
 export type LeaveBoardSource = {

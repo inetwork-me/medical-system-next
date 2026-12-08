@@ -30,6 +30,8 @@ export { createDoctor, exportDoctors, getDoctorFormLists, getDoctorsSummary, lis
 export type { ApiCredentialAlert, ApiCredentialType, ApiDoctorCounts, ApiDoctorCreated, ApiDoctorFormLists, ApiDoctorRole, ApiDoctorRow, DoctorList, DoctorQuery, DoctorsSummary, NewDoctorInput } from "./doctors.ts"
 export { exportCredentials, getCredentialFile, getCredentialTiles, getDoctorCredentials, listCredentials, remindAllCredentials, remindCredential, renewCredential } from "./doctor-credentials.ts"
 export type { ApiCmeCourse, ApiCredentialRow, ApiCredentialTiles, ApiIssuer, ApiPrivilege, ApiTabCredential, CredentialBoard, DoctorCredentialsTab, RemindResult, RenewCredentialInput, RenewedCredential } from "./doctor-credentials.ts"
+export { createTimeOff, getSchedules, previewTimeOff, withdrawLeave } from "./appointments-schedules.ts"
+export type { ApiScheduleCell, ApiScheduleDoctor, ApiSchedulesPage, ApiScheduleTimeOff, ApiTimeOffPreview, ApiTimeOffReason, ApiTimeOffSaved, NewTimeOffInput } from "./appointments-schedules.ts"
 export { approveLeave, createLeave, declineLeave, getLeaveCard, getLeavePreview, listAwayLeaves, listPendingLeaves } from "./doctor-leave.ts"
 export type { ApiLeaveCard, ApiAwayKind, ApiAwayRow, ApiCoverage, ApiCoverCandidate, ApiLeaveMove, ApiLeavePreview, ApiLeaveRequest, ApiLeaveType, LeaveRequestPage, NewLeaveInput } from "./doctor-leave.ts"
 export { addTrustedNetwork, getSecurity, putSecurity, removeTrustedNetwork } from "./security.ts"

@@ -148,6 +148,7 @@
       "day_off": "The day is off",
       "telehealth_off": "Telehealth is switched off",
       "over_daily_max": "Over the daily maximum",
+      "on_leave": "The doctor is on leave",
       "other": "Affected by this change"
     },
     "cancel": "Cancel",

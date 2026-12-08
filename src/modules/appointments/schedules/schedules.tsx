@@ -11,7 +11,6 @@ import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { DateRangePicker } from "@/components/ds/pickers"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
-import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -19,6 +18,10 @@ import { ExportDialog } from "../calendar/export"
 import { addDays, bookedBetween, DOCTORS, doctorById, iso, SCHEDULES, TODAY, toDate, weekStart, type Doctor, type DoctorId, type TimeOffReason } from "../data"
 import { AppointmentsFrame } from "../frame"
 import { useAppointmentActions, useTimeOff } from "../store"
+import { useAuthMode } from "@/components/shell/session"
+import { leaveRangeText } from "./hours-text"
+import { LiveSchedules } from "./live-schedules"
+import { ScheduleRowView, type RowCell } from "./schedule-row"
 
 const REASONS: TimeOffReason[] = ["annual", "sick", "training", "personal", "other"]
 
@@ -27,7 +30,7 @@ const REASONS: TimeOffReason[] = ["annual", "sick", "training", "personal", "oth
  * slot length), the week Sun–Sat (hours / Off / —), today's load bar (amber from 85%) and "On leave" when booked.
  * Wide: one line per doctor; tablet / mobile: stacked. "Add time off" opens the dialog.
  */
-export function DoctorSchedules() {
+function MockDoctorSchedules() {
   const t = useTranslations("appointments.schedules")
   const dates = useDates()
   const [adding, setAdding] = React.useState<DoctorId | null>(null)
@@ -73,64 +76,20 @@ function DoctorRow({ doctor }: { doctor: Doctor }) {
   const dates = useDates()
   const timeOff = useTimeOff()
   const s = SCHEDULES[doctor.id]
-  const [used, total] = s.load
-  const pct = Math.round((used / total) * 100)
   const sunday = weekStart(TODAY)
   const leave = timeOff.filter((o) => o.doctor === doctor.id && o.to >= TODAY)
-  const tc = useTranslations("appointments.calendar")
-  // Arabic design uses single-letter weekdays (ح ن ث …); English uses Sun, Mon …
-  const letters = tc("weekdays").split(",")
-  const dayName = (day: string, i: number) => (locale === "ar" ? letters[i] : dates.weekdayShort(day))
-  // "22–24 Nov" (design: no year); different months → "30 Nov–2 Dec"
-  const leaveRange = (from: string, to: string) =>
-    from.slice(0, 7) === to.slice(0, 7) ? `${Number(from.slice(8, 10))}–${dates.dayMonth(to)}` : `${dates.dayMonth(from)}–${dates.dayMonth(to)}`
+  const leaveRange = (from: string, to: string) => leaveRangeText(dates, from, to)
+  const cells: RowCell[] = s.week.map((h, i) => ({ day: addDays(sunday, i), state: h === null ? "none" : h === "off" ? "off" : "hours", text: h && h !== "off" ? h : undefined }))
 
   return (
-    <li className="flex flex-col gap-3 border-b py-5 first:pt-1 last:border-b-0 last:pb-1 @min-[60rem]/sched:flex-row @min-[60rem]/sched:items-center @min-[60rem]/sched:gap-4 @min-[60rem]/sched:py-3.5">
-      <div className="flex items-center gap-2.5 @min-[60rem]/sched:w-60 @min-[60rem]/sched:shrink-0">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-medium text-accent-foreground">{doctor.initials}</span>
-        <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="truncate text-sm font-medium">{bi(doctor.name, locale)}</span>
-          <span className="text-xs text-muted-foreground">{t("clinicSlots", { clinic: bi(doctor.clinic, locale), n: s.slot })}</span>
-        </span>
-      </div>
-      <ol className="grid min-w-0 grid-cols-7 gap-1 @min-[60rem]/sched:flex-1">
-        {s.week.map((h, i) => {
-          const day = addDays(sunday, i)
-          const working = h && h !== "off"
-          return (
-            <li
-              key={i}
-              aria-label={`${dates.full(day)}: ${h === null ? t("notWorking") : h === "off" ? t("off") : h}`}
-              className={cn("flex min-w-0 flex-col items-center gap-0.5 rounded-lg px-0.5 py-1.5 text-xs whitespace-nowrap", working ? "bg-accent" : "bg-muted")}
-            >
-              <span className="text-muted-foreground">{dayName(day, i)}</span>
-              <span className={cn("font-medium tabular-nums", working ? "text-accent-foreground" : "text-muted-foreground")}>
-                {h === null ? "—" : h === "off" ? t("off") : <bdi dir="ltr">{h}</bdi>}
-              </span>
-            </li>
-          )
-        })}
-      </ol>
-      <div className="flex flex-col gap-2 @min-[60rem]/sched:w-42.5 @min-[60rem]/sched:shrink-0">
-        <div className="flex flex-col gap-1" role="meter" aria-valuemin={0} aria-valuemax={total} aria-valuenow={used} aria-label={t("load", { used, total })}>
-          <span className="flex items-center gap-1.5 text-xs">
-            <span className="flex-1 text-muted-foreground">{t("today")}</span>
-            <span className="font-medium tabular-nums">
-              {used}/{total}
-            </span>
-          </span>
-          <span className="h-1.5 overflow-hidden rounded-full bg-muted">
-            <span className={cn("block h-full rounded-full", pct >= 85 ? "bg-warning" : "bg-primary")} style={{ width: `${pct}%` }} />
-          </span>
-        </div>
-        {leave.map((o) => (
-          <StatusBadge key={o.id} tone="warning">
-            {t("onLeave", { range: leaveRange(o.from, o.to) })}
-          </StatusBadge>
-        ))}
-      </div>
-    </li>
+    <ScheduleRowView
+      initials={doctor.initials}
+      name={bi(doctor.name, locale)}
+      sub={t("clinicSlots", { clinic: bi(doctor.clinic, locale), n: s.slot })}
+      cells={cells}
+      load={s.load}
+      leaves={leave.map((o) => ({ id: o.id, range: leaveRange(o.from, o.to) }))}
+    />
   )
 }
 
@@ -227,4 +186,10 @@ function TimeOffDialog({ open, onOpenChange, initialDoctor }: { open: boolean; o
       )}
     </ResponsiveDialog>
   )
+}
+
+/** Appointments · Doctor schedules: the API when signed in to a real tenant, the sample data in the static and sample builds. */
+export function DoctorSchedules() {
+  const live = useAuthMode() === "api"
+  return live ? <LiveSchedules /> : <MockDoctorSchedules />
 }

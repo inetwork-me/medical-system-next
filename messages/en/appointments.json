@@ -226,8 +226,24 @@
       "saved": "Time off saved",
       "savedText": "{doctor} · {range}. {count, plural, =0 {No patients to move.} one {1 patient gets an SMS to move.} other {# patients get an SMS to move.}}",
       "undo": "Undo",
-      "overlap": "{doctor} is already off on some of these days."
-    }
+      "overlap": "{doctor} is already off on some of these days.",
+      "willBeApproved": "This time off is saved as approved and blocks the slots at once.",
+      "willBePending": "This time off is sent for approval. It blocks the slots once it is approved.",
+      "checking": "Checking the booked patients",
+      "savedPending": "Time off requested",
+      "savedPendingText": "{doctor} · {range}. It waits for approval in Doctors and blocks no slots until it is approved.",
+      "saveFailed": "Time off could not be saved",
+      "undone": "Time off removed",
+      "undoFailed": "Undo is no longer possible",
+      "affectedTitle": "Booked patients in these days",
+      "affectedText": "Keep or move each visit before the time off is saved."
+    },
+    "subtitleBranch": "Working hours this week · {branch}",
+    "onLeavePending": "On leave {range} · awaiting approval",
+    "empty": "No doctors in this branch yet",
+    "emptyText": "Doctors you add to this branch show here with their week.",
+    "loadFailed": "The schedules could not be loaded",
+    "loadFailedText": "Check your connection and try again."
   },
   "new": {
     "title": "New appointment",

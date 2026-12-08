@@ -15,6 +15,7 @@ import {
   type ApiSchedulesPage,
   type ApiTimeOffPreview,
   type ApiTimeOffReason,
+  type ApiTimeOffSaved,
 } from "@/lib/api"
 import { useDates } from "@/i18n/dates"
 import { Field } from "@/components/ds/field"
@@ -47,7 +48,7 @@ export function LiveSchedules() {
   const locale = useLocale()
   const dates = useDates()
   const { page, failed, reload } = useSchedules()
-  const canAdd = useSignedInPermission(["doctors.create", "doctors.create.own"])
+  const canAdd = useSignedInPermission(["doctors.create", "doctors.create.own", "doctors.leave.request.own"])
   const [adding, setAdding] = React.useState(false)
   const [exporting, setExporting] = React.useState(false)
   // What a plan for a long list did stays on screen after the form closes; a queued plan is polled by the doctor's id.

@@ -6,6 +6,11 @@ import * as React from "react"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
+import { usePageTitle } from "@/components/shell/page-title"
+import { moduleById } from "@/config/modules"
+import { usePathname } from "@/i18n/navigation"
+import { activeTab } from "@/lib/modules"
+import { HOME_CARE_HREF } from "./href"
 import { Button } from "@/components/ui/button"
 import { AssignDialog } from "./dialogs/assign"
 import { NewRequestDialog } from "./dialogs/new-request"
@@ -64,10 +69,22 @@ export function HomeCareDialogs({ children }: { children: React.ReactNode }) {
 }
 
 /**
+ * App header on the module tabs: "Home care / <tab>" over "Home care", as drawn (the shell's default would read
+ * "Home / Home care"). Same pattern as Pharmacy's frame.
+ */
+function useHomeCareTitle() {
+  const t = useTranslations("homeCare")
+  const pathname = usePathname()
+  const tab = activeTab(moduleById("homeCare"), pathname)
+  usePageTitle(tab ? { title: t("title"), crumbs: [{ label: t("title"), href: HOME_CARE_HREF }, { label: t(`tabs.${tab.key as "map" | "ambulances" | "requests" | "history"}`), href: tab.href }] } : null)
+}
+
+/**
  * HomeCare module frame (every module tab, v16.0): the module tabs row with the tab's actions at the end. Mobile: the tabs
  * (scrolling), then the actions. Pass `counts` keyed by tab key to show a count pill on a tab.
  */
 export function HomeCareFrame({ actions, counts, children }: { actions?: React.ReactNode; counts?: Partial<Record<string, number>>; children?: React.ReactNode }) {
+  useHomeCareTitle()
   return (
     <HomeCareDialogs>
       <PageContainer>

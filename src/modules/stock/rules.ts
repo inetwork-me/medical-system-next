@@ -152,3 +152,22 @@ export const backOrder = (l: POLine) => (l.received === undefined ? 0 : Math.max
 export const needsPoApproval = (total: number) => total > PO_APPROVAL_OVER
 /** Open = not closed. An order closes once it's received in full and its supplier bill is paid in Billing. */
 export const isPoOpen = (po: PurchaseOrder) => !(po.status === "received" && po.billPaid)
+
+/* ------------------------------------------------------------------ v16.0: batch cost and price on sale lines */
+
+/** A batch a sale or dispense line came from, and that batch's cost per pack when it has one. */
+export type TakenBatch = { batchId: string; qty: number; unitCost?: number }
+/** What a sale line keeps about where it came from: the batch (the first, when it spans several), its cost and the real price. */
+export type SaleLineBatch = { batchId?: string; unitCost?: number; unitPrice: number }
+
+/**
+ * The batch facts a sale line keeps (v16.0). `batchId` is the batch it came from (the first one when it spans several);
+ * `unitCost` is the weighted cost per pack, only when every batch it came from has a cost (else it's left out, as before
+ * v16); `unitPrice` is the price the line really sold at.
+ */
+export function saleLineBatch(taken: TakenBatch[], unitPrice: number): SaleLineBatch {
+  const qty = taken.reduce((n, b) => n + b.qty, 0)
+  const costed = taken.length > 0 && taken.every((b) => b.unitCost !== undefined)
+  const unitCost = costed && qty > 0 ? Math.round((taken.reduce((n, b) => n + b.qty * b.unitCost!, 0) / qty) * 100) / 100 : undefined
+  return { ...(taken[0] && { batchId: taken[0].batchId }), ...(unitCost !== undefined && { unitCost }), unitPrice }
+}

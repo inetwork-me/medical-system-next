@@ -1,16 +1,22 @@
 import type { Bi } from "@/lib/mock/bi"
-import type { Batch, BranchId, Product } from "@/modules/stock/data"
+import type { BranchId, Product } from "@/modules/stock/data"
 
 /*
  * Pharmacy (design v16.0, Figma file 6 · page "Pharmacy"). Products and batches are the Stock store's (one catalogue, one
- * set of batches); this file only adds what Pharmacy needs on top, merged at read time in ./store.ts:
- *  - the medicines the Pharmacy designs show that the Stock sample doesn't hold (Augmentin, Panadol Extra, Ventolin …),
- *  - per-batch money and receiving facts (supplier, cost, price, received date / qty, invoice) keyed by batch number,
+ * set of batches, with each batch's supplier, cost, price and received date in `modules/stock/data.ts`); this file only
+ * adds what Pharmacy keeps on top, merged at read time in ./store.ts:
+ *  - the supplier invoice per batch and the design's suggested action,
  *  - the sale-line history (every line keeps its batch, its batch cost and the real price), write-offs,
  *  - the catalogue-wide design figures (412 products, 96 batches, P&L last 30 days …) that the session's changes move.
  * Demo clock: Tue 8 Dec 2026 (27 Jumada II 1448), the counter at Olaya; the viewer is Reem Alharbi, pharmacist.
  */
 
+/*
+ * Why not Stock's 25 Nov: the Pharmacy designs count from Tue 8 Dec ("82 days", "in 23 days", the 30-day P&L window,
+ * receipt S-2612-…), and the Stock designs count from 25 Nov; one shared clock would break one set of figures. They agree
+ * on every batch both screens show except the two that expire in between (Ventolin V-1022 and Glucophage G-29110, both
+ * 30 Nov): Pharmacy lists them under "Expired · act now" and never sells them; Stock still counts them as "in 30 days".
+ */
 export const PHARMACY_TODAY = "2026-12-08"
 export const PHARMACY_BRANCH: BranchId = "olaya"
 /** Batches that expire within this many days get the amber "Expires soon" chip and join the "Sell soon" list. */
@@ -18,44 +24,7 @@ export const SELL_SOON_DAYS = 90
 /** P&L, Products "· 30 days" and the Suppliers margin look back this many days. */
 export const WINDOW_DAYS = 30
 
-/* ------------------------------------------------------------------ products the Stock sample doesn't hold */
-
-const R = (point: number, qty: number) => ({ olaya: { point, qty }, malaz: { point, qty }, jeddah: { point, qty } })
-function P(
-  id: string,
-  sku: string,
-  name: [string, string],
-  short: [string, string],
-  o: { sub: Bi; category?: Product["category"]; rx: boolean; vat?: 0 | 15; price: number; cost: number; supplier: string; lead: number; cold?: boolean; max?: number; sold30: number; reorder: [number, number] }
-): Product {
-  return {
-    id,
-    sku,
-    gtin: `6281234${sku}`,
-    name: { en: name[0], ar: name[1] },
-    short: { en: short[0], ar: short[1] },
-    category: o.category ?? "medicines",
-    sub: o.sub,
-    rxOnly: o.rx,
-    controlled: false,
-    coldChain: !!o.cold,
-    vatRate: o.vat ?? 0,
-    prices: { counter: o.price, online: o.price, business: o.price, cost: o.cost },
-    sfdaMaxPrice: o.max,
-    reorder: R(o.reorder[0], o.reorder[1]),
-    suppliers: [{ supplierId: o.supplier, cost: o.cost, leadDays: o.lead, main: true }],
-    sold30: o.sold30,
-  }
-}
-
-export const PHARMACY_PRODUCTS: Product[] = [
-  P("augmentin-1g", "100877", ["Augmentin 1 g · 14 tablets", "أوجمنتين 1 جم · 14 حبة"], ["Augmentin 1 g", "أوجمنتين 1 جم"], { sub: { en: "Antibiotics", ar: "مضادات حيوية" }, rx: true, price: 46.75, cost: 31.4, supplier: "najd", lead: 3, max: 52, sold30: 60, reorder: [20, 60] }),
-  P("panadol-extra-24", "100412", ["Panadol Extra · 24 tablets", "بنادول إكسترا · 24 حبة"], ["Panadol Extra", "بنادول إكسترا"], { sub: { en: "Pain relief", ar: "مسكنات" }, rx: false, vat: 15, price: 9.5, cost: 5.6, supplier: "gulf", lead: 2, sold30: 96, reorder: [60, 200] }),
-  P("ventolin-100", "100733", ["Ventolin inhaler 100 mcg", "بخاخ فنتولين 100 مكغ"], ["Ventolin inhaler", "بخاخ فنتولين"], { sub: { en: "Respiratory", ar: "الجهاز التنفسي" }, rx: true, price: 24.1, cost: 17.9, supplier: "redsea", lead: 5, max: 27, sold30: 14, reorder: [10, 30] }),
-  P("lantus-solostar", "100881", ["Lantus SoloStar pen 100 IU/ml", "قلم لانتوس سولوستار 100 وحدة/مل"], ["Lantus SoloStar", "لانتوس سولوستار"], { sub: { en: "Diabetes", ar: "السكري" }, category: "diabetes", rx: true, price: 54, cost: 39.8, supplier: "medico", lead: 4, cold: true, max: 61, sold30: 22, reorder: [10, 30] }),
-  P("glucophage-500", "100544", ["Glucophage 500 mg · 50 tablets", "جلوكوفاج 500 ملغ · 50 حبة"], ["Glucophage 500 mg", "جلوكوفاج 500 ملغ"], { sub: { en: "Diabetes", ar: "السكري" }, category: "diabetes", rx: true, price: 13.25, cost: 8.2, supplier: "najd", lead: 3, max: 15, sold30: 60, reorder: [40, 120] }),
-  P("amlodipine-10", "100248", ["Amlodipine 10 mg · 30 tablets", "أملوديبين 10 ملغ · 30 حبة"], ["Amlodipine 10 mg", "أملوديبين 10 ملغ"], { sub: { en: "Heart", ar: "القلب" }, rx: true, price: 24, cost: 15.2, supplier: "gulf", lead: 2, max: 32.5, sold30: 40, reorder: [20, 60] }),
-]
+/* ------------------------------------------------------------------ products */
 
 /** The order the Products list and the counter search show first (as drawn); the rest of the catalogue follows. */
 export const DESIGN_ORDER = ["amlodipine-5", "augmentin-1g", "panadol-extra-24", "ventolin-100", "lantus-solostar", "glucophage-500", "vitamin-d3-50000", "amlodipine-10"]
@@ -65,54 +34,41 @@ export const MAX_PER_RX: Record<string, number> = { "amlodipine-5": 3, "amlodipi
 
 /* ------------------------------------------------------------------ batches */
 
-/** Money and receiving facts per batch number (product + batch no.). */
-export type BatchFacts = Partial<Pick<Batch, "supplierId" | "unitCost" | "sellPrice" | "receivedAt" | "receivedQty" | "closed">> & {
+/**
+ * What only Pharmacy keeps per batch number (product + batch no.): the supplier invoice it came on and the design's
+ * suggested action on the Batches list. The batch itself (supplier, cost, price, received date / qty, closed) is Stock's
+ * record (`modules/stock/data.ts` BATCHES): one set of batches, nothing copied.
+ */
+export type BatchExtra = {
   /** Supplier invoice the batch came on ("INV MS-20931"). */
   invoice?: string
   /** Design's suggested action on the Batches list (Return to supplier · Discount · Transfer); else it's worked out. */
   action?: "return" | "discount" | "transfer"
-  /** Expiry as printed on the pack when Stock's record differs (none today; kept for receipts). */
 }
 export const factKey = (productId: string, batchNo: string) => `${productId}:${batchNo}`
 
-/** Amlodipine 5 mg (Stock's batches, as drawn on the product page) and the other Stock batches the designs name. */
-export const BATCH_FACTS: Record<string, BatchFacts> = {
-  [factKey("amlodipine-5", "B-23655")]: { supplierId: "medico", unitCost: 11.6, sellPrice: 18.5, receivedAt: "2026-02-14", receivedQty: 300, invoice: "MS-20931" },
-  [factKey("amlodipine-5", "B-24117")]: { supplierId: "gulf", unitCost: 11.2, sellPrice: 18.5, receivedAt: "2026-08-03", receivedQty: 240, invoice: "GPD-77104" },
-  [factKey("amlodipine-5", "B-24390")]: { supplierId: "gulf", unitCost: 10.9, sellPrice: 18.5, receivedAt: "2026-10-30", receivedQty: 100, invoice: "GPD-77588" },
+export const BATCH_EXTRA: Record<string, BatchExtra> = {
+  [factKey("amlodipine-5", "B-23655")]: { invoice: "MS-20931" },
+  [factKey("amlodipine-5", "B-24117")]: { invoice: "GPD-77104" },
+  [factKey("amlodipine-5", "B-24390")]: { invoice: "GPD-77588" },
+  [factKey("amlodipine-5", "B-22980")]: { invoice: "RSP-5521" },
+  [factKey("amlodipine-10", "B-24480")]: { invoice: "GPD-77390" },
+  [factKey("amlodipine-10", "B-24610")]: { invoice: "GPD-77862" },
+  [factKey("augmentin-1g", "A-1903")]: { invoice: "NMT-4410" },
+  [factKey("augmentin-1g", "B-24502")]: { invoice: "NMT-4467" },
+  [factKey("panadol-extra-24", "P-87005")]: { invoice: "GPD-74120" },
+  [factKey("panadol-extra-24", "P-88120")]: { invoice: "GPD-77260" },
+  [factKey("panadol-extra-24", "P-88410")]: { invoice: "MS-21480" },
+  [factKey("panadol-extra-24", "P-88902")]: { invoice: "GPD-77940" },
+  [factKey("ventolin-100", "V-1187")]: { invoice: "RSP-5790", action: "return" },
+  [factKey("ventolin-100", "V-1022")]: { invoice: "RSP-5610" },
+  [factKey("lantus-solostar", "L-54870")]: { invoice: "MS-21102", action: "transfer" },
+  [factKey("lantus-solostar", "L-55021")]: { invoice: "MS-21516" },
+  [factKey("lantus-solostar", "L-55190")]: { invoice: "MS-21877" },
+  [factKey("glucophage-500", "G-29110")]: { invoice: "NMT-3982" },
+  [factKey("glucophage-500", "G-30914")]: { invoice: "NMT-4459" },
+  [factKey("vitamin-d3-50000", "D-7712")]: { invoice: "RSP-5822", action: "discount" },
 }
-
-/** Batches only the Pharmacy designs show (Stock doesn't hold them yet). Same Batch shape, home branch Olaya. */
-const PB = (productId: string, batchNo: string, expiry: string, qty: number, f: BatchFacts & { branch?: BranchId }): Batch & BatchFacts => ({
-  id: `${batchNo}@${f.branch ?? "olaya"}`,
-  productId,
-  branch: f.branch ?? "olaya",
-  batchNo,
-  expiry,
-  qty,
-  ...f,
-})
-
-export const PHARMACY_BATCHES: (Batch & BatchFacts)[] = [
-  // Amlodipine 5 mg · the closed Red Sea batch (150 sold, 50 written off when it expired).
-  PB("amlodipine-5", "B-22980", "2026-10-31", 0, { branch: "malaz", supplierId: "redsea", unitCost: 12, sellPrice: 17, receivedAt: "2025-11-02", receivedQty: 200, invoice: "RSP-5521", closed: true }),
-  PB("amlodipine-10", "B-24480", "2027-07-31", 60, { supplierId: "gulf", unitCost: 15.2, sellPrice: 24, receivedAt: "2026-09-14", receivedQty: 100, invoice: "GPD-77390" }),
-  PB("amlodipine-10", "B-24610", "2028-01-31", 36, { supplierId: "gulf", unitCost: 15.4, sellPrice: 24, receivedAt: "2026-11-20", receivedQty: 36, invoice: "GPD-77862" }),
-  PB("augmentin-1g", "A-1903", "2027-01-10", 22, { supplierId: "najd", unitCost: 31.4, sellPrice: 46.75, receivedAt: "2026-10-23", receivedQty: 52, invoice: "NMT-4410" }),
-  PB("augmentin-1g", "B-24502", "2027-09-30", 42, { supplierId: "najd", unitCost: 31.1, sellPrice: 46.75, receivedAt: "2026-11-12", receivedQty: 72, invoice: "NMT-4467" }),
-  PB("panadol-extra-24", "P-87005", "2027-03-05", 40, { supplierId: "gulf", unitCost: 5.4, sellPrice: 9.5, receivedAt: "2026-01-03", receivedQty: 96, invoice: "GPD-74120" }),
-  PB("panadol-extra-24", "P-88120", "2027-09-30", 80, { supplierId: "gulf", unitCost: 5.6, sellPrice: 9.5, receivedAt: "2026-09-02", receivedQty: 120, invoice: "GPD-77260" }),
-  PB("panadol-extra-24", "P-88410", "2027-12-31", 60, { supplierId: "medico", unitCost: 5.7, sellPrice: 9.5, receivedAt: "2026-10-18", receivedQty: 60, invoice: "MS-21480" }),
-  PB("panadol-extra-24", "P-88902", "2028-03-31", 30, { supplierId: "gulf", unitCost: 5.8, sellPrice: 9.5, receivedAt: "2026-11-29", receivedQty: 30, invoice: "GPD-77940" }),
-  PB("ventolin-100", "V-1187", "2026-12-31", 6, { supplierId: "redsea", unitCost: 17.9, sellPrice: 24.1, receivedAt: "2026-08-24", receivedQty: 20, invoice: "RSP-5790", action: "return" }),
-  PB("ventolin-100", "V-1022", "2026-11-30", 4, { supplierId: "redsea", unitCost: 17.9, sellPrice: 24.1, receivedAt: "2026-05-12", receivedQty: 30, invoice: "RSP-5610" }),
-  PB("lantus-solostar", "L-54870", "2027-03-06", 8, { supplierId: "medico", unitCost: 39.8, sellPrice: 54, receivedAt: "2026-09-22", receivedQty: 20, invoice: "MS-21102", action: "transfer" }),
-  PB("lantus-solostar", "L-55021", "2027-04-30", 20, { supplierId: "medico", unitCost: 39.8, sellPrice: 54, receivedAt: "2026-10-26", receivedQty: 30, invoice: "MS-21516" }),
-  PB("lantus-solostar", "L-55190", "2027-08-31", 14, { supplierId: "medico", unitCost: 40.2, sellPrice: 54, receivedAt: "2026-11-24", receivedQty: 14, invoice: "MS-21877" }),
-  PB("glucophage-500", "G-29110", "2026-11-30", 40, { supplierId: "najd", unitCost: 8.51, sellPrice: 13.25, receivedAt: "2025-12-10", receivedQty: 120, invoice: "NMT-3982" }),
-  PB("glucophage-500", "G-30914", "2027-12-31", 150, { supplierId: "najd", unitCost: 8.2, sellPrice: 13.25, receivedAt: "2026-11-06", receivedQty: 210, invoice: "NMT-4459" }),
-  PB("vitamin-d3-50000", "D-7712", "2027-02-15", 6, { supplierId: "redsea", unitCost: 14, sellPrice: 28, receivedAt: "2026-09-11", receivedQty: 20, invoice: "RSP-5822", action: "discount" }),
-]
 
 /* ------------------------------------------------------------------ sale lines and write-offs */
 

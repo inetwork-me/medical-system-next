@@ -52,6 +52,7 @@ export function useTypedDate({
   min,
   max,
   check,
+  calendar,
 }: {
   value?: Date
   onCommit: (d: Date | undefined) => void
@@ -59,10 +60,13 @@ export function useTypedDate({
   max?: Date
   /** An extra rule after the date is valid (range: "to" can't be before "from"). */
   check?: (d: Date) => TypedError
+  /** Lock the typed calendar (e.g. "gregory" for a pack expiry as printed); defaults to the main calendar from prefs. */
+  calendar?: MainCalendar
 }) {
   const dates = useDates()
-  const cal = dates.calendar
-  const shown = value ? dates.numeric(value) : ""
+  const cal = calendar ?? dates.calendar
+  const numeric = cal === "gregory" ? dates.g.numeric : dates.numeric
+  const shown = value ? numeric(value) : ""
   const [text, setText] = React.useState(shown)
   const [error, setError] = React.useState<TypedError>(null)
   const focused = React.useRef(false)
@@ -85,7 +89,7 @@ export function useTypedDate({
     const extra = check?.(d) ?? null
     if (extra) return setError(extra)
     setError(null)
-    setText(dates.numeric(d))
+    setText(numeric(d))
     if (!value || dayKey(value) !== dayKey(d)) onCommit(d)
   }
   const parsed = error ? null : parseTyped(text, cal)
@@ -97,7 +101,7 @@ export function useTypedDate({
     current: parsed ? dateOfYmd(parsed) : undefined,
     /** Show a picked day at once (the picker's Apply). */
     show: (d?: Date) => {
-      setText(d ? dates.numeric(d) : "")
+      setText(d ? numeric(d) : "")
       setError(null)
     },
     inputProps: {

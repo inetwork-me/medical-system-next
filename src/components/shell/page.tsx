@@ -44,7 +44,7 @@ export function PageHeader({
             // v12.5: primary-first group; the primary is the rightmost button in both languages.
             "flex gap-2 ltr:flex-row-reverse rtl:flex-row md:order-2 xl:ms-auto",
             mobileTabsFirst ? "order-2" : "order-1",
-            "*:data-[slot=button]:h-10 *:data-[slot=button]:flex-1 *:data-[slot=button]:px-6 md:*:data-[slot=button]:h-9 md:*:data-[slot=button]:flex-none md:*:data-[slot=button]:px-4",
+            "*:data-[slot=button]:h-10 *:data-[slot=button]:flex-1 *:data-[slot=button]:px-4 md:*:data-[slot=button]:h-9 md:*:data-[slot=button]:flex-none md:*:data-[slot=button]:px-4",
             !tabs && "ltr:md:justify-start rtl:md:justify-end"
           )}
         >

@@ -26,7 +26,7 @@ import {
   type Transfer,
 } from "./data"
 import { postDispensed } from "@/modules/treasury/ledger/posting"
-import { addDays, branchStock, countNeedsApproval, fefo, isBlocked, needsPoApproval, poTotal } from "./rules"
+import { addDays, branchStock, countNeedsApproval, fefo, isBlocked, needsPoApproval, poTotal, type TakenBatch } from "./rules"
 
 /**
  * Stock session store: the design's records with this session's changes (adjustments, write-offs, transfers, counts,
@@ -36,7 +36,11 @@ import { addDays, branchStock, countNeedsApproval, fefo, isBlocked, needsPoAppro
  */
 
 export type MoveType = "sale" | "dispense" | "return" | "receive" | "transfer-out" | "transfer-in" | "adjust" | "writeoff" | "count"
-export type StockMove = { type: MoveType; productId: string; batchId: string; branch: BranchId; qty: number; reason?: string; by: string; at: string; ref?: string }
+/**
+ * One stock movement. v16.0: a sale or dispense keeps the batch's cost (`unitCost`, when the batch has one) and the price
+ * the line really sold at (`unitPrice`, when the caller knows it), so batch P&L reads straight from the moves.
+ */
+export type StockMove = { type: MoveType; productId: string; batchId: string; branch: BranchId; qty: number; reason?: string; by: string; at: string; ref?: string; unitCost?: number; unitPrice?: number }
 
 type State = {
   /** Batch quantities changed this session, and batches that arrived (receipts, transfers into a branch without that batch). */
@@ -168,12 +172,12 @@ function applyQty(s: State, productId: string, branch: BranchId, qty: number, ty
   const mine = batchesOf(s).filter((b) => b.productId === productId && b.branch === branch)
   if (qty < 0) {
     let left = -qty
-    for (const b of mine.filter((x) => !isBlocked(x) && x.qty > 0).sort(fefo)) {
+    for (const b of mine.filter((x) => !isBlocked(x) && !x.closed && x.qty > 0).sort(fefo)) {
       if (!left) break
       const take = Math.min(left, b.qty)
       batchQty[b.id] = b.qty - take
       left -= take
-      moves.push({ type, productId, batchId: b.id, branch, qty: -take, by: BY, at, ...extra })
+      moves.push({ type, productId, batchId: b.id, branch, qty: -take, by: BY, at, ...(b.unitCost !== undefined && { unitCost: b.unitCost }), ...extra })
     }
   } else if (qty > 0) {
     const want = incoming ? `${incoming.batchNo}@${branch}` : undefined
@@ -388,18 +392,29 @@ export function addSupplier(sp: Supplier) {
 
 /* ------------------------------------------------------------------ Sales (counter, pharmacy, online orders) */
 
-/** Takes sold or dispensed items off a branch, nearest expiry first; expired batches are never used. */
-export function takeStock(lines: { productId: string; qty: number }[], branch: BranchId, type: "sale" | "dispense", ref: string) {
+/**
+ * Takes sold or dispensed items off a branch, nearest expiry first; expired batches are never used. Returns, per line, the
+ * batches it came from with their cost (v16.0: when the batch has one) so the sale line can keep `batchId` and `unitCost`.
+ * `unitPrice` (optional) is the price the line really sold at; it goes on the stock moves.
+ */
+export function takeStock(lines: { productId: string; qty: number; unitPrice?: number }[], branch: BranchId, type: "sale" | "dispense", ref: string): TakenBatch[][] {
   load()
   let s = state
-  for (const l of lines) if (l.qty > 0) s = applyQty(s, l.productId, branch, -l.qty, type, { ref })
+  const taken: TakenBatch[][] = []
+  for (const l of lines) {
+    const before = s.moves.length
+    if (l.qty > 0) s = applyQty(s, l.productId, branch, -l.qty, type, { ref, ...(l.unitPrice !== undefined && { unitPrice: l.unitPrice }) })
+    taken.push(s.moves.slice(before).map((m) => ({ batchId: m.batchId, qty: -m.qty, unitCost: m.unitCost })))
+  }
   commit(s)
   // v15.1: medicines dispensed post at cost to the general ledger (Dr 5201 · Cr 1151).
   if (type === "dispense") {
     const cost = lines.reduce((n, l) => n + Math.max(0, l.qty) * (PRODUCTS.find((p) => p.id === l.productId)?.prices.cost ?? 0), 0)
     if (cost > 0) postDispensed({ ref, cost })
   }
+  return taken
 }
+export type { TakenBatch }
 
 /** A returned, unopened item goes back on the shelf (logged against its receipt). */
 export function returnStock(productId: string, branch: BranchId, qty: number, ref: string) {
@@ -423,4 +438,40 @@ export function dispenseFromBatch(batchId: string, qty: number, ref: string) {
     moves: [...state.moves, { type: "dispense", productId: b.productId, batchId: b.id, branch: b.branch, qty: -take, by: BY, at: now(), ref }],
   })
   return true
+}
+
+/* ------------------------------------------------------------------ v16.0 Pharmacy (one set of batches for Stock, Sales and Pharmacy) */
+
+/**
+ * Receive batch (Pharmacy): a new batch arrives with its own supplier, cost, price and expiry and joins the selling order
+ * (FEFO→FIFO). Logged as a receive move. An existing row with the same id gets the packs added instead.
+ */
+export function receiveBatch(b: Batch) {
+  load()
+  const have = batchesOf(state).find((x) => x.id === b.id)
+  const move: StockMove = { type: "receive", productId: b.productId, batchId: b.id, branch: b.branch, qty: b.qty, by: BY, at: now(), unitCost: b.unitCost }
+  if (have) commit({ ...state, batchQty: { ...state.batchQty, [b.id]: have.qty + b.qty }, moves: [...state.moves, move] })
+  else commit({ ...state, addedBatches: [...state.addedBatches, { ...b, receivedAt: b.receivedAt ?? now(), receivedQty: b.receivedQty ?? b.qty }], moves: [...state.moves, move] })
+}
+
+/**
+ * Sell from one named batch (Pharmacy counter): the packs leave that batch and a "sale" move keeps the batch cost and the
+ * real price. Returns the packs taken (0 when the batch is unknown, empty, closed or expired).
+ */
+export function sellFromBatch(batchId: string, qty: number, ref: string, money: { unitCost?: number; unitPrice?: number } = {}): number {
+  load()
+  const b = batchesOf(state).find((x) => x.id === batchId)
+  if (!b || qty <= 0 || b.closed || isBlocked(b)) return 0
+  const take = Math.min(qty, b.qty)
+  if (!take) return 0
+  const unitCost = money.unitCost ?? b.unitCost
+  commit({
+    ...state,
+    batchQty: { ...state.batchQty, [b.id]: b.qty - take },
+    moves: [
+      ...state.moves,
+      { type: "sale", productId: b.productId, batchId: b.id, branch: b.branch, qty: -take, by: BY, at: now(), ref, ...(unitCost !== undefined && { unitCost }), ...(money.unitPrice !== undefined && { unitPrice: money.unitPrice }) },
+    ],
+  })
+  return take
 }

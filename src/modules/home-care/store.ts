@@ -2,8 +2,13 @@
 
 import * as React from "react"
 
-import { AMBULANCES, PAST_VISITS, VISITS } from "./data"
-import type { Ambulance, Clock, Visit } from "./types"
+import { isModuleEnabled } from "@/lib/modules"
+import { HOME_VISITS, TODAY as APPT_TODAY, type Appointment } from "@/modules/appointments/data"
+import { addressById } from "@/modules/appointments/home"
+import { patientById, patientDetails } from "@/modules/patients/data"
+import { AMBULANCES, HC_TODAY, PAST_VISITS, VISITS, registerPatients } from "./data"
+import { patientFromAppointment, visitFromAppointment, type ApptPatientIn } from "./from-appointments"
+import type { Ambulance, Clock, HcPatient, Visit } from "./types"
 
 /**
  * Home care session store: the design's day with this session's changes — assignments, queue orders, status changes,
@@ -68,16 +73,72 @@ const read = () => {
   load()
   return state
 }
-const serverState = () => EMPTY
+/** The server render (and hydration) snapshot: a distinct object, so linked requests (sessionStorage) only join after hydration. */
+const SERVER: State = { ...EMPTY }
+const serverState = () => SERVER
 function useSlice<T>(select: (s: State) => T): T {
   return select(React.useSyncExternalStore(subscribe, read, serverState))
 }
 
-let vCache: { s: State; list: Visit[] } | null = null
+/* ------------------------------------------------------------------ requests from Appointments › Home visits */
+
+const APPT_KEY = "ms.appointments.session"
+type ApptSession = { changes?: Record<string, { status?: Appointment["status"]; moved?: boolean; home?: Partial<NonNullable<Appointment["home"]>> }>; booked?: Appointment[] }
+let linkCache: { raw: string | null; on: boolean; today: Visit[]; past: Visit[] } | null = null
+/**
+ * Home visits booked in Appointments (the seed plus this session's bookings and their tracking steps, read from the
+ * Appointments session) as Home care requests with `source: "appointments"`. Only while Appointments is on for the branch;
+ * with it off the other two sources (Nabdi app, call centre) still work. Nothing is booked twice: Appointments' `book()`
+ * stays the one booking path, Home care only reads it.
+ */
+function linked(): { today: Visit[]; past: Visit[] } {
+  if (typeof window === "undefined") return { today: [], past: [] }
+  const on = isModuleEnabled("appointments")
+  let raw: string | null = null
+  try {
+    raw = sessionStorage.getItem(APPT_KEY)
+  } catch {}
+  if (linkCache && linkCache.raw === raw && linkCache.on === on) return linkCache
+  const out = { raw, on, today: [] as Visit[], past: [] as Visit[] }
+  if (on) {
+    let saved: ApptSession = {}
+    try {
+      saved = raw ? (JSON.parse(raw) as ApptSession) : {}
+    } catch {}
+    const patients: HcPatient[] = []
+    for (const a0 of [...HOME_VISITS, ...(saved.booked ?? []).filter((a) => a.home)]) {
+      const c = saved.changes?.[a0.id]
+      if (c?.moved) continue
+      const a: Appointment = { ...a0, status: c?.status ?? a0.status, home: a0.home && c?.home ? { ...a0.home, ...c.home } : a0.home }
+      const addr = a.home && addressById(a.home.addressId)
+      if (!addr) continue
+      const v = visitFromAppointment(a, addr, { apptToday: APPT_TODAY, hcToday: HC_TODAY })
+      if (!v) continue
+      const rec = patientById(addr.patientId)
+      const info: ApptPatientIn | undefined = rec && {
+        mrn: rec.mrn,
+        ageYears: rec.age,
+        sex: rec.gender === "female" ? "f" : "m",
+        birthDate: patientDetails(rec).birthDate,
+        guardian: rec.age < 18 && a.home ? { name: { en: "Guardian", ar: "ولي الأمر" }, relation: { en: "father", ar: "الأب" }, phone: a.home.phone } : undefined,
+      }
+      patients.push(patientFromAppointment(a, addr, info))
+      if (v.date === HC_TODAY) out.today.push(v)
+      else if (v.date < HC_TODAY && (v.status === "done" || v.status === "cancelled")) out.past.push(v)
+      // Booked for a later day: it joins the requests on that day.
+    }
+    registerPatients(patients)
+  }
+  linkCache = out
+  return out
+}
+
+let vCache: { s: State; link: ReturnType<typeof linked>; list: Visit[] } | null = null
 function visitsOf(s: State): Visit[] {
-  if (vCache?.s === s) return vCache.list
-  const list = [...s.added, ...VISITS].map((v) => (s.visits[v.id] ? { ...v, ...s.visits[v.id] } : v))
-  vCache = { s, list }
+  const link = s === SERVER ? { today: [], past: [] } : linked()
+  if (vCache?.s === s && vCache.link === link) return vCache.list
+  const list = [...s.added, ...link.today, ...VISITS].map((v) => (s.visits[v.id] ? { ...v, ...s.visits[v.id] } : v))
+  vCache = { s, link, list }
   return list
 }
 let uCache: { s: State; list: Ambulance[] } | null = null
@@ -98,7 +159,7 @@ export const useOpens = () => useSlice((s) => s.opens)
 /** History: past visits plus today's done and cancelled ones. */
 export function usePastVisits() {
   const today = useVisits()
-  return React.useMemo(() => [...today.filter((v) => v.status === "done" || v.status === "cancelled"), ...PAST_VISITS], [today])
+  return React.useMemo(() => [...today.filter((v) => v.status === "done" || v.status === "cancelled"), ...linked().past, ...PAST_VISITS], [today])
 }
 
 /* ------------------------------------------------------------------ actions */

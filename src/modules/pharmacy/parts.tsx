@@ -8,11 +8,8 @@ import { primaryFirst } from "@/lib/button-order"
 import { bi, type Bi } from "@/lib/mock/bi"
 import { useDates } from "@/i18n/dates"
 import { Icon, type IconName } from "@/components/ds/icon"
-import { FieldLines, fieldInput, fieldShell, maskDate, parseTyped, dateOfYmd } from "@/components/ds/date-field"
+import { DatePicker } from "@/components/ds/pickers"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
-import { Calendar } from "@/components/ui/calendar"
-import { Button } from "@/components/ui/button"
-import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { formatMoney, num } from "@/modules/billing/money"
 import { BRANCH_NAME, type BranchId, type Product } from "@/modules/stock/data"
 import { useSuppliers } from "@/modules/stock/store"
@@ -276,9 +273,8 @@ export function MobileList({ children, className }: { children: React.ReactNode;
 /* ------------------------------------------------------------------ pack expiry field */
 
 /**
- * Pack expiry (Receive batch, Add product): the system date field look (typed dd/mm/yyyy + calendar button and popover),
- * locked to the Gregorian calendar because that's what's printed on the pack. Under it: "Gregorian, as printed on the pack".
- * The value is an ISO day ("2027-11-30").
+ * Pack expiry (Receive batch, Add product): the system date field (DS `DatePicker`) locked to the Gregorian calendar,
+ * because that's what's printed on the pack. Under it: "Gregorian, as printed on the pack". The value is an ISO day.
  */
 export function PackExpiryField({
   value,
@@ -296,95 +292,17 @@ export function PackExpiryField({
   hint: string
 }) {
   const tf = useTranslations("common.dateField")
-  const ta = useTranslations("common.actions")
-  const shown = value ? `${value.slice(8, 10)}/${value.slice(5, 7)}/${value.slice(0, 4)}` : ""
-  const [text, setText] = React.useState(shown)
-  const [bad, setBad] = React.useState(false)
-  const [open, setOpen] = React.useState(false)
-  const [draft, setDraft] = React.useState<Date | undefined>(value ? new Date(`${value}T00:00:00`) : undefined)
-  const focused = React.useRef(false)
-  const ids = { hint: React.useId(), err: React.useId() }
-  React.useEffect(() => {
-    if (!focused.current) setText(shown)
-  }, [shown])
   const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
-  const commit = () => {
-    if (!text) {
-      setBad(false)
-      onChange(undefined)
-      return
-    }
-    const g = parseTyped(text, "gregory")
-    if (!g) return setBad(true)
-    setBad(false)
-    onChange(iso(dateOfYmd(g)))
-  }
   return (
-    <div className="flex w-full flex-col gap-1.5">
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverAnchor asChild>
-          <div className={fieldShell}>
-            <button
-              type="button"
-              aria-label={tf("choose")}
-              onClick={() => {
-                setDraft(value ? new Date(`${value}T00:00:00`) : undefined)
-                setOpen(true)
-              }}
-              className="-ms-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              <Icon name="calendar-2" size={16} />
-            </button>
-            <input
-              id={id}
-              value={text}
-              inputMode="numeric"
-              autoComplete="off"
-              dir="ltr"
-              placeholder={tf("mask")}
-              aria-invalid={invalid || bad || undefined}
-              aria-describedby={[describedBy, ids.hint, bad && ids.err].filter(Boolean).join(" ") || undefined}
-              className={fieldInput}
-              onFocus={() => {
-                focused.current = true
-              }}
-              onChange={(e) => {
-                setText(maskDate(e.target.value))
-                setBad(false)
-              }}
-              onBlur={() => {
-                focused.current = false
-                commit()
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault()
-                  commit()
-                }
-              }}
-            />
-          </div>
-        </PopoverAnchor>
-        <PopoverContent align="start" className="w-76 gap-3 shadow-md" onOpenAutoFocus={(e) => e.preventDefault()}>
-          <Calendar mode="single" selected={draft} onSelect={setDraft} defaultMonth={draft ?? new Date(`${PHARMACY_TODAY}T00:00:00`)} />
-          <div className="flex items-center gap-2">
-            <span className="min-w-0 flex-1 text-xs text-muted-foreground tabular-nums">{draft ? `${String(draft.getDate()).padStart(2, "0")}/${String(draft.getMonth() + 1).padStart(2, "0")}/${draft.getFullYear()}` : ""}</span>
-            <Button
-              size="sm"
-              onClick={() => {
-                if (draft) {
-                  onChange(iso(draft))
-                  setText(`${String(draft.getDate()).padStart(2, "0")}/${String(draft.getMonth() + 1).padStart(2, "0")}/${draft.getFullYear()}`)
-                }
-                setOpen(false)
-              }}
-            >
-              {ta("apply")}
-            </Button>
-          </div>
-        </PopoverContent>
-      </Popover>
-      <FieldLines hint={hint} hintId={ids.hint} error={bad ? tf("invalid") : null} errorId={ids.err} />
-    </div>
+    <DatePicker
+      calendar="gregory"
+      hint={hint}
+      id={id}
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
+      placeholder={tf("mask")}
+      value={value ? new Date(`${value}T00:00:00`) : undefined}
+      onChange={(d) => onChange(d ? iso(d) : undefined)}
+    />
   )
 }

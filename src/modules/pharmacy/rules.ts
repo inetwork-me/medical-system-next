@@ -19,8 +19,8 @@ export type PBatch = Batch & {
   closed: boolean
   invoice?: string
   action?: "return" | "discount" | "transfer"
-  /** The branch rows behind it (Stock keeps a batch per branch); `source` = whose store holds the row. */
-  rows: { id: string; branch: BranchId; qty: number; source: "stock" | "pharmacy" }[]
+  /** The branch rows behind it (Stock keeps a batch per branch; every row is the Stock store's). */
+  rows: { id: string; branch: BranchId; qty: number; source: "stock" }[]
 }
 
 const DAY = 86_400_000

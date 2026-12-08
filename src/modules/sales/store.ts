@@ -4,7 +4,8 @@ import * as React from "react"
 
 import type { Bi } from "@/lib/mock/bi"
 
-import { takeStock, returnStock } from "@/modules/stock/store"
+import { getProducts as getStockProducts, takeStock, returnStock } from "@/modules/stock/store"
+import { saleLineBatch } from "@/modules/stock/rules"
 import { cashierOf, postPayment } from "@/modules/treasury/store"
 import {
   ACCOUNTS,
@@ -36,7 +37,7 @@ import {
   type Rx,
   type Subscription,
 } from "./data"
-import { addDays, addMonths, dispenseSplit, pointsValue, underList } from "./rules"
+import { addDays, addMonths, dispenseSplit, pointsValue, rxLinePrice, underList } from "./rules"
 
 /**
  * Sales session store: the design's records with this session's changes (sales, held sales, returns, dispensing, orders,
@@ -262,7 +263,9 @@ export function paySale(o: { toPay: number; earned: number; usedPoints: number; 
   load()
   const id = `R-${BRANCH_CODE[HOME_BRANCH]}-${state.seq.receipt}`
   const products = o.lines.filter((l) => l.product)
-  if (products.length) takeStock(products, HOME_BRANCH, "sale", id)
+  // v16.0: each product line keeps the batch it left, that batch's cost (when it has one) and the real price.
+  const taken = products.length ? takeStock(products.map((l) => ({ productId: l.productId, qty: l.qty, unitPrice: l.price })), HOME_BRANCH, "sale", id) : []
+  const batchOf = new Map(products.map((l, i) => [l, saleLineBatch(taken[i] ?? [], l.price)]))
   const points = { ...state.points }
   if (o.customerId) {
     const c = customersOf(state).find((x) => x.id === o.customerId)
@@ -280,7 +283,7 @@ export function paySale(o: { toPay: number; earned: number; usedPoints: number; 
     at: stamp(),
     how,
     items: o.lines.reduce((n, l) => n + l.qty, 0),
-    lines: o.lines.map((l) => ({ productId: l.product ? l.productId : undefined, name: l.product ? undefined : l.name, qty: l.qty, price: l.price })),
+    lines: o.lines.map((l) => ({ productId: l.product ? l.productId : undefined, name: l.product ? undefined : l.name, qty: l.qty, price: l.price, ...batchOf.get(l) })),
     paidWith,
     status: "paid",
     branch: HOME_BRANCH,
@@ -352,14 +355,19 @@ export function dispenseRx(id: string, isControlled: (productId: string) => bool
   const rx = getRx(id)
   if (!rx) return
   const { now: go, later } = dispenseSplit(rx)
-  takeStock(
-    go.map((i) => ({ productId: i.productId, qty: 1 })),
+  // One pack per prescription line: `qty` on an Rx item is the dose count (30 tablets = 1 pack of 30), and the line is
+  // priced as one pack (rxLinePrice). v16.0: the line keeps the batch it left, its cost and the price.
+  const products = getStockProducts()
+  const prices = go.map((i) => rxLinePrice(i, products.find((p) => p.id === i.productId)))
+  const taken = takeStock(
+    go.map((i, n) => ({ productId: i.productId, qty: 1, unitPrice: prices[n] })),
     HOME_BRANCH,
     "dispense",
     rx.id
   )
+  const dispensed = go.map((i, n) => ({ productId: i.productId, ...saleLineBatch(taken[n] ?? [], prices[n]) }))
   const entries = go.filter((i) => isControlled(i.productId)).map((i) => ({ at: now(), productId: i.productId, qty: i.qty, patient, rx: rx.id }))
-  const next: Rx = { ...rx, status: "handedOver", items: later.length ? later : rx.items, later: later.map((l) => l.productId) }
+  const next: Rx = { ...rx, status: "handedOver", items: later.length ? later : rx.items, later: later.map((l) => l.productId), dispensed: [...(rx.dispensed ?? []), ...dispensed] }
   commit({ ...state, rx: { ...state.rx, [rx.id]: next }, register: [...entries, ...state.register], soldToday: state.soldToday + copay })
   // The co-pay is taken on the Pharmacy counter's card machine.
   postPayment({ source: "pharmacy", method: "mada", amount: copay, ref: rx.id })

@@ -5,24 +5,31 @@ import * as React from "react"
 import type { Bi } from "@/lib/mock/bi"
 import { writeAudit } from "@/modules/settings/store"
 import { BATCHES, PRODUCTS, type Batch, type BranchId, type Product } from "@/modules/stock/data"
-import { dispenseFromBatch, getBatches as getStockRows, getProducts as getStockProducts, useBatches, useProducts, writeOffBatch } from "@/modules/stock/store"
 import {
-  BATCH_FACTS,
+  addProduct as addStockProduct,
+  getBatches as getStockRows,
+  getProducts as getStockProducts,
+  receiveBatch as receiveStockBatch,
+  sellFromBatch,
+  updateProduct as updateStockProduct,
+  useBatches,
+  useProducts,
+  writeOffBatch,
+} from "@/modules/stock/store"
+import {
+  BATCH_EXTRA,
   CATALOG,
   COUNTER_PATIENT,
   DESIGN_ORDER,
   FIRST_SALE,
   HELD_SALES,
   NEXT_SALE_SEQ,
-  PHARMACY_BATCHES,
   PHARMACY_BRANCH,
-  PHARMACY_PRODUCTS,
   PHARMACY_TODAY,
   PNL_30,
   SALE_HISTORY,
   WRITE_OFF_HISTORY,
   factKey,
-  type BatchFacts,
   type Cart,
   type CartLine,
   type HeldSale,
@@ -34,9 +41,9 @@ import { cartTotals, expiryBucket, isExpired, isSellable, pnl, recommendedBatch,
 
 /**
  * Pharmacy session store (sessionStorage `ms.pharmacy.session`, like the other module stores). Products and batches are the
- * Stock store's: Pharmacy reads them live and sells from them (`dispenseFromBatch`), so Stock and Sales see the same packs
- * leave. What only Pharmacy keeps lives here: sale lines with their batch cost and real price, write-offs, the batches the
- * Pharmacy designs show that Stock's sample doesn't hold, offers, the current sale and held sales.
+ * Stock store's, the one set Stock and Sales read too: Pharmacy reads them live, sells from them (`sellFromBatch`), receives
+ * into them (`receiveBatch`) and adds products to them, so every module sees the same packs come and go. What only Pharmacy
+ * keeps lives here: sale lines with their batch cost and real price, write-offs, offers, the current sale and held sales.
  */
 
 type State = {
@@ -44,15 +51,14 @@ type State = {
   writeOffs: WriteOff[]
   /** Returned to the supplier (credit note): the packs leave but it's no loss. */
   returns: WriteOff[]
-  addedBatches: (Batch & BatchFacts)[]
-  /** Quantities of Pharmacy-held batch rows changed this session (row id → qty). */
-  batchQty: Record<string, number>
   /** Batches closed this session (written off or returned), with how they looked, since Stock drops its written-off rows. */
   closed: Record<string, PBatch>
   /** Offer price per batch (Batches › Discount). */
   offers: Record<string, number>
-  addedProducts: Product[]
-  editedProducts: Record<string, Product>
+  /** Supplier invoices of batches received this session (product:batchNo → invoice). */
+  invoices: Record<string, string>
+  /** Products added from Pharmacy this session (they lead the Products list); the products themselves are Stock's. */
+  addedIds: string[]
   cart: Cart
   held: HeldSale[]
   seq: number
@@ -72,12 +78,10 @@ const EMPTY: State = {
   lines: [],
   writeOffs: [],
   returns: [],
-  addedBatches: [],
-  batchQty: {},
   closed: {},
   offers: {},
-  addedProducts: [],
-  editedProducts: {},
+  invoices: {},
+  addedIds: [],
   cart: FIRST_CART,
   held: HELD_SALES,
   seq: NEXT_SALE_SEQ,
@@ -118,17 +122,17 @@ const usePharmacyState = () => React.useSyncExternalStore(subscribe, read, serve
 /* ------------------------------------------------------------------ products */
 
 function mergeProducts(stock: Product[], s: State): Product[] {
-  const all = [...s.addedProducts, ...stock, ...PHARMACY_PRODUCTS.filter((p) => !stock.some((x) => x.id === p.id))].map((p) => s.editedProducts[p.id] ?? p)
+  const all = stock
   const rank = (id: string) => {
     const i = DESIGN_ORDER.indexOf(id)
     return i < 0 ? DESIGN_ORDER.length : i
   }
   // Products added this session lead; then the design's order; then the rest of the shared catalogue as Stock lists it.
-  const added = new Set(s.addedProducts.map((p) => p.id))
+  const added = new Set(s.addedIds ?? [])
   return all.map((p, i) => ({ p, i })).sort((a, b) => Number(added.has(b.p.id)) - Number(added.has(a.p.id)) || rank(a.p.id) - rank(b.p.id) || a.i - b.i).map((x) => x.p)
 }
 
-/** The one catalogue (Stock's products + the medicines only the Pharmacy designs show + this session's). */
+/** The one catalogue: Stock's products (the Pharmacy designs' medicines are in it), in the Pharmacy designs' order. */
 export function usePharmacyProducts(): Product[] {
   const stock = useProducts()
   const s = usePharmacyState()
@@ -139,23 +143,20 @@ export function usePharmacyProducts(): Product[] {
 
 const BRANCH_RANK: Record<BranchId, number> = { olaya: 0, malaz: 1, jeddah: 2 }
 
-/** Stock's batch rows + Pharmacy's, grouped by product and batch number, with cost, price and supplier filled in. */
+/** Stock's batch rows grouped by product and batch number (one row per branch), with cost, price and supplier filled in. */
 function aggregate(stockRows: Batch[], s: State, products: Product[], lines: SaleLine[]): PBatch[] {
-  const groups = new Map<string, { rows: PBatch["rows"]; base: Batch & BatchFacts }>()
-  const add = (b: Batch & BatchFacts, source: "stock" | "pharmacy") => {
+  const groups = new Map<string, { rows: PBatch["rows"]; base: Batch }>()
+  for (const b of stockRows) {
     const k = factKey(b.productId, b.batchNo)
-    const qty = source === "pharmacy" ? (s.batchQty[b.id] ?? b.qty) : b.qty
     const g = groups.get(k) ?? groups.set(k, { rows: [], base: b }).get(k)!
-    g.rows.push({ id: b.id, branch: b.branch, qty, source })
+    g.rows.push({ id: b.id, branch: b.branch, qty: b.qty, source: "stock" })
   }
-  for (const b of stockRows) add(b, "stock")
-  for (const b of [...PHARMACY_BATCHES, ...s.addedBatches]) add(b, "pharmacy")
   const soldOf = new Map<string, number>()
   for (const l of lines) soldOf.set(factKey(l.productId, l.batchNo), (soldOf.get(factKey(l.productId, l.batchNo)) ?? 0) + l.qty)
   const out: PBatch[] = []
   for (const [key, g] of groups) {
     if (s.closed[key]) continue
-    const facts: BatchFacts = { ...g.base, ...BATCH_FACTS[key] }
+    const facts = { ...g.base, ...BATCH_EXTRA[key], ...(s.invoices?.[key] && { invoice: s.invoices[key] }) }
     const p = products.find((x) => x.id === g.base.productId)
     const main = p?.suppliers.find((x) => x.main) ?? p?.suppliers[0]
     const rows = g.rows.sort((a, b) => BRANCH_RANK[a.branch] - BRANCH_RANK[b.branch])
@@ -352,19 +353,13 @@ export function resumeSale(saleId: string) {
   commit({ ...state, held, cart: { saleId: h.saleId, patient: h.patient, lines: h.lines } })
 }
 
-/** Takes `qty` packs off a batch's rows (home branch first): Stock rows through the Stock store, Pharmacy rows here. */
-function takeFromBatch(s: State, b: PBatch, qty: number, ref: string): State {
+/** Takes `qty` packs off a batch's rows (home branch first) through the Stock store, as "sale" moves with the batch cost and the real price. */
+function takeFromBatch(b: PBatch, qty: number, ref: string, unitPrice: number) {
   let left = qty
-  const batchQty = { ...s.batchQty }
   for (const r of b.rows) {
     if (!left) break
-    const take = Math.min(left, r.qty)
-    if (!take) continue
-    if (r.source === "stock") dispenseFromBatch(r.id, take, ref)
-    else batchQty[r.id] = r.qty - take
-    left -= take
+    left -= sellFromBatch(r.id, Math.min(left, r.qty), ref, { unitCost: b.unitCost, unitPrice })
   }
-  return { ...s, batchQty }
 }
 
 /**
@@ -377,7 +372,7 @@ export function takePayment(products: Product[]): { saleId: string; paid: number
   if (!c.lines.length) return null
   const batches = batchesNow()
   const at = `${PHARMACY_TODAY}T${new Date().toTimeString().slice(0, 5)}`
-  let s = state
+  const s = state
   const lines: SaleLine[] = []
   for (const l of c.lines) {
     const b = batches.find((x) => x.key === factKey(l.productId, l.batchNo))
@@ -385,7 +380,7 @@ export function takePayment(products: Product[]): { saleId: string; paid: number
     const qty = Math.min(l.qty, b.qty)
     if (qty <= 0) continue
     lines.push({ saleId: c.saleId, productId: l.productId, batchNo: l.batchNo, qty, unitCost: b.unitCost, unitPrice: l.unitPrice, at, override: l.override })
-    s = takeFromBatch(s, b, qty, c.saleId)
+    takeFromBatch(b, qty, c.saleId, l.unitPrice)
   }
   const totals = cartTotals(
     c.lines.map((l) => {
@@ -411,10 +406,13 @@ export function takePayment(products: Product[]): { saleId: string; paid: number
 /* ------------------------------------------------------------------ batches */
 
 export type NewBatch = { productId: string; supplierId: string; invoice?: string; batchNo: string; expiry: string; qty: number; unitCost: number; sellPrice: number; branch: BranchId }
-/** Receive batch: the batch joins the selling order (FEFO→FIFO) with its own supplier, cost and price. */
+/**
+ * Receive batch: the batch goes into the Stock store (so Stock and Sales see it too) and joins the selling order
+ * (FEFO→FIFO) with its own supplier, cost and price. The supplier invoice stays with Pharmacy.
+ */
 export function receiveBatch(n: NewBatch) {
   load()
-  const b: Batch & BatchFacts = {
+  const b: Batch = {
     id: `${n.batchNo}@${n.branch}`,
     productId: n.productId,
     branch: n.branch,
@@ -426,9 +424,9 @@ export function receiveBatch(n: NewBatch) {
     sellPrice: n.sellPrice,
     receivedAt: `${PHARMACY_TODAY}T${new Date().toTimeString().slice(0, 5)}`,
     receivedQty: n.qty,
-    invoice: n.invoice,
   }
-  commit({ ...state, addedBatches: [...state.addedBatches, b] })
+  receiveStockBatch(b)
+  if (n.invoice) commit({ ...state, invoices: { ...state.invoices, [factKey(n.productId, n.batchNo)]: n.invoice } })
   writeAudit({ where: "pharmacy", what: { en: `Received ${n.batchNo} · ${n.qty} packs`, ar: `استلم ${n.batchNo} · ${n.qty} علبة` } })
 }
 /** Is this batch number already in for the product? (Receive batch refuses a duplicate.) */
@@ -447,14 +445,9 @@ export function closeBatches(keys: string[], kind: WriteOff["kind"]) {
     const b = batches.find((x) => x.key === key)
     if (!b || b.closed) continue
     const rec: WriteOff = { productId: b.productId, batchNo: b.batchNo, qty: b.qty, unitCost: b.unitCost, at, kind }
-    const batchQty = { ...s.batchQty }
-    for (const r of b.rows) {
-      if (r.source === "stock") writeOffBatch(r.id, kind === "returned")
-      else batchQty[r.id] = 0
-    }
+    for (const r of b.rows) writeOffBatch(r.id, kind === "returned")
     s = {
       ...s,
-      batchQty,
       writeOffs: kind === "returned" ? s.writeOffs : [...s.writeOffs, rec],
       returns: kind === "returned" ? [...s.returns, rec] : s.returns,
       closed: { ...s.closed, [key]: { ...b, qty: 0, closed: true, rows: b.rows.map((r) => ({ ...r, qty: 0 })) } },
@@ -477,17 +470,15 @@ export function setOffer(key: string, price: number) {
 
 /* ------------------------------------------------------------------ products */
 
+/** Add product: it goes into the one catalogue (Stock's), so Stock and Sales list it too; its first batch via Receive batch. */
 export function addPharmacyProduct(p: Product, first?: NewBatch) {
   load()
-  commit({ ...state, addedProducts: [p, ...state.addedProducts.filter((x) => x.id !== p.id)] })
+  addStockProduct(p)
+  commit({ ...state, addedIds: [p.id, ...(state.addedIds ?? []).filter((x) => x !== p.id)] })
   writeAudit({ where: "pharmacy", what: { en: `Added product ${p.name.en}`, ar: `أضاف منتج ${p.name.ar}` } })
   if (first) receiveBatch(first)
 }
-export function updatePharmacyProduct(p: Product) {
-  load()
-  if (state.addedProducts.some((x) => x.id === p.id)) commit({ ...state, addedProducts: state.addedProducts.map((x) => (x.id === p.id ? p : x)) })
-  else commit({ ...state, editedProducts: { ...state.editedProducts, [p.id]: p } })
-}
+export const updatePharmacyProduct = (p: Product) => updateStockProduct(p)
 
 /** A Bi from a product field (for names in toasts). */
 export const biName = (p: Product | undefined, fallback: string): Bi => p?.short ?? { en: fallback, ar: fallback }

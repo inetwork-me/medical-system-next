@@ -81,6 +81,8 @@ export function DatePicker({
   className,
   min,
   max,
+  calendar,
+  hint: lockedHint,
   ...aria
 }: {
   value?: Date
@@ -89,6 +91,13 @@ export function DatePicker({
   className?: string
   min?: Date
   max?: Date
+  /**
+   * Lock the field to one calendar (v16.0: "gregory" for a pack expiry, as printed on the pack): typing and the grid use
+   * it and the Hijri | Gregorian switch is hidden. Omitted = the main calendar from prefs, with the switch (unchanged).
+   */
+  calendar?: MainCalendar
+  /** With a locked calendar: the line under the field (e.g. "Gregorian, as printed on the pack") instead of the other-calendar hint. */
+  hint?: string
 } & FieldAria) {
   const t = useTranslations("common.actions")
   const tf = useTranslations("common.dateField")
@@ -98,13 +107,13 @@ export function DatePicker({
   const [open, setOpen] = React.useState(false)
   const [focus, setFocus] = React.useState(false)
   const [draft, setDraft] = React.useState<Date | undefined>(value)
-  const [cal, setCal] = React.useState<MainCalendar>(dates.calendar)
-  const typed = useTypedDate({ value, onCommit: onChange, min, max })
+  const [cal, setCal] = React.useState<MainCalendar>(calendar ?? dates.calendar)
+  const typed = useTypedDate({ value, onCommit: onChange, min, max, calendar })
   const errorText = useTypedErrorText()(typed.error, min, max)
-  const hint = typed.current && dates.hasSecond() ? dates.otherDate(typed.current) : null
+  const hint = calendar ? (lockedHint ?? null) : typed.current && dates.hasSecond() ? dates.otherDate(typed.current) : null
   const openPicker = () => {
     setDraft(value)
-    setCal(dates.calendar)
+    setCal(calendar ?? dates.calendar)
     setOpen(true)
   }
 
@@ -139,7 +148,7 @@ export function DatePicker({
           </div>
         </PopoverAnchor>
         <PopoverContent align="start" className="w-76 gap-3 shadow-md" onOpenAutoFocus={(e) => e.preventDefault()}>
-          <CalendarSwitch value={cal} onChange={setCal} />
+          {!calendar && <CalendarSwitch value={cal} onChange={setCal} />}
           {cal === "hijri" ? (
             <HijriCalendar mode="single" selected={draft} onSelect={setDraft} defaultMonth={draft} />
           ) : (

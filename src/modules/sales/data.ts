@@ -126,6 +126,8 @@ export type Rx = {
   counselling?: Bi[]
   /** Items dispensed later (after the insurer approves). */
   later?: string[]
+  /** v16.0: what was handed over, per item: the batch it left, that batch's cost (when it has one) and the line price. */
+  dispensed?: { productId: string; batchId?: string; unitCost?: number; unitPrice: number }[]
 }
 
 const DR_KHALED: Bi = { en: "Dr. Khaled Mansour · cardiology", ar: "د. خالد منصور · القلب" }
@@ -235,7 +237,11 @@ export type OrderStatus =
   | "overdue"
   | "cancelled"
 
-export type OrderLine = { productId?: string; name?: Bi; qty: number; price: number; shelf?: string; picked?: boolean }
+/**
+ * v16.0: a product line sold at the counter also keeps the batch it left (`batchId`), that batch's cost (`unitCost`, when
+ * the batch has one) and the real price (`unitPrice`), so batch P&L can read it. Older lines don't have them.
+ */
+export type OrderLine = { productId?: string; name?: Bi; qty: number; price: number; shelf?: string; picked?: boolean; batchId?: string; unitCost?: number; unitPrice?: number }
 export type Order = {
   id: string
   channel: Channel

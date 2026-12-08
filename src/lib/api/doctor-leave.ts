@@ -2,7 +2,8 @@ import { api } from "./client.ts"
 
 /** Doctors > Leave & cover (DOC-04): shapes and calls of /api/doctors/leaves (docs/api/doctor-leave.md in the API repo). */
 export type ApiLeaveType = "annual" | "sick" | "conference" | "training" | "day_off"
-export type ApiLeaveMove = "cover" | "spread" | "cancel"
+/** What happens to the bookings inside a leave: `keep` is time off added from Appointments (APT-04), where the bookings stay unless a person moved them. */
+export type ApiLeaveMove = "cover" | "spread" | "cancel" | "keep"
 /** The colour of a cell of the "who is away" grid. */
 export type ApiAwayKind = "leave" | "off" | "training"
 

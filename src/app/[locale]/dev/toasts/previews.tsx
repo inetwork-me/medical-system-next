@@ -62,7 +62,7 @@ function Story({ tone, layout, dir }: { tone: ToastTone; layout: Layout; dir: Di
 export function ToastPreviews() {
   const dir: Dir = useLocale() === "ar" ? "rtl" : "ltr"
   const c = COPY[dir]
-  const ok = (i: number) => ({ label: c.success.actions[i], onClick: () => toast.info(dir === "rtl" ? "تم التراجع" : "Undone") })
+  const ok = (i: number) => ({ label: c.success.actions[i], onClick: () => toast.info(dir === "rtl" ? "تراجعنا" : "Undone") })
   const fire = (tone: ToastTone, opts: { action?: boolean; compact?: boolean } = {}) => {
     const x = c[tone]
     const action = opts.action ? { label: x.actions[0], onClick: noop } : undefined

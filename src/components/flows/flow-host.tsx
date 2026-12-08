@@ -36,6 +36,7 @@ import {
   showRing as ringShows,
   stepAside,
   type Box,
+  type DialogFrame,
   type Layer,
 } from "./logic"
 import { FLOWS, flowById } from "./registry"
@@ -167,6 +168,19 @@ function coveredAt(el: HTMLElement): boolean {
   return !!hit && !el.contains(hit) && !hit.contains(el)
 }
 
+/** The dialog or sheet holding the target, and its title row (the header, or the title when there's no header). */
+const DIALOGS = "[role=dialog], [role=alertdialog], [data-vaul-drawer]"
+const HEADERS = "[data-slot=dialog-header], [data-slot=sheet-header], [data-slot=alert-dialog-header], [data-slot=drawer-header]"
+const TITLES = "[data-slot=dialog-title], [data-slot=sheet-title], [data-slot=alert-dialog-title], [data-slot=drawer-title]"
+function dialogFrame(el: HTMLElement | null): DialogFrame | null {
+  const d = el?.parentElement?.closest(DIALOGS)
+  if (!d || d.closest("[data-flow-host]")) return null
+  const head = d.querySelector(HEADERS) ?? d.querySelector(TITLES)
+  // A target in the header itself (the close button) needs no header to keep clear of.
+  const header = head && visible(head as HTMLElement) && !head.contains(el) ? boxOf(head.getBoundingClientRect()) : null
+  return { box: boxOf(d.getBoundingClientRect()), header }
+}
+
 /** Toasts on screen (they sit above the guide), so the card keeps clear of them. */
 const toastBoxes = (): Box[] => [...document.querySelectorAll("[data-slot=toast]")].filter(visible).map((n) => boxOf(n.getBoundingClientRect()))
 /** A control that opens a list or picker on pointerdown (Radix Select, menus, popovers): the click that follows never lands on it. */
@@ -229,6 +243,8 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
   const [avoid, setAvoid] = React.useState<Box[]>([])
   // What the step card keeps clear of: the next step's target, the step's `avoid` (a result list) and toasts.
   const [keep, setKeep] = React.useState<Box[]>([])
+  // The dialog (or sheet) the target sits in, and its title row: the card goes beside it and keeps off the title.
+  const [frame, setFrame] = React.useState<DialogFrame | null>(null)
   const [covered, setCovered] = React.useState(false)
   const [cardH, setCardH] = React.useState(220)
   const [cardW, setCardW] = React.useState(CARD_W)
@@ -267,6 +283,7 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
     let last: DOMRect | null | undefined = undefined
     let lastAvoid = ""
     let lastKeep = ""
+    let lastFrame = ""
     let sideScroll = 0
     const next = flow.steps[run.i + 1]
     const nextSel = next?.target ? targetSelector(next.target) : null
@@ -298,6 +315,12 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
       if (kk !== lastKeep) {
         lastKeep = kk
         setKeep(kept)
+      }
+      const fr = dialogFrame(el)
+      const fk = JSON.stringify(fr)
+      if (fk !== lastFrame) {
+        lastFrame = fk
+        setFrame(fr)
       }
       if (!el) {
         if (a.on === "gone" && seen && ++goneTicks >= 2) return go(1)
@@ -426,7 +449,7 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
   else if (!rect) place = cn("bottom-6 w-[340px]", rtl ? "left-6" : "right-6")
   else {
     place = "w-[340px]"
-    style = placeCard(boxOf(rect), keep, CARD_W, cardH, vw, vh, rtl, GAP, PAD)
+    style = placeCard(boxOf(rect), keep, CARD_W, cardH, vw, vh, rtl, frame, GAP, PAD)
   }
 
   const card = (

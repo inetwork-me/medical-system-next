@@ -14,6 +14,7 @@ export const MESSAGES_FLOWS: FlowDef[] = [
     tab: "patients",
     perm: "create",
     minutes: 2,
+    articles: ["reply-patient"],
     steps: [
       { key: "replies", route: "/messages/patients", target: '[data-flow="ms-pt-filter"] [value="replies"]', advance: { on: "click" } },
       { key: "thread", target: "ms-pt-row", advance: { on: "click" } },

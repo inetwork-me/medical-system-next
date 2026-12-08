@@ -131,9 +131,9 @@
       "reschedule": "غيّر الموعد"
     },
     "toast": {
-      "checkedIn": "تم تسجيل الوصول",
+      "checkedIn": "وصل المريض",
       "checkedInText": "{name} ينتظر في عيادة {room}.",
-      "calledIn": "تم النداء",
+      "calledIn": "دخل للطبيب",
       "calledInText": "{name} الحين عند {doctor}.",
       "finished": "خلصت الزيارة",
       "finishedText": "{name} · {time} · {doctor}",
@@ -144,7 +144,7 @@
       "reminded": "انرسل التذكير",
       "remindedText": "توصل {name} رسالة لموعد {time} مع {doctor}.",
       "undo": "تراجع",
-      "undone": "تم التراجع",
+      "undone": "تراجعنا",
       "undoneText": "رجع {name} لحالة {status}."
     },
     "visitFilter": {
@@ -178,7 +178,7 @@
     "showAll": "اعرض الكل · {count}",
     "showLess": "اعرض أقل",
     "empty": "ما فيه أحد هنا الحين",
-    "collected": "تم التحصيل",
+    "collected": "استلمنا المبلغ",
     "collectedText": "{name} · {doctor}",
     "finishedText": "{name} جاهز يدفع عند الاستقبال."
   },
@@ -330,7 +330,7 @@
         "confirmed": "أكّد بالواتساب",
         "confirmedMeta": "{date} · {time}",
         "arrived": "وصل الاستقبال",
-        "arrivedMeta": "{date} · {time} · تم التحقق من الهوية",
+        "arrivedMeta": "تحققنا من الهوية · {date} · {time}",
         "calledIn": "دخل للطبيب",
         "calledInMeta": "{date} · {time} · عيادة {room}",
         "finished": "خلصت الزيارة",
@@ -350,10 +350,10 @@
     "checkIn": {
       "title": "تسجيل وصول {name}",
       "sub": "{time} · {doctor} · {clinic}",
-      "id": "تم التحقق من الهوية",
+      "id": "تأكدت من الهوية",
       "insurance": "بطاقة التأمين سارية · {plan} لين 06/2027",
       "noInsurance": "بدون تأمين · على حسابه",
-      "contact": "تم تأكيد بيانات التواصل",
+      "contact": "تأكدت من بيانات التواصل",
       "copay": "المبلغ المستحق",
       "pay": {
         "mada": "بطاقة مدى",

@@ -204,16 +204,32 @@ export const progress = (run: Run, f: FlowDef) => ({ n: Math.min(run.i + 1, f.st
  * the screen corners. It must never cover the target (the user has to reach it); after that it keeps clear of `avoid`
  * (the next step's target, a result list, a toast). The first candidate that fits on screen and touches nothing wins;
  * otherwise the one covering least, with the target weighing far more than the rest.
+ *
+ * A target inside a dialog (or sheet) passes the dialog's `frame`: the card then tries beside the dialog first (the
+ * inline-start side, then the other), and never sits on the dialog's title row (`header`, kept clear across the dialog's
+ * full width, weighing more than the other things to keep clear but less than the target). Failing both sides, it goes under
+ * or above the target as usual, or right below the header.
  */
-export function placeCard(target: Box, avoid: Box[], w: number, h: number, vw: number, vh: number, rtl: boolean, gap = 12, pad = 6, m = 16): { left: number; top: number } {
+export type DialogFrame = { box: Box; header: Box | null }
+export function placeCard(target: Box, avoid: Box[], w: number, h: number, vw: number, vh: number, rtl: boolean, frame: DialogFrame | null = null, gap = 12, pad = 6, m = 16): { left: number; top: number } {
   const clampX = (x: number) => Math.min(Math.max(m, x), vw - w - m)
   const clampY = (y: number) => Math.min(Math.max(m, y), vh - h - m)
   const mid = clampX(target.left + (target.right - target.left) / 2 - w / 2)
   const startX = rtl ? target.right + gap : target.left - gap - w
   const endX = rtl ? target.left - gap - w : target.right + gap
+  const d = frame?.box
+  const beside = d
+    ? [
+        { left: rtl ? d.right + gap : d.left - gap - w, top: clampY(target.top) },
+        { left: rtl ? d.left - gap - w : d.right + gap, top: clampY(target.top) },
+      ]
+    : []
+  const underHeader = d && frame?.header ? [{ left: clampX(d.left + (d.right - d.left) / 2 - w / 2), top: frame.header.bottom + gap }] : []
   const cands = [
+    ...beside,
     { left: mid, top: target.bottom + gap },
     { left: mid, top: target.top - gap - h },
+    ...underHeader,
     { left: startX, top: clampY(target.top) },
     { left: endX, top: clampY(target.top) },
     { left: rtl ? m : vw - w - m, top: m },
@@ -227,7 +243,10 @@ export function placeCard(target: Box, avoid: Box[], w: number, h: number, vw: n
   // Only what's on screen counts (a list that runs below the fold is clipped to the viewport).
   const clip = (b: Box): Box => ({ left: Math.max(0, b.left), top: Math.max(0, b.top), right: Math.min(vw, b.right), bottom: Math.min(vh, b.bottom) })
   const others = avoid.map((b) => clip(grow(b))).filter((b) => b.right > b.left && b.bottom > b.top)
-  const cost = (c: { left: number; top: number }) => overlapArea(box(c), grow(target)) * 1000 + others.reduce((sum, b) => sum + overlapArea(box(c), b), 0)
+  // The dialog's title row, across the dialog's full width (the close button sits on it too).
+  const head = d && frame?.header ? clip(grow({ left: d.left, top: frame.header.top, right: d.right, bottom: frame.header.bottom })) : null
+  const cost = (c: { left: number; top: number }) =>
+    overlapArea(box(c), grow(target)) * 1000 + (head ? overlapArea(box(c), head) * 100 : 0) + others.reduce((sum, b) => sum + overlapArea(box(c), b), 0)
   const ok = cands.filter(fits)
   const pool = ok.length ? ok : cands
   const free = pool.find((c) => cost(c) === 0)

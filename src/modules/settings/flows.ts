@@ -36,6 +36,7 @@ export const SETTINGS_FLOWS: FlowDef[] = [
     tab: "roles",
     perm: "edit",
     minutes: 2,
+    articles: ["role-permissions"],
     steps: [
       { key: "role", route: "/settings/roles?role=reception", target: "se-role-reception", advance: { on: "next" } },
       { key: "row", target: "se-mrow-patients", advance: { on: "click" }, optional: true, waitMs: 1000 },
@@ -72,6 +73,7 @@ export const SETTINGS_FLOWS: FlowDef[] = [
     tab: "integrations",
     perm: "edit",
     minutes: 2,
+    articles: ["zatca-renew"],
     steps: [
       { key: "open", route: "/settings/integrations", target: "se-zatca-manage", advance: { on: "click" } },
       { key: "units", target: "se-zatca-units", advance: { on: "next" } },

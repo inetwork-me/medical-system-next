@@ -221,6 +221,27 @@ test("the step card never covers its target and keeps clear of the next target, 
   assert.ok(!overlaps(placeCard(target, [everywhere], 340, 200, 1440, 900, false), 340, 200, target))
 })
 
+test("a step in a dialog: the card goes beside the dialog, and never on its title row", () => {
+  const overlaps = (c: { left: number; top: number }, w: number, h: number, b: { left: number; top: number; right: number; bottom: number }) =>
+    c.left < b.right && c.left + w > b.left && c.top < b.bottom && c.top + h > b.top
+  // A 512px dialog in the middle of a 1440 screen, its title row at the top, the target a field inside it.
+  const dialog = { left: 464, top: 150, right: 976, bottom: 750 }
+  const header = { left: 488, top: 174, right: 952, bottom: 214 }
+  const field = { left: 488, top: 300, right: 952, bottom: 340 }
+  const frame = { box: dialog, header }
+  // LTR: inline-start side first (left of the dialog), level with the target; RTL: the right of it.
+  assert.deepEqual(placeCard(field, [], 340, 200, 1440, 900, false, frame), { left: 464 - 12 - 340, top: 300 })
+  assert.deepEqual(placeCard(field, [], 340, 200, 1440, 900, true, frame), { left: 976 + 12, top: 300 })
+  // Without the frame the card would sit above the field, right on the title.
+  const plain = placeCard(field, [{ left: 0, top: 352, right: 1440, bottom: 900 }], 340, 200, 1440, 900, false)
+  assert.ok(overlaps(plain, 340, 200, header))
+  // A dialog too wide for either side, with the space under the field taken: the card stays off the title row and the target.
+  const wide = { left: 100, top: 150, right: 1340, bottom: 750 }
+  const wideHead = { left: 124, top: 174, right: 1316, bottom: 214 }
+  const c = placeCard(field, [{ left: 0, top: 352, right: 1440, bottom: 900 }], 340, 200, 1440, 900, false, { box: wide, header: wideHead })
+  assert.ok(!overlaps(c, 340, 200, { ...wideHead, left: 100, right: 1340 }) && !overlaps(c, 340, 200, field))
+})
+
 test("phones dock the card at the bottom unless the target or a toast/next button is down there", () => {
   assert.equal(dockSide({ left: 0, top: 100, right: 390, bottom: 140 }, [], 220, 844), "bottom")
   assert.equal(dockSide({ left: 0, top: 700, right: 390, bottom: 740 }, [], 220, 844), "top")

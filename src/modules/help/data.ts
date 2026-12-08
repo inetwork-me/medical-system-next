@@ -432,6 +432,12 @@ export const ARTICLES: Article[] = [
     s("Press Share", "اضغط «شارك»", "Pick the team.", "اختار الفريق."),
     s("Set who can reply", "حدد مين يقدر يرد"),
   ]),
+  A("reply-patient", "messages", 2, ["Reply to a patient", "الرد على مريض"], ["Answer a patient who wrote back, by WhatsApp or SMS.", "رد على المريض اللي كتب لكم، بالواتساب أو برسالة."], [
+    s("Show replies", "اعرض الردود", "In Messages › Patients, press Replies.", "في الرسائل › المرضى، اضغط «ردود»."),
+    s("Open the conversation and read it", "افتح المحادثة واقرأها", "Each of your messages shows how it was delivered.", "مع كل رسالة منكم حالة توصيلها."),
+    s("Pick a ready reply or write your own", "اختار رد جاهز أو اكتب ردك", "Results and diagnoses never go by message.", "النتايج والتشخيص ما تنرسل برسالة أبد."),
+    s("Send", "أرسل", "If WhatsApp doesn't reach them, it goes by SMS when they agreed to that.", "لو الواتساب ما وصل، تروح برسالة نصية إذا المريض موافق."),
+  ]),
   // Settings and admin
   A("reset-2step", "settings", 2, ["Reset someone's 2-step verification", "إعادة ضبط التحقق بخطوتين لموظف"], ["When someone loses their phone.", "لما يضيع جوال الموظف."], [
     s("Open Settings › Users", "افتح الإعدادات › المستخدمين", "Find the person by name.", "دوّر على الشخص باسمه."),
@@ -448,10 +454,20 @@ export const ARTICLES: Article[] = [
     s("Press Invite", "اضغط «ادعُ»", "Pick their roles and branches.", "اختار أدوارهم وفروعهم."),
     s("They get an SMS and email", "توصلهم رسالة وإيميل"),
   ]),
+  A("role-permissions", "settings", 3, ["Change what a role can do", "تغيير وش يقدر يسوي الدور"], ["Give a role one more permission and save it.", "عطِ الدور صلاحية زيادة واحفظها."], [
+    s("Open Settings › Roles and access and pick the role", "افتح الإعدادات › الأدوار والصلاحيات واختار الدور"),
+    s("Open the module and set the permission", "افتح القسم وحدد الصلاحية", "One press gives all branches, the next makes it their own branch only.", "أول ضغطة تعطي كل الفروع، والثانية تخليها فرعهم بس."),
+    s("Save the role", "احفظ الدور", "People in the role get it at their next sign-in. The change is in the audit log.", "أصحاب الدور ياخذونها من دخولهم الجاي، والتغيير ينحفظ في سجل التدقيق."),
+  ]),
+  A("zatca-renew", "settings", 3, ["Renew the ZATCA certificate", "تجديد شهادة زاتكا"], ["Renew a branch's e-invoicing certificate before it runs out.", "جدّد شهادة الفوترة الإلكترونية للفرع قبل تنتهي."], [
+    s("Open Settings › Integrations › ZATCA", "افتح الإعدادات › الربط › زاتكا", "Press Manage on the ZATCA · Fatoora card.", "اضغط «إدارة» في بطاقة «زاتكا · فاتورة»."),
+    s("Get a code from the Fatoora portal", "خذ رمز من بوابة فاتورة", "It's 6 digits and valid for 1 hour.", "الرمز 6 أرقام وصالح ساعة وحدة."),
+    s("Type it and press Renew", "اكتبه واضغط «جدّد»", "Invoices keep going to ZATCA while it renews.", "الفواتير تكمّل تروح لزاتكا وقت التجديد."),
+  ]),
   // Stock and Sales (v11.0; no topic yet)
   A("receive-delivery", undefined, 3, ["Receive a delivery", "استلام شحنة"], ["Receive a supplier's delivery against the purchase order.", "استلم شحنة المورد على طلب الشراء."], [
     s("Open the purchase order", "افتح طلب الشراء", "From Purchasing, or scan the delivery note.", "من المشتريات، أو امسح سند التسليم."),
-    s("Scan each box", "امسح كل علبة", "Batch and expiry fill in from GS1 barcodes.", "الدفعة والانتهاء ينكتبون من باركود GS1."),
+    s("Scan each box", "امسح كل علبة", "Batch and expiry fill in from GS1 barcodes.", "التشغيلة والانتهاء ينكتبون من باركود GS1."),
     s("Confirm receipt", "أكد الاستلام", "Stock goes up and the supplier bill goes to Billing.", "المخزون يزيد وفاتورة المورد تروح للفواتير."),
   ]),
   A("move-stock", undefined, 2, ["Move stock between branches", "نقل مخزون بين الفروع"], ["Send stock to a branch that's running out.", "أرسل مخزون لفرع قرب يخلص عنده."], [
@@ -754,7 +770,7 @@ export const RELEASES: Release[] = [
       { kind: "new", module: bi("Help & support", "المساعدة والدعم"), title: bi("Help on every screen", "المساعدة في كل شاشة"), text: bi("Press ? in the top bar to see guides for the screen you're on, and ask support without leaving it.", "اضغط ؟ فوق عشان تشوف أدلة الشاشة اللي انت فيها، واسأل الدعم بدون ما تطلع منها."), showMe: "/help" },
       { kind: "improved", module: bi("Billing", "الفواتير"), moduleId: "billing", title: bi("Billing overview is easier to read", "نظرة الفواتير صارت أوضح"), text: bi("Money in now splits patients and insurers per day. Who paid, contracts and renewals each have their own card.", "الدخل صار يفصل المرضى وشركات التأمين لكل يوم، واللي دفعوا والعقود والتجديدات كل واحد له بطاقة."), showMe: "/billing" },
       { kind: "fixed", module: bi("Messages", "الرسائل"), moduleId: "messages", title: bi("Partner names match Billing", "أسماء الشركاء صارت مثل الفواتير"), text: bi("Al Borg Diagnostics and Gulf Medical show the same contracts in Messages and Billing.", "مختبرات البرج والخليج الطبي يطلعون بنفس العقود في الرسائل والفواتير.") },
-      { kind: "new", module: bi("Sales · Stock", "المبيعات · المخزون"), moduleId: "sales", title: bi("Sales and stock in one place", "المبيعات والمخزون في مكان واحد"), text: bi("Sell at the counter, dispense prescriptions and keep stock and batches up to date in two new modules.", "بيع على الكاونتر واصرف الوصفات وتابع المخزون والدفعات من قسمين جداد."), showMe: "/sales" },
+      { kind: "new", module: bi("Sales · Stock", "المبيعات · المخزون"), moduleId: "sales", title: bi("Sales and stock in one place", "المبيعات والمخزون في مكان واحد"), text: bi("Sell at the counter, dispense prescriptions and keep stock and batches up to date in two new modules.", "بيع على الكاونتر واصرف الوصفات وتابع المخزون والتشغيلات من قسمين جداد."), showMe: "/sales" },
       { kind: "improved", module: bi("Everywhere", "كل مكان"), title: bi("Help is now in the collapsed sidebar", "المساعدة صارت في الشريط المختصر"), text: bi("When the sidebar is collapsed, the ? near Settings opens Help & support.", "لما يكون الشريط الجانبي مختصر، علامة ؟ جنب الإعدادات تفتح المساعدة والدعم."), showMe: "/help" },
     ],
   },

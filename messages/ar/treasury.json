@@ -301,7 +301,7 @@
   "toast": {
     "opened": "انفتحت الوردية {no}",
     "openedSub": "{name} · فكّة {amount}",
-    "handed": "تم تسليم الوردية",
+    "handed": "انسلّمت الوردية",
     "handedSub": "{name} بيراجعها",
     "accepted": "انقبل التسليم",
     "acceptedSub": "انتقل {amount} للخزينة الرئيسية",

@@ -31,7 +31,7 @@
     "next": "انقل لـ{status}",
     "showMore": "اعرض أكثر",
     "cancelOrder": "ألغ الطلب",
-    "markPacked": "تم التجهيز",
+    "markPacked": "تجهّز",
     "outForDelivery": "طلع للتوصيل",
     "delivered": "انسلم",
     "pickedUp": "استلمه",
@@ -183,7 +183,7 @@
   "dispense": {
     "checked": "انفحصت مع {sex, select, m {ملفه} f {ملفها} other {الملف}}: ما {sex, select, m {عنده} f {عندها} other {فيه}} حساسية منها، وما تتعارض مع {sex, select, m {أدويته} f {أدويتها} other {الأدوية}} الحالية.",
     "items": "الأصناف",
-    "itemsSub": "الدفعات مختارة حسب أقرب انتهاء",
+    "itemsSub": "التشغيلات مختارة حسب أقرب انتهاء",
     "batch": "ينتهي {month} · {batch}",
     "noBatch": "مو متوفر في {branch}",
     "qty": "الكمية {n}",
@@ -800,7 +800,7 @@
     "resumedSale": "رجع البيع المعلق للكاونتر",
     "labelPrinted": "انطبع الملصق",
     "labelPrintedText": "{n} ملصقات · طابعة صيدلية {branch}",
-    "packed": "تم التجهيز",
+    "packed": "تجهّز الطلب",
     "packedText": "انبلّغ {name} يستلمه",
     "packedPickup": "جاهز للاستلام",
     "packedPickupText": "توصل رسالة لـ{name}",
@@ -946,7 +946,7 @@
       "submit": "انقل الخطة"
     },
     "toast": {
-      "planUpdated": "تم تعديل الخطة",
+      "planUpdated": "تعدّلت الخطة",
       "planUpdatedText": "التغييرات تبدأ من التجديد الجاي",
       "planUpdatedNow": "التغييرات تنطبق الحين",
       "planDeleted": "انحذفت الخطة",
@@ -954,7 +954,7 @@
       "planEnded": "انتهت الخطة",
       "planEndedMoved": "انتقل {n} مشترك لـ{plan}",
       "planEndedRenewal": "كل اشتراك ينتهي مع تجديده الجاي",
-      "added": "تمت إضافة المشترك",
+      "added": "انضاف المشترك",
       "addedText": "{name} بدأ في {plan} {when}",
       "addedToday": "اليوم",
       "addedOn": "في {date}",
@@ -1117,7 +1117,7 @@
       "refused": "صار للحساب عروض أو طلبات أو رصيد، أوقفه بدال ما تحذفه."
     },
     "acctToast": {
-      "updated": "تم تعديل الحساب",
+      "updated": "تعدّل الحساب",
       "updatedText": "التغييرات على الطلبات الجديدة",
       "deactivated": "توقف الحساب",
       "deactivatedText": "{name} ما تقدر تطلب لين ترجّعها",

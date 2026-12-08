@@ -31,7 +31,7 @@ import { useDoctorText } from "../text"
 import { todayIso, useWriteError } from "../schedule-shared"
 import { DoctorPage, LiveDoctorHeader, useDoctorKey } from "./frame"
 import { LeaveCardLive } from "./leave-card-live"
-import { BookingSettingsView, WeekHoursView } from "./schedule"
+import { BookingSettingsView, OtherClinicChip, WeekHoursView } from "./schedule"
 
 /** The API's week as the cards draw it. */
 const weekOf = (w: ApiWeek): Record<Weekday, Shift[]> =>
@@ -151,6 +151,9 @@ function LiveHours({ id, data, refresh, className }: Props) {
   const clinic = data.doctor.clinic ? b({ en: data.doctor.clinic.name_en, ar: data.doctor.clinic.name_ar }) : ""
   const week = React.useMemo(() => weekOf(data.week), [data.week])
   const booked = React.useMemo(() => data.booked as Partial<Record<Weekday, number>>, [data.booked])
+  // Shifts in other clinics (Assign clinic): dashed chips beside the day's own shifts.
+  const others = React.useMemo(() => data.other_clinics, [data.other_clinics])
+  const onDay = (day: Weekday) => others.filter((o) => o.day === day)
 
   // The slots the booking can move to once the day is off.
   const without = dayOf ? { applies_from: todayIso(), week: hoursWeekOf({ ...data.week, [dayOf.day as ApiWeekday]: [] }) } : undefined
@@ -179,6 +182,8 @@ function LiveHours({ id, data, refresh, className }: Props) {
       booked={booked}
       clinic={clinic}
       room={data.doctor.room ?? ""}
+      extra={(day) => onDay(day).map((o) => <OtherClinicChip key={o.id} from={o.from} to={o.to} clinic={b({ en: o.clinic.name_en, ar: o.clinic.name_ar })} />)}
+      hasExtra={(day) => onDay(day).length > 0}
       onToggle={toggle}
       onEdit={() => setEditing(true)}
       readOnly={!canEdit}

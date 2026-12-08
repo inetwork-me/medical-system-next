@@ -25,7 +25,7 @@ import { LeaveCard, shiftHours } from "./overview"
  * settings and Leave. Wide: hours beside a 360 column (booking settings, leave); tablet: hours, then settings | leave;
  * mobile: stacked. Everything feeds the Appointments slots (../booking.ts).
  */
-export function DoctorSchedule() {
+export function SampleSchedule() {
   const d = useCurrentDoctor()
   return (
     <DoctorPage>
@@ -75,15 +75,58 @@ function WeekHours({ doctor: d, className }: { doctor: Doctor; className?: strin
     ))
 
   return (
+    <WeekHoursView
+      week={week}
+      booked={d.booked}
+      clinic={clinicName(d.clinic)}
+      room={d.room}
+      extra={extraChips}
+      hasExtra={(day) => assignmentsOn(d, day).length > 0}
+      onToggle={toggle}
+      onEdit={() => setEditing(true)}
+      className={className}
+    >
+      {editing && <EditHoursDialog doctor={d} onOpenChange={(o) => !o && setEditing(false)} />}
+    </WeekHoursView>
+  )
+}
+
+export type WeekHoursViewProps = {
+  week: Record<Weekday, Shift[]>
+  booked: Partial<Record<Weekday, number>>
+  /** The clinic's name, as shown. */
+  clinic: string
+  /** The doctor's own room, for shifts with none. */
+  room: string
+  /** Chips for shifts in other clinics (sample build only). */
+  extra?: (day: Weekday) => React.ReactNode
+  hasExtra?: (day: Weekday) => boolean
+  onToggle: (day: Weekday, on: boolean) => void
+  onEdit: () => void
+  /** The user cannot change hours: the switches are off and Edit hours is not shown. */
+  readOnly?: boolean
+  /** A day whose switch is saving. */
+  pending?: Weekday | null
+  className?: string
+  /** The dialog, drawn inside the card. */
+  children?: React.ReactNode
+}
+
+/** The weekly hours card, shared by the sample build and the real session. */
+export function WeekHoursView({ week, booked: bookedBy, clinic, room, extra, hasExtra, onToggle, onEdit, readOnly, pending, className, children }: WeekHoursViewProps) {
+  const t = useTranslations("doctors.hours")
+  return (
     <Widget
       title={t("title")}
       description={t("text", { h: totalHours(week) })}
       className={cn("gap-2 p-4 md:p-5", className)}
       action={
-        <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => setEditing(true)}>
-          <Icon name="edit-2" size={16} />
-          {t("edit")}
-        </Button>
+        readOnly ? null : (
+          <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={onEdit}>
+            <Icon name="edit-2" size={16} />
+            {t("edit")}
+          </Button>
+        )
       }
     >
       <ul className="flex flex-col divide-y">
@@ -92,11 +135,12 @@ function WeekHours({ doctor: d, className }: { doctor: Doctor; className?: strin
           const open = shifts.length > 0
           const label = t(`days.${day}`)
           const tele = shifts.some((s) => s.telehealth)
-          const booked = open && d.booked[day] > 0 && <span className="text-xs text-muted-foreground tabular-nums">{t("booked", { n: d.booked[day] })}</span>
+          const n = bookedBy[day] ?? 0
+          const booked = open && n > 0 && <span className="text-xs text-muted-foreground tabular-nums">{t("booked", { n })}</span>
           return (
             <li key={day} className="flex flex-col gap-2 py-3 @lg/widget:flex-row @lg/widget:items-center @lg/widget:gap-3">
               <div className="flex items-center gap-2.5 @lg/widget:w-37.5 @lg/widget:shrink-0">
-                <Switch checked={open} onCheckedChange={(v) => toggle(day, v)} aria-label={t("dayToggle", { day: label })} />
+                <Switch checked={open} disabled={readOnly || pending === day} onCheckedChange={(v) => onToggle(day, v)} aria-label={t("dayToggle", { day: label })} />
                 <span className={cn("flex-1 text-sm font-medium", !open && "text-muted-foreground")}>{label}</span>
                 <span className="@lg/widget:hidden">{booked}</span>
               </div>
@@ -113,15 +157,15 @@ function WeekHours({ doctor: d, className }: { doctor: Doctor; className?: strin
                           </span>
                         )
                       })}
-                      {extraChips(day)}
+                      {extra?.(day)}
                     </div>
                     <span className="text-xs text-muted-foreground">
-                      {ltr(t("where", { clinic: clinicName(d.clinic), room: shifts.find((s) => !s.telehealth)?.room ?? d.room }))}
+                      {ltr(t("where", { clinic, room: shifts.find((s) => !s.telehealth)?.room ?? room }))}
                       {tele && t("plusTele")}
                     </span>
                   </>
-                ) : assignmentsOn(d, day).length ? (
-                  <div className="flex flex-wrap items-center gap-1.5">{extraChips(day)}</div>
+                ) : hasExtra?.(day) ? (
+                  <div className="flex flex-wrap items-center gap-1.5">{extra?.(day)}</div>
                 ) : (
                   <span className="text-sm text-muted-foreground">{t("off")}</span>
                 )}
@@ -131,33 +175,60 @@ function WeekHours({ doctor: d, className }: { doctor: Doctor; className?: strin
           )
         })}
       </ul>
-      {editing && <EditHoursDialog doctor={d} onOpenChange={(o) => !o && setEditing(false)} />}
+      {children}
     </Widget>
   )
 }
 
 /* ================================================================== booking settings */
 
-const VISIT = [10, 15, 20, 25, 30, 40, 45, 60]
-const MAX = [12, 16, 20, 24, 28, 32, 40]
+export const VISIT = [10, 15, 20, 25, 30, 40, 45, 60]
+export const MAX = [12, 16, 20, 24, 28, 32, 40]
 
 /** Widget / Doctor Booking Settings: visit length · max per day; online booking, new patients, telehealth visits. Applies at once. */
 function BookingSettings({ doctor: d, className }: { doctor: Doctor; className?: string }) {
-  const t = useTranslations("doctors.bookingSettings")
-  const { dates, locale } = useDoctorText()
   const clinic = useClinics().find((c) => c.key === d.clinic)
   const set = (patch: Partial<DoctorBooking>) => updateDoctor(d.key, (x) => ({ booking: { ...x.booking, ...patch } }))
-  const bk = d.booking
-  const rule = clinic?.rules.slotMin ?? 15
-  const teleDays = WEEKDAYS.filter((w) => d.week[w].some((s) => s.telehealth))
+  return (
+    <BookingSettingsView
+      female={d.female}
+      booking={d.booking}
+      rule={clinic?.rules.slotMin ?? 15}
+      teleDays={WEEKDAYS.filter((w) => d.week[w].some((s) => s.telehealth))}
+      onChange={set}
+      className={className}
+    />
+  )
+}
+
+export type BookingSettingsViewProps = {
+  female: boolean
+  /** `maxPerDay` is null while no maximum is saved (none is enforced): the select shows its empty state. */
+  booking: Omit<DoctorBooking, "maxPerDay"> & { maxPerDay: number | null }
+  /** The clinic's visit length, shown on the "clinic rule" choice. */
+  rule: number
+  teleDays: Weekday[]
+  onChange: (patch: Partial<DoctorBooking>) => void
+  readOnly?: boolean
+  /** A refusal to show under the cards (the clinic's booking rules, D91). */
+  notice?: React.ReactNode
+  /** Online booking cannot be switched on (the clinic takes no online booking). */
+  onlineOff?: boolean
+  className?: string
+}
+
+/** The booking settings card, shared by the sample build and the real session. */
+export function BookingSettingsView({ female, booking: bk, rule, teleDays, onChange: set, readOnly, notice, onlineOff, className }: BookingSettingsViewProps) {
+  const t = useTranslations("doctors.bookingSettings")
+  const { dates, locale } = useDoctorText()
   const sun = (w: Weekday) => `2026-11-${String(15 + WEEKDAYS.indexOf(w)).padStart(2, "0")}`
   const teleLabel = teleDays.map((w) => dates.weekdayShort(sun(w))).join(locale === "ar" ? " و" : " and ")
   const select = (label: string, value: string, set: (v: string) => void, items: { value: string; label: string }[]) => (
     <Field label={label}>
       {(p) => (
-        <Select value={value} onValueChange={set}>
+        <Select value={value} onValueChange={set} disabled={readOnly}>
           <SelectTrigger {...p} className="w-full">
-            <SelectValue />
+            <SelectValue placeholder="—" />
           </SelectTrigger>
           <SelectContent>
             {items.map((it) => (
@@ -170,23 +241,26 @@ function BookingSettings({ doctor: d, className }: { doctor: Doctor; className?:
       )}
     </Field>
   )
+  const withCurrent = (list: number[], now: number | null) => (now === null || list.includes(now) ? list : [...list, now].sort((a, z) => a - z))
   return (
     <Widget title={t("title")} description={t("text")} className={cn("gap-4 p-4 md:p-5", className)}>
       <div className="grid grid-cols-2 gap-3">
         {select(t("visit"), bk.visitMin === null ? "clinic" : String(bk.visitMin), (v) => set({ visitMin: v === "clinic" ? null : Number(v) }), [
           { value: "clinic", label: t("clinicRule", { n: rule }) },
-          ...VISIT.map((n) => ({ value: String(n), label: t("minutes", { n }) })),
+          ...withCurrent(VISIT, bk.visitMin).map((n) => ({ value: String(n), label: t("minutes", { n }) })),
         ])}
-        {select(t("max"), String(bk.maxPerDay), (v) => set({ maxPerDay: Number(v) }), (MAX.includes(bk.maxPerDay) ? MAX : [...MAX, bk.maxPerDay].sort((a, z) => a - z)).map((n) => ({ value: String(n), label: t("patients", { n }) })))}
+        {select(t("max"), bk.maxPerDay === null ? "" : String(bk.maxPerDay), (v) => set({ maxPerDay: Number(v) }), withCurrent(MAX, bk.maxPerDay).map((n) => ({ value: String(n), label: t("patients", { n }) })))}
       </div>
-      <SwitchCard label={t("online")} hint={t("onlineText")} checked={bk.online} onCheckedChange={(v) => set({ online: v })} />
-      <SwitchCard label={t(d.female ? "acceptsNewF" : "acceptsNew")} checked={bk.acceptsNew} onCheckedChange={(v) => set({ acceptsNew: v })} />
+      <SwitchCard label={t("online")} hint={t("onlineText")} checked={bk.online} onCheckedChange={(v) => set({ online: v })} disabled={readOnly || (onlineOff && !bk.online)} />
+      <SwitchCard label={t(female ? "acceptsNewF" : "acceptsNew")} checked={bk.acceptsNew} onCheckedChange={(v) => set({ acceptsNew: v })} disabled={readOnly} />
       <SwitchCard
         label={t("telehealth")}
         hint={teleDays.length ? t("teleText", { days: teleLabel }) : t("teleNone")}
         checked={bk.telehealth}
         onCheckedChange={(v) => set({ telehealth: v })}
+        disabled={readOnly}
       />
+      {notice}
     </Widget>
   )
 }

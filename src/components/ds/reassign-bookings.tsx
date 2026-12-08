@@ -49,6 +49,7 @@ export function ReassignBookings({
   onPick,
   candidates = [],
   preview,
+  notConnected,
   className,
 }: {
   target: "doctor" | "clinic"
@@ -67,9 +68,12 @@ export function ReassignBookings({
   candidates?: ReassignCandidate[]
   /** Move to the next open days: bookings per day and the waiting list. */
   preview?: ReassignPreview
+  /** On a live page: the texts that promise a waiting list or an SMS say so (D49) while neither exists yet. */
+  notConnected?: boolean
   className?: string
 }) {
   const t = useTranslations("common.reassign")
+  const ta = useTranslations("common.availability")
   const choices: ReassignChoice[] = target === "doctor" ? ["doctor", "spread", "cancel"] : ["date", "clinic", "cancel"]
   const refs = React.useRef<Record<string, HTMLButtonElement | null>>({})
   const dept = { dept: department.name, deptShort: department.short }
@@ -114,6 +118,7 @@ export function ReassignBookings({
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="text-sm font-medium">{title(c)}</span>
                   <span className="text-xs text-muted-foreground">{hint(c)}</span>
+                  {notConnected && c === "cancel" && <span className="text-xs text-muted-foreground">{ta("thirdParty")}</span>}
                 </span>
               </button>
               {on && (c === "doctor" || c === "clinic") && (
@@ -126,7 +131,10 @@ export function ReassignBookings({
                     search={c === "doctor" ? t("doctor.search", dept) : t("clinic.search")}
                     label={title(c)}
                   />
-                  <p className="text-xs text-muted-foreground">{t(c === "doctor" ? "doctor.foot" : "clinic.foot")}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {t(c === "doctor" ? "doctor.foot" : "clinic.foot")}
+                    {notConnected && <span className="block">{ta("notAvailable")}</span>}
+                  </p>
                 </>
               )}
               {on && c === "date" && preview && (

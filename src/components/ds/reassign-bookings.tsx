@@ -50,6 +50,7 @@ export function ReassignBookings({
   candidates = [],
   preview,
   notConnected,
+  unavailable = [],
   className,
 }: {
   target: "doctor" | "clinic"
@@ -70,6 +71,8 @@ export function ReassignBookings({
   preview?: ReassignPreview
   /** On a live page: the texts that promise a waiting list or an SMS say so (D49) while neither exists yet. */
   notConnected?: boolean
+  /** Choices that are on the screen but not built yet: shown switched off with "Not available yet" (D49). */
+  unavailable?: ReassignChoice[]
   className?: string
 }) {
   const t = useTranslations("common.reassign")
@@ -87,7 +90,10 @@ export function ReassignBookings({
     const next = e.key === "ArrowDown" || e.key === (rtl ? "ArrowLeft" : "ArrowRight") ? 1 : e.key === "ArrowUp" || e.key === (rtl ? "ArrowRight" : "ArrowLeft") ? -1 : 0
     if (!next) return
     e.preventDefault()
-    const c = choices[(i + next + choices.length) % choices.length]
+    const open = choices.filter((x) => !unavailable.includes(x))
+    const at = open.indexOf(choices[i])
+    if (!open.length || at < 0) return
+    const c = open[(at + next + open.length) % open.length]
     onValueChange(c)
     refs.current[c]?.focus()
   }
@@ -99,9 +105,10 @@ export function ReassignBookings({
       </span>
       <div role="radiogroup" aria-labelledby={labelId} className="flex flex-col gap-2">
         {choices.map((c, i) => {
-          const on = value === c
+          const off = unavailable.includes(c)
+          const on = value === c && !off
           return (
-            <div key={c} className={cn("flex flex-col gap-3 rounded-[10px] border p-3", on ? "border-primary bg-accent" : "border-border bg-card")}>
+            <div key={c} className={cn("flex flex-col gap-3 rounded-[10px] border p-3", on ? "border-primary bg-accent" : "border-border bg-card", off && "opacity-60")}>
               <button
                 ref={(el) => {
                   refs.current[c] = el
@@ -109,6 +116,8 @@ export function ReassignBookings({
                 type="button"
                 role="radio"
                 aria-checked={on}
+                aria-disabled={off || undefined}
+                disabled={off}
                 tabIndex={on ? 0 : -1}
                 onClick={() => onValueChange(c)}
                 onKeyDown={(e) => onKey(e, i)}
@@ -119,6 +128,7 @@ export function ReassignBookings({
                   <span className="text-sm font-medium">{title(c)}</span>
                   <span className="text-xs text-muted-foreground">{hint(c)}</span>
                   {notConnected && c === "cancel" && <span className="text-xs text-muted-foreground">{ta("thirdParty")}</span>}
+                  {off && <span className="text-xs text-muted-foreground">{ta("notAvailable")}</span>}
                 </span>
               </button>
               {on && (c === "doctor" || c === "clinic") && (
@@ -153,7 +163,10 @@ export function ReassignBookings({
                       </dd>
                     </div>
                   </dl>
-                  <p className="text-xs text-muted-foreground">{t("date.foot")}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {t("date.foot")}
+                    {notConnected && <span className="block">{ta("notAvailable")}</span>}
+                  </p>
                 </>
               )}
             </div>

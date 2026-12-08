@@ -20,6 +20,8 @@ export { addLabTest, exportLabTests, listLabTests, setLabTestActive } from "./la
 export type { ApiLabRange, ApiLabResultType, ApiLabSampleType, ApiLabSection, ApiLabTestRow, ApiLabTube, LabCatalogMeta, LabTestList, LabTestOne, LabTestQuery, NewLabTestInput } from "./lab-tests.ts"
 export { getNumbering, putNumberFormat, putPreferences } from "./numbering.ts"
 export type { ApiDatePart, ApiDocKey, ApiNumberFormat, ApiNumberingDoc, ApiPreferences, ApiReset, NumberFormatInput, NumberingDocOne, NumberingPage, PreferencesOne } from "./numbering.ts"
+export { archiveClinic, getClinicPausePreview, getClinicPlanRun, pauseClinic, resumeClinic, saveClinicSettings, unarchiveClinic } from "./clinics.ts"
+export type { ApiClinicPausePreview, ApiClinicWriteResult, ClinicPauseInput, ClinicPauseReason, ClinicPlan, ClinicSettingsInput } from "./clinics.ts"
 export { addClinicRoom, createClinic, exportClinics, getClinic, getClinicFormLists, getClinicRooms, getClinicOverview, getClinicsSummary, getRoomsBoard, listClinics } from "./clinics.ts"
 export type { ApiBoardRoom, ApiRoom, ApiRoomList, ApiRoomType, NewRoomInput, ApiClinicChecklist, ApiClinicCounts, ApiClinicFormLists, ApiClinicOverview, ApiClinicPage, ApiDutyDoctor, ApiClinicRow, NewClinicInput, ApiClinicStatus, ClinicList, ClinicQuery, ClinicsSummary } from "./clinics.ts"
 export { addClinicService, exportPriceList, listClinicServices, listPriceList, saveClinicServicePrices, setClinicServiceActive } from "./clinics.ts"

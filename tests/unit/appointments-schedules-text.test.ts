@@ -12,6 +12,10 @@ describe("Doctor schedules text", () => {
     assert.equal(hoursText([]), "")
   })
 
+  it("writes a one-day leave as one date", () => {
+    assert.equal(leaveRangeText(dates, "2026-06-26", "2026-06-26"), "26/6")
+  })
+
   it("writes a leave inside one month with the day first", () => {
     assert.equal(leaveRangeText(dates, "2026-12-22", "2026-12-24"), "22–24/12")
     assert.equal(leaveRangeText(dates, "2026-12-30", "2027-01-02"), "30/12–2/1")

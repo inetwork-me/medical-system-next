@@ -8,7 +8,8 @@ export function hoursText(shifts: ApiScheduleCell["shifts"]): string {
   return `${part(shifts[0].from)}-${part(shifts[shifts.length - 1].to)}`
 }
 
-/** The time off that ends first among those a doctor still has, for the "On leave 22–24 Nov" badge. Dates are yyyy-mm-dd. */
+/** The days of one time off for the "On leave 22–24 Nov" badge: one day reads as one date, a range inside a month shares the month, across months shows both. Dates are yyyy-mm-dd. */
 export function leaveRangeText(dates: { dayMonth: (d: string) => string }, from: string, to: string): string {
+  if (from === to) return dates.dayMonth(from)
   return from.slice(0, 7) === to.slice(0, 7) ? `${Number(from.slice(8, 10))}–${dates.dayMonth(to)}` : `${dates.dayMonth(from)}–${dates.dayMonth(to)}`
 }

@@ -105,7 +105,7 @@ function ReleaseForm({ o, onOpenChange, onLogCall }: { o: LabOrder; onOpenChange
         </Button>
       }
       primary={
-        <Button onClick={confirm} disabled={!guard.ok || !labCan(role, "release") || !patient.valid}>
+        <Button data-flow="lb-rl-save" onClick={confirm} disabled={!guard.ok || !labCan(role, "release") || !patient.valid}>
           {t("confirm")}
         </Button>
       }
@@ -133,7 +133,7 @@ function ReleaseForm({ o, onOpenChange, onLogCall }: { o: LabOrder; onOpenChange
       )}
 
       {(ready.length > 0 || later.length > 0) && (
-        <dl className="flex flex-col">
+        <dl data-flow="lb-rl-summary" className="flex flex-col">
           {ready.map((p) => {
             const s = summary(p)
             return (
@@ -150,8 +150,10 @@ function ReleaseForm({ o, onOpenChange, onLogCall }: { o: LabOrder; onOpenChange
         </dl>
       )}
 
-      <SendToPatient state={patient} />
-      <Field label={t("comment")}>{(p) => <Textarea {...p} rows={3} value={comment} onChange={(e) => setComment(e.target.value)} />}</Field>
+      <div data-flow="lb-rl-send">
+        <SendToPatient state={patient} />
+      </div>
+      <Field label={t("comment")}>{(p) => <Textarea {...p} data-flow="lb-rl-comment" rows={3} value={comment} onChange={(e) => setComment(e.target.value)} />}</Field>
     </ResponsiveDialog>
   )
 }

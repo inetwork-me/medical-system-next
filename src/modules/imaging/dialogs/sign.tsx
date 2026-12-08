@@ -89,7 +89,7 @@ function SignForm({ o, onOpenChange, onLogCall }: { o: ImagingOrder; onOpenChang
         </Button>
       }
       primary={
-        <Button onClick={confirm} disabled={!canSign || !patient.valid}>
+        <Button data-flow="im-sign-save" onClick={confirm} disabled={!canSign || !patient.valid}>
           <Icon name="tick-circle" size={20} />
           {t("confirm")}
         </Button>
@@ -133,7 +133,9 @@ function SignForm({ o, onOpenChange, onLogCall }: { o: ImagingOrder; onOpenChang
         </ul>
       )}
 
-      <SendToPatient state={patient} />
+      <div data-flow="im-sign-patient">
+        <SendToPatient state={patient} />
+      </div>
 
       <Field label={t("note")}>{(p) => <Textarea {...p} rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("noteHint")} />}</Field>
     </ResponsiveDialog>

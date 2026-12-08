@@ -196,7 +196,7 @@ function TodaysExams() {
           <p className="text-xs text-muted-foreground">{t("subtitle", { date: `${dates.weekdayShort(IMG_TODAY)} ${dates.dayMonth(IMG_TODAY)}` })}</p>
         </div>
         {imgCan("scan") && (
-          <Button variant="outline" size="sm" onClick={() => setCheckIn({})}>
+          <Button data-flow="im-check-in" variant="outline" size="sm" onClick={() => setCheckIn({})}>
             <Icon name="scan-barcode" size={20} />
             <span className="max-sm:sr-only">{t("checkIn")}</span>
           </Button>
@@ -209,6 +209,7 @@ function TodaysExams() {
 
       <div className="flex flex-col gap-2 @4xl/wl:flex-row @4xl/wl:items-center">
         <Input
+          data-flow="im-search"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -418,7 +419,7 @@ function OrdersTable({ rows, on }: { rows: ImagingOrder[]; on: RowOn }) {
             return (
               <tr key={o.id} className={cn("border-t", critical && "bg-destructive-soft")}>
                 <td className={td}>
-                  <Link href={examHref(o.id)} dir="ltr" className="inline-flex items-center gap-1.5 rounded-sm text-xs text-foreground tabular-nums outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                  <Link data-flow="im-open-order" href={examHref(o.id)} dir="ltr" className="inline-flex items-center gap-1.5 rounded-sm text-xs text-foreground tabular-nums outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
                     {critical && <CriticalMark size={16} />}
                     {o.id}
                   </Link>
@@ -474,7 +475,7 @@ function OrderCards({ rows }: { rows: ImagingOrder[] }) {
               </div>
               {critical && <CriticalMark size={18} />}
               <Button variant="ghost" size="icon-sm" asChild>
-                <Link href={examHref(o.id)} aria-label={t("openOrder", { no: o.id })}>
+                <Link data-flow="im-open-order" href={examHref(o.id)} aria-label={t("openOrder", { no: o.id })}>
                   <Icon name="arrow-right-1" size={24} />
                 </Link>
               </Button>

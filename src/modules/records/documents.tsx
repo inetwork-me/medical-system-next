@@ -162,10 +162,10 @@ function DocsTable({ rows }: { rows: RecDocument[] }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((d) => {
+          {rows.map((d, i) => {
             const p = patientOf(d.patient)
             return (
-              <tr key={d.no} className="border-t">
+              <tr key={d.no} data-flow={i === 0 ? "rc-doc-first" : undefined} className="border-t">
                 <td className={td}>
                   <span className="flex flex-col gap-0.5 text-xs">
                     <Latin className="text-foreground">{d.no}</Latin>
@@ -209,10 +209,10 @@ function DocCards({ rows }: { rows: RecDocument[] }) {
   const date = (iso: string) => (iso.slice(0, 10) === REC_TODAY ? when(iso) : when(iso, { time: false }))
   return (
     <ul className="flex flex-col @4xl/docs:hidden">
-      {rows.map((d) => {
+      {rows.map((d, i) => {
         const p = patientOf(d.patient)
         return (
-          <li key={d.no} className="border-b last:border-b-0">
+          <li key={d.no} data-flow={i === 0 ? "rc-doc-first" : undefined} className="border-b last:border-b-0">
             <Link
               href={docHref(d)}
               aria-label={t("openLabel", { no: d.no })}

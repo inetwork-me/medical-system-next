@@ -146,7 +146,7 @@ export function CheckInDialog({ initialMrn, onOpenChange }: { initialMrn?: strin
         </Button>
       }
       primary={
-        <Button onClick={finish} disabled={!done}>
+        <Button data-flow="im-ci-done" onClick={finish} disabled={!done}>
           {t("done", { n: done })}
         </Button>
       }
@@ -162,6 +162,7 @@ export function CheckInDialog({ initialMrn, onOpenChange }: { initialMrn?: strin
           <div className="flex gap-2">
             <Input
               {...p}
+              data-flow="im-ci-mrn"
               value={mrn}
               onChange={(e) => setMrn(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && add()}
@@ -170,7 +171,7 @@ export function CheckInDialog({ initialMrn, onOpenChange }: { initialMrn?: strin
               className="flex-1 tabular-nums rtl:text-right"
               disabled={!can}
             />
-            <Button variant="outline" onClick={add} disabled={!can || !mrn.trim()}>
+            <Button data-flow="im-ci-add" variant="outline" onClick={add} disabled={!can || !mrn.trim()}>
               {t("add")}
             </Button>
           </div>
@@ -178,7 +179,7 @@ export function CheckInDialog({ initialMrn, onOpenChange }: { initialMrn?: strin
       </Field>
 
       {heldOrder && warn && (
-        <section className="flex flex-col gap-3 rounded-lg border border-warning/40 bg-warning-soft p-3 text-warning-soft-foreground" aria-live="polite">
+        <section data-flow="im-ci-warn" className="flex flex-col gap-3 rounded-lg border border-warning/40 bg-warning-soft p-3 text-warning-soft-foreground" aria-live="polite">
           <div className="flex items-start gap-2.5">
             <Icon name="warning-2" size={20} className="mt-px shrink-0" />
             <div className="flex min-w-0 flex-col gap-0.5">
@@ -203,13 +204,13 @@ export function CheckInDialog({ initialMrn, onOpenChange }: { initialMrn?: strin
             <Button variant="destructive" onClick={notToday}>
               {t("notToday")}
             </Button>
-            <Button onClick={quickTest}>{labOn ? t("quickTest") : t("quickTestTick")}</Button>
+            <Button data-flow="im-ci-quick" onClick={quickTest}>{labOn ? t("quickTest") : t("quickTestTick")}</Button>
           </ButtonGroup>
         </section>
       )}
 
       {list.length > 0 && (
-        <section className="flex flex-col gap-2">
+        <section data-flow="im-ci-list" className="flex flex-col gap-2">
           <h3 className="text-xs font-medium text-foreground">{t("scannedNow", { n: list.length })}</h3>
           <ul className="flex flex-col overflow-hidden rounded-lg border">
             {list.map((x) => {

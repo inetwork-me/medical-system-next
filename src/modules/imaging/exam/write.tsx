@@ -50,6 +50,8 @@ export function ExamWrite() {
   const [impression, setImpression] = React.useState(() => (e?.report ? b(e.report.impression) : ""))
   const [tried, setTried] = React.useState(false)
   const firstEmpty = React.useRef<HTMLInputElement | null>(null)
+  // The section that was empty when the page opened (the guided workflow points at it while it's filled in).
+  const [toFill] = React.useState(() => rows.find((r) => !b(r.text).trim())?.key)
 
   if (!e || !canWrite(e)) {
     return (
@@ -102,7 +104,7 @@ export function ExamWrite() {
             <Icon name="archive" size={24} />
             {t("save")}
           </Button>
-          <Button onClick={submit} disabled={!imgCan("write")}>
+          <Button data-flow="im-w-submit" onClick={submit} disabled={!imgCan("write")}>
             <Icon name="send-2" size={24} />
             {t("submit")}
           </Button>
@@ -155,6 +157,7 @@ export function ExamWrite() {
                       <td className="px-2 py-2 ps-4 font-medium text-foreground">{b(r.name)}</td>
                       <td className="px-2 py-2">
                         <Input
+                          data-flow={r.key === toFill ? "im-w-finding" : undefined}
                           ref={r.key === firstKey ? firstEmpty : undefined}
                           value={b(r.text)}
                           onChange={(ev) => set(r.key, { text: same(ev.target.value) })}
@@ -187,7 +190,7 @@ export function ExamWrite() {
                     <span className="min-w-0 flex-1 text-sm font-medium">{b(r.name)}</span>
                     <span className="text-xs text-muted-foreground">{r.normal ? t("normalIs", { v: b(r.normal) }) : ""}</span>
                   </div>
-                  <Input value={b(r.text)} onChange={(ev) => set(r.key, { text: same(ev.target.value) })} placeholder={t("type")} aria-label={t("findingFor", { section: b(r.name) })} aria-invalid={(tried && empty) || undefined} />
+                  <Input data-flow={r.key === toFill ? "im-w-finding" : undefined} value={b(r.text)} onChange={(ev) => set(r.key, { text: same(ev.target.value) })} placeholder={t("type")} aria-label={t("findingFor", { section: b(r.name) })} aria-invalid={(tried && empty) || undefined} />
                   <div className="grid grid-cols-2 gap-2">
                     <Input value={r.where ? b(r.where) : ""} onChange={(ev) => set(r.key, { where: same(ev.target.value) })} placeholder={t("col.where")} aria-label={t("whereFor", { section: b(r.name) })} />
                     <FlagSelect value={r.flag ?? "normal"} onChange={(v) => set(r.key, { flag: v })} label={t("flagFor", { section: b(r.name) })} tf={tf} />
@@ -204,7 +207,7 @@ export function ExamWrite() {
           )}
 
           <Field label={t("impression")} required error={tried && !impression.trim() ? t("needImpression") : undefined}>
-            {(p) => <Textarea {...p} rows={3} value={impression} onChange={(ev) => setImpression(ev.target.value)} />}
+            {(p) => <Textarea {...p} data-flow="im-w-impression" rows={3} value={impression} onChange={(ev) => setImpression(ev.target.value)} />}
           </Field>
           {tried && missing.length > 0 && <p className="text-xs text-destructive">{t("needSections", { n: missing.length })}</p>}
         </ImgCard>

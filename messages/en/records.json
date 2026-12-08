@@ -1545,5 +1545,215 @@
     "empty": "Nothing sent to reception yet",
     "emptyText": "Send a list from Visits · missing data and it shows up here.",
     "openMissing": "Open visits without nationality"
+  },
+  "flows": {
+    "note": {
+      "title": "Write and sign a visit note",
+      "summary": "Finish the visit note, add a diagnosis, set the plan and sign it with your PIN.",
+      "role": "Doctor",
+      "done": "The note is signed and locked with your name and the time. The diagnosis goes on the claim, and any change from now on is an addendum.",
+      "steps": {
+        "open": {
+          "title": "Open your draft",
+          "text": "Press Open on the first draft in Visit notes."
+        },
+        "complaint": {
+          "title": "What the patient says",
+          "text": "Write the complaint and history in the patient's words. Already written? Press Next."
+        },
+        "addDx": {
+          "title": "Add a diagnosis",
+          "text": "He takes ibuprofen for back pain. Press Add diagnosis to put it on the visit."
+        },
+        "dxSearch": {
+          "title": "Search ICD-10",
+          "text": "Type a name or code, for example M54. Press Next."
+        },
+        "dxPick": {
+          "title": "Pick the code",
+          "text": "Pick M54.5 · Lower back pain. Codes already on the visit can't be picked twice."
+        },
+        "dxType": {
+          "title": "Type",
+          "text": "One diagnosis is Main and goes first on the claim; this one is Secondary. Press Next."
+        },
+        "dxAdd": {
+          "title": "Add it",
+          "text": "Press Add at the bottom."
+        },
+        "followUp": {
+          "title": "Follow-up",
+          "text": "When to see him again. Press Next to keep the one shown."
+        },
+        "outcome": {
+          "title": "Visit outcome",
+          "text": "Home, admitted, referred or ER. Press Next to keep it."
+        },
+        "sign": {
+          "title": "Sign note",
+          "text": "Press Sign note at the top."
+        },
+        "reviewed": {
+          "title": "Allergies and medicines",
+          "text": "Tick the box once you've checked his allergies and current medicines."
+        },
+        "pin": {
+          "title": "Your PIN, then sign",
+          "text": "Type your 4-digit PIN from your profile, then press Sign and lock at the bottom."
+        },
+        "signed": {
+          "title": "Signed and locked",
+          "text": "The strip shows who signed and when. The note can't be edited; changes go in an addendum."
+        }
+      }
+    },
+    "prescribe": {
+      "title": "Prescribe and send",
+      "summary": "Add a medicine to the visit's prescription, clear the safety checks and send it to the patient by SMS.",
+      "role": "Doctor",
+      "done": "The prescription is sent: the patient got an SMS with a code any pharmacy can scan, and the visit note lists the medicines.",
+      "steps": {
+        "open": {
+          "title": "Open your draft",
+          "text": "Press Open on the first draft in Visit notes."
+        },
+        "rx": {
+          "title": "Open the prescription",
+          "text": "Under Plan › Medicines, press the prescription button."
+        },
+        "checks": {
+          "title": "Safety checks",
+          "text": "Every medicine is checked against his allergies and current medicines, including ones from outside pharmacies."
+        },
+        "add": {
+          "title": "Add a medicine",
+          "text": "He takes aspirin and ibuprofen, so let's protect his stomach. Press Add a medicine."
+        },
+        "search": {
+          "title": "Search",
+          "text": "Type the generic or brand name, for example Omeprazole. Press Next."
+        },
+        "pick": {
+          "title": "Pick it",
+          "text": "Pick Omeprazole 20 mg. The checks run again right away."
+        },
+        "dose": {
+          "title": "Dose and days",
+          "text": "Set Dose, How often and For; the quantity follows. Press Next."
+        },
+        "ack": {
+          "title": "Interaction",
+          "text": "An interaction needs your OK. Press Add to the advice and it goes on the visit note."
+        },
+        "note": {
+          "title": "Note to the pharmacist",
+          "text": "Optional, for example Take omeprazole before breakfast. Press Next."
+        },
+        "send": {
+          "title": "Send prescription",
+          "text": "Press Send prescription. The checks run one last time before it goes."
+        },
+        "sent": {
+          "title": "Sent",
+          "text": "The patient got an SMS with the code. Any pharmacy can scan it, and when it's dispensed it shows here."
+        }
+      }
+    },
+    "sickLeave": {
+      "title": "Issue a Seha sick leave",
+      "summary": "Issue a sick leave from the visit and register it in Seha, so the employer can check it.",
+      "role": "Doctor",
+      "done": "The sick leave is registered in Seha with its reference. The patient got it by SMS, and it's in Documents.",
+      "steps": {
+        "open": {
+          "title": "Open your draft",
+          "text": "Press Open on the first draft in Visit notes."
+        },
+        "create": {
+          "title": "Sick leave",
+          "text": "Under Create for this visit, press Sick leave."
+        },
+        "summary": {
+          "title": "Patient and visit",
+          "text": "Seha matches the patient by the last digits of the ID, and the leave is tied to this visit."
+        },
+        "from": {
+          "title": "From",
+          "text": "The first day of the leave. Today is set. Press Next."
+        },
+        "days": {
+          "title": "Days",
+          "text": "How many days, from 1 to 30. Press Next."
+        },
+        "sector": {
+          "title": "Works in",
+          "text": "Pick the sector. Seha sends the leave to the employer's system."
+        },
+        "diagnosis": {
+          "title": "The diagnosis",
+          "text": "Leave this off to keep the diagnosis private. Tick it only if the patient asks. Press Next."
+        },
+        "issue": {
+          "title": "Issue sick leave",
+          "text": "Press Issue sick leave at the bottom. It's registered in Seha right away."
+        },
+        "toDocs": {
+          "title": "See it in Documents",
+          "text": "Open Documents in the side menu. On a phone the guide takes you there."
+        },
+        "issued": {
+          "title": "Here it is",
+          "text": "The sick leave is at the top with its days and Seha reference."
+        }
+      }
+    },
+    "release": {
+      "title": "Release a copy of a file",
+      "summary": "Finish preparing a request for records and release the copy to the person who asked.",
+      "role": "Records officer",
+      "done": "The copy is released to the requester and the request is closed. The release is in the Access log with the pages and the way it was sent.",
+      "steps": {
+        "open": {
+          "title": "Open the request",
+          "text": "Press Open on the request that's Preparing."
+        },
+        "progress": {
+          "title": "Progress",
+          "text": "Every request goes in this order: identity, consent, prepare, doctor review, release. Done steps are ticked."
+        },
+        "prepare": {
+          "title": "Prepare the copy",
+          "text": "Once the pages are ready, press Mark done. A watermarked PDF is added to Papers."
+        },
+        "copy": {
+          "title": "What goes in the copy",
+          "text": "Only what the consent covers can be ticked. Mental health notes never go without a court order. Press Next."
+        },
+        "review": {
+          "title": "Doctor review",
+          "text": "The doctor checks nothing harmful goes out. Press Mark done."
+        },
+        "release": {
+          "title": "Release records",
+          "text": "Press Release records at the top."
+        },
+        "via": {
+          "title": "Send by",
+          "text": "Pick Secure link, Printed or Encrypted email."
+        },
+        "sendTo": {
+          "title": "Send to",
+          "text": "Check the address on the request, or who you're handing it to. Press Next."
+        },
+        "confirm": {
+          "title": "Release",
+          "text": "Press Release at the bottom."
+        },
+        "released": {
+          "title": "Released",
+          "text": "Every step is ticked, with who released it and when."
+        }
+      }
+    }
   }
 }

@@ -244,6 +244,7 @@ function TextBlock({
   value,
   onChange,
   editable,
+  flow,
 }: {
   id: string
   title: string
@@ -251,12 +252,14 @@ function TextBlock({
   value: string
   onChange: (v: string) => void
   editable: boolean
+  /** Guided-workflow hook (`data-flow`) on the text box. */
+  flow?: string
 }) {
   return (
     <Card title={title} labelledBy={id}>
       {editable ? (
         <Field label={label}>
-          <Textarea rows={3} value={value} onChange={(e) => onChange(e.target.value)} />
+          <Textarea data-flow={flow} rows={3} value={value} onChange={(e) => onChange(e.target.value)} />
         </Field>
       ) : (
         <div className="flex flex-col gap-1.5">
@@ -287,7 +290,7 @@ export function DiagnosesCard({ n, editable, onAdd }: { n: VisitNote; editable: 
       labelledBy="rec-dx"
       end={
         editable && (
-          <Button variant="outline" size="sm" onClick={onAdd}>
+          <Button data-flow="rc-n-add-dx" variant="outline" size="sm" onClick={onAdd}>
             <Icon name="add" size={18} />
             {t("addDiagnosis")}
           </Button>
@@ -403,7 +406,7 @@ function PlanCard({
           <p className="text-sm text-muted-foreground">{t("noMedicines")}</p>
         )}
         {onPrescription && (
-          <Button variant="outline" onClick={onPrescription}>
+          <Button data-flow="rc-n-rx" variant="outline" onClick={onPrescription}>
             <Icon name="health" size={20} />
             {t(!rx ? (meds.length ? "editPrescription" : "addPrescription") : rx.status === "draft" ? "editPrescription" : "openPrescription")}
           </Button>
@@ -414,7 +417,7 @@ function PlanCard({
           {(fp) =>
             editable ? (
               <Select value={form.followUp} onValueChange={(v) => set({ followUp: v as FollowUp })}>
-                <SelectTrigger {...fp} className="w-full">
+                <SelectTrigger {...fp} data-flow="rc-n-follow" className="w-full">
                   <SelectValue placeholder={t("pick")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -436,7 +439,7 @@ function PlanCard({
           {(fp) =>
             editable ? (
               <Select value={form.outcome} onValueChange={(v) => set({ outcome: v as Outcome })}>
-                <SelectTrigger {...fp} className="w-full">
+                <SelectTrigger {...fp} data-flow="rc-n-outcome" className="w-full">
                   <SelectValue placeholder={t("pick")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -457,7 +460,7 @@ function PlanCard({
       </div>
       {editable ? (
         <Field label={t("advice")}>
-          <Textarea rows={3} value={form.advice} onChange={(e) => set({ advice: e.target.value })} />
+          <Textarea data-flow="rc-n-advice" rows={3} value={form.advice} onChange={(e) => set({ advice: e.target.value })} />
         </Field>
       ) : (
         <div className="flex flex-col gap-1.5">
@@ -523,6 +526,7 @@ export function CreateCard({ onCreate }: { onCreate: (what: "prescription" | "si
           <button
             key={k}
             type="button"
+            data-flow={`rc-create-${k}`}
             onClick={() => onCreate(k)}
             className="flex h-12 items-center gap-3 rounded-lg border bg-card px-3 text-start text-sm text-foreground outline-none transition-colors hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
@@ -758,7 +762,7 @@ export function VisitNotePage() {
         </Button>
       )}
       {canSign && (
-        <Button onClick={() => setSigning(true)}>
+        <Button data-flow="rc-n-sign" onClick={() => setSigning(true)}>
           <Icon name="edit-2" size={20} />
           {t("sign")}
         </Button>
@@ -787,7 +791,7 @@ export function VisitNotePage() {
         <PageHeader actions={<div className="hidden gap-2 md:flex">{actions}</div>} />
         <PatientBanner patientKey={e.patient} />
         {n.signedAt && (
-          <Strip tone="success" icon="lock">
+          <Strip tone="success" icon="lock" flow="rc-n-signed">
             {t("signedStrip", {
               name: b(USERS[n.author].name),
               date: dates.dayMonth(n.signedAt),
@@ -806,6 +810,7 @@ export function VisitNotePage() {
             <VitalsCard v={n.vitals} />
             <TextBlock
               id="rec-subj"
+              flow="rc-n-complaint"
               title={t("says")}
               label={t("complaint")}
               value={form.subjective}

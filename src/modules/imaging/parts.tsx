@@ -172,6 +172,7 @@ export function Notice({
   children,
   action,
   className,
+  flow,
 }: {
   tone?: "info" | "warning" | "destructive" | "success"
   icon?: IconName
@@ -179,6 +180,8 @@ export function Notice({
   children?: React.ReactNode
   action?: React.ReactNode
   className?: string
+  /** Guided-workflow hook (`data-flow`). */
+  flow?: string
 }) {
   const tones = {
     info: "bg-info-soft text-info-soft-foreground",
@@ -188,7 +191,7 @@ export function Notice({
   }
   const icons: Record<string, IconName> = { info: "info-circle", warning: "warning-2", destructive: "danger", success: "tick-circle" }
   return (
-    <div role={tone === "destructive" ? "alert" : undefined} className={cn("flex flex-col gap-3 rounded-lg p-3 sm:flex-row sm:items-center", tones[tone], className)}>
+    <div role={tone === "destructive" ? "alert" : undefined} data-flow={flow} className={cn("flex flex-col gap-3 rounded-lg p-3 sm:flex-row sm:items-center", tones[tone], className)}>
       <div className="flex min-w-0 flex-1 items-start gap-2.5">
         <Icon name={icon ?? icons[tone]} size={20} className="mt-px shrink-0" />
         <div className="flex min-w-0 flex-col gap-0.5">

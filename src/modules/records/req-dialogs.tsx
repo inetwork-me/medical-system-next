@@ -369,7 +369,7 @@ export function ReleaseDialog({
         </Button>
       }
       primary={
-        <Button onClick={() => void release()} disabled={!allowed || busy}>
+        <Button data-flow="rc-rl-save" onClick={() => void release()} disabled={!allowed || busy}>
           {busy ? t("releasing") : t("release")}
         </Button>
       }
@@ -402,7 +402,7 @@ export function ReleaseDialog({
           {canRelease(r) ? t("notAllowed") : t("notReady")}
         </Strip>
       )}
-      <div className="flex flex-col gap-1.5">
+      <div data-flow="rc-rl-via" className="flex flex-col gap-1.5">
         <span id={`${id}-via`} className="text-xs font-medium text-foreground">
           {t("sendBy")}
           <span aria-hidden className="text-destructive">
@@ -413,7 +413,7 @@ export function ReleaseDialog({
       </div>
       {via === "printed" ? (
         <Field label={t("handedTo")} required error={tried && !toOk ? t("handedToError") : undefined}>
-          <Input value={handedTo} onChange={(e) => setHandedTo(e.target.value)} placeholder={t("handedToPlaceholder")} />
+          <Input data-flow="rc-rl-to" value={handedTo} onChange={(e) => setHandedTo(e.target.value)} placeholder={t("handedToPlaceholder")} />
         </Field>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -436,7 +436,7 @@ export function ReleaseDialog({
             </Field>
           )}
           <Field label={t("sendTo")} required error={tried && !toOk ? t(via === "email" ? "emailError" : "sendToError") : undefined} className={via === "email" ? "sm:col-span-2" : undefined}>
-            <Input dir="ltr" value={sendTo} onChange={(e) => setSendTo(e.target.value)} startIcon={<Icon name="sms" size={20} className="text-muted-foreground" />} />
+            <Input data-flow="rc-rl-to" dir="ltr" value={sendTo} onChange={(e) => setSendTo(e.target.value)} startIcon={<Icon name="sms" size={20} className="text-muted-foreground" />} />
           </Field>
         </div>
       )}

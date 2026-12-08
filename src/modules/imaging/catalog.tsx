@@ -84,14 +84,14 @@ export function Catalog() {
             <p className="text-xs text-muted-foreground">{t("text", { n: Math.max(CATALOG_TOTAL, catalog.length), types: CATALOG_TYPES })}</p>
           </div>
           {imgCan("catalog") && (
-            <Button size="sm" onClick={() => setAdding(true)}>
+            <Button data-flow="im-add-exam" size="sm" onClick={() => setAdding(true)}>
               <Icon name="add" size={20} />
               {t("add")}
             </Button>
           )}
         </header>
         <div className="flex flex-col gap-2 @4xl/ct:flex-row @4xl/ct:items-center">
-          <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="@4xl/ct:w-75" />
+          <Input data-flow="im-cat-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="@4xl/ct:w-75" />
           <div className="-mx-1 overflow-x-auto px-1 @4xl/ct:ms-auto">
             <Segmented size="sm" value={filter} onValueChange={setFilter} aria-label={t("filter")} className="w-max *:h-6" options={FILTERS.map((f) => ({ value: f, label: t(`type.${f}`) }))} />
           </div>
@@ -123,7 +123,7 @@ export function Catalog() {
                 </thead>
                 <tbody>
                   {rows.slice(0, shown).map((c) => (
-                    <tr key={c.code} className={cn("border-t", !c.active && "text-muted-foreground")}>
+                    <tr key={c.code} data-flow={c.custom ? "im-cat-added" : undefined} className={cn("border-t", !c.active && "text-muted-foreground")}>
                       <td className="px-2 py-2.5 ps-4 text-xs">
                         <Latin>{c.code}</Latin>
                       </td>
@@ -147,7 +147,7 @@ export function Catalog() {
             </div>
             <ul className="flex flex-col @4xl/ct:hidden">
               {rows.slice(0, shown).map((c) => (
-                <li key={c.code} className="flex items-center gap-3 border-b py-3 first:pt-0 last:border-b-0">
+                <li key={c.code} data-flow={c.custom ? "im-cat-added" : undefined} className="flex items-center gap-3 border-b py-3 first:pt-0 last:border-b-0">
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className={cn("text-sm font-medium", !c.active && "text-muted-foreground")}>{name(c)}</span>
                     <span className="text-xs text-muted-foreground">

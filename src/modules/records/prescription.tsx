@@ -143,7 +143,7 @@ export function RxChecks({
               {t("interaction", { a: da ? b(da.generic) : i.a, b: db ? lower(b(db.generic)) : i.b, severity: t(`severity.${i.severity}`) })}
             </span>
             <span className="text-xs">{b(i.text)}</span>
-            <Button variant="outline" size="sm" className="self-end bg-card text-foreground" onClick={() => onAck(i)} aria-pressed={done} disabled={readOnly}>
+            <Button data-flow={done ? undefined : "rc-rx-ack"} variant="outline" size="sm" className="self-end bg-card text-foreground" onClick={() => onAck(i)} aria-pressed={done} disabled={readOnly}>
               <Icon name={done ? "tick-circle" : "add"} size={20} />
               {t(done ? "acked" : "ack")}
             </Button>
@@ -164,12 +164,15 @@ export function MedicineCard({
   onRemove,
   readOnly,
   invalid,
+  flow,
 }: {
   line: RxLine
   onChange: (l: RxLine) => void
   onRemove: () => void
   readOnly?: boolean
   invalid?: boolean
+  /** Guided-workflow hook (`data-flow`). */
+  flow?: string
 }) {
   const t = useTranslations("records.rx")
   const x = useRxText()
@@ -244,7 +247,7 @@ export function MedicineCard({
     </div>
   )
   return (
-    <li className="flex flex-col gap-3 rounded-lg border p-3 @xl/rx:p-4">
+    <li data-flow={flow} className="flex flex-col gap-3 rounded-lg border p-3 @xl/rx:p-4">
       <div className="flex items-start gap-3">
         <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
           <Icon name="health" size={20} />
@@ -304,6 +307,7 @@ function AddMedicine({ have, onAdd }: { have: string[]; onAdd: (id: string) => v
     return (
       <button
         type="button"
+        data-flow="rc-rx-add"
         onClick={() => setOpen(true)}
         className="flex min-h-11 items-center gap-2 rounded-lg border border-dashed bg-muted px-4 py-2.5 text-start text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
@@ -314,6 +318,7 @@ function AddMedicine({ have, onAdd }: { have: string[]; onAdd: (id: string) => v
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-dashed bg-muted p-3">
       <Input
+        data-flow="rc-rx-search"
         type="search"
         autoFocus
         value={q}
@@ -331,7 +336,7 @@ function AddMedicine({ have, onAdd }: { have: string[]; onAdd: (id: string) => v
       {results.length === 0 ? (
         <p className="px-1 text-xs text-muted-foreground">{t("noMatch")}</p>
       ) : (
-        <ul className="flex max-h-60 flex-col overflow-y-auto rounded-md border bg-card">
+        <ul data-flow="rc-rx-results" className="flex max-h-60 flex-col overflow-y-auto rounded-md border bg-card">
           {results.map((d) => (
             <li key={d.id} className="border-b last:border-b-0">
               <button
@@ -649,7 +654,7 @@ export function PrescriptionPage() {
       <Button variant="outline" onClick={saveDraft}>
         {t("save")}
       </Button>
-      <Button onClick={() => void send()} disabled={busy}>
+      <Button data-flow="rc-rx-send" onClick={() => void send()} disabled={busy}>
         <Icon name="send-2" size={20} />
         {busy ? t("sending") : t("send")}
       </Button>
@@ -677,7 +682,9 @@ export function PrescriptionPage() {
                 {problems.empty ? t("emptyError") : t("qtyErrorStrip")}
               </Strip>
             )}
-            <RxChecks patient={p} result={live} acknowledged={form.acknowledged} onAck={ack} error={tried} readOnly={readOnly} />
+            <div data-flow="rc-rx-checks">
+              <RxChecks patient={p} result={live} acknowledged={form.acknowledged} onAck={ack} error={tried} readOnly={readOnly} />
+            </div>
             <section aria-labelledby="rx-meds" className="@container/rx flex flex-col gap-4 rounded-xl border bg-card p-4 @xl/rx:p-6">
               <header className="flex flex-col gap-1">
                 <h2 id="rx-meds" className="text-lg font-semibold text-foreground">
@@ -691,6 +698,7 @@ export function PrescriptionPage() {
                     <MedicineCard
                       key={l.drug}
                       line={l}
+                      flow={i === form.lines.length - 1 ? "rc-rx-last" : undefined}
                       readOnly={readOnly}
                       invalid={tried && !(l.qty > 0)}
                       onRemove={() => removeLine(i)}
@@ -712,7 +720,7 @@ export function PrescriptionPage() {
                 <p className="text-sm whitespace-pre-wrap text-foreground">{form.note || "—"}</p>
               ) : (
                 <Field label={t("note")}>
-                  <Textarea rows={3} value={form.note} onChange={(ev) => setForm((f) => ({ ...f, note: ev.target.value }))} />
+                  <Textarea data-flow="rc-rx-note" rows={3} value={form.note} onChange={(ev) => setForm((f) => ({ ...f, note: ev.target.value }))} />
                 </Field>
               )}
             </section>

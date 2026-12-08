@@ -155,6 +155,9 @@ export function RequestsList({ onRelease }: { onRelease: (no: string) => void })
   )
 }
 
+/** The first request whose copy is being prepared (the guided workflow finishes and releases it). */
+const preparing = (rows: RecordsRequest[]) => rows.find((r) => requestStatus(r) === "preparing")?.no
+
 function RequestsTable({ rows, onRelease }: { rows: RecordsRequest[]; onRelease: (no: string) => void }) {
   const t = useTranslations("records.requests")
   const b = useB()
@@ -191,6 +194,7 @@ function RequestsTable({ rows, onRelease }: { rows: RecordsRequest[]; onRelease:
           {rows.map((r) => {
             const p = patientOf(r.patient)
             const release = canRelease(r) && recCan(role, "release")
+            const flow = r.no === preparing(rows) ? "rc-req-open" : undefined
             return (
               <tr key={r.no} className="border-t">
                 <td className={cn(td, "text-xs")}>
@@ -211,7 +215,7 @@ function RequestsTable({ rows, onRelease }: { rows: RecordsRequest[]; onRelease:
                       {t("release")}
                     </Button>
                   ) : (
-                    <Button size="sm" variant="outline" asChild>
+                    <Button data-flow={flow} size="sm" variant="outline" asChild>
                       <Link href={requestHref(r.no)} aria-label={t("openLabel", { no: r.no })}>
                         {t("open")}
                       </Link>
@@ -240,6 +244,7 @@ function RequestCards({ rows }: { rows: RecordsRequest[] }) {
         return (
           <li key={r.no} className="border-b last:border-b-0">
             <Link
+              data-flow={r.no === preparing(rows) ? "rc-req-open" : undefined}
               href={requestHref(r.no)}
               aria-label={t("openLabel", { no: r.no })}
               className="flex items-center gap-2.5 rounded-sm py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"

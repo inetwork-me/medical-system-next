@@ -172,9 +172,11 @@ export function AddExamDialog({ onOpenChange }: { onOpenChange: (open: boolean) 
       }
       primary={
         step === 1 ? (
-          <Button onClick={next}>{t("next")}</Button>
+          <Button data-flow="im-ae-next" onClick={next}>
+            {t("next")}
+          </Button>
         ) : (
-          <Button onClick={add} disabled={!imgCan("catalog")}>
+          <Button data-flow="im-ae-add" onClick={add} disabled={!imgCan("catalog")}>
             <Icon name="add" size={20} />
             {t("add")}
           </Button>
@@ -197,15 +199,15 @@ export function AddExamDialog({ onOpenChange }: { onOpenChange: (open: boolean) 
             <legend className="pb-2 text-sm font-semibold">{t("basics")}</legend>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label={t("nameEn")} required error={err("nameEn", t("need"))}>
-                {(p) => <Input {...p} dir="ltr" value={f.nameEn} onChange={(e) => set("nameEn", e.target.value)} className="rtl:text-right" />}
+                {(p) => <Input {...p} data-flow="im-ae-name-en" dir="ltr" value={f.nameEn} onChange={(e) => set("nameEn", e.target.value)} className="rtl:text-right" />}
               </Field>
               <Field label={t("nameAr")} required error={err("nameAr", t("need"))}>
-                {(p) => <Input {...p} dir="rtl" value={f.nameAr} onChange={(e) => set("nameAr", e.target.value)} />}
+                {(p) => <Input {...p} data-flow="im-ae-name-ar" dir="rtl" value={f.nameAr} onChange={(e) => set("nameAr", e.target.value)} />}
               </Field>
               <Field label={t("type")} required>
                 {(p) => (
                   <Select value={type} onValueChange={(v) => pickType(v as Modality)}>
-                    <SelectTrigger {...p} className="w-full">
+                    <SelectTrigger {...p} data-flow="im-ae-type" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -219,7 +221,7 @@ export function AddExamDialog({ onOpenChange }: { onOpenChange: (open: boolean) 
                 )}
               </Field>
               <Field label={t("code")} required helper={t("codeHint", { type: b(MODALITY[type].short) })} error={err("code", codeTaken ? t("codeTaken") : t("codeFormat"))}>
-                {(p) => <Input {...p} dir="ltr" value={f.code} onChange={(e) => set("code", e.target.value.toUpperCase())} className="tabular-nums rtl:text-right" />}
+                {(p) => <Input {...p} data-flow="im-ae-code" dir="ltr" value={f.code} onChange={(e) => set("code", e.target.value.toUpperCase())} className="tabular-nums rtl:text-right" />}
               </Field>
             </div>
             <div className="flex flex-col gap-1.5">
@@ -236,7 +238,7 @@ export function AddExamDialog({ onOpenChange }: { onOpenChange: (open: boolean) 
               <span className="text-xs font-medium">
                 {t("room")} <span className="text-destructive">*</span>
               </span>
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("room")}>
+              <div data-flow="im-ae-rooms" className="flex flex-wrap gap-1.5" role="group" aria-label={t("room")}>
                 {rooms.map((r) => (
                   <Chip key={r.id} on={f.rooms.includes(r.id)} onClick={() => set("rooms", f.rooms.includes(r.id) ? f.rooms.filter((x) => x !== r.id) : [...f.rooms, r.id])}>
                     <bdi>{r.label}</bdi>
@@ -281,7 +283,7 @@ export function AddExamDialog({ onOpenChange }: { onOpenChange: (open: boolean) 
                 {(p) => <Input {...p} inputMode="numeric" dir="ltr" value={f.stat} onChange={(e) => set("stat", e.target.value)} end={<span className="text-xs text-muted-foreground">{t("unitH")}</span>} className="tabular-nums rtl:text-right" />}
               </Field>
               <Field label={t("price")} required error={err("price", t("need"))}>
-                {(p) => <Input {...p} inputMode="numeric" dir="ltr" value={f.price} onChange={(e) => set("price", e.target.value)} startIcon={<span className="text-xs text-muted-foreground">SAR</span>} className="tabular-nums rtl:text-right" />}
+                {(p) => <Input {...p} data-flow="im-ae-price" inputMode="numeric" dir="ltr" value={f.price} onChange={(e) => set("price", e.target.value)} startIcon={<span className="text-xs text-muted-foreground">SAR</span>} className="tabular-nums rtl:text-right" />}
               </Field>
               <Field label={t("sbs")}>{(p) => <Input {...p} dir="ltr" value={f.sbs} onChange={(e) => set("sbs", e.target.value)} className="tabular-nums rtl:text-right" />}</Field>
             </div>
@@ -293,7 +295,7 @@ export function AddExamDialog({ onOpenChange }: { onOpenChange: (open: boolean) 
             <Field label={t("template")} required>
               {(p) => (
                 <Select value={f.template} onValueChange={(v) => set("template", v)}>
-                  <SelectTrigger {...p} className="w-full">
+                  <SelectTrigger {...p} data-flow="im-ae-template" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -314,7 +316,7 @@ export function AddExamDialog({ onOpenChange }: { onOpenChange: (open: boolean) 
             </div>
           </div>
 
-          <fieldset className="flex flex-col gap-2">
+          <fieldset data-flow="im-ae-who" className="flex flex-col gap-2">
             <legend className="pb-2 text-sm font-semibold">
               {t("who")} <span className="text-destructive">*</span>
             </legend>
@@ -372,7 +374,7 @@ export function AddExamDialog({ onOpenChange }: { onOpenChange: (open: boolean) 
 
           <Notice tone="info">{t("criticalNote")}</Notice>
 
-          <label className="flex cursor-pointer items-center gap-3 rounded-lg border p-3">
+          <label data-flow="im-ae-order-now" className="flex cursor-pointer items-center gap-3 rounded-lg border p-3">
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-sm font-medium">{t("orderNow")}</span>
               <span className="text-xs text-muted-foreground">{t("orderNowHint")}</span>

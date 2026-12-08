@@ -160,7 +160,7 @@ export function RequestProgress({ r, onRelease }: { r: RecordsRequest; onRelease
                 </span>
               </span>
               {isCur && canWork && s !== "released" && (
-                <Button variant="outline" size="sm" onClick={() => markDone(s)}>
+                <Button data-flow="rc-req-mark" variant="outline" size="sm" onClick={() => markDone(s)}>
                   <Icon name="tick-circle" size={18} />
                   {t("markDone")}
                 </Button>
@@ -368,7 +368,7 @@ export function RequestPage() {
         {t("download")}
       </Button>
       {showRelease && (
-        <Button onClick={() => setReleasing(true)} disabled={!canRelease(r)}>
+        <Button data-flow="rc-req-release" onClick={() => setReleasing(true)} disabled={!canRelease(r)}>
           <Icon name="send-2" size={20} />
           {t("release")}
         </Button>

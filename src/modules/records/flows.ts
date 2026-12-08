@@ -1,4 +1,102 @@
 import type { FlowDef } from "@/components/flows/logic"
 
-/* records guided workflows (v17.0 rollout). Copy: messages/<locale>/<ns>.json › flows.<key>. See docs/flows.md. */
-export const RECORDS_FLOWS: FlowDef[] = []
+/*
+ * Medical records guided workflows (v17.0 rollout). Copy: messages/<locale>/records.json › flows.<key>. Targets are
+ * `data-flow` hooks on the Records screens and dialogs (`rc-…`), the cards' own `aria-labelledby` ids, and the shared
+ * module tab hooks (`tab-records-<tab>`). The doctor's flows start from the first unsigned draft in Visit notes (Fahad
+ * Al-Dosari's follow-up in the sample day); Release a copy finishes the first request being prepared. See docs/flows.md.
+ */
+
+export const RECORDS_FLOWS: FlowDef[] = [
+  {
+    id: "records.note",
+    ns: "records",
+    key: "note",
+    module: "records",
+    tab: "notes",
+    perm: "approve",
+    minutes: 4,
+    articles: ["sign-note"],
+    steps: [
+      { key: "open", route: "/records/notes", target: "rc-open-draft", advance: { on: "click" } },
+      { key: "complaint", target: "rc-n-complaint", advance: { on: "input" } },
+      { key: "addDx", target: "rc-n-add-dx", advance: { on: "click" } },
+      { key: "dxSearch", target: "rc-dx-search", advance: { on: "input" } },
+      { key: "dxPick", target: "rc-dx-results", advance: { on: "click" } },
+      { key: "dxType", target: "rc-dx-type", advance: { on: "next" } },
+      { key: "dxAdd", target: "rc-dx-add", advance: { on: "gone" } },
+      { key: "followUp", target: "rc-n-follow", advance: { on: "input" } },
+      { key: "outcome", target: "rc-n-outcome", advance: { on: "input" } },
+      { key: "sign", target: "rc-n-sign", advance: { on: "click" } },
+      { key: "reviewed", target: "rc-sg-reviewed", advance: { on: "input" } },
+      { key: "pin", target: "[role=dialog]:has([data-flow=rc-sg-pin])", advance: { on: "gone" } },
+      { key: "signed", target: "rc-n-signed", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "records.prescribe",
+    ns: "records",
+    key: "prescribe",
+    module: "records",
+    tab: "notes",
+    perm: "create",
+    minutes: 3,
+    steps: [
+      { key: "open", route: "/records/notes", target: "rc-open-draft", advance: { on: "click" } },
+      { key: "rx", target: "rc-n-rx", advance: { on: "click" } },
+      { key: "checks", target: "rc-rx-checks", advance: { on: "next" } },
+      { key: "add", target: "rc-rx-add", advance: { on: "click" } },
+      { key: "search", target: "rc-rx-search", advance: { on: "input" } },
+      { key: "pick", target: "rc-rx-results", advance: { on: "click" } },
+      { key: "dose", target: "rc-rx-last", advance: { on: "next" } },
+      { key: "ack", target: "rc-rx-ack", advance: { on: "click" }, optional: true, waitMs: 2500 },
+      { key: "note", target: "rc-rx-note", advance: { on: "input" }, optional: true },
+      { key: "send", target: "rc-rx-send", advance: { on: "gone" } },
+      { key: "sent", target: '[aria-labelledby="rx-sum"]', advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "records.sickLeave",
+    ns: "records",
+    key: "sickLeave",
+    module: "records",
+    tab: "notes",
+    perm: "create",
+    minutes: 2,
+    articles: ["seha-leave"],
+    steps: [
+      { key: "open", route: "/records/notes", target: "rc-open-draft", advance: { on: "click" } },
+      { key: "create", target: "rc-create-sickLeave", advance: { on: "click" } },
+      { key: "summary", target: "rc-sl-summary", advance: { on: "next" } },
+      { key: "from", target: "rc-sl-from", advance: { on: "next" } },
+      { key: "days", target: "rc-sl-days", advance: { on: "input", match: "^([1-9]|[12]\\d|30)$" } },
+      { key: "sector", target: "rc-sl-sector", advance: { on: "click" } },
+      { key: "diagnosis", target: "rc-sl-dx", advance: { on: "next" } },
+      { key: "issue", target: "rc-sl-issue", advance: { on: "gone" } },
+      { key: "toDocs", target: '[href$="/records/documents"]', advance: { on: "route", path: "/records/documents" }, optional: true, waitMs: 2500 },
+      { key: "issued", route: "/records/documents", target: "rc-doc-first", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "records.release",
+    ns: "records",
+    key: "release",
+    module: "records",
+    tab: "requests",
+    perm: "approve",
+    minutes: 3,
+    articles: ["release-copy"],
+    steps: [
+      { key: "open", route: "/records/requests", target: "rc-req-open", advance: { on: "click" } },
+      { key: "progress", target: '[aria-labelledby="req-progress"]', advance: { on: "next" } },
+      { key: "prepare", target: "rc-req-mark", advance: { on: "click" }, optional: true, waitMs: 2500 },
+      { key: "copy", target: '[aria-labelledby="req-copy"]', advance: { on: "next" } },
+      { key: "review", target: "rc-req-mark", advance: { on: "click" }, optional: true, waitMs: 2500 },
+      { key: "release", target: "rc-req-release", advance: { on: "click" } },
+      { key: "via", target: "rc-rl-via", advance: { on: "click" } },
+      { key: "sendTo", target: "rc-rl-to", advance: { on: "input" } },
+      { key: "confirm", target: "rc-rl-save", advance: { on: "gone" } },
+      { key: "released", target: '[aria-labelledby="req-progress"]', advance: { on: "next" } },
+    ],
+  },
+]

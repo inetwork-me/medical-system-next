@@ -141,7 +141,7 @@ export function SignNoteDialog({
         </Button>
       }
       primary={
-        <Button onClick={() => void sign()} disabled={!allowed || busy}>
+        <Button data-flow="rc-sg-confirm" onClick={() => void sign()} disabled={!allowed || busy}>
           {busy ? t("signing") : t("confirm")}
         </Button>
       }
@@ -153,7 +153,7 @@ export function SignNoteDialog({
         </Strip>
       )}
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={boxId} className="flex cursor-pointer items-center gap-2 text-sm">
+        <label htmlFor={boxId} data-flow="rc-sg-reviewed" className="flex cursor-pointer items-center gap-2 text-sm">
           <Checkbox id={boxId} checked={reviewed} onCheckedChange={(v) => setReviewed(v === true)} aria-invalid={reviewError} />
           {t(p.sex === "f" ? "reviewedHer" : "reviewedHis")}
         </label>
@@ -161,6 +161,7 @@ export function SignNoteDialog({
       </div>
       <Field label={t("pin")} required helper={t("pinHint", { n: PIN_LENGTH })} error={pinError}>
         <Input
+          data-flow="rc-sg-pin"
           type="password"
           inputMode="numeric"
           autoComplete="off"
@@ -246,10 +247,15 @@ export function AddDiagnosisDialog({
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={add}>{t("add")}</Button>}
+      primary={
+        <Button data-flow="rc-dx-add" onClick={add}>
+          {t("add")}
+        </Button>
+      }
     >
       <Field label={t("search")} error={tried && !picked ? t("pickError") : undefined}>
         <Input
+          data-flow="rc-dx-search"
           type="search"
           value={query}
           onChange={(ev) => {
@@ -266,7 +272,7 @@ export function AddDiagnosisDialog({
       ) : results.length === 0 ? (
         <p className="text-xs text-muted-foreground">{t("noResults")}</p>
       ) : (
-        <RadioGroupPrimitive.Root value={picked} onValueChange={setCode} aria-label={t("search")} className="flex flex-col gap-2">
+        <RadioGroupPrimitive.Root data-flow="rc-dx-results" value={picked} onValueChange={setCode} aria-label={t("search")} className="flex flex-col gap-2">
           {results.map((x) => {
             const h = hint(x.code)
             return (
@@ -289,7 +295,7 @@ export function AddDiagnosisDialog({
           })}
         </RadioGroupPrimitive.Root>
       )}
-      <div className="flex flex-col gap-1.5">
+      <div data-flow="rc-dx-type" className="flex flex-col gap-1.5">
         <span id={`${problemId}-type`} className="text-xs font-medium text-foreground">
           {t("type")}
         </span>

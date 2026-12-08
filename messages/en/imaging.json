@@ -758,5 +758,247 @@
     "useText": "% of opening hours busy",
     "export": "Export",
     "exported": "Report exported"
+  },
+  "flows": {
+    "checkIn": {
+      "title": "Check in and start a scan",
+      "summary": "Check the patient in, clear the contrast kidney check, then start the scan with the safety checks.",
+      "role": "Technologist",
+      "done": "Hessa is checked in with a quick kidney test ordered in Lab, and her CT is scanning now. The worklist and the order show Scanning, and the report clock has started.",
+      "steps": {
+        "open": {
+          "title": "Open Check in",
+          "text": "Press Check in at the top of Today's worklist. Each patient is checked in the moment their wristband is read."
+        },
+        "mrn": {
+          "title": "Scan the wristband",
+          "text": "Scan the wristband or type the MRN, for example 13385 for Hessa Al-Dossary. Press Next."
+        },
+        "add": {
+          "title": "Add her",
+          "text": "Press Add. A plain exam checks in straight away; a contrast exam is checked first."
+        },
+        "kidney": {
+          "title": "Kidney test needed before contrast",
+          "text": "Her CT uses contrast and her last kidney test is older than 3 months. Contrast can harm weak kidneys, so we don't scan blind."
+        },
+        "quick": {
+          "title": "Order a quick kidney test",
+          "text": "Press Order a quick kidney test. It goes to Lab as STAT, and she's checked in to scan once it's back."
+        },
+        "list": {
+          "title": "She's in the queue",
+          "text": "The list shows who you checked in just now and when. Scan the next wristband, or press Next."
+        },
+        "done": {
+          "title": "Finish checking in",
+          "text": "Press the button at the bottom to finish. The patients join the queue."
+        },
+        "search": {
+          "title": "Find her order",
+          "text": "Type 13385 or her name in the search. Press Next."
+        },
+        "order": {
+          "title": "Open the order",
+          "text": "Press the order number to open it."
+        },
+        "start": {
+          "title": "Start the scan",
+          "text": "Press Start scan when she's on the table."
+        },
+        "identify": {
+          "title": "Two identifiers",
+          "text": "Ask her name and check the MRN or date of birth on the wristband, then tick the box."
+        },
+        "tech": {
+          "title": "Technologist",
+          "text": "Who runs the scan. Press Next to keep the one shown."
+        },
+        "metal": {
+          "title": "Metal and implants",
+          "text": "Ask about metal, implants and pacemakers, then turn the switch on. It's a must for MRI."
+        },
+        "confirm": {
+          "title": "Start it",
+          "text": "Press Start scan at the bottom. The time and the technologist go on the order."
+        },
+        "result": {
+          "title": "Scanning now",
+          "text": "The order moves to Scanning. When the images reach PACS, it waits for the radiologist's report."
+        }
+      }
+    },
+    "report": {
+      "title": "Write, sign and send a report",
+      "summary": "Finish the draft, call in a critical finding if there is one, then sign and send it to the doctor and the patient.",
+      "role": "Radiologist",
+      "done": "The report is signed and sent: the ordering doctor has it, the patient got it the way you picked, and the order moved on from To sign.",
+      "steps": {
+        "read": {
+          "title": "Open the first exam",
+          "text": "Press Read on the first exam in the list. STAT exams come first."
+        },
+        "write": {
+          "title": "Finish the CT chest",
+          "text": "Under Other exams in this order, press Write next to the CT chest."
+        },
+        "finding": {
+          "title": "Fill the empty section",
+          "text": "Type the finding for Bones, for example No rib fracture. Press Next."
+        },
+        "impression": {
+          "title": "Impression",
+          "text": "Sum it up in a line or two for the doctor. Press Next once it reads right."
+        },
+        "submit": {
+          "title": "Send for sign-off",
+          "text": "Press Send for sign-off. The report waits for your signature on the order."
+        },
+        "call": {
+          "title": "Call the critical finding in first",
+          "text": "A critical finding blocks signing until the doctor is told. Press Log call."
+        },
+        "readBack": {
+          "title": "Read back",
+          "text": "Call the doctor, read the finding, and tick The doctor read the finding back once they repeat it."
+        },
+        "saveCall": {
+          "title": "Save the call",
+          "text": "Press Save the call. Signing opens up."
+        },
+        "sign": {
+          "title": "Sign & send",
+          "text": "Press Sign & send."
+        },
+        "patient": {
+          "title": "Send to the patient",
+          "text": "Pick how the patient gets it: SMS, WhatsApp, Email or Printed, plus the Nabdi app. A child's report goes to the guardian. Press Next."
+        },
+        "confirm": {
+          "title": "Sign it",
+          "text": "Press Sign & send at the bottom. The doctor gets it in their inbox right away."
+        },
+        "result": {
+          "title": "Signed and sent",
+          "text": "The steps show Signed and Sent with the times. The report is final; changes go in an addendum."
+        }
+      }
+    },
+    "critical": {
+      "title": "Log a critical finding",
+      "summary": "Call the ordering doctor about a critical finding and log the read-back before the deadline.",
+      "role": "Radiologist",
+      "done": "The call is on the record with who you spoke to, when and how. The red banner is gone and the report can be signed.",
+      "steps": {
+        "banner": {
+          "title": "A critical finding isn't called in",
+          "text": "The banner shows the finding, the patient, the doctor to call and the time to call by: 30 minutes from when it was found."
+        },
+        "log": {
+          "title": "Call and log it",
+          "text": "Call the doctor, then press Log call."
+        },
+        "details": {
+          "title": "Who and by when",
+          "text": "The doctor's extension and the call-by time are here. Red means the time is close or past."
+        },
+        "spokeTo": {
+          "title": "Spoke to",
+          "text": "The ordering doctor is picked. If you reached the covering doctor, pick them. Press Next."
+        },
+        "how": {
+          "title": "How",
+          "text": "Phone, in person or secure message. Press Next to keep Phone."
+        },
+        "time": {
+          "title": "Call time",
+          "text": "When you got through, as HH:MM. Press Next to keep now."
+        },
+        "readBack": {
+          "title": "Read back",
+          "text": "Tick The doctor read the finding back once they repeated it to you. You can't save without it."
+        },
+        "instruction": {
+          "title": "Doctor's instruction",
+          "text": "What the doctor said to do, for example Neurosurgery to review now. Press Next."
+        },
+        "save": {
+          "title": "Save the call",
+          "text": "Press Save the call at the bottom."
+        },
+        "read": {
+          "title": "Open the exam",
+          "text": "The banner is gone. Press Read on the exam to finish its report."
+        },
+        "unblocked": {
+          "title": "Ready to sign",
+          "text": "With the call logged, Sign & send works for this report."
+        }
+      }
+    },
+    "addExam": {
+      "title": "Add an exam to the catalog",
+      "summary": "Add a new exam with its room, report time, price and report template, so doctors can order it.",
+      "role": "Imaging admin",
+      "done": "The exam is in the catalog with its code and price, and doctors can order it now. Turn its Active switch off any time to stop new orders.",
+      "steps": {
+        "open": {
+          "title": "Open Add exam",
+          "text": "Press Add exam."
+        },
+        "nameEn": {
+          "title": "Name (English)",
+          "text": "The name doctors see in English, for example MRI shoulder. Press Next."
+        },
+        "nameAr": {
+          "title": "Name (Arabic)",
+          "text": "The same name in Arabic, for example رنين الكتف. Press Next."
+        },
+        "type": {
+          "title": "Type",
+          "text": "CT, MRI, X-ray, ultrasound and the rest. Press Next to keep it."
+        },
+        "code": {
+          "title": "Code",
+          "text": "We fill in the next free code for the type, like MR-341. Press Next."
+        },
+        "rooms": {
+          "title": "Room",
+          "text": "Tick the rooms that can do it. Any free MRI lets the worklist pick. Press Next."
+        },
+        "price": {
+          "title": "Price",
+          "text": "The price in SAR before VAT. It's what Billing charges. Press Next."
+        },
+        "next": {
+          "title": "Next step",
+          "text": "Press Next at the bottom for the report and safety settings."
+        },
+        "template": {
+          "title": "Report template",
+          "text": "The template the report starts from. Press Next to keep it."
+        },
+        "who": {
+          "title": "Who can have it",
+          "text": "Adults, children, or both, by age and sex. Add a group or remove one, then press Next."
+        },
+        "orderNow": {
+          "title": "Doctors can order it now",
+          "text": "Leave it on so doctors can order it today. Off adds it as inactive."
+        },
+        "add": {
+          "title": "Add it",
+          "text": "Press Add exam at the bottom."
+        },
+        "search": {
+          "title": "Find it",
+          "text": "Type shoulder in the search. Press Next."
+        },
+        "added": {
+          "title": "Here's your exam",
+          "text": "It's in the catalog with its code, prep and price, and its Active switch is on."
+        }
+      }
+    }
   }
 }

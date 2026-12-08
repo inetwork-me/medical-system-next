@@ -41,17 +41,20 @@ export function LabCard({
   text,
   action,
   className,
+  flow,
   children,
 }: {
   title: React.ReactNode
   text?: React.ReactNode
   action?: React.ReactNode
   className?: string
+  /** Guided-workflow hook (`data-flow`). */
+  flow?: string
   children: React.ReactNode
 }) {
   const id = React.useId()
   return (
-    <section aria-labelledby={id} className={cn("flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
+    <section aria-labelledby={id} data-flow={flow} className={cn("flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 id={id} className="text-lg font-semibold text-foreground">
@@ -220,9 +223,10 @@ export function SampleTracker() {
     <LabCard
       title={t("title")}
       text={t("text", c)}
+      flow="lb-tracker"
       action={
         labCan(role, "receive") && (
-          <Button variant="outline" size="sm" onClick={() => setScanning(true)}>
+          <Button data-flow="lb-scan" variant="outline" size="sm" onClick={() => setScanning(true)}>
             <Icon name="scan-barcode" size={24} />
             {t("scan")}
           </Button>

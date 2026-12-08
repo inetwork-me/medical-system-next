@@ -204,6 +204,7 @@ function NotesTable({ rows, enc, onAction }: { rows: VisitNote[]; enc: Map<strin
   const time = useTimeCell()
   const canWrite = recCan(useRecRole(), "writeNote")
   const grants = useGrants()
+  const draft = firstDraft(rows, enc)
   const th = "h-10 px-2 text-start text-xs font-normal text-muted-foreground first:ps-4 last:pe-4"
   const td = "px-2 py-3 align-middle first:ps-4 last:pe-4"
   return (
@@ -264,7 +265,7 @@ function NotesTable({ rows, enc, onAction }: { rows: VisitNote[]; enc: Map<strin
                       {t("open")}
                     </Button>
                   ) : (
-                    <Button size="sm" variant="outline" asChild>
+                    <Button data-flow={n.id === draft ? "rc-open-draft" : undefined} size="sm" variant="outline" asChild>
                       <Link href={noteHref(n.id)} aria-label={t("openLabel", { name: b(p.name) })}>
                         {t("open")}
                       </Link>
@@ -280,6 +281,9 @@ function NotesTable({ rows, enc, onAction }: { rows: VisitNote[]; enc: Map<strin
   )
 }
 
+/** The first unsigned draft on a file that opens without breaking the glass (the guided workflows start from it). */
+const firstDraft = (rows: VisitNote[], enc: Map<string, Encounter>) => rows.find((n) => noteStatus(n) === "draft" && !patientOf(enc.get(n.encounter)!.patient).restricted)?.id
+
 /** Compact rows: name, "09:40 · I10 · Hypertension" (Yesterday for the day before), status; the row opens the note. */
 function NoteCards({ rows, enc }: { rows: VisitNote[]; enc: Map<string, Encounter> }) {
   const t = useTranslations("records.notes")
@@ -290,6 +294,7 @@ function NoteCards({ rows, enc }: { rows: VisitNote[]; enc: Map<string, Encounte
     const d = daysBetween(iso)
     return d === 0 ? iso.slice(11, 16) : d === 1 ? tw("yesterday") : dates.dayMonth(iso)
   }
+  const draft = firstDraft(rows, enc)
   return (
     <ul className="flex flex-col @4xl/notes:hidden">
       {rows.map((n) => {
@@ -299,6 +304,7 @@ function NoteCards({ rows, enc }: { rows: VisitNote[]; enc: Map<string, Encounte
         return (
           <li key={n.id} className="border-b last:border-b-0">
             <Link
+              data-flow={n.id === draft ? "rc-open-draft" : undefined}
               href={noteHref(n.id)}
               aria-label={t("openLabel", { name: b(p.name) })}
               className="flex items-center gap-2.5 rounded-sm py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"

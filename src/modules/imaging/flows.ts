@@ -1,4 +1,112 @@
 import type { FlowDef } from "@/components/flows/logic"
 
-/* imaging guided workflows (v17.0 rollout). Copy: messages/<locale>/<ns>.json › flows.<key>. See docs/flows.md. */
-export const IMAGING_FLOWS: FlowDef[] = []
+/*
+ * Imaging guided workflows (v17.0 rollout). Copy: messages/<locale>/imaging.json › flows.<key>. Targets are `data-flow`
+ * hooks on the Imaging screens and dialogs (`im-…`), plus the shared module tab hooks (`tab-imaging-<tab>`). The sample
+ * day carries the stories: Hessa Al-Dossary (MRN-13385) waits for a contrast CT with an old kidney test, and
+ * IMG-0142's CT chest still needs its Bones finding while its CT brain bleed isn't called in. See docs/flows.md.
+ */
+
+export const IMAGING_FLOWS: FlowDef[] = [
+  {
+    id: "imaging.checkIn",
+    ns: "imaging",
+    key: "checkIn",
+    module: "imaging",
+    tab: "worklist",
+    perm: "edit",
+    minutes: 3,
+    articles: ["start-scan", "contrast-kidney"],
+    steps: [
+      { key: "open", route: "/imaging", target: "im-check-in", advance: { on: "click" } },
+      { key: "mrn", target: "im-ci-mrn", advance: { on: "input" } },
+      { key: "add", target: "im-ci-add", advance: { on: "click" } },
+      { key: "kidney", target: "im-ci-warn", advance: { on: "next" } },
+      { key: "quick", target: "im-ci-quick", advance: { on: "click" } },
+      { key: "list", target: "im-ci-list", advance: { on: "next" } },
+      { key: "done", target: "im-ci-done", advance: { on: "gone" } },
+      { key: "search", target: "im-search", advance: { on: "input" } },
+      { key: "order", target: "im-open-order", advance: { on: "click" } },
+      { key: "start", target: "im-start-scan", advance: { on: "click" } },
+      { key: "identify", target: "im-ss-id", advance: { on: "input" } },
+      { key: "tech", target: "im-ss-tech", advance: { on: "input" } },
+      { key: "metal", target: "im-ss-metal", advance: { on: "input" } },
+      { key: "confirm", target: "im-ss-start", advance: { on: "gone" } },
+      { key: "result", target: "im-exam-header", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "imaging.report",
+    ns: "imaging",
+    key: "report",
+    module: "imaging",
+    tab: "reading",
+    perm: "approve",
+    minutes: 4,
+    articles: ["sign-report"],
+    steps: [
+      { key: "read", route: "/imaging/reading", target: "im-read-first", advance: { on: "click" } },
+      { key: "write", target: "im-write", advance: { on: "click" } },
+      { key: "finding", target: "im-w-finding", advance: { on: "input" } },
+      { key: "impression", target: "im-w-impression", advance: { on: "input" } },
+      { key: "submit", target: "im-w-submit", advance: { on: "click" } },
+      // A critical finding that isn't called in blocks signing: log the call first (skipped when it's already logged).
+      { key: "call", target: "im-exam-call", advance: { on: "click" }, optional: true, waitMs: 2500 },
+      { key: "readBack", target: "im-cc-readback", advance: { on: "input" }, optional: true, waitMs: 2500 },
+      { key: "saveCall", target: "im-cc-save", advance: { on: "gone" }, optional: true, waitMs: 2500 },
+      { key: "sign", target: "im-sign", advance: { on: "click" } },
+      { key: "patient", target: "im-sign-patient", advance: { on: "next" } },
+      { key: "confirm", target: "im-sign-save", advance: { on: "gone" } },
+      { key: "result", target: "im-exam-header", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "imaging.critical",
+    ns: "imaging",
+    key: "critical",
+    module: "imaging",
+    tab: "reading",
+    perm: "edit",
+    minutes: 2,
+    articles: ["critical-finding"],
+    steps: [
+      { key: "banner", route: "/imaging/reading", target: "im-crit-banner", advance: { on: "next" } },
+      { key: "log", target: "im-log-call", advance: { on: "click" } },
+      { key: "details", target: "im-cc-details", advance: { on: "next" } },
+      { key: "spokeTo", target: "im-cc-spoke", advance: { on: "input" } },
+      { key: "how", target: "im-cc-how", advance: { on: "input" } },
+      { key: "time", target: "im-cc-time", advance: { on: "input", match: "^\\d{2}:\\d{2}$" } },
+      { key: "readBack", target: "im-cc-readback", advance: { on: "input" } },
+      { key: "instruction", target: "im-cc-instruction", advance: { on: "input" }, optional: true },
+      { key: "save", target: "im-cc-save", advance: { on: "gone" } },
+      { key: "read", target: "im-read-first", advance: { on: "click" } },
+      { key: "unblocked", target: "im-sign", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "imaging.addExam",
+    ns: "imaging",
+    key: "addExam",
+    module: "imaging",
+    tab: "catalog",
+    perm: "edit",
+    minutes: 3,
+    articles: ["add-exam"],
+    steps: [
+      { key: "open", route: "/imaging/catalog", target: "im-add-exam", advance: { on: "click" } },
+      { key: "nameEn", target: "im-ae-name-en", advance: { on: "input" } },
+      { key: "nameAr", target: "im-ae-name-ar", advance: { on: "input" } },
+      { key: "type", target: "im-ae-type", advance: { on: "input" } },
+      { key: "code", target: "im-ae-code", advance: { on: "input", match: "^[A-Za-z]{2}-\\d{3}$" } },
+      { key: "rooms", target: "im-ae-rooms", advance: { on: "next" } },
+      { key: "price", target: "im-ae-price", advance: { on: "input" } },
+      { key: "next", target: "im-ae-next", advance: { on: "click" } },
+      { key: "template", target: "im-ae-template", advance: { on: "input" } },
+      { key: "who", target: "im-ae-who", advance: { on: "next" } },
+      { key: "orderNow", target: "im-ae-order-now", advance: { on: "next" } },
+      { key: "add", target: "im-ae-add", advance: { on: "gone" } },
+      { key: "search", target: "im-cat-search", advance: { on: "input" } },
+      { key: "added", target: "im-cat-added", advance: { on: "next" } },
+    ],
+  },
+]

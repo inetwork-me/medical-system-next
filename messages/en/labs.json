@@ -771,5 +771,155 @@
     "toast": "Samples received in lab",
     "toastStat": "{name}'s STAT sample goes to the analyzer first",
     "toastText": "{n, plural, one {1 tube is} other {# tubes are}} ready for the analyzers"
+  },
+  "flows": {
+    "receive": {
+      "title": "Receive samples",
+      "summary": "Scan tubes in as they reach the lab, and handle a sample that's past its stability limit.",
+      "role": "Lab technician",
+      "done": "Both tubes are in the lab: Reem's went straight to the queue and Hessa's carries your note on the report. Samples today shows them received with the time.",
+      "steps": {
+        "open": {
+          "title": "Open Scan sample",
+          "text": "Press Scan sample on Samples today. A USB scanner reads each label the moment you scan it."
+        },
+        "code": {
+          "title": "Scan the first tube",
+          "text": "No scanner here? Type the barcode, for example S2611190137-01 for Reem Al-Mutairi's tube. Press Next."
+        },
+        "add": {
+          "title": "Add it",
+          "text": "Press Add. A typed barcode counts like a scan."
+        },
+        "received": {
+          "title": "Received",
+          "text": "Scanned now shows the tube with Received and the time. It goes to the analyzer queue."
+        },
+        "code2": {
+          "title": "Scan the next tube",
+          "text": "Type S2611190134-01, Hessa Al-Dossary's tube drawn at 06:05. Press Next."
+        },
+        "add2": {
+          "title": "Add it",
+          "text": "Press Add."
+        },
+        "check": {
+          "title": "Check this sample before receiving it",
+          "text": "Scanning pauses: the tube was drawn hours ago, past the time its result stays reliable. You decide what happens to it."
+        },
+        "anyway": {
+          "title": "Receive anyway, with a note",
+          "text": "Say the doctor still wants it run. Press Receive anyway, with a note. Otherwise you'd press Reject sample and ask for a new one."
+        },
+        "note": {
+          "title": "Note for the report",
+          "text": "Say why, for example Drawn 06:05, spun late; potassium may read high. It prints on the report. Press Next."
+        },
+        "noted": {
+          "title": "Receive with this note",
+          "text": "Press Receive with this note. Scanning goes on."
+        },
+        "done": {
+          "title": "Finish",
+          "text": "Press the button at the bottom. It shows how many tubes you received."
+        },
+        "tracker": {
+          "title": "In the lab",
+          "text": "Samples today shows both tubes with the time you received them."
+        }
+      }
+    },
+    "critical": {
+      "title": "Report a critical value",
+      "summary": "Call the ordering doctor about a critical result and log the read-back within 30 minutes.",
+      "role": "Lab technician",
+      "done": "The call is on the record with who you spoke to, when and how. The red alert is gone and the order can be validated and released.",
+      "steps": {
+        "alert": {
+          "title": "A critical value isn't called in",
+          "text": "The alert shows the value, the patient, the doctor to call and the time to call by: 30 minutes from the result."
+        },
+        "log": {
+          "title": "Call and log it",
+          "text": "Call the doctor, then press Log call."
+        },
+        "details": {
+          "title": "Who and by when",
+          "text": "The doctor's extension and the call-by time are here. Red means the time is close or past."
+        },
+        "spokeTo": {
+          "title": "Spoke to",
+          "text": "The ordering doctor is picked. If you reached the covering doctor, pick them. Press Next."
+        },
+        "how": {
+          "title": "How",
+          "text": "Phone call, in person or secure message. Press Next to keep Phone call."
+        },
+        "time": {
+          "title": "Time of call",
+          "text": "When you got through, as HH:MM. Press Next to keep now."
+        },
+        "readBack": {
+          "title": "Read back",
+          "text": "Read the value, then tick The doctor read the value back once they repeat it. You can't save without it."
+        },
+        "instruction": {
+          "title": "Doctor's instruction",
+          "text": "What the doctor said to do, for example Repeat potassium now and send to ER. Press Next."
+        },
+        "save": {
+          "title": "Save the call",
+          "text": "Press Save call log at the bottom."
+        },
+        "queue": {
+          "title": "Ready to validate",
+          "text": "The alert is gone. The order waits in the list for the lab specialist to validate and release."
+        }
+      }
+    },
+    "release": {
+      "title": "Validate and release results",
+      "summary": "Check the results, then release them to the doctor and send them to the patient.",
+      "role": "Lab specialist",
+      "done": "The results are released: the ordering doctor has them, and the patient got them the way you picked. The order shows Validated and Released.",
+      "steps": {
+        "review": {
+          "title": "Open the next order",
+          "text": "Press Review on the order. Orders with a critical value that isn't called in wait until the call is logged."
+        },
+        "results": {
+          "title": "Check the results",
+          "text": "Look at each value against its range and the previous result. Flags show high, low and critical. Press Next."
+        },
+        "validate": {
+          "title": "Validate & release",
+          "text": "Press Validate & release at the top."
+        },
+        "summary": {
+          "title": "What gets released",
+          "text": "Each ready test with its flags. Tests that aren't ready say Release later and go when they are."
+        },
+        "channel": {
+          "title": "Send to the patient by",
+          "text": "Pick SMS, WhatsApp, Email or Printed. Greyed ones have no number or email on file."
+        },
+        "send": {
+          "title": "Check where it goes",
+          "text": "Check the number or email and the link time. Leave the Nabdi app ticked so it shows there too. Press Next."
+        },
+        "comment": {
+          "title": "Comment on the report",
+          "text": "Optional, for example Low ferritin, iron studies advised. Press Next."
+        },
+        "release": {
+          "title": "Release them",
+          "text": "Press Validate & release at the bottom."
+        },
+        "result": {
+          "title": "Released",
+          "text": "The steps show Validated and Released with the time."
+        }
+      }
+    }
   }
 }

@@ -66,10 +66,11 @@ export function Reading() {
       {crit.length > 0 && (
         <Notice
           tone="destructive"
+          flow="im-crit-banner"
           title={t("banner", { n: crit.length })}
           action={
             imgCan("logCall") && (
-              <Button variant="destructive" onClick={() => setCalling(crit[0].o.id)} className="shrink-0">
+              <Button data-flow="im-log-call" variant="destructive" onClick={() => setCalling(crit[0].o.id)} className="shrink-0">
                 <Icon name="call-calling" size={20} />
                 {t("logCall")}
               </Button>
@@ -146,7 +147,7 @@ export function Reading() {
                           <bdi>{fmtWait(wait)}</bdi>
                         </td>
                         <td className="px-1.5 py-2.5 pe-4 text-end">
-                          <Button size="sm" variant={i === 0 ? "default" : "outline"} asChild>
+                          <Button data-flow={i === 0 ? "im-read-first" : undefined} size="sm" variant={i === 0 ? "default" : "outline"} asChild>
                             <Link href={examHref(o.id)}>{t("read")}</Link>
                           </Button>
                         </td>
@@ -157,7 +158,7 @@ export function Reading() {
               </table>
             </div>
             <ul className="flex flex-col @4xl/rd:hidden">
-              {queue.map((o) => {
+              {queue.map((o, i) => {
                 const wait = minsBetween(readyAt(o))
                 return (
                   <li key={o.id} className="flex flex-col gap-2 border-b py-3 first:pt-0 last:border-b-0">
@@ -165,7 +166,7 @@ export function Reading() {
                       <div className="min-w-0 flex-1">
                         <PatientWho o={o} sub={<bdi><Latin>{o.id}</Latin> · {timeOf(readyAt(o))}</bdi>} />
                       </div>
-                      <Button variant="ghost" size="icon-sm" asChild>
+                      <Button data-flow={i === 0 ? "im-read-first" : undefined} variant="ghost" size="icon-sm" asChild>
                         <Link href={examHref(o.id)} aria-label={t("openExam", { no: o.id })}>
                           <Icon name="arrow-right-1" size={24} />
                         </Link>

@@ -40,7 +40,7 @@ export function OrderResults() {
             </Button>
           )}
           {labCan(role, "validate") && (
-            <Button onClick={() => setOpen("release")}>
+            <Button data-flow="lb-validate" onClick={() => setOpen("release")}>
               <Icon name="tick-circle" size={24} />
               {t("validate")}
             </Button>

@@ -72,13 +72,13 @@ export function StartScanDialog({ orderId, onOpenChange }: { orderId: string; on
         </Button>
       }
       primary={
-        <Button onClick={start} disabled={!ok}>
+        <Button data-flow="im-ss-start" onClick={start} disabled={!ok}>
           <Icon name="scan" size={20} />
           {t("confirm")}
         </Button>
       }
     >
-      <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border p-3 text-sm font-medium">
+      <label data-flow="im-ss-id" className="flex cursor-pointer items-center gap-2.5 rounded-lg border p-3 text-sm font-medium">
         <Checkbox checked={idOk} onCheckedChange={(v) => setIdOk(v === true)} />
         {t("identifiers")}
       </label>
@@ -104,7 +104,7 @@ export function StartScanDialog({ orderId, onOpenChange }: { orderId: string; on
         <Field label={t("tech")} required>
           {(p) => (
             <Select value={tech} onValueChange={setTech}>
-              <SelectTrigger {...p} className="w-full">
+              <SelectTrigger {...p} data-flow="im-ss-tech" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -135,7 +135,7 @@ export function StartScanDialog({ orderId, onOpenChange }: { orderId: string; on
         </Field>
       </div>
 
-      <label className="flex cursor-pointer items-center gap-3 rounded-lg border p-3">
+      <label data-flow="im-ss-metal" className="flex cursor-pointer items-center gap-3 rounded-lg border p-3">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-sm font-medium">{partsText ? t("metal", { parts: partsText }) : t("metalNone")}</span>
           <span className="text-xs text-muted-foreground">{mri ? t("metalMri") : t("metalBy", { name: first })}</span>

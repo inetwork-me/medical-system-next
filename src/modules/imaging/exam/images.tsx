@@ -35,7 +35,7 @@ function useImageActions() {
         </Button>
       )}
       {toSign && imgCan("sign") ? (
-        <Button onClick={() => open("sign")}>
+        <Button data-flow="im-sign" onClick={() => open("sign")}>
           <Icon name="tick-circle" size={24} />
           {t("signSend")}
         </Button>
@@ -47,7 +47,7 @@ function useImageActions() {
           </Link>
         </Button>
       ) : toStart && imgCan("scan") ? (
-        <Button onClick={() => open("start")}>
+        <Button data-flow="im-start-scan" onClick={() => open("start")}>
           <Icon name="scan" size={24} />
           {t("startScan")}
         </Button>
@@ -70,7 +70,7 @@ export function CriticalBanner({ order: o }: { order: ImagingOrder }) {
       title={<bdi>{t("title", { text: b(c.finding.text) })}</bdi>}
       action={
         imgCan("logCall") && (
-          <Button variant="destructive" onClick={() => open("call")} className="shrink-0">
+          <Button data-flow="im-exam-call" variant="destructive" onClick={() => open("call")} className="shrink-0">
             <Icon name="call-calling" size={20} />
             {t("log")}
           </Button>
@@ -286,7 +286,7 @@ function OtherExams({ order: o, exams, all }: { order: ImagingOrder; exams: Imag
             </div>
             <ExamStatusBadge status={e.status} />
             {canWrite(e) && imgCan("write") ? (
-              <Button size="sm" variant="outline" asChild>
+              <Button data-flow="im-write" size="sm" variant="outline" asChild>
                 <Link href={examHref(o.id, "write", { exam: e.id })}>{t("write")}</Link>
               </Button>
             ) : canStart(e) && e.status !== "ordered" && imgCan("scan") ? (

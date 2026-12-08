@@ -36,7 +36,7 @@ export function ExamHeader({ order: o }: { order: ImagingOrder }) {
   const sub = { age: age(o.patient), sex: t(`sex.${o.patient.sex}`), mrn: ltrRun(o.patient.mrn) }
 
   return (
-    <section className="@container/oh flex flex-col gap-4 rounded-xl border bg-card p-5 @4xl/oh:gap-5">
+    <section data-flow="im-exam-header" className="@container/oh flex flex-col gap-4 rounded-xl border bg-card p-5 @4xl/oh:gap-5">
       <div className="flex flex-col gap-4 @4xl/oh:flex-row @4xl/oh:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-3.5">
           <Avatar className="size-10 @4xl/oh:size-12">

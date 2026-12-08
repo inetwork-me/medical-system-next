@@ -62,9 +62,9 @@ function useRequestPdf() {
   }
 }
 
-function Card({ id, title, subtitle, children, className }: { id: string; title: string; subtitle?: React.ReactNode; children: React.ReactNode; className?: string }) {
+function Card({ id, title, subtitle, children, className, flow }: { id: string; title: string; subtitle?: React.ReactNode; children: React.ReactNode; className?: string; flow?: string }) {
   return (
-    <section aria-labelledby={id} className={cn("flex flex-col gap-4 rounded-xl border bg-card p-5 md:p-6", className)}>
+    <section aria-labelledby={id} data-flow={flow} className={cn("flex flex-col gap-4 rounded-xl border bg-card p-5 md:p-6", className)}>
       <header className="flex flex-col gap-1">
         <h2 id={id} className="text-lg font-semibold text-foreground">
           {title}
@@ -131,6 +131,7 @@ export function RequestProgress({ r, onRelease }: { r: RecordsRequest; onRelease
   return (
     <Card
       id="req-progress"
+      flow="rc-req-progress"
       title={t("progress")}
       subtitle={r.rejected ? t("rejectedLine", { why: b(r.rejected.why) }) : isOpenRequest(r) ? t("progressText", { n: done, due: due(r).toLocaleLowerCase() }) : t("doneLine")}
     >
@@ -204,7 +205,7 @@ export function CopyParts({ r }: { r: RecordsRequest }) {
         : t("copyText", { from: dates.short(r.period.from), to: dates.short(r.period.to) })
       : t("copyTextAll")
   return (
-    <Card id="req-copy" title={t("copy")} subtitle={subtitle}>
+    <Card id="req-copy" flow="rc-req-copy" title={t("copy")} subtitle={subtitle}>
       <ul className="flex flex-col gap-3">
         {PARTS.map((part) => {
           const ok = canInclude(r, part)

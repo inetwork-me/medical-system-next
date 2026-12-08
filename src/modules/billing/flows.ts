@@ -19,10 +19,10 @@ export const BILLING_FLOWS: FlowDef[] = [
     steps: [
       { key: "open", route: "/billing/invoices", target: "bl-new-invoice", advance: { on: "click" } },
       { key: "patient", target: "bl-ni-patient", advance: { on: "click" } },
-      { key: "pickPatient", target: "bl-ni-patients", advance: { on: "click" } },
+      { key: "pickPatient", target: "bl-ni-patients", avoid: "bl-ni-patients-search", advance: { on: "click" } },
       { key: "payer", target: "bl-ni-payer", advance: { on: "next" } },
       { key: "addService", target: "bl-ni-add-service", advance: { on: "click" } },
-      { key: "pickService", target: "bl-ni-services", advance: { on: "click" } },
+      { key: "pickService", target: "bl-ni-services", avoid: "bl-ni-services-search", advance: { on: "click" } },
       { key: "lines", target: "bl-ni-lines", advance: { on: "next" } },
       { key: "summary", target: "bl-ni-summary", advance: { on: "next" } },
       { key: "issue", target: "bl-ni-issue", advance: { on: "route", path: "/billing/invoices/invoice" } },
@@ -31,7 +31,7 @@ export const BILLING_FLOWS: FlowDef[] = [
       { key: "amount", target: "bl-pay-amount", advance: { on: "input" } },
       { key: "sms", target: "bl-pay-sms", advance: { on: "next" } },
       { key: "save", target: "bl-pay-save", advance: { on: "gone" } },
-      { key: "paid", target: "bl-inv-pay", advance: { on: "next" } },
+      { key: "paid", target: "bl-inv-paid", advance: { on: "next" } },
     ],
   },
   {
@@ -103,12 +103,14 @@ export const BILLING_FLOWS: FlowDef[] = [
     steps: [
       { key: "toSign", route: "/billing/contracts", target: '[data-flow="bl-ct-filters"] [value="toSign"]', advance: { on: "click" } },
       { key: "sign", target: "bl-ct-sign", advance: { on: "click" } },
+      // Phones open the contract page first (no Sign button in the compact list); wide screens open the dialog straight away.
+      { key: "signPage", target: "bl-cp-sign", advance: { on: "open", selector: '[data-flow="bl-sg-summary"]' }, optional: true, waitMs: 4000 },
       { key: "summary", target: "bl-sg-summary", advance: { on: "next" } },
       { key: "read", target: "bl-sg-read", advance: { on: "input" } },
       { key: "id", target: "bl-sg-id", advance: { on: "next" } },
       { key: "send", target: "bl-sg-send", advance: { on: "click" } },
       { key: "approve", target: "bl-sg-nafath", advance: { on: "gone" }, waitMs: 10000 },
-      { key: "signed", target: "bl-contracts", advance: { on: "next" } },
+      { key: "signed", target: '[data-flow="bl-contracts"], [data-flow="bl-cp-signatures"]', advance: { on: "next" } },
     ],
   },
 ]

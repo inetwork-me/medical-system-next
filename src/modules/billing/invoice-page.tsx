@@ -334,7 +334,7 @@ export function InvoiceSide({ inv, onRecord, onRequest }: { inv: Invoice; onReco
               : t("pay.copay", { pct: pctRun(inv.copay.pct), insurer: insurerShort(inv.payer), cls: ltrRun(inv.class ?? "—") })
         }
       >
-        <div className="flex flex-col">
+        <div data-flow="bl-inv-paid" className="flex flex-col">
           <SumRow label={t("pay.patientPays")} value={money(tt.net.patient)} />
           {rq.discountApproved > 0 && <SumRow label={tr("discountRow")} value={`−${money(rq.discountApproved)}`} tone="success" />}
           <SumRow label={t("pay.paid")} value={money(rq.paid)} tone="success" />
@@ -562,8 +562,9 @@ export function InvoicePage() {
         <PageHeader
           actions={
             <>
+              {/* Phones: Credit note sits in the ⋯ menu (MobileBar), so the three actions never run off the screen in Arabic. */}
               {credit && (
-                <Button variant="outline" onClick={() => setCrediting(true)}>
+                <Button variant="outline" className="max-md:hidden" onClick={() => setCrediting(true)}>
                   <Icon name="receipt-minus" size={24} />
                   {t("creditNote")}
                 </Button>

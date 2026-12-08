@@ -97,7 +97,7 @@ export function ShiftsTab() {
   const ta = useTranslations("treasury.actions")
   const tn = useTranslations("shell.nav")
   const tp = useTranslations("shell.tabs.treasury")
-  const { name, money, fem } = useTreasuryText()
+  const { name, money, fem, time12 } = useTreasuryText()
   const place = useShiftPlace()
   const exported = useExported()
   const params = useSearchParams()
@@ -120,7 +120,7 @@ export function ShiftsTab() {
   const statusSub = (s: Shift) =>
     s.status === "open"
       ? s.treasury === "main"
-        ? t("depositDue", { time: "1 pm" })
+        ? t("depositDue", { time: time12("13:00") })
         : s.lastSale
           ? t("lastSale", { time: s.lastSale })
           : t("noSales")

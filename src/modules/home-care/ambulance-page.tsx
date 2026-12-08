@@ -338,7 +338,7 @@ function QueueCard({ r }: { r: UnitRow }) {
                 ref={(el) => {
                   if (el) refs.current.set(v.id, el)
                 }}
-                className={cn("flex items-center gap-3 border-b p-3 last:border-b-0", cur && "bg-accent", drag?.id === v.id && "relative z-10 bg-card shadow-md")}
+                className={cn("flex flex-wrap items-center gap-3 border-b p-3 last:border-b-0", cur && "bg-accent", drag?.id === v.id && "relative z-10 bg-card shadow-md")}
               >
                 <span
                   className={cn(
@@ -348,7 +348,7 @@ function QueueCard({ r }: { r: UnitRow }) {
                 >
                   {v.status === "done" ? <Icon name="tick-circle" size={16} /> : pos + 1}
                 </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <div className="flex min-w-32 flex-1 flex-col gap-0.5">
                   <span className="text-sm font-medium text-foreground">
                     <bdi>{`${name(v)} · ${age(v)}`}</bdi>
                   </span>

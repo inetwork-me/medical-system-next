@@ -269,12 +269,15 @@ function ContractCards({ rows }: { rows: Contract[] }) {
   const t = useTranslations("billing.contracts")
   const tk = useTranslations("billing.kind")
   const { b } = useBillText()
+  const role = useBillRole()
   return (
     <ul className="flex flex-col @4xl/ct:hidden">
       {rows.map((c) => (
         <li key={c.no} className="border-b last:border-b-0">
           <Link
             href={contractHref(c.no)}
+            // Phones sign from the contract page: the guide's "Sign" step points at a staff contract waiting for you.
+            data-flow={c.kind === "staff" && contractStatus(c) === "awaitingYou" && billCan(role, "sign") ? "bl-ct-sign" : undefined}
             aria-label={t("openLabel", { no: c.no })}
             className="flex items-center gap-2.5 rounded-sm py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >

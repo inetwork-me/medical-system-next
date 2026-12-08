@@ -24,7 +24,8 @@ export const TREASURY_FLOWS: FlowDef[] = [
       { key: "witness", target: "tr-os-witness", advance: { on: "next" } },
       { key: "print", target: "tr-os-print", advance: { on: "next" } },
       { key: "save", target: "tr-os-save", advance: { on: "gone" } },
-      { key: "listed", target: "tr-shifts", advance: { on: "next" } },
+      // The new shift comes first in Shifts today (the whole list fills the screen, so point at its row).
+      { key: "listed", target: '[data-flow="tr-shifts"] tbody > tr:first-child, [data-flow="tr-shifts-mlist"] li:first-child', advance: { on: "next" } },
     ],
   },
   {
@@ -45,7 +46,8 @@ export const TREASURY_FLOWS: FlowDef[] = [
       { key: "counted", target: "tr-hd-counted", advance: { on: "next" } },
       { key: "note", target: "tr-hd-note", advance: { on: "input" }, optional: true },
       { key: "save", target: "tr-hd-save", advance: { on: "gone" } },
-      { key: "result", target: "tr-ho-kpis", advance: { on: "next" } },
+      // Difference (3rd tile), keeping Counted (2nd) clear: on a phone the four tiles stack taller than the screen.
+      { key: "result", target: '[data-flow="tr-ho-kpis"] > :nth-child(3)', avoid: '[data-flow="tr-ho-kpis"] > :nth-child(2)', advance: { on: "next" } },
     ],
   },
   {
@@ -65,7 +67,8 @@ export const TREASURY_FLOWS: FlowDef[] = [
       { key: "limit", target: "tr-dc-limit", advance: { on: "next" } },
       { key: "note", target: "tr-dc-note", advance: { on: "input" }, optional: true },
       { key: "approve", target: "tr-dc-approve", advance: { on: "gone" } },
-      { key: "done", target: "tr-rq-kpis", advance: { on: "next" } },
+      // The Done today tile (last), not the whole KPI row that stacks taller than a phone screen.
+      { key: "done", target: '[data-flow="tr-rq-kpis"] > :last-child', advance: { on: "next" } },
     ],
   },
   {

@@ -44,7 +44,8 @@ export const HOME_CARE_FLOWS: FlowDef[] = [
       { key: "tell", target: "hc-as-tell", advance: { on: "next" } },
       { key: "confirm", target: "hc-as-confirm", advance: { on: "gone" } },
       { key: "assigned", target: '[data-flow="hc-filter"] [value="assigned"]', advance: { on: "click" } },
-      { key: "list", target: "hc-requests", advance: { on: "next" } },
+      // The request just assigned is the newest one, so it heads the Assigned list (table row on desktop, list item on phones).
+      { key: "list", target: '[data-flow="hc-requests"] tbody tr:first-child, [data-flow="hc-requests"] ul > li:first-child', advance: { on: "next" } },
     ],
   },
   {
@@ -60,7 +61,7 @@ export const HOME_CARE_FLOWS: FlowDef[] = [
       { key: "queue", route: "/home-care/ambulances", target: "hc-unit-queue-AMB-02", advance: { on: "click" } },
       { key: "list", target: "hc-queue", advance: { on: "next" } },
       // Drag-reorder can't be done by a guide click: the user drags the handle (or Tabs to it and presses ↓), then Next.
-      { key: "move", target: '[data-flow="hc-queue"] [data-handle]', advance: { on: "next" } },
+      { key: "move", target: '[data-flow="hc-queue"] [data-handle]', advance: { on: "next" }, avoid: "hc-queue" },
       { key: "told", target: "hc-queue", advance: { on: "next" } },
       { key: "status", target: "hc-status", advance: { on: "next" } },
     ],

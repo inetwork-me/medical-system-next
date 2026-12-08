@@ -1128,7 +1128,7 @@
         },
         "clinic": {
           "title": "Clinic",
-          "text": "Pick a clinic if they work in one, then press Next."
+          "text": "Pick a clinic if they work in one. If not, leave No clinic and press Next."
         },
         "send": {
           "title": "Send invite",

@@ -179,9 +179,9 @@ export function ContractPaper({ c, className }: { c: Contract; className?: strin
 
 /* ------------------------------------------------------------------ side */
 
-function Card({ title, description, children }: { title: string; description?: React.ReactNode; children: React.ReactNode }) {
+function Card({ title, description, children, flow }: { title: string; description?: React.ReactNode; children: React.ReactNode; flow?: string }) {
   return (
-    <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 @3xl/cp:p-5">
+    <section data-flow={flow} className="flex flex-col gap-4 rounded-xl border bg-card p-4 @3xl/cp:p-5">
       <header className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold text-foreground">{title}</h2>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
@@ -240,7 +240,7 @@ export function ContractSide({ c, onSign }: { c: Contract; onSign?: () => void }
 
   return (
     <div className="flex flex-col gap-4 @3xl/cp:gap-6">
-      <Card title={t("signatures")} description={t("signaturesText", { n: signed, total })}>
+      <Card flow="bl-cp-signatures" title={t("signatures")} description={t("signaturesText", { n: signed, total })}>
         <div className="h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={signed}>
           <div className="h-full rounded-full bg-success" style={{ width: `${(signed / total) * 100}%` }} />
         </div>
@@ -269,7 +269,7 @@ export function ContractSide({ c, onSign }: { c: Contract; onSign?: () => void }
           })}
         </ol>
         {myTurn && onSign && (
-          <Button className="w-full" onClick={onSign}>
+          <Button data-flow="bl-cp-sign" className="w-full" onClick={onSign}>
             <Icon name="finger-scan" size={24} />
             {t("signNafath")}
           </Button>
@@ -437,7 +437,7 @@ export function ContractPage() {
                 <span className="truncate">{t("download")}</span>
               </Button>
               {sign && (
-                <Button className="min-w-0 max-md:gap-1.5 max-md:px-2.5!" onClick={sign}>
+                <Button data-flow="bl-cp-sign" className="min-w-0 max-md:gap-1.5 max-md:px-2.5!" onClick={sign}>
                   <Icon name="finger-scan" size={24} />
                   <span className="truncate">{t("signNafath")}</span>
                 </Button>

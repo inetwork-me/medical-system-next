@@ -141,7 +141,7 @@ function PatientPicker({ value, onPick, invalid, id }: { value: PatientKey | nul
       </PopoverTrigger>
       <PopoverContent id={listId} align="start" className="w-(--radix-popover-trigger-width) min-w-64 p-0">
         <Command>
-          <CommandInput placeholder={t("patientSearch")} />
+          <CommandInput data-flow="bl-ni-patients-search" placeholder={t("patientSearch")} />
           <CommandList>
             <CommandEmpty>{t("patientEmpty")}</CommandEmpty>
             <CommandGroup data-flow="bl-ni-patients">
@@ -186,7 +186,7 @@ function AddService({ onAdd, invalid }: { onAdd: (code: string) => void; invalid
       </PopoverTrigger>
       <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-64 p-0">
         <Command>
-          <CommandInput placeholder={t("serviceSearch")} />
+          <CommandInput data-flow="bl-ni-services-search" placeholder={t("serviceSearch")} />
           <CommandList>
             <CommandEmpty>{t("serviceEmpty")}</CommandEmpty>
             <CommandGroup data-flow="bl-ni-services">

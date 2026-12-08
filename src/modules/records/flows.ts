@@ -2,9 +2,9 @@ import type { FlowDef } from "@/components/flows/logic"
 
 /*
  * Medical records guided workflows (v17.0 rollout). Copy: messages/<locale>/records.json › flows.<key>. Targets are
- * `data-flow` hooks on the Records screens and dialogs (`rc-…`), the cards' own `aria-labelledby` ids, and the shared
- * module tab hooks (`tab-records-<tab>`). The doctor's flows start from the first unsigned draft in Visit notes (Fahad
- * Al-Dosari's follow-up in the sample day); Release a copy finishes the first request being prepared. See docs/flows.md.
+ * `data-flow` hooks on the Records screens and dialogs (`rc-…`) and the shared module tab hooks (`tab-records-<tab>`).
+ * The doctor's flows start from the first unsigned draft in Visit notes (Fahad Al-Dosari's follow-up in the sample
+ * day); Release a copy finishes the first request being prepared. See docs/flows.md.
  */
 
 export const RECORDS_FLOWS: FlowDef[] = [
@@ -29,7 +29,7 @@ export const RECORDS_FLOWS: FlowDef[] = [
       { key: "outcome", target: "rc-n-outcome", advance: { on: "input" } },
       { key: "sign", target: "rc-n-sign", advance: { on: "click" } },
       { key: "reviewed", target: "rc-sg-reviewed", advance: { on: "input" } },
-      { key: "pin", target: "[role=dialog]:has([data-flow=rc-sg-pin])", advance: { on: "gone" } },
+      { key: "pin", target: "rc-sg-pin", advance: { on: "gone" }, avoid: "rc-sg-confirm" },
       { key: "signed", target: "rc-n-signed", advance: { on: "next" } },
     ],
   },
@@ -52,7 +52,7 @@ export const RECORDS_FLOWS: FlowDef[] = [
       { key: "ack", target: "rc-rx-ack", advance: { on: "click" }, optional: true, waitMs: 2500 },
       { key: "note", target: "rc-rx-note", advance: { on: "input" }, optional: true },
       { key: "send", target: "rc-rx-send", advance: { on: "gone" } },
-      { key: "sent", target: '[aria-labelledby="rx-sum"]', advance: { on: "next" } },
+      { key: "sent", target: "rc-rx-summary", advance: { on: "next" } },
     ],
   },
   {
@@ -73,7 +73,6 @@ export const RECORDS_FLOWS: FlowDef[] = [
       { key: "sector", target: "rc-sl-sector", advance: { on: "click" } },
       { key: "diagnosis", target: "rc-sl-dx", advance: { on: "next" } },
       { key: "issue", target: "rc-sl-issue", advance: { on: "gone" } },
-      { key: "toDocs", target: '[href$="/records/documents"]', advance: { on: "route", path: "/records/documents" }, optional: true, waitMs: 2500 },
       { key: "issued", route: "/records/documents", target: "rc-doc-first", advance: { on: "next" } },
     ],
   },
@@ -88,15 +87,15 @@ export const RECORDS_FLOWS: FlowDef[] = [
     articles: ["release-copy"],
     steps: [
       { key: "open", route: "/records/requests", target: "rc-req-open", advance: { on: "click" } },
-      { key: "progress", target: '[aria-labelledby="req-progress"]', advance: { on: "next" } },
+      { key: "progress", target: "rc-req-progress", advance: { on: "next" } },
       { key: "prepare", target: "rc-req-mark", advance: { on: "click" }, optional: true, waitMs: 2500 },
-      { key: "copy", target: '[aria-labelledby="req-copy"]', advance: { on: "next" } },
+      { key: "copy", target: "rc-req-copy", advance: { on: "next" } },
       { key: "review", target: "rc-req-mark", advance: { on: "click" }, optional: true, waitMs: 2500 },
       { key: "release", target: "rc-req-release", advance: { on: "click" } },
       { key: "via", target: "rc-rl-via", advance: { on: "click" } },
       { key: "sendTo", target: "rc-rl-to", advance: { on: "input" } },
       { key: "confirm", target: "rc-rl-save", advance: { on: "gone" } },
-      { key: "released", target: '[aria-labelledby="req-progress"]', advance: { on: "next" } },
+      { key: "released", target: "rc-req-progress", advance: { on: "next" } },
     ],
   },
 ]

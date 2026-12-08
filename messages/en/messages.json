@@ -1048,7 +1048,7 @@
         },
         "template": {
           "title": "Pick a template",
-          "text": "Pick a template, for example Appointment reminder, then press Next. WhatsApp needs an approved template to start a conversation."
+          "text": "Pick a template, for example Appointment reminder. WhatsApp needs an approved template to start a conversation."
         },
         "message": {
           "title": "Check the message",
@@ -1084,7 +1084,7 @@
         },
         "branch": {
           "title": "Branch",
-          "text": "Pick the branch it belongs to, then press Next."
+          "text": "Pick the branch it belongs to. To keep the one shown, press Next."
         },
         "who": {
           "title": "Who gets access",
@@ -1096,7 +1096,7 @@
         },
         "access": {
           "title": "How much access",
-          "text": "Pick what they can do, then press Next. It starts on Reply."
+          "text": "Pick what they can do. It starts on Reply: to keep it, press Next."
         },
         "create": {
           "title": "Create it",

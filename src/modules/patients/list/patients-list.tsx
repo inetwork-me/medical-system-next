@@ -235,7 +235,7 @@ export function PatientsList() {
           </div>
 
           {/* mobile: cards + load more */}
-          <ul className="flex flex-col md:hidden">
+          <ul data-flow="pt-rows" className="flex flex-col md:hidden">
             {rows.slice(0, mobileCount).map((p) => (
               <PatientCard key={p.id} p={p} selecting={selecting} selected={sel.has(p.id)} onLongPress={() => startSelecting(p.id)} onToggle={(on) => tapCard(p.id, on)} />
             ))}
@@ -371,6 +371,7 @@ function PatientCard({
     return (
       <li className={cn("border-b last:border-0", selected && "border-transparent")}>
         <div
+          data-flow="pt-row-check"
           role="checkbox"
           aria-checked={selected}
           aria-label={t("selectRow", { name: r.name })}
@@ -393,8 +394,9 @@ function PatientCard({
       </li>
     )
   return (
-    <li className="flex items-start gap-1 border-b last:border-0">
+    <li data-flow="pt-row-check" className="flex items-start gap-1 border-b last:border-0">
       <Link
+        data-flow="pt-row-view"
         href={patientHref(p.id)}
         {...press}
         className="flex min-w-0 flex-1 items-start gap-3 rounded-lg px-1 py-3 outline-none select-none [-webkit-touch-callout:none] focus-visible:ring-[3px] focus-visible:ring-ring/50"

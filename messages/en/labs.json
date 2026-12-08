@@ -885,7 +885,7 @@
       "steps": {
         "review": {
           "title": "Open the next order",
-          "text": "Press Review on the order. Orders with a critical value that isn't called in wait until the call is logged."
+          "text": "Open the order to review it. Orders with a critical value that isn't called in wait until the call is logged."
         },
         "results": {
           "title": "Check the results",
@@ -893,7 +893,7 @@
         },
         "validate": {
           "title": "Validate & release",
-          "text": "Press Validate & release at the top."
+          "text": "Press Validate & release."
         },
         "summary": {
           "title": "What gets released",

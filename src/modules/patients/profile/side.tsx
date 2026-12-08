@@ -222,7 +222,9 @@ export function Attention({ className }: { className?: string }) {
               <p className="text-sm font-medium">{a.title}</p>
               <p className="text-xs text-muted-foreground">{a.text}</p>
               <Button variant="link" size="sm" className="h-7 w-fit px-0" asChild>
-                <Link href={a.href}>{a.action}</Link>
+                <Link data-flow={a.key === "duplicate" ? "pt-sheet-merge" : undefined} href={a.href}>
+                  {a.action}
+                </Link>
               </Button>
             </div>
           </li>

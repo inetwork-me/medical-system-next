@@ -1564,11 +1564,11 @@
       "steps": {
         "tick1": {
           "title": "Pick a patient",
-          "text": "Tick the box next to the first patient. A bar opens with what you can do with them."
+          "text": "Tick the box next to the first patient (on a phone, press and hold their card). A bar opens with what you can do with them."
         },
         "tick2": {
           "title": "Pick another",
-          "text": "Tick a second patient."
+          "text": "Tick a second patient (on a phone, tap their card)."
         },
         "tick3": {
           "title": "And one more",
@@ -1596,7 +1596,7 @@
         },
         "all": {
           "title": "Select the page",
-          "text": "Now tick the box in the table header to pick every patient on this page."
+          "text": "Now tick the box in the table header to pick every patient on this page. On a phone, press and hold a card to pick again."
         },
         "export": {
           "title": "Export",
@@ -1628,11 +1628,11 @@
         },
         "view": {
           "title": "Open the patient",
-          "text": "Press the eye on a patient to open their summary."
+          "text": "Press the eye on a patient to open their summary. On a phone, tap their card to open the file."
         },
         "review": {
           "title": "Review & merge",
-          "text": "The Possible duplicate note names the other file. Press Review & merge."
+          "text": "The Possible duplicate note names the other file. Press Review & merge under it."
         },
         "heads": {
           "title": "Two files",

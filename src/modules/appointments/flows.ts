@@ -88,7 +88,8 @@ export const APPOINTMENTS_FLOWS: FlowDef[] = [
       { key: "room", target: "ap-ci-room", advance: { on: "input" } },
       { key: "confirm", target: "ap-ci-confirm", advance: { on: "gone" } },
       { key: "tabWaiting", target: "ap-w-tab-waiting", advance: { on: "click" }, optional: true, waitMs: 1500 },
-      { key: "waiting", target: "ap-w-col-waiting", advance: { on: "next" } },
+      // The first card (longest wait), not the whole column: on a phone the column fills the screen and the card would cover it.
+      { key: "waiting", target: '[data-flow="ap-w-col-waiting"] li:first-child', advance: { on: "next" } },
       { key: "callIn", target: "ap-w-callin", advance: { on: "click" } },
       { key: "tabWith", target: "ap-w-tab-withDoctor", advance: { on: "click" }, optional: true, waitMs: 1500 },
       { key: "finish", target: "ap-w-finish", advance: { on: "click" } },

@@ -390,7 +390,7 @@ export function RxSummary({
   ]
   if (rx.code) rows.push([t("sum.code"), <Latin key="c">{rx.code}</Latin>])
   return (
-    <section aria-labelledby="rx-sum" className="flex flex-col gap-4 rounded-xl border bg-card p-5">
+    <section aria-labelledby="rx-sum" data-flow="rc-rx-summary" className="flex flex-col gap-4 rounded-xl border bg-card p-5">
       <header className="flex flex-col gap-1">
         <h2 id="rx-sum" className="text-lg font-semibold text-foreground">
           {t("sum.title")}

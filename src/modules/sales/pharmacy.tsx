@@ -265,7 +265,7 @@ export function DispensePage() {
               </ul>
             </Card>
             </div>
-            <Card title={t("serials")} description={t("serialsSub", { n: rx.serials.scanned, total: rx.serials.total })}>
+            <Card flow="sl-dp-serials" title={t("serials")} description={t("serialsSub", { n: rx.serials.scanned, total: rx.serials.total })}>
               <Bar value={rx.serials.scanned / rx.serials.total} label={t("serials")} />
               {allScanned ? (
                 <span data-flow="sl-dp-serials-done" className="text-xs text-success">{t("serialsDone")}</span>

@@ -1555,7 +1555,7 @@
       "steps": {
         "open": {
           "title": "Open your draft",
-          "text": "Press Open on the first draft in Visit notes."
+          "text": "Open the first draft in Visit notes."
         },
         "complaint": {
           "title": "What the patient says",
@@ -1591,7 +1591,7 @@
         },
         "sign": {
           "title": "Sign note",
-          "text": "Press Sign note at the top."
+          "text": "Press Sign note."
         },
         "reviewed": {
           "title": "Allergies and medicines",
@@ -1615,7 +1615,7 @@
       "steps": {
         "open": {
           "title": "Open your draft",
-          "text": "Press Open on the first draft in Visit notes."
+          "text": "Open the first draft in Visit notes."
         },
         "rx": {
           "title": "Open the prescription",
@@ -1667,7 +1667,7 @@
       "steps": {
         "open": {
           "title": "Open your draft",
-          "text": "Press Open on the first draft in Visit notes."
+          "text": "Open the first draft in Visit notes."
         },
         "create": {
           "title": "Sick leave",
@@ -1697,13 +1697,9 @@
           "title": "Issue sick leave",
           "text": "Press Issue sick leave at the bottom. It's registered in Seha right away."
         },
-        "toDocs": {
-          "title": "See it in Documents",
-          "text": "Open Documents in the side menu. On a phone the guide takes you there."
-        },
         "issued": {
-          "title": "Here it is",
-          "text": "The sick leave is at the top with its days and Seha reference."
+          "title": "Here it is in Documents",
+          "text": "The guide opened Documents. Every document you issue is kept here; the sick leave is at the top with its days and Seha reference."
         }
       }
     },
@@ -1715,7 +1711,7 @@
       "steps": {
         "open": {
           "title": "Open the request",
-          "text": "Press Open on the request that's Preparing."
+          "text": "Open the request that's Preparing."
         },
         "progress": {
           "title": "Progress",
@@ -1735,7 +1731,7 @@
         },
         "release": {
           "title": "Release records",
-          "text": "Press Release records at the top."
+          "text": "Press Release records."
         },
         "via": {
           "title": "Send by",

@@ -1813,7 +1813,11 @@
         },
         "sign": {
           "title": "Open the signing",
-          "text": "Press Sign on the staff contract."
+          "text": "Press Sign on the staff contract. On a phone, open the staff contract instead."
+        },
+        "signPage": {
+          "title": "Sign from the contract",
+          "text": "Press Sign with Nafath."
         },
         "summary": {
           "title": "What you're signing",

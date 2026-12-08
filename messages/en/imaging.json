@@ -768,7 +768,7 @@
       "steps": {
         "open": {
           "title": "Open Check in",
-          "text": "Press Check in at the top of Today's worklist. Each patient is checked in the moment their wristband is read."
+          "text": "Press Check in, the scan button at the top of Today's worklist. Each patient is checked in the moment their wristband is read."
         },
         "mrn": {
           "title": "Scan the wristband",
@@ -800,7 +800,7 @@
         },
         "order": {
           "title": "Open the order",
-          "text": "Press the order number to open it."
+          "text": "Open her order."
         },
         "start": {
           "title": "Start the scan",
@@ -836,7 +836,7 @@
       "steps": {
         "read": {
           "title": "Open the first exam",
-          "text": "Press Read on the first exam in the list. STAT exams come first."
+          "text": "Open the first exam in the list. STAT exams come first."
         },
         "write": {
           "title": "Finish the CT chest",
@@ -928,7 +928,7 @@
         },
         "read": {
           "title": "Open the exam",
-          "text": "The banner is gone. Press Read on the exam to finish its report."
+          "text": "The banner is gone. Open the exam to finish its report."
         },
         "unblocked": {
           "title": "Ready to sign",

@@ -738,7 +738,7 @@
         },
         "group": {
           "title": "Group it",
-          "text": "In Group by, pick Payment method to see revenue by cash, card and insurance, then press Next."
+          "text": "In Group by, pick Payment method to see revenue by cash, card and insurance."
         },
         "chart": {
           "title": "Pick a chart",
@@ -794,11 +794,11 @@
         },
         "day": {
           "title": "Which day",
-          "text": "Pick the day it goes out, then press Next."
+          "text": "Pick the day it goes out. To keep the one shown, press Next."
         },
         "time": {
           "title": "What time",
-          "text": "Pick the time (Riyadh time), then press Next. It starts on 08:00."
+          "text": "Pick the time (Riyadh time). It starts on 08:00: to keep it, press Next."
         },
         "add": {
           "title": "Add someone",

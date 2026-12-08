@@ -40,7 +40,7 @@ export const SALES_FLOWS: FlowDef[] = [
       { key: "open", route: "/sales/pharmacy", target: '[data-flow="sl-rx-open"], [data-flow="sl-rx-mlist"] a', advance: { on: "route", path: "/sales/pharmacy/dispense" } },
       { key: "checked", target: "sl-dp-checked", advance: { on: "next" } },
       { key: "items", target: "sl-dp-items", advance: { on: "next" } },
-      { key: "scan", target: "sl-dp-scan", advance: { on: "open", selector: '[data-flow="sl-dp-serials-done"]' }, optional: true, waitMs: 2000 },
+      { key: "scan", target: "sl-dp-serials", advance: { on: "open", selector: '[data-flow="sl-dp-serials-done"]' }, optional: true, waitMs: 2000 },
       { key: "copay", target: "sl-dp-copay", advance: { on: "next" } },
       { key: "dispense", target: "sl-dp-dispense", advance: { on: "click" } },
       { key: "counselled", target: "sl-dd-counselled", advance: { on: "input" } },

@@ -530,7 +530,7 @@
         },
         "branch": {
           "title": "Deliver to",
-          "text": "Pick Malaz, then press Next. The order fills with that branch's items below their reorder point."
+          "text": "Pick Malaz. The order fills with that branch's items below their reorder point."
         },
         "summary": {
           "title": "What's suggested",

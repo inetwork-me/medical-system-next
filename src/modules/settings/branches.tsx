@@ -36,7 +36,7 @@ const TIMES = Array.from({ length: 37 }, (_, i) => `${String(6 + Math.floor(i / 
 const PHONE = /^(01\d{8}|05\d{8}|9200\d{5})$/
 
 /**
- * Settings · Branches: columns branch + address, hours today, modules on (n / 11), staff, status (Open, Draft), Modules
+ * Settings · Branches: columns branch + address, hours today, modules on (n / MODULE_ROWS.length + 1), staff, status (Open, Draft), Modules
  * (→ Modules per branch for that branch), Edit. Below xl a list; a row opens Edit. Header: Add branch.
  */
 export function BranchesPage() {
@@ -95,7 +95,7 @@ export function BranchesPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2.5 text-foreground tabular-nums">{hours(br)}</td>
-                  <td className="px-3 py-2.5 text-foreground tabular-nums">{l(`${modulesOn(modules[br.key])} / 11`)}</td>
+                  <td className="px-3 py-2.5 text-foreground tabular-nums">{l(`${modulesOn(modules[br.key])} / ${MODULE_ROWS.length + 1}`)}</td>
                   <td className="px-3 py-2.5 text-foreground tabular-nums">{staff(br.key)}</td>
                   <td className="px-3 py-2.5">{badge(br)}</td>
                   <td className="px-4 py-2.5">

@@ -167,10 +167,10 @@ export function LiveLeaveBoard() {
                     </div>
                     <div className="flex flex-col text-xs @2xl/req:w-56">
                       <span className="font-medium">
-                        {moving && l.cover ? t("cover", { name: name(l.cover) }) : l.move === "spread" ? t("cover", { name: t("spread") }) : t("noCover")}
+                        {moving && l.cover ? t("cover", { name: name(l.cover) }) : l.move === "spread" ? t("cover", { name: t("spread") }) : t("noCoverLive")}
                       </span>
                       <span className="text-warning-soft-foreground tabular-nums">
-                        {moving || l.move === "spread" ? t("toMove", { n: l.bookings_count }) : t("toCancel", { n: l.bookings_count })}
+                        {moving || l.move === "spread" ? t("toMove", { n: l.bookings_count }) : t("toDecide", { n: l.bookings_count })}
                       </span>
                     </div>
                     {canApprove && (
@@ -386,7 +386,7 @@ function LiveReviewDialog({ leave: l, src, onOpenChange, onOutcome }: { leave: A
       <div className="flex flex-col gap-1.5">
         <p className="flex items-start gap-2.5 rounded-lg bg-info-soft p-3 text-xs text-info-soft-foreground">
           <Icon name="info-circle" size={16} className="mt-px shrink-0" />
-          <span>{moving ? t("info", { n: l.bookings_count, cover: coverShort || t("spreadShort") }) : t("infoCancel", { n: l.bookings_count })}</span>
+          <span>{moving ? t("info", { n: l.bookings_count, cover: coverShort || t("spreadShort") }) : t("infoDecide", { n: l.bookings_count })}</span>
         </p>
         <p className="text-xs text-muted-foreground">
           {t("moveLabel")}: {na("notAvailable")}

@@ -1094,5 +1094,155 @@
     "saved": "Home visits saved",
     "savedOn": "{branch} · up to {km} km · {n, plural, one {# fee band} other {# fee bands}}",
     "savedOff": "{branch} · off. Visit type shows In person · Telehealth there."
+  },
+  "flows": {
+    "invite": {
+      "title": "Invite a user and give a role",
+      "summary": "Send a new colleague an invite with their role, branch and clinic.",
+      "role": "Admin",
+      "done": "The invite went by SMS and email and expires in 7 days. They're listed as Invited until they sign in, and their role decides what they see from the first sign-in.",
+      "steps": {
+        "open": {
+          "title": "Invite user",
+          "text": "Press Invite user."
+        },
+        "name": {
+          "title": "Name",
+          "text": "Type their full name, first and last."
+        },
+        "mobile": {
+          "title": "Mobile",
+          "text": "Type their mobile, starting 05, for example 0551234567."
+        },
+        "email": {
+          "title": "Work email",
+          "text": "Type their work email, for example name@alnoor.sa."
+        },
+        "role": {
+          "title": "Role",
+          "text": "Pick their role. It decides what they can see and do."
+        },
+        "branch": {
+          "title": "Branches",
+          "text": "Pick the branch they work at, or All branches."
+        },
+        "clinic": {
+          "title": "Clinic",
+          "text": "Pick a clinic if they work in one, then press Next."
+        },
+        "send": {
+          "title": "Send invite",
+          "text": "Press Send invite at the bottom."
+        },
+        "invited": {
+          "title": "Find them",
+          "text": "Press Invited to list people who haven't signed in yet."
+        },
+        "result": {
+          "title": "Invited",
+          "text": "Your new colleague is on the list as Invited. Press Resend if the invite doesn't reach them."
+        }
+      }
+    },
+    "role": {
+      "title": "Change what a role can do",
+      "summary": "Give a role one more permission, save it, and see it on the role.",
+      "role": "Admin",
+      "done": "Reception can now export patient lists in every branch. It applies to each person at their next sign-in, and the change is in the audit log.",
+      "steps": {
+        "role": {
+          "title": "Reception is open",
+          "text": "This guide changes Reception. To change another role, pick it here, then press Next."
+        },
+        "row": {
+          "title": "Open Patients",
+          "text": "Press Patients to change what Reception can do there."
+        },
+        "cell": {
+          "title": "Turn on Export",
+          "text": "Set Export to All branches. In the table, one press gives all branches and the next makes it own branch only."
+        },
+        "sheetDone": {
+          "title": "Done",
+          "text": "Press Done at the bottom."
+        },
+        "save": {
+          "title": "Save the role",
+          "text": "Press Save role."
+        },
+        "result": {
+          "title": "Saved",
+          "text": "Patients now has Export for Reception. People in the role get it at their next sign-in."
+        }
+      }
+    },
+    "moduleOff": {
+      "title": "Turn a module off for a branch",
+      "summary": "Switch Physiotherapy off at Jeddah, see where its work goes, then switch it back on.",
+      "role": "Admin",
+      "done": "Physiotherapy is back on at Jeddah. While it was off, its menu was hidden at Jeddah only and its links went to the patient file. Both changes are in the audit log.",
+      "steps": {
+        "branch": {
+          "title": "Pick the branch",
+          "text": "Press Jeddah."
+        },
+        "switch": {
+          "title": "Switch it off",
+          "text": "Press the switch on the Physiotherapy row."
+        },
+        "what": {
+          "title": "What happens",
+          "text": "Read where its work goes and what patient files keep. Nothing breaks: links point to the replacement."
+        },
+        "when": {
+          "title": "When",
+          "text": "Pick Now. Tonight waits until 23:00 so open work can finish."
+        },
+        "confirm": {
+          "title": "Turn it off",
+          "text": "Press Turn off at the bottom."
+        },
+        "off": {
+          "title": "Off at this branch",
+          "text": "Physiotherapy shows Off · not offered here, at Jeddah only. Other branches keep it."
+        },
+        "backOn": {
+          "title": "Turn it back on",
+          "text": "Press the switch again to turn Physiotherapy back on at Jeddah."
+        }
+      }
+    },
+    "zatca": {
+      "title": "Renew the ZATCA certificate",
+      "summary": "Renew a branch's e-invoicing certificate before it runs out, with the code from the Fatoora portal.",
+      "role": "Admin",
+      "done": "The certificate is renewed for another year. Invoices kept going to ZATCA while it renewed, and the renewal is in the audit log.",
+      "steps": {
+        "open": {
+          "title": "Open ZATCA",
+          "text": "Press Manage on the ZATCA · Fatoora card."
+        },
+        "units": {
+          "title": "Invoicing units",
+          "text": "Each branch's unit and when its certificate runs out. Renew now means it's close."
+        },
+        "renew": {
+          "title": "Renew it",
+          "text": "Press the Renew … certificate button under the list."
+        },
+        "otp": {
+          "title": "Code from the Fatoora portal",
+          "text": "Type the 6-digit code from the Fatoora portal. It's valid for 1 hour."
+        },
+        "confirm": {
+          "title": "Renew",
+          "text": "Press Renew at the bottom."
+        },
+        "result": {
+          "title": "Renewed",
+          "text": "The unit shows OK with its new date."
+        }
+      }
+    }
   }
 }

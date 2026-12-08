@@ -716,5 +716,171 @@
     "portalDown": "The portal didn't answer",
     "portalDownText": "Nothing was sent. Try again.",
     "explainFirst": "{n, plural, =1 {Explain the warning on the return before signing off.} =2 {Explain both warnings on the return before signing off.} other {Explain the # warnings on the return before signing off.}}"
+  },
+  "flows": {
+    "build": {
+      "title": "Build your own report",
+      "summary": "Pick the data, what to show and how to group it, check the preview, then save it to the library.",
+      "role": "Manager",
+      "done": "Your report is saved in the library under its folder, and the people you chose can see it. It refreshes every time it's opened.",
+      "steps": {
+        "open": {
+          "title": "Start a new report",
+          "text": "Press New report."
+        },
+        "source": {
+          "title": "Pick the data",
+          "text": "Under 1. Data, choose Invoices and payments."
+        },
+        "show": {
+          "title": "What to show",
+          "text": "Show is set to Revenue. Keep it or pick another figure, then press Next."
+        },
+        "group": {
+          "title": "Group it",
+          "text": "In Group by, pick Payment method to see revenue by cash, card and insurance, then press Next."
+        },
+        "chart": {
+          "title": "Pick a chart",
+          "text": "Under 4. Chart, choose Bars, Line or Table only."
+        },
+        "preview": {
+          "title": "Check the preview",
+          "text": "The preview updates as you change the steps. Only your branches go in, and patient names never show."
+        },
+        "run": {
+          "title": "Run it",
+          "text": "Press Run to get the latest numbers."
+        },
+        "save": {
+          "title": "Save it",
+          "text": "Press Save report."
+        },
+        "name": {
+          "title": "Name it",
+          "text": "The name is filled in for you. Change it if you like, then press Next."
+        },
+        "who": {
+          "title": "Who can see it",
+          "text": "Under Who can see it, pick Only me, My team or Everyone with reports."
+        },
+        "confirm": {
+          "title": "Save",
+          "text": "Press Save at the bottom."
+        },
+        "result": {
+          "title": "Your report",
+          "text": "This is your saved report. It's in the library now, and you can schedule or share it from here."
+        }
+      }
+    },
+    "schedule": {
+      "title": "Send a report on a schedule",
+      "summary": "Pick a report, how often and when it goes, who gets it and in which format.",
+      "role": "Manager",
+      "done": "The schedule is saved at the top of the list with its next send. Everyone on it gets the report by email, and every send is logged.",
+      "steps": {
+        "open": {
+          "title": "New schedule",
+          "text": "Press New schedule."
+        },
+        "report": {
+          "title": "Which report",
+          "text": "Pick the report to send. Only reports that aren't scheduled yet are listed."
+        },
+        "freq": {
+          "title": "How often",
+          "text": "Under Send, pick Every day, Every week or Every month."
+        },
+        "day": {
+          "title": "Which day",
+          "text": "Pick the day it goes out, then press Next."
+        },
+        "time": {
+          "title": "What time",
+          "text": "Pick the time (Riyadh time), then press Next. It starts on 08:00."
+        },
+        "add": {
+          "title": "Add someone",
+          "text": "Under Add someone, type a name, for example Abeer."
+        },
+        "pick": {
+          "title": "Pick them",
+          "text": "Press their name in the list. They join the people above."
+        },
+        "as": {
+          "title": "PDF or Excel",
+          "text": "Under As, pick PDF or Excel."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save schedule at the bottom."
+        },
+        "result": {
+          "title": "It's on the list",
+          "text": "Your schedule is at the top with when it goes next. Press Send now to try it, or Edit to change it."
+        }
+      }
+    },
+    "mohReturn": {
+      "title": "Submit the MOH monthly return",
+      "summary": "Explain the warnings, sign off with your PIN and submit to the MOH portal.",
+      "role": "Medical director",
+      "done": "Submitted to MOH. The reference is saved with the return and in its history, and the submission is logged.",
+      "steps": {
+        "open": {
+          "title": "Open the return",
+          "text": "Press Monthly statistics, the MOH return for last month."
+        },
+        "checks": {
+          "title": "Read the checks",
+          "text": "Every warning needs a fix or a note before you can sign off. A fix button opens the records in their module."
+        },
+        "addNote": {
+          "title": "Explain the first warning",
+          "text": "Press Add a note on the first warning."
+        },
+        "note": {
+          "title": "Write the note",
+          "text": "Say why the number is right, for example a new dental chair this month. Press Next when you're done."
+        },
+        "saveNote": {
+          "title": "Save the note",
+          "text": "Press Add note. It goes with the return."
+        },
+        "addNote2": {
+          "title": "Explain the next warning",
+          "text": "Press Add a note on the next warning."
+        },
+        "note2": {
+          "title": "Write the note",
+          "text": "Say why, then press Next."
+        },
+        "saveNote2": {
+          "title": "Save the note",
+          "text": "Press Add note."
+        },
+        "signOff": {
+          "title": "Sign off",
+          "text": "Press Sign off and submit at the top."
+        },
+        "check": {
+          "title": "Confirm you checked",
+          "text": "Tick the box to say you checked the numbers and the warnings."
+        },
+        "pin": {
+          "title": "Your signing PIN",
+          "text": "Type your 4-digit signing PIN."
+        },
+        "submit": {
+          "title": "Submit",
+          "text": "Press Submit to MOH at the bottom. The portal sends back a reference."
+        },
+        "result": {
+          "title": "Submitted",
+          "text": "The return shows as submitted, with the date and the MOH reference."
+        }
+      }
+    }
   }
 }

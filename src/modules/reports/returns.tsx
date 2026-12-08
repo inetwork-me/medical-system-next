@@ -154,6 +154,8 @@ export function ReturnsList() {
   const role = useRepRole()
   const download = useReturnDownload()
   const [submit, setSubmit] = React.useState<ReturnView | null>(null)
+  // The MOH monthly return still to send (the guided workflow opens it).
+  const moh = list.find((r) => r.authority === "MOH" && r.state !== "submitted")?.id
   const dueLine = (r: ReturnView) => {
     const d = due(r)
     return r.state === "submitted" || !d.soon ? t("dueLine", { date: d.text }) : t("dueTomorrow")
@@ -219,7 +221,7 @@ export function ReturnsList() {
               return (
                 <tr key={r.id} className={cn("border-t", d.soon && "bg-warning-soft/50")}>
                   <td className="px-2 py-3 ps-4">
-                    <Link href={returnHref(r.id)} className="rounded-sm text-foreground outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                    <Link href={returnHref(r.id)} data-flow={r.id === moh ? "rp-ret-moh" : undefined} className="rounded-sm text-foreground outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
                       {b(r.name)}
                     </Link>
                   </td>
@@ -243,7 +245,7 @@ export function ReturnsList() {
           const s = status(r)
           return (
             <li key={r.id} className="border-b last:border-b-0">
-              <Link href={returnHref(r.id)} className="flex items-start gap-3 rounded-sm py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+              <Link href={returnHref(r.id)} data-flow={r.id === moh ? "rp-ret-moh" : undefined} className="flex items-start gap-3 rounded-sm py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                 <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
                   <Icon name="document-text" size={20} />
                 </span>
@@ -351,7 +353,7 @@ export function ReturnChecks({ r }: { r: ReturnView }) {
     toast.success(t("noteToast"), { description: t("noteToastText") })
   }
   return (
-    <section aria-labelledby="ret-checks" className="@container/ck flex flex-col gap-4 rounded-xl border bg-card p-5">
+    <section data-flow="rp-ret-checks" aria-labelledby="ret-checks" className="@container/ck flex flex-col gap-4 rounded-xl border bg-card p-5">
       <header className="flex flex-col gap-1">
         <h2 id="ret-checks" className="text-lg font-semibold text-foreground">
           {t("title")}
@@ -385,7 +387,7 @@ export function ReturnChecks({ r }: { r: ReturnView }) {
                         </Button>
                       )}
                       {c.explain && (
-                        <Button size="sm" variant="outline" className="bg-card" onClick={() => open(c.id)}>
+                        <Button size="sm" variant="outline" className="bg-card" data-flow={note ? undefined : "rp-note-add"} onClick={() => open(c.id)}>
                           {note ? t("editNote") : t("addNote")}
                         </Button>
                       )}
@@ -395,10 +397,10 @@ export function ReturnChecks({ r }: { r: ReturnView }) {
                 {editing === c.id && (
                   <div className="flex flex-col gap-2 ps-6">
                     <Field label={t("noteLabel", { check: checkText(c) })} error={tried && !text.trim() ? t("noteError") : undefined}>
-                      {(fp) => <Textarea {...fp} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("notePlaceholder")} className="min-h-[72px] text-foreground" maxLength={400} autoFocus />}
+                      {(fp) => <Textarea {...fp} data-flow="rp-note" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("notePlaceholder")} className="min-h-[72px] text-foreground" maxLength={400} autoFocus />}
                     </Field>
                     <span className="flex gap-2">
-                      <Button size="sm" onClick={() => save(c.id)}>
+                      <Button size="sm" data-flow="rp-note-save" onClick={() => save(c.id)}>
                         {t("save")}
                       </Button>
                       <Button size="sm" variant="outline" className="bg-card" onClick={() => setEditing(null)}>
@@ -540,7 +542,7 @@ export function ReturnPage() {
         {t("download")}
       </Button>
       {r.state !== "submitted" && (
-        <Button onClick={() => setOpen(true)} disabled={!signable || !may}>
+        <Button data-flow="rp-sign" onClick={() => setOpen(true)} disabled={!signable || !may}>
           <Icon name="send-2" size={20} />
           {t("signOff")}
         </Button>
@@ -577,9 +579,11 @@ export function ReturnPage() {
       <PageContainer className="@container/rr">
         <PageHeader actions={actions} />
         {r.state === "submitted" && r.submitted && (
-          <Strip tone="success" icon="tick-circle">
-            {t("done", { date: dates.dayMonth(r.submitted.at.slice(0, 10)), ref: nb(r.submitted.ref) })}
-          </Strip>
+          <div data-flow="rp-ret-done">
+            <Strip tone="success" icon="tick-circle">
+              {t("done", { date: dates.dayMonth(r.submitted.at.slice(0, 10)), ref: nb(r.submitted.ref) })}
+            </Strip>
+          </div>
         )}
         {signable && !may && (
           <Strip tone="info" icon="info-circle">

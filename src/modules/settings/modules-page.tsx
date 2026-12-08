@@ -117,14 +117,16 @@ export function ModulesPage() {
       }
     >
       <SetCard title={t("pageTitles.modules")} sub={t("mods.sub")}>
-        <Segmented
-          size="sm"
-          value={branch}
-          onValueChange={pick}
-          options={x.branches.map((y) => ({ value: y.key, label: x.b(y.name) }))}
-          aria-label={t("mods.branch")}
-          className="max-md:w-full md:w-fit"
-        />
+        <div data-flow="se-mod-branch">
+          <Segmented
+            size="sm"
+            value={branch}
+            onValueChange={pick}
+            options={x.branches.map((y) => ({ value: y.key, label: x.b(y.name) }))}
+            aria-label={t("mods.branch")}
+            className="max-md:w-full md:w-fit"
+          />
+        </div>
         <Note icon="shield-tick">{t("mods.rule")}</Note>
         <ul className="flex flex-col divide-y rounded-lg border">
           {ROWS.map((id) => {
@@ -137,7 +139,7 @@ export function ModulesPage() {
             const items = OPEN_ITEMS[branch]?.[id] ?? 0
             const showTabs = !!m && on && !locked && tabs.length > 1 && (open[m.id] ?? tabsOn.length < tabs.length)
             return (
-              <li key={id} className={cn("flex flex-col gap-3 px-4 py-3", !on && "bg-muted/40")}>
+              <li key={id} data-flow={`se-mod-row-${id}`} className={cn("flex flex-col gap-3 px-4 py-3", !on && "bg-muted/40")}>
                 <div className="flex items-center gap-3">
                   <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-md", on ? "bg-accent text-primary" : "bg-muted text-muted-foreground")}>
                     <Icon name={x.icon(id)} size={20} />
@@ -185,6 +187,7 @@ export function ModulesPage() {
                   </div>
                   {locked && <Icon name="lock" size={18} className="shrink-0 text-muted-foreground" label={t("mods.alwaysOn")} />}
                   <Switch
+                    data-flow={`se-mod-${id}`}
                     checked={on && !sched}
                     disabled={locked || !edit}
                     aria-label={t("mods.switch", { module: x.name(id), branch: bn })}
@@ -305,7 +308,11 @@ function TurnOffDialog({ branch, id, onOpenChange }: { branch: BranchKey; id: Ro
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={go}>{t("turnOff.confirm")}</Button>}
+      primary={
+        <Button data-flow="se-off-confirm" onClick={go}>
+          {t("turnOff.confirm")}
+        </Button>
+      }
     >
       {tried && error && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <KvRows
@@ -316,7 +323,7 @@ function TurnOffDialog({ branch, id, onOpenChange }: { branch: BranchKey; id: Ro
           [id === "lab" ? t("turnOff.openOrders") : t("turnOff.openItems"), items > 0 ? t("turnOff.itemsValue", { n: items }) : t("turnOff.none"), items > 0 ? "warning" : undefined],
         ]}
       />
-      <ul className="flex flex-col gap-2 rounded-[10px] bg-muted/70 p-3 text-xs text-foreground">
+      <ul data-flow="se-off-what" className="flex flex-col gap-2 rounded-[10px] bg-muted/70 p-3 text-xs text-foreground">
         {lines.map(([ic, text]) => (
           <li key={ic} className="flex items-start gap-2">
             <Icon name={ic} size={16} className="mt-px shrink-0 text-primary" />
@@ -330,15 +337,17 @@ function TurnOffDialog({ branch, id, onOpenChange }: { branch: BranchKey; id: Ro
       </ul>
       <Field label={t("turnOff.when")} required error={tried ? error : undefined}>
         {(c) => (
-          <Segmented<When>
-            {...c}
-            value={when}
-            onValueChange={setWhen}
-            options={[
-              { value: "tonight", label: t("turnOff.tonight", { time: x.l(TONIGHT) }) },
-              { value: "now", label: t("turnOff.now") },
-            ]}
-          />
+          <div data-flow="se-off-when">
+            <Segmented<When>
+              {...c}
+              value={when}
+              onValueChange={setWhen}
+              options={[
+                { value: "tonight", label: t("turnOff.tonight", { time: x.l(TONIGHT) }) },
+                { value: "now", label: t("turnOff.now") },
+              ]}
+            />
+          </div>
         )}
       </Field>
     </ResponsiveDialog>

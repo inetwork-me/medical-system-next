@@ -123,7 +123,7 @@ export function BuilderSteps({
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <StepCard id="rb-data" title={t("step.data")}>
-        <RadioGroupPrimitive.Root value={cfg.source} onValueChange={(v) => onChange(withSource(cfg, v as BuilderCfg["source"]))} aria-label={t("dataLabel")} className="flex flex-col gap-3">
+        <RadioGroupPrimitive.Root data-flow="rp-b-source" value={cfg.source} onValueChange={(v) => onChange(withSource(cfg, v as BuilderCfg["source"]))} aria-label={t("dataLabel")} className="flex flex-col gap-3">
           {BUILDER_SOURCES.map((s) => (
             <RadioGroupPrimitive.Item
               key={s}
@@ -143,7 +143,7 @@ export function BuilderSteps({
         <Field label={t("show")} required>
           {(fp) => (
             <Select value={cfg.measure} onValueChange={(v) => onChange({ ...cfg, measure: v as MeasureId })}>
-              <SelectTrigger {...fp} className="w-full">
+              <SelectTrigger {...fp} data-flow="rp-b-show" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -159,7 +159,7 @@ export function BuilderSteps({
         <Field label={t("groupBy")} required>
           {(fp) => (
             <Select value={cfg.groupBy} onValueChange={(v) => onChange({ ...cfg, groupBy: v as GroupBy, thenBy: cfg.thenBy === v ? "none" : cfg.thenBy })}>
-              <SelectTrigger {...fp} className="w-full">
+              <SelectTrigger {...fp} data-flow="rp-b-group" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -245,7 +245,7 @@ export function BuilderSteps({
       </StepCard>
 
       <StepCard id="rb-chart" title={t("step.chart")}>
-        <div className="flex flex-col gap-1.5">
+        <div data-flow="rp-b-chart" className="flex flex-col gap-1.5">
           <span id="rb-chart-type" className="text-xs font-medium text-foreground">
             {t("chartType")}
           </span>
@@ -376,7 +376,7 @@ export function BuilderPreview({ cfg, rows, table, name, dirty, busy }: { cfg: B
   const x = useBuilderText()
   const label = t("chartLabel", { measure: b(MEASURES[cfg.measure].name), group: x.group(cfg.groupBy) })
   return (
-    <section aria-labelledby="rb-preview" aria-busy={busy || undefined} className="@container/pv flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-5">
+    <section data-flow="rp-b-preview" aria-labelledby="rb-preview" aria-busy={busy || undefined} className="@container/pv flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-5">
       <header className="flex flex-col gap-1">
         <h2 id="rb-preview" className="text-lg font-semibold text-foreground">
           {t("title")}
@@ -475,13 +475,13 @@ export function BuilderPage() {
   const title = editing ? b(editing.name) : t("newTitle")
 
   const runButton = (
-    <Button variant="outline" onClick={run} disabled={busy}>
+    <Button data-flow="rp-b-run" variant="outline" onClick={run} disabled={busy}>
       <Icon name="play" size={20} />
       {busy ? t("running") : t("run")}
     </Button>
   )
   const saveButton = (
-    <Button onClick={() => setDlg("save")}>
+    <Button data-flow="rp-b-save" onClick={() => setDlg("save")}>
       <Icon name="tick-circle" size={20} />
       {t("save")}
     </Button>

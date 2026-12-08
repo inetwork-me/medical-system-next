@@ -157,7 +157,7 @@ export function ReportViewer({ report: r }: { report: SavedReport }) {
           </span>
         </div>
       )}
-      <section aria-labelledby="rv-chart" className="flex flex-col gap-4 rounded-xl border bg-card p-5">
+      <section data-flow="rp-report-chart" aria-labelledby="rv-chart" className="flex flex-col gap-4 rounded-xl border bg-card p-5">
         <header className="flex flex-col gap-1">
           <h2 id="rv-chart" className="text-lg font-semibold text-foreground">
             {t("chartTitle", { measure: b(m.name), group: t(`group.${r.groupBy}`) })}

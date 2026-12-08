@@ -143,11 +143,11 @@ function PtRow({ th, selected, onSelect, href, flush }: { th: PatientThread; sel
     selected ? "bg-accent" : !flush && "hover:bg-muted/50"
   )
   return href ? (
-    <Link href={href} className={cls}>
+    <Link href={href} data-flow="ms-pt-row" className={cls}>
       {body}
     </Link>
   ) : (
-    <button type="button" onClick={onSelect} className={cls} aria-current={selected || undefined}>
+    <button type="button" data-flow="ms-pt-row" onClick={onSelect} className={cls} aria-current={selected || undefined}>
       {body}
     </button>
   )
@@ -191,17 +191,19 @@ function ListHead({ s, onNew }: { s: ReturnType<typeof useList>; onNew: () => vo
         <Icon name="search-normal-1" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
         <Input type="search" value={s.q} onChange={(e) => s.setQ(e.target.value)} placeholder={t("pm.search")} aria-label={t("pm.search")} className="ps-9" />
       </div>
-      <Segmented
-        size="sm"
-        className="w-full"
-        value={s.filter}
-        onValueChange={s.setFilter}
-        options={[
-          { value: "all", label: t("pm.all") },
-          { value: "replies", label: t("pm.replies", { n: s.counts.replies }) },
-          { value: "failed", label: t("pm.failed", { n: s.counts.failed }) },
-        ]}
-      />
+      <div data-flow="ms-pt-filter">
+        <Segmented
+          size="sm"
+          className="w-full"
+          value={s.filter}
+          onValueChange={s.setFilter}
+          options={[
+            { value: "all", label: t("pm.all") },
+            { value: "replies", label: t("pm.replies", { n: s.counts.replies }) },
+            { value: "failed", label: t("pm.failed", { n: s.counts.failed }) },
+          ]}
+        />
+      </div>
     </>
   )
 }
@@ -213,7 +215,7 @@ export function PatientActions() {
   return (
     <>
       {/* Primary first (v12.5): the header group puts the first button at the right in both languages. */}
-      <Button onClick={() => setOpen(true)}>
+      <Button data-flow="ms-message-patient" onClick={() => setOpen(true)}>
         <Icon name="add" size={18} />
         {t("actions.messagePatient")}
       </Button>
@@ -346,7 +348,7 @@ export function PatientPane({ th, fill, head = true }: { th: PatientThread; fill
           )}
         </div>
       )}
-      <div ref={scroller} className={cn("flex flex-col gap-3", fill && "min-h-0 flex-1 overflow-y-auto")}>
+      <div ref={scroller} data-flow="ms-pt-thread" className={cn("flex flex-col gap-3", fill && "min-h-0 flex-1 overflow-y-auto")}>
         {th.messages.map((m, i) => (
           <React.Fragment key={m.id}>
             {days[i] && (
@@ -393,7 +395,7 @@ export function PatientPane({ th, fill, head = true }: { th: PatientThread; fill
           </div>
         )}
       </div>
-      <div className="flex flex-wrap gap-1.5">
+      <div data-flow="ms-pt-chips" className="flex flex-wrap gap-1.5">
         {CHIPS.map((id) => (
           <button
             key={id}
@@ -411,6 +413,7 @@ export function PatientPane({ th, fill, head = true }: { th: PatientThread; fill
       <div className="flex flex-col gap-1.5">
         <div className={cn("flex items-center gap-2 rounded-[10px] border bg-card py-2 ps-3 pe-2", error ? "border-destructive" : "border-input")}>
           <input
+            data-flow="ms-pt-text"
             value={text}
             onChange={(e) => {
               setText(e.target.value)
@@ -427,7 +430,7 @@ export function PatientPane({ th, fill, head = true }: { th: PatientThread; fill
             aria-invalid={!!error || undefined}
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
-          <Button size="sm" onClick={() => void go()} disabled={busy}>
+          <Button size="sm" data-flow="ms-pt-send" onClick={() => void go()} disabled={busy}>
             <Icon name="send-2" size={18} />
             {busy ? t("pm.sending") : t("actions.send")}
           </Button>

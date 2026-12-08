@@ -9,7 +9,7 @@ import { isTabEnabled } from "@/lib/modules"
 import { Icon } from "@/components/ds/icon"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
-import { SMS_ACCOUNT } from "./data"
+import { MAILBOXES, SMS_ACCOUNT } from "./data"
 import { useAccessText } from "./access-text"
 import { ConnectDialog, NewSharedDialog, PersonalDialog } from "./accounts-dialogs"
 import { mailboxHref, templatesHref } from "./href"
@@ -26,7 +26,7 @@ export function AccountsActions({ open }: { open: (d: Dialog) => void }) {
   const { t } = useAccessText()
   return (
     <>
-      <Button variant="outline" onClick={() => open({ kind: "newShared" })}>
+      <Button variant="outline" data-flow="ms-new-shared" onClick={() => open({ kind: "newShared" })}>
         <Icon name="add" size={18} />
         {t("actions.newShared")}
       </Button>
@@ -198,6 +198,8 @@ function SharedBoxes({ onNew }: { onNew: () => void }) {
   const members = useMemberships()
   const threads = useThreads()
   const rows = boxes.map((m) => ({ m, people: peopleIn(m, members), unread: unreadIn(m, threads), managed: levelIn(m, me, members) === "manage" }))
+  // The mailbox created last in this session: marked so people (and the guide) find it.
+  const fresh = boxes.filter((m) => !MAILBOXES.some((x) => x.id === m.id)).at(-1)?.id
   return (
     <MsgCard
       title={t("accounts.shared")}
@@ -224,7 +226,7 @@ function SharedBoxes({ onNew }: { onNew: () => void }) {
           </thead>
           <tbody>
             {rows.map(({ m, people, unread, managed }) => (
-              <tr key={m.id} className="border-t">
+              <tr key={m.id} data-flow={m.id === fresh ? "ms-new-box" : undefined} className={cn("border-t", m.id === fresh && "bg-accent/50")}>
                 <td className="px-4 py-3">
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <span className="break-all text-foreground">{l(m.address)}</span>
@@ -248,7 +250,7 @@ function SharedBoxes({ onNew }: { onNew: () => void }) {
       </div>
       <ul className="flex flex-col md:hidden">
         {rows.map(({ m, people }) => (
-          <li key={m.id} className="border-b last:border-b-0">
+          <li key={m.id} data-flow={m.id === fresh ? "ms-new-box" : undefined} className={cn("border-b last:border-b-0", m.id === fresh && "bg-accent/50")}>
             <Link href={mailboxHref(m.id)} className="flex items-center gap-3 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
               <IconTile icon="direct-inbox" size={36} />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">

@@ -93,7 +93,7 @@ export function SubmitReturnDialog({
         </Button>
       }
       primary={
-        <Button onClick={submit} disabled={busy}>
+        <Button data-flow="rp-sub-send" onClick={submit} disabled={busy}>
           {busy ? t("submitting") : t(`to.${r.authority}`)}
         </Button>
       }
@@ -130,7 +130,7 @@ export function SubmitReturnDialog({
       </dl>
       <div className="flex flex-col gap-1">
         <label htmlFor={`${id}-c`} className="flex cursor-pointer items-center gap-2 text-sm">
-          <Checkbox id={`${id}-c`} checked={checked} onCheckedChange={(v) => setChecked(v === true)} aria-invalid={tried && !checked ? true : undefined} />
+          <Checkbox data-flow="rp-sub-check" id={`${id}-c`} checked={checked} onCheckedChange={(v) => setChecked(v === true)} aria-invalid={tried && !checked ? true : undefined} />
           {t("confirm", { n: warnings })}
         </label>
         {tried && !checked && <p className="text-xs text-destructive">{t("confirmError")}</p>}
@@ -139,6 +139,7 @@ export function SubmitReturnDialog({
         {(fp) => (
           <Input
             {...fp}
+            data-flow="rp-sub-pin"
             type="password"
             inputMode="numeric"
             autoComplete="one-time-code"

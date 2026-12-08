@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
+import { cn } from "@/lib/utils"
 import { useDates } from "@/i18n/dates"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
@@ -13,7 +14,8 @@ import { REP_NOW, REP_TODAY, addDays, nextSend, type Schedule } from "./data"
 import { useB } from "./parts"
 import { repCan } from "./roles"
 import { ScheduleDialog } from "./schedule-dialog"
-import { logSend, useRepRole, useSchedules } from "./store"
+import { SCHEDULES } from "./schedules-data"
+import { logSend, useRepRole, useSavedSchedules, useSchedules } from "./store"
 
 /** "Every Sunday · 08:00" / "Every day · 07:00" / "1st of the month · 09:00" / "Every 3 months" (Riyadh time). */
 export function useWhenText() {
@@ -73,6 +75,9 @@ export function SchedulesList() {
   const t = useTranslations("reports.schedules")
   const b = useB()
   const list = useSchedules()
+  // The schedule saved last in this session (not one of the stored six): marked so people (and the guide) find it.
+  const last = useSavedSchedules()[0]
+  const fresh = last && !SCHEDULES.some((y) => y.id === last.id) ? last.id : undefined
   const when = useWhenText()
   const next = useNextText()
   const role = useRepRole()
@@ -141,7 +146,7 @@ export function SchedulesList() {
               </thead>
               <tbody>
                 {list.map((s) => (
-                  <tr key={s.id} className="border-t">
+                  <tr key={s.id} data-flow={s.id === fresh ? "rp-sch-new" : undefined} className={cn("border-t", s.id === fresh && "bg-accent/50")}>
                     <td className="truncate px-2 py-3 ps-4 text-foreground">{b(s.targetName)}</td>
                     <td className="px-2 py-3 text-muted-foreground">
                       <bdi>{when(s)}</bdi>
@@ -159,7 +164,7 @@ export function SchedulesList() {
           </div>
           <ul className="flex flex-col @4xl/sc:hidden">
             {list.map((s) => (
-              <li key={s.id} className="flex items-start gap-3 border-b py-3 last:border-b-0">
+              <li key={s.id} data-flow={s.id === fresh ? "rp-sch-new" : undefined} className={cn("flex items-start gap-3 border-b py-3 last:border-b-0", s.id === fresh && "bg-accent/50")}>
                 <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
                   <Icon name="send-2" size={20} />
                 </span>

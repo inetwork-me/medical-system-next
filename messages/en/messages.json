@@ -986,5 +986,127 @@
     "note": "The branch footer is added under it on outside mail.",
     "err": "Write the signature in {lang}",
     "strip": "Check both languages."
+  },
+  "flows": {
+    "reply": {
+      "title": "Reply to a patient",
+      "summary": "Find the patients who wrote back, read their message and answer by WhatsApp or SMS.",
+      "role": "Reception",
+      "done": "Your reply is in the conversation with how it was delivered. If WhatsApp doesn't reach them, it goes by SMS when they agreed to that.",
+      "steps": {
+        "replies": {
+          "title": "Show replies",
+          "text": "Press Replies to list the patients who wrote back."
+        },
+        "thread": {
+          "title": "Open a conversation",
+          "text": "Press a patient in the list."
+        },
+        "read": {
+          "title": "Read what they said",
+          "text": "The whole conversation is here, with how each of your messages was delivered."
+        },
+        "chip": {
+          "title": "Use a ready reply",
+          "text": "Press a ready reply such as Directions. It fills the message, and you can still change it."
+        },
+        "text": {
+          "title": "Check the message",
+          "text": "Change the text if you need to, then press Next. Results and diagnoses never go by message."
+        },
+        "send": {
+          "title": "Send it",
+          "text": "Press Send."
+        },
+        "sent": {
+          "title": "Sent",
+          "text": "Your reply is at the end of the conversation, with when it went and whether it was delivered."
+        }
+      }
+    },
+    "whatsapp": {
+      "title": "Message a patient on WhatsApp",
+      "summary": "Start a new message to a patient with a ready template, by WhatsApp or SMS.",
+      "role": "Reception or marketing",
+      "done": "The message went to the patient and their conversation opened. If WhatsApp fails it goes by SMS when they agreed, and every message stays in the conversation.",
+      "steps": {
+        "open": {
+          "title": "Message a patient",
+          "text": "Press Message a patient."
+        },
+        "patient": {
+          "title": "Find the patient",
+          "text": "Type a name, MRN or mobile, for example Lina, then press Next."
+        },
+        "pick": {
+          "title": "Pick them",
+          "text": "Press the patient in the list."
+        },
+        "channel": {
+          "title": "WhatsApp or SMS",
+          "text": "WhatsApp is picked. Press it to keep it, or pick SMS."
+        },
+        "template": {
+          "title": "Pick a template",
+          "text": "Pick a template, for example Appointment reminder, then press Next. WhatsApp needs an approved template to start a conversation."
+        },
+        "message": {
+          "title": "Check the message",
+          "text": "The template is filled in with the patient's details. Change it if you need to, then press Next."
+        },
+        "send": {
+          "title": "Send",
+          "text": "Press Send at the bottom."
+        },
+        "sent": {
+          "title": "In the conversation",
+          "text": "The message is in the patient's conversation with how it was delivered."
+        }
+      }
+    },
+    "sharedMailbox": {
+      "title": "Set up a shared mailbox",
+      "summary": "Create a team mailbox and give everyone in a role access in one go.",
+      "role": "Admin",
+      "done": "The mailbox is created in Microsoft 365 and listed under Shared mailboxes. Everyone in that role at the branch has access, and new people in the role get it on their first day.",
+      "steps": {
+        "open": {
+          "title": "New shared mailbox",
+          "text": "Press New shared mailbox."
+        },
+        "address": {
+          "title": "Address",
+          "text": "Type the part before the @, for example claims.olaya."
+        },
+        "display": {
+          "title": "Display name",
+          "text": "Type the name people see, for example Olaya claims."
+        },
+        "branch": {
+          "title": "Branch",
+          "text": "Pick the branch it belongs to, then press Next."
+        },
+        "who": {
+          "title": "Who gets access",
+          "text": "Pick By role, so everyone in a role gets in, now and later."
+        },
+        "role": {
+          "title": "Which role",
+          "text": "Pick the role, for example Claims team."
+        },
+        "access": {
+          "title": "How much access",
+          "text": "Pick what they can do, then press Next. It starts on Reply."
+        },
+        "create": {
+          "title": "Create it",
+          "text": "Press Create at the bottom."
+        },
+        "result": {
+          "title": "It's on the list",
+          "text": "The new mailbox is under Shared mailboxes with how many people are in. Press Manage to change who has access."
+        }
+      }
+    }
   }
 }

@@ -59,6 +59,8 @@ export function UsersPage() {
     return [u.name.en, u.name.ar, u.email, u.mobile].join(" ").toLowerCase().replace(/\s+/g, "").includes(words)
   })
   const visible = rows.slice(0, shown)
+  // The user invited last in this session: marked so people (and the guide) find it.
+  const fresh = users.filter((u) => u.id.startsWith("inv-")).at(-1)?.id
 
   const pick = (f: UserFilter) => {
     setFilter(f)
@@ -99,7 +101,7 @@ export function UsersPage() {
             {t("users.export")}
           </Button>
           {edit && (
-            <Button onClick={() => setInvite(true)}>
+            <Button data-flow="se-invite" onClick={() => setInvite(true)}>
               <Icon name="user-add" size={20} />
               {t("users.invite")}
             </Button>
@@ -129,14 +131,16 @@ export function UsersPage() {
             />
           </div>
           {/* Desktop: all four; below xl the design keeps three (No 2-step shows when it's the active filter). */}
-          <Segmented size="sm" value={filter} onValueChange={pick} options={filters} aria-label={t("users.filterLabel")} className="hidden xl:inline-flex" />
-          <Segmented
-            value={filter}
-            onValueChange={pick}
-            options={filters.filter((f) => f.value !== "no2fa" || filter === "no2fa")}
-            aria-label={t("users.filterLabel")}
-            className="w-full xl:hidden"
-          />
+          <div data-flow="se-users-filter">
+            <Segmented size="sm" value={filter} onValueChange={pick} options={filters} aria-label={t("users.filterLabel")} className="hidden xl:inline-flex" />
+            <Segmented
+              value={filter}
+              onValueChange={pick}
+              options={filters.filter((f) => f.value !== "no2fa" || filter === "no2fa")}
+              aria-label={t("users.filterLabel")}
+              className="w-full xl:hidden"
+            />
+          </div>
         </div>
 
         {visible.length === 0 ? (
@@ -160,7 +164,7 @@ export function UsersPage() {
                 </thead>
                 <tbody>
                   {visible.map((u) => (
-                    <tr key={u.id} className={cn("border-t", u.status === "deactivated" && "text-muted-foreground")}>
+                    <tr key={u.id} data-flow={u.id === fresh ? "se-new-user" : undefined} className={cn("border-t", u.status === "deactivated" && "text-muted-foreground", u.id === fresh && "bg-accent/50")}>
                       <td className="px-4 py-3">
                         <div className="flex min-w-0 items-center gap-3">
                           <Initials user={u} />
@@ -200,7 +204,7 @@ export function UsersPage() {
             {/* Tablet / mobile list */}
             <ul className="flex flex-col divide-y xl:hidden">
               {visible.map((u) => (
-                <li key={u.id}>
+                <li key={u.id} data-flow={u.id === fresh ? "se-new-user" : undefined} className={cn(u.id === fresh && "bg-accent/50")}>
                   <Link href={userHref(u.id)} className="flex items-center gap-3 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                     <Initials user={u} />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">

@@ -142,7 +142,7 @@ export function IntegrationsPage() {
               <span className={cn("pb-2 text-xs", c.warn ? "text-warning-soft-foreground" : "text-muted-foreground")}>{c.detail}</span>
               <div className="mt-auto">
                 {c.action === "manage" ? (
-                  <Button size="sm" className="w-full" variant={c.warn ? "default" : "outline"} asChild>
+                  <Button size="sm" className="w-full" variant={c.warn ? "default" : "outline"} data-flow="se-zatca-manage" asChild>
                     <Link href="/settings/integrations/zatca">{t("integrations.manage")}</Link>
                   </Button>
                 ) : c.action === "open" ? (

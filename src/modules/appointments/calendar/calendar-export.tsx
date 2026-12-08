@@ -22,6 +22,7 @@ export function CalendarExportDialog({
   from,
   to,
   doctors,
+  allDoctors = false,
   count,
   rangeLabel,
   fileStem,
@@ -32,6 +33,8 @@ export function CalendarExportDialog({
   to: string
   /** Ids of the ticked doctors. */
   doctors: number[]
+  /** Every doctor of the branch: no doctor filter is sent (the server scopes to the session branch). */
+  allDoctors?: boolean
   /** Appointments the export holds, from the rows or day counts already on the screen; null when the screen cannot tell. */
   count: number | null
   rangeLabel: string
@@ -90,7 +93,7 @@ export function CalendarExportDialog({
         </Button>
       }
       primary={
-        <Button onClick={run} loading={busy} disabled={count === 0 || !doctors.length}>
+        <Button onClick={run} loading={busy} disabled={count === 0 || (!allDoctors && !doctors.length)}>
           {!busy && <Icon name="export" size={20} />}
           {tx("confirm")}
         </Button>

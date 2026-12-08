@@ -12,8 +12,10 @@
     "labShort": "Lab",
     "imaging": "Imaging",
     "physiotherapy": "Physiotherapy",
+    "homeCare": "Home care",
     "billing": "Billing",
     "sales": "Sales",
+    "pharmacy": "Pharmacy",
     "treasury": "Treasury",
     "stock": "Stock",
     "reports": "Reports",
@@ -76,6 +78,12 @@
       "foodplans": "Food plans",
       "reports": "Reports"
     },
+    "homeCare": {
+      "map": "Live map",
+      "ambulances": "Ambulances",
+      "requests": "Requests",
+      "history": "History"
+    },
     "billing": {
       "overview": "Overview",
       "invoices": "Invoices",
@@ -91,6 +99,13 @@
       "subscriptions": "Subscriptions",
       "accounts": "Business accounts",
       "offers": "Offers and loyalty"
+    },
+    "pharmacy": {
+      "counter": "Counter",
+      "products": "Products",
+      "batches": "Batches & expiry",
+      "pnl": "Profit & loss",
+      "suppliers": "Suppliers"
     },
     "treasury": {
       "overview": "Overview",
@@ -196,8 +211,10 @@
     "lab": "This branch sends lab orders to Al Borg. Results come back to each patient's file.",
     "imaging": "This branch sends scans to a partner centre. Reports come back to each patient's file.",
     "physiotherapy": "This branch refers patients to a partner rehab centre. Old progress reports stay on each patient's file.",
+    "homeCare": "This branch has no ambulances. Home visits are booked in Appointments and done by the home-visit staff.",
     "billing": "The main branch issues this branch's invoices and claims.",
     "sales": "This branch doesn't sell. Stock still works for clinic supplies.",
+    "pharmacy": "This branch has no pharmacy desk. Medicines are dispensed from Sales › Pharmacy where it's on.",
     "treasury": "This branch doesn't handle cash. Payments are still recorded in Billing and Sales.",
     "stock": "This branch gets its supplies from the main branch.",
     "records": "Notes and documents stay on each patient's file.",

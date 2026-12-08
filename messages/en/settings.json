@@ -119,12 +119,14 @@
     "clinics": "Clinics",
     "billing": "Billing",
     "sales": "Sales",
+    "pharmacy": "Pharmacy",
     "treasury": "Treasury",
     "stock": "Stock",
     "records": "Records",
     "lab": "Lab",
     "imaging": "Imaging",
     "physiotherapy": "Physiotherapy",
+    "homeCare": "Home care",
     "messages": "Messages",
     "reports": "Reports",
     "settings": "Settings"
@@ -391,8 +393,10 @@
     "lab": "Lab orders go to Al Borg send-out",
     "imaging": "Scans go to a partner centre",
     "physiotherapy": "Patients referred to a partner rehab centre",
+    "homeCare": "Home visits by the home-visit staff, no ambulances",
     "billing": "Invoices issued by the main branch",
     "sales": "Stock stays for clinic supplies",
+    "pharmacy": "Dispensed from Sales › Pharmacy",
     "treasury": "Payments recorded in Billing and Sales",
     "stock": "Supplies come from the main branch",
     "records": "Notes stay on the patient file",
@@ -407,8 +411,10 @@
     "lab": "orders go to Al Borg",
     "imaging": "scans go to a partner centre",
     "physiotherapy": "patients referred to a partner centre",
+    "homeCare": "home visits go back to the home-visit staff",
     "billing": "invoices from the main branch",
     "sales": "stock stays for clinic supplies",
+    "pharmacy": "dispensing moves to Sales › Pharmacy",
     "treasury": "payments stay in Billing and Sales",
     "stock": "supplies from the main branch",
     "records": "notes stay on the patient file",
@@ -441,6 +447,10 @@
       "route": "Doctors' physio referrals go to a partner centre",
       "file": "Patient files keep every progress report"
     },
+    "homeCare": {
+      "route": "Home-visit bookings stay in Appointments",
+      "file": "Patient files keep every visit"
+    },
     "billing": {
       "route": "Invoices and claims for {branch} are issued by the main branch",
       "file": "Patient files show invoices from the main branch"
@@ -448,6 +458,10 @@
     "sales": {
       "route": "{branch} doesn't sell: no counter, pharmacy or online orders",
       "file": "Patient files keep past receipts and points"
+    },
+    "pharmacy": {
+      "route": "Prescriptions go to Sales › Pharmacy, or to the patient's own pharmacy",
+      "file": "Batches and sales history stay in Stock"
     },
     "treasury": {
       "route": "{branch} has no cash drawers, shifts or deposits",

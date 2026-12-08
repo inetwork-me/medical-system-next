@@ -297,7 +297,13 @@ const TREASURY_STAFF: SetUser[] = [
   money("sultan", "SR", "Sultan Al-Rashid", "سلطان الراشد", "finance", "all", "2019-11-03", false),
 ]
 
-export const USERS: SetUser[] = [...NAMED, ...generated(), ...TREASURY_STAFF]
+/* ------------------------------------------------------------------ v16.0 · Pharmacy and Home care demo users */
+const V16_STAFF: SetUser[] = [
+  money("reema", "RA", "Reem Alharbi", "ريم الحربي", "pharmacy", ["olaya"], "2022-08-21", true, bi("Pharmacist in charge", "الصيدلانية المسؤولة")),
+  money("faisalo", "FA", "Faisal Alotaibi", "فيصل العتيبي", "homecare", ["olaya"], "2023-02-12", false, bi("Dispatch desk", "مكتب التنسيق")),
+]
+
+export const USERS: SetUser[] = [...NAMED, ...generated(), ...TREASURY_STAFF, ...V16_STAFF]
 
 /** The signed-in demo user. */
 export const ME_USER = "khaled"

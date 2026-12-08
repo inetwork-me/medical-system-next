@@ -23,6 +23,8 @@ export const SESSION_USER = {
 export const NAV_BADGES: Partial<Record<ModuleId, number>> = {
   appointments: 12,
   messages: 12,
+  // v16.0: home-care requests waiting to be assigned.
+  homeCare: 3,
 }
 
 export type NotificationItem = {

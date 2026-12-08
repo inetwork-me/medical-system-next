@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "build:pages": "node scripts/build-pages.mjs",
-    "check:buttons": "node scripts/check-button-groups.mjs"
+    "check:buttons": "node scripts/check-button-groups.mjs",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/test-hooks.mjs --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

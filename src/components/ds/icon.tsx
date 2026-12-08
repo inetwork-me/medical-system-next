@@ -25,7 +25,44 @@ function Close({ size = 24, color = "currentColor", variant, ...rest }: Omit<Com
   );
 }
 
+type DrawnProps = Omit<ComponentProps<"svg">, "ref"> & { size?: number | string; color?: string; variant?: string }
+
+/**
+ * pill (v16.0 Pharmacy nav): Iconsax has no pill or capsule, so a capsule is drawn in the Iconsax Linear style (24 grid,
+ * stroke 1.5, round caps). "Bold" fills the left half like Iconsax's bold variants.
+ */
+function Pill({ size = 24, color = "currentColor", variant, ...rest }: DrawnProps) {
+  const bold = variant === "Bold"
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" {...rest}>
+      {bold && <path d="M12.06 7.53 7.53 12.06l-1.6 1.6a3.2 3.2 0 0 0 4.52 4.53l1.61-1.61 4.52-4.52-4.52-4.53Z" fill={color} />}
+      <path d="M10.4 19.1a4.53 4.53 0 0 1-6.4-6.4L12.7 4a4.53 4.53 0 0 1 6.4 6.4L10.4 19.1Z" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="m8.35 8.35 7.3 7.3" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/**
+ * ambulance (v16.0 Home care nav): Iconsax has no ambulance, so a van with a medical cross is drawn in the Iconsax Linear
+ * style (24 grid, stroke 1.5, round caps). "Bold" fills the body.
+ */
+function Ambulance({ size = 24, color = "currentColor", variant, ...rest }: DrawnProps) {
+  const bold = variant === "Bold"
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" {...rest}>
+      {bold && <path d="M2.75 6.5a1.5 1.5 0 0 1 1.5-1.5h9.5v11.75H2.75V6.5Z" fill={color} fillOpacity={0.25} />}
+      <path d="M13.75 16.75V5H4.25a1.5 1.5 0 0 0-1.5 1.5v8.75a1.5 1.5 0 0 0 1.5 1.5h1" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M13.75 8.25h3.6a1.5 1.5 0 0 1 1.3.75l2.2 3.8a1.5 1.5 0 0 1 .2.75v2.7a.5.5 0 0 1-.5.5h-1.3M13.75 16.75h-4.5M13.75 12.5h7.2" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M7.25 18.75a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17.25 18.75a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M8.25 7.75v4M6.25 9.75h4" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 const ICONS = {
+  // Pharmacy and Home care (v16.0): drawn, Iconsax has neither
+  pill: Pill,
+  ambulance: Ambulance,
   // Toasts (Design System · 12 · Toasts)
   close: Close,
   // Eyes & Dental (Design System · "Added icons · Eyes & Dental")

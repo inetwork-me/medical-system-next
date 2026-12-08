@@ -23,7 +23,7 @@ import { cancelScheduled, scheduleOff, setIntegration, setModuleNow, setTab, use
 
 /** Rows in the design's order; Doctors (missing from the design) sits after Appointments. Eyes and dental is one row. */
 type RowId = ModuleId | "eyesDental"
-const ROWS: RowId[] = ["dashboard", "patients", "appointments", "doctors", "clinics", "lab", "imaging", "physiotherapy", "billing", "sales", "treasury", "stock", "records", "reports", "messages", "eyesDental"]
+const ROWS: RowId[] = ["dashboard", "patients", "appointments", "doctors", "clinics", "lab", "imaging", "physiotherapy", "homeCare", "billing", "sales", "pharmacy", "treasury", "stock", "records", "reports", "messages", "eyesDental"]
 const EYES_DENTAL_TABS = ["patients.eyes", "patients.dental"]
 
 const isOn = (cfg: BranchModules, id: RowId) => (id === "eyesDental" ? !EYES_DENTAL_TABS.some((t) => cfg.hiddenTabs.includes(t)) : !cfg.hiddenModules.includes(id))

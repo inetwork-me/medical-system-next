@@ -34,8 +34,10 @@
     "lab": "Lab",
     "imaging": "Imaging",
     "physiotherapy": "Physiotherapy",
+    "homeCare": "Home care",
     "billing": "Billing",
     "sales": "Sales",
+    "pharmacy": "Pharmacy",
     "treasury": "Treasury",
     "stock": "Stock",
     "reports": "Reports",
@@ -102,6 +104,14 @@
     "search": "Find a patient, MRN or plan number.",
     "list": "Each session with its status. Open one to start it, write the note or rebook."
   },
+  "homeCare": {
+    "welcome": "Every ambulance live on the map, what it carries and who it visits next.",
+    "tabs": "Live map, ambulances, requests and history.",
+    "actions": "Take a new request from here.",
+    "kpis": "On the way, at a patient, available and waiting to assign.",
+    "search": "Find a patient, area or ambulance.",
+    "list": "Assign a waiting request, or open an ambulance to see its patients in order."
+  },
   "billing": {
     "welcome": "Invoices, insurance claims, insurers and contracts.",
     "tabs": "Overview, invoices, claims, insurers and contracts.",
@@ -116,6 +126,14 @@
     "actions": "Start a new sale at the counter or export.",
     "kpis": "Today's sales, receipts, prescriptions waiting and renewals.",
     "list": "Sales by channel and day, what needs you, and top products."
+  },
+  "pharmacy": {
+    "welcome": "Sell, receive batches and watch expiry and profit in one place.",
+    "tabs": "Counter, products, batches and expiry, profit and loss, and suppliers.",
+    "actions": "Receive a batch or add a product from here.",
+    "kpis": "Today's sales, batches expiring soon and this month's margin.",
+    "search": "Scan a barcode or search for a product.",
+    "list": "Each line gets the batch that should sell first; change it if you need to."
   },
   "treasury": {
     "welcome": "Where the money actually is: drawers, shifts, vouchers, deposits and custody.",
@@ -296,6 +314,20 @@
         "list": "Check what's off target this month."
       }
     },
+    "homeCare": {
+      "ambulances": {
+        "welcome": "Each ambulance with its crew and the services on board.",
+        "list": "Open an ambulance to see and reorder its patients."
+      },
+      "requests": {
+        "welcome": "Every request from Appointments, the Nabdi app and the call centre.",
+        "list": "Assign the suggested ambulance, or choose another."
+      },
+      "history": {
+        "welcome": "Finished and cancelled visits, with their arrival times.",
+        "list": "Filter by ambulance or date."
+      }
+    },
     "billing": {
       "invoices": {
         "welcome": "Every invoice this month, with who pays and what's left.",
@@ -338,6 +370,24 @@
       "offers": {
         "welcome": "Offers running now and the Noor points programme.",
         "list": "Start a new offer, or change how points are earned."
+      }
+    },
+    "pharmacy": {
+      "products": {
+        "welcome": "Every product with its stock, batches, cost and margin.",
+        "list": "Open a product to see its batches and profit."
+      },
+      "batches": {
+        "welcome": "All batches in selling order, with what expires soon.",
+        "list": "Write off an expired batch from here."
+      },
+      "pnl": {
+        "welcome": "Revenue, cost and profit by week, supplier and batch.",
+        "list": "Export or print the batch table."
+      },
+      "suppliers": {
+        "welcome": "Each supplier with its batches in stock and margin.",
+        "list": "Open a supplier to see its batches."
       }
     },
     "treasury": {
@@ -536,8 +586,10 @@
     "lab": "lab order",
     "imaging": "scan order",
     "physiotherapy": "plan of care",
+    "homeCare": "visit",
     "billing": "document",
     "sales": "order",
+    "pharmacy": "product",
     "treasury": "shift or item",
     "stock": "item",
     "reports": "report",

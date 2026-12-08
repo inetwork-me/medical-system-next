@@ -1,0 +1,21 @@
+{
+  "title": "Pharmacy",
+  "role": "Pharmacist",
+  "tabs": {
+    "counter": "Counter",
+    "products": "Products",
+    "batches": "Batches & expiry",
+    "pnl": "Profit & loss",
+    "suppliers": "Suppliers"
+  },
+  "product": {
+    "title": "Product"
+  },
+  "placeholder": "This screen is being built.",
+  "suppliers": {
+    "gulf": "Gulf Pharma Distribution",
+    "medico": "Medico Supplies",
+    "najd": "Najd Medical Trading",
+    "redsea": "Red Sea Pharma"
+  }
+}

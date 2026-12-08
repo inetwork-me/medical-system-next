@@ -29,7 +29,8 @@ export const ROLES: RoleDef[] = [
   { id: "lab", name: bi("Lab", "المختبر") },
   { id: "radiology", name: bi("Radiology", "الأشعة"), about: bi("Technologists scan; radiologists write and sign reports", "الفنيين يصوّرون، وأطباء الأشعة يكتبون التقارير ويوقّعونها") },
   { id: "physio", name: bi("Physiotherapy", "العلاج الطبيعي"), about: bi("Therapists run sessions and sign notes; dietitians sign food plans", "المعالجين يسوون الجلسات ويوقّعون الملاحظات، وأخصائي التغذية يوقّع الخطط الغذائية") },
-  { id: "pharmacy", name: bi("Pharmacy", "الصيدلية") },
+  { id: "pharmacy", name: bi("Pharmacist", "صيدلاني/ة"), about: bi("Sells and dispenses, receives batches and watches expiry and profit", "يبيع ويصرف، يستلم التشغيلات ويتابع الصلاحية والأرباح") },
+  { id: "homecare", name: bi("Home care dispatcher", "منسق الرعاية المنزلية"), about: bi("Assigns ambulances to home visits and follows them live", "يوزّع سيارات الإسعاف على الزيارات المنزلية ويتابعها مباشرة") },
   { id: "cashier", name: bi("Cashier", "كاشير"), about: bi("Takes payments at a desk and runs their own shift", "يستلم الدفع على الكاونتر ويمسك ورديته") },
   { id: "treasurer", name: bi("Treasurer", "أمين الخزينة"), about: bi("The branch's treasuries, handovers and deposits", "خزائن الفرع والتسليمات والإيداعات") },
   { id: "finance", name: bi("Finance manager", "المدير المالي"), about: bi("Approvals over the limits, every branch", "الموافقات فوق الحدود لكل الفروع") },
@@ -54,7 +55,7 @@ const allSettings = (): Partial<Record<SettingsPerm, SettingsGrant>> =>
   Object.fromEntries(SETTINGS_PERMS.map((s) => [s, s === "audit" ? "view" : "edit"])) as Partial<Record<SettingsPerm, SettingsGrant>>
 
 type Modules = Access["modules"]
-const full = (): Modules => Object.fromEntries(["patients", "appointments", "doctors", "clinics", "billing", "sales", "treasury", "stock", "records", "lab", "imaging", "physiotherapy", "messages", "reports"].map((m) => [m, { ...ALL }])) as Modules
+const full = (): Modules => Object.fromEntries(["patients", "appointments", "doctors", "clinics", "billing", "sales", "treasury", "stock", "records", "lab", "imaging", "physiotherapy", "homeCare", "pharmacy", "messages", "reports"].map((m) => [m, { ...ALL }])) as Modules
 
 export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
   admin: { modules: full(), settings: allSettings() },
@@ -107,8 +108,14 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
     modules: { patients: g("v"), appointments: g("vce"), physiotherapy: g("vceax"), records: g("v"), messages: g("VCE") },
     settings: {},
   },
+  // v16.0: Pharmacist. The Pharmacy module is their whole desk (counter, products, batches, P&L, suppliers).
   pharmacy: {
-    modules: { patients: g("v"), records: g("v"), lab: g("v"), billing: g("v"), sales: g("VCE"), treasury: g("vc"), stock: g("VCEaX"), messages: g("VCE") },
+    modules: { patients: g("v"), records: g("v"), lab: g("v"), billing: g("v"), sales: g("VCE"), treasury: g("vc"), stock: g("VCEaX"), pharmacy: g("vceaX"), messages: g("VCE") },
+    settings: {},
+  },
+  // v16.0: Home care dispatcher. Assigns ambulances, reorders queues and sends tracking links.
+  homecare: {
+    modules: { patients: g("v"), appointments: g("v"), homeCare: g("VCEAX"), records: g("v"), messages: g("VCE") },
     settings: {},
   },
   // v12.1: the money roles.
@@ -127,4 +134,4 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
 }
 
 /** Matrix rows: Treasury sits right after Billing (v12.1). */
-export const ROW_MODULES: Exclude<PermModule, "settings">[] = ["patients", "appointments", "doctors", "clinics", "billing", "treasury", "sales", "stock", "records", "lab", "imaging", "physiotherapy", "messages", "reports"]
+export const ROW_MODULES: Exclude<PermModule, "settings">[] = ["patients", "appointments", "doctors", "clinics", "billing", "treasury", "sales", "stock", "records", "lab", "imaging", "physiotherapy", "homeCare", "pharmacy", "messages", "reports"]

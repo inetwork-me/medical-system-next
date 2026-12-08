@@ -1,0 +1,19 @@
+{
+  "title": "Home care",
+  "role": "Home care dispatcher",
+  "tabs": {
+    "map": "Live map",
+    "ambulances": "Ambulances",
+    "requests": "Requests",
+    "history": "History"
+  },
+  "ambulance": {
+    "title": "Ambulance"
+  },
+  "placeholder": "This screen is being built.",
+  "tracking": {
+    "title": "Track your ambulance",
+    "poweredBy": "Powered by Nabdi",
+    "missing": "This tracking link isn't valid."
+  }
+}

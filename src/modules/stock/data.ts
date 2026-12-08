@@ -340,7 +340,30 @@ export const FIRST_PAGE = 7
 
 /* ------------------------------------------------------------------ batches */
 
-export type Batch = { id: string; productId: string; branch: BranchId; batchNo: string; expiry: string; qty: number }
+export type Batch = {
+  id: string
+  productId: string
+  branch: BranchId
+  batchNo: string
+  expiry: string
+  qty: number
+  /*
+   * v16.0 (Pharmacy): optional per-batch money and receiving facts. Stock works without them; Pharmacy, Sales › Pharmacy
+   * and the P&L read them when present. Cost and price are per batch, not per product.
+   */
+  /** Who delivered this batch (SUPPLIERS id). */
+  supplierId?: string
+  /** What we paid per pack for this batch (SAR). */
+  unitCost?: number
+  /** Default selling price per pack for this batch (SAR); a sale line keeps the real price it sold at. */
+  sellPrice?: number
+  /** When the batch was received (ISO); ties in FEFO sell FIFO by this. */
+  receivedAt?: string
+  /** Packs received, for "left of received" (120/300). */
+  receivedQty?: number
+  /** Sold out or written off: kept for P&L history, never sold from. */
+  closed?: boolean
+}
 
 const B = (productId: string, branch: BranchId, batchNo: string, expiry: string, qty: number): Batch => ({
   id: `${batchNo}@${branch}`,
@@ -545,6 +568,8 @@ export const COUNT_APPROVAL_OVER = 500
 export type Supplier = {
   id: string
   name: string
+  /** Arabic trading name (v16.0); `name` stays the English one. */
+  nameAr?: string
   about: Bi
   products?: number
   cr: string
@@ -557,9 +582,12 @@ export type Supplier = {
 }
 
 export const SUPPLIERS: Supplier[] = [
-  { id: "gulf", name: "Gulf Pharma Distribution", about: { en: "Medicines", ar: "أدوية" }, products: 1120, cr: "1010445566", vat: "300112233400003", ordersEmail: "orders@gulfpharma.example", payDays: 30, leadDays: 2, fillRate90d: 98, owed: 42300 },
-  { id: "medico", name: "Medico Supplies", about: { en: "Supplies and diabetes", ar: "مستلزمات وسكري" }, cr: "1010778899", vat: "300445566700003", ordersEmail: "po@medico.example", payDays: 45, leadDays: 4, fillRate90d: 91, owed: 6410 },
+  { id: "gulf", name: "Gulf Pharma Distribution", nameAr: "الخليج لتوزيع الأدوية", about: { en: "Medicines", ar: "أدوية" }, products: 1120, cr: "1010445566", vat: "300112233400003", ordersEmail: "orders@gulfpharma.example", payDays: 30, leadDays: 2, fillRate90d: 98, owed: 42300 },
+  { id: "medico", name: "Medico Supplies", nameAr: "ميديكو للتوريدات", about: { en: "Supplies and diabetes", ar: "مستلزمات وسكري" }, cr: "1010778899", vat: "300445566700003", ordersEmail: "po@medico.example", payDays: 45, leadDays: 4, fillRate90d: 91, owed: 6410 },
   { id: "vision", name: "Vision Optics Trading", about: { en: "Lenses and frames", ar: "عدسات وإطارات" }, cr: "4030112233", vat: "300998877600003", ordersEmail: "sales@visionoptics.example", payDays: 30, leadDays: 5, fillRate90d: 96, owed: 0 },
+  // v16.0: the Pharmacy designs' other two medicine suppliers.
+  { id: "najd", name: "Najd Medical Trading", nameAr: "نجد للتجارة الطبية", about: { en: "Medicines", ar: "أدوية" }, cr: "1010556677", vat: "300223344500003", ordersEmail: "orders@najdmedical.example", payDays: 30, leadDays: 3, fillRate90d: 95, owed: 8150 },
+  { id: "redsea", name: "Red Sea Pharma", nameAr: "البحر الأحمر للأدوية", about: { en: "Medicines", ar: "أدوية" }, cr: "4030667788", vat: "300887766500003", ordersEmail: "po@redseapharma.example", payDays: 60, leadDays: 5, fillRate90d: 89, owed: 0 },
   { id: "derma", name: "DermaCare Arabia", about: { en: "Skin care", ar: "عناية بالبشرة" }, cr: "1010334455", vat: "300667788900003", ordersEmail: "orders@dermacare.example", payDays: 30, leadDays: 3, fillRate90d: 99, owed: 3880 },
 ]
 /** Fill rates under this are shown in the warning colour. */

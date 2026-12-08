@@ -105,7 +105,13 @@
     "noNew": "Not taking new patients",
     "headF": "{title} · Head of {clinic}",
     "acceptsNewF": "Accepts new patients",
-    "noNewF": "Not taking new patients"
+    "noNewF": "Not taking new patients",
+    "status": {
+      "in": "In clinic",
+      "later": "Starts {time}",
+      "off": "Off today",
+      "leave": "On leave · back {date}"
+    }
   },
   "today": {
     "title": "Today's patients",
@@ -120,7 +126,11 @@
       "checkedIn": "Checked in",
       "free": "Bookable",
       "booked": "Booked"
-    }
+    },
+    "textNoFree": "{seen} of {booked} seen",
+    "awayOff": "Not working today.",
+    "awayLeave": "On leave. Back on {date}.",
+    "patientHidden": "Patient hidden"
   },
   "week": {
     "title": "Patients this week",
@@ -607,7 +617,10 @@
     "cancel": "Cancel",
     "confirm": "Assign",
     "toast": "Added to {clinic}",
-    "toastText": "Bookable on {day, select, sun {Sundays} mon {Mondays} tue {Tuesdays} wed {Wednesdays} thu {Thursdays} fri {Fridays} other {Saturdays}} from {date}"
+    "toastText": "Bookable on {day, select, sun {Sundays} mon {Mondays} tue {Tuesdays} wed {Wednesdays} thu {Thursdays} fri {Fridays} other {Saturdays}} from {date}",
+    "failed": "Could not assign this doctor",
+    "failedText": "Nothing was saved. Try again.",
+    "noClinics": "There is no other clinic to assign to."
   },
   "deactivate": {
     "title": "Deactivate {name}?",

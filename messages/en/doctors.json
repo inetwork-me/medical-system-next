@@ -247,6 +247,9 @@
   },
   "request": {
     "open": "Request",
+    "doctorPick": "Choose a doctor",
+    "doctorSearch": "Search doctors",
+    "doctorEmpty": "No doctor found",
     "title": "Request leave · {name}",
     "type": "Type",
     "cover": "Cover doctor",

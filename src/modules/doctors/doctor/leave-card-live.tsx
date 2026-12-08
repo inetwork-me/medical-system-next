@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { getLeaveCard, type ApiLeaveCard, type ApiLeaveType } from "@/lib/api"
+import { getLeaveCard, type ApiDoctorRow, type ApiLeaveCard, type ApiLeaveType } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { Icon } from "@/components/ds/icon"
 import { StatusBadge } from "@/components/ds/status-badge"
@@ -21,7 +21,8 @@ const TYPE_KEY = { annual: "annual", sick: "sick", conference: "conference", tra
  * leave that has not ended (type, cover or place, status) and the Request button, which opens the Request leave dialog fixed to this
  * doctor. The button shows only to a person who may request leave for this doctor. One request fills the card.
  */
-export function LeaveCardLive({ doctorId, className }: { doctorId: number; className?: string }) {
+export function LeaveCardLive({ doctor, className }: { doctor: Pick<ApiDoctorRow, "id" | "name_en" | "name_ar" | "clinic">; className?: string }) {
+  const doctorId = doctor.id
   const t = useTranslations("doctors.leave")
   const tr = useTranslations("doctors.request")
   const tc = useTranslations("common.actions")
@@ -105,7 +106,7 @@ export function LeaveCardLive({ doctorId, className }: { doctorId: number; class
           )}
         </>
       )}
-      {requesting && <LiveRequestDialog src={{ reload }} doctorId={doctorId} onOpenChange={setRequesting} onOutcome={setOutcome} />}
+      {requesting && <LiveRequestDialog src={{ reload }} doctor={doctor} onOpenChange={setRequesting} onOutcome={setOutcome} />}
       {outcome && <PlanOutcome key={outcome.key} outcome={outcome} reload={reload} onDone={() => setOutcome(null)} />}
     </Widget>
   )

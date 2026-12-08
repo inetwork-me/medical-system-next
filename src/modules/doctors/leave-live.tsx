@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
-import { DatePicker } from "@/components/ds/pickers"
+import { Combobox, DatePicker } from "@/components/ds/pickers"
 import { ReassignBookings, type ReassignChoice } from "@/components/ds/reassign-bookings"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { EmptyState } from "@/components/ds/states"
@@ -41,6 +41,7 @@ import { DoctorsFrame } from "./frame"
 import { doctorHref } from "./href"
 import { awayRows } from "./leave-week"
 import { useLeaveBoard, useLeaveRights, type LeaveBoardSource } from "./leave-source"
+import { loadAll } from "./load-all"
 import { useWriteError } from "./schedule-shared"
 import { ltr, useDoctorText } from "./text"
 import { riyadhToday } from "@/modules/appointments/new/booking-day"
@@ -423,13 +424,13 @@ export function LiveRequestDialog({
   src,
   onOpenChange,
   onOutcome,
-  doctorId,
+  doctor: fixed,
 }: {
   src: Pick<LeaveBoardSource, "reload">
   onOpenChange: (o: boolean) => void
   onOutcome: (o: Outcome) => void
-  /** Fixes the Doctor select to one doctor (the Leave card of a doctor's page). */
-  doctorId?: number
+  /** Fixes the Doctor select to this doctor, whose name the caller already has (the Leave card of a doctor's page): no list is read. */
+  doctor?: Pick<ApiDoctorRow, "id" | "name_en" | "name_ar" | "clinic">
 }) {
   const t = useTranslations("doctors.request")
   const tr = useTranslations("doctors.review")
@@ -440,8 +441,8 @@ export function LiveRequestDialog({
   const name = useName()
   const { dates } = useDoctorText()
   const { ownOnly } = useLeaveRights()
-  const [doctors, setDoctors] = React.useState<ApiDoctorRow[] | null>(null)
-  const [who, setWho] = React.useState(doctorId ? String(doctorId) : "")
+  const [doctors, setDoctors] = React.useState<Pick<ApiDoctorRow, "id" | "name_en" | "name_ar" | "clinic">[] | null>(fixed ? [fixed] : null)
+  const [who, setWho] = React.useState(fixed ? String(fixed.id) : "")
   const [type, setType] = React.useState<ApiLeaveType>("annual")
   const [from, setFrom] = React.useState<Date | undefined>()
   const [to, setTo] = React.useState<Date | undefined>()
@@ -454,11 +455,13 @@ export function LiveRequestDialog({
   const [loaded, setLoaded] = React.useState<{ key: string; data: ApiLeavePreview } | null>(null)
 
   React.useEffect(() => {
+    if (fixed) return
     const ctl = new AbortController()
-    listDoctors({ search: "", clinicId: null }, 1, 100, ctl.signal)
-      .then((r) => {
+    // Every doctor of the branch, not the first page: a large clinic must still find its doctor (D94).
+    loadAll((n) => listDoctors({ search: "", clinicId: null }, n, 100, ctl.signal))
+      .then((all) => {
         // A doctor who may only request for themselves sees their own row and nothing else (D94).
-        const rows = ownOnly ? r.data.filter((d) => d.mine) : doctorId ? r.data.filter((d) => d.id === doctorId) : r.data
+        const rows = ownOnly ? all.filter((d) => d.mine) : all
         setDoctors(rows)
         setWho((w) => w || String(rows[0]?.id ?? ""))
       })
@@ -466,7 +469,7 @@ export function LiveRequestDialog({
         if (!ctl.signal.aborted) setDoctors([])
       })
     return () => ctl.abort()
-  }, [ownOnly, doctorId])
+  }, [ownOnly, fixed])
 
   const doctor = doctors?.find((d) => String(d.id) === who)
   const today = riyadhToday()
@@ -536,20 +539,32 @@ export function LiveRequestDialog({
       }
     >
       <Field label={tc("doctor")}>
-        {(p) => (
-          <Select value={who} onValueChange={setWho} disabled={!doctors || ownOnly || !!doctorId}>
-            <SelectTrigger {...p} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {(doctors ?? []).map((x) => (
-                <SelectItem key={x.id} value={String(x.id)}>
-                  {name(x)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+        {(p) =>
+          ownOnly || fixed ? (
+            <Select value={who} onValueChange={setWho} disabled>
+              <SelectTrigger {...p} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(doctors ?? []).map((x) => (
+                  <SelectItem key={x.id} value={String(x.id)}>
+                    {name(x)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : (
+            <Combobox
+              {...p}
+              options={(doctors ?? []).map((x) => ({ value: String(x.id), label: name(x) }))}
+              value={who}
+              onChange={setWho}
+              placeholder={t("doctorPick")}
+              searchPlaceholder={t("doctorSearch")}
+              emptyText={t("doctorEmpty")}
+            />
+          )
+        }
       </Field>
       <Field label={t("type")}>
         {(p) => (

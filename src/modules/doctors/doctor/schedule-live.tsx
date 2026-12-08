@@ -111,7 +111,7 @@ export function LiveSchedule() {
               <LiveHours id={id} data={data} refresh={src.refresh} className="@xl/sc:col-span-2 @5xl/sc:col-span-1" />
               <div className="contents @5xl/sc:flex @5xl/sc:flex-col @5xl/sc:gap-6">
                 <LiveSettings id={id} data={data} refresh={src.refresh} className="@xl/sc:self-start @5xl/sc:self-stretch" />
-                <LeaveCardLive doctorId={data.doctor.id} className="@xl/sc:self-start @5xl/sc:self-stretch" />
+                <LeaveCardLive doctor={{ id: data.doctor.id, name_en: data.doctor.name_en, name_ar: data.doctor.name_ar, clinic: data.doctor.clinic ? { id: data.doctor.clinic.id, name_en: data.doctor.clinic.name_en, name_ar: data.doctor.clinic.name_ar } : null }} className="@xl/sc:self-start @5xl/sc:self-stretch" />
               </div>
             </div>
           </div>

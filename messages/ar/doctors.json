@@ -247,6 +247,9 @@
   },
   "request": {
     "open": "اطلب إجازة",
+    "doctorPick": "اختر دكتور",
+    "doctorSearch": "ابحث عن دكتور",
+    "doctorEmpty": "ما لقينا دكتور",
     "title": "طلب إجازة · {name}",
     "type": "النوع",
     "cover": "الطبيب البديل",

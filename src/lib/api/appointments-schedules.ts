@@ -1,4 +1,4 @@
-import type { AffectedDecisions } from "./doctor-schedule.ts"
+import type { AffectedDecisions, ApiAffected, ApiPlanRunRef } from "./doctor-schedule.ts"
 import { api } from "./client.ts"
 import type { ApiLeaveType } from "./doctor-leave.ts"
 
@@ -64,6 +64,11 @@ export type ApiTimeOffSaved = {
   bookings: number
   moved: number
   kept: number
+  cancelled: number
+  /** What a plan could not place: they stay booked. */
+  unplaced: ApiAffected | null
+  /** A long plan runs in the queue: poll the plan run of the doctor. */
+  plan_run: ApiPlanRunRef | null
   /** How long Undo works, in seconds. */
   undo_seconds: number
 }

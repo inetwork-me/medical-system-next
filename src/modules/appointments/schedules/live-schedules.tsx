@@ -26,7 +26,9 @@ import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { AffectedBookingsDialog, useAffectedFlow, type LoadSlots } from "@/modules/doctors/affected-bookings"
+import { useAffectedFlow, type LoadSlots } from "@/modules/doctors/affected-bookings"
+import { AffectedBookingsDialog } from "@/modules/doctors/affected-plan"
+import { usePlanOutcome } from "@/modules/doctors/plan-outcome"
 import { useSignedInPermission } from "@/modules/doctors/permissions"
 import { useWriteError } from "@/modules/doctors/schedule-shared"
 import { CalendarExportDialog } from "../calendar/calendar-export"
@@ -48,6 +50,15 @@ export function LiveSchedules() {
   const canAdd = useSignedInPermission(["doctors.create", "doctors.create.own"])
   const [adding, setAdding] = React.useState(false)
   const [exporting, setExporting] = React.useState(false)
+  // What a plan for a long list did stays on screen after the form closes; a queued plan is polled by the doctor's id.
+  const [planDoctor, setPlanDoctor] = React.useState("0")
+  const refresh = React.useCallback(async () => reload(), [reload])
+  const outcome = usePlanOutcome(planDoctor, refresh)
+  const onSaved = (doctorId: number, r: ApiTimeOffSaved) => {
+    setPlanDoctor(String(doctorId))
+    outcome.report(r)
+    reload()
+  }
 
   const branch = page?.meta.branch
   const branchName = branch ? (locale === "ar" ? (branch.name_ar ?? branch.name_en) : branch.name_en) : null
@@ -95,7 +106,8 @@ export function LiveSchedules() {
           </ul>
         )}
       </section>
-      {adding && page && <LiveTimeOffDialog page={page} onClose={() => setAdding(false)} onSaved={reload} />}
+      {adding && page && <LiveTimeOffDialog page={page} onClose={() => setAdding(false)} onSaved={onSaved} onUndone={reload} />}
+      {outcome.node}
       {exporting && page && (
         <CalendarExportDialog
           open={exporting}
@@ -131,7 +143,7 @@ function LiveRow({ doctor }: { doctor: ApiScheduleDoctor }) {
 }
 
 /** Overlay · Add time off on the API: doctor · dates · reason, the booked-patients note, then Save time off (Undo in the toast). */
-function LiveTimeOffDialog({ page, onClose, onSaved }: { page: ApiSchedulesPage; onClose: () => void; onSaved: () => void }) {
+function LiveTimeOffDialog({ page, onClose, onSaved, onUndone }: { page: ApiSchedulesPage; onClose: () => void; onSaved: (doctorId: number, r: ApiTimeOffSaved) => void; onUndone: () => void }) {
   const t = useTranslations("appointments.schedules.timeOff")
   const tc = useTranslations("common")
   const locale = useLocale()
@@ -192,7 +204,7 @@ function LiveTimeOffDialog({ page, onClose, onSaved }: { page: ApiSchedulesPage;
     } catch {
       toast.warning(t("undoFailed"))
     }
-    onSaved()
+    onUndone()
   }
 
   const save = async () => {
@@ -201,7 +213,7 @@ function LiveTimeOffDialog({ page, onClose, onSaved }: { page: ApiSchedulesPage;
     const err = await flow.start(async (d: AffectedDecisions) => {
       const r = (await createTimeOff({ doctor_id: doctor.id, reason, from, to }, d)).data
       onClose()
-      onSaved()
+      onSaved(doctor.id, r)
       const action = { label: t("undo"), onClick: () => void undo(r.id) }
       if (r.status === "pending") toast.success(t("savedPending"), { description: t("savedPendingText", { doctor: nameOf(doctor), range: dates.dayRange(from, to) }), action })
       else
@@ -291,6 +303,8 @@ function LiveTimeOffDialog({ page, onClose, onSaved }: { page: ApiSchedulesPage;
       {flow.list && (
         <AffectedBookingsDialog
           list={flow.list}
+          candidates={flow.candidates}
+          clinic={doctor?.clinic ? (locale === "ar" ? (doctor.clinic.name_ar ?? doctor.clinic.name_en) : doctor.clinic.name_en) : ""}
           title={t("affectedTitle")}
           description={t("affectedText")}
           busy={flow.busy}

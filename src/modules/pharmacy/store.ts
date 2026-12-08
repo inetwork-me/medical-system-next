@@ -10,11 +10,14 @@ import {
   getBatches as getStockRows,
   getProducts as getStockProducts,
   receiveBatch as receiveStockBatch,
+  getMoves,
   sellFromBatch,
   updateProduct as updateStockProduct,
   useBatches,
+  useMoves,
   useProducts,
   writeOffBatch,
+  type StockMove,
 } from "@/modules/stock/store"
 import {
   BATCH_EXTRA,
@@ -37,7 +40,7 @@ import {
   type SaleLine,
   type WriteOff,
 } from "./data"
-import { cartTotals, expiryBucket, isExpired, isSellable, pnl, recommendedBatch, withDelta, type PBatch } from "./rules"
+import { atBranch, cartTotals, offerPrice, expiredOnShelf, expiryBucket, isExpired, isSellable, linesFromMoves, pnl, recommendedBatch, round2, sellOrder, withDelta, writeOffDelta, type PBatch } from "./rules"
 
 /**
  * Pharmacy session store (sessionStorage `ms.pharmacy.session`, like the other module stores). Products and batches are the
@@ -161,6 +164,8 @@ function aggregate(stockRows: Batch[], s: State, products: Product[], lines: Sal
     const main = p?.suppliers.find((x) => x.main) ?? p?.suppliers[0]
     const rows = g.rows.sort((a, b) => BRANCH_RANK[a.branch] - BRANCH_RANK[b.branch])
     const qty = rows.reduce((n, r) => n + r.qty, 0)
+    const basePrice = facts.sellPrice ?? p?.prices.counter ?? 0
+    const offer = s.offers[key]
     out.push({
       ...g.base,
       id: rows[0].id,
@@ -169,7 +174,9 @@ function aggregate(stockRows: Batch[], s: State, products: Product[], lines: Sal
       qty,
       supplierId: facts.supplierId ?? main?.supplierId,
       unitCost: facts.unitCost ?? main?.cost ?? p?.prices.cost ?? 0,
-      sellPrice: s.offers[key] ?? facts.sellPrice ?? p?.prices.counter ?? 0,
+      sellPrice: offer ?? basePrice,
+      basePrice,
+      onOffer: offer !== undefined,
       receivedAt: facts.receivedAt,
       receivedQty: facts.receivedQty ?? qty + (soldOf.get(key) ?? 0),
       invoice: facts.invoice,
@@ -181,25 +188,49 @@ function aggregate(stockRows: Batch[], s: State, products: Product[], lines: Sal
   return [...out, ...Object.values(s.closed)]
 }
 
-/** Every batch Pharmacy knows (open and closed), one per product + batch number. */
+/**
+ * This session's sale lines: Pharmacy's own counter sales plus what Sales › Counter and Sales › Pharmacy sold out of the same
+ * batches (read from the Stock moves, each with its batch cost and real price; Pharmacy's own sales are moves too, so they're
+ * skipped there and counted once).
+ */
+function sessionLines(s: State, moves: StockMove[], products: Product[]) {
+  const own = new Set(s.lines.map((l) => l.saleId))
+  const costOf = (id: string) => products.find((p) => p.id === id)?.prices.cost ?? 0
+  return [...s.lines, ...linesFromMoves(moves, own, costOf)]
+}
+
+/** Every batch Pharmacy knows (open and closed), one per product + batch number, all branches added up. */
 export function usePharmacyBatches(): PBatch[] {
   const stockRows = useBatches()
   const stockProducts = useProducts()
+  const moves = useMoves()
   const s = usePharmacyState()
-  return React.useMemo(() => aggregate(stockRows, s, mergeProducts(stockProducts, s), [...SALE_HISTORY, ...s.lines]), [stockRows, stockProducts, s])
+  return React.useMemo(() => {
+    const products = mergeProducts(stockProducts, s)
+    return aggregate(stockRows, s, products, [...SALE_HISTORY, ...sessionLines(s, moves, products)])
+  }, [stockRows, stockProducts, moves, s])
+}
+/** The counter's batches: only what is on the counter branch's own shelf (Olaya). */
+export function useCounterBatches(): PBatch[] {
+  const all = usePharmacyBatches()
+  return React.useMemo(() => atBranch(all, PHARMACY_BRANCH), [all])
 }
 
-/** Sale lines and write-offs: the history plus this session's. `session` = only what changed this session. */
+/** Sale lines and write-offs: the history plus this session's (Pharmacy's and Sales'). `session` = only what changed this session. */
 export function useLedger() {
   const s = usePharmacyState()
-  return React.useMemo(
-    () => ({
-      lines: [...SALE_HISTORY, ...s.lines],
-      writeOffs: [...WRITE_OFF_HISTORY, ...s.writeOffs],
-      session: { lines: s.lines, writeOffs: s.writeOffs },
-    }),
-    [s]
-  )
+  const moves = useMoves()
+  const stockProducts = useProducts()
+  const batches = usePharmacyBatches()
+  return React.useMemo(() => {
+    const lines = sessionLines(s, moves, stockProducts)
+    return {
+      lines: [...SALE_HISTORY, ...lines],
+      // Expired packs still on the shelf are a loss at cost until written off or returned (then the record takes over).
+      writeOffs: [...WRITE_OFF_HISTORY, ...s.writeOffs, ...expiredOnShelf(batches, PHARMACY_TODAY)],
+      session: { lines, writeOffs: s.writeOffs },
+    }
+  }, [s, moves, stockProducts, batches])
 }
 
 /**
@@ -208,8 +239,13 @@ export function useLedger() {
  */
 export function usePnl30() {
   const { session } = useLedger()
+  const { returns } = usePharmacyState()
   return React.useMemo(() => {
-    const d = pnl(session.lines, session.writeOffs)
+    // The design's write-offs (2,180) already count the expired packs on the shelf (V-1022, G-29110): writing those off
+    // adds nothing, returning them takes their loss out.
+    const sold = pnl(session.lines)
+    const wo = writeOffDelta(session.writeOffs, returns, startPending())
+    const d = { ...sold, writeOffs: wo.amount, profit: round2(sold.revenue - sold.cost - wo.amount) }
     const revenue = PNL_30.revenue + d.revenue
     const cost = PNL_30.cost + d.cost
     const writeOffs = PNL_30.writeOffs + d.writeOffs
@@ -221,11 +257,23 @@ export function usePnl30() {
       profit,
       margin: revenue ? profit / revenue : 0,
       packs: PNL_30.packs + d.qty,
-      writeOffBatches: PNL_30.writeOffBatches + new Set(session.writeOffs.map((w) => `${w.productId}:${w.batchNo}`)).size,
+      writeOffBatches: PNL_30.writeOffBatches + wo.batches,
       batches: PNL_30.batches,
       delta: d,
+      /** The session's write-off change as entries (for grouping by supplier against the design's figures). */
+      deltaWriteOffs: wo.list,
     }
-  }, [session])
+  }, [session, returns])
+}
+
+/** Expired packs on the shelf before the session changed anything (already in the design's write-off figures). */
+let START_PENDING: WriteOff[] | null = null
+function startPending() {
+  if (!START_PENDING) {
+    const products = mergeProducts(PRODUCTS, EMPTY)
+    START_PENDING = expiredOnShelf(aggregate(BATCHES, EMPTY, products, SALE_HISTORY), PHARMACY_TODAY)
+  }
+  return START_PENDING
 }
 
 /* ------------------------------------------------------------------ catalogue figures (design constants + the session's change) */
@@ -293,17 +341,25 @@ function saveCart(cart: Cart) {
   commit({ ...state, cart })
 }
 /** The batches right now, outside React (actions). Stock rows come from the same store the hooks read (no copy). */
-const batchesNow = () => aggregate(getStockRows(), state, mergeProducts(getStockProducts(), state), [...SALE_HISTORY, ...state.lines])
+const batchesNow = () => {
+  const products = mergeProducts(getStockProducts(), state)
+  return aggregate(getStockRows(), state, products, [...SALE_HISTORY, ...sessionLines(state, getMoves(), products)])
+}
+/** The counter branch's batches right now (actions at the counter). */
+const counterNow = () => atBranch(batchesNow(), PHARMACY_BRANCH)
 
-/** Add a product to the sale: one more pack on its line, or a new line on the recommended batch at that batch's price. */
-export function addToCart(productId: string): "added" | "none" | "max" {
+/**
+ * Add a product to the sale: one more pack on its line, or a new line on the recommended batch at that batch's price.
+ * "maxOther" = the line's batch has no more packs but another batch of the product does (the counter offers Change batch).
+ */
+export function addToCart(productId: string): "added" | "none" | "max" | "maxOther" {
   load()
   const lines = state.cart.lines
   const have = lines.find((l) => l.productId === productId)
-  const batches = batchesNow()
+  const batches = counterNow()
   if (have) {
     const b = batches.find((x) => x.key === factKey(productId, have.batchNo))
-    if (b && have.qty >= b.qty) return "max"
+    if (b && have.qty >= b.qty) return sellOrder(batches, productId, PHARMACY_TODAY).some((x) => x.key !== b.key && x.qty > 0) ? "maxOther" : "max"
     saveCart({ ...state.cart, lines: lines.map((l) => (l === have ? { ...l, qty: l.qty + 1 } : l)) })
     return "added"
   }
@@ -329,19 +385,21 @@ export const clearCart = () => saveCart({ ...read().cart, lines: [] })
 export const setPatient = (patient: PatientId) => saveCart({ ...read().cart, patient })
 
 const saleNo = (n: number) => `S-2612-${String(n).padStart(4, "0")}`
-/** Hold: the sale waits in Held sales; the counter starts a new one. Returns the held sale number. */
-export function holdSale(): string {
+/** Hold: the sale waits in Held sales; the counter starts a new one. Returns the held sale number and the new sale's. */
+export function holdSale(): { held: string; next: string } {
   load()
   const c = state.cart
-  commit({ ...state, held: [...state.held, { ...c, at: `${PHARMACY_TODAY}T${new Date().toTimeString().slice(0, 5)}` }], cart: { saleId: saleNo(state.seq), patient: "walkin", lines: [] }, seq: state.seq + 1 })
-  return c.saleId
+  const next = saleNo(state.seq)
+  commit({ ...state, held: [...state.held, { ...c, at: `${PHARMACY_TODAY}T${new Date().toTimeString().slice(0, 5)}` }], cart: { saleId: next, patient: "walkin", lines: [] }, seq: state.seq + 1 })
+  return { held: c.saleId, next }
 }
-/** New sale: an unfinished one is held first, so nothing is lost. Returns the sale held, if any. */
-export function newSale(): string | undefined {
+/** New sale: an unfinished one is held first, so nothing is lost. Returns the sale held (if any) and the new sale's number. */
+export function newSale(): { held?: string; next: string } {
   load()
   if (state.cart.lines.length) return holdSale()
-  commit({ ...state, cart: { saleId: saleNo(state.seq), patient: "walkin", lines: [] }, seq: state.seq + 1 })
-  return undefined
+  const next = saleNo(state.seq)
+  commit({ ...state, cart: { saleId: next, patient: "walkin", lines: [] }, seq: state.seq + 1 })
+  return { next }
 }
 /** Resume a held sale (the current one is held in its place when it has items). */
 export function resumeSale(saleId: string) {
@@ -370,25 +428,27 @@ export function takePayment(products: Product[]): { saleId: string; paid: number
   load()
   const c = state.cart
   if (!c.lines.length) return null
-  const batches = batchesNow()
+  const batches = counterNow()
   const at = `${PHARMACY_TODAY}T${new Date().toTimeString().slice(0, 5)}`
-  const s = state
   const lines: SaleLine[] = []
   for (const l of c.lines) {
     const b = batches.find((x) => x.key === factKey(l.productId, l.batchNo))
-    if (!b) continue
+    if (!b || !isSellable(b, PHARMACY_TODAY)) continue
     const qty = Math.min(l.qty, b.qty)
     if (qty <= 0) continue
-    lines.push({ saleId: c.saleId, productId: l.productId, batchNo: l.batchNo, qty, unitCost: b.unitCost, unitPrice: l.unitPrice, at, override: l.override })
     takeFromBatch(b, qty, c.saleId, l.unitPrice)
+    lines.push({ saleId: c.saleId, productId: l.productId, batchNo: l.batchNo, qty, unitCost: b.unitCost, unitPrice: l.unitPrice, at, override: l.override })
   }
+  if (!lines.length) return null
+  // The patient pays for what really left the shelf (a line clamped to what its batch still had is charged as clamped).
   const totals = cartTotals(
-    c.lines.map((l) => {
+    lines.map((l) => {
       const p = products.find((x) => x.id === l.productId)
       return { qty: l.qty, unitPrice: l.unitPrice, vatRate: p?.vatRate ?? 0, rx: !!p?.rxOnly }
     }),
     coverOf(c.patient)
   )
+  const s = state
   commit({ ...s, lines: [...s.lines, ...lines], cart: { saleId: saleNo(s.seq), patient: "walkin", lines: [] }, seq: s.seq + 1 })
   for (const l of lines.filter((x) => x.override)) {
     writeAudit({
@@ -445,7 +505,7 @@ export function closeBatches(keys: string[], kind: WriteOff["kind"]) {
     const b = batches.find((x) => x.key === key)
     if (!b || b.closed) continue
     const rec: WriteOff = { productId: b.productId, batchNo: b.batchNo, qty: b.qty, unitCost: b.unitCost, at, kind }
-    for (const r of b.rows) writeOffBatch(r.id, kind === "returned")
+    for (const r of b.rows) writeOffBatch(r.id, kind === "returned", kind === "returned" ? "returned to supplier · credit note" : kind === "damaged" ? "damaged" : undefined)
     s = {
       ...s,
       writeOffs: kind === "returned" ? s.writeOffs : [...s.writeOffs, rec],
@@ -462,10 +522,19 @@ export function closeBatches(keys: string[], kind: WriteOff["kind"]) {
   }
   commit(s)
 }
-/** Discount (Batches & expiry): an offer price on one batch; the counter sells that batch at it. */
-export function setOffer(key: string, price: number) {
+/**
+ * Discount (Batches & expiry): an offer price on one batch, worked out once from its own price; the counter sells that batch
+ * at it. Refused (returns null) when the batch already has an offer or the price would go below its cost.
+ */
+export function setOffer(key: string): number | null {
   load()
+  if (state.offers[key] !== undefined) return null
+  const b = batchesNow().find((x) => x.key === key)
+  if (!b) return null
+  const price = offerPrice(b.basePrice, b.unitCost)
+  if (price === null) return null
   commit({ ...state, offers: { ...state.offers, [key]: price } })
+  return price
 }
 
 /* ------------------------------------------------------------------ products */

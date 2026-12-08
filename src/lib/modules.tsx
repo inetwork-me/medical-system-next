@@ -78,7 +78,13 @@ export function activeTab(m: ModuleDef, pathname: string): ModuleTab | undefined
 export function fallbackHref(id: ModuleId): string | undefined {
   const f = MODULE_FALLBACKS[id]
   if (!f.href || !f.via) return undefined
-  return isModuleEnabled(f.via) && can(f.via, "view") ? f.href : undefined
+  if (!isModuleEnabled(f.via) || !can(f.via, "view")) return undefined
+  // The fallback may be one tab of that module (Pharmacy → Sales › Pharmacy): if the branch hides that tab, go to the
+  // module's own home instead of a page that isn't there.
+  const via = MODULES.find((m) => m.id === f.via)
+  const tab = via?.tabs?.find((t) => t.href === f.href)
+  if (via && tab && !isTabEnabled(f.via, tab.key)) return via.href
+  return f.href
 }
 
 /** The module tab a path belongs to, even when that tab is off for the branch (for the "not here" page). */

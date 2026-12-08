@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { patientOf } from "../data"
+import { BASES, patientOf } from "../data"
 import { ambulanceHref } from "../href"
 import { useLive } from "../live"
 import { reachOfPatient, useNotify, useVia } from "../notify"
@@ -90,7 +90,7 @@ export function AssignDialog({ visitId, onOpenChange }: { visitId: string; onOpe
     const where = delayed
       ? t("assign.delayed", { n: Math.floor(now - (u.stoppedSince ?? now)) })
       : s.free && u.state === "available"
-        ? t("assign.atBase")
+        ? t("assign.atBase", { base: b(BASES.find((x) => x.id === u.base)?.name ?? BASES[0].name) })
         : after
           ? t("assign.arrivesAfter", { time: ltrRun(time(s.eta)), name: first(after) })
           : t("assign.arrives", { time: ltrRun(time(s.eta)) })

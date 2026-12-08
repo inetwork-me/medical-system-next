@@ -15,14 +15,14 @@ import { CustomerLogo } from "@/components/brand/customer-logo"
 import { NabdiLogo } from "@/components/brand/nabdi-logo"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { MAP, ambulanceOf, patientOf, toPx } from "../data"
+import { MAP, patientOf, toPx } from "../data"
 import { useLive } from "../live"
 import { LiveMap, streetPath, type View } from "../map"
 import { hospitalPhone } from "../notify"
 import { ltrRun } from "../parts"
 import { etaNow, unitPos } from "../plan"
-import { dobMatches, linkState } from "../rules"
-import { logDirections, logOpen, useVisits } from "../store"
+import { MAX_DOB_TRIES, dobLocked, dobMatches, linkState, trackingView } from "../rules"
+import { logDirections, logOpen, useOpens, useUnits, useVisits } from "../store"
 import { useHc } from "../text"
 import type { Visit } from "../types"
 
@@ -45,8 +45,11 @@ const readUnlocked = (token: string) => {
 export function TrackingPage() {
   const token = (useSearchParams().get("token") ?? "").toUpperCase()
   const visits = useVisits()
+  const opens = useOpens()
   const v = token ? visits.find((x) => x.token === token) : undefined
   const state = linkState(v)
+  // Wrong date-of-birth tries on this link (every opening is logged); after 5 the link locks and the patient calls us.
+  const wrong = opens.filter((o) => o.token === token && !o.ok).length
   // This tab already passed the date-of-birth check (sessionStorage): read after hydration, so the server HTML (gate) matches.
   const [passed, setUnlocked] = React.useState(false)
   const remembered = React.useSyncExternalStore(
@@ -69,6 +72,8 @@ export function TrackingPage() {
           <Stopped kind="ended" v={v!} />
         ) : unlocked ? (
           <Live v={v!} token={token} />
+        ) : dobLocked(wrong) ? (
+          <Stopped kind="locked" />
         ) : (
           <Gate
             v={v!}
@@ -80,6 +85,7 @@ export function TrackingPage() {
               setUnlocked(true)
             }}
             onWrong={() => logOpen(token, false)}
+            triesLeft={MAX_DOB_TRIES - wrong}
           />
         )}
       </main>
@@ -134,17 +140,20 @@ function CallButton({ className }: { className?: string }) {
 
 /* ------------------------------------------------------------------ date-of-birth gate */
 
-function Gate({ v, onOpen, onWrong }: { v: Visit; onOpen: () => void; onWrong: () => void }) {
-  const { t, b } = useHc()
+/**
+ * The gate shows nothing about the patient (anyone holding the link sees it): "Enter the patient's date of birth". Wrong
+ * tries are logged; the 5th locks the link (the patient calls the hospital).
+ */
+function Gate({ v, onOpen, onWrong, triesLeft }: { v: Visit; onOpen: () => void; onWrong: () => void; triesLeft: number }) {
+  const { t } = useHc()
   const p = patientOf(v.patientId)!
   const [dob, setDob] = React.useState<BirthValue>({ birthDate: "", birthHijri: "", birthEstimated: false })
   const [error, setError] = React.useState<string>()
-  const who = b(p.name).split(" ")[0]
   const open = () => {
     if (!dob.birthDate) return setError(t("tracking.dobMissing"))
     if (!dobMatches(dob.birthDate, p.birthDate)) {
       onWrong()
-      return setError(t("tracking.dobWrong"))
+      return setError(t("tracking.dobWrongLeft", { n: triesLeft - 1 }))
     }
     onOpen()
   }
@@ -155,7 +164,7 @@ function Gate({ v, onOpen, onWrong }: { v: Visit; onOpen: () => void; onWrong: (
       </span>
       <div className="flex flex-col gap-1">
         <h1 className="text-xl font-semibold text-foreground">{t("tracking.gateTitle")}</h1>
-        <p className="text-sm text-muted-foreground">{t("tracking.gateText", { name: who })}</p>
+        <p className="text-sm text-muted-foreground">{t("tracking.gateText")}</p>
       </div>
       <form
         className="flex flex-col gap-4"
@@ -164,7 +173,7 @@ function Gate({ v, onOpen, onWrong }: { v: Visit; onOpen: () => void; onWrong: (
           open()
         }}
       >
-        <Field label={t("tracking.dob", { name: who })} required error={error}>
+        <Field label={t("tracking.dob")} required error={error}>
           {(c) => (
             <BirthDateField
               {...c}
@@ -186,8 +195,22 @@ function Gate({ v, onOpen, onWrong }: { v: Visit; onOpen: () => void; onWrong: (
 
 /* ------------------------------------------------------------------ stopped / invalid */
 
-function Stopped({ kind, v }: { kind: "invalid" | "ended"; v?: Visit }) {
+function Stopped({ kind, v }: { kind: "invalid" | "ended" | "locked"; v?: Visit }) {
   const { t, time } = useHc()
+  if (kind === "locked")
+    return (
+      <section className="flex flex-col items-center gap-3 rounded-xl border bg-card p-6 text-center">
+        <span className="flex size-12 items-center justify-center rounded-full bg-destructive-soft text-destructive">
+          <Icon name="lock" size={24} />
+        </span>
+        <h1 className="text-lg font-semibold text-foreground">{t("tracking.lockedTitle")}</h1>
+        <p className="text-sm text-muted-foreground">{t("tracking.lockedText")}</p>
+        <CallButton className="w-full" />
+        <p className="text-xs text-muted-foreground">
+          <bdi>{t("tracking.phone", { phone: ltrRun(hospitalPhone()) })}</bdi>
+        </p>
+      </section>
+    )
   return (
     <section className="flex flex-col items-center gap-3 rounded-xl border bg-card p-6 text-center">
       <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
@@ -211,14 +234,18 @@ function Live({ v, token }: { v: Visit; token: string }) {
   const { t, b, time, win, first } = useHc()
   const live = useLive()
   const visits = useVisits()
+  const units = useUnits()
   const [gate, setGate] = React.useState(false)
-  const unit = v.ambulanceId ? ambulanceOf(v.ambulanceId) : undefined
+  const unit = v.ambulanceId ? units.find((u) => u.id === v.ambulanceId) : undefined
   const p = patientOf(v.patientId)!
   const fix = unit ? live.fixes[unit.id] : undefined
   const pos = unit ? unitPos(unit, visits, fix ?? undefined) : p.loc
-  const eta = unit ? etaNow(unit, v, live.now, pos) : v.etaAt
+  const eta = unit ? etaNow(unit, v, live.now, pos, !!fix) : v.etaAt
   const min = eta !== undefined ? Math.max(1, Math.ceil(eta - live.now)) : undefined
-  const onWay = v.status === "onTheWay"
+  // Planned (the link came before the ambulance left) → no live map yet; on the way → live; at the patient → with you.
+  const view0 = trackingView(v)
+  const onWay = view0 === "onTheWay"
+  const planned = view0 === "planned"
   const crew = (unit?.crew ?? []).filter((c) => c.role !== "driver")
   // Crop the map around the ambulance and the home, keeping the card's shape.
   const a = toPx(pos)
@@ -231,11 +258,19 @@ function Live({ v, token }: { v: Visit; token: string }) {
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold text-foreground">{onWay ? greet : t("tracking.withYou", { name: p.guardian ? b(p.guardian.name) : first(v) })}</h1>
+        <h1 className="text-xl font-semibold text-foreground">
+          {onWay ? greet : planned ? t("tracking.plannedTitle", { name: p.guardian ? b(p.guardian.name) : first(v) }) : t("tracking.withYou", { name: p.guardian ? b(p.guardian.name) : first(v) })}
+        </h1>
         <p className="text-xs text-muted-foreground">
           <bdi>{t("tracking.visit", { window: ltrRun(win(v.window)) })}</bdi>
         </p>
       </div>
+      {planned ? (
+        <p className="flex items-start gap-2.5 rounded-xl border bg-card p-4 text-sm text-foreground">
+          <Icon name="clock" size={20} className="mt-px shrink-0 text-primary" />
+          <bdi>{eta !== undefined ? t("tracking.plannedText", { time: ltrRun(time(eta)) }) : t("tracking.plannedNoTime")}</bdi>
+        </p>
+      ) : (
       <LiveMap
         label={t("tracking.map")}
         view={view}
@@ -246,9 +281,13 @@ function Live({ v, token }: { v: Visit; token: string }) {
         ]}
         paths={fix && onWay ? [{ pts: streetPath(pos, p.loc), tone: "info" }] : []}
       />
+      )}
       <dl className="flex flex-col rounded-xl border bg-card px-4">
         {[
-          [t("tracking.arriving"), onWay && eta !== undefined ? t("tracking.arrivingValue", { time: ltrRun(time(eta)), n: min ?? 0 }) : t("tracking.arrived")],
+          [
+            t("tracking.arriving"),
+            onWay && eta !== undefined ? t("tracking.arrivingValue", { time: ltrRun(time(eta)), n: min ?? 0 }) : planned ? (eta !== undefined ? t("tracking.about", { time: ltrRun(time(eta)) }) : ltrRun(win(v.window))) : t("tracking.arrived"),
+          ],
           [t("tracking.ambulance"), unit ? `${ltrRun(unit.id)} · ${ltrRun(unit.plate)}` : "—"],
           [t("tracking.team"), crew.map((c) => t("tracking.member", { name: b(c.name).split(" ")[0], role: t(`crewRole.${c.role}`).toLowerCase() })).join(" · ")],
         ].map(([k, val]) => (
@@ -270,7 +309,7 @@ function Live({ v, token }: { v: Visit; token: string }) {
       <p className="text-xs text-muted-foreground">{t("tracking.stops")}</p>
       {gate && <GateDialog token={token} onOpenChange={setGate} />}
       <span className="sr-only" aria-live="polite">
-        {min !== undefined ? t("tracking.arrivingValue", { time: time(eta), n: min }) : ""}
+        {onWay && min !== undefined ? t("tracking.arrivingValue", { time: time(eta), n: min }) : ""}
       </span>
     </>
   )

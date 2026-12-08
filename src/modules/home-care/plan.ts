@@ -40,13 +40,16 @@ export function suggestFor(v: Pick<Visit, "needs" | "window" | "duration" | "pat
 }
 
 /**
- * The ETA to show for a unit's current stop right now: the stored ETA, moved by the minutes stopped once the unit is
- * Delayed (stopped more than 3 min on the way), never earlier than driving there from where it is.
+ * The ETA to show for a unit's current stop right now. On the way with a live GPS fix, it's worked out again on every fix:
+ * now + the drive from where the unit is to the door. Once the unit is Delayed (stopped more than 3 min on the way), the
+ * stored ETA moves by the minutes stopped, never earlier than driving there from where it is. Without GPS, the stored ETA.
  */
-export function etaNow(u: Ambulance, v: Visit, now: Clock, pos: LatLng): Clock | undefined {
+export function etaNow(u: Ambulance, v: Visit, now: Clock, pos: LatLng, gpsLive = false): Clock | undefined {
   if (v.status === "atPatient") return v.arrivedAt
   if (v.etaAt === undefined) return undefined
-  if (v.status === "onTheWay" && isDelayed(u, now)) return delayedEta(v.etaAt, Math.floor(now - (u.stoppedSince ?? now)), Math.floor(now), driveMin(pos, patientOf(v.patientId)!.loc))
+  const drive = () => driveMin(pos, patientOf(v.patientId)!.loc)
+  if (v.status === "onTheWay" && isDelayed(u, now)) return delayedEta(v.etaAt, Math.floor(now - (u.stoppedSince ?? now)), Math.floor(now), drive())
+  if (v.status === "onTheWay" && gpsLive) return Math.round(now) + drive()
   return v.etaAt
 }
 /** The visit the unit is busy with (on the way to, or at). */

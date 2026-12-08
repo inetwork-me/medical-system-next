@@ -30,7 +30,7 @@ import { PATIENTS as BILL_PATIENTS, vatRuleOf, type Invoice, type InvoiceLine, t
 import { nextInvoiceNo, recordPayment, totals } from "@/modules/billing/rules"
 import { addInvoice, getInvoices, saveInvoice } from "@/modules/billing/store"
 import { addHomeVisitRecord, recordsKeyOf } from "@/modules/records/store"
-import { isBlocked, fefo } from "@/modules/stock/rules"
+import { blockedForSale, sellOrderCompare } from "@/modules/stock/rules"
 import { dispenseFromBatch, useBatches, useProduct } from "@/modules/stock/store"
 import { collectIntoCustody } from "@/modules/treasury/cash-store"
 import { addDays, hhmm, isClosed, NOW_MIN, servicesFor, TODAY, type Appointment, type HomeStatus } from "./data"
@@ -337,7 +337,7 @@ export function CompleteHomeVisitDialog({ a, onOpenChange }: { a: LiveAppointmen
 
   const product = useProduct(VACCINE)
   const allBatches = useBatches()
-  const batches = React.useMemo(() => allBatches.filter((b) => b.productId === VACCINE && b.branch === BRANCH && b.qty > 0 && !isBlocked(b)).sort(fefo), [allBatches])
+  const batches = React.useMemo(() => allBatches.filter((b) => b.productId === VACCINE && b.branch === BRANCH && b.qty > 0 && !blockedForSale(b)).sort(sellOrderCompare), [allBatches])
   const askBatch = vaccine && stockOn
   const [batchId, setBatchId] = React.useState<string | undefined>(() => batches[0]?.id)
   const batch = batches.find((b) => b.id === batchId)

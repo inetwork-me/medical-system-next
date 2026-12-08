@@ -44,7 +44,8 @@
     "more": "إجراءات أكثر",
     "showMore": "عرض المزيد",
     "filters": "الفلاتر",
-    "clearFilter": "شيل الفلتر"
+    "clearFilter": "شيل الفلتر",
+    "changeBatch": "غيّر التشغيلة"
   },
   "expiry": {
     "expired": "منتهية",
@@ -107,7 +108,7 @@
     "recTitle": "التشغيلات المقترحة",
     "recText": "{name} · بيع الأقرب انتهاءً أولاً، بعدها الأقدم",
     "recEmpty": "أضف صنف عشان تشوف تشغيلاته بترتيب البيع.",
-    "recFirst": "{batch} · يُباع أولاً",
+    "recFirst": "يُباع أولاً · {batch}",
     "soonest": "الأقرب",
     "recLineFirst": "{supplier} · ينتهي {date} (بعد {n} يوم) · باقي {left}",
     "recLine": "{supplier} · ينتهي {month} · {pos} · باقي {left}",
@@ -132,7 +133,7 @@
     "noHeld": "ما فيه بيع معلّق"
   },
   "toast": {
-    "paid": "تم دفع {amount} · {id}",
+    "paid": "خلصنا البيع بـ{amount} · {id}",
     "paidText": "الإيصال وصل برسالة نصية على {phone}",
     "paidWalkin": "انطبع الإيصال للعميل",
     "printing": "جاري طباعة الإيصال",
@@ -142,7 +143,7 @@
     "max": "باقي {n} علبة بس في {batch}",
     "none": "ما فيه تشغيلة مفتوحة نبيع منها",
     "noneText": "استلم تشغيلة من {name} أول.",
-    "received": "تم استلام {qty} علبة · {batch}",
+    "received": "استلمنا {qty} علبة · {batch}",
     "receivedText": "{branch} · تنباع بعد {after} (تنتهي {month})",
     "receivedFirst": "{branch} · تنباع أول (تنتهي {month})",
     "productAdded": "انضاف {name}",
@@ -151,15 +152,20 @@
     "productSaved": "انحفظ {name}",
     "writtenOff": "أتلفنا {n, plural, one {تشغيلة وحدة} two {تشغيلتين} few {# تشغيلات} many {# تشغيلة} other {# تشغيلة}} · {amount}",
     "writtenOffText": "بالتكلفة · تنحسب من الربح",
-    "returned": "{batch} راجعة لـ{supplier}",
+    "returned": "رجّعنا التشغيلة لـ{supplier} · {batch}",
     "returnedText": "{n} علبة · طلبنا إشعار دائن",
-    "offer": "{batch} عليها عرض · {price}",
+    "offer": "عرض على التشغيلة بـ{price} · {batch}",
     "offerText": "خصم 20% لين تخلص التشغيلة",
-    "exported": "تم تصدير {file}",
+    "exported": "صدّرنا {file}",
     "exportedText": "ملف Excel باللي على الشاشة",
     "batchChanged": "{name} صار يُباع من {batch}",
     "batchChangedText": "السبب انحفظ في سجل البيع: {reason}",
-    "cleared": "مسحنا البيع"
+    "cleared": "مسحنا البيع",
+    "maxOther": "فيه تشغيلة ثانية منه فيها علب.",
+    "offerRefused": "ما نقدر نسوي عرض · {batch}",
+    "offerRefusedText": "خصم 20% بيخليها تنباع بأقل من تكلفتها ({cost}).",
+    "returnedMany": "{n, plural, one {رجّعنا تشغيلة وحدة} two {رجّعنا تشغيلتين} few {رجّعنا # تشغيلات} many {رجّعنا # تشغيلة} other {رجّعنا # تشغيلة}} للموردين",
+    "returnedManyText": "{n} علبة · طلبنا إشعارات دائنة"
   },
   "receive": {
     "title": "استلام تشغيلة",
@@ -192,7 +198,7 @@
     "submit": "استلام التشغيلة",
     "errors": {
       "required": "عبّ هذا الحقل",
-      "duplicate": "{batch} مستلمة من قبل لهذا المنتج",
+      "duplicate": "هالتشغيلة مستلمة من قبل لهذا المنتج · {batch}",
       "qty": "اكتب عدد علب أكثر من 0",
       "money": "اكتب مبلغ أكثر من 0",
       "belowCost": "السعر أقل من التكلفة",
@@ -246,13 +252,17 @@
       "required": "عبّ هذا الحقل",
       "gtin": "الـGTIN فيه 13 رقم",
       "batch": "عبّ رقم التشغيلة والانتهاء والكمية والسعرين، أو خلّ أول تشغيلة فاضية",
-      "summary": "صحّح الحقول المعلّمة عشان تضيف المنتج."
-    }
+      "summary": "صحّح الحقول المعلّمة عشان تضيف المنتج.",
+      "whole": "اكتب عدد علب صحيح"
+    },
+    "reorderAt": "حد إعادة الطلب",
+    "reorderAtHint": "لما يوصل مخزون فرع الصيدلية لهالعدد نطلب من جديد",
+    "reorderQty": "كمية الطلب"
   },
   "change": {
     "title": "اختر التشغيلة",
     "text": "{name} · {n, plural, one {علبة وحدة} two {علبتين} few {# علب} many {# علبة} other {# علبة}} في هذا البيع",
-    "recommended": "{batch} · المقترحة",
+    "recommended": "المقترحة · {batch}",
     "sellFirst": "يُباع أولاً",
     "line": "ينتهي {date}{days} · {supplier} · باقي {left}",
     "days": " (بعد {n} يوم)",
@@ -476,7 +486,8 @@
       "s4": "التغيير بسبب",
       "s4Text": "الصيدلاني يقدر يختار تشغيلة ثانية، والسبب ينحفظ."
     },
-    "filteredBy": "تشغيلات {supplier}"
+    "filteredBy": "تشغيلات {supplier}",
+    "onOffer": "عليها عرض · {price}"
   },
   "pnl": {
     "range": {
@@ -532,7 +543,8 @@
       "woTag": "إتلاف",
       "margin": "هامش {pct}",
       "total": "كل التشغيلات · {n}",
-      "mobileLine": "{supplier} · {n} مباع · {batch}"
+      "mobileLine": "{supplier} · {n} مباع · {batch}",
+      "totalBranch": "فرع {branch} · {n, plural, one {تشغيلة وحدة} two {تشغيلتين} few {# تشغيلات} many {# تشغيلة} other {# تشغيلة}}"
     },
     "file": "pharmacy-pnl"
   },
@@ -552,5 +564,15 @@
     "none": "—",
     "view": "تشغيلات {supplier}",
     "note": "الهامش والإتلاف محسوبة على آخر 30 يوم من تشغيلات كل مورد. الإتلاف ينحسب من ربح المورد."
+  },
+  "closeDlg": {
+    "writeOffTitle": "نتلف {n, plural, one {تشغيلة وحدة} two {تشغيلتين} few {# تشغيلات} many {# تشغيلة} other {# تشغيلة}}؟",
+    "returnTitle": "نرجّع {n, plural, one {تشغيلة وحدة} two {تشغيلتين} few {# تشغيلات} many {# تشغيلة} other {# تشغيلة}} للمورد؟",
+    "writeOffText": "علبها تطلع من المخزون وتنحسب خسارة بالتكلفة، وما نقدر نرجع عنها.",
+    "returnText": "علبها تطلع من المخزون، والمورد يرسل إشعار دائن، فما فيها خسارة.",
+    "batches": "التشغيلات",
+    "packs": "العلب",
+    "cost": "بالتكلفة",
+    "line": "{name} · {n} علبة · {batch}"
   }
 }

@@ -7,6 +7,13 @@ import type { Bi } from "@/lib/mock/bi"
  */
 
 export const STOCK_TODAY = "2026-11-25"
+/**
+ * v16.0: the selling clock. Stock's screens count from 25 Nov (its designs), the Pharmacy designs from Tue 8 Dec, and both sell
+ * from the same batches. Anything that takes packs off the shelf (Sales counter, Sales › Pharmacy, the Pharmacy counter, home
+ * visits) refuses a batch that has expired by the later of the two clocks, so Ventolin V-1022 and Glucophage G-29110 (expired
+ * 30 Nov) can never be sold anywhere, even while Stock still counts them as "in 30 days".
+ */
+export const SELL_TODAY = "2026-12-08"
 /** The viewer's working branch: Adjust stock and the product page's "System" figure use it. */
 export const HOME_BRANCH: BranchId = "olaya"
 
@@ -415,7 +422,7 @@ const B = (productId: string, branch: BranchId, batchNo: string, expiry: string,
 const STOCK_BATCHES: Batch[] = [
   // Amlodipine — as drawn on its product page (344 in all).
   B("amlodipine-5", "olaya", "B-24117", "2027-08-31", 46),
-  B("amlodipine-5", "malaz", "B-23655", "2027-02-28", 120),
+  B("amlodipine-5", "olaya", "B-23655", "2027-02-28", 120),
   B("amlodipine-5", "malaz", "B-24117", "2027-08-31", 90),
   B("amlodipine-5", "jeddah", "B-24390", "2027-11-30", 88),
   B("glucose-strips-50", "olaya", "B-23980", "2027-06-30", 9),

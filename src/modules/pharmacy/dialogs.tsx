@@ -22,8 +22,8 @@ import { useSuppliers } from "@/modules/stock/store"
 import { ADD_CATEGORIES, OVERRIDE_REASONS, PHARMACY_BRANCH, PHARMACY_TODAY, type CartLine } from "./data"
 import { productHref } from "./href"
 import { Chip, Note, PackExpiryField, usePharmacyText } from "./parts"
-import { checkBatchPick, daysUntil, marginOf, recommendedBatch, sellOrder, sellsAfter, type PBatch } from "./rules"
-import { addPharmacyProduct, batchExists, receiveBatch, setLineBatch, updatePharmacyProduct, usePharmacyBatches, usePharmacyProducts, type NewBatch } from "./store"
+import { checkBatchPick, daysUntil, expiryBucket, marginOf, recommendedBatch, sellOrder, sellsAfter, type PBatch } from "./rules"
+import { addPharmacyProduct, batchExists, closeBatches, receiveBatch, setLineBatch, updatePharmacyProduct, useCounterBatches, usePharmacyBatches, usePharmacyProducts, type NewBatch } from "./store"
 
 /* Pharmacy dialogs (Figma "Overlays"): Receive batch · Add product (and Edit) · Change batch. */
 
@@ -140,7 +140,7 @@ export function ReceiveBatchDialog({ productId: initial, onOpenChange }: { produ
   // Where it lands in the selling order (live, as the expiry is typed).
   const draft: PBatch | undefined =
     expiry && no
-      ? { id: `${no}@${br}`, key: `${productId}:${no}`, productId, branch: br, batchNo: no, expiry, qty: n > 0 ? n : 1, receivedAt: `${PHARMACY_TODAY}T23:59`, unitCost: c || 0, sellPrice: s || 0, receivedQty: n || 0, closed: false, rows: [] }
+      ? { id: `${no}@${br}`, key: `${productId}:${no}`, productId, branch: br, batchNo: no, expiry, qty: n > 0 ? n : 1, receivedAt: `${PHARMACY_TODAY}T23:59`, unitCost: c || 0, sellPrice: s || 0, basePrice: s || 0, onOffer: false, receivedQty: n || 0, closed: false, rows: [] }
       : undefined
   const order = draft ? sellOrder([...mine, draft], productId, PHARMACY_TODAY) : []
   const at = draft ? order.findIndex((x) => x.key === draft.key) : -1
@@ -241,8 +241,9 @@ export function ReceiveBatchDialog({ productId: initial, onOpenChange }: { produ
 /* ------------------------------------------------------------------ Add product (and Edit) */
 
 /**
- * Add a product (Figma "Overlay · Add product"): name, category, main supplier, barcode (scan), SFDA registration, VAT,
- * storage (room / fridge), needs a prescription, and an optional first batch (number, expiry, quantity, cost, price + margin).
+ * Add a product (Figma "Overlay · Add product"): name (with strength and pack, as the placeholder says), category, main
+ * supplier, barcode (scan), SFDA registration, VAT, storage (room / fridge), reorder level and quantity (brief v16.0, at the
+ * counter branch), needs a prescription, and an optional first batch (number, expiry, quantity, cost, price + margin).
  * The product joins the one catalogue Stock and Sales read. Edit product reuses it without the first batch.
  */
 export function AddProductDialog({ edit, onOpenChange }: { edit?: Product; onOpenChange: (open: boolean) => void }) {
@@ -260,6 +261,8 @@ export function AddProductDialog({ edit, onOpenChange }: { edit?: Product; onOpe
   const [vat, setVat] = React.useState<"0" | "15">(edit ? (String(edit.vatRate) as "0" | "15") : "0")
   const [storage, setStorage] = React.useState<"room" | "fridge">(edit?.coldChain ? "fridge" : "room")
   const [rx, setRx] = React.useState(edit ? edit.rxOnly : true)
+  const [reorderAt, setReorderAt] = React.useState(String(edit?.reorder[PHARMACY_BRANCH].point ?? 20))
+  const [reorderQty, setReorderQty] = React.useState(String(edit?.reorder[PHARMACY_BRANCH].qty ?? 60))
   const [batchNo, setBatchNo] = React.useState("")
   const [expiry, setExpiry] = React.useState<string | undefined>()
   const [qty, setQty] = React.useState("")
@@ -273,8 +276,12 @@ export function AddProductDialog({ edit, onOpenChange }: { edit?: Product; onOpe
   const anyBatch = !edit && !!(batchNo.trim() || expiry || qty || cost || price)
   const batchOk = !anyBatch || (batchNo.trim() && expiry && daysUntil(expiry, PHARMACY_TODAY) >= 0 && n > 0 && c > 0 && s > 0)
   const digits = toLatinDigits(gtin).replace(/\D/g, "")
+  const ra = parseNum(reorderAt)
+  const rq = parseNum(reorderQty)
   const errs = {
     name: !name.trim() ? t("errors.required") : undefined,
+    reorderAt: !Number.isInteger(ra) ? t("errors.whole") : undefined,
+    reorderQty: !Number.isInteger(rq) || rq <= 0 ? t("errors.whole") : undefined,
     gtin: digits && digits.length !== 13 ? t("errors.gtin") : undefined,
     batch: !batchOk ? t("errors.batch") : undefined,
   }
@@ -291,10 +298,11 @@ export function AddProductDialog({ edit, onOpenChange }: { edit?: Product; onOpe
     const p: Product = {
       ...(edit ?? {
         prices: { counter: s || 0, online: s || 0, business: s || 0, cost: mainCost },
-        reorder: { olaya: { point: 20, qty: 60 }, malaz: { point: 20, qty: 60 }, jeddah: { point: 20, qty: 60 } },
+        reorder: { olaya: { point: ra, qty: rq }, malaz: { point: ra, qty: rq }, jeddah: { point: ra, qty: rq } },
         sold30: 0,
         controlled: false,
       }),
+      ...(edit && { reorder: { ...edit.reorder, [PHARMACY_BRANCH]: { point: ra, qty: rq } } }),
       id,
       sku,
       gtin: digits || undefined,
@@ -375,6 +383,12 @@ export function AddProductDialog({ edit, onOpenChange }: { edit?: Product; onOpe
             </Select>
           )}
         </Field>
+        <Field label={t("reorderAt")} helper={t("reorderAtHint")} error={tried ? errs.reorderAt : undefined}>
+          <PacksInput value={reorderAt} onChange={setReorderAt} />
+        </Field>
+        <Field label={t("reorderQty")} error={tried ? errs.reorderQty : undefined}>
+          <PacksInput value={reorderQty} onChange={setReorderQty} />
+        </Field>
       </div>
       <div className="flex items-start gap-2.5">
         <Checkbox id={rxId} checked={rx} onCheckedChange={(v) => setRx(v === true)} className="mt-0.5" />
@@ -429,7 +443,7 @@ export function ChangeBatchDialog({ line, preselect, onOpenChange }: { line: Car
   const tt = useTranslations("pharmacy.toast")
   const { b, supplier, pack, days } = usePharmacyText()
   const products = usePharmacyProducts()
-  const batches = usePharmacyBatches()
+  const batches = useCounterBatches()
   const p = products.find((x) => x.id === line.productId)
   const order = sellOrder(batches, line.productId, PHARMACY_TODAY)
   const rec = recommendedBatch(batches, line.productId, PHARMACY_TODAY)
@@ -470,7 +484,7 @@ export function ChangeBatchDialog({ line, preselect, onOpenChange }: { line: Car
                 description={t("line", { date: pack(x.expiry), days: first ? t("days", { n: days(x.expiry) }) : "", supplier: supplier(x.supplierId), left: x.qty })}
               />
               {first && (
-                <Chip tone="warning" dot className="pointer-events-none absolute end-3 top-3">
+                <Chip tone={expiryBucket(x, PHARMACY_TODAY) === "later" ? "success" : "warning"} dot className="pointer-events-none absolute end-3 top-3">
                   {t("sellFirst")}
                 </Chip>
               )}
@@ -497,6 +511,70 @@ export function ChangeBatchDialog({ line, preselect, onOpenChange }: { line: Car
           )}
         </Field>
       )}
+    </ResponsiveDialog>
+  )
+}
+
+/**
+ * Write off / Return to supplier (Batches & expiry): closing a batch can't be undone, so it's confirmed first with what
+ * leaves — how many batches, packs and their cost. A write-off counts against profit at cost; a return gets a credit note.
+ * One summary toast for the whole action.
+ */
+export function CloseBatchesDialog({ batches, kind, onOpenChange }: { batches: PBatch[]; kind: "expired" | "returned"; onOpenChange: (open: boolean) => void }) {
+  const t = useTranslations("pharmacy.closeDlg")
+  const ta = useTranslations("pharmacy.actions")
+  const tt = useTranslations("pharmacy.toast")
+  const { b, money } = usePharmacyText()
+  const products = usePharmacyProducts()
+  const packs = batches.reduce((n, x) => n + x.qty, 0)
+  const cost = batches.reduce((n, x) => n + x.qty * x.unitCost, 0)
+  const ret = kind === "returned"
+  const confirm = () => {
+    closeBatches(
+      batches.map((x) => x.key),
+      kind
+    )
+    if (ret) toast.success(tt("returnedMany", { n: batches.length }), { description: tt("returnedManyText", { n: packs }) })
+    else toast.success(tt("writtenOff", { n: batches.length, amount: money(cost) }), { description: tt("writtenOffText") })
+    onOpenChange(false)
+  }
+  return (
+    <ResponsiveDialog
+      open
+      onOpenChange={onOpenChange}
+      icon={ret ? "box" : "trash"}
+      tone={ret ? undefined : "destructive"}
+      title={ret ? t("returnTitle", { n: batches.length }) : t("writeOffTitle", { n: batches.length })}
+      description={ret ? t("returnText") : t("writeOffText")}
+      secondary={
+        <Button variant="outline" onClick={() => onOpenChange(false)}>
+          {ta("cancel")}
+        </Button>
+      }
+      primary={
+        <Button variant={ret ? "default" : "destructive"} onClick={confirm}>
+          {!ret && <Icon name="trash" size={16} />}
+          {ret ? ta("returnToSupplier") : ta("writeOff")}
+        </Button>
+      }
+    >
+      <div className="grid grid-cols-3 gap-2 rounded-lg border p-3 text-sm">
+        {[
+          [t("batches"), batches.length],
+          [t("packs"), packs],
+          [t("cost"), <bdi key="c">{money(cost)}</bdi>],
+        ].map(([label, value], i) => (
+          <div key={i} className="flex flex-col gap-0.5">
+            <span className="text-xs text-muted-foreground">{label}</span>
+            <span className={ret ? "font-semibold text-foreground tabular-nums" : "font-semibold text-destructive tabular-nums"}>{value}</span>
+          </div>
+        ))}
+      </div>
+      <ul className="flex flex-col gap-1 text-xs text-muted-foreground">
+        {batches.map((x) => (
+          <li key={x.key}>{t("line", { name: b(products.find((p) => p.id === x.productId)?.short ?? { en: x.productId, ar: x.productId }), n: x.qty, batch: x.batchNo })}</li>
+        ))}
+      </ul>
     </ResponsiveDialog>
   )
 }

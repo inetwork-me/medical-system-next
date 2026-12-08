@@ -1,6 +1,9 @@
 import type { Batch, BranchId } from "@/modules/stock/data"
-import { fefo } from "@/modules/stock/rules"
+import { sellOrderCompare } from "@/modules/stock/rules"
+import type { StockMove } from "@/modules/stock/store"
 import { SELL_SOON_DAYS, type SaleLine, type WriteOff } from "./data"
+
+export { sellOrderCompare }
 
 /*
  * Pharmacy rules (brief v16.0 · Part A): pure functions, unit-tested in rules.test.ts. The store keeps what happened; these
@@ -17,6 +20,10 @@ export type PBatch = Batch & {
   sellPrice: number
   receivedQty: number
   closed: boolean
+  /** The batch's own selling price before any offer (Discount is always worked out from it, once). */
+  basePrice: number
+  /** A Batches › Discount offer is on: `sellPrice` is the offer price. */
+  onOffer: boolean
   invoice?: string
   action?: "return" | "discount" | "transfer"
   /** The branch rows behind it (Stock keeps a batch per branch; every row is the Stock store's). */
@@ -41,13 +48,6 @@ export const isExpired = (b: Pick<Batch, "expiry">, today: string) => daysUntil(
 /** Can this batch leave the shelf today? Open, not expired, something left. */
 export const isSellable = (b: Pick<PBatch, "expiry" | "qty" | "closed">, today: string) => !b.closed && b.qty > 0 && !isExpired(b, today)
 
-/**
- * Selling order: FEFO first (soonest expiry), ties FIFO by when the batch was received, then Stock's own tie-break
- * (batch number). A batch without a received date goes after the dated ones of the same expiry.
- */
-export function sellOrderCompare(a: Batch, b: Batch) {
-  return a.expiry.localeCompare(b.expiry) || (a.receivedAt ?? "9999").localeCompare(b.receivedAt ?? "9999") || fefo(a, b)
-}
 /** The sellable batches of a product in the order the counter takes them. */
 export function sellOrder<T extends PBatch>(batches: T[], productId: string, today: string): T[] {
   return batches.filter((b) => b.productId === productId && isSellable(b, today)).sort(sellOrderCompare)
@@ -65,6 +65,30 @@ export function sellsAfter<T extends PBatch>(incoming: T, batches: T[], today: s
   const order = sellOrder([...batches.filter((b) => b.key !== incoming.key), incoming], incoming.productId, today)
   const i = order.findIndex((b) => b.key === incoming.key)
   return i > 0 ? order[i - 1] : undefined
+}
+
+/** Only the batches a branch has (the counter sells what is on its own shelf). */
+export function atBranch<T extends PBatch>(batches: T[], branch: BranchId): T[] {
+  const out: T[] = []
+  for (const b of batches) {
+    const rows = b.rows.filter((r) => r.branch === branch)
+    if (!rows.length) continue
+    out.push({ ...b, id: rows[0].id, branch, rows, qty: rows.reduce((n, r) => n + r.qty, 0) })
+  }
+  return out
+}
+
+/* ------------------------------------------------------------------ discount */
+
+/** Batches › Discount takes this much off the batch's own price. */
+export const OFFER_RATE = 0.2
+/**
+ * The offer price for a batch: always worked out from its own price (never from an offer already on it, so it can't
+ * compound), and refused (null) when it would sell below what the batch cost us.
+ */
+export function offerPrice(basePrice: number, unitCost: number, rate = OFFER_RATE): number | null {
+  const price = round2(basePrice * (1 - rate))
+  return price < unitCost ? null : price
 }
 
 /* ------------------------------------------------------------------ override */
@@ -130,6 +154,22 @@ export function pnl(lines: Pick<SaleLine, "qty" | "unitPrice" | "unitCost">[], w
   return { qty, revenue, cost, writeOffs: wo, writeOffQty: woQty, profit, margin: revenue ? profit / revenue : 0, avgSold: qty ? revenue / qty : undefined }
 }
 
+/**
+ * Sale lines from Stock moves (v16.0): what Sales › Counter and Sales › Pharmacy sold out of the shared batches, each move
+ * with its batch cost and the price it really sold at. Moves whose `ref` is one of Pharmacy's own sales are skipped (those
+ * lines are already in Pharmacy's ledger), and so are moves with no price (home-visit doses, transfers, adjustments).
+ * `costOf` fills a batch cost the move didn't carry (the product's cost).
+ */
+export function linesFromMoves(moves: Pick<StockMove, "type" | "productId" | "batchId" | "qty" | "at" | "ref" | "unitCost" | "unitPrice">[], ownRefs: Set<string>, costOf: (productId: string) => number): SaleLine[] {
+  const out: SaleLine[] = []
+  for (const m of moves) {
+    if ((m.type !== "sale" && m.type !== "dispense") || m.unitPrice === undefined || m.qty >= 0) continue
+    if (m.ref && ownRefs.has(m.ref)) continue
+    out.push({ saleId: m.ref ?? "", productId: m.productId, batchNo: m.batchId.split("@")[0], qty: -m.qty, unitCost: m.unitCost ?? costOf(m.productId), unitPrice: m.unitPrice, at: m.at })
+  }
+  return out
+}
+
 /** Adds P&Ls up (from their sums, so the result is weighted). */
 export function sumPnl(list: Pnl[]): Pnl {
   const qty = list.reduce((n, p) => n + p.qty, 0)
@@ -178,6 +218,44 @@ export function pnlBy(lines: SaleLine[], writeOffs: WriteOff[], key: (x: Keyed) 
 
 /** Lines (or write-offs) on or after `days` before today. */
 export const inWindow = <T extends { at: string }>(xs: T[], today: string, days: number) => xs.filter((x) => daysUntil(x.at, today) >= -days && daysUntil(x.at, today) <= 0)
+
+/**
+ * Expired packs still on the shelf are already a loss at their batch cost (write-offs = expired or damaged qty × unitCost),
+ * dated on the expiry day, as P&L › By batch draws V-1022 (−71.60) and G-29110 (−340.40) before anyone writes them off.
+ * Once the batch is written off or returned it closes with nothing left, so its recorded write-off (or credit note) takes
+ * over and nothing counts twice.
+ */
+export function expiredOnShelf(batches: Pick<PBatch, "productId" | "batchNo" | "expiry" | "qty" | "closed" | "unitCost">[], today: string): WriteOff[] {
+  return batches
+    .filter((b) => !b.closed && b.qty > 0 && isExpired(b, today))
+    .map((b) => ({ productId: b.productId, batchNo: b.batchNo, qty: b.qty, unitCost: b.unitCost, at: b.expiry, kind: "expired" as const }))
+}
+
+/**
+ * How the session's write-offs and returns move a write-off total that already counts `pending` (expired packs on the
+ * shelf at the start): writing a pending batch off adds nothing (its loss is in already), returning it takes its loss out
+ * (the supplier's credit note), any other write-off adds its packs at cost. `batches` moves the "N batches" count alike;
+ * `list` is the same change as write-off entries (a returned pending batch comes back as negative packs) for grouping.
+ */
+export function writeOffDelta(writeOffs: WriteOff[], returns: Pick<WriteOff, "productId" | "batchNo">[], pending: WriteOff[]) {
+  const byKey = new Map(pending.map((p) => [keyOf(p), p]))
+  const list: WriteOff[] = []
+  const added = new Set<string>()
+  for (const w of writeOffs) {
+    if (byKey.has(keyOf(w))) continue
+    list.push(w)
+    added.add(keyOf(w))
+  }
+  const removed = new Set<string>()
+  for (const r of returns) {
+    const p = byKey.get(keyOf(r))
+    if (!p || removed.has(keyOf(r))) continue
+    list.push({ ...p, qty: -p.qty, kind: "returned" })
+    removed.add(keyOf(r))
+  }
+  const amount = round2(list.reduce((n, w) => n + w.qty * w.unitCost, 0))
+  return { amount, batches: added.size - removed.size, list }
+}
 
 /**
  * Average cost of packs, weighted by how many each batch has: `left` = what is still on the shelf (product head card),

@@ -5,6 +5,7 @@ import {
   COUNT_APPROVAL_OVER,
   PO_APPROVAL_OVER,
   PRODUCTS,
+  SELL_TODAY,
   STOCK_TODAY,
   type Batch,
   type BranchId,
@@ -39,6 +40,13 @@ export const monthsLeft = (b: Pick<Batch, "expiry">) => Math.max(1, Math.round(d
 
 /** FEFO: first expiry, first out. Ties keep the batch number order. */
 export const fefo = (a: Batch, b: Batch) => a.expiry.localeCompare(b.expiry) || a.batchNo.localeCompare(b.batchNo)
+/**
+ * Selling order (v16.0, one rule for Stock, Sales and Pharmacy): FEFO first (soonest expiry), ties FIFO by when the batch was
+ * received, then the batch number. A batch without a received date goes after the dated ones of the same expiry.
+ */
+export const sellOrderCompare = (a: Batch, b: Batch) => a.expiry.localeCompare(b.expiry) || (a.receivedAt ?? "9999").localeCompare(b.receivedAt ?? "9999") || fefo(a, b)
+/** Can't leave the shelf: expired on Stock's clock or on the selling clock (`SELL_TODAY`), or closed. */
+export const blockedForSale = (b: Pick<Batch, "expiry" | "closed">) => isBlocked(b) || b.expiry.slice(0, 10) < SELL_TODAY || !!b.closed
 
 /** Units that can leave a branch (sale, dispense, transfer): live batches only. */
 export const branchStock = (batches: Batch[], productId: string, branch: BranchId) =>

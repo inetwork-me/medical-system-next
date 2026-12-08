@@ -26,7 +26,7 @@ import {
   type Transfer,
 } from "./data"
 import { postDispensed } from "@/modules/treasury/ledger/posting"
-import { addDays, branchStock, countNeedsApproval, fefo, isBlocked, needsPoApproval, poTotal, type TakenBatch } from "./rules"
+import { addDays, blockedForSale, branchStock, countNeedsApproval, fefo, isBlocked, needsPoApproval, poTotal, sellOrderCompare, type TakenBatch } from "./rules"
 
 /**
  * Stock session store: the design's records with this session's changes (adjustments, write-offs, transfers, counts,
@@ -152,6 +152,9 @@ export const usePurchaseOrders = () => useSlice(posOf)
 export const usePurchaseOrder = (id: string) => usePurchaseOrders().find((p) => p.id === id)
 export const useSuppliers = () => useSlice(suppliersOf)
 export const useRecounts = () => useSlice((s) => s.recounts)
+/** Every stock move this session (v16.0: Pharmacy reads sale and dispense moves for batch P&L). */
+export const useMoves = () => useSlice((s) => s.moves)
+export const getMoves = () => read().moves
 /** The count the Counts tab opens: the one still open (running or paused), newest first. */
 export const useCurrentCount = () => useCounts().find((c) => c.status === "running" || c.status === "paused" || c.status === "awaitingApproval")
 export const getProducts = () => productsOf(read())
@@ -172,7 +175,7 @@ function applyQty(s: State, productId: string, branch: BranchId, qty: number, ty
   const mine = batchesOf(s).filter((b) => b.productId === productId && b.branch === branch)
   if (qty < 0) {
     let left = -qty
-    for (const b of mine.filter((x) => !isBlocked(x) && !x.closed && x.qty > 0).sort(fefo)) {
+    for (const b of mine.filter((x) => !blockedForSale(x) && x.qty > 0).sort(sellOrderCompare)) {
       if (!left) break
       const take = Math.min(left, b.qty)
       batchQty[b.id] = b.qty - take
@@ -214,15 +217,18 @@ export function updateProduct(p: Product) {
 
 /* ------------------------------------------------------------------ batches */
 
-/** Write off (expired batch): its units leave stock, logged with the credit note request. */
-export function writeOffBatch(batchId: string, creditNote: boolean) {
+/**
+ * Write off (expired batch): its units leave stock, logged with the credit note request. `reason` (v16.0) overrides the
+ * logged reason, e.g. Pharmacy's "returned to supplier · credit note" for a batch that hasn't expired.
+ */
+export function writeOffBatch(batchId: string, creditNote: boolean, reason?: string) {
   load()
   const b = batchesOf(state).find((x) => x.id === batchId)
   if (!b) return
   commit({
     ...state,
     writtenOff: [...state.writtenOff, batchId],
-    moves: [...state.moves, { type: "writeoff", productId: b.productId, batchId, branch: b.branch, qty: -b.qty, reason: creditNote ? "expired · credit note asked" : "expired", by: BY, at: now() }],
+    moves: [...state.moves, { type: "writeoff", productId: b.productId, batchId, branch: b.branch, qty: -b.qty, reason: reason ?? (creditNote ? "expired · credit note asked" : "expired"), by: BY, at: now() }],
   })
 }
 
@@ -424,7 +430,7 @@ export function returnStock(productId: string, branch: BranchId, qty: number, re
 
 /** Sellable units at a branch: batches that are not expired. */
 export const sellable = (batches: Batch[], productId: string, branch: BranchId) =>
-  batches.filter((b) => b.productId === productId && b.branch === branch && !isBlocked(b)).reduce((n, b) => n + b.qty, 0)
+  batches.filter((b) => b.productId === productId && b.branch === branch && !blockedForSale(b)).reduce((n, b) => n + b.qty, 0)
 
 /** Home visit (Appointments v13.0): the nurse gave one dose from the batch she picked; logged against the visit. */
 export function dispenseFromBatch(batchId: string, qty: number, ref: string) {
@@ -461,7 +467,7 @@ export function receiveBatch(b: Batch) {
 export function sellFromBatch(batchId: string, qty: number, ref: string, money: { unitCost?: number; unitPrice?: number } = {}): number {
   load()
   const b = batchesOf(state).find((x) => x.id === batchId)
-  if (!b || qty <= 0 || b.closed || isBlocked(b)) return 0
+  if (!b || qty <= 0 || blockedForSale(b)) return 0
   const take = Math.min(qty, b.qty)
   if (!take) return 0
   const unitCost = money.unitCost ?? b.unitCost

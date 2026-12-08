@@ -13,6 +13,8 @@ import { HcCard, HcNotice, Kpi, Latin, PriorityChip, SOURCE_ICON, VisitBadge, lt
 import { suggestFor } from "./plan"
 import { suggested } from "./rules"
 import { useUnitRows } from "./rows"
+import { useLaterRequests } from "./store"
+import { useDates } from "@/i18n/dates"
 import { useHc } from "./text"
 import type { Source, Visit } from "./types"
 
@@ -53,6 +55,7 @@ function Body() {
         <Kpi icon="tick-circle" tone="success" label={t("requests.kpi.avg")} value={t("min", { n: AVG_ASSIGN_MIN })} caption={t("requests.kpi.target", { n: TARGET_ASSIGN_MIN })} />
       </div>
       <RequestsTable list={today} />
+      <LaterCard />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
         <SourcesCard counts={{ nabdiApp: by("nabdiApp"), appointments: by("appointments"), callCentre: by("callCentre") }} />
         <HowCard />
@@ -253,6 +256,35 @@ function HowCard() {
           </li>
         ))}
       </ol>
+    </HcCard>
+  )
+}
+
+/** Requests booked for a later day: not in today's queue or counts; each joins the requests on its own day. */
+function LaterCard() {
+  const { t, b, name, win } = useHc()
+  const dates = useDates()
+  const later = useLaterRequests()
+  if (!later.length) return null
+  return (
+    <HcCard title={t("requests.later.title")} text={t("requests.later.text")}>
+      <ul className="flex flex-col overflow-hidden rounded-lg border">
+        {[...later]
+          .sort((x, y) => x.date.localeCompare(y.date) || x.window.from - y.window.from)
+          .map((v) => (
+            <li key={v.id} className="flex items-center gap-3 border-b p-3 last:border-b-0">
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-sm font-medium text-foreground">{name(v)}</span>
+                <span className="text-xs text-muted-foreground">
+                  <bdi>{[b(v.service), b(v.area)].join(" · ")}</bdi>
+                </span>
+              </div>
+              <span className="inline-flex h-5 items-center rounded-sm bg-secondary px-2 text-xs whitespace-nowrap text-muted-foreground">
+                <bdi>{`${dates.dayMonth(v.date)} · ${ltrRun(win(v.window))}`}</bdi>
+              </span>
+            </li>
+          ))}
+      </ul>
     </HcCard>
   )
 }

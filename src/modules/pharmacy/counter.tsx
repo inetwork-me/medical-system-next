@@ -33,7 +33,7 @@ import {
   takePayment,
   useCart,
   useHeldSales,
-  usePharmacyBatches,
+  useCounterBatches,
   usePharmacyProducts,
 } from "./store"
 
@@ -45,8 +45,6 @@ import {
  */
 
 type Dlg = { kind: "receive" } | { kind: "change"; line: CartLine; preselect?: string } | null
-
-const nextSaleId = (id: string) => id.replace(/(\d+)$/, (m) => String(Number(m) + 1).padStart(m.length, "0"))
 
 /** Held sales (button on md+, icon in the sale card on mobile): pick one to put it back on the counter. */
 function useHeldItems(onResume: (productId?: string) => void): ActionItem[] {
@@ -80,9 +78,8 @@ export function PharmacyCounter() {
   const heldItems = useHeldItems(setSelected)
 
   const start = () => {
-    const was = cart.saleId
-    const heldId = newSale()
-    if (heldId) toast.info(tt("held", { id: was }), { description: tt("heldText", { next: nextSaleId(was) }) })
+    const r = newSale()
+    if (r.held) toast.info(tt("held", { id: r.held }), { description: tt("heldText", { next: r.next }) })
   }
   return (
     <PharmacyFrame
@@ -115,7 +112,13 @@ export function PharmacyCounter() {
     >
       <div className="grid gap-4 md:gap-6 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start">
         <div className="flex min-w-0 flex-col gap-4 md:gap-6">
-          <FindProduct onAdded={setSelected} />
+          <FindProduct
+            onAdded={setSelected}
+            onChangeBatch={(productId) => {
+              const line = cart.lines.find((l) => l.productId === productId)
+              if (line) setDlg({ kind: "change", line })
+            }}
+          />
           <CurrentSale
             selected={sel?.productId}
             onSelect={setSelected}
@@ -147,13 +150,14 @@ export function PharmacyCounter() {
 
 /* ------------------------------------------------------------------ find a product */
 
-function FindProduct({ onAdded }: { onAdded: (id: string) => void }) {
+function FindProduct({ onAdded, onChangeBatch }: { onAdded: (id: string) => void; onChangeBatch: (productId: string) => void }) {
   const t = useTranslations("pharmacy.counter")
   const ta = useTranslations("pharmacy.actions")
   const tt = useTranslations("pharmacy.toast")
   const { b, money, packMonth } = usePharmacyText()
   const products = usePharmacyProducts()
-  const batches = usePharmacyBatches()
+  const batches = useCounterBatches()
+  const cart = useCart()
   // The design shows the search mid-typing ("amlo"), so the counter opens on it.
   const [q, setQ] = React.useState("amlo")
   const query = q.trim().toLowerCase()
@@ -161,9 +165,11 @@ function FindProduct({ onAdded }: { onAdded: (id: string) => void }) {
   const add = (p: Product) => {
     const r = addToCart(p.id)
     if (r === "none") return toast.warning(tt("none"), { description: tt("noneText", { name: b(p.short) }) })
-    if (r === "max") {
-      const rec = recommendedBatch(batches, p.id, PHARMACY_TODAY)
-      return toast.warning(tt("max", { n: rec?.qty ?? 0, batch: rec?.batchNo ?? "" }))
+    if (r === "max" || r === "maxOther") {
+      const line = cart.lines.find((l) => l.productId === p.id)
+      const b = batches.find((x) => line && x.key === factKey(p.id, line.batchNo)) ?? recommendedBatch(batches, p.id, PHARMACY_TODAY)
+      // Another batch still has packs: offer Change batch (picking it needs a reason, as always).
+      return toast.warning(tt("max", { n: b?.qty ?? 0, batch: b?.batchNo ?? "" }), r === "maxOther" ? { description: tt("maxOther"), action: { label: ta("changeBatch"), onClick: () => onChangeBatch(p.id) } } : undefined)
     }
     onAdded(p.id)
   }
@@ -219,7 +225,7 @@ function FindProduct({ onAdded }: { onAdded: (id: string) => void }) {
 
 /** How a line's batch reads: "sell first" (recommended, expiring within 90 days), "oldest here" (recommended), or "picked by you". */
 function useBatchState() {
-  const batches = usePharmacyBatches()
+  const batches = useCounterBatches()
   return (l: CartLine) => {
     const b = batches.find((x) => x.key === factKey(l.productId, l.batchNo))
     const rec = recommendedBatch(batches, l.productId, PHARMACY_TODAY)
@@ -461,7 +467,7 @@ function Recommended({ line, onPick }: { line?: CartLine; onPick: (line: CartLin
   const t = useTranslations("pharmacy.counter")
   const { b, supplier, pack, packMonth, days } = usePharmacyText()
   const products = usePharmacyProducts()
-  const batches = usePharmacyBatches()
+  const batches = useCounterBatches()
   const p = line && products.find((x) => x.id === line.productId)
   const order: PBatch[] = line ? sellOrder(batches, line.productId, PHARMACY_TODAY) : []
   return (
@@ -496,7 +502,7 @@ function Recommended({ line, onPick }: { line?: CartLine; onPick: (line: CartLin
                   }
                 />
                 {i === 0 && (
-                  <Chip tone="warning" dot className="pointer-events-none absolute end-3 top-3">
+                  <Chip tone={expiryBucket(x, PHARMACY_TODAY) === "later" ? "success" : "warning"} dot className="pointer-events-none absolute end-3 top-3">
                     {t("soonest")}
                   </Chip>
                 )}
@@ -567,8 +573,8 @@ function Payment() {
           variant="outline"
           disabled={!cart.lines.length}
           onClick={() => {
-            const id = holdSale()
-            toast.info(tt("held", { id }), { description: tt("heldText", { next: nextSaleId(id) }) })
+            const r = holdSale()
+            toast.info(tt("held", { id: r.held }), { description: tt("heldText", { next: r.next }) })
           }}
         >
           <Icon name="clock" size={16} />

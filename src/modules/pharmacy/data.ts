@@ -1,5 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
-import type { BranchId, Product } from "@/modules/stock/data"
+import { SELL_TODAY, type BranchId, type Product } from "@/modules/stock/data"
 
 /*
  * Pharmacy (design v16.0, Figma file 6 · page "Pharmacy"). Products and batches are the Stock store's (one catalogue, one
@@ -13,11 +13,12 @@ import type { BranchId, Product } from "@/modules/stock/data"
 
 /*
  * Why not Stock's 25 Nov: the Pharmacy designs count from Tue 8 Dec ("82 days", "in 23 days", the 30-day P&L window,
- * receipt S-2612-…), and the Stock designs count from 25 Nov; one shared clock would break one set of figures. They agree
- * on every batch both screens show except the two that expire in between (Ventolin V-1022 and Glucophage G-29110, both
- * 30 Nov): Pharmacy lists them under "Expired · act now" and never sells them; Stock still counts them as "in 30 days".
+ * receipt S-2612-…), and the Stock designs count from 25 Nov; one shared clock would break one set of figures. The 8 Dec
+ * clock is Stock's `SELL_TODAY`: every module that takes packs off the shelf refuses a batch expired by it, so the two that
+ * expire in between (Ventolin V-1022 and Glucophage G-29110, 30 Nov, drawn as "expired 30/11/2026") are never sold anywhere;
+ * Stock's own screens still count them as "in 30 days".
  */
-export const PHARMACY_TODAY = "2026-12-08"
+export const PHARMACY_TODAY = SELL_TODAY
 export const PHARMACY_BRANCH: BranchId = "olaya"
 /** Batches that expire within this many days get the amber "Expires soon" chip and join the "Sell soon" list. */
 export const SELL_SOON_DAYS = 90
@@ -139,10 +140,10 @@ export const CATALOG = {
 export const PNL_30 = { revenue: 79240, cost: 52180, writeOffs: 2180, writeOffBatches: 18, packs: 3912, batches: 96, marginUpPts: 2.1 }
 /** Profit by week (last 30 days, after write-offs); week 5 is in progress. Sums to the profit KPI. */
 export const PNL_WEEKS = [4920, 5610, 6140, 5280, 2930]
-/** By supplier · last 30 days (design): profit, batches, margin; Red Sea also wrote off SAR 1,130. */
+/** By supplier · last 30 days (design): profit, batches, margin; Red Sea also wrote off SAR 1,130. Revenues sum to the KPI (79,240). */
 export const PNL_SUPPLIERS: { supplierId: string; profit: number; batches: number; revenue: number; writeOffs: number }[] = [
-  { supplierId: "gulf", profit: 9420.6, batches: 14, revenue: 28461, writeOffs: 420 },
-  { supplierId: "medico", profit: 7880.1, batches: 11, revenue: 25585, writeOffs: 380 },
+  { supplierId: "gulf", profit: 9420.6, batches: 14, revenue: 28012, writeOffs: 420 },
+  { supplierId: "medico", profit: 7880.1, batches: 11, revenue: 25165, writeOffs: 380 },
   { supplierId: "najd", profit: 6102.4, batches: 9, revenue: 17948, writeOffs: 250 },
   { supplierId: "redsea", profit: 1476.9, batches: 6, revenue: 8115, writeOffs: 1130 },
 ]

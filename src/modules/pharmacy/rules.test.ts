@@ -7,9 +7,12 @@ import {
   cartTotals,
   checkBatchPick,
   expiryBucket,
+  atBranch,
   inWindow,
   isSellable,
+  linesFromMoves,
   marginOf,
+  offerPrice,
   pnl,
   pnlBy,
   productPnl,
@@ -37,9 +40,11 @@ function batch(batchNo: string, expiry: string, qty: number, o: Partial<PBatch> 
     qty,
     unitCost: 10,
     sellPrice: 18.5,
+    basePrice: 18.5,
+    onOffer: false,
     receivedQty: qty,
     closed: false,
-    rows: [],
+    rows: [{ id: `${batchNo}@olaya`, branch: "olaya", qty, source: "stock" }],
     ...o,
   }
 }
@@ -220,4 +225,55 @@ test("counter totals: VAT on non-prescription lines, insurer's share of Rx lines
   )
   assert.deepEqual(t, { subtotal: 102.75, vat: 2.85, insurance: 67, pay: 38.6 })
   assert.equal(pnl([]).avgSold, undefined)
+})
+
+/* ------------------------------------------------------------------ v16 review fixes */
+
+test("the counter only sees its own branch's packs of a batch", () => {
+  const b23655 = batch("B-23655", "2027-02-28", 120, { rows: [{ id: "B-23655@malaz", branch: "malaz", qty: 120, source: "stock" }] })
+  const b24117 = batch("B-24117", "2027-08-31", 136, {
+    rows: [
+      { id: "B-24117@olaya", branch: "olaya", qty: 46, source: "stock" },
+      { id: "B-24117@malaz", branch: "malaz", qty: 90, source: "stock" },
+    ],
+  })
+  const olaya = atBranch([b23655, b24117], "olaya")
+  assert.deepEqual(
+    olaya.map((b) => [b.batchNo, b.qty, b.id]),
+    [["B-24117", 46, "B-24117@olaya"]]
+  )
+  // So Olaya's counter recommends what Olaya holds, even though Malaz's B-23655 expires sooner.
+  assert.equal(recommendedBatch(olaya, "amlodipine-5", TODAY)?.batchNo, "B-24117")
+  assert.equal(recommendedBatch([b23655, b24117], "amlodipine-5", TODAY)?.batchNo, "B-23655")
+})
+
+test("batch P&L includes what Sales sold from the shared batches, once", () => {
+  const moves = [
+    // Sales › Counter sold 5 packs of B-23655 at 18.50 (receipt R-…): counts.
+    { type: "sale" as const, productId: "amlodipine-5", batchId: "B-23655@olaya", qty: -5, at: "2026-12-08T10:00", ref: "R-OLY-1042", unitCost: 11.6, unitPrice: 18.5 },
+    // Pharmacy's own sale S-2612-0187 is also a stock move: already in Pharmacy's lines, skipped here.
+    { type: "sale" as const, productId: "amlodipine-5", batchId: "B-23655@olaya", qty: -2, at: "2026-12-08T10:05", ref: "S-2612-0187", unitCost: 11.6, unitPrice: 18.5 },
+    // A home-visit dose has no price: not a sale.
+    { type: "dispense" as const, productId: "vaxigrip-tetra", batchId: "V2611-04@olaya", qty: -1, at: "2026-12-08T11:00", ref: "hv-1" },
+    // A dispensed prescription without a batch cost falls back to the product cost.
+    { type: "dispense" as const, productId: "amlodipine-5", batchId: "B-24117@olaya", qty: -1, at: "2026-12-08T11:30", ref: "RX-2611-0844", unitPrice: 18.5 },
+  ]
+  const own = new Set(["S-2612-0187"])
+  const lines = linesFromMoves(moves, own, () => 11.2)
+  assert.deepEqual(
+    lines.map((l) => [l.batchNo, l.qty, l.unitCost, l.unitPrice]),
+    [
+      ["B-23655", 5, 11.6, 18.5],
+      ["B-24117", 1, 11.2, 18.5],
+    ]
+  )
+  const p = batchPnl("amlodipine-5:B-23655", [line("B-23655", 180, 17.9, 11.6), ...lines], [])
+  assert.equal(p.qty, 185)
+})
+
+test("a discount is worked out once, from the batch's own price, and never below cost", () => {
+  assert.equal(offerPrice(28, 14), 22.4)
+  // Clicking again still starts from the batch's own price, so it can't compound (22.40 → 17.92 → …).
+  assert.equal(offerPrice(28, 14), 22.4)
+  assert.equal(offerPrice(18.5, 15.5), null)
 })

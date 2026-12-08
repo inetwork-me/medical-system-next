@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { activeTab, visibleModules, moduleHome } from "@/lib/modules"
 import { bi } from "@/lib/mock/bi"
-import { NAV_BADGES, SESSION_USER } from "@/lib/mock/shell"
+import { SESSION_USER } from "@/lib/mock/shell"
+import { useNavBadges } from "./use-nav-badges"
 import { Icon } from "@/components/ds/icon"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { CustomerLogo } from "@/components/brand/customer-logo"
@@ -78,6 +79,7 @@ export function BottomNav({ className }: { className?: string }) {
   const { current, label, t, inSettings, inHelp } = useNav()
   const [more, setMore] = React.useState(false)
   const slots = visibleModules().filter((m) => m.mobile === "bottom")
+  const badges = useNavBadges()
   const moreActive = current?.mobile === "more" || inSettings || inHelp
 
   return (
@@ -94,7 +96,7 @@ export function BottomNav({ className }: { className?: string }) {
           const active = current?.id === m.id
           return (
             <Link key={m.id} href={moduleHome(m)} aria-current={active ? "page" : undefined} className={itemCls}>
-              <Indicator active={active} dot={!!NAV_BADGES[m.id]}>
+              <Indicator active={active} dot={!!badges[m.id]}>
                 <Icon name={m.icon} size={24} variant={active ? "bold" : "linear"} />
               </Indicator>
               <span className={cn("truncate text-xs font-medium", active ? "text-primary" : "text-muted-foreground")}>

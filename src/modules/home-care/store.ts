@@ -6,9 +6,11 @@ import { isModuleEnabled } from "@/lib/modules"
 import { HOME_VISITS, TODAY as APPT_TODAY, type Appointment } from "@/modules/appointments/data"
 import { addressById } from "@/modules/appointments/home"
 import { patientById, patientDetails } from "@/modules/patients/data"
-import { AMBULANCES, HC_TODAY, PAST_VISITS, VISITS, registerPatients } from "./data"
+import { emit, registerRoute, type LatLng } from "@/lib/integrations/gps"
+import { AMBULANCES, HC_TODAY, PAST_VISITS, VISITS, setLinkedPatients } from "./data"
 import { patientFromAppointment, visitFromAppointment, type ApptPatientIn } from "./from-appointments"
-import type { Ambulance, Clock, HcPatient, Visit } from "./types"
+import { isToday, newToken, waitingCount } from "./rules"
+import type { Ambulance, Clock, HcPatient, UnitState, Visit } from "./types"
 
 /**
  * Home care session store: the design's day with this session's changes — assignments, queue orders, status changes,
@@ -16,7 +18,7 @@ import type { Ambulance, Clock, HcPatient, Visit } from "./types"
  * every opening of a tracking link. Kept in sessionStorage like the other module stores.
  */
 
-export type SendKind = "link" | "assigned" | "reorder" | "delay"
+export type SendKind = "link" | "assigned" | "reorder" | "delay" | "request"
 export type SendLog = {
   visitId: string
   kind: SendKind
@@ -33,6 +35,8 @@ export type OpenLog = { token: string; at: string; ok: boolean }
 
 type State = {
   visits: Record<string, Partial<Visit>>
+  /** A unit's state after the crew moved a visit along (Leave → on the way, Arrived → at a patient, Done → available). */
+  units: Record<string, UnitState>
   added: Visit[]
   queues: Record<string, string[]>
   sends: SendLog[]
@@ -42,7 +46,7 @@ type State = {
 }
 
 const KEY = "ms.homeCare.session"
-const EMPTY: State = { visits: {}, added: [], queues: {}, sends: [], opens: [], directions: [], seq: 1 }
+const EMPTY: State = { visits: {}, units: {}, added: [], queues: {}, sends: [], opens: [], directions: [], seq: 1 }
 let state: State = EMPTY
 let loaded = false
 const listeners = new Set<() => void>()
@@ -84,22 +88,22 @@ function useSlice<T>(select: (s: State) => T): T {
 
 const APPT_KEY = "ms.appointments.session"
 type ApptSession = { changes?: Record<string, { status?: Appointment["status"]; moved?: boolean; home?: Partial<NonNullable<Appointment["home"]>> }>; booked?: Appointment[] }
-let linkCache: { raw: string | null; on: boolean; today: Visit[]; past: Visit[] } | null = null
+let linkCache: { raw: string | null; on: boolean; today: Visit[]; past: Visit[]; patients: HcPatient[] } | null = null
 /**
  * Home visits booked in Appointments (the seed plus this session's bookings and their tracking steps, read from the
  * Appointments session) as Home care requests with `source: "appointments"`. Only while Appointments is on for the branch;
  * with it off the other two sources (Nabdi app, call centre) still work. Nothing is booked twice: Appointments' `book()`
  * stays the one booking path, Home care only reads it.
  */
-function linked(): { today: Visit[]; past: Visit[] } {
-  if (typeof window === "undefined") return { today: [], past: [] }
+function linked(): { today: Visit[]; past: Visit[]; patients: HcPatient[] } {
+  if (typeof window === "undefined") return { today: [], past: [], patients: [] }
   const on = isModuleEnabled("appointments")
   let raw: string | null = null
   try {
     raw = sessionStorage.getItem(APPT_KEY)
   } catch {}
   if (linkCache && linkCache.raw === raw && linkCache.on === on) return linkCache
-  const out = { raw, on, today: [] as Visit[], past: [] as Visit[] }
+  const out = { raw, on, today: [] as Visit[], past: [] as Visit[], patients: [] as HcPatient[] }
   if (on) {
     let saved: ApptSession = {}
     try {
@@ -127,24 +131,33 @@ function linked(): { today: Visit[]; past: Visit[] } {
       else if (v.date < HC_TODAY && (v.status === "done" || v.status === "cancelled")) out.past.push(v)
       // Booked for a later day: it joins the requests on that day.
     }
-    registerPatients(patients)
+    out.patients = patients
   }
   linkCache = out
   return out
 }
 
+// Patients of linked requests, read from the Appointments session when a screen asks for one (no writes while reading).
+setLinkedPatients(() => linked().patients)
+
+const NO_LINK = { today: [], past: [], patients: [] }
 let vCache: { s: State; link: ReturnType<typeof linked>; list: Visit[] } | null = null
 function visitsOf(s: State): Visit[] {
-  const link = s === SERVER ? { today: [], past: [] } : linked()
+  const link = s === SERVER ? NO_LINK : linked()
   if (vCache?.s === s && vCache.link === link) return vCache.list
-  const list = [...s.added, ...link.today, ...VISITS].map((v) => (s.visits[v.id] ? { ...v, ...s.visits[v.id] } : v))
+  // Today's work: requests made this session for today (one for a later day waits for that day), linked and seeded ones.
+  const list = [...s.added.filter((v) => isToday(v, HC_TODAY)), ...link.today, ...VISITS].map((v) => (s.visits[v.id] ? { ...v, ...s.visits[v.id] } : v))
   vCache = { s, link, list }
   return list
 }
 let uCache: { s: State; list: Ambulance[] } | null = null
 function unitsOf(s: State): Ambulance[] {
   if (uCache?.s === s) return uCache.list
-  const list = AMBULANCES.map((u) => (s.queues[u.id] ? { ...u, queue: s.queues[u.id] } : u))
+  const list = AMBULANCES.map((u) => {
+    const q = s.queues[u.id] ? { ...u, queue: s.queues[u.id] } : u
+    // Once the crew moved a visit along, the unit's state is theirs (and a seeded stop no longer applies).
+    return s.units?.[u.id] ? { ...q, state: s.units[u.id], stoppedSince: undefined } : q
+  })
   uCache = { s, list }
   return list
 }
@@ -156,6 +169,10 @@ export const useSends = () => useSlice((s) => s.sends)
 /** The sends as stored right now (effects: the hook's first render is the server snapshot). */
 export const readSends = () => read().sends
 export const useOpens = () => useSlice((s) => s.opens)
+/** Requests waiting to be assigned today (the nav badge). */
+export const useWaitingCount = () => useSlice((s) => waitingCount(visitsOf(s), HC_TODAY))
+/** Requests booked for a later day (Requests › "Booked for later"); they join the queue on their day. */
+export const useLaterRequests = () => useSlice((s) => s.added.filter((v) => v.date > HC_TODAY))
 /** History: past visits plus today's done and cancelled ones. */
 export function usePastVisits() {
   const today = useVisits()
@@ -195,14 +212,42 @@ export function logSend(e: SendLog | SendLog[]) {
   commit({ ...s, sends: [...s.sends, ...(Array.isArray(e) ? e : [e])] })
 }
 
-/** A tracking link for the visit (the one it has, or a new token). */
+/** A tracking link for the visit (the one it has, or a new long random token; the demo's short tokens keep working). */
 export function tokenFor(visitId: string) {
   const s = read()
   const v = visitsOf(s).find((x) => x.id === visitId)
   if (v?.token) return v.token
-  const token = `${visitId.replace(/[^a-z]/gi, "").slice(0, 2).toUpperCase()}${(s.seq + 40).toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 3).toUpperCase()}`
+  const bytes = new Uint8Array(16)
+  crypto.getRandomValues(bytes)
+  const token = newToken(bytes)
   commit({ ...patch(s, visitId, { token }), seq: s.seq + 1 })
   return token
+}
+
+/* ------------------------------------------------------------------ visit progress (the crew moves a visit along) */
+
+/**
+ * Leave: the unit sets off for the visit — on the way, with its ETA; the GPS feed follows it to the patient's door. The
+ * caller sends the tracking link (automatically, by the patient's channel).
+ */
+export function leaveFor(visitId: string, unitId: string, at: Clock, etaAt: Clock, from: LatLng, to: LatLng) {
+  const s = read()
+  commit({ ...patch(s, visitId, { status: "onTheWay", ambulanceId: unitId, leftAt: at, etaAt }), units: { ...s.units, [unitId]: "onTheWay" } })
+  registerRoute(unitId, [from, { lat: (from.lat + to.lat) / 2, lng: from.lng }, { lat: (from.lat + to.lat) / 2, lng: to.lng }, to], { speed: 30 })
+  emit(unitId)
+}
+/** Arrived: the team is at the patient (the tracking page says "the team is with you"). */
+export function arriveAt(visitId: string, unitId: string, at: Clock, where: LatLng) {
+  const s = read()
+  commit({ ...patch(s, visitId, { status: "atPatient", arrivedAt: at, startedAt: at }), units: { ...s.units, [unitId]: "atPatient" } })
+  // Parked at the door: a stop here isn't "Delayed" (the unit isn't on the way any more).
+  registerRoute(unitId, [where], { speed: 0 })
+  emit(unitId)
+}
+/** Done: the visit ends — and with it the tracking link. The unit is free until it leaves for the next one. */
+export function finishVisit(visitId: string, unitId: string, at: Clock) {
+  const s = read()
+  commit({ ...patch(s, visitId, { status: "done", doneAt: at }), units: { ...s.units, [unitId]: "available" } })
 }
 
 /** New request (call centre / desk): waiting to assign. */

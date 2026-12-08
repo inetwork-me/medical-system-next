@@ -21,12 +21,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { BRANCHES, type BranchId } from "@/modules/stock/data"
 import { useSuppliers } from "@/modules/stock/store"
 import { PHARMACY_TODAY } from "./data"
-import { ReceiveBatchDialog } from "./dialogs"
+import { CloseBatchesDialog, ReceiveBatchDialog } from "./dialogs"
 import { PharmacyFrame } from "./frame"
 import { productHref } from "./href"
 import { Cap, Card, DaysChip, KpiGrid, Latin, NUM, PnlCell, TD, Table, XL, usePharmacyText } from "./parts"
-import { batchPnl, daysUntil, expiryBucket, isExpired, isSellable, recommendedBatch, round2, sellOrderCompare, type PBatch } from "./rules"
-import { closeBatches, setOffer, useLedger, usePharmacyBatches, usePharmacyFigures, usePharmacyProducts, usePnl30 } from "./store"
+import { batchPnl, daysUntil, expiryBucket, isExpired, isSellable, recommendedBatch, sellOrderCompare, type PBatch } from "./rules"
+import { setOffer, useLedger, usePharmacyBatches, usePharmacyFigures, usePharmacyProducts, usePnl30 } from "./store"
 
 /*
  * Pharmacy · Batches & expiry (Figma "Pharmacy · Batches & expiry"): 4 KPIs, every batch in selling order with expiry
@@ -60,6 +60,8 @@ function BatchesScreen() {
   const [branch, setBranch] = React.useState<"all" | BranchId>("all")
   const [sup, setSup] = React.useState(initialSupplier ?? "all")
   const [dlg, setDlg] = React.useState(false)
+  const [confirm, setConfirm] = React.useState<{ batches: PBatch[]; kind: "expired" | "returned" } | null>(null)
+  const ask = (list: PBatch[], kind: "expired" | "returned") => setConfirm({ batches: list, kind })
   const canAct = can("pharmacy", "edit")
   const name = (id: string) => {
     const p = products.find((x) => x.id === id)
@@ -75,21 +77,8 @@ function BatchesScreen() {
     .filter((x) => inView(x) && (branch === "all" || x.rows.some((r) => r.branch === branch)) && (sup === "all" || x.supplierId === sup))
     .sort(sellOrderCompare)
   const expired = batches.filter((x) => !x.closed && x.qty > 0 && isExpired(x, PHARMACY_TODAY)).sort(sellOrderCompare)
-  const writeOffAll = () => {
-    const amount = expired.reduce((n, x) => n + x.qty * x.unitCost, 0)
-    closeBatches(
-      expired.map((x) => x.key),
-      "expired"
-    )
-    toast.success(tt("writtenOff", { n: expired.length, amount: money(amount) }), { description: tt("writtenOffText") })
-  }
-  const returnAll = () => {
-    for (const x of expired) toast.success(tt("returned", { batch: x.batchNo, supplier: supplier(x.supplierId) }), { description: tt("returnedText", { n: x.qty }) })
-    closeBatches(
-      expired.map((x) => x.key),
-      "returned"
-    )
-  }
+  const writeOffAll = () => ask(expired, "expired")
+  const returnAll = () => ask(expired, "returned")
   const exportRows = () => {
     const head = [tb("col.product"), tb("col.batch"), tb("col.supplier"), tb("col.expires"), tb("col.left"), tb("col.cost"), tb("col.pnl")]
     const body = list.map((x) => [name(x.productId), x.batchNo, supplier(x.supplierId), pack(x.expiry), String(x.qty), x.unitCost.toFixed(2), batchPnl(x.key, lines, writeOffs).profit.toFixed(2)])
@@ -214,7 +203,7 @@ function BatchesScreen() {
                   <td className={cn(TD, XL)}>
                     <SoFar p={batchPnl(x.key, lines, writeOffs)} />
                   </td>
-                  <td className={TD}>{canAct ? <RowAction x={x} all={batches} /> : null}</td>
+                  <td className={TD}>{canAct ? <RowAction x={x} all={batches} onClose={ask} /> : null}</td>
                 </tr>
               ))}
             </Table>
@@ -228,7 +217,7 @@ function BatchesScreen() {
                       {x.closed ? pack(x.expiry) : `${pack(x.expiry)} · ${daysUntil(x.expiry, PHARMACY_TODAY) < 0 ? t("expiry.expired") : t("expiry.inDays", { n: daysUntil(x.expiry, PHARMACY_TODAY) })}`}
                     </StatusBadge>
                   </div>
-                  {canAct && <RowAction x={x} all={batches} />}
+                  {canAct && <RowAction x={x} all={batches} onClose={ask} />}
                 </li>
               ))}
             </ul>
@@ -289,6 +278,7 @@ function BatchesScreen() {
         </Card>
       </div>
       {dlg && <ReceiveBatchDialog onOpenChange={(o) => !o && setDlg(false)} />}
+      {confirm && <CloseBatchesDialog batches={confirm.batches} kind={confirm.kind} onOpenChange={(o) => !o && setConfirm(null)} />}
     </PharmacyFrame>
   )
 }
@@ -310,22 +300,15 @@ function ReceivedLine({ iso }: { iso: string }) {
  * the product's recommended batch within 90 days → "Sell first"; within 30 days → return to the supplier; else a discount.
  * Transfer needs Stock › Transfers on for the branch, otherwise the batch gets a discount instead.
  */
-function RowAction({ x, all }: { x: PBatch; all: PBatch[] }) {
+function RowAction({ x, all, onClose }: { x: PBatch; all: PBatch[]; onClose: (list: PBatch[], kind: "expired" | "returned") => void }) {
   const t = useTranslations("pharmacy")
   const tt = useTranslations("pharmacy.toast")
-  const { money, supplier } = usePharmacyText()
+  const { money } = usePharmacyText()
   if (x.closed) return <StatusBadge tone="neutral">{t("batches.closedTag")}</StatusBadge>
   const bucket = expiryBucket(x, PHARMACY_TODAY)
   if (bucket === "expired") {
     return (
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => {
-          closeBatches([x.key], "expired")
-          toast.success(tt("writtenOff", { n: 1, amount: money(x.qty * x.unitCost) }), { description: tt("writtenOffText") })
-        }}
-      >
+      <Button variant="outline" size="sm" onClick={() => onClose([x], "expired")}>
         <Icon name="trash" size={16} />
         {t("actions.writeOff")}
       </Button>
@@ -337,6 +320,8 @@ function RowAction({ x, all }: { x: PBatch; all: PBatch[] }) {
   if (kind === "transfer" && !transferOk) kind = "discount"
   if (!kind) kind = bucket === "in30" ? "return" : rec?.key === x.key && bucket === "in90" ? "sellFirst" : bucket === "in90" ? "discount" : null
   if (!kind) return null
+  // A discount is applied once, from the batch's own price: after that the row shows the offer instead of the button.
+  if (x.onOffer) return <StatusBadge tone="info">{t("batches.onOffer", { price: money(x.sellPrice) })}</StatusBadge>
   if (kind === "sellFirst") return <StatusBadge tone="warning">{t("batches.sellFirst")}</StatusBadge>
   if (kind === "transfer") {
     return (
@@ -350,14 +335,7 @@ function RowAction({ x, all }: { x: PBatch; all: PBatch[] }) {
   }
   if (kind === "return") {
     return (
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => {
-          closeBatches([x.key], "returned")
-          toast.success(tt("returned", { batch: x.batchNo, supplier: supplier(x.supplierId) }), { description: tt("returnedText", { n: x.qty }) })
-        }}
-      >
+      <Button variant="outline" size="sm" onClick={() => onClose([x], "returned")}>
         {t("actions.returnToSupplier")}
       </Button>
     )
@@ -367,9 +345,9 @@ function RowAction({ x, all }: { x: PBatch; all: PBatch[] }) {
       variant="outline"
       size="sm"
       onClick={() => {
-        const price = round2(x.sellPrice * 0.8)
-        setOffer(x.key, price)
-        toast.success(tt("offer", { batch: x.batchNo, price: money(price) }), { description: tt("offerText") })
+        const price = setOffer(x.key)
+        if (price === null) toast.warning(tt("offerRefused", { batch: x.batchNo }), { description: tt("offerRefusedText", { cost: money(x.unitCost) }) })
+        else toast.success(tt("offer", { batch: x.batchNo, price: money(price) }), { description: tt("offerText") })
       }}
     >
       <Icon name="ticket-discount" size={16} />

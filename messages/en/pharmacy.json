@@ -44,7 +44,8 @@
     "more": "More actions",
     "showMore": "Show more",
     "filters": "Filters",
-    "clearFilter": "Clear filter"
+    "clearFilter": "Clear filter",
+    "changeBatch": "Change batch"
   },
   "expiry": {
     "expired": "expired",
@@ -159,7 +160,12 @@
     "exportedText": "Excel file with what's on screen",
     "batchChanged": "{name} now sells from {batch}",
     "batchChangedText": "Reason saved in the sale log: {reason}",
-    "cleared": "Sale cleared"
+    "cleared": "Sale cleared",
+    "maxOther": "Another batch of it still has packs.",
+    "offerRefused": "No offer on {batch}",
+    "offerRefusedText": "20% off would sell it below what it cost us ({cost}).",
+    "returnedMany": "{n, plural, one {# batch} other {# batches}} going back to the suppliers",
+    "returnedManyText": "{n} packs · credit notes asked"
   },
   "receive": {
     "title": "Receive a batch",
@@ -246,8 +252,12 @@
       "required": "Fill this in",
       "gtin": "A GTIN has 13 digits",
       "batch": "Fill in batch number, expiry, quantity and both prices, or leave the first batch empty",
-      "summary": "Fix the highlighted fields to add the product."
-    }
+      "summary": "Fix the highlighted fields to add the product.",
+      "whole": "Enter a whole number of packs"
+    },
+    "reorderAt": "Reorder level",
+    "reorderAtHint": "We reorder when the counter branch gets down to this",
+    "reorderQty": "Reorder quantity"
   },
   "change": {
     "title": "Pick a batch",
@@ -476,7 +486,8 @@
       "s4": "Override with a reason",
       "s4Text": "The pharmacist can pick another batch; the reason is logged."
     },
-    "filteredBy": "Batches from {supplier}"
+    "filteredBy": "Batches from {supplier}",
+    "onOffer": "On offer · {price}"
   },
   "pnl": {
     "range": {
@@ -532,7 +543,8 @@
       "woTag": "Write-off",
       "margin": "Margin {pct}",
       "total": "All batches · {n}",
-      "mobileLine": "{batch} · {supplier} · {n} sold"
+      "mobileLine": "{batch} · {supplier} · {n} sold",
+      "totalBranch": "{branch} branch · {n, plural, one {# batch} other {# batches}}"
     },
     "file": "pharmacy-pnl"
   },
@@ -552,5 +564,15 @@
     "none": "—",
     "view": "Batches from {supplier}",
     "note": "Margin and write-offs count the last 30 days of each supplier's batches. Write-offs count against the supplier's profit."
+  },
+  "closeDlg": {
+    "writeOffTitle": "Write off {n, plural, one {# batch} other {# batches}}?",
+    "returnTitle": "Return {n, plural, one {# batch} other {# batches}} to the supplier?",
+    "writeOffText": "Their packs leave stock and count against profit at cost. This can't be undone.",
+    "returnText": "Their packs leave stock. The supplier sends a credit note, so it's no loss.",
+    "batches": "Batches",
+    "packs": "Packs",
+    "cost": "At cost",
+    "line": "{name} · {n} packs · {batch}"
   }
 }

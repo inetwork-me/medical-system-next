@@ -21,9 +21,9 @@ import { LiveMap, streetPath, type MapPath, type Pin } from "./map"
 import { useNotify, useVia } from "./notify"
 import { HcCard, HcNotice, Initials, Latin, UnitBadge, ltrRun } from "./parts"
 import { queueOf, stopOf } from "./plan"
-import { OXYGEN_MIN, isCurrent, isOpen, moveItem, reorderEtas, schedule } from "./rules"
+import { OXYGEN_MIN, driveMin, isCurrent, isOpen, moveItem, reorderEtas, schedule } from "./rules"
 import { useUnitRows, type UnitRow } from "./rows"
-import { reorderQueue, useSends, type SendLog } from "./store"
+import { arriveAt, finishVisit, leaveFor, reorderQueue, useSends, type SendLog } from "./store"
 import { useHc } from "./text"
 import type { Clock, Visit } from "./types"
 
@@ -69,12 +69,20 @@ function Page({ id }: { id: string }) {
       <PageHeader
         actions={
           <>
-            <Button variant="outline" asChild disabled={!lead}>
-              <a href={lead ? `tel:${lead.phone.replace(/\s/g, "")}` : undefined}>
+            {lead ? (
+              <Button variant="outline" asChild>
+                <a href={`tel:${lead.phone.replace(/\s/g, "")}`}>
+                  <Icon name="call" size={24} />
+                  {t("callCrew")}
+                </a>
+              </Button>
+            ) : (
+              // No crew on board (maintenance): a real disabled button, not a link that still dials.
+              <Button variant="outline" disabled>
                 <Icon name="call" size={24} />
                 {t("callCrew")}
-              </a>
-            </Button>
+              </Button>
+            )}
             <Button onClick={() => sendable && open({ kind: "send", visitId: sendable.id })} disabled={!sendable}>
               <Icon name="routing-2" size={24} />
               {t("sendLink")}
@@ -114,7 +122,8 @@ function RouteCard({ r }: { r: UnitRow }) {
   const paths: MapPath[] = []
   const open = q.filter(isOpen)
   if (r.cur?.status === "onTheWay") {
-    const i = r.u.id === "AMB-02" ? AMB02_ROUTE.findIndex((x) => x.lat === r.pos.lat && x.lng === r.pos.lng) : -1
+    // AMB-02's drawn route (Figma) is for its trip to Sara; any other trip follows the streets from where it is.
+    const i = r.u.id === "AMB-02" && r.cur.id === "v-sara" ? AMB02_ROUTE.findIndex((x) => x.lat === r.pos.lat && x.lng === r.pos.lng) : -1
     paths.push({ pts: i >= 0 ? AMB02_ROUTE.slice(i) : streetPath(r.pos, p(r.cur).loc), tone: r.status === "delayed" ? "warning" : "info", dashed: r.status === "delayed" })
   }
   for (let i = 0; i < open.length - 1; i++) paths.push({ pts: streetPath(p(open[i]).loc, p(open[i + 1]).loc), tone: "muted", dashed: true })
@@ -206,7 +215,7 @@ function StatusCard({ r }: { r: UnitRow }) {
 /* ------------------------------------------------------------------ patients in order */
 
 function QueueCard({ r }: { r: UnitRow }) {
-  const { t, b, name, age, time, win, first } = useHc()
+  const { t, b, p, name, age, time, win, first } = useHc()
   const { visits, now } = useUnitRows()
   const notify = useNotify()
   const via = useVia()
@@ -269,6 +278,35 @@ function QueueCard({ r }: { r: UnitRow }) {
 
   const shown = drag ? [...fixed, ...moveItem(movable, movable.findIndex((v) => v.id === drag.id), drag.over)] : q
   const firstWaiting = movable[0]?.id
+
+  /*
+   * Visit progress (the crew moves the visit along): Leave → on the way, the ETA from here, and the tracking link goes out
+   * automatically by the patient's channel (+ the Nabdi app); Arrived → at the patient; Done → the visit and its tracking
+   * link end. Only the visit in hand (or, with none, the next one) has a step; a unit in maintenance has none.
+   */
+  const at0 = Math.floor(now)
+  const leave = (v: Visit) => {
+    const to = p(v).loc
+    const eta = at0 + driveMin(r.pos, to)
+    leaveFor(v.id, r.u.id, at0, eta, r.pos, to)
+    const sent = notify({ ...v, status: "onTheWay", leftAt: at0, etaAt: eta }, "link", eta, { at: at0 })
+    toast.success(<bdi>{t("progress.left", { unit: ltrRun(r.u.id), name: first(v) })}</bdi>, { description: <bdi>{t("progress.leftText", { time: ltrRun(time(eta)), via: via(sent) })}</bdi> })
+  }
+  const arrived = (v: Visit) => {
+    arriveAt(v.id, r.u.id, at0, p(v).loc)
+    toast.success(<bdi>{t("progress.arrived", { unit: ltrRun(r.u.id), name: first(v) })}</bdi>, { description: t("progress.arrivedText") })
+  }
+  const finished = (v: Visit) => {
+    finishVisit(v.id, r.u.id, at0)
+    toast.success(t("progress.done", { name: first(v) }), { description: t("progress.doneText") })
+  }
+  const step = (v: Visit): { label: string; icon: "routing-2" | "location" | "tick-circle"; run: () => void } | null => {
+    if (r.u.state === "maintenance") return null
+    if (v.status === "onTheWay") return { label: t("progress.arrive"), icon: "location", run: () => arrived(v) }
+    if (v.status === "atPatient") return { label: t("progress.finish"), icon: "tick-circle", run: () => finished(v) }
+    if (!r.cur && v.id === firstWaiting) return { label: t("progress.leave"), icon: "routing-2", run: () => leave(v) }
+    return null
+  }
   return (
     <HcCard
       id="queue"
@@ -328,6 +366,15 @@ function QueueCard({ r }: { r: UnitRow }) {
                 ) : (
                   <span className="inline-flex h-5 items-center rounded-sm bg-secondary px-2 text-xs text-muted-foreground">{v.id === firstWaiting ? t("queue.next") : t("queue.waiting")}</span>
                 )}
+                {(() => {
+                  const st = step(v)
+                  return st ? (
+                    <Button variant="outline" size="sm" onClick={st.run} aria-label={`${st.label} · ${name(v)}`}>
+                      <Icon name={st.icon} size={16} />
+                      <span className="max-sm:sr-only">{st.label}</span>
+                    </Button>
+                  ) : null
+                })()}
                 {can ? (
                   <button
                     type="button"

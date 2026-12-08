@@ -15,7 +15,7 @@ import { PharmacyFrame } from "./frame"
 import { batchesBySupplierHref } from "./href"
 import { Card, Latin, NUM, Note, TD, Table, ltrRun, usePharmacyText } from "./parts"
 import { inWindow, pnlBy } from "./rules"
-import { useLedger, usePharmacyBatches, usePharmacyProducts } from "./store"
+import { useLedger, usePharmacyBatches, usePharmacyProducts, usePnl30 } from "./store"
 
 /*
  * Pharmacy · Suppliers (tab not drawn; composed from the Products table and the P&L "By supplier" card, as the brief says):
@@ -32,13 +32,15 @@ export function PharmacySuppliers() {
   const batches = usePharmacyBatches()
   const products = usePharmacyProducts()
   const { lines, writeOffs, session } = useLedger()
+  const { deltaWriteOffs } = usePnl30()
   const [dlg, setDlg] = React.useState(false)
 
   const rows = React.useMemo(() => {
     const supplierOf = (key: string) => batches.find((x) => x.key === key)?.supplierId
     const by = (x: { productId: string; batchNo: string }) => supplierOf(factKey(x.productId, x.batchNo))
     const sample30 = pnlBy(inWindow(lines, PHARMACY_TODAY, WINDOW_DAYS), inWindow(writeOffs, PHARMACY_TODAY, WINDOW_DAYS), by)
-    const sessionBy = pnlBy(session.lines, session.writeOffs, by)
+    // The design's figures already count expired packs on the shelf: only the session's change on top of them.
+    const sessionBy = pnlBy(session.lines, deltaWriteOffs, by)
     return suppliers
       .map((s) => {
         const theirs = batches.filter((x) => x.supplierId === s.id)
@@ -54,7 +56,7 @@ export function PharmacySuppliers() {
       })
       .filter((r) => r.inStock || r.products)
       .sort((x, y) => y.inStock - x.inStock)
-  }, [suppliers, batches, products, lines, writeOffs, session])
+  }, [suppliers, batches, products, lines, writeOffs, session, deltaWriteOffs])
 
   return (
     <PharmacyFrame

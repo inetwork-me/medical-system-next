@@ -17,11 +17,16 @@ import { BRANCHES, type BranchId } from "@/modules/stock/data"
 import { PHARMACY_TODAY, PNL_BATCH_ROWS, PNL_SUPPLIERS, PNL_WEEKS, factKey } from "./data"
 import { PharmacyFrame } from "./frame"
 import { Cap, Card, KpiGrid, Latin, NUM, PnlCell, TD, Table, usePharmacyText } from "./parts"
-import { batchPnl, pnlBy, type Pnl } from "./rules"
+import { batchPnl, daysUntil, inWindow, pnlBy, sumPnl, type Pnl } from "./rules"
 import { useLedger, usePharmacyBatches, usePharmacyFigures, usePharmacyProducts, usePnl30 } from "./store"
 
 /*
- * Pharmacy · Profit & loss (Figma "Pharmacy · Profit & loss"): period, branch, 4 KPIs (revenue · cost of sold at each
+ * Pharmacy · Profit & loss (Figma "Pharmacy · Profit & loss"). What each control drives, so no card says more than it knows:
+ *  - the period drives the 4 KPIs and the By batch rows and total (sale lines in that window); Profit by week and By supplier
+ *    are always the last 30 days (their descriptions say so);
+ *  - the branch drives the By batch card only (it sits on that card): its rows are the batches that branch holds, and its
+ *    total row is then the weighted sum of exactly those rows.
+ * The rest as designed: 4 KPIs (revenue · cost of sold at each
  * batch's own cost · write-offs · profit), Profit by week (one chart per card), By supplier (write-offs count against the
  * supplier) and By batch with the "All batches" total (weighted). Export (Excel) and Print.
  */
@@ -57,6 +62,10 @@ export function PharmacyPnl() {
         })()
   const profit = k.revenue - k.cost - k.writeOffs
   const margin = k.revenue ? profit / k.revenue : 0
+  // The period's window in days back from today: this month = since the 1st, this year = since 1 January.
+  const windowDays = range === "last30" ? 30 : -daysUntil(range === "month" ? `${PHARMACY_TODAY.slice(0, 7)}-01` : `${PHARMACY_TODAY.slice(0, 4)}-01-01`, PHARMACY_TODAY)
+  const winLines = inWindow(lines, PHARMACY_TODAY, windowDays)
+  const winWriteOffs = inWindow(writeOffs, PHARMACY_TODAY, windowDays)
 
   // Week 5 (in progress) carries this session's profit.
   const weeks = PNL_WEEKS.map((v, i) => (i === PNL_WEEKS.length - 1 ? v + p30.delta.profit : v))
@@ -64,7 +73,7 @@ export function PharmacyPnl() {
 
   // By supplier: the design's 30-day figures + what the session sold and wrote off from each supplier's batches.
   const supplierOf = (key: string) => batches.find((x) => x.key === key)?.supplierId
-  const sessionBy = pnlBy(session.lines, session.writeOffs, (x) => supplierOf(factKey(x.productId, x.batchNo)))
+  const sessionBy = pnlBy(session.lines, p30.deltaWriteOffs, (x) => supplierOf(factKey(x.productId, x.batchNo)))
   const sup = PNL_SUPPLIERS.map((s) => {
     const d = sessionBy.get(s.supplierId)
     const revenue = s.revenue + (d?.revenue ?? 0)
@@ -75,12 +84,18 @@ export function PharmacyPnl() {
 
   // By batch: the design's rows (top movers and losses); "See all" lists every batch with a sale or a write-off.
   const keyed = all
-    ? [...new Set([...lines, ...writeOffs].map((x) => factKey(x.productId, x.batchNo)))]
+    ? [...new Set([...winLines, ...winWriteOffs].map((x) => factKey(x.productId, x.batchNo)))]
     : PNL_BATCH_ROWS.map(([pid, no]) => factKey(pid, no))
   const rows = keyed
-    .map((key) => ({ key, batch: batches.find((x) => x.key === key), pnl: batchPnl(key, lines, writeOffs) }))
+    .map((key) => ({ key, batch: batches.find((x) => x.key === key), pnl: batchPnl(key, winLines, winWriteOffs) }))
     .filter((r) => branch === "all" || r.batch?.rows.some((x) => x.branch === branch))
   if (all) rows.sort((x, y) => y.pnl.profit - x.pnl.profit)
+  // Total row: all batches (the KPIs' figures) or, for one branch, exactly the rows above it (weighted).
+  const shown = sumPnl(rows.map((r) => r.pnl))
+  const total =
+    branch === "all"
+      ? { label: tp("batch.total", { n: fig.batchesAll }), qty: k.packs, avg: k.packs ? k.revenue / k.packs : undefined, wo: k.writeOffs, profit, margin }
+      : { label: tp("batch.totalBranch", { branch: branchName(branch), n: rows.length }), qty: shown.qty, avg: shown.avgSold, wo: shown.writeOffs, profit: shown.profit, margin: shown.margin }
   const name = (key: string) => {
     const p = products.find((x) => x.id === key.split(":")[0])
     return p ? b(p.short) : key
@@ -122,21 +137,6 @@ export function PharmacyPnl() {
             { value: "year", label: tp("range.year") },
           ]}
         />
-        <span className="hidden flex-1 sm:block" />
-        <Select value={branch} onValueChange={(v) => setBranch(v as "all" | BranchId)}>
-          <SelectTrigger className="w-full sm:w-44" aria-label={tp("allBranches")}>
-            <Icon name="building-4" size={16} className="text-muted-foreground" />
-            <SelectValue>{branch === "all" ? tp("allBranches") : tp("branchOpt", { branch: branchName(branch) })}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{tp("allBranches")}</SelectItem>
-            {BRANCHES.map((x) => (
-              <SelectItem key={x} value={x}>
-                {tp("branchOpt", { branch: branchName(x) })}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
       </div>
 
       <KpiGrid>
@@ -207,12 +207,28 @@ export function PharmacyPnl() {
         title={tp("batch.title")}
         description={tp("batch.text")}
         action={
-          !all ? (
-            <Button variant="outline" size="sm" onClick={() => setAll(true)}>
-              {tp("batch.seeAll", { n: fig.batchesAll })}
-              <Icon name="arrow-right-1" size={16} />
-            </Button>
-          ) : undefined
+          <div className="flex items-center gap-2">
+            <Select value={branch} onValueChange={(v) => setBranch(v as "all" | BranchId)}>
+              <SelectTrigger size="sm" className="w-40" aria-label={tp("allBranches")}>
+                <Icon name="building-4" size={16} className="text-muted-foreground" />
+                <SelectValue>{branch === "all" ? tp("allBranches") : tp("branchOpt", { branch: branchName(branch) })}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{tp("allBranches")}</SelectItem>
+                {BRANCHES.map((x) => (
+                  <SelectItem key={x} value={x}>
+                    {tp("branchOpt", { branch: branchName(x) })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {!all && (
+              <Button variant="outline" size="sm" onClick={() => setAll(true)}>
+                {tp("batch.seeAll", { n: fig.batchesAll })}
+                <Icon name="arrow-right-1" size={16} />
+              </Button>
+            )}
+          </div>
         }
       >
         <Table
@@ -221,16 +237,16 @@ export function PharmacyPnl() {
           foot={
             <tr>
               <td className={TD} colSpan={3}>
-                {tp("batch.total", { n: fig.batchesAll })}
+                {total.label}
               </td>
-              <td className={cn(TD, NUM)}>{k.packs.toLocaleString("en-US")}</td>
-              <td className={cn(TD, NUM)}>{k.packs ? n2(k.revenue / k.packs) : "—"}</td>
+              <td className={cn(TD, NUM)}>{total.qty.toLocaleString("en-US")}</td>
+              <td className={cn(TD, NUM)}>{total.avg !== undefined ? n2(total.avg) : "—"}</td>
               <td className={cn(TD, NUM)}>—</td>
               <td className={cn(TD, NUM)}>
-                <bdi>{money(k.writeOffs)}</bdi>
+                <bdi>{money(total.wo)}</bdi>
               </td>
               <td className={TD}>
-                <PnlCell value={profit} note={tp("batch.margin", { pct: pct(margin) })} />
+                <PnlCell value={total.profit} note={tp("batch.margin", { pct: pct(total.margin) })} />
               </td>
             </tr>
           }
@@ -264,8 +280,8 @@ export function PharmacyPnl() {
           ))}
         </ul>
         <div className="flex items-center gap-3 rounded-lg bg-muted px-3.5 py-3 xl:hidden">
-          <span className="min-w-0 flex-1 text-sm font-semibold text-foreground">{tp("batch.total", { n: fig.batchesAll })}</span>
-          <PnlCell value={profit} note={tp("batch.margin", { pct: pct(margin) })} />
+          <span className="min-w-0 flex-1 text-sm font-semibold text-foreground">{total.label}</span>
+          <PnlCell value={total.profit} note={tp("batch.margin", { pct: pct(total.margin) })} />
         </div>
       </Card>
     </PharmacyFrame>

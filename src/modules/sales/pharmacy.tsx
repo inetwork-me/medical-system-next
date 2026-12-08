@@ -13,7 +13,7 @@ import { EmptyState } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
-import { fefo, isBlocked } from "@/modules/stock/rules"
+import { blockedForSale, sellOrderCompare } from "@/modules/stock/rules"
 import { useBatches, useProducts } from "@/modules/stock/store"
 import { HOME_BRANCH, type Rx } from "./data"
 import { dispenseSplit, rxMoney } from "./rules"
@@ -173,8 +173,8 @@ export function DispensePage() {
   const canAct = salesCan("create") && !done
   const batchOf = (productId: string) =>
     batches
-      .filter((x) => x.productId === productId && x.branch === HOME_BRANCH && !isBlocked(x) && x.qty > 0)
-      .sort(fefo)[0]
+      .filter((x) => x.productId === productId && x.branch === HOME_BRANCH && !blockedForSale(x) && x.qty > 0)
+      .sort(sellOrderCompare)[0]
   const allScanned = rx.serials.scanned >= rx.serials.total
   const scan = () => {
     const s = scanSerial(rx.id)

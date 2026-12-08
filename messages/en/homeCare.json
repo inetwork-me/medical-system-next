@@ -201,7 +201,7 @@
     "units": "Ambulances",
     "recommended": "recommended",
     "best": "Best match",
-    "atBase": "at Olaya base",
+    "atBase": "at {base}",
     "arrives": "arrives {time}",
     "arrivesAfter": "arrives {time} after {name}",
     "delayed": "delayed {n} min",
@@ -283,7 +283,9 @@
     "notice": "The patient gets the time window now and the tracking link when the ambulance leaves.",
     "confirm": "Create request",
     "done": "Request created",
-    "doneText": "{name} · suggested {unit}"
+    "doneText": "{name} · suggested {unit}",
+    "told": "window sent by {via}",
+    "doneLater": "{name} · booked for that day, it joins the queue then"
   },
   "ambulances": {
     "add": "Add ambulance",
@@ -411,6 +413,10 @@
       "progressText": "{way} on the way · {at} at a patient",
       "avg": "Avg time to assign",
       "target": "Target under {n} min"
+    },
+    "later": {
+      "title": "Booked for later",
+      "text": "Not in today's queue. Each one joins the requests on its own day."
     }
   },
   "sources": {
@@ -467,8 +473,8 @@
     "cancelledText": "This visit was cancelled, so live tracking is off. Need anything? Call the hospital.",
     "phone": "Hospital line {phone}",
     "gateTitle": "Track your ambulance",
-    "gateText": "To keep this private, enter {name}'s date of birth to open the live map.",
-    "dob": "{name}'s date of birth",
+    "gateText": "To keep this private, enter the patient's date of birth to open the live map.",
+    "dob": "Patient's date of birth",
     "dobPh": "dd/mm/yyyy",
     "dobMissing": "Enter the date of birth",
     "dobWrong": "That date doesn't match our record. Try again, or call the hospital.",
@@ -496,6 +502,24 @@
     "gatePh": "e.g. Brown gate next to the mosque, second building",
     "gateSend": "Send to the team",
     "gateSent": "The team got your directions",
-    "gateSentText": "They'll call you if they can't find the door."
+    "gateSentText": "They'll call you if they can't find the door.",
+    "dobWrongLeft": "That date doesn't match our record. {n, plural, =0 {No tries left.} one {# try left.} other {# tries left.}} Or call the hospital.",
+    "lockedTitle": "This link is locked",
+    "lockedText": "The date of birth was wrong too many times. Call the hospital and we'll send you a new link.",
+    "plannedTitle": "Hi {name}, your visit is planned",
+    "plannedText": "The team arrives about {time}. The live map turns on when the ambulance leaves.",
+    "plannedNoTime": "The live map turns on when the ambulance leaves.",
+    "about": "about {time}"
+  },
+  "progress": {
+    "leave": "Leave",
+    "arrive": "Arrived",
+    "finish": "Done",
+    "left": "{unit} left for {name}",
+    "leftText": "Arrives about {time} · tracking link sent by {via}",
+    "arrived": "{unit} is with {name}",
+    "arrivedText": "The tracking page now says the team is with them.",
+    "done": "{name}'s visit is done",
+    "doneText": "The tracking link stopped working."
   }
 }

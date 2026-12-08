@@ -113,12 +113,15 @@ export const HC_PATIENTS: HcPatient[] = [
   P({ id: "p-ghada", mrn: "210-357", name: { en: "Ghada Alomari", ar: "غادة العمري" }, ageYears: 41, birthDate: "1985-05-05", phone: "+966 50 265 4413", area: AREAS.olaya, address: { en: "Olaya · 20 Al Ulaya St · flat 3", ar: "العليا · شارع العليا 20 · شقة 3" }, loc: at(420, 330) }),
   P({ id: "p-sultan", mrn: "178-904", name: { en: "Sultan Alqarni", ar: "سلطان القرني" }, ageYears: 77, birthDate: "1949-08-02", phone: "+966 55 019 3378", area: AREAS.nakheel, address: { en: "Al Nakheel · 7 Al Sharq St", ar: "النخيل · شارع الشرق 7" }, loc: at(270, 340) }),
 ]
-/** Patients that came with requests from other modules (Appointments' home visits), registered as they're read. */
-const LINKED = new Map<string, HcPatient>()
-export const registerPatients = (list: HcPatient[]) => {
-  for (const p of list) LINKED.set(p.id, p)
+/**
+ * Patients that came with requests from other modules (Appointments' home visits). The store supplies them (read-only,
+ * worked out from the Appointments session when asked) instead of registering them while a snapshot is read.
+ */
+let linkedPatients: () => HcPatient[] = () => []
+export const setLinkedPatients = (source: () => HcPatient[]) => {
+  linkedPatients = source
 }
-export const patientOf = (id: string) => HC_PATIENTS.find((p) => p.id === id) ?? LINKED.get(id)
+export const patientOf = (id: string) => HC_PATIENTS.find((p) => p.id === id) ?? linkedPatients().find((p) => p.id === id)
 
 /* ------------------------------------------------------------------ services people book */
 

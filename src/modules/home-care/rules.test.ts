@@ -19,7 +19,15 @@ import {
   schedule,
   suggestUnits,
   trackingText,
+  trackingView,
   timeText,
+  newToken,
+  dobLocked,
+  MAX_DOB_TRIES,
+  waitingCount,
+  whatsappFallback,
+  trackStop,
+  isToday,
   type Stop,
 } from "./rules"
 import type { Ambulance } from "./types"
@@ -188,12 +196,80 @@ test("the date of birth opens the page", () => {
 
 test("messages carry time, link and phone only — never the service or diagnosis", () => {
   for (const ar of [false, true]) {
-    const a = trackingText({ hospital: "Al Noor Hospital", first: "Sara", eta: hm("10:58"), link: "alnoor.care/t/8KQ2", phone: "920 001 234", ar })
-    const b = timeText({ hospital: "Al Noor Hospital", first: "Sara", eta: hm("11:45"), phone: "920 001 234", ar, changed: true })
-    for (const s of [a, b]) {
+    const a = trackingText({ hospital: "Al Noor Hospital", eta: hm("10:58"), link: "alnoor.care/t/8KQ2", phone: "920 001 234", ar })
+    const b = timeText({ hospital: "Al Noor Hospital", eta: hm("11:45"), phone: "920 001 234", ar, changed: true })
+    const c = timeText({ hospital: "Al Noor Hospital", eta: 0, phone: "920 001 234", ar, window: { from: hm("14:00"), to: hm("15:00") } })
+    for (const s of [a, b, c]) {
       assert.ok(!/wound|dressing|جرح|ضماد/i.test(s), s)
+      // No name either: the link can be forwarded.
+      assert.ok(!/Sara|سارة/.test(s), s)
       assert.ok(!clinicalContent(s))
     }
     assert.ok(a.includes("10:58") && a.includes("alnoor.care/t/8KQ2") && a.includes("920 001 234"))
   }
+})
+
+/* ------------------------------------------------------------------ v16 review fixes */
+
+test("an assigned visit's tracking page is planned, not 'the team is with you'", () => {
+  assert.equal(trackingView({ status: "assigned" }), "planned")
+  assert.equal(trackingView({ status: "waiting" }), "planned")
+  assert.equal(trackingView({ status: "onTheWay" }), "onTheWay")
+  assert.equal(trackingView({ status: "atPatient" }), "withYou")
+})
+
+test("a request booked for a later day stays out of today's queue and the waiting count", () => {
+  const today = "2026-11-23"
+  const list = [
+    { status: "waiting" as const, date: today },
+    { status: "waiting" as const, date: today },
+    { status: "assigned" as const, date: today },
+    { status: "waiting" as const, date: "2026-11-24" },
+  ]
+  assert.equal(waitingCount(list, today), 2)
+  assert.deepEqual(
+    list.map((v) => isToday(v, today)),
+    [true, true, true, false]
+  )
+})
+
+test("the nav badge counts today's waiting requests from the visits", () => {
+  const today = VISITS[0].date
+  assert.equal(waitingCount(VISITS, today), 3)
+})
+
+test("any WhatsApp failure goes by SMS when there's a mobile", () => {
+  assert.deepEqual(whatsappFallback({ state: "delivered" }, "+966 55 218 4410"), { failed: false })
+  assert.deepEqual(whatsappFallback({ state: "failed" }, "+966 55 218 4410"), { sms: "+966 55 218 4410", failed: false })
+  assert.deepEqual(whatsappFallback({ state: "failed" }, undefined), { failed: true })
+})
+
+test("tracking tokens are long and random; the link locks after 5 wrong dates of birth", () => {
+  const a = newToken(Array.from({ length: 16 }, (_, i) => i * 7))
+  const b = newToken(Array.from({ length: 16 }, (_, i) => i * 11))
+  assert.equal(a.length, 16)
+  assert.notEqual(a, b)
+  assert.ok(/^[A-HJ-NP-Z2-9]+$/.test(a))
+  assert.ok(!dobLocked(MAX_DOB_TRIES - 1))
+  assert.ok(dobLocked(MAX_DOB_TRIES))
+})
+
+test("stopped since comes from consecutive zero-speed fixes; moving clears it", () => {
+  let since = trackStop(undefined, 0, 600)
+  assert.equal(since, 600)
+  since = trackStop(since, 0, 601)
+  assert.equal(since, 600)
+  assert.equal(trackStop(since, 30, 602), undefined)
+})
+
+test("the ETA on the way is worked out again from the live position", () => {
+  const u = unit("AMB-02")
+  const v = visit("v-sara")
+  const stored = etaNow(u, v, HC_NOW, pos(u))
+  const fromRouteStart = etaNow(u, v, HC_NOW, u.route![0], true)
+  assert.equal(clock(stored!), "10:58")
+  assert.equal(clock(fromRouteStart!), "10:58")
+  // Halfway there a minute later, it's closer than the stored 10:58 would say.
+  const mid = u.route![Math.floor(u.route!.length / 2)]
+  assert.ok(etaNow(u, v, HC_NOW + 1, mid, true)! <= hm("10:58"))
 })

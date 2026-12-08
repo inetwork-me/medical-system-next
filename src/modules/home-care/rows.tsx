@@ -42,12 +42,14 @@ export function useUnitRows() {
   const live = useLive()
   const now = live.now
   return React.useMemo(() => {
-    const rows = units.map((u): UnitRow => {
-      const fix = live.fixes[u.id]
+    const rows = units.map((u0): UnitRow => {
+      const fix = live.fixes[u0.id]
+      // Stopped since: the seeded stop, else what the GPS feed reports (speed 0 in a row while on the way).
+      const u = u0.state === "onTheWay" && u0.stoppedSince === undefined && live.stopped[u0.id] !== undefined ? { ...u0, stoppedSince: live.stopped[u0.id] } : u0
       const pos = unitPos(u, visits, fix ?? undefined)
       const q = queueOf(u, visits)
       const cur = currentOf(u, visits)
-      const eta = cur ? etaNow(u, cur, now, pos) : undefined
+      const eta = cur ? etaNow(u, cur, now, pos, !!fix) : undefined
       const status = unitStatus(u, now)
       let progress = 0
       let onSite: number | undefined
@@ -85,8 +87,6 @@ export function useUnitRows() {
   }, [units, visits, live, now])
 }
 
-const TOLD = new Set<string>()
-
 /**
  * The Delayed rule's auto-notify: when a unit on the way has been stopped for more than 3 min, the patient gets the new
  * time (once per visit) and the dispatcher sees "AMB-03 is running 4 min late". Mounted once, in the module frame.
@@ -96,16 +96,19 @@ export function useDelayWatch() {
   const notify = useNotify()
   const router = useRouter()
   const { t, first, time } = useHc()
+  // Told this page load (the session's send log covers reloads and other tabs; this covers the render before it's saved).
+  const told = React.useRef(new Set<string>())
   React.useEffect(() => {
     for (const a of alerts) {
       if (a.kind !== "delayed" || !a.visitId) continue
       const r = rows.find((x) => x.u.id === a.unitId)!
       const v = r.cur!
       // Once per visit: the patient gets the new time when the unit turns Delayed.
-      if (TOLD.has(v.id) || readSends().some((s) => s.visitId === v.id && s.kind === "delay")) continue
-      TOLD.add(v.id)
+      if (told.current.has(v.id) || readSends().some((s) => s.visitId === v.id && s.kind === "delay")) continue
+      told.current.add(v.id)
       const late = a.eta - (v.etaAt ?? a.eta)
-      const sent = notify(v, "delay", a.eta, { at: Math.floor(now), channel: "sms" })
+      // By the patient's own channel (WhatsApp → SMS), plus the Nabdi app when they have it.
+      const sent = notify(v, "delay", a.eta, { at: Math.floor(now) })
       toast.warning(<bdi>{t("delayed.title", { unit: ltrRun(a.unitId), n: late })}</bdi>, {
         description: <bdi>{t("delayed.text", { name: first(v), time: ltrRun(time(a.eta)), via: t(`via.${sent.channel}`) })}</bdi>,
         action: { label: t("callCrew"), onClick: () => router.push(ambulanceHref(a.unitId)) },

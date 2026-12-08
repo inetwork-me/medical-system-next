@@ -233,23 +233,75 @@ export function linkState(v: Pick<Visit, "status"> | undefined): "active" | "end
   if (!v) return "invalid"
   return isOpen(v) ? "active" : "ended"
 }
+/**
+ * What the open tracking page shows: "planned" before the ambulance leaves (a link can be sent for an assigned visit) —
+ * the time, no live map yet; "onTheWay" with the live map and ETA; "withYou" only once the team is at the patient.
+ */
+export function trackingView(v: Pick<Visit, "status">): "planned" | "onTheWay" | "withYou" {
+  if (v.status === "onTheWay") return "onTheWay"
+  if (v.status === "atPatient") return "withYou"
+  return "planned"
+}
 
 /** The date of birth typed on the tracking page matches the record (ISO day). */
 export const dobMatches = (typed: string, birthDate: string) => typed.slice(0, 10) === birthDate.slice(0, 10)
+/** Wrong date-of-birth tries before the link locks (then the patient calls the hospital). */
+export const MAX_DOB_TRIES = 5
+export const dobLocked = (wrongTries: number) => wrongTries >= MAX_DOB_TRIES
 
-/** The tracking message: time, link and the hospital phone only — never the diagnosis or the service. */
-export function trackingText(o: { hospital: string; first: string; eta: Clock; link: string; phone: string; ar: boolean }) {
-  return o.ar
-    ? `${o.hospital}: فريق الرعاية المنزلية بالطريق لك، يوصل تقريباً ${clock(o.eta)}. تابع السيارة مباشرة: ${o.link} (يفتح بتاريخ ميلاد ${o.first}). تبي تكلمنا؟ ${o.phone}`
-    : `${o.hospital}: Your home care team is on the way, arriving about ${clock(o.eta)}. Follow the ambulance live: ${o.link} (opens with ${o.first}'s date of birth). Need us? ${o.phone}`
+/** Characters of a tracking token: no 0/O or 1/I, so a token read out on the phone can't be misheard. */
+const TOKEN_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+export const TOKEN_LENGTH = 16
+/** A new tracking token: 16 random characters (~80 bits), from the given random bytes (crypto in the app, fixed in tests). */
+export function newToken(bytes: ArrayLike<number>): string {
+  let out = ""
+  for (let i = 0; i < TOKEN_LENGTH; i++) out += TOKEN_ABC[(bytes[i] ?? 0) % TOKEN_ABC.length]
+  return out
 }
-/** The arrival-time message (assigning, a reorder, a delay): the time and the hospital phone only. */
-export function timeText(o: { hospital: string; first: string; eta: Clock; phone: string; ar: boolean; changed?: boolean }) {
+
+/**
+ * The tracking message: the hospital, the time, the link and the hospital phone only — never the patient's name (the
+ * link can be forwarded), the diagnosis or the service.
+ */
+export function trackingText(o: { hospital: string; eta: Clock; link: string; phone: string; ar: boolean }) {
+  return o.ar
+    ? `${o.hospital}: فريق الرعاية المنزلية بالطريق لك، يوصل تقريباً ${clock(o.eta)}. تابع السيارة مباشرة: ${o.link} (يفتح بتاريخ ميلاد المريض). تبي تكلمنا؟ ${o.phone}`
+    : `${o.hospital}: Your home care team is on the way, arriving about ${clock(o.eta)}. Follow the ambulance live: ${o.link} (opens with the patient's date of birth). Need us? ${o.phone}`
+}
+/** The arrival-time message (a new request, assigning, a reorder, a delay): the time and the hospital phone only. */
+export function timeText(o: { hospital: string; eta: Clock; phone: string; ar: boolean; changed?: boolean; window?: { from: Clock; to: Clock } }) {
+  if (o.window)
+    return o.ar
+      ? `${o.hospital}: سجّلنا طلب الزيارة المنزلية، ويوصلك الفريق بين ${windowText(o.window)}. نرسل لك رابط التتبع لما تطلع السيارة. ${o.phone}`
+      : `${o.hospital}: We've booked your home care visit. The team will come between ${windowText(o.window)}. We'll send a tracking link when the ambulance leaves. ${o.phone}`
   if (o.ar)
     return o.changed
-      ? `${o.hospital}: تغيّر وقت وصول فريق الرعاية المنزلية لـ${o.first}، الوقت الجديد تقريباً ${clock(o.eta)}. تبي تكلمنا؟ ${o.phone}`
-      : `${o.hospital}: فريق الرعاية المنزلية بيوصل لـ${o.first} تقريباً ${clock(o.eta)}. نرسل لك رابط التتبع لما تطلع السيارة. ${o.phone}`
+      ? `${o.hospital}: تغيّر وقت وصول فريق الرعاية المنزلية، الوقت الجديد تقريباً ${clock(o.eta)}. تبي تكلمنا؟ ${o.phone}`
+      : `${o.hospital}: فريق الرعاية المنزلية بيوصل لك تقريباً ${clock(o.eta)}. نرسل لك رابط التتبع لما تطلع السيارة. ${o.phone}`
   return o.changed
-    ? `${o.hospital}: The home care team's arrival for ${o.first} has changed. New time: about ${clock(o.eta)}. Need us? ${o.phone}`
-    : `${o.hospital}: Your home care team will arrive for ${o.first} at about ${clock(o.eta)}. We'll send a tracking link when the ambulance leaves. ${o.phone}`
+    ? `${o.hospital}: The home care team's arrival has changed. New time: about ${clock(o.eta)}. Need us? ${o.phone}`
+    : `${o.hospital}: Your home care team will arrive at about ${clock(o.eta)}. We'll send a tracking link when the ambulance leaves. ${o.phone}`
 }
+
+/**
+ * After a WhatsApp send: delivered → nothing more; any failure → the same text by SMS when the patient (or guardian) has a
+ * mobile number; else the dispatcher is told it didn't go through.
+ */
+export function whatsappFallback(res: { state: "delivered" | "failed" }, mobile: string | undefined): { sms?: string; failed: boolean } {
+  if (res.state === "delivered") return { failed: false }
+  return mobile ? { sms: mobile, failed: false } : { failed: true }
+}
+
+/* ------------------------------------------------------------------ live */
+
+/**
+ * Stopped since (from the GPS feed): the first fix at speed 0 while on the way, kept while it stays at 0; moving again
+ * clears it. (A unit with a stop already recorded keeps that one.)
+ */
+export const trackStop = (prev: Clock | undefined, speed: number, now: Clock): Clock | undefined => (speed === 0 ? (prev ?? now) : undefined)
+
+/** Requests waiting to be assigned today (the nav badge and Live map's "Waiting to assign"). */
+export const waitingCount = (visits: Pick<Visit, "status" | "date">[], today: string) => visits.filter((v) => v.status === "waiting" && v.date === today).length
+
+/** Which requests are today's queue work: today's own; a request booked for a later day waits for that day. */
+export const isToday = (v: Pick<Visit, "date">, today: string) => v.date === today

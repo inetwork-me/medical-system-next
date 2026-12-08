@@ -39,8 +39,12 @@ const ICON: Record<"sms" | "whatsapp" | "email", IconName> = { sms: "call", what
 const ltr = (s: string) => `⁦${s}⁩`
 
 /** State for one send: the choice, a setter, and whether Send may be pressed. */
-export function useSendToPatient(reach: Reach, opts: { prefer?: SendChannel } = {}) {
-  const [choice, setChoice] = React.useState<SendChoice>(() => initialChoice(reach, opts.prefer))
+export function useSendToPatient(reach: Reach, opts: { prefer?: SendChannel; exclude?: SendChannel[] } = {}) {
+  const [choice, setChoice] = React.useState<SendChoice>(() => {
+    const c = initialChoice(reach, opts.prefer)
+    // A channel this send can't use (Home care: Printed) is never the starting one: fall back to SMS.
+    return opts.exclude?.includes(c.channel) ? { ...c, channel: "sms", to: destinationOf(reach, "sms") } : c
+  })
   const [tried, setTried] = React.useState(false)
   const set = React.useCallback((patch: Partial<SendChoice>) => setChoice((c) => ({ ...c, ...patch })), [])
   const pick = React.useCallback((channel: SendChannel) => setChoice((c) => ({ ...c, channel, to: destinationOf(reach, channel) })), [reach])
@@ -55,7 +59,30 @@ export type SendState = ReturnType<typeof useSendToPatient>
  * Email: "Send the password by SMS on its own" · "Also show it in the Nabdi app" (off and disabled without an account)
  * · an info notice for the channel. Send to is prefilled from the patient record and edited for this send only.
  */
-export function SendToPatient({ state, doc = "request", className }: { state: SendState; doc?: SendDoc; className?: string }) {
+export function SendToPatient({
+  state,
+  doc = "request",
+  className,
+  disabled,
+  fixedExpiry,
+  expiryLabel,
+  notice,
+  passwordSms = true,
+}: {
+  state: SendState
+  doc?: SendDoc
+  className?: string
+  /** v16.0: channels this send can't use, with the reason shown under the control (Home care: Printed for live tracking). */
+  disabled?: Partial<Record<SendChannel, string>>
+  /** v16.0: the link's lifetime is fixed (Home care: "When the visit ends"); the select shows it, locked. */
+  fixedExpiry?: string
+  /** Label of that field when it isn't "Link expires" (Home care: "Link stops"). */
+  expiryLabel?: string
+  /** The notice for a channel, when the caller words it (Home care's tracking link). */
+  notice?: (channel: SendChannel) => string
+  /** Email: offer "Send the password by SMS on its own" (off for links that open with the date of birth). */
+  passwordSms?: boolean
+}) {
   const t = useTranslations("send")
   const ar = useLocale() === "ar"
   const id = React.useId()
@@ -63,7 +90,10 @@ export function SendToPatient({ state, doc = "request", className }: { state: Se
   const avail = availability(r)
   const b = (x: { en: string; ar: string }) => (ar ? x.ar : x.en)
   const first = b(r.name).split(" ")[0]
-  const off = ORDER.map((ch) => avail[ch]).filter((x, i, a): x is NonNullable<typeof x> => !!x && a.indexOf(x) === i)
+  const off = [
+    ...ORDER.map((ch) => avail[ch]).filter((x, i, a): x is NonNullable<typeof x> => !!x && a.indexOf(x) === i).map((x) => t(`unavailable.${x}`)),
+    ...ORDER.flatMap((ch) => (disabled?.[ch] && !avail[ch] ? [disabled[ch]!] : [])),
+  ]
   const toError =
     tried && c.channel !== "printed" && !choiceValid(r, c) ? t(c.channel === "email" ? "emailError" : "phoneError") : undefined
   const email = c.channel === "email"
@@ -81,9 +111,9 @@ export function SendToPatient({ state, doc = "request", className }: { state: Se
           value={c.channel}
           onValueChange={pick}
           aria-labelledby={`${id}-by`}
-          options={ORDER.map((ch) => ({ value: ch, label: t(`channel.${ch}`), disabled: !!avail[ch], title: avail[ch] ? t(`unavailable.${avail[ch]}`) : undefined }))}
+          options={ORDER.map((ch) => ({ value: ch, label: t(`channel.${ch}`), disabled: !!avail[ch] || !!disabled?.[ch], title: avail[ch] ? t(`unavailable.${avail[ch]}`) : disabled?.[ch] }))}
         />
-        {off.length > 0 && <span className="text-xs text-muted-foreground">{off.map((x) => t(`unavailable.${x}`)).join(" · ")}</span>}
+        {off.length > 0 && <span className="text-xs text-muted-foreground">{off.join(" · ")}</span>}
       </div>
 
       <div className={cn("grid gap-4", c.channel === "printed" ? "@[420px]/stp:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : "@[420px]/stp:grid-cols-2")}>
@@ -99,7 +129,11 @@ export function SendToPatient({ state, doc = "request", className }: { state: Se
           </>
         ) : (
           <>
-            <SelectField label={t("expires")} value={String(c.linkDays)} onChange={(v) => set({ linkDays: Number(v) })} options={LINK_DAYS.map((d) => ({ value: String(d), label: t(`after.${d}`) }))} />
+            {fixedExpiry ? (
+              <SelectField label={expiryLabel ?? t("expires")} value="fixed" onChange={() => {}} options={[{ value: "fixed", label: fixedExpiry }]} disabled />
+            ) : (
+              <SelectField label={expiryLabel ?? t("expires")} value={String(c.linkDays)} onChange={(v) => set({ linkDays: Number(v) })} options={LINK_DAYS.map((d) => ({ value: String(d), label: t(`after.${d}`) }))} />
+            )}
             <div className="flex min-w-0 flex-col gap-1.5">
               <Label htmlFor={`${id}-to`}>
                 {t("sendTo")}
@@ -119,7 +153,7 @@ export function SendToPatient({ state, doc = "request", className }: { state: Se
       </div>
 
       <div className="flex flex-col gap-3">
-        {email && (
+        {email && passwordSms && (
           <CheckRow id={`${id}-pw`} checked={c.passwordSms && !!r.mobile} disabled={!r.mobile} onChange={(v) => set({ passwordSms: v })} label={t("passwordSms")} hint={r.mobile ? <bdi>{ltr(r.mobile)}</bdi> : t("unavailable.noMobile")} />
         )}
         <CheckRow
@@ -134,19 +168,19 @@ export function SendToPatient({ state, doc = "request", className }: { state: Se
 
       <p className="flex items-start gap-2.5 rounded-lg bg-info-soft p-3 text-xs text-info-soft-foreground">
         <Icon name="info-circle" size={18} className="mt-px shrink-0" />
-        <span>{t(`notice.${c.channel}`, { name: first, doc: t(`doc.${doc}`) })}</span>
+        <span>{notice ? notice(c.channel) : t(`notice.${c.channel}`, { name: first, doc: t(`doc.${doc}`) })}</span>
       </p>
     </div>
   )
 }
 
-function SelectField({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
+function SelectField({ label, value, onChange, options, disabled }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; disabled?: boolean }) {
   const id = React.useId()
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <Select value={value} onValueChange={onChange}>
-        <SelectTrigger id={id} className="w-full min-w-0">
+      <Select value={value} onValueChange={onChange} disabled={disabled}>
+        <SelectTrigger id={id} className={cn("w-full min-w-0", disabled && "disabled:bg-muted disabled:opacity-100")}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

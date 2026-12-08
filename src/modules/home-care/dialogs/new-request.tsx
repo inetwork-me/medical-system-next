@@ -15,6 +15,7 @@ import { useLive } from "../live"
 import { ltrRun } from "../parts"
 import { suggestFor, unitPos } from "../plan"
 import { hm, suggested } from "../rules"
+import { useNotify, useVia } from "../notify"
 import { addRequest, useUnits, useVisits } from "../store"
 import { useHc } from "../text"
 import type { Priority } from "../types"
@@ -32,6 +33,8 @@ export function NewRequestDialog({ onOpenChange, onCreated }: { onOpenChange: (o
   const visits = useVisits()
   const units = useUnits()
   const live = useLive()
+  const notify = useNotify()
+  const via = useVia()
   const [patientId, setPatientId] = React.useState<string>()
   const [serviceId, setServiceId] = React.useState<string>()
   const [priority, setPriority] = React.useState<Priority>("routine")
@@ -61,8 +64,14 @@ export function NewRequestDialog({ onOpenChange, onCreated }: { onOpenChange: (o
       requestedAt: Math.floor(live.now),
     }
     const id = addRequest(v)
-    const best = suggested(suggestFor(v, units, visits, Math.floor(live.now), (u) => unitPos(u, visits, live.fixes[u.id] ?? undefined)))
-    toast.success(t("newRequest.done"), { description: <bdi>{best ? t("newRequest.doneText", { name: b(p.name), unit: ltrRun(best.unitId) }) : b(p.name)}</bdi> })
+    // The patient (or guardian) gets the time window now, by their channel — never app-only, no name or service in it.
+    const sent = notify({ ...v, id, status: "waiting" }, "request", v.window.from, { at: Math.floor(live.now) })
+    const later = iso > HC_TODAY
+    const best = later ? undefined : suggested(suggestFor(v, units, visits, Math.floor(live.now), (u) => unitPos(u, visits, live.fixes[u.id] ?? undefined)))
+    const told = t("newRequest.told", { via: via(sent) })
+    toast.success(t("newRequest.done"), {
+      description: <bdi>{[best ? t("newRequest.doneText", { name: b(p.name), unit: ltrRun(best.unitId) }) : later ? t("newRequest.doneLater", { name: b(p.name) }) : b(p.name), told].join(" · ")}</bdi>,
+    })
     onCreated?.(id)
     onOpenChange(false)
   }

@@ -65,6 +65,12 @@ function fixOf(r: Route | undefined, now: number): GpsFix {
   return { lat: p.lat, lng: p.lng, speed: r.speed, updatedAt: new Date(now).toISOString() }
 }
 
+/** Mock only: report a unit's fix to its followers now (after Home care changed its route, without waiting for the tick). */
+export function emit(ambulanceId: string, now = Date.now()) {
+  const fix = fixOf(ROUTES.get(ambulanceId), now)
+  LISTENERS.get(ambulanceId)?.forEach((cb) => cb(fix))
+}
+
 /** The latest fix without subscribing (null when off or unknown). */
 export function current(ambulanceId: string, now = Date.now()): GpsFix {
   return fixOf(ROUTES.get(ambulanceId), now)

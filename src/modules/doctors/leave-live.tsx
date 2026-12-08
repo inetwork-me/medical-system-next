@@ -292,9 +292,9 @@ export function LiveLeaveBoard() {
 }
 
 /** What a plan for a long list did, kept above the dialogs so it stays open after they close. */
-type Outcome = { key: number; doctorId: number; result: ApiWriteResult }
+export type Outcome = { key: number; doctorId: number; result: ApiWriteResult }
 
-function PlanOutcome({ outcome, reload, onDone }: { outcome: Outcome; reload: () => void; onDone: () => void }) {
+export function PlanOutcome({ outcome, reload, onDone }: { outcome: Outcome; reload: () => void; onDone: () => void }) {
   const refresh = React.useCallback(async () => reload(), [reload])
   const { report, node } = usePlanOutcome(String(outcome.doctorId), refresh)
   const reported = React.useRef(false)
@@ -419,7 +419,18 @@ function LiveReviewDialog({ leave: l, src, onOpenChange, onOutcome }: { leave: A
  * visits and the annual days left; the Move bookings block; text patients. Choosing a cover doctor is not connected yet, so the block
  * says so (D49). A person who may approve saves the leave approved (D93), so the toast says which it was.
  */
-function LiveRequestDialog({ src, onOpenChange, onOutcome }: { src: LeaveBoardSource; onOpenChange: (o: boolean) => void; onOutcome: (o: Outcome) => void }) {
+export function LiveRequestDialog({
+  src,
+  onOpenChange,
+  onOutcome,
+  doctorId,
+}: {
+  src: Pick<LeaveBoardSource, "reload">
+  onOpenChange: (o: boolean) => void
+  onOutcome: (o: Outcome) => void
+  /** Fixes the Doctor select to one doctor (the Leave card of a doctor's page). */
+  doctorId?: number
+}) {
   const t = useTranslations("doctors.request")
   const tr = useTranslations("doctors.review")
   const tl = useTranslations("doctors.leave")
@@ -430,7 +441,7 @@ function LiveRequestDialog({ src, onOpenChange, onOutcome }: { src: LeaveBoardSo
   const { dates } = useDoctorText()
   const { ownOnly } = useLeaveRights()
   const [doctors, setDoctors] = React.useState<ApiDoctorRow[] | null>(null)
-  const [who, setWho] = React.useState("")
+  const [who, setWho] = React.useState(doctorId ? String(doctorId) : "")
   const [type, setType] = React.useState<ApiLeaveType>("annual")
   const [from, setFrom] = React.useState<Date | undefined>()
   const [to, setTo] = React.useState<Date | undefined>()
@@ -447,7 +458,7 @@ function LiveRequestDialog({ src, onOpenChange, onOutcome }: { src: LeaveBoardSo
     listDoctors({ search: "", clinicId: null }, 1, 100, ctl.signal)
       .then((r) => {
         // A doctor who may only request for themselves sees their own row and nothing else (D94).
-        const rows = ownOnly ? r.data.filter((d) => d.mine) : r.data
+        const rows = ownOnly ? r.data.filter((d) => d.mine) : doctorId ? r.data.filter((d) => d.id === doctorId) : r.data
         setDoctors(rows)
         setWho((w) => w || String(rows[0]?.id ?? ""))
       })
@@ -455,7 +466,7 @@ function LiveRequestDialog({ src, onOpenChange, onOutcome }: { src: LeaveBoardSo
         if (!ctl.signal.aborted) setDoctors([])
       })
     return () => ctl.abort()
-  }, [ownOnly])
+  }, [ownOnly, doctorId])
 
   const doctor = doctors?.find((d) => String(d.id) === who)
   const today = riyadhToday()
@@ -526,7 +537,7 @@ function LiveRequestDialog({ src, onOpenChange, onOutcome }: { src: LeaveBoardSo
     >
       <Field label={tc("doctor")}>
         {(p) => (
-          <Select value={who} onValueChange={setWho} disabled={!doctors || ownOnly}>
+          <Select value={who} onValueChange={setWho} disabled={!doctors || ownOnly || !!doctorId}>
             <SelectTrigger {...p} className="w-full">
               <SelectValue />
             </SelectTrigger>

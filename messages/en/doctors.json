@@ -178,6 +178,7 @@
     "used": "{used} of {total} used",
     "cover": "cover {name}",
     "none": "No leave booked",
+    "cardFailed": "Could not load the leave of this doctor",
     "type": {
       "annual": "Annual leave",
       "sick": "Sick leave",

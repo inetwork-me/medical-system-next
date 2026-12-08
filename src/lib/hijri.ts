@@ -40,7 +40,8 @@ export const hijriIsoOf = (iso: string) => {
 export function fromHijri(h: Ymd): Ymd | null {
   if (h.y < HIJRI_RANGE.h.from.y || h.y > HIJRI_RANGE.h.to.y || h.m < 1 || h.m > 12 || h.d < 1 || h.d > 30) return null
   try {
-    const u = uq(h.y, h.m, h.d)
+    // Noon, like toHijri: at midnight a daylight-saving change (Cairo, New York…) shifts the day back by one.
+    const u = uq(h.y, h.m, h.d, 12)
     if (u.hy !== h.y || u.hm !== h.m || u.hd !== h.d) return null // rolled over into the next month
     const t = u.date
     return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() }
@@ -52,7 +53,7 @@ export function fromHijri(h: Ymd): Ymd | null {
 /** Days in a Hijri month (29 or 30). */
 export function hijriMonthLength(y: number, m: number) {
   try {
-    return uq(y, m, 1).daysInMonth
+    return uq(y, m, 1, 12).daysInMonth
   } catch {
     return 30
   }

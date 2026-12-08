@@ -318,10 +318,14 @@ export function HelpButton() {
   const t = useTranslations("help.panel")
   const [open, setOpen] = React.useState(false)
   const ref = React.useRef<HTMLButtonElement>(null)
-  // A finished guide's "Back to help" opens the panel for the page it ended on (from the ? that's on screen: the header's
-  // or the mobile app bar's).
+  // A finished guide's "Back to help" opens the panel for the page it ended on: from the ? that's on screen (the header's
+  // or the mobile app bar's), or, on pages whose own page bar hides the app bar, from the first ? on the page.
   React.useEffect(() => {
-    const show = () => ref.current?.offsetParent && setOpen(true)
+    const show = () => {
+      const all = [...document.querySelectorAll<HTMLElement>("[data-tour=help]")]
+      const owner = all.find((b) => b.offsetParent) ?? all[0]
+      if (owner && owner === ref.current) setOpen(true)
+    }
     window.addEventListener(HELP_OPEN_EVENT, show)
     return () => window.removeEventListener(HELP_OPEN_EVENT, show)
   }, [])

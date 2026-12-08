@@ -226,6 +226,8 @@ test("phones dock the card at the bottom unless the target or a toast/next butto
   assert.equal(dockSide({ left: 0, top: 700, right: 390, bottom: 740 }, [], 220, 844), "top")
   // The Save button (next target) at the bottom: top.
   assert.equal(dockSide({ left: 0, top: 300, right: 390, bottom: 340 }, [{ left: 16, top: 780, right: 374, bottom: 820 }], 220, 844), "top")
+  // A target taller than the free space (a long list brought to the top): its start stays visible, the card docks below.
+  assert.equal(dockSide({ left: 0, top: 72, right: 390, bottom: 800 }, [], 220, 844), "bottom")
   // Something at both ends: the target decides, bottom stays.
   assert.equal(dockSide({ left: 0, top: 300, right: 390, bottom: 340 }, [{ left: 16, top: 780, right: 374, bottom: 820 }, { left: 16, top: 64, right: 374, bottom: 120 }], 220, 844), "bottom")
 })

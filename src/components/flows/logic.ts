@@ -237,13 +237,15 @@ export function placeCard(target: Box, avoid: Box[], w: number, h: number, vw: n
 
 /**
  * Phones dock the card to the bottom of the screen, or the top when the bottom would cover the target or something to keep
- * clear (a toast, the next button). `avoid` boxes beyond the target only decide between the two when the target is fine
+ * clear (a toast, the next button). A target too tall for either keeps its start (title, first rows) in view: bottom. `avoid` boxes beyond the target only decide between the two when the target is fine
  * either way.
  */
 export function dockSide(target: Box | null, avoid: Box[], h: number, vh: number, m = 12): "top" | "bottom" {
   const bottom: Box = { left: -1e6, right: 1e6, top: vh - h - m - 12, bottom: vh }
   const top: Box = { left: -1e6, right: 1e6, top: 0, bottom: h + m + 12 }
   const hit = (zone: Box, b: Box | null) => !!b && overlapArea(zone, b) > 0
+  // A target running through both ends (taller than the screen minus the card): keep its start in view, dock at the bottom.
+  if (target && hit(bottom, target) && hit(top, target)) return "bottom"
   if (target && hit(bottom, target)) return "top"
   if (avoid.some((b) => hit(bottom, b)) && !hit(top, target) && !avoid.some((b) => hit(top, b))) return "top"
   return "bottom"

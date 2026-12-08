@@ -185,18 +185,28 @@ export function FlowHost() {
     window.addEventListener(FLOW_EVENT, load)
     return () => window.removeEventListener(FLOW_EVENT, load)
   }, [])
-  const flow = run ? flowById(run.id) : undefined
-  if (!run || !flow) return null
-  const set = (r: Run) => {
-    if (r.status === "done" && run.status !== "done") logFlow(flow.id, "done", r.i)
+  // Stable callbacks: the runner's watch effect depends on them, and restarting it mid-step (the shell re-rendering just as
+  // a dialog closes) would lose what that step has seen, so a "gone" step could never finish.
+  const cur = React.useRef(run)
+  React.useLayoutEffect(() => {
+    cur.current = run
+  })
+  const set = React.useCallback((r: Run) => {
+    const was = cur.current
+    if (r.status === "done" && was && was.status !== "done") logFlow(r.id, "done", r.i)
+    cur.current = r
     saveRun(r)
     setRun(r)
-  }
-  const end = (how: "exit" | "close") => {
-    if (how === "exit") logFlow(flow.id, "exit", run.i)
+  }, [])
+  const end = React.useCallback((how: "exit" | "close") => {
+    const was = cur.current
+    if (how === "exit" && was) logFlow(was.id, "exit", was.i)
+    cur.current = null
     saveRun(null)
     setRun(null)
-  }
+  }, [])
+  const flow = run ? flowById(run.id) : undefined
+  if (!run || !flow) return null
   return <FlowRunner key={`${run.id}:${run.startedAt}`} run={run} flow={flow} set={set} end={end} />
 }
 
@@ -252,12 +262,15 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
     let goneTicks = 0
     let scrolled = false
     let initial: string | null = null
-    let last: DOMRect | null = null
+    // `undefined` until the first look: a new step drops the old one's box at once (its target may be on a page that's
+    // still loading), so the ring never lingers on the previous control.
+    let last: DOMRect | null | undefined = undefined
     let lastAvoid = ""
     let lastKeep = ""
     let sideScroll = 0
     const next = flow.steps[run.i + 1]
-    const keepSel = [next?.target ? targetSelector(next.target) : null, step.avoid ? targetSelector(step.avoid) : null].filter((x): x is string => !!x)
+    const nextSel = next?.target ? targetSelector(next.target) : null
+    const avoidSel = step.avoid ? targetSelector(step.avoid) : null
     const tick = () => {
       const a = step.advance
       if (a.on === "route" && matchRoute(live.current.pathname, window.location.search, a.path)) return go(1)
@@ -272,11 +285,13 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
       }
       setAside(stepAside(layers))
       setCovered(!!el && coveredAt(el))
+      // The next target is kept clear unless it is (or holds, or sits in) this one; the step's own `avoid` may hold the
+      // target (a whole popover around the list), the card then just keeps off the rest of it.
+      const nx = nextSel ? find(nextSel) : null
+      const av = avoidSel ? find(avoidSel) : null
       const kept = [
-        ...keepSel
-          .map(find)
-          .filter((n): n is HTMLElement => !!n && n !== el && !n.contains(el) && !(el?.contains(n) ?? false))
-          .map((n) => boxOf(n.getBoundingClientRect())),
+        ...(nx && nx !== el && !nx.contains(el) && !(el?.contains(nx) ?? false) ? [boxOf(nx.getBoundingClientRect())] : []),
+        ...(av && av !== el ? [boxOf(av.getBoundingClientRect())] : []),
         ...toastBoxes(),
       ]
       const kk = JSON.stringify(kept)
@@ -286,7 +301,7 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
       }
       if (!el) {
         if (a.on === "gone" && seen && ++goneTicks >= 2) return go(1)
-        if (last) {
+        if (last !== null) {
           last = null
           setRect(null)
         }
@@ -298,7 +313,15 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
       goneTicks = 0
       if (!scrolled) {
         scrolled = true
-        el.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" })
+        // Phones: the card docks over the top or bottom of the screen, so a tall target is brought to the top (under the
+        // app bar), its start in view, and the card docks below it. Short targets go to the middle as on desktop.
+        const tall = window.innerWidth < 768 && el.getBoundingClientRect().height > window.innerHeight * 0.4
+        if (tall) {
+          const prev = el.style.scrollMarginTop
+          el.style.scrollMarginTop = "72px"
+          el.scrollIntoView({ block: "start", inline: "nearest", behavior: "smooth" })
+          el.style.scrollMarginTop = prev
+        } else el.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" })
       }
       let r = el.getBoundingClientRect()
       // A target in a horizontal scroller (tabs, a wide form on a phone) can still be off to the side after the first
@@ -308,7 +331,7 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
         el.scrollIntoView({ block: "nearest", inline: "center", behavior: "auto" })
         r = el.getBoundingClientRect()
       }
-      if (!sameRect(r, last)) {
+      if (!sameRect(r, last ?? null)) {
         last = r
         setRect(r)
       }

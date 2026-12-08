@@ -135,7 +135,7 @@ function StepByStep() {
       <div className="grid gap-x-6 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
         {groups.map((g) => (
           <section key={g.module} className="flex min-w-0 flex-col gap-1">
-            <h3 className="text-xs font-semibold text-muted-foreground">{tn(moduleById(g.module as ModuleId).labelKey as "dashboard")}</h3>
+            <h3 className="text-xs font-semibold text-muted-foreground">{tn((moduleById(g.module as ModuleId)?.labelKey ?? g.module) as "dashboard")}</h3>
             <ul className="flex flex-col">
               {g.flows.map((f) => (
                 <li key={f.id} className="border-b last:border-b-0">

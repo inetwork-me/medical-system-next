@@ -128,7 +128,15 @@
     "video": "Watch: this screen in 2 minutes",
     "videoSub": "Video · with Arabic captions",
     "open": "Open help center",
-    "ask": "Ask support"
+    "ask": "Ask support",
+    "flows": "Do it step by step",
+    "flowsSub": "We show you each step on the screen while you do the real task.",
+    "flowsCenter": "Pick a task and we walk you through it on the real screens, one step at a time.",
+    "flowLine": "{mins} · {role}",
+    "start": "Start",
+    "showMe": "Show me in the app",
+    "showMeSub": "We walk you through it on the real screen, step by step.",
+    "showMeStart": "Start the guide"
   },
   "home": {
     "hello": "How can we help, {name}?",

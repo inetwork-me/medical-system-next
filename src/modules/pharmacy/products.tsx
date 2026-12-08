@@ -92,6 +92,8 @@ export function PharmacyProducts() {
   const p30 = usePnl30()
   const suppliers = useSuppliers()
   const [dlg, setDlg] = React.useState<"receive" | "add" | null>(null)
+  // A product just added here: Receive batch opens on it (its first batch).
+  const [added, setAdded] = React.useState<string>()
   const [q, setQ] = React.useState("")
   const [sup, setSup] = React.useState("all")
   const [cat, setCat] = React.useState("all")
@@ -129,13 +131,13 @@ export function PharmacyProducts() {
             {t("actions.export")}
           </Button>
           {canAdd && (
-            <Button variant="outline" onClick={() => setDlg("receive")}>
+            <Button data-flow="ph-receive" variant="outline" onClick={() => setDlg("receive")}>
               <Icon name="box-add" size={16} />
               {t("actions.receive")}
             </Button>
           )}
           {canAdd && (
-            <Button onClick={() => setDlg("add")}>
+            <Button data-flow="ph-add-product" onClick={() => setDlg("add")}>
               <Icon name="add" size={16} />
               {t("actions.addProduct")}
             </Button>
@@ -282,8 +284,8 @@ export function PharmacyProducts() {
         )}
         <Note>{tp("note")}</Note>
       </Card>
-      {dlg === "receive" && <ReceiveBatchDialog onOpenChange={(o) => !o && setDlg(null)} />}
-      {dlg === "add" && <AddProductDialog onOpenChange={(o) => !o && setDlg(null)} />}
+      {dlg === "receive" && <ReceiveBatchDialog productId={added} onOpenChange={(o) => !o && setDlg(null)} />}
+      {dlg === "add" && <AddProductDialog onAdded={setAdded} onOpenChange={(o) => !o && setDlg(null)} />}
     </PharmacyFrame>
   )
 }

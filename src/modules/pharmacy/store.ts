@@ -62,6 +62,8 @@ type State = {
   invoices: Record<string, string>
   /** Products added from Pharmacy this session (they lead the Products list); the products themselves are Stock's. */
   addedIds: string[]
+  /** The batch received last this session (product:batchNo): Batches & expiry marks it "Just received". */
+  lastReceived?: string
   cart: Cart
   held: HeldSale[]
   seq: number
@@ -332,6 +334,8 @@ export function usePharmacyFigures() {
 /* ------------------------------------------------------------------ counter */
 
 export const useCart = () => usePharmacyState().cart
+/** The batch received last this session (product:batchNo), if any. */
+export const useLastReceived = () => usePharmacyState().lastReceived
 export const useHeldSales = () => usePharmacyState().held
 /** Patient on the sale: Sara (insured, with RX-2612-0418) or a walk-in customer (no prescription, no insurance). */
 export const coverOf = (patient: PatientId) => (patient === "sara" ? COUNTER_PATIENT.cover : 0)
@@ -486,7 +490,8 @@ export function receiveBatch(n: NewBatch) {
     receivedQty: n.qty,
   }
   receiveStockBatch(b)
-  if (n.invoice) commit({ ...state, invoices: { ...state.invoices, [factKey(n.productId, n.batchNo)]: n.invoice } })
+  const key = factKey(n.productId, n.batchNo)
+  commit({ ...state, lastReceived: key, invoices: n.invoice ? { ...state.invoices, [key]: n.invoice } : state.invoices })
   writeAudit({ where: "pharmacy", what: { en: `Received ${n.batchNo} · ${n.qty} packs`, ar: `استلم ${n.batchNo} · ${n.qty} علبة` } })
 }
 /** Is this batch number already in for the product? (Receive batch refuses a duplicate.) */

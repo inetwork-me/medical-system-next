@@ -487,7 +487,8 @@
       "s4Text": "The pharmacist can pick another batch; the reason is logged."
     },
     "filteredBy": "Batches from {supplier}",
-    "onOffer": "On offer · {price}"
+    "onOffer": "On offer · {price}",
+    "justReceived": "Just received"
   },
   "pnl": {
     "range": {
@@ -574,5 +575,171 @@
     "packs": "Packs",
     "cost": "At cost",
     "line": "{name} · {n} packs · {batch}"
+  },
+  "flows": {
+    "sell": {
+      "title": "Sell at the counter",
+      "summary": "From scanning the pack to taking payment, with the right batch on every line.",
+      "role": "Pharmacist",
+      "done": "Paid. Every line is logged with its batch, cost and real price for profit by batch, and when the patient is on file the receipt goes to them by SMS.",
+      "steps": {
+        "newSale": {
+          "title": "Start a new sale",
+          "text": "Press New sale. Anything on the counter now waits in Held sales, so nothing is lost."
+        },
+        "search": {
+          "title": "Find the product",
+          "text": "Scan the pack or type its name, for example Panadol. Press Next when you see it in the list."
+        },
+        "add": {
+          "title": "Add it to the sale",
+          "text": "Press Add next to the product. The line gets the batch that expires first."
+        },
+        "recommended": {
+          "title": "This is the batch we sell first",
+          "text": "Recommended batches lists the product's batches in selling order: soonest expiry first, then the oldest received."
+        },
+        "batch": {
+          "title": "Change the batch on the line",
+          "text": "Say the patient hands you a pack from another batch. Press the batch on the line."
+        },
+        "pick": {
+          "title": "Pick the other batch",
+          "text": "Choose any batch that isn't the first one."
+        },
+        "reason": {
+          "title": "Say why",
+          "text": "Pick the reason. It's saved in the sale log, and the skipped batch stays first in line."
+        },
+        "saveBatch": {
+          "title": "Save the change",
+          "text": "Press the button at the bottom to sell from this batch."
+        },
+        "qty": {
+          "title": "Set the quantity",
+          "text": "Use + and − to set how many packs."
+        },
+        "method": {
+          "title": "How do they pay?",
+          "text": "Pick card, cash or split."
+        },
+        "pay": {
+          "title": "Take payment",
+          "text": "Press Take payment. The packs leave their batches, and the receipt goes by SMS when the patient is on file."
+        }
+      }
+    },
+    "addProduct": {
+      "title": "Add a product and receive its first batch",
+      "summary": "Create the product, receive its first batch, and see where it lands in the selling order.",
+      "role": "Pharmacist",
+      "done": "The product is in the one catalogue Pharmacy, Stock and Sales share, and its first batch is in the selling order.",
+      "steps": {
+        "open": {
+          "title": "Open Add product",
+          "text": "Press Add product at the top."
+        },
+        "name": {
+          "title": "Name, strength and pack",
+          "text": "Type the name with its strength and pack, for example Omeprazole 20 mg · 14 capsules. Press Next."
+        },
+        "barcode": {
+          "title": "Barcode",
+          "text": "Scan the barcode on the pack or type its 13 digits. No barcode? Press Next."
+        },
+        "category": {
+          "title": "Category",
+          "text": "Pick where it belongs. Press Next to keep the one shown."
+        },
+        "storage": {
+          "title": "Storage",
+          "text": "Room temperature or fridge. Fridge items are handled as cold chain. Press Next to keep it."
+        },
+        "rx": {
+          "title": "Needs a prescription?",
+          "text": "Leave it ticked for prescription-only medicines; untick it for over-the-counter items."
+        },
+        "reorder": {
+          "title": "Reorder level",
+          "text": "When stock at your branch drops under this, we remind you to order. Press Next."
+        },
+        "save": {
+          "title": "Save the product",
+          "text": "Press the button at the bottom to save it. Its first batch comes next."
+        },
+        "receive": {
+          "title": "Receive its first batch",
+          "text": "Press Receive batch."
+        },
+        "product": {
+          "title": "Your new product is picked",
+          "text": "We picked the product you just added. Press Next."
+        },
+        "supplier": {
+          "title": "Supplier",
+          "text": "Pick who delivered it. Press Next to keep the one shown."
+        },
+        "batchNo": {
+          "title": "Batch number",
+          "text": "Type the batch number printed on the pack, for example B-25001."
+        },
+        "expiry": {
+          "title": "Expiry date",
+          "text": "Type it as printed on the pack: day/month/year in the Gregorian calendar, for example 31/12/2027."
+        },
+        "qty": {
+          "title": "How many packs",
+          "text": "Type the number of packs you received."
+        },
+        "cost": {
+          "title": "Cost per pack",
+          "text": "What you paid the supplier for one pack."
+        },
+        "price": {
+          "title": "Selling price",
+          "text": "Type the price per pack. The margin under the field updates as you type."
+        },
+        "saveBatch": {
+          "title": "Save the batch",
+          "text": "Press the button at the bottom to receive it."
+        },
+        "toBatches": {
+          "title": "See it in the selling order",
+          "text": "Open the Batches & expiry tab."
+        },
+        "inOrder": {
+          "title": "Here's your new batch",
+          "text": "It's marked Just received and sits in the selling order by its expiry: batches that expire sooner sell before it."
+        }
+      }
+    },
+    "writeOff": {
+      "title": "Write off an expired batch",
+      "summary": "Take expired packs out of stock and see what it costs in profit.",
+      "role": "Pharmacist",
+      "done": "The batch is closed and its packs left stock. Its loss at cost was already in the write-offs figure in Profit & loss, so it's counted once.",
+      "steps": {
+        "expired": {
+          "title": "Show expired batches",
+          "text": "Press Expired to list batches past their date that still have packs."
+        },
+        "writeOff": {
+          "title": "Write it off",
+          "text": "Press Write off on the batch."
+        },
+        "confirm": {
+          "title": "Check and confirm",
+          "text": "You see the packs and their cost. Press Write off to confirm; it can't be undone."
+        },
+        "toPnl": {
+          "title": "See the effect on profit",
+          "text": "Open the Profit & loss tab."
+        },
+        "effect": {
+          "title": "Already counted as a loss",
+          "text": "Expired packs count as a loss at cost from the day they expire, so the write-offs figure already includes this batch. Writing it off takes the packs out of stock and closes the batch."
+        }
+      }
+    }
   }
 }

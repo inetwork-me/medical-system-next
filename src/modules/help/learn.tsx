@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl"
 
 import { Link } from "@/i18n/navigation"
 import { isTabEnabled } from "@/lib/modules"
+import { articleFlow, startFlow } from "@/components/flows/flow-host"
 import { cn } from "@/lib/utils"
 import { PageTitle } from "@/components/shell/page-title"
 import { PageContainer, PageHeader } from "@/components/shell/page"
@@ -120,6 +121,7 @@ export function ArticlePage() {
   const t = useTranslations("help.article")
   const ta = useTranslations("help.actions")
   const tp = useTranslations("help")
+  const tpanel = useTranslations("help.panel")
   const { b, date } = useHelpText()
   const slug = useSearchParams().get("slug") ?? ""
   const a = articleBySlug(slug)
@@ -149,6 +151,8 @@ export function ArticlePage() {
   const related = (a.related ?? []).map(articleBySlug).filter((x): x is Article => !!x)
   const relGuide = a.topic === "billing" ? guides.find((g) => g.id === "bupa-preauth") : undefined
   const doItNow = a.slug === "send-claims" && isTabEnabled("billing", "claims")
+  // v17.0: a guided workflow that does this in the app ("Show me in the app").
+  const showMe = articleFlow(a.slug)
   return (
     <>
       <PageTitle title={b(a.title)} crumbs={fullCrumbs} back={back} />
@@ -250,6 +254,14 @@ export function ArticlePage() {
                 ))}
               </ul>
             </Card>
+            {showMe && (
+              <Card title={tpanel("showMe")} description={tpanel("showMeSub")}>
+                <Button onClick={() => startFlow(showMe.id)}>
+                  <Icon name="routing-2" size={18} />
+                  {tpanel("showMeStart")}
+                </Button>
+              </Card>
+            )}
             {doItNow && (
               <Card title={t("doIt")} description={t("doItSub", { n: 14 })}>
                 <Button asChild>

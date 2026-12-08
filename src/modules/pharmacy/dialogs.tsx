@@ -34,7 +34,7 @@ const parseNum = (v: string) => {
 }
 const fixed = (n: number) => (Number.isFinite(n) ? n.toFixed(2) : "")
 
-function useActions({ onCancel, primary, label, icon }: { onCancel: () => void; primary: () => void; label: string; icon?: "box-add" | "add" }) {
+function useActions({ onCancel, primary, label, icon, flow }: { onCancel: () => void; primary: () => void; label: string; icon?: "box-add" | "add"; flow?: string }) {
   const t = useTranslations("pharmacy.actions")
   return {
     secondary: (
@@ -43,7 +43,7 @@ function useActions({ onCancel, primary, label, icon }: { onCancel: () => void; 
       </Button>
     ),
     primary: (
-      <Button onClick={primary}>
+      <Button data-flow={flow} onClick={primary}>
         {icon && <Icon name={icon} size={16} />}
         {label}
       </Button>
@@ -61,7 +61,7 @@ function PacksInput({ value, onChange, ...aria }: { value: string; onChange: (v:
   return <Input {...aria} inputMode="numeric" dir="ltr" value={value} onChange={(e) => onChange(e.target.value)} end={<span className="text-sm text-muted-foreground">{t("packs")}</span>} />
 }
 
-function SupplierSelect({ value, onChange, label, error }: { value: string; onChange: (v: string) => void; label: string; error?: string }) {
+function SupplierSelect({ value, onChange, label, error, flow }: { value: string; onChange: (v: string) => void; label: string; error?: string; flow?: string }) {
   const t = useTranslations("pharmacy.receive")
   const { supplier } = usePharmacyText()
   const suppliers = useSuppliers()
@@ -69,7 +69,7 @@ function SupplierSelect({ value, onChange, label, error }: { value: string; onCh
     <Field label={label} required error={error}>
       {(c) => (
         <Select value={value} onValueChange={onChange}>
-          <SelectTrigger {...c} className="w-full">
+          <SelectTrigger {...c} data-flow={flow} className="w-full">
             <SelectValue placeholder={t("supplierPh")}>{value ? supplier(value) : undefined}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -167,10 +167,11 @@ export function ReceiveBatchDialog({ productId: initial, onOpenChange }: { produ
     })
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: save, label: t("submit"), icon: "box-add" })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: save, label: t("submit"), icon: "box-add", flow: "ph-r-save" })
   const e = (k: keyof typeof errs) => (tried ? errs[k] : undefined)
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="box-add" title={t("title")} description={t("text")} width="sm:max-w-140" {...a}>
+      <div data-flow="ph-r-product">
       <Field label={t("product")} required error={e("product")}>
         {(ctl) => (
           <Combobox
@@ -184,19 +185,22 @@ export function ReceiveBatchDialog({ productId: initial, onOpenChange }: { produ
           />
         )}
       </Field>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <SupplierSelect label={t("supplier")} value={supplierId} onChange={setSupplierId} error={e("supplier")} />
+        <SupplierSelect label={t("supplier")} value={supplierId} onChange={setSupplierId} error={e("supplier")} flow="ph-r-supplier" />
         <Field label={t("invoice")}>
           <Input dir="ltr" value={invoice} onChange={(ev) => setInvoice(ev.target.value)} />
         </Field>
         <Field label={t("batchNo")} required error={e("batchNo")}>
-          <Input dir="ltr" value={batchNo} onChange={(ev) => setBatchNo(ev.target.value)} startIcon={<Icon name="scan-barcode" size={16} />} />
+          <Input data-flow="ph-r-batch" dir="ltr" value={batchNo} onChange={(ev) => setBatchNo(ev.target.value)} startIcon={<Icon name="scan-barcode" size={16} />} />
         </Field>
-        <Field label={t("expiry")} required error={e("expiry")}>
-          {(ctl) => <PackExpiryField id={ctl.id} invalid={ctl["aria-invalid"]} describedBy={ctl["aria-describedby"]} value={expiry} onChange={setExpiry} hint={t("expiryHint")} />}
-        </Field>
+        <div data-flow="ph-r-expiry">
+          <Field label={t("expiry")} required error={e("expiry")}>
+            {(ctl) => <PackExpiryField id={ctl.id} invalid={ctl["aria-invalid"]} describedBy={ctl["aria-describedby"]} value={expiry} onChange={setExpiry} hint={t("expiryHint")} />}
+          </Field>
+        </div>
         <Field label={t("qty")} required error={e("qty")}>
-          <PacksInput value={qty} onChange={setQty} />
+          <PacksInput data-flow="ph-r-qty" value={qty} onChange={setQty} />
         </Field>
         <Field label={t("receivedAt")} required helper={t("today", { date: longDay(PHARMACY_TODAY) })}>
           {(ctl) => (
@@ -215,7 +219,7 @@ export function ReceiveBatchDialog({ productId: initial, onOpenChange }: { produ
           )}
         </Field>
         <Field label={t("cost")} required error={e("cost")} helper={last ? t("lastBatch", { cost: money(last.unitCost) }) : undefined}>
-          <MoneyInput value={cost} onChange={setCost} />
+          <MoneyInput data-flow="ph-r-cost" value={cost} onChange={setCost} />
         </Field>
         <Field
           label={t("price")}
@@ -229,7 +233,7 @@ export function ReceiveBatchDialog({ productId: initial, onOpenChange }: { produ
             ) : undefined
           }
         >
-          <MoneyInput value={price} onChange={setPrice} />
+          <MoneyInput data-flow="ph-r-price" value={price} onChange={setPrice} />
         </Field>
       </div>
       {orderNote && <Note>{orderNote}</Note>}
@@ -246,7 +250,7 @@ export function ReceiveBatchDialog({ productId: initial, onOpenChange }: { produ
  * counter branch), needs a prescription, and an optional first batch (number, expiry, quantity, cost, price + margin).
  * The product joins the one catalogue Stock and Sales read. Edit product reuses it without the first batch.
  */
-export function AddProductDialog({ edit, onOpenChange }: { edit?: Product; onOpenChange: (open: boolean) => void }) {
+export function AddProductDialog({ edit, onOpenChange, onAdded }: { edit?: Product; onOpenChange: (open: boolean) => void; onAdded?: (id: string) => void }) {
   const t = useTranslations("pharmacy.add")
   const tr = useTranslations("pharmacy.receive")
   const tt = useTranslations("pharmacy.toast")
@@ -323,21 +327,22 @@ export function AddProductDialog({ edit, onOpenChange }: { edit?: Product; onOpe
     } else {
       const first: NewBatch | undefined = anyBatch && expiry ? { productId: id, supplierId, batchNo: batchNo.trim().toUpperCase(), expiry, qty: n, unitCost: c, sellPrice: s, branch: PHARMACY_BRANCH } : undefined
       addPharmacyProduct(p, first)
+      onAdded?.(id)
       toast.success(tt("productAdded", { name: b(p.short) }), { description: first ? tt("productAddedBatch", { batch: first.batchNo }) : tt("productAddedText") })
     }
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: save, label: edit ? t("save") : t("submit"), icon: edit ? undefined : "add" })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: save, label: edit ? t("save") : t("submit"), icon: edit ? undefined : "add", flow: edit ? undefined : "ph-p-save" })
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon={edit ? "edit-2" : "add"} title={edit ? t("editTitle") : t("title")} description={t("text")} width="sm:max-w-140" {...a}>
       <Field label={t("name")} required error={tried ? errs.name : undefined}>
-        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePh")} />
+        <Input data-flow="ph-p-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePh")} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("category")}>
           {(ctl) => (
             <Select value={cat} onValueChange={setCat}>
-              <SelectTrigger {...ctl} className="w-full">
+              <SelectTrigger {...ctl} data-flow="ph-p-category" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -352,7 +357,7 @@ export function AddProductDialog({ edit, onOpenChange }: { edit?: Product; onOpe
         </Field>
         <SupplierSelect label={t("supplier")} value={supplierId} onChange={setSupplierId} />
         <Field label={t("barcode")} error={tried ? errs.gtin : undefined}>
-          <Input dir="ltr" inputMode="numeric" value={gtin} onChange={(e) => setGtin(e.target.value)} startIcon={<Icon name="scan-barcode" size={16} />} />
+          <Input data-flow="ph-p-barcode" dir="ltr" inputMode="numeric" value={gtin} onChange={(e) => setGtin(e.target.value)} startIcon={<Icon name="scan-barcode" size={16} />} />
         </Field>
         <Field label={t("sfda")}>
           <Input dir="ltr" inputMode="numeric" value={sfda} onChange={(e) => setSfda(e.target.value)} />
@@ -373,7 +378,7 @@ export function AddProductDialog({ edit, onOpenChange }: { edit?: Product; onOpe
         <Field label={t("storage")}>
           {(ctl) => (
             <Select value={storage} onValueChange={(v) => setStorage(v as "room" | "fridge")}>
-              <SelectTrigger {...ctl} className="w-full">
+              <SelectTrigger {...ctl} data-flow="ph-p-storage" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -384,13 +389,13 @@ export function AddProductDialog({ edit, onOpenChange }: { edit?: Product; onOpe
           )}
         </Field>
         <Field label={t("reorderAt")} helper={t("reorderAtHint")} error={tried ? errs.reorderAt : undefined}>
-          <PacksInput value={reorderAt} onChange={setReorderAt} />
+          <PacksInput data-flow="ph-p-reorder" value={reorderAt} onChange={setReorderAt} />
         </Field>
         <Field label={t("reorderQty")} error={tried ? errs.reorderQty : undefined}>
           <PacksInput value={reorderQty} onChange={setReorderQty} />
         </Field>
       </div>
-      <div className="flex items-start gap-2.5">
+      <div data-flow="ph-p-rx" className="flex items-start gap-2.5">
         <Checkbox id={rxId} checked={rx} onCheckedChange={(v) => setRx(v === true)} className="mt-0.5" />
         <div className="flex flex-col gap-0.5">
           <Label htmlFor={rxId} className="text-sm font-medium">
@@ -461,7 +466,7 @@ export function ChangeBatchDialog({ line, preselect, onOpenChange }: { line: Car
     if (check.override) toast.success(tt("batchChanged", { name: p ? b(p.short) : line.productId, batch: chosen.batchNo }), { description: tt("batchChangedText", { reason: check.override.reason }) })
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: save, label: t("submit", { batch: picked }) })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: save, label: t("submit", { batch: picked }), flow: "ph-batch-save" })
   return (
     <ResponsiveDialog
       open
@@ -472,7 +477,7 @@ export function ChangeBatchDialog({ line, preselect, onOpenChange }: { line: Car
       width="sm:max-w-140"
       {...a}
     >
-      <RadioGroup.Root value={picked} onValueChange={setPicked} className="flex flex-col gap-3" aria-label={t("title")}>
+      <RadioGroup.Root data-flow="ph-batch-options" value={picked} onValueChange={setPicked} className="flex flex-col gap-3" aria-label={t("title")}>
         {order.map((x) => {
           const first = x.key === rec?.key
           return (
@@ -497,7 +502,7 @@ export function ChangeBatchDialog({ line, preselect, onOpenChange }: { line: Car
         <Field label={t("reason")} required helper={t("reasonHint")} error={tried && !reason ? t("reasonRequired") : undefined}>
           {(ctl) => (
             <Select value={reason} onValueChange={setReason}>
-              <SelectTrigger {...ctl} className="w-full">
+              <SelectTrigger {...ctl} data-flow="ph-reason" className="w-full">
                 <SelectValue placeholder={t("reasonPh")} />
               </SelectTrigger>
               <SelectContent>
@@ -552,7 +557,7 @@ export function CloseBatchesDialog({ batches, kind, onOpenChange }: { batches: P
         </Button>
       }
       primary={
-        <Button variant={ret ? "default" : "destructive"} onClick={confirm}>
+        <Button data-flow="ph-close-confirm" variant={ret ? "default" : "destructive"} onClick={confirm}>
           {!ret && <Icon name="trash" size={16} />}
           {ret ? ta("returnToSupplier") : ta("writeOff")}
         </Button>

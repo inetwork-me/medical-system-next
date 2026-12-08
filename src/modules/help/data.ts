@@ -14,7 +14,7 @@ const bi = (en: string, ar: string): Bi => ({ en, ar })
 
 /* ------------------------------------------------------------------ topics */
 
-export type TopicId = "start" | "patients" | "appointments" | "doctors" | "records" | "lab" | "imaging" | "physiotherapy" | "billing" | "messages" | "reports" | "settings" | "security" | "eyes"
+export type TopicId = "start" | "patients" | "appointments" | "doctors" | "records" | "lab" | "imaging" | "physiotherapy" | "homeCare" | "billing" | "pharmacy" | "messages" | "reports" | "settings" | "security" | "eyes"
 export const TOPICS: { id: TopicId; icon: IconName; name: Bi; count: number }[] = [
   { id: "start", icon: "flash", name: bi("Getting started", "البداية"), count: 8 },
   { id: "patients", icon: "profile-2user", name: bi("Patients", "المرضى"), count: 14 },
@@ -24,15 +24,17 @@ export const TOPICS: { id: TopicId; icon: IconName; name: Bi; count: number }[] 
   { id: "lab", icon: "glass", name: bi("Lab", "المختبر"), count: 10 },
   { id: "imaging", icon: "scan", name: bi("Imaging", "الأشعة"), count: 6 },
   { id: "physiotherapy", icon: "activity", name: bi("Physiotherapy", "العلاج الطبيعي"), count: 7 },
+  { id: "homeCare", icon: "ambulance", name: bi("Home care", "الرعاية المنزلية"), count: 5 },
   { id: "billing", icon: "receipt-2", name: bi("Billing and claims", "الفواتير والمطالبات"), count: 21 },
+  { id: "pharmacy", icon: "pill", name: bi("Pharmacy", "الصيدلية"), count: 6 },
   { id: "messages", icon: "message", name: bi("Messages", "الرسائل"), count: 7 },
   { id: "reports", icon: "chart-2", name: bi("Reports", "التقارير"), count: 11 },
   { id: "settings", icon: "setting-2", name: bi("Settings and admin", "الإعدادات والإدارة"), count: 15 },
   { id: "security", icon: "shield-tick", name: bi("Security and privacy", "الأمان والخصوصية"), count: 6 },
   { id: "eyes", icon: "eye", name: bi("Eyes and dental", "العيون والأسنان"), count: 5 },
 ]
-/** Topics for modules that are on for the branch (Imaging and Physiotherapy hide with their modules; the others are always listed). */
-const MODULE_TOPICS = ["imaging", "physiotherapy"] as const
+/** Topics for modules that are on for the branch (Imaging, Physiotherapy, Home care and Pharmacy hide with their modules; the others are always listed). */
+const MODULE_TOPICS = ["imaging", "physiotherapy", "homeCare", "pharmacy"] as const
 export const shownTopics = () => TOPICS.filter((tp) => !(MODULE_TOPICS as readonly string[]).includes(tp.id) || isModuleEnabled(tp.id as (typeof MODULE_TOPICS)[number]))
 export const TOPIC_UPDATED: Partial<Record<TopicId, string>> = { billing: "2026-11-24" }
 
@@ -249,6 +251,59 @@ export const ARTICLES: Article[] = [
   A("physio-add-exercise", "physiotherapy", 2, ["Add an exercise to the library", "إضافة تمرين للمكتبة"], ["Details, then the dose by stage and who can do it.", "التفاصيل، بعدين الجرعة حسب المرحلة ومين يقدر يسويه."], [
     s("Open Exercises › Add exercise", "افتح التمارين › أضف تمرين"),
     s("Fill the 2 steps", "عبّ الخطوتين", "Details, then dose and safety.", "التفاصيل، بعدين الجرعة والسلامة."),
+  ]),
+  // Pharmacy (v16.0); "Show me in the app" starts the matching guided workflow (v17.0).
+  A("ph-sell-counter", "pharmacy", 3, ["Sell at the pharmacy counter", "البيع من نقطة البيع في الصيدلية"], ["Scan or search, check the batch, take payment; the receipt goes by SMS.", "امسح أو دوّر، تأكد من التشغيلة، واستلم الدفع، والإيصال يروح برسالة نصية."], [
+    s("Start a new sale", "ابدأ بيع جديد", "An unfinished sale waits in Held sales, nothing is lost.", "البيع اللي ما خلص ينتظر في البيع المعلّق، ما يضيع شي."),
+    s("Scan the pack or type its name", "امسح العلبة أو اكتب اسمها", "Press Add; the line gets the batch that expires first.", "اضغط «أضف»، والسطر ياخذ التشغيلة اللي تنتهي أول."),
+    s("Check the quantity and how they pay", "راجع الكمية وطريقة الدفع", "Card, cash or split.", "بطاقة أو كاش أو تقسيم."),
+    s("Take payment", "استلم الدفع", "The receipt goes to the patient by SMS.", "الإيصال يوصل للمريض برسالة نصية."),
+  ]),
+  A("ph-change-batch", "pharmacy", 2, ["Sell from another batch", "البيع من تشغيلة ثانية"], ["The counter picks the batch that expires first; changing it needs a reason.", "نقطة البيع تختار التشغيلة اللي تنتهي أول، وتغييرها يبي سبب."], [
+    s("Press the batch on the line", "اضغط التشغيلة اللي على السطر", "Change batch lists the batches in selling order.", "«غيّر التشغيلة» تعرض التشغيلات بترتيب البيع."),
+    s("Pick the batch and the reason", "اختار التشغيلة والسبب", "The reason is saved in the sale log; the skipped batch stays first in line.", "السبب ينحفظ في سجل البيع، والتشغيلة اللي تخطيتها تبقى أول وحدة."),
+  ]),
+  A("ph-add-product", "pharmacy", 3, ["Add a new product", "إضافة منتج جديد"], ["Name, barcode, category, storage, prescription and reorder level.", "الاسم والباركود والفئة والتخزين والوصفة وحد إعادة الطلب."], [
+    s("Open Products › Add product", "افتح المنتجات › أضف منتج"),
+    s("Fill the name, barcode and category", "عبّ الاسم والباركود والفئة", "Write the strength and pack in the name, e.g. Omeprazole 20 mg · 14 capsules.", "اكتب التركيز والعبوة مع الاسم، مثل أوميبرازول 20 ملغ · 14 كبسولة."),
+    s("Set storage, prescription and reorder level", "حدد التخزين والوصفة وحد إعادة الطلب", "We warn you when stock drops under the reorder level.", "ننبهك لما ينزل المخزون تحت حد إعادة الطلب."),
+    s("Save, then receive its first batch", "احفظ، بعدين استلم أول تشغيلة له"),
+  ]),
+  A("ph-receive-batch", "pharmacy", 2, ["Receive a batch", "استلام تشغيلة"], ["Supplier, batch number, expiry as printed, packs, cost and price.", "المورد ورقم التشغيلة والانتهاء مثل ما هو مطبوع والعلب والتكلفة والسعر."], [
+    s("Press Receive batch", "اضغط «استلام تشغيلة»"),
+    s("Type the batch details from the pack", "اكتب بيانات التشغيلة من العلبة", "Expiry is the Gregorian date printed on the pack.", "الانتهاء هو التاريخ الميلادي المطبوع على العلبة."),
+    s("Check the margin and save", "شيّك على هامش الربح واحفظ", "The batch joins the selling order by its expiry.", "التشغيلة تدخل ترتيب البيع حسب انتهائها."),
+  ]),
+  A("ph-write-off", "pharmacy", 2, ["Write off an expired batch", "إتلاف تشغيلة منتهية"], ["Expired packs leave stock and count against profit at cost.", "العلب المنتهية تطلع من المخزون وتنحسب خسارة بالتكلفة."], [
+    s("Open Batches & expiry › Expired", "افتح التشغيلات والصلاحية › المنتهية"),
+    s("Press Write off and confirm", "اضغط «إتلاف» وأكّد", "You see the packs and their cost before you confirm.", "تشوف العلب وتكلفتها قبل ما تأكد."),
+    s("See it in Profit & loss", "شوفها في الأرباح والخسائر", "Write-offs come off the profit.", "الإتلاف ينخصم من الربح."),
+  ]),
+  A("ph-pnl", "pharmacy", 2, ["Read profit by batch and supplier", "قراءة الربح حسب التشغيلة والمورد"], ["Each batch keeps its own cost and the prices it really sold at.", "كل تشغيلة لها تكلفتها والأسعار اللي انباعت فيها فعلاً."], [
+    s("Open Profit & loss", "افتح الأرباح والخسائر"),
+    s("Compare suppliers", "قارن بين الموردين", "Margin and write-offs per supplier.", "الهامش والإتلاف لكل مورد."),
+  ]),
+  // Home care (v16.0)
+  A("hc-assign", "homeCare", 2, ["Assign an ambulance to a request", "تعيين سيارة إسعاف لطلب"], ["The suggested unit carries what the visit needs and can arrive in time.", "السيارة المقترحة فيها اللي تحتاجه الزيارة وتقدر توصل في الوقت."], [
+    s("Open Requests or Live map › Waiting", "افتح الطلبات أو الخريطة › بانتظار التعيين"),
+    s("Press Assign", "اضغط «عيّن»", "Units missing a needed service are greyed out with the reason.", "السيارات اللي ناقصها شي تطلع رمادية ومعها السبب."),
+    s("Confirm", "أكّد", "The patient is told the time window.", "المريض يوصله وقت الزيارة."),
+  ]),
+  A("hc-send-link", "homeCare", 1, ["Send the tracking link", "إرسال رابط التتبع"], ["By SMS, WhatsApp or email, plus the Nabdi app. It stops when the visit ends.", "برسالة نصية أو واتساب أو إيميل، ومعها تطبيق نبضي. يوقف لما تخلص الزيارة."], [
+    s("Press Send tracking link", "اضغط «أرسل رابط التتبع»"),
+    s("Pick the channel", "اختار طريقة الإرسال", "The message has only the time, the link and the hospital phone.", "الرسالة فيها الوقت والرابط ورقم المستشفى بس."),
+  ]),
+  A("hc-reorder", "homeCare", 2, ["Change the order of today's visits", "تغيير ترتيب زيارات اليوم"], ["Drag a visit; arrival times are worked out again.", "اسحب الزيارة، وأوقات الوصول تنحسب من جديد."], [
+    s("Open the ambulance page", "افتح صفحة السيارة"),
+    s("Drag a patient up or down", "اسحب المريض فوق أو تحت", "Only patients whose time changed are told the new time.", "بس المرضى اللي تغير وقتهم يوصلهم الوقت الجديد."),
+  ]),
+  A("hc-new-request", "homeCare", 2, ["Take a home care request by phone", "استقبال طلب رعاية منزلية بالتلفون"], ["Patient, service, what the ambulance needs, area and time window.", "المريض والخدمة واللي تحتاجه السيارة والحي ووقت الزيارة."], [
+    s("Press New request", "اضغط «طلب جديد»"),
+    s("Fill the request and save", "عبّ الطلب واحفظ", "The patient gets the time window right away.", "المريض يوصله وقت الزيارة على طول."),
+  ]),
+  A("hc-delay", "homeCare", 1, ["When an ambulance is late", "لما تتأخر السيارة"], ["Delays show in Alerts; the patient gets the new time automatically.", "التأخير يطلع في التنبيهات، والمريض يوصله الوقت الجديد لحاله."], [
+    s("Check Alerts on the Live map", "شيّك على التنبيهات في الخريطة المباشرة"),
+    s("Call the crew if needed", "كلّم الطاقم إذا احتجت"),
   ]),
   // Billing and claims
   A(
@@ -947,6 +1002,8 @@ export const PANEL: Record<string, { articles: string[]; guide?: string; news?: 
   lab: { articles: ["receive-samples", "critical-value", "release-results"], guide: "critical-values" },
   imaging: { articles: ["start-scan", "critical-finding", "sign-report"], news: bi("Imaging is here", "الأشعة وصلت") },
   physiotherapy: { articles: ["physio-session-note", "physio-red-flag", "physio-progress-report"], guide: "rehab-red-flags" },
+  homeCare: { articles: ["hc-assign", "hc-send-link", "hc-reorder"], news: bi("Home care is here", "الرعاية المنزلية وصلت") },
+  pharmacy: { articles: ["ph-sell-counter", "ph-receive-batch", "ph-write-off"], news: bi("Do it step by step in Pharmacy", "سوّها خطوة بخطوة في الصيدلية") },
   billing: { articles: ["send-claims", "fix-rejected", "why-rejects"], guide: "bupa-preauth", news: bi("Billing overview is easier to read", "نظرة الفواتير صارت أوضح") },
   records: { articles: ["sign-note", "seha-leave", "release-copy"] },
   reports: { articles: ["build-report", "schedule-report", "moh-return"] },
@@ -968,8 +1025,10 @@ export const AREAS: { module: string; name: Bi }[] = [
   { module: "lab", name: bi("Lab", "المختبر") },
   { module: "imaging", name: bi("Imaging", "الأشعة") },
   { module: "physiotherapy", name: bi("Physiotherapy", "العلاج الطبيعي") },
+  { module: "homeCare", name: bi("Home care", "الرعاية المنزلية") },
   { module: "billing", name: bi("Billing › Claims", "الفواتير › المطالبات") },
   { module: "sales", name: bi("Sales", "المبيعات") },
+  { module: "pharmacy", name: bi("Pharmacy", "الصيدلية") },
   { module: "treasury", name: bi("Treasury", "الخزينة") },
   { module: "stock", name: bi("Stock", "المخزون") },
   { module: "reports", name: bi("Reports", "التقارير") },

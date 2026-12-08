@@ -1,0 +1,519 @@
+"use client"
+
+import * as React from "react"
+import { useTranslations } from "next-intl"
+import { DismissableLayer } from "radix-ui/internal"
+
+import { cn } from "@/lib/utils"
+import { can } from "@/lib/permissions"
+import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
+import type { ModuleId } from "@/config/modules"
+import { usePathname, useRouter } from "@/i18n/navigation"
+import { Icon } from "@/components/ds/icon"
+import { ButtonGroup } from "@/components/ds/button-group"
+import { Button } from "@/components/ui/button"
+import {
+  advanceRun,
+  backRun,
+  canPressNext,
+  clickCompletes,
+  flowsByModule,
+  flowForArticle,
+  flowsForScreen,
+  isFilled,
+  matchRoute,
+  onMissing,
+  progress,
+  restoreRun,
+  targetSelector,
+  type Env,
+  type FieldState,
+  type FlowDef,
+  type Run,
+} from "./logic"
+import { FLOWS, flowById } from "./registry"
+
+/*
+ * Guided workflows (v17.0) · runner. "Do it step by step" from Help: a spotlight on the next control and a card that says
+ * what to do. The user does it; the guide notices (click, filled field, page change, dialog opened/closed) and moves on,
+ * across pages, tabs and dialogs, until the task is done. The look is the page tour's (same card, ring and dim), so the two
+ * feel like one family. The run lives in sessionStorage, so it survives page changes and reloads.
+ *
+ * Mounted once in the app shell (`<FlowHost />`). Start one with `startFlow(id)`. Authoring guide: docs/flows.md.
+ */
+
+export const FLOW_KEY = "ms.flow.run"
+export const FLOW_EVENT = "ms:flow"
+/** Opens the Help panel (the completion card's "Back to help"); HelpButton listens for it. */
+export const HELP_OPEN_EVENT = "ms:help:open"
+const LOG_KEY = "ms.flow.log"
+
+/* ------------------------------------------------------------------ store */
+
+const readRun = (): unknown => {
+  try {
+    return JSON.parse(sessionStorage.getItem(FLOW_KEY) ?? "null")
+  } catch {
+    return null
+  }
+}
+const saveRun = (r: Run | null) => {
+  try {
+    if (r) sessionStorage.setItem(FLOW_KEY, JSON.stringify(r))
+    else sessionStorage.removeItem(FLOW_KEY)
+  } catch {}
+}
+/** Started / done / left, for Help analytics later (kept in the session). */
+function logFlow(id: string, event: "start" | "done" | "exit", step: number) {
+  try {
+    const log = JSON.parse(sessionStorage.getItem(LOG_KEY) ?? "[]") as unknown[]
+    sessionStorage.setItem(LOG_KEY, JSON.stringify([...log, { id, event, step, at: new Date().toISOString() }].slice(-200)))
+  } catch {}
+}
+
+/** Is a guide running right now? (Page tours wait while one is.) */
+export function flowRunning(): boolean {
+  if (typeof window === "undefined") return false
+  const r = readRun() as Run | null
+  return !!r && r.status !== "done"
+}
+
+/** Starts a flow from its first step (the guide takes the user to its page). */
+export function startFlow(id: string) {
+  saveRun({ id, i: 0, status: "active", startedAt: new Date().toISOString() })
+  logFlow(id, "start", 0)
+  window.dispatchEvent(new Event(FLOW_EVENT))
+}
+
+/** Module on, tab on and permission, from the branch config and the signed-in user's role. */
+export function flowEnv(): Env {
+  return {
+    moduleOn: (id) => isModuleEnabled(id as ModuleId),
+    tabOn: (id, tab) => isTabEnabled(id as ModuleId, tab),
+    can: (m, a) => can(m as Parameters<typeof can>[0], a),
+  }
+}
+export const screenFlows = (module: string | undefined, tab: string | undefined) => flowsForScreen(FLOWS, flowEnv(), module, tab)
+export const allFlows = () => flowsByModule(FLOWS, flowEnv())
+export const articleFlow = (slug: string) => flowForArticle(FLOWS, flowEnv(), slug)
+
+/** Flow copy lives in each module's own namespace (`<ns>.flows.<key>.*`). */
+type T = (key: string, values?: Record<string, string | number>) => string
+export function useFlowText(f: FlowDef) {
+  const t = useTranslations(f.ns as "pharmacy") as unknown as T
+  return {
+    title: t(`flows.${f.key}.title`),
+    summary: t(`flows.${f.key}.summary`),
+    role: t(`flows.${f.key}.role`),
+    done: t(`flows.${f.key}.done`),
+    step: (key: string) => ({ title: t(`flows.${f.key}.steps.${key}.title`), text: t(`flows.${f.key}.steps.${key}.text`) }),
+  }
+}
+
+/* ------------------------------------------------------------------ DOM helpers */
+
+const visible = (el: Element | null): el is HTMLElement => {
+  if (!el || !(el instanceof HTMLElement)) return false
+  const r = el.getBoundingClientRect()
+  return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"
+}
+const find = (selector: string): HTMLElement | null => {
+  try {
+    return [...document.querySelectorAll(selector)].find(visible) ?? null
+  } catch {
+    return null
+  }
+}
+/** What an input step's target holds: the field itself or the first field inside it. */
+function fieldOf(el: HTMLElement): FieldState {
+  const f = el.matches("input, textarea, button[role=combobox], [role=checkbox], [role=switch]") ? el : el.querySelector<HTMLElement>("input:not([type=hidden]), textarea, button[role=combobox], [role=checkbox], [role=switch]")
+  if (!f) return { kind: "none" }
+  if (f instanceof HTMLInputElement && (f.type === "checkbox" || f.type === "radio")) return { kind: "check", checked: f.checked }
+  if (f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement) return { kind: "text", value: f.value }
+  const role = f.getAttribute("role")
+  if (role === "checkbox" || role === "switch") return { kind: "check", checked: f.getAttribute("aria-checked") === "true" || f.dataset.state === "checked" }
+  // Radix Select trigger: `data-placeholder` while nothing is picked. A Combobox trigger shows its value as text.
+  if (f.hasAttribute("data-placeholder")) return { kind: "select", placeholder: true }
+  return { kind: "select", placeholder: !(f.textContent ?? "").trim() }
+}
+const sameRect = (a: DOMRect | null, b: DOMRect | null) => !!a && !!b && a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height
+/** A select list, menu or combobox list is open over the page (the dim and the card step aside while it is). */
+const popperOpen = () => !!find("[data-radix-popper-content-wrapper] [role=listbox], [data-radix-popper-content-wrapper] [role=menu], [data-radix-popper-content-wrapper] [cmdk-root]")
+
+/* ------------------------------------------------------------------ host */
+
+/** Mounted once in the app shell: runs the guide that's been started (and resumes it after a page change or reload). */
+export function FlowHost() {
+  const [run, setRun] = React.useState<Run | null>(null)
+  React.useEffect(() => {
+    const load = () => setRun(restoreRun(readRun(), FLOWS, flowEnv()))
+    load()
+    window.addEventListener(FLOW_EVENT, load)
+    return () => window.removeEventListener(FLOW_EVENT, load)
+  }, [])
+  const flow = run ? flowById(run.id) : undefined
+  if (!run || !flow) return null
+  const set = (r: Run) => {
+    if (r.status === "done" && run.status !== "done") logFlow(flow.id, "done", r.i)
+    saveRun(r)
+    setRun(r)
+  }
+  const end = (how: "exit" | "close") => {
+    if (how === "exit") logFlow(flow.id, "exit", run.i)
+    saveRun(null)
+    setRun(null)
+  }
+  return <FlowRunner key={`${run.id}:${run.startedAt}`} run={run} flow={flow} set={set} end={end} />
+}
+
+/* ------------------------------------------------------------------ runner */
+
+/**
+ * Where the card goes on desktop and tablet: under the target, above it, beside it (the inline-start side first), then the
+ * screen corners. The first spot that doesn't cover the target wins (the user has to reach it); if none is free, the one
+ * covering least of it.
+ */
+function placeCard(rect: DOMRect, h: number, vw: number, vh: number, rtl: boolean): React.CSSProperties {
+  const M = 16
+  const clampX = (x: number) => Math.min(Math.max(M, x), vw - CARD_W - M)
+  const clampY = (y: number) => Math.min(Math.max(M, y), vh - h - M)
+  const mid = clampX(rect.left + rect.width / 2 - CARD_W / 2)
+  const startX = rtl ? rect.right + GAP : rect.left - GAP - CARD_W
+  const endX = rtl ? rect.left - GAP - CARD_W : rect.right + GAP
+  const cands: { left: number; top: number }[] = [
+    { left: mid, top: rect.bottom + GAP },
+    { left: mid, top: rect.top - GAP - h },
+    { left: startX, top: clampY(rect.top) },
+    { left: endX, top: clampY(rect.top) },
+    { left: rtl ? M : vw - CARD_W - M, top: M },
+    { left: rtl ? vw - CARD_W - M : M, top: M },
+    { left: rtl ? M : vw - CARD_W - M, top: vh - h - M },
+    { left: rtl ? vw - CARD_W - M : M, top: vh - h - M },
+  ]
+  const fits = (c: { left: number; top: number }) => c.left >= M - 0.5 && c.left + CARD_W <= vw - M + 0.5 && c.top >= M - 0.5 && c.top + h <= vh - M + 0.5
+  const overlap = (c: { left: number; top: number }) => {
+    const x = Math.max(0, Math.min(c.left + CARD_W, rect.right + PAD) - Math.max(c.left, rect.left - PAD))
+    const y = Math.max(0, Math.min(c.top + h, rect.bottom + PAD) - Math.max(c.top, rect.top - PAD))
+    return x * y
+  }
+  const ok = cands.filter(fits)
+  const free = ok.find((c) => overlap(c) === 0)
+  if (free) return free
+  const best = [...(ok.length ? ok : cands)].sort((a, b) => overlap(a) - overlap(b))[0]
+  return { left: clampX(best.left), top: clampY(best.top) }
+}
+
+const CARD_W = 340
+const GAP = 12
+const PAD = 6
+
+function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r: Run) => void; end: (how: "exit" | "close") => void }) {
+  const tf = useTranslations("tour.flow")
+  const text = useFlowText(flow)
+  const pathname = usePathname()
+  const router = useRouter()
+  const step = flow.steps[run.i]
+  const [rect, setRect] = React.useState<DOMRect | null>(null)
+  const [filled, setFilled] = React.useState(false)
+  const [popper, setPopper] = React.useState(false)
+  const [cardH, setCardH] = React.useState(220)
+  const cardRef = React.useRef<HTMLDivElement>(null)
+  const live = React.useRef({ run, filled, pathname })
+  React.useLayoutEffect(() => {
+    live.current = { run, filled, pathname }
+  })
+  const routed = React.useRef<string | null>(null)
+
+  const go = React.useCallback((by: number) => set(advanceRun(live.current.run, flow, by)), [flow, set])
+
+  // Take the user to the step's page (once per step).
+  React.useEffect(() => {
+    if (run.status !== "active" || !step?.route) return
+    const id = `${run.i}`
+    if (routed.current === id) return
+    if (!matchRoute(pathname, window.location.search, step.route)) {
+      routed.current = id
+      router.push(step.route)
+    }
+  }, [run.i, run.status, step?.route, pathname, router])
+
+  // Follow the target: find it, track its box, and watch for the step being done.
+  React.useEffect(() => {
+    if (run.status !== "active" || !step) return
+    const sel = step.target ? targetSelector(step.target) : null
+    const started = Date.now()
+    const wait = step.waitMs ?? 6000
+    let seen = false
+    let goneTicks = 0
+    let scrolled = false
+    let initial: string | null = null
+    let last: DOMRect | null = null
+    const tick = () => {
+      setPopper(popperOpen())
+      const a = step.advance
+      if (a.on === "route" && matchRoute(live.current.pathname, window.location.search, a.path)) return go(1)
+      if (a.on === "open" && find(a.selector)) return go(1)
+      const el = sel ? find(sel) : null
+      if (!el) {
+        if (a.on === "gone" && seen && ++goneTicks >= 2) return go(1)
+        if (last) {
+          last = null
+          setRect(null)
+        }
+        // A step that's waiting for its page to load gets the time from when the page changed.
+        if (!seen && Date.now() - started > wait) set(onMissing(live.current.run, flow))
+        return
+      }
+      seen = true
+      goneTicks = 0
+      if (!scrolled) {
+        scrolled = true
+        el.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" })
+      }
+      const r = el.getBoundingClientRect()
+      if (!sameRect(r, last)) {
+        last = r
+        setRect(r)
+      }
+      if (a.on === "input") {
+        const f = fieldOf(el)
+        const ok = isFilled(f, a.match)
+        setFilled(ok)
+        // Picking from a list or ticking a box is a finished action; typed text waits for Enter or Next.
+        const sig = JSON.stringify(f)
+        if (initial === null) initial = sig
+        else if (ok && f.kind !== "text" && sig !== initial) return go(1)
+      }
+    }
+    tick()
+    const id = window.setInterval(tick, 150)
+    return () => window.clearInterval(id)
+  }, [run.i, run.status, step, flow, go, set])
+
+  // Clicks on the target (or on the next step's target, after a filled field) and keys.
+  React.useEffect(() => {
+    if (run.status !== "active") return
+    const onClick = (e: MouseEvent) => {
+      const t = e.target instanceof Element ? e.target : null
+      if (!t) return
+      const { run: r, filled: ok } = live.current
+      const hits = (target: string) => {
+        try {
+          return !!t.closest(targetSelector(target))
+        } catch {
+          return false
+        }
+      }
+      const n = clickCompletes(flow.steps, r.i, hits, ok)
+      // Let the app handle the click first (open the dialog, add the line), then move on.
+      if (n) window.setTimeout(() => go(n), 80)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      const { run: r, filled: ok } = live.current
+      const s = flow.steps[r.i]
+      if (e.key === "Escape" && !popperOpen()) end("exit")
+      else if (e.key === "Enter" && s?.advance.on === "input" && ok && s.target && e.target instanceof Element && e.target.closest(targetSelector(s.target))) window.setTimeout(() => go(1), 80)
+    }
+    document.addEventListener("click", onClick, true)
+    document.addEventListener("keydown", onKey, true)
+    return () => {
+      document.removeEventListener("click", onClick, true)
+      document.removeEventListener("keydown", onKey, true)
+    }
+  }, [run.status, flow, go, end])
+
+  React.useLayoutEffect(() => {
+    if (cardRef.current) setCardH(cardRef.current.offsetHeight)
+  })
+
+  const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl"
+  const mobile = typeof window !== "undefined" && window.innerWidth < 768
+  const { n, total } = progress(run, flow)
+  const s = text.step(step.key)
+  const action = step.advance.on !== "next" && !(step.advance.on === "input" && filled)
+  const showRing = run.status === "active" && !!rect
+  const titleId = React.useId()
+  const bodyId = React.useId()
+
+  // Card placement: beside the target like the page tour (under, above, then a side with room); phones dock it to the
+  // bottom, or the top when the target is down there. No target yet: the inline-end bottom corner, without the dim.
+  let style: React.CSSProperties = {}
+  let place = ""
+  const vw = typeof window !== "undefined" ? window.innerWidth : 1440
+  const vh = typeof window !== "undefined" ? window.innerHeight : 900
+  if (run.status !== "active") place = mobile ? "inset-x-3 bottom-3" : "top-1/2 left-1/2 w-[380px] -translate-x-1/2 -translate-y-1/2"
+  else if (mobile) place = rect && rect.bottom > vh - cardH - 24 ? "inset-x-3 top-3" : "inset-x-3 bottom-3"
+  else if (!rect) place = cn("bottom-6 w-[340px]", rtl ? "left-6" : "right-6")
+  else {
+    place = "w-[340px]"
+    style = placeCard(rect, cardH, vw, vh, rtl)
+  }
+
+  const card = (
+    <div
+      ref={cardRef}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={titleId}
+      aria-describedby={bodyId}
+      data-flow-card=""
+      className={cn(
+        "pointer-events-auto absolute flex flex-col gap-3 rounded-xl border bg-card p-5 text-card-foreground shadow-lg outline-none transition-opacity",
+        place,
+        popper && run.status === "active" && "pointer-events-none opacity-0"
+      )}
+      style={{ ...style, pointerEvents: popper && run.status === "active" ? "none" : "auto" }}
+    >
+      {run.status === "done" ? (
+        <>
+          <div className="flex items-start gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-success-soft text-success-soft-foreground">
+              <Icon name="tick-circle" size={22} />
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <h2 id={titleId} className="text-base font-semibold text-foreground">
+                {tf("doneTitle")}
+              </h2>
+              <span className="text-xs text-muted-foreground">{text.title}</span>
+            </div>
+            <Button variant="ghost" size="icon-sm" aria-label={tf("close")} onClick={() => end("close")}>
+              <Icon name="close-circle" size={18} />
+            </Button>
+          </div>
+          <p id={bodyId} className="text-sm text-muted-foreground">
+            {text.done}
+          </p>
+          <ButtonGroup className="pt-1 *:flex-1">
+            <Button
+              variant="outline"
+              onClick={() => {
+                end("close")
+                window.setTimeout(() => startFlow(flow.id), 50)
+              }}
+            >
+              <Icon name="refresh" size={16} />
+              {tf("again")}
+            </Button>
+            <Button
+              onClick={() => {
+                end("close")
+                window.setTimeout(() => window.dispatchEvent(new Event(HELP_OPEN_EVENT)), 50)
+              }}
+            >
+              <Icon name="message-question" size={16} />
+              {tf("backToHelp")}
+            </Button>
+          </ButtonGroup>
+        </>
+      ) : run.status === "missing" ? (
+        <>
+          <div className="flex items-start gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-warning-soft text-warning-soft-foreground">
+              <Icon name="info-circle" size={22} />
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <h2 id={titleId} className="text-base font-semibold text-foreground">
+                {tf("missingTitle")}
+              </h2>
+              <span className="text-xs text-muted-foreground tabular-nums">{tf("stepOf", { n, total, step: s.title })}</span>
+            </div>
+          </div>
+          <p id={bodyId} className="text-sm text-muted-foreground">
+            {tf("missingText")}
+          </p>
+          <ButtonGroup className="pt-1">
+            <Button variant="outline" size="sm" onClick={() => end("exit")}>
+              {tf("exit")}
+            </Button>
+            <span className="flex-1" />
+            {run.i > 0 && (
+              <Button variant="outline" size="sm" onClick={() => set(backRun(run))}>
+                {tf("back")}
+              </Button>
+            )}
+            <Button size="sm" onClick={() => go(1)}>
+              {tf("skip")}
+              <Icon name="arrow-right-1" size={16} />
+            </Button>
+          </ButtonGroup>
+        </>
+      ) : (
+        <>
+          <div className="flex items-center gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
+              <Icon name="routing-2" size={18} />
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-xs font-medium text-foreground">{text.title}</span>
+              <span className="text-xs text-muted-foreground tabular-nums">{tf("step", { n, total })}</span>
+            </div>
+            <Button variant="ghost" size="icon-sm" aria-label={tf("exit")} onClick={() => end("exit")}>
+              <Icon name="close-circle" size={18} />
+            </Button>
+          </div>
+          <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
+            <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((n - 1) / total) * 100}%` }} />
+          </div>
+          <h2 id={titleId} className="text-base font-semibold text-foreground">
+            {s.title}
+          </h2>
+          <p id={bodyId} className="text-sm text-muted-foreground">
+            {s.text}
+          </p>
+          {action && (
+            <span className="flex items-center gap-2 text-xs text-primary">
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary/60 motion-reduce:animate-none" />
+                <span className="relative inline-flex size-2 rounded-full bg-primary" />
+              </span>
+              {rect ? tf("waiting") : tf("looking")}
+            </span>
+          )}
+          <ButtonGroup className="pt-1">
+            <Button variant="outline" size="sm" onClick={() => end("exit")}>
+              {tf("exit")}
+            </Button>
+            <span className="flex-1" />
+            {run.i > 0 && (
+              <Button variant="outline" size="sm" onClick={() => set(backRun(run))}>
+                {tf("back")}
+              </Button>
+            )}
+            {(step.advance.on === "next" || step.advance.on === "input") && (
+              <Button size="sm" disabled={!canPressNext(step, filled)} onClick={() => go(1)}>
+                {n === total ? tf("finish") : tf("next")}
+                {n !== total && <Icon name="arrow-right-1" size={16} />}
+              </Button>
+            )}
+          </ButtonGroup>
+        </>
+      )}
+    </div>
+  )
+
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[80]" data-flow-host="">
+      {showRing && rect ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute rounded-xl transition-[left,top,width,height] duration-200 motion-reduce:transition-none"
+          style={{
+            left: rect.left - PAD,
+            top: rect.top - PAD,
+            width: rect.width + PAD * 2,
+            height: rect.height + PAD * 2,
+            // The ring, then the dim around the cut-out (no dim while a select list is open over the page).
+            boxShadow: popper ? "0 0 0 2px var(--primary)" : "0 0 0 2px var(--primary), 0 0 0 9999px rgb(0 0 0 / 0.45)",
+          }}
+        />
+      ) : run.status !== "active" ? (
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-black/45" />
+      ) : null}
+      {/* A dialog under the guide must not close when its card is used (Radix "outside" clicks), so the card is a branch of it. */}
+      <DismissableLayer.Branch asChild>{card}</DismissableLayer.Branch>
+      <p role="status" aria-live="polite" className="sr-only">
+        {run.status === "done" ? tf("doneTitle") : run.status === "missing" ? tf("missingTitle") : `${tf("step", { n, total })}: ${s.title}`}
+      </p>
+    </div>
+  )
+}

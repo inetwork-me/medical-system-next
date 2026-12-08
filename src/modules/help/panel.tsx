@@ -17,6 +17,8 @@ import { useGuides } from "./store"
 import { FeedbackDialog, useHelpfulYes } from "./dialogs"
 import { Chip, articleHref, askHref, guideHref, searchHref, useHelpText } from "./parts"
 import { startTour, tourKey } from "@/components/tour/tour"
+import { HELP_OPEN_EVENT, articleFlow, screenFlows, startFlow, useFlowText } from "@/components/flows/flow-host"
+import type { FlowDef } from "@/components/flows/logic"
 
 /**
  * Help context for a route: the module's articles (up to 3), Al Noor guides that show on its screens, the "New here"
@@ -40,7 +42,33 @@ export function useHelpContext() {
   const here = tab ? `${key}.${tab.key}` : key
   const known = SCREENS.some((s) => s.id === here)
   const list = guides.filter((g) => g.status !== "draft" && (g.id === ctx.guide || (known && g.screens.includes(here))))
-  return { key, articles, guides: list.slice(0, 2), news: ctx.news }
+  // Guided workflows for this screen (v17.0): the module's, the current tab's first; hidden when the module, tab or permission isn't there.
+  const flows = key === "help" || key === "settings" ? [] : screenFlows(m?.id, tab?.key).slice(0, 4)
+  return { key, articles, guides: list.slice(0, 2), news: ctx.news, flows }
+}
+
+/** Starts a guide after the panel has closed (so the spotlight isn't under it). */
+const startAfterClose = (close: () => void, id: string) => {
+  close()
+  window.setTimeout(() => startFlow(id), 350)
+}
+
+/** One "Do it step by step" row: title, minutes · who it's for. */
+export function FlowRow({ f, onStart, className }: { f: FlowDef; onStart: () => void; className?: string }) {
+  const t = useTranslations("help.panel")
+  const x = useFlowText(f)
+  return (
+    <button type="button" className={className} onClick={onStart}>
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+        <Icon name="routing-2" size={16} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-sm text-foreground">{x.title}</span>
+        <span className="text-xs text-muted-foreground">{t("flowLine", { mins: t("mins", { n: f.minutes }), role: x.role })}</span>
+      </span>
+      <span className="shrink-0 text-xs font-medium text-primary">{t("start")}</span>
+    </button>
+  )
 }
 
 /** Panel subtitle: the page's name ("Billing › Claims", "Home"). */
@@ -74,6 +102,7 @@ function PanelBody({ view, setView, close }: { view: View; setView: (v: View) =>
   const [feedback, setFeedback] = React.useState(false)
   if (view.kind === "article") {
     const a = view.a
+    const showMe = articleFlow(a.slug)
     return (
       <div className="flex flex-col gap-4">
         <Button variant="outline" size="sm" className="self-start" onClick={() => setView({ kind: "list" })}>
@@ -92,6 +121,12 @@ function PanelBody({ view, setView, close }: { view: View; setView: (v: View) =>
             </li>
           ))}
         </ol>
+        {showMe && (
+          <Button onClick={() => startAfterClose(close, showMe.id)}>
+            <Icon name="routing-2" size={18} />
+            {t("showMe")}
+          </Button>
+        )}
         {a.page && (
           <Button variant="outline" asChild>
             <Link href={articleHref(a.slug)} onClick={close}>
@@ -156,6 +191,23 @@ function PanelBody({ view, setView, close }: { view: View; setView: (v: View) =>
           </li>
         ))}
       </ul>
+      {ctx.flows.length > 0 && (
+        <section className="flex flex-col gap-2" aria-labelledby="help-flows">
+          <div className="flex flex-col gap-0.5">
+            <h3 id="help-flows" className="text-sm font-semibold text-foreground">
+              {t("flows")}
+            </h3>
+            <p className="text-xs text-muted-foreground">{t("flowsSub")}</p>
+          </div>
+          <ul className="flex flex-col divide-y overflow-hidden rounded-[10px] border">
+            {ctx.flows.map((f) => (
+              <li key={f.id}>
+                <FlowRow f={f} className={row} onStart={() => startAfterClose(close, f.id)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {ctx.news && (
         <div className="flex items-center gap-3 rounded-[10px] bg-muted p-3">
           <Chip tone="info">{t("new")}</Chip>
@@ -263,9 +315,17 @@ export function HelpPanel({ open, onOpenChange }: { open: boolean; onOpenChange:
 export function HelpButton() {
   const t = useTranslations("help.panel")
   const [open, setOpen] = React.useState(false)
+  const ref = React.useRef<HTMLButtonElement>(null)
+  // A finished guide's "Back to help" opens the panel for the page it ended on (from the ? that's on screen: the header's
+  // or the mobile app bar's).
+  React.useEffect(() => {
+    const show = () => ref.current?.offsetParent && setOpen(true)
+    window.addEventListener(HELP_OPEN_EVENT, show)
+    return () => window.removeEventListener(HELP_OPEN_EVENT, show)
+  }, [])
   return (
     <>
-      <Button variant="ghost" size="icon" data-tour="help" aria-label={t("button")} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <Button ref={ref} variant="ghost" size="icon" data-tour="help" aria-label={t("button")} aria-haspopup="dialog" onClick={() => setOpen(true)}>
         <Icon name="message-question" size={24} />
       </Button>
       <HelpPanel open={open} onOpenChange={setOpen} />

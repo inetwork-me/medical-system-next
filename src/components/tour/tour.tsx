@@ -9,6 +9,7 @@ import { activeModule, activeTab } from "@/lib/modules"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ds/button-group"
+import { flowRunning } from "@/components/flows/flow-host"
 
 /**
  * Page tours (v13 · onboarding). The first time someone opens each page of a module after signing in (every tab, and
@@ -139,9 +140,9 @@ export function TourHost() {
 
   React.useEffect(() => {
     if (!pg || run || seen().includes(pg.key)) return
-    // Give the page a moment to render its cards and tables, and don't start over an open dialog.
+    // Give the page a moment to render its cards and tables, and don't start over an open dialog or a running guide.
     const id = window.setTimeout(() => {
-      if (document.querySelector("[role=dialog]")) return
+      if (document.querySelector("[role=dialog]") || flowRunning()) return
       setRun({ pg, parts: resolve(pg) })
     }, 900)
     return () => window.clearTimeout(id)

@@ -596,5 +596,22 @@
     "messages": "conversation",
     "settings": "setting",
     "help": "page"
+  },
+  "flow": {
+    "step": "Step {n} of {total}",
+    "stepOf": "Step {n} of {total} · {step}",
+    "waiting": "Waiting for you to do it…",
+    "looking": "Finding it on the screen…",
+    "next": "Next",
+    "finish": "Finish",
+    "back": "Back",
+    "exit": "Exit",
+    "skip": "Skip this step",
+    "close": "Close",
+    "missingTitle": "This step isn't available here",
+    "missingText": "We can't find this part of the screen. It may be off for your branch, need a permission you don't have, or the data has changed. Skip the step or exit the guide.",
+    "doneTitle": "Done! You did it",
+    "again": "Do it again",
+    "backToHelp": "Back to help"
   }
 }

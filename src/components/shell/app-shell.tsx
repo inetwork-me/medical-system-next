@@ -17,6 +17,7 @@ import { useLocaleSwitch } from "./use-shell"
 import { UserMenuButton } from "./user-menu"
 import { HelpButton } from "@/modules/help/panel"
 import { TourHost } from "@/components/tour/tour"
+import { FlowHost } from "@/components/flows/flow-host"
 
 import { SIDEBAR_COOKIE } from "./constants"
 
@@ -86,6 +87,8 @@ export function AppShell({ defaultCollapsed, children }: { defaultCollapsed: boo
       <BottomNav className="md:hidden group-has-[[data-mobile-action-bar]]/shell:hidden" />
       {/* First visit to each module after signing in: its guided tour (Next · Back · Skip). */}
       <TourHost />
+      {/* Help › "Do it step by step": the guided workflow that's running (it survives page changes). */}
+      <FlowHost />
     </div>
     </PageTitleProvider>
   )

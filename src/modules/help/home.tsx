@@ -12,6 +12,9 @@ import { Input } from "@/components/ui/input"
 import { BRANCH_NAME } from "@/modules/stock/data"
 import { INCIDENT, MOST_READ, POPULAR, RELEASES, SERVICES, TOPICS, VIEWER, articleBySlug, shownTopics, type Guide } from "./data"
 import { useGuides, useRequests } from "./store"
+import { FlowRow } from "./panel"
+import { allFlows, startFlow } from "@/components/flows/flow-host"
+import { moduleById, type ModuleId } from "@/config/modules"
 import {
   Card,
   ChangeChip,
@@ -114,6 +117,36 @@ function Topics() {
         ))}
       </ul>
     </section>
+  )
+}
+
+/**
+ * Help center · "Do it step by step" (v17.0): every guided workflow the user can run here, grouped by module. Each one
+ * walks them through the real task on the real screens. Hidden when none is available (modules off, no permission).
+ */
+function StepByStep() {
+  const t = useTranslations("help.panel")
+  const tn = useTranslations("shell.nav")
+  const groups = allFlows()
+  if (!groups.length) return null
+  const row = "flex w-full items-center gap-3 py-3 text-start outline-none hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 rounded-sm"
+  return (
+    <Card title={t("flows")} description={t("flowsCenter")}>
+      <div className="grid gap-x-6 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
+        {groups.map((g) => (
+          <section key={g.module} className="flex min-w-0 flex-col gap-1">
+            <h3 className="text-xs font-semibold text-muted-foreground">{tn(moduleById(g.module as ModuleId).labelKey as "dashboard")}</h3>
+            <ul className="flex flex-col">
+              {g.flows.map((f) => (
+                <li key={f.id} className="border-b last:border-b-0">
+                  <FlowRow f={f} className={row} onStart={() => startFlow(f.id)} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </Card>
   )
 }
 
@@ -242,6 +275,7 @@ export function HelpHome() {
     <HelpFrame>
       <Hero />
       <Topics />
+      <StepByStep />
       <div className="grid gap-4 xl:grid-cols-2 xl:gap-6">
         <Card title={t("mostRead")} description={t("mostReadSub")}>
           <ul className="flex flex-col">

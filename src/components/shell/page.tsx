@@ -100,6 +100,7 @@ export function ModuleTabsNav({
             <Link
               key={tab.key}
               href={tab.href}
+              data-flow={`tab-${m.id}-${tab.key}`}
               aria-current={on ? "page" : undefined}
               data-state={on ? "active" : "inactive"}
               className={cn(

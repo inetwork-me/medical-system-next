@@ -139,7 +139,7 @@ export function PharmacyPnl() {
         />
       </div>
 
-      <KpiGrid>
+      <KpiGrid flow="ph-pnl-kpis">
         <StatCard icon="money-recive" tile="accent" label={tp("kpi.revenue")} value={money(Math.round(k.revenue), { whole: true })} caption={tp("kpi.revenueCap", { n: k.packs.toLocaleString("en-US") })} />
         <StatCard icon="receipt-2" tile="accent" label={tp("kpi.cost")} value={money(Math.round(k.cost), { whole: true })} caption={tp("kpi.costCap")} />
         <StatCard icon="trash" tile="destructive" label={tp("kpi.wo")} value={money(Math.round(k.writeOffs), { whole: true })} caption={<Cap tone="destructive">{tp("kpi.woCap", { n: k.writeOffBatches })}</Cap>} />

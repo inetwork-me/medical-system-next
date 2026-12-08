@@ -26,7 +26,7 @@ import { PharmacyFrame } from "./frame"
 import { productHref } from "./href"
 import { Cap, Card, DaysChip, KpiGrid, Latin, NUM, PnlCell, TD, Table, XL, usePharmacyText } from "./parts"
 import { batchPnl, daysUntil, expiryBucket, isExpired, isSellable, recommendedBatch, sellOrderCompare, type PBatch } from "./rules"
-import { setOffer, useLedger, usePharmacyBatches, usePharmacyFigures, usePharmacyProducts, usePnl30 } from "./store"
+import { setOffer, useLastReceived, useLedger, usePharmacyBatches, usePharmacyFigures, usePharmacyProducts, usePnl30 } from "./store"
 
 /*
  * Pharmacy · Batches & expiry (Figma "Pharmacy · Batches & expiry"): 4 KPIs, every batch in selling order with expiry
@@ -56,7 +56,10 @@ function BatchesScreen() {
   const suppliers = useSuppliers()
   const { lines, writeOffs } = useLedger()
   const initialSupplier = useSearchParams().get("supplier")
-  const [view, setView] = React.useState<View>(initialSupplier ? "all" : "in90")
+  // The batch received last this session is marked "Just received"; the list opens on All when it wouldn't show in ≤ 90 days.
+  const fresh = useLastReceived()
+  const freshBatch = fresh ? batches.find((x) => x.key === fresh && !x.closed) : undefined
+  const [view, setView] = React.useState<View>(initialSupplier || (freshBatch && daysUntil(freshBatch.expiry, PHARMACY_TODAY) > 90) ? "all" : "in90")
   const [branch, setBranch] = React.useState<"all" | BranchId>("all")
   const [sup, setSup] = React.useState(initialSupplier ?? "all")
   const [dlg, setDlg] = React.useState(false)
@@ -119,7 +122,7 @@ function BatchesScreen() {
 
       <Card title={tb("title")} description={tb("text")}>
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
-          <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0 xl:flex-1">
+          <div data-flow="ph-view" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0 xl:flex-1">
             <Segmented<View>
               value={view}
               onValueChange={setView}
@@ -173,7 +176,7 @@ function BatchesScreen() {
               cols={["w-[4%] xl", "w-[15%]", "w-[15%] xl", "w-[14%] xl", "w-[11%]", "w-[5%] num", "w-[6%] num xl", "w-[9%] num xl", "w-[15%]"]}
             >
               {list.map((x, i) => (
-                <tr key={x.key}>
+                <tr key={x.key} data-flow={x.key === fresh ? "ph-new-batch" : undefined} className={cn(x.key === fresh && "bg-accent/50")}>
                   <td className={cn(TD, XL)}>{i + 1}</td>
                   <td className={TD}>
                     <div className="flex flex-col gap-0.5">
@@ -186,9 +189,9 @@ function BatchesScreen() {
                     </div>
                   </td>
                   <td className={cn(TD, XL)}>
-                    <div className="flex flex-col gap-0.5">
+                    <div className="flex flex-col items-start gap-0.5">
                       <Latin className="self-start text-sm text-foreground">{x.batchNo}</Latin>
-                      {x.receivedAt && <ReceivedLine iso={x.receivedAt} />}
+                      {x.key === fresh ? <StatusBadge tone="info">{tb("justReceived")}</StatusBadge> : x.receivedAt && <ReceivedLine iso={x.receivedAt} />}
                     </div>
                   </td>
                   <td className={cn(TD, XL)}>{supplier(x.supplierId)}</td>
@@ -209,9 +212,10 @@ function BatchesScreen() {
             </Table>
             <ul className="flex flex-col overflow-hidden rounded-lg border md:hidden">
               {list.map((x) => (
-                <li key={x.key} className="flex items-center gap-3 border-b px-3.5 py-3 last:border-b-0">
+                <li key={x.key} data-flow={x.key === fresh ? "ph-new-batch" : undefined} className={cn("flex items-center gap-3 border-b px-3.5 py-3 last:border-b-0", x.key === fresh && "bg-accent/50")}>
                   <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
                     <span className="text-sm font-medium text-foreground">{name(x.productId)}</span>
+                    {x.key === fresh && <StatusBadge tone="info">{tb("justReceived")}</StatusBadge>}
                     <span className="text-xs text-muted-foreground">{tb("mobileLine", { batch: x.batchNo, supplier: supplier(x.supplierId), left: x.qty })}</span>
                     <StatusBadge tone={x.closed ? "neutral" : expiryBucket(x, PHARMACY_TODAY) === "later" ? "success" : expiryBucket(x, PHARMACY_TODAY) === "in90" ? "warning" : "destructive"}>
                       {x.closed ? pack(x.expiry) : `${pack(x.expiry)} · ${daysUntil(x.expiry, PHARMACY_TODAY) < 0 ? t("expiry.expired") : t("expiry.inDays", { n: daysUntil(x.expiry, PHARMACY_TODAY) })}`}
@@ -308,7 +312,7 @@ function RowAction({ x, all, onClose }: { x: PBatch; all: PBatch[]; onClose: (li
   const bucket = expiryBucket(x, PHARMACY_TODAY)
   if (bucket === "expired") {
     return (
-      <Button variant="outline" size="sm" onClick={() => onClose([x], "expired")}>
+      <Button data-flow="ph-write-off" variant="outline" size="sm" onClick={() => onClose([x], "expired")}>
         <Icon name="trash" size={16} />
         {t("actions.writeOff")}
       </Button>

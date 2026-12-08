@@ -129,10 +129,10 @@ export function PnlCell({ value, note, className }: { value: number; note?: Reac
 
 /* ------------------------------------------------------------------ cards */
 
-/** Card section (Widget look): title 18 SemiBold, description 12 muted, optional action at the end. */
-export function Card({ title, description, action, className, children, id }: { title?: React.ReactNode; description?: React.ReactNode; action?: React.ReactNode; className?: string; children?: React.ReactNode; id?: string }) {
+/** Card section (Widget look): title 18 SemiBold, description 12 muted, optional action at the end. `flow` = guided-workflow hook. */
+export function Card({ title, description, action, className, children, id, flow }: { title?: React.ReactNode; description?: React.ReactNode; action?: React.ReactNode; className?: string; children?: React.ReactNode; id?: string; flow?: string }) {
   return (
-    <section aria-labelledby={id} className={cn("@container/card flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
+    <section aria-labelledby={id} data-flow={flow} className={cn("@container/card flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
       {(title || action) && (
         <header className="flex items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -157,8 +157,8 @@ export function Cap({ tone, children }: { tone?: "success" | "warning" | "destru
 }
 
 /** KPI row: 2 columns, 4 from xl; every tile the same height (auto-rows-fr). */
-export function KpiGrid({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("grid auto-rows-fr grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4 xl:gap-6 *:h-full", className)}>{children}</div>
+export function KpiGrid({ children, className, flow }: { children: React.ReactNode; className?: string; flow?: string }) {
+  return <div data-flow={flow} className={cn("grid auto-rows-fr grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4 xl:gap-6 *:h-full", className)}>{children}</div>
 }
 
 /** Muted figure tile (head card, P&L · all batches): 12 muted label, 18 SemiBold value, coloured caption. */

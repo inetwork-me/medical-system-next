@@ -102,7 +102,7 @@ export function PharmacyCounter() {
               <Icon name="box-add" size={16} />
               {t("actions.receive")}
             </Button>
-            <Button onClick={start}>
+            <Button data-flow="ph-new-sale" onClick={start}>
               <Icon name="add" size={16} />
               {t("actions.newSale")}
             </Button>
@@ -176,6 +176,7 @@ function FindProduct({ onAdded, onChangeBatch }: { onAdded: (id: string) => void
   return (
     <Card title={t("findTitle")} description={t("findText")}>
       <Input
+        data-flow="ph-search"
         aria-label={t("searchLabel")}
         placeholder={t("searchPlaceholder")}
         value={q}
@@ -208,7 +209,7 @@ function FindProduct({ onAdded, onChangeBatch }: { onAdded: (id: string) => void
                 <span className="shrink-0 text-sm font-semibold text-foreground tabular-nums">
                   <bdi>{money(rec?.sellPrice ?? p.prices.counter)}</bdi>
                 </span>
-                <Button variant="outline" size="sm" className="max-md:size-8 max-md:px-0" onClick={() => add(p)} disabled={!rec} aria-label={t("addLabel", { name: b(p.fullName ?? p.name) })}>
+                <Button data-flow="ph-add" variant="outline" size="sm" className="max-md:size-8 max-md:px-0" onClick={() => add(p)} disabled={!rec} aria-label={t("addLabel", { name: b(p.fullName ?? p.name) })}>
                   <Icon name="add" size={16} />
                   <span className="max-md:hidden">{ta("add")}</span>
                 </Button>
@@ -238,7 +239,7 @@ function useBatchState() {
 function BatchChip({ line, soon, onChange, name }: { line: CartLine; soon: boolean; onChange: () => void; name: string }) {
   const t = useTranslations("pharmacy.counter")
   return (
-    <button type="button" onClick={onChange} aria-label={t("changeBatch", { name, batch: line.batchNo })} className="w-fit cursor-pointer rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+    <button type="button" data-flow="ph-batch" onClick={onChange} aria-label={t("changeBatch", { name, batch: line.batchNo })} className="w-fit cursor-pointer rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
       <Chip tone={soon ? "warning" : "success"} icon="arrow-swap-horizontal">
         {line.batchNo}
       </Chip>
@@ -250,7 +251,7 @@ function Stepper({ line, max, name }: { line: CartLine; max: number; name: strin
   const t = useTranslations("pharmacy.counter")
   const tt = useTranslations("pharmacy.toast")
   return (
-    <div className="inline-flex h-8 items-center rounded-md border bg-card">
+    <div data-flow="ph-qty" className="inline-flex h-8 items-center rounded-md border bg-card">
       <Button variant="ghost" size="icon-sm" className="w-7.5" aria-label={t("decrease", { name })} onClick={() => setLineQty(line.productId, line.qty - 1)}>
         <Icon name="minus" size={16} />
       </Button>
@@ -372,6 +373,7 @@ function CurrentSale({ selected, onSelect, onChange, heldMenu }: { selected?: st
                   <span className="text-sm font-medium text-foreground">{name}</span>
                   <button
                     type="button"
+                    data-flow="ph-batch"
                     onClick={(e) => {
                       e.stopPropagation()
                       onChange(l)
@@ -471,7 +473,7 @@ function Recommended({ line, onPick }: { line?: CartLine; onPick: (line: CartLin
   const p = line && products.find((x) => x.id === line.productId)
   const order: PBatch[] = line ? sellOrder(batches, line.productId, PHARMACY_TODAY) : []
   return (
-    <Card title={t("recTitle")} description={p ? t("recText", { name: b(p.short) }) : undefined}>
+    <Card flow="ph-recommended" title={t("recTitle")} description={p ? t("recText", { name: b(p.short) }) : undefined}>
       {!line || !order.length ? (
         <p className="text-xs text-muted-foreground">{t("recEmpty")}</p>
       ) : (
@@ -557,16 +559,18 @@ function Payment() {
           <bdi>{money(tot.pay)}</bdi>
         </span>
       </div>
-      <Segmented<Method>
-        value={method}
-        onValueChange={setMethod}
-        aria-label={t("methodLabel")}
-        options={[
-          { value: "card", label: t("method.card") },
-          { value: "cash", label: t("method.cash") },
-          { value: "split", label: t("method.split") },
-        ]}
-      />
+      <div data-flow="ph-method">
+        <Segmented<Method>
+          value={method}
+          onValueChange={setMethod}
+          aria-label={t("methodLabel")}
+          options={[
+            { value: "card", label: t("method.card") },
+            { value: "cash", label: t("method.cash") },
+            { value: "split", label: t("method.split") },
+          ]}
+        />
+      </div>
       {rxMissing > 0 && <Note tone="warning">{t("rxMissing", { n: rxMissing })}</Note>}
       <ButtonGroup className="*:flex-1">
         <Button
@@ -580,7 +584,7 @@ function Payment() {
           <Icon name="clock" size={16} />
           {ta("hold")}
         </Button>
-        <Button disabled={!cart.lines.length || rxMissing > 0} onClick={pay}>
+        <Button data-flow="ph-pay" disabled={!cart.lines.length || rxMissing > 0} onClick={pay}>
           <Icon name="money-recive" size={16} />
           {ta("takePayment")}
         </Button>

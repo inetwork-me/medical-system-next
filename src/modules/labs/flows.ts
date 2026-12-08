@@ -68,7 +68,7 @@ export const LABS_FLOWS: FlowDef[] = [
       { key: "results", target: "lb-results", advance: { on: "next" } },
       { key: "validate", target: "lb-validate", advance: { on: "click" } },
       { key: "summary", target: "lb-rl-summary", advance: { on: "next" } },
-      { key: "channel", target: '[data-flow="lb-rl-send"] [role=radiogroup]', advance: { on: "click" } },
+      { key: "channel", target: "lb-rl-send-channel", advance: { on: "click" } },
       { key: "send", target: "lb-rl-send", advance: { on: "next" } },
       { key: "comment", target: "lb-rl-comment", advance: { on: "input" }, optional: true },
       { key: "release", target: "lb-rl-save", advance: { on: "gone" } },

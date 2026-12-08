@@ -9,7 +9,7 @@ import { activeModule, activeTab } from "@/lib/modules"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ds/button-group"
-import { flowRunning } from "@/components/flows/flow-host"
+import { FLOW_EVENT, flowRunning } from "@/components/flows/flow-host"
 
 /**
  * Page tours (v13 · onboarding). The first time someone opens each page of a module after signing in (every tab, and
@@ -148,6 +148,13 @@ export function TourHost() {
     return () => window.clearTimeout(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run per page key, not per object identity
   }, [key, run])
+
+  // A guide started while this tour is open takes over: the tour closes (not marked seen, so it shows another time).
+  React.useEffect(() => {
+    const onFlow = () => flowRunning() && setRun(null)
+    window.addEventListener(FLOW_EVENT, onFlow)
+    return () => window.removeEventListener(FLOW_EVENT, onFlow)
+  }, [])
 
   React.useEffect(() => {
     const replay = () => pg && setRun({ pg, parts: resolve(pg, true) })

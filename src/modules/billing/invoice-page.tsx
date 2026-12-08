@@ -461,7 +461,7 @@ function SendInvoiceDialog({ inv, onOpenChange }: { inv: Invoice; onOpenChange: 
     toast.success(t("toast"), { description: <bdi>{words.line(c)}</bdi> })
   }
   return (
-    <SendToPatientDialog title={t("title")} description={<bdi>{`${ltrRun(inv.no)} · ${b(pt.name)}`}</bdi>} reach={reach} doc="invoice" no={inv.no} where="billing" prefer="email" width="sm:max-w-140" onSent={sent} onOpenChange={onOpenChange}>
+    <SendToPatientDialog title={t("title")} description={<bdi>{`${ltrRun(inv.no)} · ${b(pt.name)}`}</bdi>} reach={reach} doc="invoice" no={inv.no} where="billing" prefer="email" width="sm:max-w-140" onSent={sent} onOpenChange={onOpenChange} flow="bl-send">
       <div data-flow="bl-send-summary" className="flex flex-col rounded-lg border px-3">
         <SumRow label={tp("patientPays")} value={money(tt.net.patient)} />
         <SumRow label={tp("paid")} value={money(rq.paid)} tone="success" />

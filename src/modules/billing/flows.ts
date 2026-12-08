@@ -3,11 +3,8 @@ import type { FlowDef } from "@/components/flows/logic"
 /*
  * Billing guided workflows (v17.0 rollout): the cashier, the claims officer and the signatory, step by step. Copy:
  * messages/<locale>/billing.json › flows.<key>. Targets are `data-flow` hooks on the Billing screens and dialogs (`bl-…`),
- * plus a few raw selectors scoped inside a hooked container (filters, the shared Send to patient block). See docs/flows.md.
+ * plus a few raw selectors scoped inside a hooked container (filter options). See docs/flows.md.
  */
-
-/** The Send invoice dialog's own Send button (the shared Send to patient dialog has no hook): primary is first in the footer. */
-const SEND_INVOICE = '[role=dialog]:has([data-flow="bl-send-summary"]) :is([data-slot=dialog-footer], [data-slot=drawer-footer]) > button:first-child'
 
 export const BILLING_FLOWS: FlowDef[] = [
   {
@@ -49,9 +46,9 @@ export const BILLING_FLOWS: FlowDef[] = [
       { key: "open", route: "/billing/invoices", target: "bl-inv-open", advance: { on: "route", path: "/billing/invoices/invoice" } },
       { key: "send", target: "bl-inv-send", advance: { on: "click" } },
       { key: "summary", target: "bl-send-summary", advance: { on: "next" } },
-      { key: "channel", target: '[data-flow="bl-send-summary"] ~ div [role="radiogroup"]', advance: { on: "next" } },
-      { key: "to", target: '[data-flow="bl-send-summary"] ~ div :is(input[type="tel"], input[type="email"])', advance: { on: "input" } },
-      { key: "confirm", target: SEND_INVOICE, advance: { on: "gone" } },
+      { key: "channel", target: "bl-send-channel", advance: { on: "next" } },
+      { key: "to", target: "bl-send-to", advance: { on: "input" } },
+      { key: "confirm", target: "bl-send-send", advance: { on: "gone" } },
       { key: "history", target: "bl-inv-history", advance: { on: "next" } },
     ],
   },

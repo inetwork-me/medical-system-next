@@ -17,8 +17,7 @@ export const PATIENTS_FLOWS: FlowDef[] = [
     minutes: 4,
     articles: ["register-patient"],
     steps: [
-      // The header's Add patient lives in the app route's frame, so it's matched by its link.
-      { key: "open", route: "/patients", target: '[data-tour=actions] a[href$="/patients/new"]', advance: { on: "click" } },
+      { key: "open", route: "/patients", target: "pt-add", advance: { on: "click" } },
       { key: "nameEn", target: "pt-f-nameEn", advance: { on: "input" } },
       { key: "nameAr", target: "pt-f-nameAr", advance: { on: "input" } },
       { key: "gender", target: "pt-f-gender", advance: { on: "click" } },

@@ -16,6 +16,8 @@ import {
   progress,
   restoreRun,
   pillSpot,
+  placeCard,
+  dockSide,
   showRing,
   stepAside,
   targetSelector,
@@ -83,6 +85,22 @@ test("a click finishes its own step, or the step before it when that one is fill
   assert.equal(clickCompletes(F.steps, 0, hits("demo-save"), false), 0)
   assert.equal(clickCompletes(F.steps, 1, hits("demo-save"), true), 2)
   assert.equal(clickCompletes(F.steps, 1, hits("demo-save"), false), 0)
+  // The next step isn't a click step (it waits for a dialog to open): the click moves onto it, and its own check takes over.
+  const steps = [
+    { key: "a", target: "f", advance: { on: "input" as const } },
+    { key: "b", target: "open-btn", advance: { on: "open" as const, selector: "[role=dialog]" } },
+  ]
+  assert.equal(clickCompletes(steps, 0, hits("open-btn"), true), 1)
+  assert.equal(clickCompletes(steps, 0, hits("open-btn"), false), 0)
+  // A read-only step before a "gone" step.
+  assert.equal(clickCompletes([{ key: "r", advance: { on: "next" } }, { key: "s", target: "save", advance: { on: "gone" } }], 0, hits("save"), false), 1)
+})
+
+test("filled: a different option on a prefilled select is a change the runner can see", () => {
+  const a = JSON.stringify({ kind: "select", placeholder: false, value: "Riyadh" })
+  const b = JSON.stringify({ kind: "select", placeholder: false, value: "Jeddah" })
+  assert.notEqual(a, b)
+  assert.ok(isFilled({ kind: "select", placeholder: false, value: "Jeddah" }))
 })
 
 test("gating: module off, tab off or no permission hides a flow", () => {
@@ -185,4 +203,29 @@ test("the pill sits clear of the overlay: desktop corners (inline-end first), ph
   assert.deepEqual(pillSpot([{ left: 0, top: 400, right: 390, bottom: 844 }], 300, 40, 390, 844, true, true), { left: 45, top: 12 })
   // Phone with a picker at the top: bottom.
   assert.deepEqual(pillSpot([{ left: 0, top: 0, right: 390, bottom: 300 }], 300, 40, 390, 844, false, true), { left: 45, top: 844 - 40 - 12 })
+})
+
+test("the step card never covers its target and keeps clear of the next target, lists and toasts", () => {
+  const overlaps = (c: { left: number; top: number }, w: number, h: number, b: { left: number; top: number; right: number; bottom: number }) =>
+    c.left < b.right && c.left + w > b.left && c.top < b.bottom && c.top + h > b.top
+  const target = { left: 600, top: 300, right: 800, bottom: 340 }
+  // Nothing else: right under the target.
+  assert.deepEqual(placeCard(target, [], 340, 200, 1440, 900, false), { left: 530, top: 352 })
+  // A result list right under the field: the card goes above it instead.
+  const list = { left: 560, top: 350, right: 900, bottom: 700 }
+  const c = placeCard(target, [list], 340, 200, 1440, 900, false)
+  assert.ok(!overlaps(c, 340, 200, target) && !overlaps(c, 340, 200, list))
+  assert.equal(c.top, 300 - 12 - 200)
+  // Nowhere fully free: the target still stays uncovered.
+  const everywhere = { left: 0, top: 0, right: 1440, bottom: 900 }
+  assert.ok(!overlaps(placeCard(target, [everywhere], 340, 200, 1440, 900, false), 340, 200, target))
+})
+
+test("phones dock the card at the bottom unless the target or a toast/next button is down there", () => {
+  assert.equal(dockSide({ left: 0, top: 100, right: 390, bottom: 140 }, [], 220, 844), "bottom")
+  assert.equal(dockSide({ left: 0, top: 700, right: 390, bottom: 740 }, [], 220, 844), "top")
+  // The Save button (next target) at the bottom: top.
+  assert.equal(dockSide({ left: 0, top: 300, right: 390, bottom: 340 }, [{ left: 16, top: 780, right: 374, bottom: 820 }], 220, 844), "top")
+  // Something at both ends: the target decides, bottom stays.
+  assert.equal(dockSide({ left: 0, top: 300, right: 390, bottom: 340 }, [{ left: 16, top: 780, right: 374, bottom: 820 }, { left: 16, top: 64, right: 374, bottom: 120 }], 220, 844), "bottom")
 })

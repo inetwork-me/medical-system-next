@@ -73,13 +73,14 @@ Keep it to one import and one spread per module. Parallel agents then only touch
 | `advance` | How the step is finished (see below). |
 | `optional` | If the target is missing, the step is skipped instead of showing "not available". On input steps, Next works while the field is still empty. |
 | `waitMs` | How long to wait for the target to mount. Default 6000. |
+| `avoid` | Something the card must not sit on, e.g. the result list the step talks about (a `data-flow` name or selector). The next step's target and any toast are always kept clear. |
 
 ### Advance types
 
 | `advance` | Finishes when… | Use for |
 |---|---|---|
 | `{ on: "click" }` | The target, or anything inside it, is clicked. | Buttons, tabs, list rows, radio groups, segmented controls, steppers |
-| `{ on: "input", match? }` | The target is filled. Text needs a value (matching the `match` regex source, if given): the step moves on with Enter, with Next, or when the user clicks the next step's target straight away. A select (no `data-placeholder`) or a checkbox moves on as soon as its value changes; if it was already filled, press Next. | Fields, Selects, Comboboxes, checkboxes |
+| `{ on: "input", match? }` | The target is filled. Text needs a value (matching the `match` regex source, if given): the step moves on with Enter, with Next, or when the user clicks the next step's target straight away. A select (no `data-placeholder`) or a checkbox moves on as soon as its value changes, including picking a different option on a prefilled select; if the user keeps the prefilled value, they press Next. | Fields, Selects, Comboboxes, checkboxes |
 | `{ on: "route", path }` | The page is at `path`. `?k=v` pairs in `path` must also be in the URL. | "Open the X tab" (target = the tab hook) |
 | `{ on: "open", selector }` | `selector` appears on screen. | Something the user opens some other way |
 | `{ on: "gone" }` | The target was seen and is now gone. A dialog's Save button disappears when the dialog closes; failed validation keeps the dialog open, so the step waits. | Save / Confirm in dialogs |
@@ -92,7 +93,11 @@ Keep it to one import and one spread per module. Parallel agents then only touch
 - Put the hook on the control itself when the component passes props through:
   - DS `Button`, `Input`, `SelectTrigger` and Radix `RadioGroup.Root` all do;
   - `<PacksInput data-flow="…">` style wrappers pass it on.
-- Components that drop unknown props (`Segmented`, `Combobox`, `Field`, module `Card`s) need a wrapping `<div data-flow="…">`, or a `flow` prop like Pharmacy's `Card` and `KpiGrid`. Don't use `display: contents` on the wrapper: it has no box, so it can't be highlighted.
+- Shared components with a `flow` prop:
+  - `Combobox flow="x"`: `x` on the trigger, `x-list` on the options list, `x-opt-<value>` on each option.
+  - `SendToPatient flow="x"` / `SendToPatientDialog flow="x"`: `x` on the block, `x-channel`, `x-to`, `x-app` on its parts, and `x-send` on the dialog's Send button.
+  - Imaging/Physio `Notice` and `ImgCard` (`PtCard`), Pharmacy's `Card` and `KpiGrid`.
+- Components that drop unknown props (`Segmented`, `Field`, other module cards) need a wrapping `<div data-flow="…">`, or a `flow` prop. Don't use `display: contents` on the wrapper: it has no box, so it can't be highlighted.
 - If a control is drawn twice (a desktop table and a mobile list), put the same hook on both. Only the visible one is used.
 - Dialog Save buttons: Pharmacy's `useActions({ …, flow: "ph-r-save" })` puts the hook on the primary button. Follow that pattern.
 
@@ -140,10 +145,13 @@ All copy goes in the module's own namespace, so modules never touch each other's
 
 - **Prefilled fields:** a text step whose field already has a value (the counter search opens on "amlo") is filled at once, so the user presses Next or Enter. Say "Press Next" in the copy for prefilled fields and defaults (category, supplier, reorder level).
 - **Select steps:** they advance when the value **changes**. For an empty select (Change batch › reason), picking an item moves on by itself.
-- **The next step's target:** when the user fills a field and goes straight to the next step's button, both steps complete. Keep "fill" and "press" as neighbouring steps.
+- **The next step's target:** when the step could be passed (a read-only step, a filled or optional field) and the user goes straight to the next step's target, the guide moves on. If that next step is a click step, both complete; otherwise (open, gone, route) the next step's own check takes over. Keep "fill" and "press" as neighbouring steps.
+- **Pickers that open on press:** Radix Select, menus and popovers open on mouse *pointerdown*, so the list covers the trigger and the click lands elsewhere. The runner counts a mouse press on a `[role=combobox]` / `[aria-haspopup]` target as the click (touch opens on the click itself).
+- **Card placement:** the card never covers the target, then keeps clear of the next step's target, the step's `avoid` and toasts. Phones dock it at the bottom, or the top when the target, the next button or a toast is down there (`placeCard`, `dockSide` in `logic.ts`).
+- **Horizontal scrollers:** a target still off to the side after the first scroll (a tab strip or wide form on a phone) is scrolled into view again.
 - **Dialogs:** the card sits above dialogs and drawers, and using it never closes them: the card is a Radix `DismissableLayer.Branch`. Focus stays trapped in the dialog, so the card's buttons work by pointer, and Esc closes both.
 - **Overlays opened from a step (pickers, dialogs, sheets, select lists, menus, popovers):** the guide steps aside on its own. Any open overlay that doesn't hold the step's target hides the ring and the dim, and shrinks the card to a small "Step 5 of 17 · waiting for you…" pill clear of the overlay. On phones the pill goes to the top, or the bottom when the overlay is up there. When the overlay closes, the guide goes back to normal; if the field is now filled, the step completes as usual. A step whose target is *inside* the overlay (a field in a dialog) is highlighted normally. The ring is also hidden whenever something else covers the target's middle. Rules are in `logic.ts` (`stepAside`, `showRing`, `pillSpot`); what counts as an overlay is `LAYERS` in `flow-host.tsx`. Don't work around it per flow: don't add steps that target the inside of a picker the user opened from a field. Let them pick, and advance on the field (`input`, with `match` for dates).
-- **Toasts:** toasts can cover the bottom-end corner for a few seconds. The card avoids covering the target, and real users can wait. Headless tests have to wait too.
+- **Toasts:** they sit above the guide for a few seconds. The card keeps clear of them where it can; headless tests may still have to wait.
 - **Walk-in customers can't buy prescription items.** Write the steps so the demo data actually works for the role, e.g. sell Panadol, not Amlodipine.
 - **Data the flow creates:** to highlight something the flow just created (the new batch), have the module remember it (`lastReceived` in the Pharmacy store) and mark it ("Just received"). That helps real users too, not just the guide.
 - **Show the real result:** to show the effect of a step, point at the figure that changes. Check the module's rules first: a write-off of expired packs doesn't change the write-offs total, because expired packs already count as a loss.

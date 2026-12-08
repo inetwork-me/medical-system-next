@@ -35,6 +35,9 @@ export type FlowStep = {
   optional?: boolean
   /** How long to wait for the target to mount before giving up (ms). Default 6000. */
   waitMs?: number
+  /** Extra things the card must not sit on (a `data-flow` name or selector), e.g. the result list the step talks about.
+   *  The next step's target is always kept clear when it's on screen. */
+  avoid?: string
 }
 
 export type PermAction = "view" | "create" | "edit" | "approve" | "export"
@@ -80,7 +83,12 @@ export function matchRoute(pathname: string, search: string, path: string): bool
 /* ------------------------------------------------------------------ filled */
 
 /** What the runner reads off an input-ish target (the DOM part stays in the runner). */
-export type FieldState = { kind: "text"; value: string } | { kind: "select"; placeholder: boolean } | { kind: "check"; checked: boolean } | { kind: "none" }
+export type FieldState =
+  | { kind: "text"; value: string }
+  /** `value` is what the select shows, so picking a different option on a prefilled select counts as a change. */
+  | { kind: "select"; placeholder: boolean; value?: string }
+  | { kind: "check"; checked: boolean }
+  | { kind: "none" }
 
 /** Is an input step's target filled? */
 export function isFilled(f: FieldState, match?: string): boolean {
@@ -107,16 +115,18 @@ export function canPressNext(step: FlowStep, filled: boolean): boolean {
 }
 
 /**
- * A click on the *next* step's target while this step is an input or read-only one finishes both (people fill a field and
- * go straight to the button). Returns how many steps the click completes from `i` (0 = not ours).
+ * A click on the *next* step's target while this step could be passed (a read-only step, a filled or optional field)
+ * finishes this one too: people fill a field and go straight to the button. If the next step is a click step the click
+ * finishes it as well (2); otherwise the guide moves onto it (1) and its own check (dialog opened, page changed…) takes
+ * over. Returns how many steps the click completes from `i` (0 = not ours).
  */
 export function clickCompletes(steps: FlowStep[], i: number, hits: (target: string) => boolean, filled: boolean): number {
   const cur = steps[i]
   if (!cur) return 0
   if (cur.advance.on === "click" && cur.target && hits(cur.target)) return 1
   const nxt = steps[i + 1]
-  if (nxt?.advance.on === "click" && nxt.target && hits(nxt.target) && canPressNext(cur, filled)) return 2
-  return 0
+  if (!nxt?.target || !hits(nxt.target) || !canPressNext(cur, filled)) return 0
+  return nxt.advance.on === "click" ? 2 : 1
 }
 
 /* ------------------------------------------------------------------ gating */
@@ -187,6 +197,58 @@ export function onMissing(run: Run, f: FlowDef): Run {
 /** "Step 3 of 11". */
 export const progress = (run: Run, f: FlowDef) => ({ n: Math.min(run.i + 1, f.steps.length), total: f.steps.length })
 
+/* ------------------------------------------------------------------ card placement */
+
+/**
+ * Where the step card goes on desktop and tablet: under the target, above it, beside it (the inline-start side first), then
+ * the screen corners. It must never cover the target (the user has to reach it); after that it keeps clear of `avoid`
+ * (the next step's target, a result list, a toast). The first candidate that fits on screen and touches nothing wins;
+ * otherwise the one covering least, with the target weighing far more than the rest.
+ */
+export function placeCard(target: Box, avoid: Box[], w: number, h: number, vw: number, vh: number, rtl: boolean, gap = 12, pad = 6, m = 16): { left: number; top: number } {
+  const clampX = (x: number) => Math.min(Math.max(m, x), vw - w - m)
+  const clampY = (y: number) => Math.min(Math.max(m, y), vh - h - m)
+  const mid = clampX(target.left + (target.right - target.left) / 2 - w / 2)
+  const startX = rtl ? target.right + gap : target.left - gap - w
+  const endX = rtl ? target.left - gap - w : target.right + gap
+  const cands = [
+    { left: mid, top: target.bottom + gap },
+    { left: mid, top: target.top - gap - h },
+    { left: startX, top: clampY(target.top) },
+    { left: endX, top: clampY(target.top) },
+    { left: rtl ? m : vw - w - m, top: m },
+    { left: rtl ? vw - w - m : m, top: m },
+    { left: rtl ? m : vw - w - m, top: vh - h - m },
+    { left: rtl ? vw - w - m : m, top: vh - h - m },
+  ]
+  const fits = (c: { left: number; top: number }) => c.left >= m - 0.5 && c.left + w <= vw - m + 0.5 && c.top >= m - 0.5 && c.top + h <= vh - m + 0.5
+  const grow = (b: Box): Box => ({ left: b.left - pad, top: b.top - pad, right: b.right + pad, bottom: b.bottom + pad })
+  const box = (c: { left: number; top: number }): Box => ({ left: c.left, top: c.top, right: c.left + w, bottom: c.top + h })
+  // Only what's on screen counts (a list that runs below the fold is clipped to the viewport).
+  const clip = (b: Box): Box => ({ left: Math.max(0, b.left), top: Math.max(0, b.top), right: Math.min(vw, b.right), bottom: Math.min(vh, b.bottom) })
+  const others = avoid.map((b) => clip(grow(b))).filter((b) => b.right > b.left && b.bottom > b.top)
+  const cost = (c: { left: number; top: number }) => overlapArea(box(c), grow(target)) * 1000 + others.reduce((sum, b) => sum + overlapArea(box(c), b), 0)
+  const ok = cands.filter(fits)
+  const pool = ok.length ? ok : cands
+  const free = pool.find((c) => cost(c) === 0)
+  const best = free ?? [...pool].sort((a, b) => cost(a) - cost(b))[0]
+  return { left: clampX(best.left), top: clampY(best.top) }
+}
+
+/**
+ * Phones dock the card to the bottom of the screen, or the top when the bottom would cover the target or something to keep
+ * clear (a toast, the next button). `avoid` boxes beyond the target only decide between the two when the target is fine
+ * either way.
+ */
+export function dockSide(target: Box | null, avoid: Box[], h: number, vh: number, m = 12): "top" | "bottom" {
+  const bottom: Box = { left: -1e6, right: 1e6, top: vh - h - m - 12, bottom: vh }
+  const top: Box = { left: -1e6, right: 1e6, top: 0, bottom: h + m + 12 }
+  const hit = (zone: Box, b: Box | null) => !!b && overlapArea(zone, b) > 0
+  if (target && hit(bottom, target)) return "top"
+  if (avoid.some((b) => hit(bottom, b)) && !hit(top, target) && !avoid.some((b) => hit(top, b))) return "top"
+  return "bottom"
+}
+
 /* ------------------------------------------------------------------ stepping aside for overlays */
 
 /** A screen box (viewport px). */
@@ -205,7 +267,9 @@ export const stepAside = (layers: Layer[]) => layers.some((l) => !l.holdsTarget)
 /** The ring (and dim) shows only for an active step with a target on screen, not stepping aside and not covered by another layer. */
 export const showRing = (active: boolean, hasRect: boolean, aside: boolean, covered: boolean) => active && hasRect && !aside && !covered
 
-const overlapArea = (a: Box, b: Box) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+function overlapArea(a: Box, b: Box) {
+  return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+}
 
 /**
  * Where the pill goes while the guide steps aside: the first spot that doesn't touch any overlay, else the one touching

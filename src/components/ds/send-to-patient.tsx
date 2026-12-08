@@ -68,6 +68,7 @@ export function SendToPatient({
   expiryLabel,
   notice,
   passwordSms = true,
+  flow,
 }: {
   state: SendState
   doc?: SendDoc
@@ -82,6 +83,8 @@ export function SendToPatient({
   notice?: (channel: SendChannel) => string
   /** Email: offer "Send the password by SMS on its own" (off for links that open with the date of birth). */
   passwordSms?: boolean
+  /** Guided-flow hooks (v17.0): `data-flow` on the block, and `<flow>-channel`, `-to`, `-app` on its parts. */
+  flow?: string
 }) {
   const t = useTranslations("send")
   const ar = useLocale() === "ar"
@@ -99,8 +102,8 @@ export function SendToPatient({
   const email = c.channel === "email"
 
   return (
-    <div className={cn("@container/stp flex flex-col gap-4", className)}>
-      <div className="flex flex-col gap-1.5">
+    <div className={cn("@container/stp flex flex-col gap-4", className)} data-flow={flow}>
+      <div className="flex flex-col gap-1.5" data-flow={flow && `${flow}-channel`}>
         <span id={`${id}-by`} className="text-xs font-medium text-foreground">
           {t("label")}
           <span aria-hidden className="ms-0.5 text-destructive">
@@ -134,7 +137,7 @@ export function SendToPatient({
             ) : (
               <SelectField label={expiryLabel ?? t("expires")} value={String(c.linkDays)} onChange={(v) => set({ linkDays: Number(v) })} options={LINK_DAYS.map((d) => ({ value: String(d), label: t(`after.${d}`) }))} />
             )}
-            <div className="flex min-w-0 flex-col gap-1.5">
+            <div className="flex min-w-0 flex-col gap-1.5" data-flow={flow && `${flow}-to`}>
               <Label htmlFor={`${id}-to`}>
                 {t("sendTo")}
                 <span aria-hidden className="text-destructive">
@@ -157,6 +160,7 @@ export function SendToPatient({
           <CheckRow id={`${id}-pw`} checked={c.passwordSms && !!r.mobile} disabled={!r.mobile} onChange={(v) => set({ passwordSms: v })} label={t("passwordSms")} hint={r.mobile ? <bdi>{ltr(r.mobile)}</bdi> : t("unavailable.noMobile")} />
         )}
         <CheckRow
+          flow={flow && `${flow}-app`}
           id={`${id}-app`}
           checked={c.app && r.app}
           disabled={!r.app}
@@ -237,9 +241,9 @@ const fitWidth = (v: string) => {
   return `calc(${Math.max(6, v.length - spaces) + 0.5}ch + ${(spaces * 0.45).toFixed(2)}ch)`
 }
 
-function CheckRow({ id, checked, disabled, onChange, label, hint }: { id: string; checked: boolean; disabled?: boolean; onChange: (v: boolean) => void; label: string; hint?: React.ReactNode }) {
+function CheckRow({ id, checked, disabled, onChange, label, hint, flow }: { id: string; checked: boolean; disabled?: boolean; onChange: (v: boolean) => void; label: string; hint?: React.ReactNode; flow?: string }) {
   return (
-    <label htmlFor={id} className={cn("flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm", disabled ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer text-foreground")}>
+    <label data-flow={flow} htmlFor={id} className={cn("flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm", disabled ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer text-foreground")}>
       <Checkbox id={id} checked={checked} disabled={disabled} onCheckedChange={(v) => onChange(v === true)} />
       <span>{label}</span>
       {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
@@ -312,6 +316,7 @@ export function SendToPatientDialog({
   onSent,
   onOpenChange,
   children,
+  flow,
 }: {
   title: string
   description?: React.ReactNode
@@ -325,6 +330,8 @@ export function SendToPatientDialog({
   onSent: (c: SendChoice) => void
   onOpenChange: (open: boolean) => void
   children?: React.ReactNode
+  /** Guided-flow hooks (v17.0): the block's parts (see SendToPatient) and `<flow>-send` on the Send button. */
+  flow?: string
 }) {
   const t = useTranslations("send")
   const state = useSendToPatient(reach, { prefer })
@@ -350,13 +357,13 @@ export function SendToPatientDialog({
         </Button>
       }
       primary={
-        <Button onClick={send} disabled={!state.valid}>
+        <Button onClick={send} disabled={!state.valid} data-flow={flow && `${flow}-send`}>
           {t("confirm")}
         </Button>
       }
     >
       {children}
-      <SendToPatient state={state} doc={doc} />
+      <SendToPatient state={state} doc={doc} flow={flow} />
     </ResponsiveDialog>
   )
 }

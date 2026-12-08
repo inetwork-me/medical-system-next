@@ -62,12 +62,10 @@ export function PlanPrescriptions() {
   }
   return (
     <PlanPage actions={actions} side>
-      <div data-flow="pt-rx-program">
-        <ProgramCard program={prog} editing={editing} onSend={() => setSending(true)} />
-      </div>
+      <ProgramCard program={prog} editing={editing} onSend={() => setSending(true)} />
       <AidsCard />
       {sending && (
-        <SendToPatientDialog title={tt("program.title")} description={<bdi>{`${exName(items[0]?.exerciseCode ?? "")}${items.length > 1 ? ` +${items.length - 1}` : ""} · ${ltrRun(p.id)}`}</bdi>} reach={reach} no={p.id} where="physiotherapy" onSent={sent} onOpenChange={setSending} />
+        <SendToPatientDialog title={tt("program.title")} description={<bdi>{`${exName(items[0]?.exerciseCode ?? "")}${items.length > 1 ? ` +${items.length - 1}` : ""} · ${ltrRun(p.id)}`}</bdi>} reach={reach} no={p.id} where="physiotherapy" onSent={sent} onOpenChange={setSending} flow="pt-rx-sendto" />
       )}
     </PlanPage>
   )
@@ -89,6 +87,7 @@ function ProgramCard({ program, editing, onSend }: { program?: HomeProgram; edit
   const remove = (code: string) => putProgram(p.id, { planId: p.id, perDay, sentToApp: false, items: items.filter((x) => x.exerciseCode !== code) })
   return (
     <PtCard
+      flow="pt-rx-program"
       title={t("program")}
       text={
         items.length
@@ -143,7 +142,7 @@ function ProgramCard({ program, editing, onSend }: { program?: HomeProgram; edit
       )}
       {editing && (
         <div data-flow="pt-rx-add">
-          <Combobox options={options} value="" onChange={add} placeholder={t("addFrom")} searchPlaceholder={t("addFrom")} emptyText={t("addEmpty")} />
+          <Combobox flow="pt-rx-pick" options={options} value="" onChange={add} placeholder={t("addFrom")} searchPlaceholder={t("addFrom")} emptyText={t("addEmpty")} />
         </div>
       )}
     </PtCard>

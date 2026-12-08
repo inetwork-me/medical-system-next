@@ -128,6 +128,7 @@ export function ImgCard({
   className,
   children,
   id,
+  flow,
 }: {
   title: React.ReactNode
   text?: React.ReactNode
@@ -135,11 +136,13 @@ export function ImgCard({
   className?: string
   children: React.ReactNode
   id?: string
+  /** Guided-workflow hook (`data-flow`). */
+  flow?: string
 }) {
   const auto = React.useId()
   const hid = id ?? auto
   return (
-    <section aria-labelledby={hid} className={cn("flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
+    <section aria-labelledby={hid} data-flow={flow} className={cn("flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 id={hid} className="text-lg font-semibold text-foreground">

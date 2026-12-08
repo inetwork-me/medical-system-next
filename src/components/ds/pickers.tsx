@@ -306,6 +306,7 @@ export function Combobox({
   searchPlaceholder,
   emptyText,
   className,
+  flow,
   ...aria
 }: {
   options: ComboOption[]
@@ -317,6 +318,8 @@ export function Combobox({
   className?: string
   "aria-invalid"?: boolean
   id?: string
+  /** Guided-flow hooks (v17.0): `data-flow` on the trigger, `<flow>-list` on the options list, `<flow>-opt-<value>` on each option. */
+  flow?: string
 }) {
   const [open, setOpen] = React.useState(false)
   const selected = options.find((o) => o.value === value)
@@ -331,6 +334,7 @@ export function Combobox({
           aria-expanded={open}
           className={cn(triggerClass, className)}
           data-placeholder={!selected || undefined}
+          data-flow={flow}
           {...aria}
         >
           <span className="flex-1 truncate">{selected?.label ?? placeholder}</span>
@@ -340,7 +344,7 @@ export function Combobox({
       <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-60 p-0">
         <Command>
           <CommandInput placeholder={searchPlaceholder} />
-          <CommandList>
+          <CommandList data-flow={flow && `${flow}-list`}>
             <CommandEmpty>{emptyText}</CommandEmpty>
             {groups.map((g) => (
               <CommandGroup key={g || "_"} heading={g || undefined}>
@@ -351,6 +355,7 @@ export function Combobox({
                       key={o.value}
                       value={o.label}
                       data-checked={o.value === value}
+                      data-flow={flow && `${flow}-opt-${o.value}`}
                       onSelect={() => {
                         onChange(o.value)
                         setOpen(false)

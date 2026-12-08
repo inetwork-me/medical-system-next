@@ -156,11 +156,9 @@ function NoteCard({ session: s, note, setNote, editable, tried }: { session: Ses
         <Notice tone={tried && !note.plan.trim() ? "destructive" : "info"}>{filled < 4 ? t("filled", { n: filled }) : t("allFilled")}</Notice>
       ) : (
         s.note?.signedAt && (
-          <div data-flow="pt-note-signed">
-            <Notice tone="success">
-              <bdi>{t("signedBy", { name: staffName(s.note.signedBy ?? SIGNER), time: timeOf(s.note.signedAt) })}</bdi>
-            </Notice>
-          </div>
+          <Notice flow="pt-note-signed" tone="success">
+            <bdi>{t("signedBy", { name: staffName(s.note.signedBy ?? SIGNER), time: timeOf(s.note.signedAt) })}</bdi>
+          </Notice>
         )
       )}
       {s.note?.submittedAt && !s.note.signedAt && <Notice tone="info">{t("waitingSign")}</Notice>}

@@ -108,9 +108,7 @@ function SignSendForm({ p, r, onOpenChange }: { p: PlanOfCare; r: ProgressReport
           </li>
         )}
       </ul>
-      <div data-flow="pt-sign-patient">
-        <SendToPatient state={patient} />
-      </div>
+      <SendToPatient state={patient} flow="pt-sign-patient" />
       <Field label={t("note")}>{(f) => <Textarea {...f} data-flow="pt-sign-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={r.request ? t("noteHint", { n: r.request.extraSessions, w: r.request.perWeek }) : undefined} />}</Field>
     </ResponsiveDialog>
   )

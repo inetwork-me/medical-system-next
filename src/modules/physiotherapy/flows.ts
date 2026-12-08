@@ -4,8 +4,6 @@ import type { FlowDef } from "@/components/flows/logic"
  * Physiotherapy guided workflows (v17.0 rollout): the therapist's day, step by step. Copy: messages/<locale>/physiotherapy.json
  * › flows.<key>. Targets are `data-flow` hooks on the Physiotherapy screens and dialogs (`pt-…`). See docs/flows.md.
  */
-const DIALOG = "[data-slot=dialog-content], [data-slot=drawer-content]"
-const DIALOG_PRIMARY = "[data-slot=dialog-footer] [data-variant=default], [data-slot=drawer-footer] [data-variant=default]"
 
 export const PHYSIO_FLOWS: FlowDef[] = [
   {
@@ -89,12 +87,12 @@ export const PHYSIO_FLOWS: FlowDef[] = [
       { key: "rx", target: "pt-tab-prescriptions", advance: { on: "route", path: "/physiotherapy/plan/prescriptions" } },
       { key: "edit", target: "pt-rx-edit", advance: { on: "click" } },
       { key: "add", target: "pt-rx-add", advance: { on: "click" } },
-      { key: "pick", target: "[data-slot=command-list]", advance: { on: "click" } },
+      { key: "pick", target: "pt-rx-pick-list", advance: { on: "click" } },
       { key: "dose", target: "pt-rx-new", advance: { on: "next" } },
       { key: "done", target: "pt-rx-edit", advance: { on: "click" } },
       { key: "send", target: "pt-rx-send", advance: { on: "click" } },
-      { key: "channel", target: DIALOG, advance: { on: "next" } },
-      { key: "confirm", target: DIALOG_PRIMARY, advance: { on: "gone" } },
+      { key: "channel", target: "pt-rx-sendto", advance: { on: "next" } },
+      { key: "confirm", target: "pt-rx-sendto-send", advance: { on: "gone" } },
       { key: "program", target: "pt-rx-program", advance: { on: "next" } },
     ],
   },

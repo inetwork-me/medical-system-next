@@ -150,9 +150,7 @@ function ReleaseForm({ o, onOpenChange, onLogCall }: { o: LabOrder; onOpenChange
         </dl>
       )}
 
-      <div data-flow="lb-rl-send">
-        <SendToPatient state={patient} />
-      </div>
+      <SendToPatient state={patient} flow="lb-rl-send" />
       <Field label={t("comment")}>{(p) => <Textarea {...p} data-flow="lb-rl-comment" rows={3} value={comment} onChange={(e) => setComment(e.target.value)} />}</Field>
     </ResponsiveDialog>
   )

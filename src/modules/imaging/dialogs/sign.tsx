@@ -133,9 +133,7 @@ function SignForm({ o, onOpenChange, onLogCall }: { o: ImagingOrder; onOpenChang
         </ul>
       )}
 
-      <div data-flow="im-sign-patient">
-        <SendToPatient state={patient} />
-      </div>
+      <SendToPatient state={patient} flow="im-sign-patient" />
 
       <Field label={t("note")}>{(p) => <Textarea {...p} rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("noteHint")} />}</Field>
     </ResponsiveDialog>

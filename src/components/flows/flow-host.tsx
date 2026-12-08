@@ -31,6 +31,8 @@ import {
   type FlowDef,
   type Run,
   pillSpot,
+  placeCard,
+  dockSide,
   showRing as ringShows,
   stepAside,
   type Box,
@@ -139,7 +141,8 @@ function fieldOf(el: HTMLElement): FieldState {
   if (role === "checkbox" || role === "switch") return { kind: "check", checked: f.getAttribute("aria-checked") === "true" || f.dataset.state === "checked" }
   // Radix Select trigger: `data-placeholder` while nothing is picked. A Combobox trigger shows its value as text.
   if (f.hasAttribute("data-placeholder")) return { kind: "select", placeholder: true }
-  return { kind: "select", placeholder: !(f.textContent ?? "").trim() }
+  const value = (f.textContent ?? "").trim()
+  return { kind: "select", placeholder: !value, value }
 }
 const sameRect = (a: DOMRect | null, b: DOMRect | null) => !!a && !!b && a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height
 /**
@@ -163,6 +166,13 @@ function coveredAt(el: HTMLElement): boolean {
   const hit = document.elementsFromPoint(x, y).find((n) => !n.closest("[data-flow-host]"))
   return !!hit && !el.contains(hit) && !hit.contains(el)
 }
+
+/** Toasts on screen (they sit above the guide), so the card keeps clear of them. */
+const toastBoxes = (): Box[] => [...document.querySelectorAll("[data-slot=toast]")].filter(visible).map((n) => boxOf(n.getBoundingClientRect()))
+/** A control that opens a list or picker on pointerdown (Radix Select, menus, popovers): the click that follows never lands on it. */
+const POPUP_TRIGGER = "[role=combobox], [aria-haspopup]"
+/** The target sits outside the screen sideways (in a horizontal scroller on a phone, say). */
+const offSideways = (r: DOMRect) => r.left < 0 || r.right > window.innerWidth
 
 /* ------------------------------------------------------------------ host */
 
@@ -192,41 +202,6 @@ export function FlowHost() {
 
 /* ------------------------------------------------------------------ runner */
 
-/**
- * Where the card goes on desktop and tablet: under the target, above it, beside it (the inline-start side first), then the
- * screen corners. The first spot that doesn't cover the target wins (the user has to reach it); if none is free, the one
- * covering least of it.
- */
-function placeCard(rect: DOMRect, h: number, vw: number, vh: number, rtl: boolean): React.CSSProperties {
-  const M = 16
-  const clampX = (x: number) => Math.min(Math.max(M, x), vw - CARD_W - M)
-  const clampY = (y: number) => Math.min(Math.max(M, y), vh - h - M)
-  const mid = clampX(rect.left + rect.width / 2 - CARD_W / 2)
-  const startX = rtl ? rect.right + GAP : rect.left - GAP - CARD_W
-  const endX = rtl ? rect.left - GAP - CARD_W : rect.right + GAP
-  const cands: { left: number; top: number }[] = [
-    { left: mid, top: rect.bottom + GAP },
-    { left: mid, top: rect.top - GAP - h },
-    { left: startX, top: clampY(rect.top) },
-    { left: endX, top: clampY(rect.top) },
-    { left: rtl ? M : vw - CARD_W - M, top: M },
-    { left: rtl ? vw - CARD_W - M : M, top: M },
-    { left: rtl ? M : vw - CARD_W - M, top: vh - h - M },
-    { left: rtl ? vw - CARD_W - M : M, top: vh - h - M },
-  ]
-  const fits = (c: { left: number; top: number }) => c.left >= M - 0.5 && c.left + CARD_W <= vw - M + 0.5 && c.top >= M - 0.5 && c.top + h <= vh - M + 0.5
-  const overlap = (c: { left: number; top: number }) => {
-    const x = Math.max(0, Math.min(c.left + CARD_W, rect.right + PAD) - Math.max(c.left, rect.left - PAD))
-    const y = Math.max(0, Math.min(c.top + h, rect.bottom + PAD) - Math.max(c.top, rect.top - PAD))
-    return x * y
-  }
-  const ok = cands.filter(fits)
-  const free = ok.find((c) => overlap(c) === 0)
-  if (free) return free
-  const best = [...(ok.length ? ok : cands)].sort((a, b) => overlap(a) - overlap(b))[0]
-  return { left: clampX(best.left), top: clampY(best.top) }
-}
-
 const CARD_W = 340
 const GAP = 12
 const PAD = 6
@@ -242,6 +217,8 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
   // While an overlay that doesn't hold the target is open (the picker the step opened), the guide steps aside.
   const [aside, setAside] = React.useState(false)
   const [avoid, setAvoid] = React.useState<Box[]>([])
+  // What the step card keeps clear of: the next step's target, the step's `avoid` (a result list) and toasts.
+  const [keep, setKeep] = React.useState<Box[]>([])
   const [covered, setCovered] = React.useState(false)
   const [cardH, setCardH] = React.useState(220)
   const [cardW, setCardW] = React.useState(CARD_W)
@@ -277,6 +254,10 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
     let initial: string | null = null
     let last: DOMRect | null = null
     let lastAvoid = ""
+    let lastKeep = ""
+    let sideScroll = 0
+    const next = flow.steps[run.i + 1]
+    const keepSel = [next?.target ? targetSelector(next.target) : null, step.avoid ? targetSelector(step.avoid) : null].filter((x): x is string => !!x)
     const tick = () => {
       const a = step.advance
       if (a.on === "route" && matchRoute(live.current.pathname, window.location.search, a.path)) return go(1)
@@ -291,6 +272,18 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
       }
       setAside(stepAside(layers))
       setCovered(!!el && coveredAt(el))
+      const kept = [
+        ...keepSel
+          .map(find)
+          .filter((n): n is HTMLElement => !!n && n !== el && !n.contains(el) && !(el?.contains(n) ?? false))
+          .map((n) => boxOf(n.getBoundingClientRect())),
+        ...toastBoxes(),
+      ]
+      const kk = JSON.stringify(kept)
+      if (kk !== lastKeep) {
+        lastKeep = kk
+        setKeep(kept)
+      }
       if (!el) {
         if (a.on === "gone" && seen && ++goneTicks >= 2) return go(1)
         if (last) {
@@ -307,7 +300,14 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
         scrolled = true
         el.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" })
       }
-      const r = el.getBoundingClientRect()
+      let r = el.getBoundingClientRect()
+      // A target in a horizontal scroller (tabs, a wide form on a phone) can still be off to the side after the first
+      // scroll (smooth scrolling only moves one container at a time): bring it in, at most every second.
+      if (offSideways(r) && Date.now() - sideScroll > 1000) {
+        sideScroll = Date.now()
+        el.scrollIntoView({ block: "nearest", inline: "center", behavior: "auto" })
+        r = el.getBoundingClientRect()
+      }
       if (!sameRect(r, last)) {
         last = r
         setRect(r)
@@ -330,10 +330,14 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
   // Clicks on the target (or on the next step's target, after a filled field) and keys.
   React.useEffect(() => {
     if (run.status !== "active") return
-    const onClick = (e: MouseEvent) => {
-      const t = e.target instanceof Element ? e.target : null
-      if (!t) return
+    // A step counts one click once: a popup trigger is counted on pointerdown (its list opens over it, so the click lands
+    // elsewhere), and the click right after it is then ignored.
+    let handled: { i: number; at: number } | null = null
+    const onPress = (t: Element | null, popupOnly: boolean) => {
+      if (!t || t.closest("[data-flow-host]")) return
+      if (popupOnly && !t.closest(POPUP_TRIGGER)) return
       const { run: r, filled: ok } = live.current
+      if (handled && handled.i === r.i && Date.now() - handled.at < 800) return
       const hits = (target: string) => {
         try {
           return !!t.closest(targetSelector(target))
@@ -342,8 +346,15 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
         }
       }
       const n = clickCompletes(flow.steps, r.i, hits, ok)
+      if (!n) return
+      handled = { i: r.i, at: Date.now() }
       // Let the app handle the click first (open the dialog, add the line), then move on.
-      if (n) window.setTimeout(() => go(n), 80)
+      window.setTimeout(() => go(n), 80)
+    }
+    const onClick = (e: MouseEvent) => onPress(e.target instanceof Element ? e.target : null, false)
+    // Touch opens Radix pickers on the click (which lands on the trigger), so only mouse and pen presses count here.
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") onPress(e.target instanceof Element ? e.target : null, true)
     }
     const onKey = (e: KeyboardEvent) => {
       const { run: r, filled: ok } = live.current
@@ -352,9 +363,11 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
       else if (e.key === "Enter" && s?.advance.on === "input" && ok && s.target && e.target instanceof Element && e.target.closest(targetSelector(s.target))) window.setTimeout(() => go(1), 80)
     }
     document.addEventListener("click", onClick, true)
+    document.addEventListener("pointerdown", onDown, true)
     document.addEventListener("keydown", onKey, true)
     return () => {
       document.removeEventListener("click", onClick, true)
+      document.removeEventListener("pointerdown", onDown, true)
       document.removeEventListener("keydown", onKey, true)
     }
   }, [run.status, flow, go, end])
@@ -386,11 +399,11 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
     place = ""
     style = pillSpot(avoid, cardW, cardH, vw, vh, rtl, mobile)
   } else if (run.status !== "active") place = mobile ? "inset-x-3 bottom-3" : "top-1/2 left-1/2 w-[380px] -translate-x-1/2 -translate-y-1/2"
-  else if (mobile) place = rect && rect.bottom > vh - cardH - 24 ? "inset-x-3 top-3" : "inset-x-3 bottom-3"
+  else if (mobile) place = dockSide(rect && boxOf(rect), keep, cardH, vh) === "top" ? "inset-x-3 top-3" : "inset-x-3 bottom-3"
   else if (!rect) place = cn("bottom-6 w-[340px]", rtl ? "left-6" : "right-6")
   else {
     place = "w-[340px]"
-    style = placeCard(rect, cardH, vw, vh, rtl)
+    style = placeCard(boxOf(rect), keep, CARD_W, cardH, vw, vh, rtl, GAP, PAD)
   }
 
   const card = (

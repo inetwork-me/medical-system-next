@@ -210,11 +210,9 @@ export function PlanReport() {
       ) : (
         <>
           {r.sentTo.length > 0 && !due && (
-            <div data-flow="pt-report-sent">
-              <Notice tone="success">
-                <bdi>{t("sentTo", { list: r.sentTo.map((x) => t(`to.${x}`)).join(t("and")) })}</bdi>
-              </Notice>
-            </div>
+            <Notice flow="pt-report-sent" tone="success">
+              <bdi>{t("sentTo", { list: r.sentTo.map((x) => t(`to.${x}`)).join(t("and")) })}</bdi>
+            </Notice>
           )}
           <ProgressReportPaper plan={p} report={r} />
         </>

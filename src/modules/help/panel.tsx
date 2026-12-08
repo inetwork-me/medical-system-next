@@ -43,7 +43,9 @@ export function useHelpContext() {
   const known = SCREENS.some((s) => s.id === here)
   const list = guides.filter((g) => g.status !== "draft" && (g.id === ctx.guide || (known && g.screens.includes(here))))
   // Guided workflows for this screen (v17.0): the module's, the current tab's first; hidden when the module, tab or permission isn't there.
-  const flows = key === "help" || key === "settings" ? [] : screenFlows(m?.id, tab?.key).slice(0, 4)
+  // Settings isn't in the module registry: its flows are keyed by the settings page ("/settings/users" → "users").
+  const flows =
+    key === "help" ? [] : key === "settings" ? screenFlows("settings", pathname.split("/")[2]).slice(0, 4) : screenFlows(m?.id, tab?.key).slice(0, 4)
   return { key, articles, guides: list.slice(0, 2), news: ctx.news, flows }
 }
 

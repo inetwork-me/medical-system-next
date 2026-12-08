@@ -92,21 +92,20 @@ export function RedFlagBanner({ plan: p }: { plan: PlanOfCare }) {
   const f = p.redFlag
   if (p.pausedReason !== "red_flag" || !f) return null
   return (
-    <div data-flow="pt-flag-banner">
-      <Notice
-        tone="destructive"
-        title={<bdi>{t("flag", { text: b(f.finding) })}</bdi>}
-        action={
-          ptCan("session") && (
-            <Button variant="outline" onClick={() => applyPlan(p.id, (x) => resumePlan(x))} className="shrink-0 bg-card">
-              {t("cleared")}
-            </Button>
-          )
-        }
-      >
-        <bdi>{t("flagText", { doctor: doctorName(f.calledTo), time: timeOf(f.calledAt), instruction: f.instruction ?? "—" })}</bdi>
-      </Notice>
-    </div>
+    <Notice
+      flow="pt-flag-banner"
+      tone="destructive"
+      title={<bdi>{t("flag", { text: b(f.finding) })}</bdi>}
+      action={
+        ptCan("session") && (
+          <Button variant="outline" onClick={() => applyPlan(p.id, (x) => resumePlan(x))} className="shrink-0 bg-card">
+            {t("cleared")}
+          </Button>
+        )
+      }
+    >
+      <bdi>{t("flagText", { doctor: doctorName(f.calledTo), time: timeOf(f.calledAt), instruction: f.instruction ?? "—" })}</bdi>
+    </Notice>
   )
 }
 

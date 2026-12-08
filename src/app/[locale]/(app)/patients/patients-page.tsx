@@ -37,7 +37,7 @@ export function PatientsFrame({ children }: { tab: "list" | "reports" | "payment
             </IfCan>
             <IfCan module="patients" action="create">
               <Button asChild>
-                <Link href="/patients/new">
+                <Link href="/patients/new" data-flow="pt-add">
                   <Icon name="user-add" size={20} />
                   {t("addPatient")}
                 </Link>

@@ -6,6 +6,7 @@ import {
   batchPnl,
   cartTotals,
   checkBatchPick,
+  expiredOnShelf,
   expiryBucket,
   atBranch,
   inWindow,
@@ -23,6 +24,7 @@ import {
   sumPnl,
   supplierPnl,
   weightedCost,
+  writeOffDelta,
   type PBatch,
 } from "./rules"
 
@@ -276,4 +278,31 @@ test("a discount is worked out once, from the batch's own price, and never below
   // Clicking again still starts from the batch's own price, so it can't compound (22.40 → 17.92 → …).
   assert.equal(offerPrice(28, 14), 22.4)
   assert.equal(offerPrice(18.5, 15.5), null)
+})
+
+test("expired packs still on the shelf are a loss at batch cost until written off (P&L › By batch −71.60 / −340.40)", () => {
+  const v = batch("V-1022", "2026-11-30", 4, { productId: "ventolin-100", unitCost: 17.9 })
+  const g = batch("G-29110", "2026-11-30", 40, { productId: "glucophage-500", unitCost: 8.51 })
+  const live = batch("B-23655", "2027-02-28", 120)
+  const closed = batch("B-22980", "2026-10-31", 0, { closed: true, unitCost: 12 })
+  const pending = expiredOnShelf([v, g, live, closed], TODAY)
+  assert.deepEqual(pending.map((w) => w.batchNo), ["V-1022", "G-29110"])
+  assert.equal(pending[0].at, "2026-11-30")
+  assert.equal(batchPnl("ventolin-100:V-1022", [], pending).profit, -71.6)
+  assert.equal(batchPnl("glucophage-500:G-29110", [], pending).profit, -340.4)
+  // Written off: the batch closes with nothing left, so only the recorded write-off counts (never twice).
+  assert.deepEqual(expiredOnShelf([{ ...v, qty: 0, closed: true }], TODAY), [])
+})
+
+test("a write-off total that already counts expired shelf packs: write-off adds nothing, return takes it out", () => {
+  const pending: WriteOff[] = [{ productId: "ventolin-100", batchNo: "V-1022", qty: 4, unitCost: 17.9, at: "2026-11-30", kind: "expired" }]
+  const writtenOff: WriteOff = { ...pending[0], at: "2026-12-08T10:00" }
+  const damaged: WriteOff = { productId: "amlodipine-5", batchNo: "B-24117", qty: 2, unitCost: 11.2, at: "2026-12-08T10:00", kind: "damaged" }
+  assert.deepEqual({ ...writeOffDelta([writtenOff], [], pending), list: undefined }, { amount: 0, batches: 0, list: undefined })
+  const ret = writeOffDelta([], [pending[0]], pending)
+  assert.equal(ret.amount, -71.6)
+  assert.equal(ret.batches, -1)
+  const other = writeOffDelta([damaged], [], pending)
+  assert.equal(other.amount, 22.4)
+  assert.equal(other.batches, 1)
 })

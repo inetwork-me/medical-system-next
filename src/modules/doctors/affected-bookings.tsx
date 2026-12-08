@@ -4,9 +4,8 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
-import { ApiError, type AffectedChoice, type AffectedDecisions, type ApiAffected, type ApiAffectedBooking } from "@/lib/api"
+import { ApiError, type AffectedChoice, type AffectedDecisions, type ApiAffected, type ApiAffectedBooking, type ApiCandidate } from "@/lib/api"
 import { DatePicker } from "@/components/ds/pickers"
-import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { Spinner } from "@/components/ds/spinner"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -73,6 +72,7 @@ export function useAffectedState(list: ApiAffected | null): AffectedState {
 export function useAffectedFlow() {
   const run = React.useRef<((d: AffectedDecisions) => Promise<void>) | null>(null)
   const [list, setList] = React.useState<ApiAffected | null>(null)
+  const [candidates, setCandidates] = React.useState<ApiCandidate[] | null>(null)
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<ApiError | null>(null)
 
@@ -82,6 +82,7 @@ export function useAffectedFlow() {
     try {
       await run.current(d)
       setList(null)
+      setCandidates(null)
       setError(null)
       run.current = null
       return null
@@ -89,6 +90,7 @@ export function useAffectedFlow() {
       const err = e instanceof ApiError ? e : new ApiError(0, "network")
       if (err.code === "affected_bookings" && err.affected) {
         setList(err.affected)
+        setCandidates(err.candidates ?? null)
         setError(null)
         return null
       }
@@ -110,9 +112,10 @@ export function useAffectedFlow() {
   const cancel = React.useCallback(() => {
     run.current = null
     setList(null)
+    setCandidates(null)
     setError(null)
   }, [])
-  return { list, busy, error, start, confirm, cancel }
+  return { list, candidates, busy, error, start, confirm, cancel }
 }
 
 /** The list: one row per booking with Keep or Move, and the times to move to. */
@@ -226,60 +229,5 @@ function MovePicker({ booking: b, pick, onPick, loadSlots }: { booking: ApiAffec
         )}
       </div>
     </div>
-  )
-}
-
-/** The list in a dialog, for changes that have no form of their own (day switch, booking settings). */
-export function AffectedBookingsDialog({
-  list,
-  title,
-  description,
-  busy,
-  error,
-  loadSlots,
-  onConfirm,
-  onCancel,
-}: {
-  list: ApiAffected
-  title: React.ReactNode
-  description?: React.ReactNode
-  busy: boolean
-  /** A refusal of the last try (a slot taken meanwhile, a booking changed). */
-  error: string | null
-  loadSlots: LoadSlots
-  onConfirm: (d: AffectedDecisions) => void
-  onCancel: () => void
-}) {
-  const t = useTranslations("common.affectedBookings")
-  const state = useAffectedState(list)
-  return (
-    <ResponsiveDialog
-      open
-      onOpenChange={(o) => !o && !busy && onCancel()}
-      title={title}
-      description={description}
-      icon="warning-2"
-      width="sm:max-w-170 max-h-[calc(100dvh-2rem)] overflow-y-auto"
-      secondary={
-        <Button variant="outline" onClick={onCancel} disabled={busy}>
-          {t("cancel")}
-        </Button>
-      }
-      primary={
-        <Button onClick={() => onConfirm(state.decisions)} disabled={busy || !state.complete}>
-          {busy && <Spinner size="sm" tone="inverse" />}
-          {t("confirm")}
-        </Button>
-      }
-    >
-      <div className="flex flex-col gap-3">
-        <AffectedBookings list={list} state={state} loadSlots={loadSlots} />
-        {error && (
-          <p role="alert" className="rounded-[10px] bg-destructive/10 p-3 text-xs text-destructive">
-            {error}
-          </p>
-        )}
-      </div>
-    </ResponsiveDialog>
   )
 }

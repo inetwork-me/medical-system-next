@@ -77,5 +77,5 @@ export { callInAppointment, cancelAppointment, checkInAppointment, finishAppoint
 export type { ApiApptDetail, ApiApptRow, ApiApptStatus, ApiBoardDoctor, ApiDayCount, ApiRows, ApiSlots, ApiSlotState, ApiTabCounts, ApiTimelineType, CancelReason, CheckInBody, PaymentMethod, ReminderTemplate } from "./appointments.ts"
 export { exportDashboard, getDashboardToday } from "./dashboard.ts"
 export type { ApiDashboardAppointment, ApiDashboardAppointments, ApiDashboardKpis, ApiDashboardSection, ApiDashboardToday, ApiDashboardWidget } from "./dashboard.ts"
-export { getDoctorSchedule, getMoveSlots, previewDoctorHours, saveBookingSettings, saveDoctorHours, toggleDoctorDay } from "./doctor-schedule.ts"
-export type { AffectedChoice, AffectedDecisions, ApiAffected, ApiAffectedBooking, ApiBookingSettingsPatch, ApiHoursError, ApiHoursPreview, ApiMoveSlots, ApiDoctorSchedule, ApiScheduleBooking, ApiSettingsRefusal, ApiShift, ApiWeek, ApiWeekday, ApiWriteResult, HoursInput } from "./doctor-schedule.ts"
+export { AFFECTED_MANY, getDoctorSchedule, getMoveSlots, getPlanRun, previewDoctorHours, saveBookingSettings, saveDoctorHours, toggleDoctorDay } from "./doctor-schedule.ts"
+export type { AffectedChoice, AffectedDecisions, AffectedPlan, ApiAffected, ApiCandidate, ApiPlanRun, ApiPlanRunRef, ApiAffectedBooking, ApiBookingSettingsPatch, ApiHoursError, ApiHoursPreview, ApiMoveSlots, ApiDoctorSchedule, ApiScheduleBooking, ApiSettingsRefusal, ApiShift, ApiWeek, ApiWeekday, ApiWriteResult, HoursInput } from "./doctor-schedule.ts"

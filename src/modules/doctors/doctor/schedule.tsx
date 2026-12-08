@@ -203,7 +203,8 @@ function BookingSettings({ doctor: d, className }: { doctor: Doctor; className?:
 
 export type BookingSettingsViewProps = {
   female: boolean
-  booking: DoctorBooking
+  /** `maxPerDay` is null while no maximum is saved (none is enforced): the select shows its empty state. */
+  booking: Omit<DoctorBooking, "maxPerDay"> & { maxPerDay: number | null }
   /** The clinic's visit length, shown on the "clinic rule" choice. */
   rule: number
   teleDays: Weekday[]
@@ -227,7 +228,7 @@ export function BookingSettingsView({ female, booking: bk, rule, teleDays, onCha
       {(p) => (
         <Select value={value} onValueChange={set} disabled={readOnly}>
           <SelectTrigger {...p} className="w-full">
-            <SelectValue />
+            <SelectValue placeholder="—" />
           </SelectTrigger>
           <SelectContent>
             {items.map((it) => (
@@ -248,7 +249,7 @@ export function BookingSettingsView({ female, booking: bk, rule, teleDays, onCha
           { value: "clinic", label: t("clinicRule", { n: rule }) },
           ...withCurrent(VISIT, bk.visitMin).map((n) => ({ value: String(n), label: t("minutes", { n }) })),
         ])}
-        {select(t("max"), String(bk.maxPerDay), (v) => set({ maxPerDay: Number(v) }), withCurrent(MAX, bk.maxPerDay).map((n) => ({ value: String(n), label: t("patients", { n }) })))}
+        {select(t("max"), bk.maxPerDay === null ? "" : String(bk.maxPerDay), (v) => set({ maxPerDay: Number(v) }), withCurrent(MAX, bk.maxPerDay).map((n) => ({ value: String(n), label: t("patients", { n }) })))}
       </div>
       <SwitchCard label={t("online")} hint={t("onlineText")} checked={bk.online} onCheckedChange={(v) => set({ online: v })} disabled={readOnly || (onlineOff && !bk.online)} />
       <SwitchCard label={t(female ? "acceptsNewF" : "acceptsNew")} checked={bk.acceptsNew} onCheckedChange={(v) => set({ acceptsNew: v })} disabled={readOnly} />

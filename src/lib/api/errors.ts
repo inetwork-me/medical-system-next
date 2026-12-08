@@ -1,4 +1,4 @@
-import type { ApiAffected, ApiHoursError, ApiSettingsRefusal } from "./doctor-schedule.ts"
+import type { ApiAffected, ApiCandidate, ApiHoursError, ApiSettingsRefusal } from "./doctor-schedule.ts"
 import type { ApiPatientMatch } from "./patients.ts"
 
 /**
@@ -56,6 +56,7 @@ export type ApiErrorCode =
   | "settings_refused"
   | "status_not_allowed"
   | "slot_taken"
+  | "colleague_not_available"
   | "nothing_to_undo"
   | "network"
   | "server"
@@ -107,6 +108,7 @@ const KNOWN: readonly string[] = [
   "settings_refused",
   "status_not_allowed",
   "slot_taken",
+  "colleague_not_available",
   "nothing_to_undo",
 ]
 
@@ -130,12 +132,14 @@ export class ApiError extends Error {
   /** The bookings a change leaves at risk, and the ones with no decision yet (422 affected_bookings). */
   readonly affected?: ApiAffected
   readonly missing?: number[]
+  /** The colleagues who could take a long list (422 affected_bookings). */
+  readonly candidates?: ApiCandidate[]
   /** The shifts that are refused (422 hours_invalid). */
   readonly hoursErrors?: ApiHoursError[]
   /** Which booking setting broke the clinic's rules and why (422 settings_refused). */
   readonly refusal?: ApiSettingsRefusal
 
-  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal } = {}) {
+  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal } = {}) {
     // The message is for developers and logs: the code, never text from the API.
     super(`API error ${status} ${code}`)
     this.name = "ApiError"
@@ -150,6 +154,7 @@ export class ApiError extends Error {
     this.matches = extra.matches
     this.affected = extra.affected
     this.missing = extra.missing
+    this.candidates = extra.candidates
     this.hoursErrors = extra.hoursErrors
     this.refusal = extra.refusal
   }
@@ -186,12 +191,13 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
   const matches = code === "duplicate_found" && Array.isArray(b?.data) ? (b?.data as ApiPatientMatch[]) : undefined
   const affected = code === "affected_bookings" && b?.affected && typeof b.affected === "object" ? (b.affected as ApiAffected) : undefined
   const missing = code === "affected_bookings" && Array.isArray(b?.missing) ? (b?.missing as number[]) : undefined
+  const candidates = code === "affected_bookings" && Array.isArray(b?.candidates) ? (b?.candidates as ApiCandidate[]) : undefined
   const hoursErrors = code === "hours_invalid" && Array.isArray(b?.errors) ? (b?.errors as ApiHoursError[]) : undefined
   const refusal =
     code === "settings_refused" && typeof b?.field === "string" && typeof b?.reason === "string"
       ? { field: b.field, reason: b.reason, params: b.params && typeof b.params === "object" && !Array.isArray(b.params) ? (b.params as Record<string, number>) : {} }
       : undefined
-  return new ApiError(status, code, { retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, hoursErrors, refusal })
+  return new ApiError(status, code, { retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal })
 }
 
 export const networkError = () => new ApiError(0, "network")

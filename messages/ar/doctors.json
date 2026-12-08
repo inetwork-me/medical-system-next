@@ -726,6 +726,7 @@
     "affectedSettingsTitle": "بعض الزيارات المحجوزة متأثرة",
     "affectedSettingsText": "أبقِ كل زيارة كما هي أو انقلها إلى وقت متاح.",
     "settingsSaved": "تم حفظ إعدادات الحجز",
+    "planSummary": "نُقل {moved} · أُلغي {cancelled} · أُبقي {kept}",
     "movedKept": "نُقل {moved} · أُبقي {kept}",
     "refusal": {
       "not_in_list": "اختر قيمة من القائمة.",

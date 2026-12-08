@@ -208,6 +208,8 @@ export function PoList() {
   const ta = useTranslations("stock.actions")
   const { b, branch, money, supplierName } = useStockText()
   const pos = usePurchaseOrders()
+  // The order the guide opens: the newest one sent to its supplier (new orders list first).
+  const sentId = pos.find((p) => p.status === "sent")?.id
   const items = (p: (typeof pos)[number]) => ts("pos.itemsAt", { items: p.itemsLabel ? b(p.itemsLabel) : ts("items", { n: p.lines.length }), branch: branch(p.branch) })
   return (
     <Card title={t("title")} description={t("sub")}>
@@ -226,7 +228,7 @@ export function PoList() {
               <PoStatusBadge po={p} />
             </td>
             <td className={cn(TD, "text-end")}>
-              <Button variant="outline" size="sm" asChild>
+              <Button variant="outline" size="sm" asChild data-flow={p.id === sentId ? "st-po-open" : undefined}>
                 <Link href={poHref(p.id)} aria-label={t("open", { no: p.id })}>
                   {ta("open")}
                 </Link>
@@ -245,6 +247,7 @@ export function PoList() {
             badge={<PoStatusBadge po={p} />}
             href={poHref(p.id)}
             label={t("open", { no: p.id })}
+            flow={p.id === sentId ? "st-po-open" : undefined}
           />
         ))}
       </MobileList>

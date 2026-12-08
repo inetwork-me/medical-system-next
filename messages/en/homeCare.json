@@ -521,5 +521,163 @@
     "arrivedText": "The tracking page now says the team is with them.",
     "done": "{name}'s visit is done",
     "doneText": "The tracking link stopped working."
+  },
+  "flows": {
+    "newRequest": {
+      "title": "Take a request by phone",
+      "summary": "A patient calls for a home visit: put in the request, and the patient gets the time window right away.",
+      "role": "Dispatcher",
+      "done": "The request is waiting in today's list with a suggested ambulance, and the patient already has the time window by their channel. They get the tracking link when the ambulance leaves.",
+      "steps": {
+        "open": {
+          "title": "New request",
+          "text": "Press New request."
+        },
+        "patient": {
+          "title": "Find the patient",
+          "text": "Type the caller's name or MRN and pick the patient."
+        },
+        "service": {
+          "title": "What they need",
+          "text": "Pick the service, for example Blood sample."
+        },
+        "priority": {
+          "title": "Priority",
+          "text": "Routine, high or urgent. Press Next to keep Routine."
+        },
+        "when": {
+          "title": "Date and window",
+          "text": "Today is picked. Change the date or the one-hour window the patient asked for, then press Next."
+        },
+        "address": {
+          "title": "Address",
+          "text": "It comes from the patient record, with the pin on the map. Check it with the caller and press Next."
+        },
+        "needs": {
+          "title": "Needs on board",
+          "text": "It comes from the service, so we only suggest an ambulance that carries it. Press Next."
+        },
+        "create": {
+          "title": "Create the request",
+          "text": "Press Create request. The patient gets the time window now."
+        },
+        "row": {
+          "title": "It's in the list",
+          "text": "The new request is at the top, waiting, with the suggested ambulance. Press Assign when you're ready."
+        }
+      }
+    },
+    "assign": {
+      "title": "Assign an ambulance",
+      "summary": "Give a waiting request to the ambulance that carries what it needs and can make the window.",
+      "role": "Dispatcher",
+      "done": "The visit is on the ambulance's list at the place you chose, the arrival time is worked out, and the patient was told by their channel and the Nabdi app.",
+      "steps": {
+        "waiting": {
+          "title": "Show the waiting ones",
+          "text": "Press Waiting to see the requests that still need an ambulance."
+        },
+        "assign": {
+          "title": "Assign",
+          "text": "Press Assign on the first request."
+        },
+        "units": {
+          "title": "Pick the ambulance",
+          "text": "The best match is picked and comes first. Units missing a need or in maintenance are greyed out. Pick another or press Next."
+        },
+        "order": {
+          "title": "Order in the queue",
+          "text": "Where the visit goes in the ambulance's list. Press Next to keep the suggestion."
+        },
+        "window": {
+          "title": "Arrival window",
+          "text": "Move it later if the patient prefers. Press Next to keep it."
+        },
+        "tell": {
+          "title": "Tell the patient",
+          "text": "Leave it ticked so the patient, or their guardian, gets the arrival time. Press Next."
+        },
+        "confirm": {
+          "title": "Assign",
+          "text": "Press the button at the bottom."
+        },
+        "assigned": {
+          "title": "See it assigned",
+          "text": "Press Assigned."
+        },
+        "list": {
+          "title": "Assigned",
+          "text": "The patient now shows the ambulance and Assigned. Press Track in the toast or open Ambulances to follow it."
+        }
+      }
+    },
+    "reorder": {
+      "title": "Reorder today's visits",
+      "summary": "Change the order an ambulance visits its patients; only the patients whose time changed are told.",
+      "role": "Dispatcher",
+      "done": "The new order is saved, the arrival times are worked out again, and only the waiting patients whose time changed got the new time.",
+      "steps": {
+        "queue": {
+          "title": "Open the ambulance's queue",
+          "text": "Press View queue on AMB-02."
+        },
+        "list": {
+          "title": "Patients in order",
+          "text": "Done visits and the one on the way stay put. The waiting ones below can move. Press Next."
+        },
+        "move": {
+          "title": "Move a patient",
+          "text": "Drag the handle of a waiting patient to its new place, or Tab to the handle and press ↓. Press Next once the order changes."
+        },
+        "told": {
+          "title": "New times sent",
+          "text": "The times are worked out again. Only the patients whose time changed get a message, and anyone who'd now arrive after their window is flagged."
+        },
+        "status": {
+          "title": "Live status",
+          "text": "Here you see the next stop, its arrival time and whether the patient is following the link. Press Next."
+        }
+      }
+    },
+    "visit": {
+      "title": "Leave → Arrived → Done with the tracking link",
+      "summary": "Move a visit along as the crew reports it; the tracking link goes to the patient by itself.",
+      "role": "Dispatcher",
+      "done": "The visit is done: the patient followed the ambulance with the tracking link, the link stopped working when the visit ended, and the ambulance is free for its next visit.",
+      "steps": {
+        "track": {
+          "title": "Open the ambulance",
+          "text": "Press Track on AMB-01."
+        },
+        "queue": {
+          "title": "The visit in hand",
+          "text": "The team is with Fahad now. Each step goes on the visit in hand. Press Next."
+        },
+        "finish": {
+          "title": "Finish the current visit",
+          "text": "The crew says they're finished. Press Done on Fahad's visit."
+        },
+        "leave": {
+          "title": "Leave for the next patient",
+          "text": "Press Leave on the next visit. The tracking link goes to the patient by itself."
+        },
+        "link": {
+          "title": "Link sent",
+          "text": "Live status shows how the link went and whether the patient opened it. Press Next."
+        },
+        "arrive": {
+          "title": "Arrived",
+          "text": "The crew is at the door. Press Arrived. The tracking page now says the team is with them."
+        },
+        "done": {
+          "title": "Done",
+          "text": "When the visit ends, press Done. The tracking link stops working."
+        },
+        "after": {
+          "title": "Visit done",
+          "text": "The visit shows Done with its time, and the ambulance is free for the next one."
+        }
+      }
+    }
   }
 }

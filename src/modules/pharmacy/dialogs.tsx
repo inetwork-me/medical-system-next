@@ -563,7 +563,7 @@ export function CloseBatchesDialog({ batches, kind, onOpenChange }: { batches: P
         </Button>
       }
     >
-      <div className="grid grid-cols-3 gap-2 rounded-lg border p-3 text-sm">
+      <div data-flow="ph-close-summary" className="grid grid-cols-3 gap-2 rounded-lg border p-3 text-sm">
         {[
           [t("batches"), batches.length],
           [t("packs"), packs],

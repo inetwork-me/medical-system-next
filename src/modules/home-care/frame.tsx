@@ -39,7 +39,7 @@ export function DefaultActions() {
   const next = useNextArrival()
   return (
     <>
-      <Button onClick={() => open({ kind: "new" })} className="gap-1.5">
+      <Button onClick={() => open({ kind: "new" })} className="gap-1.5" data-flow="hc-new-request">
         <Icon name="add" size={20} />
         {t("newRequest.button")}
       </Button>

@@ -68,7 +68,7 @@ const parseMoney = (s: string) => {
   return /^\d+(\.\d{1,2})?$/.test(v) ? Number(v) : NaN
 }
 
-function useActions({ onCancel, primary, label, disabled, destructive }: { onCancel: () => void; primary: () => void; label: string; disabled?: boolean; destructive?: boolean }) {
+function useActions({ onCancel, primary, label, disabled, destructive, flow }: { onCancel: () => void; primary: () => void; label: string; disabled?: boolean; destructive?: boolean; /** Guided-workflow hook on the primary. */ flow?: string }) {
   const t = useTranslations("stock.actions")
   return {
     secondary: (
@@ -77,17 +77,17 @@ function useActions({ onCancel, primary, label, disabled, destructive }: { onCan
       </Button>
     ),
     primary: (
-      <Button variant={destructive ? "destructive" : "default"} onClick={primary} disabled={disabled}>
+      <Button variant={destructive ? "destructive" : "default"} onClick={primary} disabled={disabled} data-flow={flow}>
         {label}
       </Button>
     ),
   }
 }
 
-function CheckRow({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {
+function CheckRow({ checked, onChange, children, flow }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode; flow?: string }) {
   const id = React.useId()
   return (
-    <div className="flex items-center gap-2">
+    <div data-flow={flow} className="flex items-center gap-2">
       <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} />
       <Label htmlFor={id} className="text-sm font-normal">
         {children}
@@ -96,7 +96,7 @@ function CheckRow({ checked, onChange, children }: { checked: boolean; onChange:
   )
 }
 
-function BranchSelect({ value, onChange, label, error, stockOf, required = true }: { value: BranchId; onChange: (b: BranchId) => void; label: string; error?: string; stockOf?: (b: BranchId) => number; required?: boolean }) {
+function BranchSelect({ value, onChange, label, error, stockOf, required = true, flow }: { value: BranchId; onChange: (b: BranchId) => void; label: string; error?: string; stockOf?: (b: BranchId) => number; required?: boolean; flow?: string }) {
   const t = useTranslations("stock.dialog.transfer")
   const { branch } = useStockText()
   const text = (b: BranchId) => (stockOf ? t("inStock", { branch: branch(b), n: stockOf(b) }) : branch(b))
@@ -104,7 +104,7 @@ function BranchSelect({ value, onChange, label, error, stockOf, required = true 
     <Field label={label} required={required} error={error}>
       {(c) => (
         <Select value={value} onValueChange={(v) => onChange(v as BranchId)}>
-          <SelectTrigger {...c} className="w-full">
+          <SelectTrigger {...c} data-flow={flow} className="w-full">
             <SelectValue>{text(value)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -170,14 +170,14 @@ export function TransferDialog({ onOpenChange, init = {} }: Open & { init?: Tran
     toast.success(tt("transferSent", { id }), { description: tt("transferSentText", { to: branch(to) }) })
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: send, label: ta("send") })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: send, label: ta("send"), flow: "st-tr-send" })
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="arrow-swap-horizontal" title={t("title")} description={init.productId ? b(p.name) : undefined} width="sm:max-w-140" {...a}>
       {!init.productId && (
         <Field label={t("product")} required>
           {(c) => (
             <Select value={productId} onValueChange={pickProduct}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="st-tr-product" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -192,15 +192,15 @@ export function TransferDialog({ onOpenChange, init = {} }: Open & { init?: Tran
         </Field>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
-        <BranchSelect label={t("from")} value={from} onChange={pickFrom} stockOf={stockOf} />
-        <BranchSelect label={t("to")} value={to} onChange={setTo} stockOf={stockOf} error={tried ? errs.to : undefined} />
+        <BranchSelect label={t("from")} value={from} onChange={pickFrom} stockOf={stockOf} flow="st-tr-from" />
+        <BranchSelect label={t("to")} value={to} onChange={setTo} stockOf={stockOf} error={tried ? errs.to : undefined} flow="st-tr-to" />
         <Field label={t("qty")} required error={tried ? errs.qty : undefined}>
-          <Input inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} />
+          <Input data-flow="st-tr-qty" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} />
         </Field>
         <Field label={t("batch")}>
           {(c) => (
             <Select value={batch?.batchNo ?? ""} onValueChange={setBatchNo} disabled={!live.length}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="st-tr-batch" className="w-full">
                 <SelectValue placeholder="—" />
               </SelectTrigger>
               <SelectContent>
@@ -214,7 +214,7 @@ export function TransferDialog({ onOpenChange, init = {} }: Open & { init?: Tran
           )}
         </Field>
       </div>
-      <CheckRow checked={cold} onChange={setCold}>
+      <CheckRow checked={cold} onChange={setCold} flow="st-tr-cold">
         {t("coldBox")}
       </CheckRow>
       {tried && invalid ? <Note tone="destructive">{t("errFix")}</Note> : <Note>{t("note", { from: branch(from), to: branch(to) })}</Note>}
@@ -374,14 +374,14 @@ export function PoDialog({ onOpenChange, init = {} }: Open & { init?: PoInit }) 
     else toast.success(tt("poSent", { supplier: sup.name, id: r.id }), { description: tt("poSentText", { date: etaText }) })
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: send, label: ta("sendPo"), disabled: !lines.length })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: send, label: ta("sendPo"), disabled: !lines.length, flow: "st-po-send" })
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="truck" title={t("title")} description={t("sub")} width="sm:max-w-140" {...a}>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("supplier")} required>
           {(c) => (
             <Select value={supplierId} onValueChange={setSupplierId}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="st-po-supplier" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -394,12 +394,13 @@ export function PoDialog({ onOpenChange, init = {} }: Open & { init?: PoInit }) 
             </Select>
           )}
         </Field>
-        <BranchSelect label={t("deliverTo")} value={br} onChange={setBr} />
+        <BranchSelect label={t("deliverTo")} value={br} onChange={setBr} flow="st-po-branch" />
       </div>
       {lines.length ? (
         <>
           <KvRows
             boxed
+            flow="st-po-summary"
             rows={[
               [t("suggested"), t("suggestedN", { n: lines.length })],
               [t("total"), money(total, { whole: true })],
@@ -436,18 +437,19 @@ function FinishCountBody({ onOpenChange, c }: Open & { c: StockCount }) {
     else toast.success(tt("countFinished"), { description: update ? tt("countFinishedText", { n: d.items }) : tt("countFinishedNoUpdate", { n: d.items }) })
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: go, label: update ? t("confirm") : t("confirmOnly") })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: go, label: update ? t("confirm") : t("confirmOnly"), flow: "st-finish-confirm" })
   const diffText = d.items === 0 ? t("diffsNone") : d.value >= 0 ? t("diffsN", { n: d.items, value: money(d.value, { whole: true }) }) : t("diffsExtra", { n: d.items, value: money(-d.value, { whole: true }) })
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="clipboard-tick" title={t("title", { branch: branch(c.branch) })} description={<AreaText c={c} />} width="sm:max-w-140" {...a}>
       <KvRows
         boxed
+        flow="st-finish-summary"
         rows={[
           [t("counted"), t("countedN", { counted: num(c.counted), total: num(c.total) })],
           [t("diffs"), diffText],
         ]}
       />
-      <CheckRow checked={update} onChange={setUpdate}>
+      <CheckRow checked={update} onChange={setUpdate} flow="st-finish-update">
         {t("update")}
       </CheckRow>
       {left > 0 && <Note tone="warning">{t("notAll", { n: num(left) })}</Note>}
@@ -478,7 +480,7 @@ function ReceiptBody({ onOpenChange, po }: Open & { po: PurchaseOrder }) {
     toast.success(tt("received", { branch: branch(po.branch) }), { description: tt("receivedText", { n: num(received) }) })
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: go, label: t("confirm") })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: go, label: t("confirm"), flow: "st-receipt-confirm" })
   return (
     <ResponsiveDialog
       open
@@ -495,6 +497,7 @@ function ReceiptBody({ onOpenChange, po }: Open & { po: PurchaseOrder }) {
     >
       <KvRows
         boxed
+        flow="st-receipt-summary"
         rows={[
           [t("received"), t("receivedN", { received: num(received), ordered: num(poUnits(po)) })],
           [t("backOrder"), back.length ? back.map((l) => t("backOrderN", { n: backOrder(l), product: lineName(l).replace(/ · \d+$/, "").toLowerCase() })).join("، ") : t("none")],

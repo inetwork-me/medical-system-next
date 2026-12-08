@@ -892,5 +892,207 @@
     "toast": "{name} added",
     "toastText": "{code} · therapists can prescribe it now",
     "toastOff": "{code} · saved as a draft"
+  },
+  "flows": {
+    "session": {
+      "title": "Start a session and sign the note",
+      "summary": "From the patient waiting in Today's sessions to a signed SOAP note.",
+      "role": "Therapist",
+      "done": "The session is done and the note is signed: it's in the plan's notes, the session counts toward the plan, and the next report counts from here.",
+      "steps": {
+        "start": {
+          "title": "Start a waiting patient's session",
+          "text": "Today's sessions lists who's checked in. Press Start session on the first one."
+        },
+        "ids": {
+          "title": "Check the patient's ID",
+          "text": "Ask for two identifiers, name and MRN or date of birth, then tick the box."
+        },
+        "exercises": {
+          "title": "Today's exercises",
+          "text": "Tick what you'll do today. Anything you leave unticked stays on today's list as to do. Press Next."
+        },
+        "therapist": {
+          "title": "Therapist",
+          "text": "It's the therapist on the booking. Pick someone else if you're covering, or press Next."
+        },
+        "time": {
+          "title": "Start time",
+          "text": "It's now. Change it if you started earlier, then press Next."
+        },
+        "pain": {
+          "title": "Pain before",
+          "text": "Ask the patient for their pain from 0 to 10 and pick it. Press Next to keep the one shown."
+        },
+        "confirm": {
+          "title": "Start the session",
+          "text": "Press Start session. The patient's row turns In session, with the room."
+        },
+        "open": {
+          "title": "Open the session",
+          "text": "Press Open on the session you just started to write its note."
+        },
+        "subjective": {
+          "title": "What the patient says",
+          "text": "Under Subjective, type what the patient tells you today, for example how the pain was this week. Press Next."
+        },
+        "objective": {
+          "title": "What you found",
+          "text": "Under Objective, type what you measured or saw. Press Next, or skip it if there's nothing new."
+        },
+        "plan": {
+          "title": "The plan",
+          "text": "Under Plan, type what comes next session. The note can't be signed without it."
+        },
+        "sign": {
+          "title": "Sign the note",
+          "text": "Press Sign note at the top. It closes the session."
+        },
+        "signed": {
+          "title": "Signed",
+          "text": "The note now shows who signed it and when. It's locked, so a change needs an addendum."
+        }
+      }
+    },
+    "redFlag": {
+      "title": "Report a red flag",
+      "summary": "Stop the session, call the referring doctor and log the call, so the plan pauses safely.",
+      "role": "Therapist",
+      "done": "The session stopped and the plan is paused with a red banner. The call to the doctor is logged with the time and their instruction, so no one books the next session until it's cleared.",
+      "steps": {
+        "open": {
+          "title": "Open the patient's plan",
+          "text": "Fahad's session is running now. Press the button on his row, PT-0242."
+        },
+        "notes": {
+          "title": "Go to Session notes",
+          "text": "Open the Session notes tab. The running session is there."
+        },
+        "flag": {
+          "title": "Report a red flag",
+          "text": "You see a warning sign during the session. Press Report a red flag."
+        },
+        "finding": {
+          "title": "What did you find?",
+          "text": "Pick what you found, for example calf swelling and pain. Press Next to keep the one shown."
+        },
+        "found": {
+          "title": "Found at",
+          "text": "When you noticed it. Change it if needed, then press Next."
+        },
+        "spoke": {
+          "title": "Spoke to",
+          "text": "The referring doctor comes first. Pick the doctor you actually reached, or press Next."
+        },
+        "readBack": {
+          "title": "Read back",
+          "text": "Ask the doctor to repeat the finding back to you, then tick the box. You can't log it without it."
+        },
+        "instruction": {
+          "title": "Doctor's instruction",
+          "text": "Type what the doctor told you to do, for example send to the ER for a Doppler scan. Press Next."
+        },
+        "confirm": {
+          "title": "Stop the session and log it",
+          "text": "Press Stop session and log. The session stops and the plan pauses."
+        },
+        "banner": {
+          "title": "The plan is paused",
+          "text": "The red banner shows the finding, who you called and what they said. Press Cleared · resume plan only when the doctor clears it."
+        }
+      }
+    },
+    "progressReport": {
+      "title": "Send a progress report",
+      "summary": "Sign the progress report that's due and send it to the doctor, the insurer and the patient.",
+      "role": "Therapist",
+      "done": "The report is signed and sent to the referring doctor, the insurer and the patient by their channel. The plan's Report due flag is cleared until the next 6 sessions.",
+      "steps": {
+        "write": {
+          "title": "Open the report that's due",
+          "text": "The red banner lists plans whose report is due. Press Write report."
+        },
+        "paper": {
+          "title": "Check the report",
+          "text": "This is the report as it prints: today's measures against the start and the goal. Press Next."
+        },
+        "send": {
+          "title": "Send it",
+          "text": "Press the send button at the top. It names the doctor and the insurer."
+        },
+        "trends": {
+          "title": "How each area is going",
+          "text": "Each group of measures shows its trend. Below goal means the insurer gets a request for more sessions. Press Next."
+        },
+        "patient": {
+          "title": "Send to the patient",
+          "text": "Pick how the patient gets it: SMS, WhatsApp, email or printed. The Nabdi app gets it too when they use it. Press Next."
+        },
+        "note": {
+          "title": "Note to the doctor",
+          "text": "Add a line for the doctor if you need, for example asking for 4 more sessions. Press Next."
+        },
+        "confirm": {
+          "title": "Sign and send",
+          "text": "Press Sign & send. It goes out with your signature."
+        },
+        "sent": {
+          "title": "Sent",
+          "text": "The green line shows who got the report. The plan no longer shows Report due."
+        }
+      }
+    },
+    "homeProgram": {
+      "title": "Prescribe a home program",
+      "summary": "Add exercises from the library to a patient's home program and send it to them.",
+      "role": "Therapist",
+      "done": "The home program is saved in the plan and sent to the patient by their channel and the Nabdi app. Each exercise shows how many days they did it.",
+      "steps": {
+        "open": {
+          "title": "Open the patient's plan",
+          "text": "Saad's shoulder plan has no home program yet. Press the button on his row, PT-0240."
+        },
+        "rx": {
+          "title": "Go to Prescriptions",
+          "text": "Open the Prescriptions tab."
+        },
+        "edit": {
+          "title": "Edit the program",
+          "text": "Press Edit program."
+        },
+        "add": {
+          "title": "Add from the library",
+          "text": "Press Add from the library."
+        },
+        "pick": {
+          "title": "Pick an exercise",
+          "text": "Search and pick one that fits the plan, for example Pendulum swing · EX-302."
+        },
+        "dose": {
+          "title": "The exercise and its dose",
+          "text": "It's added with the library's dose and marked New today. Press Next."
+        },
+        "done": {
+          "title": "Done editing",
+          "text": "Add more if you like, then press Done."
+        },
+        "send": {
+          "title": "Send it to the patient",
+          "text": "Press Send to patient."
+        },
+        "channel": {
+          "title": "How it goes",
+          "text": "Pick SMS, WhatsApp, email or printed. The Nabdi app gets it too when they use it. Press Next."
+        },
+        "confirm": {
+          "title": "Send",
+          "text": "Press Send at the bottom."
+        },
+        "program": {
+          "title": "Sent",
+          "text": "The program says how it was sent. The patient opens it at home and ticks each day they do it."
+        }
+      }
+    }
   }
 }

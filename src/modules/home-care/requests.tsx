@@ -70,6 +70,8 @@ function RequestsTable({ list }: { list: Visit[] }) {
   const { rows, visits, now } = useUnitRows()
   const [filter, setFilter] = React.useState<Filter>("all")
   const shown = list.filter((v) => inFilter(v, filter))
+  // The request just taken by phone (newest first), for the guide and the eye.
+  const fresh = list.find((v) => v.id.startsWith("v-new-"))?.id
   const units = rows.map((r) => r.u)
   const sug = (v: Visit) => suggested(suggestFor(v, units, visits, Math.floor(now), (u) => rows.find((r) => r.u.id === u.id)!.pos))
   const sub = (v: Visit) => {
@@ -86,7 +88,7 @@ function RequestsTable({ list }: { list: Visit[] }) {
               <bdi>{t("requests.suggested", { unit: ltrRun(s.unitId) })}</bdi>
             </span>
           )}
-          <Button size="sm" onClick={() => open({ kind: "assign", visitId: v.id })}>
+          <Button size="sm" onClick={() => open({ kind: "assign", visitId: v.id })} data-flow="hc-assign">
             {t("assign.button")}
           </Button>
         </span>
@@ -111,13 +113,14 @@ function RequestsTable({ list }: { list: Visit[] }) {
       title={t("requests.title")}
       text={t("requests.text")}
       className="@container/rq"
+      flow="hc-requests"
       action={
-        <div className="hidden md:block">
+        <div className="hidden md:block" data-flow="hc-filter">
           <FilterSeg filter={filter} setFilter={setFilter} list={list} />
         </div>
       }
     >
-      <div className="-mx-4 overflow-x-auto px-4 md:hidden">
+      <div className="-mx-4 overflow-x-auto px-4 md:hidden" data-flow="hc-filter">
         <FilterSeg filter={filter} setFilter={setFilter} list={list} />
       </div>
       {shown.length === 0 ? (
@@ -146,7 +149,7 @@ function RequestsTable({ list }: { list: Visit[] }) {
               </thead>
               <tbody>
                 {shown.map((v) => (
-                  <tr key={v.id} className="border-t">
+                  <tr key={v.id} data-flow={v.id === fresh ? "hc-new-row" : undefined} className={cn("border-t", v.id === fresh && "bg-accent/50")}>
                     <td className={td}>
                       <span className="flex flex-col">
                         <Latin>{time(v.requestedAt)}</Latin>
@@ -182,7 +185,7 @@ function RequestsTable({ list }: { list: Visit[] }) {
           </div>
           <ul className="flex flex-col rounded-lg border @3xl/rq:hidden">
             {shown.map((v) => (
-              <li key={v.id} className="flex flex-col gap-2 border-b p-3 last:border-b-0">
+              <li key={v.id} data-flow={v.id === fresh ? "hc-new-row" : undefined} className={cn("flex flex-col gap-2 border-b p-3 last:border-b-0", v.id === fresh && "bg-accent/50")}>
                 <div className="flex items-start gap-2">
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="text-sm font-medium">

@@ -176,7 +176,7 @@ export function useLine() {
 /** A plan that needs attention shows a red row (a red flag pause or a progress report due). */
 export const alertOf = (p: PlanOfCare | undefined) => !!p && (p.pausedReason === "red_flag" || reportDue(p))
 
-type RowOn = { start: (id: string) => void; missed: (id: string) => void }
+type RowOn = { start: (id: string) => void; missed: (id: string) => void; /** The session started last (the guide points at its Open). */ latest?: string }
 
 /** Widget / Physio Sessions ("Today's sessions"). Wide from a 896px container (desktop), compact below. */
 function TodaysSessions() {
@@ -201,7 +201,8 @@ function TodaysSessions() {
   const totalOf: Record<DayFilter, number> = { all: c.all, checkedIn: c.checkedIn, notes: c.notes, missed: c.missed, done: c.done }
   const total = q ? rows.length : totalOf[filter]
   const print = () => toast.success(t("printed"), { description: t("printedText", { n: total }) })
-  const on: RowOn = { start: setStarting, missed: setMissing }
+  const latest = sessions.filter((s) => s.status === "in_session").sort((a, z) => (z.startedAt ?? "").localeCompare(a.startedAt ?? ""))[0]?.id
+  const on: RowOn = { start: setStarting, missed: setMissing, latest }
 
   return (
     <section aria-labelledby="pt-today" data-tour="list" className="@container/wl flex flex-col gap-4 rounded-xl border bg-card p-4 @4xl/wl:p-5">
@@ -316,7 +317,7 @@ function RowAction({ s, p, on, block }: { s: Session; p?: PlanOfCare; on: RowOn;
   if (!p) return null
   if (s.status === "in_session")
     return (
-      <Button size="sm" asChild className={w}>
+      <Button size="sm" asChild className={w} data-flow={s.id === on.latest ? "pt-open-started" : undefined}>
         <Link href={planHref(p.id, "notes")}>{t("open")}</Link>
       </Button>
     )
@@ -328,7 +329,7 @@ function RowAction({ s, p, on, block }: { s: Session; p?: PlanOfCare; on: RowOn;
     ) : null
   if (s.status === "checked_in")
     return ptCan("session") ? (
-      <Button size="sm" onClick={() => on.start(s.id)} className={w}>
+      <Button size="sm" onClick={() => on.start(s.id)} className={w} data-flow="pt-start">
         {t("start")}
       </Button>
     ) : null

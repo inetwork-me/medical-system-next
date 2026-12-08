@@ -78,7 +78,7 @@ function NotesBody() {
       <Button variant="outline" onClick={save}>
         {t("save")}
       </Button>
-      <Button onClick={sign}>
+      <Button onClick={sign} data-flow="pt-note-sign">
         <Icon name="tick-circle" size={24} />
         {t(canSign ? "sign" : "submit")}
       </Button>
@@ -139,13 +139,13 @@ function NoteCard({ session: s, note, setNote, editable, tried }: { session: Ses
           </p>
         </div>
         {running && ptCan("redFlag") && (
-          <Button variant="outline" size="sm" className="border-destructive/40 text-destructive hover:text-destructive" onClick={() => open("redFlag", s.id)}>
+          <Button variant="outline" size="sm" className="border-destructive/40 text-destructive hover:text-destructive" onClick={() => open("redFlag", s.id)} data-flow="pt-red-flag">
             <Icon name="danger" size={20} />
             {t("redFlag")}
           </Button>
         )}
         {editable && (
-          <Button variant="outline" size="sm" onClick={useTemplate}>
+          <Button variant="outline" size="sm" onClick={useTemplate} data-flow="pt-note-template">
             <Icon name="refresh" size={20} />
             {t("template")}
           </Button>
@@ -156,9 +156,11 @@ function NoteCard({ session: s, note, setNote, editable, tried }: { session: Ses
         <Notice tone={tried && !note.plan.trim() ? "destructive" : "info"}>{filled < 4 ? t("filled", { n: filled }) : t("allFilled")}</Notice>
       ) : (
         s.note?.signedAt && (
-          <Notice tone="success">
-            <bdi>{t("signedBy", { name: staffName(s.note.signedBy ?? SIGNER), time: timeOf(s.note.signedAt) })}</bdi>
-          </Notice>
+          <div data-flow="pt-note-signed">
+            <Notice tone="success">
+              <bdi>{t("signedBy", { name: staffName(s.note.signedBy ?? SIGNER), time: timeOf(s.note.signedAt) })}</bdi>
+            </Notice>
+          </div>
         )
       )}
       {s.note?.submittedAt && !s.note.signedAt && <Notice tone="info">{t("waitingSign")}</Notice>}
@@ -194,6 +196,7 @@ function NoteCard({ session: s, note, setNote, editable, tried }: { session: Ses
                   <td className={td}>
                     {editable ? (
                       <Textarea
+                        data-flow={`pt-note-${k}`}
                         rows={2}
                         value={note[k]}
                         onChange={(e) => set(k, e.target.value)}
@@ -227,7 +230,7 @@ function NoteCard({ session: s, note, setNote, editable, tried }: { session: Ses
           {t("part.assessment")}
         </label>
         {editable ? (
-          <Textarea id="pt-assessment" rows={3} value={note.assessment} onChange={(e) => set("assessment", e.target.value)} />
+          <Textarea id="pt-assessment" data-flow="pt-note-assessment" rows={3} value={note.assessment} onChange={(e) => set("assessment", e.target.value)} />
         ) : (
           <p className="rounded-lg bg-muted p-3 text-sm text-foreground">{note.assessment || "—"}</p>
         )}

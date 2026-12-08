@@ -22,11 +22,11 @@ export function Latin({ children, className }: { children: React.ReactNode; clas
 export const ltrRun = (s: string) => `⁦${s}⁩`
 
 /** Card (Home care widgets): title 18 SemiBold, 12 muted subtitle, an action at the end, content. */
-export function HcCard({ title, text, action, className, children, id }: { title: React.ReactNode; text?: React.ReactNode; action?: React.ReactNode; className?: string; children: React.ReactNode; id?: string }) {
+export function HcCard({ title, text, action, className, children, id, flow }: { title: React.ReactNode; text?: React.ReactNode; action?: React.ReactNode; className?: string; children: React.ReactNode; id?: string; /** Guided-workflow hook (`data-flow`). */ flow?: string }) {
   const auto = React.useId()
   const hid = id ?? auto
   return (
-    <section aria-labelledby={hid} className={cn("flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
+    <section aria-labelledby={hid} data-flow={flow} className={cn("flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 id={hid} className="text-lg font-semibold text-foreground">
@@ -159,10 +159,10 @@ export function Initials({ text, className }: { text: string; className?: string
 }
 
 /** Notice with an icon: info (blue), success (green), warning, destructive, muted. */
-export function HcNotice({ tone = "info", icon, title, children, className }: { tone?: Tone; icon?: IconName; title?: React.ReactNode; children?: React.ReactNode; className?: string }) {
+export function HcNotice({ tone = "info", icon, title, children, className, flow }: { tone?: Tone; icon?: IconName; title?: React.ReactNode; children?: React.ReactNode; className?: string; /** Guided-workflow hook (`data-flow`). */ flow?: string }) {
   const icons: Record<Tone, IconName> = { info: "info-circle", success: "tick-circle", warning: "warning-2", destructive: "danger", muted: "gps" }
   return (
-    <div role={tone === "destructive" ? "alert" : undefined} className={cn("flex items-start gap-2.5 rounded-lg p-3", TILE[tone], tone === "muted" && "bg-muted/70", className)}>
+    <div role={tone === "destructive" ? "alert" : undefined} data-flow={flow} className={cn("flex items-start gap-2.5 rounded-lg p-3", TILE[tone], tone === "muted" && "bg-muted/70", className)}>
       <Icon name={icon ?? icons[tone]} size={18} className="mt-px shrink-0" />
       <div className="flex min-w-0 flex-col gap-0.5">
         {title && <span className="text-sm font-semibold">{title}</span>}

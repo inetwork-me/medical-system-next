@@ -203,9 +203,9 @@ export function MiniStat({
 }
 
 /** Label / value rows (Reorder, This delivery, dialog summaries); boxed = bordered card. */
-export function KvRows({ rows, boxed, className }: { rows: [React.ReactNode, React.ReactNode, ("warning" | "success")?][]; boxed?: boolean; className?: string }) {
+export function KvRows({ rows, boxed, className, flow }: { rows: [React.ReactNode, React.ReactNode, ("warning" | "success")?][]; boxed?: boolean; className?: string; /** Guided-workflow hook (`data-flow`). */ flow?: string }) {
   return (
-    <div className={cn(boxed && "rounded-[10px] border px-3", className)}>
+    <div data-flow={flow} className={cn(boxed && "rounded-[10px] border px-3", className)}>
       {rows.map(([k, v, tone], i) => (
         <div key={i} className={cn("flex items-center gap-3 border-b last:border-b-0", boxed ? "py-2.5" : "py-3")}>
           <span className={cn("shrink-0 text-xs text-muted-foreground", boxed ? "w-[140px]" : "flex-1")}>{k}</span>
@@ -245,9 +245,9 @@ export function Note({ tone = "info", icon, children, className }: { tone?: "inf
 }
 
 /** Card section (Widget look): title 18 SemiBold, description 12 muted, optional action at the end. */
-export function Card({ title, description, action, className, children, id }: { title?: React.ReactNode; description?: React.ReactNode; action?: React.ReactNode; className?: string; children?: React.ReactNode; id?: string }) {
+export function Card({ title, description, action, className, children, id, flow }: { title?: React.ReactNode; description?: React.ReactNode; action?: React.ReactNode; className?: string; children?: React.ReactNode; id?: string; /** Guided-workflow hook (`data-flow`). */ flow?: string }) {
   return (
-    <section aria-labelledby={id} className={cn("@container/card flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
+    <section aria-labelledby={id} data-flow={flow} className={cn("@container/card flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
       {(title || action) && (
         <header className="flex items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -309,6 +309,7 @@ export function MobileRow({
   onClick,
   label,
   end,
+  flow,
 }: {
   icon: IconName
   tone?: keyof typeof TILE
@@ -319,6 +320,8 @@ export function MobileRow({
   onClick?: () => void
   label?: string
   end?: React.ReactNode
+  /** Guided-workflow hook (`data-flow`) on the row. */
+  flow?: string
 }) {
   const inner = (
     <>
@@ -338,7 +341,7 @@ export function MobileRow({
   )
   const cls = "flex w-full items-center gap-2.5 rounded-sm py-3 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
   return (
-    <li className="border-b last:border-b-0">
+    <li data-flow={flow} className="border-b last:border-b-0">
       {href ? (
         <Link href={href} aria-label={label} className={cls}>
           {inner}

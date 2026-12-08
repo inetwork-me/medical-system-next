@@ -94,7 +94,7 @@ export function Plans() {
               </bdi>
             </span>
           </div>
-          <Button variant="destructive" asChild className="max-sm:w-full">
+          <Button variant="destructive" asChild className="max-sm:w-full" data-flow="pt-write-report">
             <Link href={planHref(first.id, "report")}>
               <Icon name="document-text" size={24} />
               {t("write")}
@@ -195,7 +195,7 @@ function PlansTable({ rows }: { rows: PlanOfCare[] }) {
                 </td>
                 <td className={cn(td, "tabular-nums", p.nextLate ? "text-destructive" : "text-foreground")}>{next(p)}</td>
                 <td className={cn(td, "text-end")}>
-                  <Button size="sm" variant={due ? "default" : "outline"} asChild>
+                  <Button size="sm" variant={due ? "default" : "outline"} asChild data-flow={`pt-plan-${p.id}`}>
                     <Link href={planHref(p.id, due ? "report" : "assessment")} aria-label={t("openPlan", { no: p.id })}>
                       {t("open")}
                     </Link>
@@ -222,7 +222,7 @@ function PlanCards({ rows }: { rows: PlanOfCare[] }) {
             <div className="min-w-0 flex-1">
               <PatientWho p={p.patient} sub={ar ? <Latin>{p.id}</Latin> : p.id} />
             </div>
-            <Button variant="ghost" size="icon-sm" asChild>
+            <Button variant="ghost" size="icon-sm" asChild data-flow={`pt-plan-${p.id}`}>
               <Link href={planHref(p.id, reportDue(p) ? "report" : "assessment")} aria-label={t("openPlan", { no: p.id })}>
                 <Icon name="arrow-right-1" size={24} />
               </Link>

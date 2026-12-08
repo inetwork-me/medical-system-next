@@ -75,7 +75,7 @@ export function StartSessionDialog({ sessionId, onOpenChange }: { sessionId: str
         </Button>
       }
       primary={
-        <Button onClick={start} disabled={!ok}>
+        <Button onClick={start} disabled={!ok} data-flow="pt-s-confirm">
           {short ? t("approveStart") : t("confirm")}
         </Button>
       }
@@ -86,7 +86,7 @@ export function StartSessionDialog({ sessionId, onOpenChange }: { sessionId: str
           <bdi>{t("approvalText", { payer: p.insurer ? b(p.insurer) : "", n: p.approvedSessions ?? 0, session: s.n })}</bdi>
         </Notice>
       )}
-      <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border p-3 text-sm">
+      <label data-flow="pt-s-ids" className="flex cursor-pointer items-center gap-2.5 rounded-lg border p-3 text-sm">
         <Checkbox checked={ids} onCheckedChange={(v) => setIds(v === true)} />
         <span className="flex min-w-0 flex-1 flex-col">
           <span>{t("ids")}</span>
@@ -98,7 +98,7 @@ export function StartSessionDialog({ sessionId, onOpenChange }: { sessionId: str
         </span>
       </label>
 
-      <fieldset className="flex flex-col gap-2">
+      <fieldset data-flow="pt-s-exercises" className="flex flex-col gap-2">
         <legend className="pb-1.5 text-xs font-medium text-foreground">{t("exercises")}</legend>
         <ul className="flex flex-col overflow-hidden rounded-lg border">
           {list.map((c) => (
@@ -120,7 +120,7 @@ export function StartSessionDialog({ sessionId, onOpenChange }: { sessionId: str
         <Field label={t("therapist")}>
           {(f) => (
             <Select value={therapist} onValueChange={setTherapist}>
-              <SelectTrigger {...f} className="w-full">
+              <SelectTrigger {...f} data-flow="pt-s-therapist" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -137,6 +137,7 @@ export function StartSessionDialog({ sessionId, onOpenChange }: { sessionId: str
           {(f) => (
             <Input
               {...f}
+              data-flow="pt-s-time"
               inputMode="numeric"
               maxLength={5}
               placeholder="HH:MM"
@@ -152,7 +153,7 @@ export function StartSessionDialog({ sessionId, onOpenChange }: { sessionId: str
         <Field label={t("pain")} helper={t("painAsked", { name: staffName(therapist).split(" ")[0] })} className="sm:col-span-2">
           {(f) => (
             <Select value={pain} onValueChange={setPain}>
-              <SelectTrigger {...f} className="w-full">
+              <SelectTrigger {...f} data-flow="pt-s-pain" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

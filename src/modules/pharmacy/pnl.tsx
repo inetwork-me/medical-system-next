@@ -125,7 +125,7 @@ export function PharmacyPnl() {
         </>
       }
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div data-flow="ph-range" className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Segmented<Range>
           value={range}
           onValueChange={setRange}
@@ -179,10 +179,10 @@ export function PharmacyPnl() {
             </li>
           </ul>
         </Card>
-        <Card title={tp("sup.title")} description={tp("sup.text")}>
+        <Card flow="ph-pnl-sup" title={tp("sup.title")} description={tp("sup.text")}>
           <ul className="flex flex-col overflow-hidden rounded-lg border">
             {sup.map((s) => (
-              <li key={s.supplierId} className="flex items-center gap-3 border-b px-3.5 py-3 last:border-b-0">
+              <li key={s.supplierId} data-flow={s.supplierId === most ? "ph-sup-most" : undefined} className="flex items-center gap-3 border-b px-3.5 py-3 last:border-b-0">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-sm font-medium text-foreground">{supplier(s.supplierId)}</span>
                   <span className="text-xs text-muted-foreground">

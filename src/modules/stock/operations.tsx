@@ -151,7 +151,7 @@ export function TransfersTab() {
     <StockFrame
       actions={
         canAct && (
-          <Button onClick={() => setCreating(true)}>
+          <Button onClick={() => setCreating(true)} data-flow="st-new-transfer">
             <Icon name="add" size={18} />
             {ta("newTransfer")}
           </Button>
@@ -161,7 +161,7 @@ export function TransfersTab() {
       <Card title={t("title")} description={t("sub")}>
         {transfers.length ? (
           <ul className="flex flex-col">
-            {transfers.map((x) => {
+            {transfers.map((x, i) => {
               const sub =
                 x.status === "requested"
                   ? t("requested", { id: `⁦${x.id}⁩`, from: branch(x.from) })
@@ -173,7 +173,7 @@ export function TransfersTab() {
                         : t("onTheWayNoBox", { id: `⁦${x.id}⁩`, driver: b(x.driver) })
                       : t("onTheWayNoDriver", { id: `⁦${x.id}⁩` })
               return (
-                <li key={x.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b py-3 last:border-b-0">
+                <li key={x.id} data-flow={i === 0 ? "st-tr-first" : undefined} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b py-3 last:border-b-0">
                   <IconTile icon="arrow-swap-horizontal" />
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="text-sm text-foreground">{t("row", { from: branch(x.from), to: branch(x.to), product: short(x.productId), qty: x.qty })}</span>
@@ -199,6 +199,7 @@ export function TransfersTab() {
                         variant="outline"
                         size="sm"
                         className="max-md:ms-auto"
+                        data-flow={i === 0 ? "st-tr-arrive" : undefined}
                         onClick={() => {
                           confirmTransfer(x.id)
                           toast.success(tt("transferArrived", { branch: branch(x.to) }), { description: tt("transferArrivedText", { qty: x.qty, product: short(x.productId), id: x.id }) })
@@ -284,7 +285,7 @@ export function CountsTab() {
   if (!c) {
     return (
       <StockFrame>
-        <div className="rounded-xl border bg-card">
+        <div className="rounded-xl border bg-card" data-flow="st-count-none">
           <EmptyState
             icon="clipboard-tick"
             title={t("none")}
@@ -320,14 +321,16 @@ export function CountsTab() {
       <Button variant="outline" onClick={togglePause}>
         {c.status === "paused" ? ta("resume") : ta("pause")}
       </Button>
-      <Button onClick={() => setFinishing(true)}>{ta("finishCount")}</Button>
+      <Button onClick={() => setFinishing(true)} data-flow="st-finish">
+        {ta("finishCount")}
+      </Button>
     </>
   )
   const pct = c.total ? Math.round((c.counted / c.total) * 100) : 0
   return (
     <StockFrame actions={canAct && <div className="contents max-md:hidden">{buttons}</div>}>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_336px] xl:items-start xl:gap-6">
-        <Card title={t("title", { area: b(c.areaTitle) })} description={c.blind ? t("blind") : t("open")}>
+        <Card flow="st-count-card" title={t("title", { area: b(c.areaTitle) })} description={c.blind ? t("blind") : t("open")}>
           <div className="flex flex-col gap-2">
             <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
               <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
@@ -339,7 +342,7 @@ export function CountsTab() {
           <CountTable c={c} />
         </Card>
         <div className="flex min-w-0 flex-col gap-4 xl:gap-6">
-          <Card title={t("diffs")}>
+          <Card flow="st-count-diffs" title={t("diffs")}>
             <StatGrid>
               <MiniStat label={t("diffItems")} value={num(d.items)} />
               <MiniStat
@@ -356,6 +359,7 @@ export function CountsTab() {
               <Button
                 variant="outline"
                 className="w-full"
+                data-flow="st-recount"
                 disabled={!!recountTo || !canAct}
                 onClick={() => {
                   const who = c.counters.at(-1) ?? "majed"
@@ -385,7 +389,7 @@ export function PurchasingTab() {
     <StockFrame
       actions={
         stockCan("create") && (
-          <Button onClick={() => setPo({})}>
+          <Button onClick={() => setPo({})} data-flow="st-new-po">
             <Icon name="add" size={18} />
             {ta("newPo")}
           </Button>
@@ -551,11 +555,17 @@ export function PoPage() {
           <Button variant="outline" onClick={report}>
             {ta("reportProblem")}
           </Button>
-          <Button onClick={() => setReceipt(true)}>{ta("confirmReceipt")}</Button>
+          <Button onClick={() => setReceipt(true)} data-flow="st-po-confirm">
+            {ta("confirmReceipt")}
+          </Button>
         </>
       )}
       {!receiving && po.status === "draft" && <Button onClick={() => setSending(true)}>{ta("sendPo")}</Button>}
-      {!receiving && po.status === "sent" && <Button onClick={receive}>{ta("receive")}</Button>}
+      {!receiving && po.status === "sent" && (
+        <Button onClick={receive} data-flow="st-po-receive">
+          {ta("receive")}
+        </Button>
+      )}
     </>
   )
   const eta = po.eta
@@ -567,6 +577,7 @@ export function PoPage() {
         <PageHeader className="max-md:hidden" actions={headerActions} />
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_336px] xl:items-start xl:gap-6">
           <Card
+            flow="st-po-lines"
             title={receiving ? t("receiveTitle", { id: ltr(po.id) }) : t("title", { id: ltr(po.id) })}
             description={
               receiving || po.deliveryNote
@@ -579,7 +590,7 @@ export function PoPage() {
           </Card>
           <div className="flex min-w-0 flex-col gap-4 xl:gap-6">
             {receiving || po.status === "partlyReceived" || po.status === "received" ? (
-              <Card title={t("delivery")}>
+              <Card flow="st-po-delivery" title={t("delivery")}>
                 <KvRows
                   rows={[
                     [t("ordered"), money(total, { whole: true })],
@@ -613,12 +624,16 @@ export function PoPage() {
               <Button variant="outline" onClick={report}>
                 {ta("reportProblem")}
               </Button>
-              <Button onClick={() => setReceipt(true)}>{ta("confirmReceipt")}</Button>
+              <Button onClick={() => setReceipt(true)} data-flow="st-po-confirm">
+                {ta("confirmReceipt")}
+              </Button>
             </>
           ) : po.status === "draft" ? (
             <Button onClick={() => setSending(true)}>{ta("sendPo")}</Button>
           ) : (
-            <Button onClick={receive}>{ta("receive")}</Button>
+            <Button onClick={receive} data-flow="st-po-receive">
+              {ta("receive")}
+            </Button>
           )}
         </MobileActionBar>
       )}

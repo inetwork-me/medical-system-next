@@ -57,6 +57,8 @@ export function PharmacySuppliers() {
       .filter((r) => r.inStock || r.products)
       .sort((x, y) => y.inStock - x.inStock)
   }, [suppliers, batches, products, lines, writeOffs, session, deltaWriteOffs])
+  // The supplier with the most written off (the guide opens their batches).
+  const worst = [...rows].sort((x, y) => y.wo - x.wo)[0]?.s.id
 
   return (
     <PharmacyFrame
@@ -70,7 +72,7 @@ export function PharmacySuppliers() {
         ) : undefined
       }
     >
-      <Card title={ts("title")} description={ts("text")}>
+      <Card flow="ph-sup-table" title={ts("title")} description={ts("text")}>
         <Table
           head={[ts("col.supplier"), ts("col.batches"), ts("col.products"), ts("col.margin"), ts("col.wo"), ts("col.last"), ts("col.contact")]}
           cols={["w-[22%]", "w-[11%] num", "w-[9%] num", "w-[12%] num", "w-[11%] num", "w-[15%]", "w-[20%]"]}
@@ -78,7 +80,7 @@ export function PharmacySuppliers() {
           {rows.map((r) => (
             <tr key={r.s.id} className="cursor-pointer hover:bg-muted/40" onClick={() => router.push(batchesBySupplierHref(r.s.id))}>
               <td className={TD}>
-                <Link href={batchesBySupplierHref(r.s.id)} onClick={(e) => e.stopPropagation()} aria-label={ts("view", { supplier: supplier(r.s.id) })} className="flex flex-col gap-0.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                <Link href={batchesBySupplierHref(r.s.id)} data-flow={r.s.id === worst ? "ph-sup-worst" : undefined} onClick={(e) => e.stopPropagation()} aria-label={ts("view", { supplier: supplier(r.s.id) })} className="flex flex-col gap-0.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                   <span className="text-sm font-medium text-foreground hover:underline">{supplier(r.s.id)}</span>
                   <span className="text-xs text-muted-foreground">{b(r.s.about)}</span>
                 </Link>
@@ -104,7 +106,7 @@ export function PharmacySuppliers() {
         <ul className="flex flex-col overflow-hidden rounded-lg border xl:hidden">
           {rows.map((r) => (
             <li key={r.s.id} className="border-b last:border-b-0">
-              <Link href={batchesBySupplierHref(r.s.id)} className="flex items-center gap-3 px-3.5 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+              <Link href={batchesBySupplierHref(r.s.id)} data-flow={r.s.id === worst ? "ph-sup-worst" : undefined} className="flex items-center gap-3 px-3.5 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-sm font-medium text-foreground">{supplier(r.s.id)}</span>
                   <span className="text-xs text-muted-foreground">{ts("mobileLine", { batches: r.inStock, products: r.products, pct: r.margin !== undefined ? pct(r.margin) : ts("none") })}</span>

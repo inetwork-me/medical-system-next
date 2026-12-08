@@ -113,14 +113,14 @@ export function AssignDialog({ visitId, onOpenChange }: { visitId: string; onOpe
         </Button>
       }
       primary={
-        <Button onClick={assign} disabled={!pick || !!pick.disabled}>
+        <Button onClick={assign} disabled={!pick || !!pick.disabled} data-flow="hc-as-confirm">
           <Icon name="tick-circle" size={20} />
           {t("assign.confirm", { unit: ltrRun(unitId ?? "") })}
         </Button>
       }
     >
       <p className="text-sm text-muted-foreground">{t("assign.needs", { list: needs(v.needs).toLowerCase() })}</p>
-      <RadioGroupPrimitive.Root value={unitId} onValueChange={setUnitId} aria-label={t("assign.units")} className="flex flex-col gap-2">
+      <RadioGroupPrimitive.Root value={unitId} onValueChange={setUnitId} aria-label={t("assign.units")} className="flex flex-col gap-2" data-flow="hc-as-units">
         {list.map((s) => {
           const u = units.find((x) => x.id === s.unitId)!
           const isBest = s.unitId === best?.unitId
@@ -155,7 +155,7 @@ export function AssignDialog({ visitId, onOpenChange }: { visitId: string; onOpe
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor={`${id}-order`}>{t("assign.order")}</Label>
           <Select value={String(at)} onValueChange={(x) => setOrder({ unit: unitId, i: Number(x) })} disabled={!unit}>
-            <SelectTrigger id={`${id}-order`} className="w-full min-w-0">
+            <SelectTrigger id={`${id}-order`} data-flow="hc-as-order" className="w-full min-w-0">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -170,7 +170,7 @@ export function AssignDialog({ visitId, onOpenChange }: { visitId: string; onOpe
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor={`${id}-win`}>{t("assign.window")}</Label>
           <Select value={String(winIdx)} onValueChange={(x) => setWinIdx(Number(x))}>
-            <SelectTrigger id={`${id}-win`} className="w-full min-w-0">
+            <SelectTrigger id={`${id}-win`} data-flow="hc-as-window" className="w-full min-w-0">
               <span className="flex min-w-0 flex-1 items-center gap-2">
                 <Icon name="clock" size={18} className="text-muted-foreground" />
                 <SelectValue />
@@ -187,7 +187,7 @@ export function AssignDialog({ visitId, onOpenChange }: { visitId: string; onOpe
         </div>
       </div>
 
-      <label htmlFor={`${id}-tell`} className="flex cursor-pointer items-start gap-2 text-sm text-foreground">
+      <label htmlFor={`${id}-tell`} data-flow="hc-as-tell" className="flex cursor-pointer items-start gap-2 text-sm text-foreground">
         <Checkbox id={`${id}-tell`} checked={tell} onCheckedChange={(x) => setTell(x === true)} className="mt-0.5" />
         <span className="flex flex-col gap-0.5">
           <span>{t(child ? "assign.tellGuardian" : "assign.tellPatient")}</span>

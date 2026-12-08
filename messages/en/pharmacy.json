@@ -740,6 +740,70 @@
           "text": "Expired packs count as a loss at cost from the day they expire, so the write-offs figure already includes this batch. Writing it off takes the packs out of stock and closes the batch."
         }
       }
+    },
+    "returnBatch": {
+      "title": "Return a batch to the supplier",
+      "summary": "Send a batch that expires within 30 days back to its supplier for a credit note, before it becomes a loss.",
+      "role": "Pharmacist",
+      "done": "The batch left stock and is closed as returned. The supplier owes a credit note, so it doesn't count as a write-off against profit.",
+      "steps": {
+        "return": {
+          "title": "Pick the batch",
+          "text": "Batches that expire within 30 days get Return to supplier. Press it on the first one."
+        },
+        "summary": {
+          "title": "What goes back",
+          "text": "Check the batches, packs and their cost. The supplier sends a credit note, so it's no loss. Press Next."
+        },
+        "confirm": {
+          "title": "Return it",
+          "text": "Press Return to supplier."
+        },
+        "closed": {
+          "title": "See it closed",
+          "text": "Press Closed."
+        },
+        "list": {
+          "title": "Closed as returned",
+          "text": "The batch is closed with no packs left, and it's out of the selling order."
+        }
+      }
+    },
+    "compareSuppliers": {
+      "title": "Compare suppliers",
+      "summary": "See which supplier's batches make money and which ones expire on the shelf.",
+      "role": "Pharmacy manager",
+      "done": "You compared margins and write-offs by supplier and opened the batches of the one that loses most, ready to return the next short-dated ones or order less.",
+      "steps": {
+        "range": {
+          "title": "Pick the period",
+          "text": "Profit & loss counts the last 30 days. Switch to this month or this year if you need. Press Next."
+        },
+        "bySupplier": {
+          "title": "By supplier",
+          "text": "Each supplier's profit from their batches, with the margin. Press Next."
+        },
+        "most": {
+          "title": "Most write-offs",
+          "text": "This supplier lost the most to expiry. Their margin is the lowest because of it. Press Next."
+        },
+        "toSuppliers": {
+          "title": "Open Suppliers",
+          "text": "Open the Suppliers tab."
+        },
+        "table": {
+          "title": "Side by side",
+          "text": "Batches in stock, margin, write-offs, last delivery and who to call, for every supplier. Press Next."
+        },
+        "open": {
+          "title": "Open their batches",
+          "text": "Press the supplier with the most write-offs."
+        },
+        "batches": {
+          "title": "Their batches",
+          "text": "Only their batches show, soonest expiry first. Return the ones close to expiry before they're lost."
+        }
+      }
     }
   }
 }

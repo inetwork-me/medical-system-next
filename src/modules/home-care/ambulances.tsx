@@ -221,7 +221,7 @@ function UnitCard({ r }: { r: UnitRow }) {
       </div>
 
       <ButtonGroup className="*:flex-1">
-        <Button variant="outline" asChild>
+        <Button variant="outline" asChild data-flow={`hc-unit-queue-${u.id}`}>
           <Link href={`${ambulanceHref(u.id)}#queue`}>
             <Icon name="clipboard-text" size={20} />
             {t("ambulances.viewQueue")}
@@ -236,7 +236,7 @@ function UnitCard({ r }: { r: UnitRow }) {
             {t("ambulances.serviceLog")}
           </Button>
         ) : (
-          <Button asChild>
+          <Button asChild data-flow={`hc-unit-track-${u.id}`}>
             <Link href={ambulanceHref(u.id)}>
               <Icon name="gps" size={20} />
               {t("ambulances.track")}

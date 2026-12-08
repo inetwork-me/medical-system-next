@@ -89,21 +89,27 @@ export function NewRequestDialog({ onOpenChange, onCreated }: { onOpenChange: (o
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={create}>{t("newRequest.confirm")}</Button>}
+      primary={
+        <Button onClick={create} data-flow="hc-nr-create">
+          {t("newRequest.confirm")}
+        </Button>
+      }
     >
-      <Field label={t("newRequest.patient")} required error={tried && !p ? t("newRequest.patientError") : undefined}>
-        {(c) => (
-          <Combobox
-            {...c}
-            options={HC_PATIENTS.map((x) => ({ value: x.id, label: `${b(x.name)} · ${t("mrn", { no: ltrRun(x.mrn) })}` }))}
-            value={patientId}
-            onChange={setPatientId}
-            placeholder={t("newRequest.patientPh")}
-            searchPlaceholder={t("newRequest.patientSearch")}
-            emptyText={t("newRequest.patientNone")}
-          />
-        )}
-      </Field>
+      <div data-flow="hc-nr-patient">
+        <Field label={t("newRequest.patient")} required error={tried && !p ? t("newRequest.patientError") : undefined}>
+          {(c) => (
+            <Combobox
+              {...c}
+              options={HC_PATIENTS.map((x) => ({ value: x.id, label: `${b(x.name)} · ${t("mrn", { no: ltrRun(x.mrn) })}` }))}
+              value={patientId}
+              onChange={setPatientId}
+              placeholder={t("newRequest.patientPh")}
+              searchPlaceholder={t("newRequest.patientSearch")}
+              emptyText={t("newRequest.patientNone")}
+            />
+          )}
+        </Field>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("newRequest.service")} required error={tried && !service ? t("newRequest.serviceError") : undefined}>
           {(c) => (
@@ -114,7 +120,7 @@ export function NewRequestDialog({ onOpenChange, onCreated }: { onOpenChange: (o
                 setNeedsOf(undefined)
               }}
             >
-              <SelectTrigger {...c} className="w-full min-w-0">
+              <SelectTrigger {...c} data-flow="hc-nr-service" className="w-full min-w-0">
                 <SelectValue placeholder={t("newRequest.servicePh")} />
               </SelectTrigger>
               <SelectContent>
@@ -130,7 +136,7 @@ export function NewRequestDialog({ onOpenChange, onCreated }: { onOpenChange: (o
         <Field label={t("newRequest.priority")}>
           {(c) => (
             <Select value={priority} onValueChange={(x) => setPriority(x as Priority)}>
-              <SelectTrigger {...c} className="w-full min-w-0">
+              <SelectTrigger {...c} data-flow="hc-nr-priority" className="w-full min-w-0">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -144,7 +150,7 @@ export function NewRequestDialog({ onOpenChange, onCreated }: { onOpenChange: (o
           )}
         </Field>
       </div>
-      <div className="grid items-start gap-4 sm:grid-cols-2">
+      <div data-flow="hc-nr-when" className="grid items-start gap-4 sm:grid-cols-2">
         <Field label={t("newRequest.date")}>{(c) => <DatePicker {...c} value={date} onChange={setDate} min={today} placeholder={t("newRequest.datePh")} />}</Field>
         <Field label={t("newRequest.window")}>
           {(c) => (
@@ -167,12 +173,12 @@ export function NewRequestDialog({ onOpenChange, onCreated }: { onOpenChange: (o
         </Field>
       </div>
       <Field label={t("newRequest.address")} required helper={p ? t("newRequest.addressHint") : undefined}>
-        <Input readOnly value={p ? b(p.address) : ""} placeholder={t("newRequest.addressPh")} startIcon={<Icon name="location" size={18} className="shrink-0 text-muted-foreground" />} />
+        <Input readOnly data-flow="hc-nr-address" value={p ? b(p.address) : ""} placeholder={t("newRequest.addressPh")} startIcon={<Icon name="location" size={18} className="shrink-0 text-muted-foreground" />} />
       </Field>
       <Field label={t("newRequest.needs")}>
         {(c) => (
           <Select value={preset ? SERVICES.find((s) => needs(s.needs) === needs(preset.needs))!.id : ""} onValueChange={setNeedsOf} disabled={!service}>
-            <SelectTrigger {...c} className="w-full min-w-0">
+            <SelectTrigger {...c} data-flow="hc-nr-needs" className="w-full min-w-0">
               <SelectValue placeholder={t("newRequest.needsPh")} />
             </SelectTrigger>
             <SelectContent>

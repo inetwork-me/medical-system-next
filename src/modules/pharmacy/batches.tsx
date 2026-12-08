@@ -120,7 +120,7 @@ function BatchesScreen() {
         />
       </KpiGrid>
 
-      <Card title={tb("title")} description={tb("text")}>
+      <Card flow="ph-batches-list" title={tb("title")} description={tb("text")}>
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
           <div data-flow="ph-view" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0 xl:flex-1">
             <Segmented<View>
@@ -339,7 +339,7 @@ function RowAction({ x, all, onClose }: { x: PBatch; all: PBatch[]; onClose: (li
   }
   if (kind === "return") {
     return (
-      <Button variant="outline" size="sm" onClick={() => onClose([x], "returned")}>
+      <Button data-flow="ph-return" variant="outline" size="sm" onClick={() => onClose([x], "returned")}>
         {t("actions.returnToSupplier")}
       </Button>
     )

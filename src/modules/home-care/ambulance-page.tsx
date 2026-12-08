@@ -170,7 +170,7 @@ function StatusCard({ r }: { r: UnitRow }) {
     const at = sent ? sent.at : stop.leftAt!
     const app = sent ? sent.app : true
     note = (
-      <HcNotice tone={opened ? "success" : "info"} title={opened ? t("status.following") : t("status.sentNotOpened")}>
+      <HcNotice tone={opened ? "success" : "info"} title={opened ? t("status.following") : t("status.sentNotOpened")} flow="hc-link-note">
         {[t("status.sentBy", { via: t(`via.${channel}`), time: ltrRun(time(at)) }), ...(opened ? [t("status.opened")] : []), ...(app ? [t("status.alsoApp", { name: first(stop) })] : [])].join(" ")}
       </HcNotice>
     )
@@ -182,7 +182,7 @@ function StatusCard({ r }: { r: UnitRow }) {
     )
   }
   return (
-    <HcCard title={t("status.title")} action={<UnitBadge status={r.status} />} className="h-full">
+    <HcCard title={t("status.title")} action={<UnitBadge status={r.status} />} className="h-full" flow="hc-status">
       <dl className="flex flex-col">
         {rows.map(([k, v]) => (
           <div key={k} className="flex items-baseline gap-3 border-b py-3 first:pt-0 last:border-b-0">
@@ -310,6 +310,7 @@ function QueueCard({ r }: { r: UnitRow }) {
   return (
     <HcCard
       id="queue"
+      flow="hc-queue"
       title={t("queue.title")}
       text={t("queue.text", { n: q.length })}
       className="h-full scroll-mt-24"
@@ -369,7 +370,7 @@ function QueueCard({ r }: { r: UnitRow }) {
                 {(() => {
                   const st = step(v)
                   return st ? (
-                    <Button variant="outline" size="sm" onClick={st.run} aria-label={`${st.label} · ${name(v)}`}>
+                    <Button variant="outline" size="sm" onClick={st.run} aria-label={`${st.label} · ${name(v)}`} data-flow="hc-progress">
                       <Icon name={st.icon} size={16} />
                       <span className="max-sm:sr-only">{st.label}</span>
                     </Button>

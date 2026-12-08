@@ -1,4 +1,101 @@
 import type { FlowDef } from "@/components/flows/logic"
 
-/* physiotherapy guided workflows (v17.0 rollout). Copy: messages/<locale>/<ns>.json › flows.<key>. See docs/flows.md. */
-export const PHYSIO_FLOWS: FlowDef[] = []
+/*
+ * Physiotherapy guided workflows (v17.0 rollout): the therapist's day, step by step. Copy: messages/<locale>/physiotherapy.json
+ * › flows.<key>. Targets are `data-flow` hooks on the Physiotherapy screens and dialogs (`pt-…`). See docs/flows.md.
+ */
+const DIALOG = "[data-slot=dialog-content], [data-slot=drawer-content]"
+const DIALOG_PRIMARY = "[data-slot=dialog-footer] [data-variant=default], [data-slot=drawer-footer] [data-variant=default]"
+
+export const PHYSIO_FLOWS: FlowDef[] = [
+  {
+    id: "physiotherapy.session",
+    ns: "physiotherapy",
+    key: "session",
+    module: "physiotherapy",
+    tab: "today",
+    perm: "create",
+    minutes: 4,
+    articles: ["physio-session-note"],
+    steps: [
+      { key: "start", route: "/physiotherapy", target: "pt-start", advance: { on: "click" } },
+      { key: "ids", target: "pt-s-ids", advance: { on: "input" } },
+      { key: "exercises", target: "pt-s-exercises", advance: { on: "next" } },
+      { key: "therapist", target: "pt-s-therapist", advance: { on: "input" } },
+      { key: "time", target: "pt-s-time", advance: { on: "input", match: "^\\d{1,2}:\\d{2}$" } },
+      { key: "pain", target: "pt-s-pain", advance: { on: "input" } },
+      { key: "confirm", target: "pt-s-confirm", advance: { on: "gone" } },
+      { key: "open", target: "pt-open-started", advance: { on: "click" } },
+      { key: "subjective", target: "pt-note-subjective", advance: { on: "input" } },
+      { key: "objective", target: "pt-note-objective", advance: { on: "input" }, optional: true },
+      { key: "plan", target: "pt-note-plan", advance: { on: "input" } },
+      { key: "sign", target: "pt-note-sign", advance: { on: "click" } },
+      { key: "signed", target: "pt-note-signed", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "physiotherapy.redFlag",
+    ns: "physiotherapy",
+    key: "redFlag",
+    module: "physiotherapy",
+    tab: "plans",
+    perm: "edit",
+    minutes: 2,
+    articles: ["physio-red-flag"],
+    steps: [
+      { key: "open", route: "/physiotherapy/plans", target: "pt-plan-PT-0242", advance: { on: "click" } },
+      { key: "notes", target: "pt-tab-notes", advance: { on: "route", path: "/physiotherapy/plan/notes" } },
+      { key: "flag", target: "pt-red-flag", advance: { on: "click" } },
+      { key: "finding", target: "pt-rf-finding", advance: { on: "input" } },
+      { key: "found", target: "pt-rf-found", advance: { on: "input", match: "^\\d{1,2}:\\d{2}$" } },
+      { key: "spoke", target: "pt-rf-spoke", advance: { on: "input" } },
+      { key: "readBack", target: "pt-rf-readback", advance: { on: "input" } },
+      { key: "instruction", target: "pt-rf-instruction", advance: { on: "input" }, optional: true },
+      { key: "confirm", target: "pt-rf-confirm", advance: { on: "gone" } },
+      { key: "banner", target: "pt-flag-banner", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "physiotherapy.progressReport",
+    ns: "physiotherapy",
+    key: "progressReport",
+    module: "physiotherapy",
+    tab: "plans",
+    perm: "edit",
+    minutes: 3,
+    articles: ["physio-progress-report"],
+    steps: [
+      { key: "write", route: "/physiotherapy/plans", target: "pt-write-report", advance: { on: "click" } },
+      { key: "paper", target: "pt-report-paper", advance: { on: "next" } },
+      { key: "send", target: "pt-send-report", advance: { on: "click" } },
+      { key: "trends", target: "pt-sign-trends", advance: { on: "next" } },
+      { key: "patient", target: "pt-sign-patient", advance: { on: "next" } },
+      { key: "note", target: "pt-sign-note", advance: { on: "input" }, optional: true },
+      { key: "confirm", target: "pt-sign-confirm", advance: { on: "gone" } },
+      { key: "sent", target: "pt-report-sent", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "physiotherapy.homeProgram",
+    ns: "physiotherapy",
+    key: "homeProgram",
+    module: "physiotherapy",
+    tab: "plans",
+    perm: "edit",
+    minutes: 3,
+    articles: ["physio-home-program"],
+    steps: [
+      { key: "open", route: "/physiotherapy/plans", target: "pt-plan-PT-0240", advance: { on: "click" } },
+      { key: "rx", target: "pt-tab-prescriptions", advance: { on: "route", path: "/physiotherapy/plan/prescriptions" } },
+      { key: "edit", target: "pt-rx-edit", advance: { on: "click" } },
+      { key: "add", target: "pt-rx-add", advance: { on: "click" } },
+      { key: "pick", target: "[data-slot=command-list]", advance: { on: "click" } },
+      { key: "dose", target: "pt-rx-new", advance: { on: "next" } },
+      { key: "done", target: "pt-rx-edit", advance: { on: "click" } },
+      { key: "send", target: "pt-rx-send", advance: { on: "click" } },
+      { key: "channel", target: DIALOG, advance: { on: "next" } },
+      { key: "confirm", target: DIALOG_PRIMARY, advance: { on: "gone" } },
+      { key: "program", target: "pt-rx-program", advance: { on: "next" } },
+    ],
+  },
+]

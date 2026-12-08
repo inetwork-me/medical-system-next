@@ -512,5 +512,155 @@
     "receiving": "Delivery scanned in",
     "receivingText": "Check the lines, then confirm receipt"
   },
-  "and": "{a} and {b}"
+  "and": "{a} and {b}",
+  "flows": {
+    "order": {
+      "title": "Order from a supplier and receive it",
+      "summary": "Send a purchase order filled from the reorder points, then receive the delivery into stock.",
+      "role": "Storekeeper",
+      "done": "The order went to the supplier and its delivery is in stock on its own batches and expiry dates. The supplier bill goes to Billing to be paid.",
+      "steps": {
+        "new": {
+          "title": "New purchase order",
+          "text": "Press New purchase order."
+        },
+        "supplier": {
+          "title": "Supplier",
+          "text": "Pick who you order from. Press Next to keep Gulf Pharma Distribution."
+        },
+        "branch": {
+          "title": "Deliver to",
+          "text": "Pick Malaz, then press Next. The order fills with that branch's items below their reorder point."
+        },
+        "summary": {
+          "title": "What's suggested",
+          "text": "The items, the total and when it arrives. Over SAR 15,000 the pharmacy manager approves it first. Press Next."
+        },
+        "send": {
+          "title": "Send it",
+          "text": "Press Send to supplier."
+        },
+        "open": {
+          "title": "Open the order",
+          "text": "It's at the top of the list as Sent. Press Open."
+        },
+        "receive": {
+          "title": "The delivery came",
+          "text": "When the boxes arrive, press Receive delivery."
+        },
+        "lines": {
+          "title": "Check what came",
+          "text": "Each line shows what was received with its batch and expiry from the barcode. Short lines are marked. Press Next."
+        },
+        "confirm": {
+          "title": "Confirm receipt",
+          "text": "Press Confirm receipt."
+        },
+        "check": {
+          "title": "Received and the bill",
+          "text": "Units received, any back-order and the supplier bill. Press Next."
+        },
+        "confirmReceipt": {
+          "title": "Confirm",
+          "text": "Press Confirm at the bottom."
+        },
+        "delivery": {
+          "title": "In stock",
+          "text": "This delivery shows what was ordered and received. The units are in the branch's stock now."
+        }
+      }
+    },
+    "transfer": {
+      "title": "Move stock to another branch",
+      "summary": "Send stock to a branch that's running low, then confirm it arrived.",
+      "role": "Storekeeper",
+      "done": "The stock left the sending branch on its batch and reached the other branch when they confirmed it, so both branches' numbers are right.",
+      "steps": {
+        "new": {
+          "title": "New transfer",
+          "text": "Press New transfer."
+        },
+        "product": {
+          "title": "Product",
+          "text": "Pick what to move. Press Next to keep the one shown."
+        },
+        "from": {
+          "title": "From",
+          "text": "Each branch shows how many it has. Pick the one sending it, or press Next."
+        },
+        "to": {
+          "title": "To",
+          "text": "Pick the branch that needs it, or press Next."
+        },
+        "qty": {
+          "title": "Quantity",
+          "text": "Type how many, for example 5. Press Next."
+        },
+        "batch": {
+          "title": "Batch",
+          "text": "The batch that expires first is picked. Press Next."
+        },
+        "cold": {
+          "title": "Cold box",
+          "text": "Tick it for fridge items, 2–8 °C. Press Next."
+        },
+        "send": {
+          "title": "Send",
+          "text": "Press Send. The stock leaves the sending branch now."
+        },
+        "row": {
+          "title": "On the way",
+          "text": "The transfer is at the top, On the way. Press Next."
+        },
+        "arrive": {
+          "title": "It arrived",
+          "text": "When the other branch has it, press Confirm arrival."
+        },
+        "received": {
+          "title": "Received",
+          "text": "The transfer shows Received, and the stock is in the other branch."
+        }
+      }
+    },
+    "count": {
+      "title": "Run a stock count",
+      "summary": "Check the running count, get the differences recounted and finish it.",
+      "role": "Storekeeper",
+      "done": "The count is finished: stock now matches what was counted and the differences are in the stock report. Counts over SAR 500 in differences wait for the branch manager.",
+      "steps": {
+        "card": {
+          "title": "The running count",
+          "text": "The count shows how much is counted, by whom, and each item's system and counted numbers. Press Next."
+        },
+        "diffs": {
+          "title": "Differences so far",
+          "text": "How many items differ and their value at cost. Press Next."
+        },
+        "recount": {
+          "title": "Recount first",
+          "text": "Press the recount button so a second person counts the items that differ."
+        },
+        "finish": {
+          "title": "Finish the count",
+          "text": "When the recount is done, press Finish count."
+        },
+        "summary": {
+          "title": "Check before closing",
+          "text": "What was counted and the differences. Press Next."
+        },
+        "update": {
+          "title": "Update stock",
+          "text": "Leave it ticked so stock changes to what was counted. Press Next."
+        },
+        "confirm": {
+          "title": "Finish",
+          "text": "Press the button at the bottom."
+        },
+        "result": {
+          "title": "Count finished",
+          "text": "No count is open now. Start the next one here when it's due."
+        }
+      }
+    }
+  }
 }

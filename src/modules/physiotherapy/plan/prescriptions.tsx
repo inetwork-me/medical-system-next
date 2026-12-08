@@ -41,7 +41,7 @@ export function PlanPrescriptions() {
   const actions = (
     <>
       {ptCan("prescribe") && (
-        <Button variant="outline" onClick={() => setEditing((v) => !v)} aria-pressed={editing}>
+        <Button variant="outline" onClick={() => setEditing((v) => !v)} aria-pressed={editing} data-flow="pt-rx-edit">
           <Icon name={editing ? "tick-circle" : "edit-2"} size={24} />
           {t(editing ? "done" : "edit")}
         </Button>
@@ -62,7 +62,9 @@ export function PlanPrescriptions() {
   }
   return (
     <PlanPage actions={actions} side>
-      <ProgramCard program={prog} editing={editing} onSend={() => setSending(true)} />
+      <div data-flow="pt-rx-program">
+        <ProgramCard program={prog} editing={editing} onSend={() => setSending(true)} />
+      </div>
       <AidsCard />
       {sending && (
         <SendToPatientDialog title={tt("program.title")} description={<bdi>{`${exName(items[0]?.exerciseCode ?? "")}${items.length > 1 ? ` +${items.length - 1}` : ""} · ${ltrRun(p.id)}`}</bdi>} reach={reach} no={p.id} where="physiotherapy" onSent={sent} onOpenChange={setSending} />
@@ -98,7 +100,7 @@ function ProgramCard({ program, editing, onSend }: { program?: HomeProgram; edit
       action={
         items.length > 0 &&
         ptCan("prescribe") && (
-          <Button variant="outline" size="sm" onClick={onSend}>
+          <Button variant="outline" size="sm" onClick={onSend} data-flow="pt-rx-send">
             <Icon name="send-2" size={20} />
             {t("send")}
           </Button>
@@ -112,7 +114,7 @@ function ProgramCard({ program, editing, onSend }: { program?: HomeProgram; edit
           {items.map((x, i) => {
             const e = exercises.find((y) => y.code === x.exerciseCode)
             return (
-              <li key={x.exerciseCode} className="flex h-full flex-col gap-3 rounded-lg border p-4">
+              <li key={x.exerciseCode} data-flow={x.isNew ? "pt-rx-new" : undefined} className="flex h-full flex-col gap-3 rounded-lg border p-4">
                 <div className="flex items-center gap-2">
                   <DotLabel tone={AREA_DOT[e?.area ?? "knee"]} className="min-w-0 flex-1 text-sm font-medium text-foreground">
                     {exName(x.exerciseCode)}
@@ -140,7 +142,9 @@ function ProgramCard({ program, editing, onSend }: { program?: HomeProgram; edit
         </ul>
       )}
       {editing && (
-        <Combobox options={options} value="" onChange={add} placeholder={t("addFrom")} searchPlaceholder={t("addFrom")} emptyText={t("addEmpty")} />
+        <div data-flow="pt-rx-add">
+          <Combobox options={options} value="" onChange={add} placeholder={t("addFrom")} searchPlaceholder={t("addFrom")} emptyText={t("addEmpty")} />
+        </div>
       )}
     </PtCard>
   )

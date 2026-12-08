@@ -167,6 +167,7 @@ function PlanTabs({ active, no }: { active: PlanTab; no: string }) {
             <Link
               key={key}
               href={planHref(no, key)}
+              data-flow={`pt-tab-${key}`}
               aria-current={on ? "page" : undefined}
               data-state={on ? "active" : "inactive"}
               className={cn(

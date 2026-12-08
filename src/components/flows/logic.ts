@@ -186,3 +186,47 @@ export function onMissing(run: Run, f: FlowDef): Run {
 
 /** "Step 3 of 11". */
 export const progress = (run: Run, f: FlowDef) => ({ n: Math.min(run.i + 1, f.steps.length), total: f.steps.length })
+
+/* ------------------------------------------------------------------ stepping aside for overlays */
+
+/** A screen box (viewport px). */
+export type Box = { left: number; top: number; right: number; bottom: number }
+/** An open overlay (dialog, sheet, drawer, popover, select list, menu) and whether the step's target is inside it. */
+export type Layer = { box: Box; holdsTarget: boolean }
+
+/**
+ * The guide steps aside while any open overlay doesn't hold the step's target: the user clicked the target and it opened a
+ * picker, a dialog or a list over the page (or one was already open on top). The ring and the dim then disappear, because
+ * they're painted above everything and would cut through the overlay, and the card shrinks to a small pill clear of it.
+ * When the target itself is inside the overlay (a step in a dialog), the guide highlights it as usual.
+ */
+export const stepAside = (layers: Layer[]) => layers.some((l) => !l.holdsTarget)
+
+/** The ring (and dim) shows only for an active step with a target on screen, not stepping aside and not covered by another layer. */
+export const showRing = (active: boolean, hasRect: boolean, aside: boolean, covered: boolean) => active && hasRect && !aside && !covered
+
+const overlapArea = (a: Box, b: Box) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+
+/**
+ * Where the pill goes while the guide steps aside: the first spot that doesn't touch any overlay, else the one touching
+ * least. Desktop tries the inline-end bottom corner, then inline-end top, then the inline-start corners. Phones (`narrow`)
+ * try the top, then the bottom (a bottom-sheet picker pushes it to the top).
+ */
+export function pillSpot(avoid: Box[], w: number, h: number, vw: number, vh: number, rtl: boolean, narrow: boolean, m = 12): { left: number; top: number } {
+  const end = rtl ? m : vw - w - m
+  const start = rtl ? vw - w - m : m
+  const mid = Math.max(m, (vw - w) / 2)
+  const cands = narrow
+    ? [
+        { left: mid, top: m },
+        { left: mid, top: vh - h - m },
+      ]
+    : [
+        { left: end, top: vh - h - m },
+        { left: end, top: m },
+        { left: start, top: vh - h - m },
+        { left: start, top: m },
+      ]
+  const cost = (c: { left: number; top: number }) => avoid.reduce((sum, b) => sum + overlapArea({ left: c.left, top: c.top, right: c.left + w, bottom: c.top + h }, b), 0)
+  return cands.find((c) => cost(c) === 0) ?? [...cands].sort((a, b) => cost(a) - cost(b))[0]
+}

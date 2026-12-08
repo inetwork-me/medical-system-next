@@ -15,6 +15,9 @@ import {
   onMissing,
   progress,
   restoreRun,
+  pillSpot,
+  showRing,
+  stepAside,
   targetSelector,
   type Env,
   type FlowDef,
@@ -147,4 +150,39 @@ test("every registered flow is well-formed and has its copy in English and Arabi
       }
     }
   }
+})
+
+test("the guide steps aside for an overlay that doesn't hold the target (picker, dialog, list), not for the target's own dialog", () => {
+  const box = { left: 400, top: 150, right: 830, bottom: 750 }
+  assert.equal(stepAside([]), false)
+  // The birth-date picker opened from a field on the page: aside.
+  assert.equal(stepAside([{ box, holdsTarget: false }]), true)
+  // A step inside the Change batch dialog: highlight as usual.
+  assert.equal(stepAside([{ box, holdsTarget: true }]), false)
+  // A select list opened inside that dialog: aside again.
+  assert.equal(stepAside([{ box, holdsTarget: true }, { box: { left: 450, top: 300, right: 700, bottom: 500 }, holdsTarget: false }]), true)
+})
+
+test("the ring never paints while stepping aside or while the target is covered", () => {
+  assert.equal(showRing(true, true, false, false), true)
+  assert.equal(showRing(true, true, true, false), false)
+  assert.equal(showRing(true, true, false, true), false)
+  assert.equal(showRing(true, false, false, false), false)
+  assert.equal(showRing(false, true, false, false), false)
+})
+
+test("the pill sits clear of the overlay: desktop corners (inline-end first), phones top then bottom", () => {
+  const vw = 1440
+  const vh = 900
+  // Nothing in the way: inline-end bottom corner (right in EN, left in AR).
+  assert.deepEqual(pillSpot([], 260, 40, vw, vh, false, false), { left: 1440 - 260 - 12, top: 900 - 40 - 12 })
+  assert.deepEqual(pillSpot([], 260, 40, vw, vh, true, false), { left: 12, top: 900 - 40 - 12 })
+  // A sheet on the right edge covers the bottom-right corner: the pill moves away from it.
+  const sheet = { left: 1000, top: 0, right: 1440, bottom: 900 }
+  const p = pillSpot([sheet], 260, 40, vw, vh, false, false)
+  assert.equal(p.left, 12)
+  // Phone with a bottom-sheet picker: top.
+  assert.deepEqual(pillSpot([{ left: 0, top: 400, right: 390, bottom: 844 }], 300, 40, 390, 844, true, true), { left: 45, top: 12 })
+  // Phone with a picker at the top: bottom.
+  assert.deepEqual(pillSpot([{ left: 0, top: 0, right: 390, bottom: 300 }], 300, 40, 390, 844, false, true), { left: 45, top: 844 - 40 - 12 })
 })

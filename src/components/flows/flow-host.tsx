@@ -30,6 +30,11 @@ import {
   type FieldState,
   type FlowDef,
   type Run,
+  pillSpot,
+  showRing as ringShows,
+  stepAside,
+  type Box,
+  type Layer,
 } from "./logic"
 import { FLOWS, flowById } from "./registry"
 
@@ -137,8 +142,27 @@ function fieldOf(el: HTMLElement): FieldState {
   return { kind: "select", placeholder: !(f.textContent ?? "").trim() }
 }
 const sameRect = (a: DOMRect | null, b: DOMRect | null) => !!a && !!b && a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height
-/** A select list, menu or combobox list is open over the page (the dim and the card step aside while it is). */
-const popperOpen = () => !!find("[data-radix-popper-content-wrapper] [role=listbox], [data-radix-popper-content-wrapper] [role=menu], [data-radix-popper-content-wrapper] [cmdk-root]")
+/**
+ * Overlays the guide must never paint over: dialogs and sheets (Radix and vaul), alert dialogs, and anything floating in a
+ * Radix popper (select lists, menus, combobox/cmdk lists, date-picker popovers). The guide's own card is excluded.
+ */
+const LAYERS = "[role=dialog], [role=alertdialog], [data-vaul-drawer], [data-radix-popper-content-wrapper]"
+const boxOf = (r: DOMRect): Box => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom })
+function openLayers(target: HTMLElement | null): Layer[] {
+  const all = [...document.querySelectorAll(LAYERS)].filter((n): n is HTMLElement => visible(n) && !n.closest("[data-flow-host]"))
+  // A list inside a popper, a dialog inside a sheet: the outermost one is enough.
+  const outer = all.filter((n) => !all.some((o) => o !== n && o.contains(n)))
+  return outer.map((n) => ({ box: boxOf(n.getBoundingClientRect()), holdsTarget: !!target && n.contains(target) }))
+}
+/** Something other than the target (or its own parts) is on top of the target's middle: don't draw the ring over it. */
+function coveredAt(el: HTMLElement): boolean {
+  const r = el.getBoundingClientRect()
+  const x = Math.min(Math.max(r.left + r.width / 2, 1), window.innerWidth - 1)
+  const y = Math.min(Math.max(r.top + r.height / 2, 1), window.innerHeight - 1)
+  if (r.bottom < 0 || r.top > window.innerHeight) return false
+  const hit = document.elementsFromPoint(x, y).find((n) => !n.closest("[data-flow-host]"))
+  return !!hit && !el.contains(hit) && !hit.contains(el)
+}
 
 /* ------------------------------------------------------------------ host */
 
@@ -215,8 +239,12 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
   const step = flow.steps[run.i]
   const [rect, setRect] = React.useState<DOMRect | null>(null)
   const [filled, setFilled] = React.useState(false)
-  const [popper, setPopper] = React.useState(false)
+  // While an overlay that doesn't hold the target is open (the picker the step opened), the guide steps aside.
+  const [aside, setAside] = React.useState(false)
+  const [avoid, setAvoid] = React.useState<Box[]>([])
+  const [covered, setCovered] = React.useState(false)
   const [cardH, setCardH] = React.useState(220)
+  const [cardW, setCardW] = React.useState(CARD_W)
   const cardRef = React.useRef<HTMLDivElement>(null)
   const live = React.useRef({ run, filled, pathname })
   React.useLayoutEffect(() => {
@@ -248,12 +276,21 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
     let scrolled = false
     let initial: string | null = null
     let last: DOMRect | null = null
+    let lastAvoid = ""
     const tick = () => {
-      setPopper(popperOpen())
       const a = step.advance
       if (a.on === "route" && matchRoute(live.current.pathname, window.location.search, a.path)) return go(1)
       if (a.on === "open" && find(a.selector)) return go(1)
       const el = sel ? find(sel) : null
+      const layers = openLayers(el)
+      const out = layers.filter((l) => !l.holdsTarget).map((l) => l.box)
+      const key = JSON.stringify(out)
+      if (key !== lastAvoid) {
+        lastAvoid = key
+        setAvoid(out)
+      }
+      setAside(stepAside(layers))
+      setCovered(!!el && coveredAt(el))
       if (!el) {
         if (a.on === "gone" && seen && ++goneTicks >= 2) return go(1)
         if (last) {
@@ -311,7 +348,7 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
     const onKey = (e: KeyboardEvent) => {
       const { run: r, filled: ok } = live.current
       const s = flow.steps[r.i]
-      if (e.key === "Escape" && !popperOpen()) end("exit")
+      if (e.key === "Escape" && !openLayers(null).length) end("exit")
       else if (e.key === "Enter" && s?.advance.on === "input" && ok && s.target && e.target instanceof Element && e.target.closest(targetSelector(s.target))) window.setTimeout(() => go(1), 80)
     }
     document.addEventListener("click", onClick, true)
@@ -323,7 +360,10 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
   }, [run.status, flow, go, end])
 
   React.useLayoutEffect(() => {
-    if (cardRef.current) setCardH(cardRef.current.offsetHeight)
+    if (cardRef.current) {
+      setCardH(cardRef.current.offsetHeight)
+      setCardW(cardRef.current.offsetWidth)
+    }
   })
 
   const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl"
@@ -331,7 +371,8 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
   const { n, total } = progress(run, flow)
   const s = text.step(step.key)
   const action = step.advance.on !== "next" && !(step.advance.on === "input" && filled)
-  const showRing = run.status === "active" && !!rect
+  const pill = aside && run.status === "active"
+  const showRing = ringShows(run.status === "active", !!rect, aside, covered)
   const titleId = React.useId()
   const bodyId = React.useId()
 
@@ -341,7 +382,10 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
   let place = ""
   const vw = typeof window !== "undefined" ? window.innerWidth : 1440
   const vh = typeof window !== "undefined" ? window.innerHeight : 900
-  if (run.status !== "active") place = mobile ? "inset-x-3 bottom-3" : "top-1/2 left-1/2 w-[380px] -translate-x-1/2 -translate-y-1/2"
+  if (pill) {
+    place = ""
+    style = pillSpot(avoid, cardW, cardH, vw, vh, rtl, mobile)
+  } else if (run.status !== "active") place = mobile ? "inset-x-3 bottom-3" : "top-1/2 left-1/2 w-[380px] -translate-x-1/2 -translate-y-1/2"
   else if (mobile) place = rect && rect.bottom > vh - cardH - 24 ? "inset-x-3 top-3" : "inset-x-3 bottom-3"
   else if (!rect) place = cn("bottom-6 w-[340px]", rtl ? "left-6" : "right-6")
   else {
@@ -358,13 +402,31 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
       aria-describedby={bodyId}
       data-flow-card=""
       className={cn(
-        "pointer-events-auto absolute flex flex-col gap-3 rounded-xl border bg-card p-5 text-card-foreground shadow-lg outline-none transition-opacity",
-        place,
-        popper && run.status === "active" && "pointer-events-none opacity-0"
+        "pointer-events-auto absolute text-card-foreground shadow-lg outline-none",
+        pill ? "flex max-w-[calc(100vw-24px)] items-center gap-2 rounded-full border bg-card py-1.5 ps-3 pe-1.5" : "flex flex-col gap-3 rounded-xl border bg-card p-5",
+        place
       )}
-      style={{ ...style, pointerEvents: popper && run.status === "active" ? "none" : "auto" }}
+      style={style}
     >
-      {run.status === "done" ? (
+      {pill ? (
+        // Stepping aside: a small "Step 5 of 17 · waiting for you…" pill clear of the picker the user is working in.
+        <>
+          <span className="relative flex size-2 shrink-0">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary/60 motion-reduce:animate-none" />
+            <span className="relative inline-flex size-2 rounded-full bg-primary" />
+          </span>
+          <span id={titleId} className="truncate text-xs text-foreground tabular-nums">
+            <span className="font-medium">{tf("step", { n, total })}</span>
+            <span className="text-muted-foreground"> · {tf("waiting")}</span>
+          </span>
+          <span id={bodyId} className="sr-only">
+            {s.title}
+          </span>
+          <Button variant="ghost" size="icon-sm" aria-label={tf("exit")} onClick={() => end("exit")}>
+            <Icon name="close-circle" size={16} />
+          </Button>
+        </>
+      ) : run.status === "done" ? (
         <>
           <div className="flex items-start gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-success-soft text-success-soft-foreground">
@@ -502,8 +564,8 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
             top: rect.top - PAD,
             width: rect.width + PAD * 2,
             height: rect.height + PAD * 2,
-            // The ring, then the dim around the cut-out (no dim while a select list is open over the page).
-            boxShadow: popper ? "0 0 0 2px var(--primary)" : "0 0 0 2px var(--primary), 0 0 0 9999px rgb(0 0 0 / 0.45)",
+            // The ring, then the dim around the cut-out. Never drawn while an overlay is open over the target (see stepAside).
+            boxShadow: "0 0 0 2px var(--primary), 0 0 0 9999px rgb(0 0 0 / 0.45)",
           }}
         />
       ) : run.status !== "active" ? (

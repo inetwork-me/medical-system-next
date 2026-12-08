@@ -38,7 +38,7 @@ export function ClinicCard({ clinic: c }: { clinic: Clinic }) {
         <ClinicTile icon={c.icon} tone={c.tone} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h3 className="text-lg leading-6 font-semibold text-foreground">
-            <Link href={href} className="rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+            <Link data-flow="cl-open" href={href} className="rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
               {b(c.name)}
             </Link>
           </h3>

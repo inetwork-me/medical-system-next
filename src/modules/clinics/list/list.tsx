@@ -81,7 +81,7 @@ export function ClinicsList() {
           </IfCan>
           <IfCan module="clinics" action="create">
             <Button asChild>
-              <Link href="/clinics/new">
+              <Link data-flow="cl-add" href="/clinics/new">
                 <Icon name="add" size={24} />
                 {t("addClinic")}
               </Link>

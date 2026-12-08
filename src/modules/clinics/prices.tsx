@@ -47,6 +47,12 @@ export function PriceList({ clinic }: { clinic?: Clinic }) {
   const [only, setOnly] = React.useState<string>("all")
   const [payer, setPayer] = React.useState<PayerView>("all")
   const [editing, setEditing] = React.useState<Row | null>(null)
+  // The row edited last: the guided flow points at its new prices / "From â€¦" badge.
+  const [edited, setEdited] = React.useState<string>()
+  const edit = (r: Row) => {
+    setEditing(r)
+    setEdited(r.clinic.key + r.s.id)
+  }
   const [adding, setAdding] = React.useState(false)
 
   const q = query.trim().toLowerCase()
@@ -149,7 +155,7 @@ export function PriceList({ clinic }: { clinic?: Clinic }) {
                   {rows.map((r) => {
                     const p = pricesNow(r.s)
                     return (
-                      <tr key={r.clinic.key + r.s.id} className={cn(!r.s.active && "text-muted-foreground")}>
+                      <tr key={r.clinic.key + r.s.id} data-flow={edited === r.clinic.key + r.s.id ? "cl-price-row" : undefined} className={cn(!r.s.active && "text-muted-foreground")}>
                         <td className="py-3 ps-4">
                           <div className="flex flex-col items-start gap-1">
                             <span>{b(r.s.name)}</span>
@@ -168,7 +174,7 @@ export function PriceList({ clinic }: { clinic?: Clinic }) {
                           <Switch checked={r.s.active} onCheckedChange={(v) => toggle(r, v)} aria-label={t("activeToggle", { name: b(r.s.name) })} />
                         </td>
                         <td className="pe-4 text-end">
-                          <Button variant="ghost" size="icon-sm" aria-label={t("edit")} onClick={() => setEditing(r)}>
+                          <Button data-flow="cl-price-edit" variant="ghost" size="icon-sm" aria-label={t("edit")} onClick={() => edit(r)}>
                             <Icon name="edit-2" size={20} />
                           </Button>
                         </td>
@@ -183,7 +189,7 @@ export function PriceList({ clinic }: { clinic?: Clinic }) {
                 const p = pricesNow(r.s)
                 const second: Payer = compactPayer === "cash" ? "bupa" : "cash"
                 return (
-                  <li key={r.clinic.key + r.s.id} className={cn("flex items-center gap-2.5 py-3", !r.s.active && "opacity-60")}>
+                  <li key={r.clinic.key + r.s.id} data-flow={edited === r.clinic.key + r.s.id ? "cl-price-row" : undefined} className={cn("flex items-center gap-2.5 py-3", !r.s.active && "opacity-60")}>
                     <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
                       <span className="text-sm font-medium">{b(r.s.name)}</span>
                       <span className="text-xs text-muted-foreground tabular-nums">
@@ -196,7 +202,7 @@ export function PriceList({ clinic }: { clinic?: Clinic }) {
                       <span className="text-sm font-medium tabular-nums">{amount(p[compactPayer])}</span>
                       <span className="text-xs text-muted-foreground tabular-nums">{t("other", { payer: t(`payers.${second}`), n: n(p[second]) })}</span>
                     </div>
-                    <Button variant="ghost" size="icon-sm" aria-label={t("edit")} onClick={() => setEditing(r)}>
+                    <Button data-flow="cl-price-edit" variant="ghost" size="icon-sm" aria-label={t("edit")} onClick={() => edit(r)}>
                       <Icon name="edit-2" size={20} />
                     </Button>
                   </li>
@@ -277,7 +283,11 @@ function EditPricesDialog({ row, onOpenChange }: { row: Row; onOpenChange: (o: b
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={confirm}>{t("confirm")}</Button>}
+      primary={
+        <Button data-flow="cl-e-save" onClick={confirm}>
+          {t("confirm")}
+        </Button>
+      }
     >
       <dl className="flex items-center gap-3 text-sm">
         <dt className="w-[37%] shrink-0 text-xs text-muted-foreground">{t("service")}</dt>
@@ -285,14 +295,20 @@ function EditPricesDialog({ row, onOpenChange }: { row: Row; onOpenChange: (o: b
           {b(row.s.name)} · <span className="tabular-nums">{row.s.code}</span>
         </dd>
       </dl>
-      <div className="grid gap-4 md:grid-cols-2 md:gap-3">
+      <div data-flow="cl-e-prices" className="grid gap-4 md:grid-cols-2 md:gap-3">
         {PAYERS.map((p) => (
           <Field key={p} label={t("field", { payer: tp(`payers.${p}`) })} error={tried && bad(p) ? t("invalid") : undefined}>
-            <Input inputMode="numeric" dir="ltr" value={vals[p]} onChange={(e) => setVals((v) => ({ ...v, [p]: e.target.value.replace(/[^\d]/g, "") }))} />
+            <Input data-flow={`cl-e-${p}`} inputMode="numeric" dir="ltr" value={vals[p]} onChange={(e) => setVals((v) => ({ ...v, [p]: e.target.value.replace(/[^\d]/g, "") }))} />
           </Field>
         ))}
       </div>
-      <Field label={t("from")}>{(a) => <DatePicker {...a} value={from} onChange={setFrom} placeholder="dd/mm/yyyy" />}</Field>
+      <Field label={t("from")}>
+        {(a) => (
+          <div data-flow="cl-e-from">
+            <DatePicker {...a} value={from} onChange={setFrom} placeholder="dd/mm/yyyy" />
+          </div>
+        )}
+      </Field>
     </ResponsiveDialog>
   )
 }

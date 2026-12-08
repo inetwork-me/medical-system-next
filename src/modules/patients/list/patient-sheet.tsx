@@ -124,7 +124,7 @@ function SheetBodyContent({ patient: p }: { patient: Patient }) {
           })}
         >
           <Button variant="outline" size="sm" asChild>
-            <Link href={`/patients/merge?a=${p.id}&b=${d.duplicate.mrn}`}>{t("sheet.reviewMerge")}</Link>
+            <Link data-flow="pt-sheet-merge" href={`/patients/merge?a=${p.id}&b=${d.duplicate.mrn}`}>{t("sheet.reviewMerge")}</Link>
           </Button>
         </Callout>
       )}

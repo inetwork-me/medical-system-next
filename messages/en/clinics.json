@@ -541,5 +541,143 @@
       "completed": "Done",
       "notHome": "Not home"
     }
+  },
+  "flows": {
+    "add": {
+      "title": "Add a clinic",
+      "summary": "Create a clinic from the Nabdi specialty list, set where it is and how it takes bookings.",
+      "role": "Admin",
+      "done": "The clinic is created and shows as setting up. It opens for booking once its checklist is done: hours, services and a doctor.",
+      "steps": {
+        "open": {
+          "title": "Add clinic",
+          "text": "Press Add clinic."
+        },
+        "specialty": {
+          "title": "Nabdi specialty",
+          "text": "Pick the specialty from the Nabdi list. Both names fill in for you."
+        },
+        "names": {
+          "title": "Names",
+          "text": "Check the English and Arabic names and edit them if you like, then press Next."
+        },
+        "head": {
+          "title": "Head of clinic",
+          "text": "Pick the doctor who heads it."
+        },
+        "branch": {
+          "title": "Branch",
+          "text": "Pick the branch, or press Next."
+        },
+        "place": {
+          "title": "Floor & wing",
+          "text": "Where patients find it, like Floor 2 · East wing. Press Next."
+        },
+        "ext": {
+          "title": "Extension",
+          "text": "A 4-digit phone extension. Press Next to skip it."
+        },
+        "booking": {
+          "title": "Booking",
+          "text": "Choose how patients book: online, through Nabdi and walk-ins. Press Next."
+        },
+        "checklist": {
+          "title": "Before you open it",
+          "text": "The steps left before the clinic takes bookings. Press Next."
+        },
+        "create": {
+          "title": "Create",
+          "text": "Press Create clinic."
+        },
+        "result": {
+          "title": "Next steps",
+          "text": "You're on the new clinic. Each open step links to the tab where you finish it."
+        }
+      }
+    },
+    "prices": {
+      "title": "Change service prices",
+      "summary": "Open a clinic's Services & prices and set new cash and insurer prices from a date.",
+      "role": "Finance",
+      "done": "The new prices are saved. If they start later, the row shows New prices from that date and bookings until then keep the old price; from today, they apply now.",
+      "steps": {
+        "open": {
+          "title": "Open a clinic",
+          "text": "Press a clinic's name."
+        },
+        "services": {
+          "title": "Services & prices",
+          "text": "Open the Services & prices tab."
+        },
+        "edit": {
+          "title": "Edit price",
+          "text": "Press the pencil on the service to change."
+        },
+        "cash": {
+          "title": "Cash price",
+          "text": "Type the new Cash (SAR) price."
+        },
+        "insurers": {
+          "title": "Insurer prices",
+          "text": "Bupa, Tawuniya and MedGulf each have their own price. Change any that need it, then press Next."
+        },
+        "from": {
+          "title": "Applies from",
+          "text": "The first of next month is set. Keep it, or pick today to change prices now. Press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save prices."
+        },
+        "result": {
+          "title": "Saved",
+          "text": "Here's the service with its prices. A later start shows as New prices from that date."
+        }
+      }
+    },
+    "pause": {
+      "title": "Pause a clinic",
+      "summary": "Close a clinic for some days, decide what happens to its bookings and tell the patients.",
+      "role": "Admin",
+      "done": "The clinic is paused for those days: no new bookings, its bookings moved the way you chose, and patients got an SMS. Resume clinic brings it back early.",
+      "steps": {
+        "open": {
+          "title": "Open a clinic",
+          "text": "Press a clinic's name."
+        },
+        "settings": {
+          "title": "Settings",
+          "text": "Open the Settings tab."
+        },
+        "pause": {
+          "title": "Pause clinic",
+          "text": "Under Pause or archive, press Pause clinic."
+        },
+        "from": {
+          "title": "From",
+          "text": "The first day it's closed. Change it, or press Next."
+        },
+        "until": {
+          "title": "Until",
+          "text": "The last day it's closed. The warning shows how many bookings fall in those days. Press Next."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "Pick the reason, or press Next."
+        },
+        "bookings": {
+          "title": "The bookings",
+          "text": "Move them to the next open days or to another clinic, or cancel them with an SMS. Press Next."
+        },
+        "confirm": {
+          "title": "Pause it",
+          "text": "Leave Text patients about the change ticked, then press Pause clinic."
+        },
+        "result": {
+          "title": "Paused",
+          "text": "The clinic is paused, and Resume clinic is here if you need it back early."
+        }
+      }
+    }
   }
 }

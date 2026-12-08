@@ -691,5 +691,151 @@
     "save": "Save hours",
     "saved": "Weekly hours saved",
     "savedText": "From {date} · {h} h a week"
+  },
+  "flows": {
+    "leaveCover": {
+      "title": "Cover a doctor's leave",
+      "summary": "Add a doctor's leave, move their bookings to a cover doctor, then approve it.",
+      "role": "Admin",
+      "done": "The leave is approved: the doctor's slots close on those days, annual days come off their balance, and the bookings go to the cover doctor (any that don't fit go to the waiting list).",
+      "steps": {
+        "add": {
+          "title": "Add leave",
+          "text": "Press Add leave."
+        },
+        "doctor": {
+          "title": "Doctor",
+          "text": "Pick the doctor going on leave, or press Next."
+        },
+        "type": {
+          "title": "Type",
+          "text": "Annual leave is picked. Change it for sick leave, a conference, training or a day off, or press Next."
+        },
+        "from": {
+          "title": "From",
+          "text": "Type the first day as dd/mm/yyyy, or pick it in the calendar."
+        },
+        "until": {
+          "title": "Until",
+          "text": "Type the last day. A note shows the booked visits in those dates and the balance left."
+        },
+        "cover": {
+          "title": "Who covers",
+          "text": "Move to a cover doctor is picked, with the colleague who covers most. Pick another doctor, spread the bookings or cancel them, then press Next."
+        },
+        "send": {
+          "title": "Send the request",
+          "text": "Press Send request. It goes to the medical director."
+        },
+        "request": {
+          "title": "Waiting for approval",
+          "text": "Here's the request, with the cover and the bookings to move."
+        },
+        "review": {
+          "title": "Review",
+          "text": "Press Review on it."
+        },
+        "facts": {
+          "title": "Check it",
+          "text": "Doctor, dates, the balance after and whether the cover is free. Add a note to the doctor if you like, then press Next."
+        },
+        "approve": {
+          "title": "Approve",
+          "text": "Press Approve."
+        },
+        "away": {
+          "title": "Who's away",
+          "text": "The leave now shows in Who's away this week."
+        }
+      }
+    },
+    "renew": {
+      "title": "Renew a credential (SCFHS)",
+      "summary": "Update a doctor's SCFHS registration before it runs out, with the new number, end date and scan.",
+      "role": "HR / Admin",
+      "done": "The registration is renewed with its new end date: it left the renewals list, the counts updated and the reminders stop.",
+      "steps": {
+        "tiles": {
+          "title": "What's due",
+          "text": "These tiles count credentials that expired, run out soon or are missing. Press Next."
+        },
+        "renew": {
+          "title": "Renew",
+          "text": "Press Renew on the SCFHS registration."
+        },
+        "number": {
+          "title": "Certificate number",
+          "text": "Type the new number, or press Next if it didn't change."
+        },
+        "expiry": {
+          "title": "New expiry date",
+          "text": "It's set two years ahead. Change it to the date on the new certificate, then press Next."
+        },
+        "issuer": {
+          "title": "Issued by",
+          "text": "The Saudi Commission for Health Specialties is picked. Press Next."
+        },
+        "file": {
+          "title": "Scan",
+          "text": "Drop the new certificate here (PDF or photo), then press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save."
+        },
+        "result": {
+          "title": "Counts updated",
+          "text": "The counts went down, and the registration left the renewals list."
+        }
+      }
+    },
+    "hours": {
+      "title": "Set working hours",
+      "summary": "Change the days and hours a doctor takes bookings, from a date you choose.",
+      "role": "Admin",
+      "done": "The new hours are saved from the date you picked, and earlier dates keep the old ones. Appointments offers slots in the new hours.",
+      "steps": {
+        "open": {
+          "title": "Open the doctor",
+          "text": "Press a doctor's name."
+        },
+        "schedule": {
+          "title": "Schedule",
+          "text": "Open the Schedule tab."
+        },
+        "edit": {
+          "title": "Edit hours",
+          "text": "Press Edit hours on Weekly hours."
+        },
+        "applies": {
+          "title": "Applies from",
+          "text": "Pick the date the new hours start; earlier days keep the old hours. Press Next."
+        },
+        "days": {
+          "title": "The week",
+          "text": "Each day has a switch, its shifts (start – end) and the room, and + adds a second shift. Press Next."
+        },
+        "end": {
+          "title": "Change a time",
+          "text": "Change Sunday's end time."
+        },
+        "copy": {
+          "title": "Copy Sunday",
+          "text": "Press Copy Sunday to all workdays to use the same hours every day."
+        },
+        "summary": {
+          "title": "Week total",
+          "text": "The new weekly hours show next to the old ones. If bookings fall outside them, a note says what happens to them. Press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save hours."
+        },
+        "result": {
+          "title": "Weekly hours",
+          "text": "The week now shows the new hours."
+        }
+      }
+    }
   }
 }

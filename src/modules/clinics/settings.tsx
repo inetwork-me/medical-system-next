@@ -177,7 +177,7 @@ function ClinicForm({
     <Field label={label} required={opts.required} error={errors[k]} className={cn(opts.wide && "@xl/form:col-span-2")}>
       {(p) => (
         <Select value={form[k] || undefined} onValueChange={(v) => set(k, v as never)}>
-          <SelectTrigger {...p} className="w-full">
+          <SelectTrigger {...p} data-flow={`cl-f-${k}`} className="w-full">
             <SelectValue placeholder={opts.ph} />
           </SelectTrigger>
           <SelectContent>
@@ -194,6 +194,7 @@ function ClinicForm({
   const text = (k: "nameEn" | "nameAr" | "place" | "ext" | "whatsapp", label: string, opts: { required?: boolean; ph?: string; dir?: "ltr" | "rtl"; icon?: React.ReactNode; inputMode?: "numeric" | "tel" } = {}) => (
     <Field label={label} required={opts.required} error={errors[k]}>
       <Input
+        data-flow={`cl-f-${k}`}
         value={form[k]}
         onChange={(e) => set(k, e.target.value)}
         placeholder={opts.ph}
@@ -227,13 +228,15 @@ function ClinicForm({
           <div className="flex flex-col gap-1.5">
             <Field label={nabdiOn ? t("nabdiSpecialty") : t("specialty")} required error={errors.specialty}>
               {(p) => (
-                <NabdiSpecialtySelect
-                  value={form.specialty}
-                  onChange={pickSpecialty}
-                  placeholder={nabdiOn ? t("nabdiSpecialtyPh") : t("specialtyPh")}
-                  label={nabdiOn ? t("nabdiSpecialty") : t("specialty")}
-                  control={p}
-                />
+                <div data-flow="cl-f-specialty">
+                  <NabdiSpecialtySelect
+                    value={form.specialty}
+                    onChange={pickSpecialty}
+                    placeholder={nabdiOn ? t("nabdiSpecialtyPh") : t("specialtyPh")}
+                    label={nabdiOn ? t("nabdiSpecialty") : t("specialty")}
+                    control={p}
+                  />
+                </div>
               )}
             </Field>
             {nabdiOn && (
@@ -257,20 +260,22 @@ function ClinicForm({
           {text("whatsapp", t("whatsapp"), { ph: "+966…", dir: "ltr", inputMode: "tel", icon: <Icon name="message" size={16} /> })}
         </>
       )}
-      <Widget title={t("booking")} description={t("bookingText")} className="gap-4 p-4 md:p-6">
-        <SwitchCard label={t("online")} hint={t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
-        {nabdiOn && (
-          <SwitchCard
-            label={t("nabdi")}
-            hint={onNabdi ? t("nabdiText") : t("nabdiNeedsSpecialty")}
-            checked={form.nabdi && onNabdi}
-            disabled={!onNabdi}
-            onCheckedChange={(v) => set("nabdi", v)}
-          />
-        )}
-        <SwitchCard label={t("walkIns")} checked={form.walkIns} onCheckedChange={(v) => set("walkIns", v)} />
-        <SwitchCard label={t("home")} hint={t("homeText")} checked={form.home} onCheckedChange={(v) => set("home", v)} />
-      </Widget>
+      <div data-flow="cl-f-booking">
+        <Widget title={t("booking")} description={t("bookingText")} className="gap-4 p-4 md:p-6">
+          <SwitchCard label={t("online")} hint={t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
+          {nabdiOn && (
+            <SwitchCard
+              label={t("nabdi")}
+              hint={onNabdi ? t("nabdiText") : t("nabdiNeedsSpecialty")}
+              checked={form.nabdi && onNabdi}
+              disabled={!onNabdi}
+              onCheckedChange={(v) => set("nabdi", v)}
+            />
+          )}
+          <SwitchCard label={t("walkIns")} checked={form.walkIns} onCheckedChange={(v) => set("walkIns", v)} />
+          <SwitchCard label={t("home")} hint={t("homeText")} checked={form.home} onCheckedChange={(v) => set("home", v)} />
+        </Widget>
+      </div>
       {isModuleEnabled("patients") && (eyesOn || dentalOn) && (
         <Widget title={t("tools")} description={t("toolsText")} className="gap-4 p-4 md:p-6">
           {eyesOn && <SwitchCard label={t("eyes")} hint={t("eyesText")} checked={form.eyes} onCheckedChange={(v) => set("eyes", v)} />}
@@ -338,25 +343,27 @@ export function ClinicSettingsPage() {
     </>
   )
   const danger = (
-    <Widget title={t("danger")} description={t("dangerText")} className="gap-4 p-4 md:p-6">
-      <ButtonGroup stack="md">
-        {paused ? (
-          <Button variant="outline" onClick={resume}>
-            <Icon name="refresh" size={24} />
-            {t("resume")}
+    <div data-flow="cl-danger">
+      <Widget title={t("danger")} description={t("dangerText")} className="gap-4 p-4 md:p-6">
+        <ButtonGroup stack="md">
+          {paused ? (
+            <Button variant="outline" onClick={resume}>
+              <Icon name="refresh" size={24} />
+              {t("resume")}
+            </Button>
+          ) : (
+            <Button data-flow="cl-pause" variant="outline" onClick={() => setDialog("pause")}>
+              <Icon name="pause-circle" size={24} />
+              {t("pause")}
+            </Button>
+          )}
+          <Button variant="destructive" onClick={() => setDialog("archive")}>
+            <Icon name="archive" size={24} />
+            {t("archive")}
           </Button>
-        ) : (
-          <Button variant="outline" onClick={() => setDialog("pause")}>
-            <Icon name="pause-circle" size={24} />
-            {t("pause")}
-          </Button>
-        )}
-        <Button variant="destructive" onClick={() => setDialog("archive")}>
-          <Icon name="archive" size={24} />
-          {t("archive")}
-        </Button>
-      </ButtonGroup>
-    </Widget>
+        </ButtonGroup>
+      </Widget>
+    </div>
   )
   // v13.2: Home care's settings are the branch's Home visits settings (area, fee bands, buffer, staff and services).
   if (c.kind === "homecare")
@@ -511,7 +518,7 @@ function PauseDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChange
         </Button>
       }
       primary={
-        <Button onClick={confirm} disabled={bad}>
+        <Button data-flow="cl-p-confirm" onClick={confirm} disabled={bad}>
           {t("confirm")}
         </Button>
       }
@@ -521,15 +528,25 @@ function PauseDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChange
         <span>{t("warning", { n })}</span>
       </div>
       <div className="grid gap-4 md:grid-cols-2 md:gap-3">
-        <Field label={t("from")}>{(p) => <DatePicker {...p} value={from} onChange={setFrom} placeholder="dd/mm/yyyy" />}</Field>
+        <Field label={t("from")}>
+          {(p) => (
+            <div data-flow="cl-p-from">
+              <DatePicker {...p} value={from} onChange={setFrom} placeholder="dd/mm/yyyy" />
+            </div>
+          )}
+        </Field>
         <Field label={t("until")} error={f && u && u < f ? t("untilError") : undefined}>
-          {(p) => <DatePicker {...p} value={until} onChange={setUntil} placeholder="dd/mm/yyyy" />}
+          {(p) => (
+            <div data-flow="cl-p-until">
+              <DatePicker {...p} value={until} onChange={setUntil} placeholder="dd/mm/yyyy" />
+            </div>
+          )}
         </Field>
       </div>
       <Field label={t("reason")}>
         {(p) => (
           <Select value={reason} onValueChange={(v) => setReason(v as typeof reason)}>
-            <SelectTrigger {...p} className="w-full">
+            <SelectTrigger {...p} data-flow="cl-p-reason" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -543,22 +560,24 @@ function PauseDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChange
         )}
       </Field>
       {!bad && (
-        <ReassignBookings
-          target="clinic"
-          count={n}
-          department={{ name, short: b(c.short) }}
-          value={choice}
-          onValueChange={setChoice}
-          picked={pick}
-          onPick={setPicked}
-          candidates={sites.map((s) => ({
-            key: s.site.key,
-            name: b(s.site.name),
-            sub: siteSub(s),
-            coverage: s.state === "unavailable" ? { state: "unavailable" } : { state: s.state, covered: s.covered, total: s.total },
-          }))}
-          preview={next ? { days: next.days.map((d) => ({ key: d.date, label: dayLabel(d.date), n: d.n })), waiting: next.waiting } : undefined}
-        />
+        <div data-flow="cl-p-move">
+          <ReassignBookings
+            target="clinic"
+            count={n}
+            department={{ name, short: b(c.short) }}
+            value={choice}
+            onValueChange={setChoice}
+            picked={pick}
+            onPick={setPicked}
+            candidates={sites.map((s) => ({
+              key: s.site.key,
+              name: b(s.site.name),
+              sub: siteSub(s),
+              coverage: s.state === "unavailable" ? { state: "unavailable" } : { state: s.state, covered: s.covered, total: s.total },
+            }))}
+            preview={next ? { days: next.days.map((d) => ({ key: d.date, label: dayLabel(d.date), n: d.n })), waiting: next.waiting } : undefined}
+          />
+        </div>
       )}
       <label className="flex cursor-pointer items-center gap-2 text-sm">
         <Checkbox checked={sms} onCheckedChange={(v) => setSms(v === true)} />
@@ -617,7 +636,7 @@ export function Checklist({ done, clinicKey, className }: { done: Record<Checkli
   return (
     <Widget title={t("title")} description={t("done", { n, total: CHECKLIST.length })} className={cn("gap-4 p-5", className)}>
       <Progress value={(n / CHECKLIST.length) * 100} className="h-1.5" aria-label={t("done", { n, total: CHECKLIST.length })} />
-      <ul className="flex flex-col gap-3">
+      <ul data-flow="cl-checklist" className="flex flex-col gap-3">
         {CHECKLIST.map((k) => {
           const ok = done[k]
           const label = <span className={cn("text-sm", ok ? "text-foreground" : "text-muted-foreground")}>{t(k)}</span>
@@ -709,7 +728,7 @@ export function NewClinicPage() {
               <Button variant="outline" asChild>
                 <Link href="/clinics">{t("cancel")}</Link>
               </Button>
-              <Button onClick={create}>
+              <Button data-flow="cl-create" onClick={create}>
                 <Icon name="tick-circle" size={24} />
                 {t("create")}
               </Button>
@@ -729,7 +748,7 @@ export function NewClinicPage() {
         <Button variant="outline" asChild>
           <Link href="/clinics">{t("cancel")}</Link>
         </Button>
-        <Button onClick={create}>
+        <Button data-flow="cl-create" onClick={create}>
           <Icon name="tick-circle" size={24} />
           {t("create")}
         </Button>

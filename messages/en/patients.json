@@ -1478,5 +1478,183 @@
     "view": "View",
     "undone": "Undone",
     "undoneText": "Everything is back as it was."
+  },
+  "flows": {
+    "register": {
+      "title": "Register a new patient",
+      "summary": "Open a file for a new patient, with their ID and mobile checked against existing files.",
+      "role": "Reception",
+      "done": "The patient has a file and an MRN. If you left the welcome SMS ticked, they got a text with their file number, and you can book their first visit from here.",
+      "steps": {
+        "open": {
+          "title": "Add a patient",
+          "text": "Press Add patient at the top of the list."
+        },
+        "nameEn": {
+          "title": "Name in English",
+          "text": "Type the full name in Full name (English), as on the ID."
+        },
+        "nameAr": {
+          "title": "Name in Arabic",
+          "text": "Type the same name in Full name (Arabic)."
+        },
+        "gender": {
+          "title": "Gender",
+          "text": "Pick Male or Female."
+        },
+        "birth": {
+          "title": "Date of birth",
+          "text": "Type it as dd/mm/yyyy in the main calendar (Hijri unless you changed it), or open the calendar. The other calendar's date shows under the field."
+        },
+        "id": {
+          "title": "ID number",
+          "text": "Nationality and ID type start as Saudi and National ID. Type the 10-digit ID number: we check it against every file, and a match shows before you go on."
+        },
+        "next1": {
+          "title": "Next step",
+          "text": "Press Next to go to Contact & address."
+        },
+        "mobile": {
+          "title": "Mobile",
+          "text": "Type the mobile number. WhatsApp uses the same number unless you untick it, and a mobile that's already on a file shows a match."
+        },
+        "district": {
+          "title": "District",
+          "text": "City starts as Riyadh; change it if needed, then type the District."
+        },
+        "street": {
+          "title": "Street & building",
+          "text": "Type the street and the building number."
+        },
+        "next2": {
+          "title": "Next step",
+          "text": "Press Next to go to Insurance & medical."
+        },
+        "payment": {
+          "title": "Payment",
+          "text": "Pick Self-pay, or keep Insurance and fill in the insurer, class, policy and expiry."
+        },
+        "next3": {
+          "title": "Review",
+          "text": "Press Next to check everything before you save."
+        },
+        "review": {
+          "title": "Check the details",
+          "text": "Each card has Edit to go back to its step. Press Next when it looks right."
+        },
+        "consent": {
+          "title": "Patient's consent",
+          "text": "Tick that the patient agreed to the privacy and data-sharing policy. You can't save without it."
+        },
+        "create": {
+          "title": "Create the file",
+          "text": "Press Create patient."
+        },
+        "done": {
+          "title": "File number",
+          "text": "The new file number shows here. Book their first visit, or add another patient."
+        }
+      }
+    },
+    "bulk": {
+      "title": "Message or export several patients",
+      "summary": "Tick patients in the list, send them one message, then export the page to a file.",
+      "role": "Reception",
+      "done": "The patients you picked got the message, and it's logged on each file. The export downloaded, and it's logged on every file in it too.",
+      "steps": {
+        "tick1": {
+          "title": "Pick a patient",
+          "text": "Tick the box next to the first patient. A bar opens with what you can do with them."
+        },
+        "tick2": {
+          "title": "Pick another",
+          "text": "Tick a second patient."
+        },
+        "tick3": {
+          "title": "And one more",
+          "text": "Tick a third. The bar counts how many you picked."
+        },
+        "message": {
+          "title": "Send a message",
+          "text": "Press Send message in the bar."
+        },
+        "via": {
+          "title": "Send by",
+          "text": "SMS is picked. Switch to WhatsApp if you like, or press Next."
+        },
+        "template": {
+          "title": "Template",
+          "text": "Pick Follow-up reminder. The message fills in for you."
+        },
+        "body": {
+          "title": "Check the message",
+          "text": "The first-name tag becomes each patient's own name. Patients with no mobile are skipped, and the list above says who."
+        },
+        "send": {
+          "title": "Send it",
+          "text": "Press the button at the bottom (Send to …)."
+        },
+        "all": {
+          "title": "Select the page",
+          "text": "Now tick the box in the table header to pick every patient on this page."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export in the bar."
+        },
+        "format": {
+          "title": "Format",
+          "text": "Pick Excel, PDF or CSV."
+        },
+        "columns": {
+          "title": "Columns",
+          "text": "Name, contact and last visit are ticked. Add Tags if you need them, then press Next."
+        },
+        "confirm": {
+          "title": "Download",
+          "text": "Press the button at the bottom (Export … rows)."
+        }
+      }
+    },
+    "merge": {
+      "title": "Merge duplicate files",
+      "summary": "Find a patient registered twice, pick what each field keeps and close the extra file.",
+      "role": "Admin",
+      "done": "One file is left, with the visits, invoices and files of both, and the closed file's number points to it. You can undo from the toast for a few seconds.",
+      "steps": {
+        "chip": {
+          "title": "Possible duplicates",
+          "text": "Press Possible duplicates to list files that look like the same person."
+        },
+        "view": {
+          "title": "Open the patient",
+          "text": "Press the eye on a patient to open their summary."
+        },
+        "review": {
+          "title": "Review & merge",
+          "text": "The Possible duplicate note names the other file. Press Review & merge."
+        },
+        "heads": {
+          "title": "Two files",
+          "text": "The Main file stays and the other Will be closed. Values that match show Same."
+        },
+        "pick": {
+          "title": "Choose what stays",
+          "text": "Where the files differ, press the value you want to keep."
+        },
+        "after": {
+          "title": "After merge",
+          "text": "This is what the kept file will hold: visits, invoices, files and how complete it is."
+        },
+        "merge": {
+          "title": "Merge",
+          "text": "Press Merge files."
+        },
+        "confirm": {
+          "title": "Confirm",
+          "text": "Check what moves over, then press Merge files."
+        }
+      }
+    }
   }
 }

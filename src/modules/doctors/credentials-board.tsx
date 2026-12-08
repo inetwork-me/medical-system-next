@@ -75,7 +75,7 @@ export function CredentialsBoard() {
     </div>
   )
   const renewBtn = (r: Row) => (
-    <Button variant="outline" size="sm" onClick={() => setRenewing({ doctor: r.d.key, type: r.c.type })}>
+    <Button data-flow={`dr-renew-${r.c.type}`} variant="outline" size="sm" onClick={() => setRenewing({ doctor: r.d.key, type: r.c.type })}>
       {t("renew")}
     </Button>
   )
@@ -90,7 +90,7 @@ export function CredentialsBoard() {
       }
     >
       <div className="@container/tiles">
-        <div className="grid grid-cols-2 gap-3 @3xl/tiles:grid-cols-4 @3xl/tiles:gap-4">
+        <div data-flow="dr-cred-tiles" className="grid grid-cols-2 gap-3 @3xl/tiles:grid-cols-4 @3xl/tiles:gap-4">
           {TILES.map((x) => (
             <div key={x.k} className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 @5xl/tiles:flex-row @5xl/tiles:items-center @5xl/tiles:gap-3">
               <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", x.tile)}>

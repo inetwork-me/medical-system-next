@@ -88,7 +88,11 @@ export function RenewDialog({ doctorKey, type, onOpenChange }: { doctorKey: stri
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("save")}</Button>}
+      primary={
+        <Button data-flow="dr-r-save" onClick={save}>
+          {t("save")}
+        </Button>
+      }
     >
       {type && cur ? (
         <div className="flex items-baseline gap-3 text-sm">
@@ -126,16 +130,20 @@ export function RenewDialog({ doctorKey, type, onOpenChange }: { doctorKey: stri
       )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label={t("number")} required error={numErr}>
-          <Input value={number} onChange={(e) => setNumber(e.target.value)} dir="ltr" className="text-start" />
+          <Input data-flow="dr-r-number" value={number} onChange={(e) => setNumber(e.target.value)} dir="ltr" className="text-start" />
         </Field>
         <Field label={t("expiry")} required error={expErr}>
-          {(p) => <DatePicker {...p} value={expiry} onChange={setExpiry} placeholder="dd/mm/yyyy" />}
+          {(p) => (
+            <div data-flow="dr-r-expiry">
+              <DatePicker {...p} value={expiry} onChange={setExpiry} placeholder="dd/mm/yyyy" />
+            </div>
+          )}
         </Field>
       </div>
       <Field label={t("issuer")}>
         {(p) => (
           <Select value={issuer} onValueChange={setIssuer}>
-            <SelectTrigger {...p} className="w-full">
+            <SelectTrigger {...p} data-flow="dr-r-issuer" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -148,14 +156,16 @@ export function RenewDialog({ doctorKey, type, onOpenChange }: { doctorKey: stri
           </Select>
         )}
       </Field>
-      {file ? (
-        <UploadItem name={file.name} state="complete" totalMb={file.size} onRemove={() => setFile(null)} />
-      ) : (
-        <DropZone multiple={false} className="gap-2 bg-muted p-5" onFiles={([f]) => {
-            scanUrls.set(f.name, URL.createObjectURL(f))
-            setFile({ name: f.name, size: toMb(f.size) })
-          }} />
-      )}
+      <div data-flow="dr-r-file" className="flex flex-col">
+        {file ? (
+          <UploadItem name={file.name} state="complete" totalMb={file.size} onRemove={() => setFile(null)} />
+        ) : (
+          <DropZone multiple={false} className="gap-2 bg-muted p-5" onFiles={([f]) => {
+              scanUrls.set(f.name, URL.createObjectURL(f))
+              setFile({ name: f.name, size: toMb(f.size) })
+            }} />
+        )}
+      </div>
     </ResponsiveDialog>
   )
 }

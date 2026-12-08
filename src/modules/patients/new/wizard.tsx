@@ -334,12 +334,12 @@ export function NewPatientWizard() {
                   )}
                   <span className="flex-1" />
                   {step < 4 ? (
-                    <Button onClick={next}>
+                    <Button data-flow="pt-next" onClick={next}>
                       {t("next")}
                       <Icon name="arrow-right" size={20} />
                     </Button>
                   ) : (
-                    <Button onClick={create}>
+                    <Button data-flow="pt-create" onClick={create}>
                       <Icon name="tick-circle" size={20} />
                       {t("create")}
                     </Button>
@@ -356,12 +356,12 @@ export function NewPatientWizard() {
                 </Button>
               )}
               {step < 4 ? (
-                <Button size="lg" onClick={next}>
+                <Button data-flow="pt-next" size="lg" onClick={next}>
                   {t("next")}
                   <Icon name="arrow-right" size={20} />
                 </Button>
               ) : (
-                <Button size="lg" onClick={create}>
+                <Button data-flow="pt-create" size="lg" onClick={create}>
                   <Icon name="tick-circle" size={20} />
                   {t("create")}
                 </Button>
@@ -721,7 +721,7 @@ function Review({ onEdit }: { onEdit: (s: Step) => void }) {
   return (
     <div className="flex flex-col gap-4">
       {cards.map((c) => (
-        <section key={c.n} className="@container/sec flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-6" aria-labelledby={`review-${c.n}`}>
+        <section key={c.n} data-flow={c.n === 1 ? "pt-review" : undefined} className="@container/sec flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-6" aria-labelledby={`review-${c.n}`}>
           <header className="flex items-start gap-3">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <h2 id={`review-${c.n}`} className="text-lg font-semibold">
@@ -811,7 +811,7 @@ function Success({ mrn, name, sms, onAnother }: { mrn: string; name: string; sms
   const t = useTranslations("patients.new")
   return (
     <div className="flex justify-center md:py-8 xl:py-12">
-      <section className="flex w-full max-w-140 flex-col items-center gap-4 rounded-2xl border bg-card p-8 text-center" role="status">
+      <section data-flow="pt-done" className="flex w-full max-w-140 flex-col items-center gap-4 rounded-2xl border bg-card p-8 text-center" role="status">
         <span className="flex size-16 items-center justify-center rounded-full bg-success-soft text-success">
           <Icon name="tick-circle" size={32} />
         </span>

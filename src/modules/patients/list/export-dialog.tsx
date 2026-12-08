@@ -115,7 +115,7 @@ export function ExportDialog({
         </Button>
       }
       primary={
-        <Button onClick={run} loading={busy}>
+        <Button data-flow="pt-x-confirm" onClick={run} loading={busy}>
           {!busy && <Icon name="export" size={20} />}
           {selected ? tb("confirm", { n: rows.length }) : t("confirm")}
         </Button>
@@ -123,14 +123,14 @@ export function ExportDialog({
     >
       <div className="flex flex-col gap-2">
         <p className="text-xs font-medium">{t("format")}</p>
-        <RadioGroup value={fmt} onValueChange={(v) => setFmt(v as typeof fmt)} className="gap-2">
+        <RadioGroup data-flow="pt-x-format" value={fmt} onValueChange={(v) => setFmt(v as typeof fmt)} className="gap-2">
           <RadioOption value="excel" title={t("excel")} description={t("excelHint")} />
           <RadioOption value="pdf" title={t("pdf")} description={t("pdfHint")} />
           <RadioOption value="csv" title={t("csv")} />
         </RadioGroup>
       </div>
       {!selected && <Field label={t("period")}>{(c) => <DateRangePicker {...c} value={period} onChange={setPeriod} placeholder="—" daysLabel={(n) => String(n)} />}</Field>}
-      <fieldset className="flex flex-col gap-3">
+      <fieldset data-flow="pt-x-cols" className="flex flex-col gap-3">
         <legend className="mb-2 text-xs font-medium">{t("columns")}</legend>
         {(
           [

@@ -233,6 +233,7 @@ function PatientTabs({ active, id, counts }: { active: PatientTab; id: string; c
           return (
             <Link
               key={key}
+              data-flow={`pt-ptab-${key}`}
               ref={on ? activeRef : undefined}
               href={patientHref(id, key === "overview" ? undefined : key)}
               aria-current={on ? "page" : undefined}

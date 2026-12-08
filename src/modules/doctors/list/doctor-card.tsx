@@ -37,7 +37,7 @@ export function DoctorCard({ doctor: d }: { doctor: Doctor }) {
         </Avatar>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h3 className="text-lg leading-6 font-semibold text-foreground">
-            <Link href={href} className="rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+            <Link data-flow="dr-open" href={href} className="rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
               {b(d.name)}
             </Link>
           </h3>

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ds/icon"
 import { useHomeLine } from "../home-ui"
 import { useApptOverlay } from "../overlays"
-import { useAppointmentsOn } from "../store"
+import { useAppointmentsOn, useLastBooked } from "../store"
 import { addDays, doctorById, hhmm, isClosed, NOW_LABEL, NOW_MIN, TODAY, weekStart, type Appointment, type ApptStatus, type DoctorId } from "../data"
 
 export const STATUS_TONE: Record<ApptStatus, StatusTone> = {
@@ -124,12 +124,14 @@ function Item({ a }: { a: Appointment }) {
   const locale = useLocale()
   const doc = doctorById(a.doctor)
   const home = useHomeLine()(a)
+  const fresh = useLastBooked() === a.id
   return (
     <li>
       <button
         type="button"
+        data-flow={fresh ? "ap-fresh" : a.status === "booked" || a.status === "confirmed" ? "ap-booked" : undefined}
         onClick={() => overlay.open("details", a)}
-        className="flex w-full cursor-pointer gap-2.5 rounded-xl border bg-card p-3 text-start outline-none hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className={cn("flex w-full cursor-pointer gap-2.5 rounded-xl border bg-card p-3 text-start outline-none hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50", fresh && "border-primary ring-1 ring-primary")}
       >
       <span className="flex w-11.5 shrink-0 flex-col">
         <span className="text-sm font-medium tabular-nums">{hhmm(a.start)}</span>

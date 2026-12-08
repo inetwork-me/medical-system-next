@@ -183,6 +183,7 @@ function ClinicTabs({ active, clinic }: { active: ClinicTab; clinic: Clinic }) {
           return (
             <Link
               key={key}
+              data-flow={`cl-ctab-${key}`}
               ref={on ? activeRef : undefined}
               href={clinicHref(clinic.key, key)}
               aria-current={on ? "page" : undefined}

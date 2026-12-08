@@ -881,5 +881,267 @@
       "errors": "Fill in the highlighted fields to save the address.",
       "save": "Save address"
     }
+  },
+  "flows": {
+    "book": {
+      "title": "Book an appointment",
+      "summary": "Find the patient, pick the clinic, doctor and service, then a free time.",
+      "role": "Reception",
+      "done": "The appointment is on the calendar, ringed so you can spot it. The patient gets the SMS and WhatsApp reminders the evening before.",
+      "steps": {
+        "open": {
+          "title": "New appointment",
+          "text": "Press New appointment."
+        },
+        "search": {
+          "title": "Find the patient",
+          "text": "Type at least two letters of the name, or the MRN, mobile or ID."
+        },
+        "pick": {
+          "title": "Pick them",
+          "text": "Press the patient in the results. Any balance they owe shows on the card."
+        },
+        "clinic": {
+          "title": "Clinic",
+          "text": "Pick the clinic, or press Next. Paused clinics show but can't be picked."
+        },
+        "doctor": {
+          "title": "Doctor",
+          "text": "Pick the doctor, or press Next to keep the first one."
+        },
+        "service": {
+          "title": "Service",
+          "text": "Pick the service, or press Next. Its length and fee are in the list."
+        },
+        "visit": {
+          "title": "Visit type",
+          "text": "In person or Telehealth, as the clinic offers. Press Next."
+        },
+        "day": {
+          "title": "Day",
+          "text": "Pick a day in the month. Fridays and past days are greyed."
+        },
+        "time": {
+          "title": "Time",
+          "text": "Pick a free time. Booked times are greyed."
+        },
+        "reminders": {
+          "title": "Reminders",
+          "text": "SMS and WhatsApp reminders are on. Add a note for the doctor if you need to, then press Next."
+        },
+        "book": {
+          "title": "Book it",
+          "text": "Press Book appointment."
+        },
+        "result": {
+          "title": "On the calendar",
+          "text": "Here's the new booking, ringed on the calendar. Press it any time for details, check-in or a new time."
+        }
+      }
+    },
+    "followUp": {
+      "title": "Book a follow-up from a visit",
+      "summary": "Open a finished visit in the patient's file and book the next one with the same doctor.",
+      "role": "Reception",
+      "done": "The follow-up is booked: it's listed as Upcoming in the patient's visits and logged in the file's activity.",
+      "steps": {
+        "visits": {
+          "title": "Visits",
+          "text": "In the patient's file, open the Visits tab."
+        },
+        "completed": {
+          "title": "Finished visits",
+          "text": "Press Completed to list the visits that are done."
+        },
+        "open": {
+          "title": "Open the visit",
+          "text": "Press the eye on the visit you're following up."
+        },
+        "followUp": {
+          "title": "Book follow-up",
+          "text": "Press Book follow-up at the bottom of the visit."
+        },
+        "clinic": {
+          "title": "Clinic",
+          "text": "The patient's clinic is picked. Press Next, or pick another."
+        },
+        "doctor": {
+          "title": "Doctor",
+          "text": "Keep the same doctor and press Next."
+        },
+        "service": {
+          "title": "Service",
+          "text": "Follow-up · 20 min is picked. Press Next."
+        },
+        "day": {
+          "title": "Day",
+          "text": "Pick a day in the calendar. Fridays and Saturdays are off."
+        },
+        "time": {
+          "title": "Time",
+          "text": "Pick a free time. Taken times are greyed."
+        },
+        "confirm": {
+          "title": "Book it",
+          "text": "Press Book visit."
+        },
+        "upcoming": {
+          "title": "See it",
+          "text": "Press Upcoming: the follow-up is in the list."
+        }
+      }
+    },
+    "reschedule": {
+      "title": "Move a booking to another time",
+      "summary": "Open a booking on the calendar and move it to a free day and time; the patient gets an SMS.",
+      "role": "Reception",
+      "done": "The booking moved to the new day and time, and its old slot is free again. The patient (or guardian) got an SMS, and you can undo from the toast.",
+      "steps": {
+        "open": {
+          "title": "Open a booking",
+          "text": "Press a booked visit on the calendar to open its details."
+        },
+        "reschedule": {
+          "title": "Reschedule",
+          "text": "Press Reschedule."
+        },
+        "current": {
+          "title": "Current time",
+          "text": "This is when it's booked now, with the clinic and doctor. Press Next."
+        },
+        "day": {
+          "title": "New day",
+          "text": "Pick a day. The first open day after the current one is picked for you."
+        },
+        "time": {
+          "title": "New time",
+          "text": "Pick a free time. A move never double-books, so taken times are greyed."
+        },
+        "confirm": {
+          "title": "Confirm",
+          "text": "Leave Notify the patient by SMS ticked, then press Confirm new time."
+        }
+      }
+    },
+    "waitingRoom": {
+      "title": "Run the waiting room",
+      "summary": "Check in who's arriving, call the next patient in, finish the visit and collect.",
+      "role": "Reception",
+      "done": "A patient checked in and is waiting, the longest wait was called in, a visit was finished and its payment collected. Each move can be undone from its toast.",
+      "steps": {
+        "tabExpected": {
+          "title": "Expected",
+          "text": "Open the Expected tab: patients due in the next hour."
+        },
+        "checkIn": {
+          "title": "Check in",
+          "text": "When a patient arrives, press Check in on their card."
+        },
+        "pay": {
+          "title": "Payment",
+          "text": "Tick what you checked (ID, insurance), then pick how they pay."
+        },
+        "room": {
+          "title": "Room",
+          "text": "The doctor's room is picked. Press Next, or change it."
+        },
+        "confirm": {
+          "title": "Confirm",
+          "text": "Press Check in at the bottom."
+        },
+        "tabWaiting": {
+          "title": "Waiting",
+          "text": "Open the Waiting tab."
+        },
+        "waiting": {
+          "title": "Waiting",
+          "text": "They're in Waiting now, with a timer. The longest wait is first, and waits over 15 minutes turn red."
+        },
+        "callIn": {
+          "title": "Call in",
+          "text": "When the doctor is ready, press Call in on the first card."
+        },
+        "tabWith": {
+          "title": "With doctor",
+          "text": "Open the With doctor tab."
+        },
+        "finish": {
+          "title": "Finish",
+          "text": "When the visit ends, press Finish."
+        },
+        "tabDone": {
+          "title": "Done",
+          "text": "Open the Done tab."
+        },
+        "collect": {
+          "title": "Collect",
+          "text": "Press Collect once the patient pays."
+        }
+      }
+    },
+    "homeVisit": {
+      "title": "Book a home visit",
+      "summary": "Book a nurse or therapist to visit the patient at home, with the address checked against the service area.",
+      "role": "Reception",
+      "done": "The home visit is booked with the address, the phone on the day and how to get in. It's on the calendar, and the visit fee for the distance is on the booking.",
+      "steps": {
+        "open": {
+          "title": "New appointment",
+          "text": "Press New appointment."
+        },
+        "search": {
+          "title": "Find the patient",
+          "text": "Type the patient's name, MRN or mobile. Try Fahad: he has saved addresses."
+        },
+        "pick": {
+          "title": "Pick them",
+          "text": "Press the patient in the results."
+        },
+        "clinic": {
+          "title": "Clinic",
+          "text": "Pick a clinic that does home visits, like Home care or Physiotherapy. The list says which do."
+        },
+        "visit": {
+          "title": "Home visit",
+          "text": "Press Home visit under Visit type."
+        },
+        "staff": {
+          "title": "Nurse or therapist",
+          "text": "Pick who goes, or press Next."
+        },
+        "service": {
+          "title": "Service",
+          "text": "Pick the service, or press Next."
+        },
+        "address": {
+          "title": "Address",
+          "text": "The default address is picked, and the note under it says if it's inside the area and the visit fee. Press Next, or pick another."
+        },
+        "phone": {
+          "title": "Phone on the day",
+          "text": "The patient's mobile is filled in. Change it if someone else will answer, then press Next."
+        },
+        "access": {
+          "title": "How to get in",
+          "text": "Gate code, floor or anything the team needs. Press Next."
+        },
+        "day": {
+          "title": "Day",
+          "text": "Pick a day in the month."
+        },
+        "time": {
+          "title": "Time",
+          "text": "Pick a free time. Times kept for travel are greyed."
+        },
+        "book": {
+          "title": "Book it",
+          "text": "Press Book appointment."
+        },
+        "result": {
+          "title": "On the calendar",
+          "text": "Here's the home visit, ringed on the calendar."
+        }
+      }
+    }
   }
 }

@@ -226,7 +226,7 @@ function MergeView({ keep, drop }: { keep: Facts; drop: Facts }) {
                 {t("cancel")}
               </Link>
             </Button>
-            <Button onClick={() => setConfirm(true)}>
+            <Button data-flow="pt-merge" onClick={() => setConfirm(true)}>
               <Icon name="people" size={20} />
               {t("merge")}
             </Button>
@@ -246,7 +246,7 @@ function MergeView({ keep, drop }: { keep: Facts; drop: Facts }) {
             </header>
 
             {/* File heads */}
-            <div className="grid grid-cols-2 gap-3 @min-[36rem]/cmp:grid-cols-[150px_1fr_1fr]">
+            <div data-flow="pt-merge-heads" className="grid grid-cols-2 gap-3 @min-[36rem]/cmp:grid-cols-[150px_1fr_1fr]">
               <span className="hidden @min-[36rem]/cmp:block" />
               {[
                 { f: keep, tone: "success" as const, label: t("mainFile") },
@@ -267,7 +267,7 @@ function MergeView({ keep, drop }: { keep: Facts; drop: Facts }) {
             </div>
 
             {/* Rows */}
-            <div className="flex flex-col gap-4">
+            <div data-flow="pt-merge-rows" className="flex flex-col gap-4">
               {rows.map((k) => {
                 const isSame = same(k)
                 const label = t(`rows.${k}`)
@@ -319,7 +319,7 @@ function MergeView({ keep, drop }: { keep: Facts; drop: Facts }) {
           </section>
 
           <aside className="order-3 flex flex-col gap-4 md:order-1 xl:sticky xl:top-22 xl:order-2">
-            <section className="flex flex-col gap-4 rounded-xl border bg-card p-5" aria-labelledby="after-title">
+            <section data-flow="pt-merge-after" className="flex flex-col gap-4 rounded-xl border bg-card p-5" aria-labelledby="after-title">
               <div className="flex flex-col gap-0.5">
                 <h2 id="after-title" className="text-lg font-semibold">
                   {t("after.title")}
@@ -355,7 +355,7 @@ function MergeView({ keep, drop }: { keep: Facts; drop: Facts }) {
       </PageContainer>
 
       <MobileActionBar>
-        <Button size="lg" onClick={() => setConfirm(true)}>
+        <Button data-flow="pt-merge" size="lg" onClick={() => setConfirm(true)}>
           <Icon name="people" size={20} />
           {t("merge")}
         </Button>
@@ -374,7 +374,7 @@ function MergeView({ keep, drop }: { keep: Facts; drop: Facts }) {
           </Button>
         }
         primary={
-          <Button onClick={doMerge}>
+          <Button data-flow="pt-merge-confirm" onClick={doMerge}>
             <Icon name="tick-circle" size={20} />
             {t("confirm.action")}
           </Button>

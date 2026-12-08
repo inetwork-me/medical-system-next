@@ -170,7 +170,7 @@ export function VisitsTab() {
           </Select>
         }
         chips={(["all", "upcoming", "completed", "cancelled"] as const).map((s) => (
-          <FilterChip key={s} selected={status === s} count={s === "all" ? visits.length : count(s)} onClick={() => setStatus(s)}>
+          <FilterChip key={s} data-flow={`pt-v-chip-${s}`} selected={status === s} count={s === "all" ? visits.length : count(s)} onClick={() => setStatus(s)}>
             {s === "all" ? t("visits.all") : t(`status.${s}`)}
           </FilterChip>
         ))}
@@ -212,7 +212,7 @@ export function VisitsTab() {
                 </div>
                 <StatusBadge tone={VISIT_TONE[v.status]}>{t(`status.${v.status}`)}</StatusBadge>
                 <Sar amount={v.amount} className="font-medium" />
-                <Button variant="ghost" size="icon-sm" aria-label={t("visits.view")} onClick={() => overlay.open({ kind: "visit", id: v.id })}>
+                <Button data-flow="pt-v-view" variant="ghost" size="icon-sm" aria-label={t("visits.view")} onClick={() => overlay.open({ kind: "visit", id: v.id })}>
                   <Icon name="eye" size={16} />
                 </Button>
               </TRow>
@@ -223,6 +223,7 @@ export function VisitsTab() {
               <li key={v.id} className="border-b last:border-0">
                 <button
                   type="button"
+                  data-flow="pt-v-view"
                   onClick={() => overlay.open({ kind: "visit", id: v.id })}
                   className="flex w-full cursor-pointer items-start gap-3 py-3 text-start"
                 >

@@ -83,13 +83,13 @@ function WeekHours({ doctor: d, className }: { doctor: Doctor; className?: strin
       description={t("text", { h: totalHours(week) })}
       className={cn("gap-2 p-4 md:p-5", className)}
       action={
-        <Button variant="outline" size="sm" className="shrink-0" onClick={() => setEditing(true)}>
+        <Button data-flow="dr-edit-hours" variant="outline" size="sm" className="shrink-0" onClick={() => setEditing(true)}>
           <Icon name="edit-2" size={16} />
           {t("edit")}
         </Button>
       }
     >
-      <ul className="flex flex-col divide-y">
+      <ul data-flow="dr-weekly" className="flex flex-col divide-y">
         {WEEKDAYS.map((day) => {
           const shifts = week[day]
           const open = shifts.length > 0

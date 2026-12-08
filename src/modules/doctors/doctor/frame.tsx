@@ -175,6 +175,7 @@ function DoctorTabs({ active, doctor }: { active: DoctorTab; doctor: Doctor }) {
           return (
             <Link
               key={key}
+              data-flow={`dr-dtab-${key}`}
               ref={on ? activeRef : undefined}
               href={doctorHref(doctor.key, key)}
               aria-current={on ? "page" : undefined}

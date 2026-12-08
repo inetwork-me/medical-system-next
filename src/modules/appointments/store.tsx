@@ -132,3 +132,9 @@ export function useAppointmentActions() {
 export function useTimeOff() {
   return React.useContext(Ctx)?.timeOff ?? TIME_OFF
 }
+
+/** The appointment booked (or moved) last in this session: the calendar marks it, and the guided flows point at it. */
+export function useLastBooked() {
+  const booked = React.useContext(Ctx)?.added
+  return booked?.length ? booked[booked.length - 1].id : undefined
+}

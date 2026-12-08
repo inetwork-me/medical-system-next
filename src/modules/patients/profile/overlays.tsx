@@ -157,7 +157,7 @@ function SlotPicker({
   const taken = day ? takenSlots(day, appts) : new Set<string>()
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-start">
-      <div className="rounded-lg border p-2 md:w-72 md:shrink-0">
+      <div data-flow="pt-slot-day" className="rounded-lg border p-2 md:w-72 md:shrink-0">
         <Calendar
           mode="single"
           selected={day ? parseDay(day) : undefined}
@@ -172,7 +172,7 @@ function SlotPicker({
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <p className="text-sm font-medium">{day ? heading : t("book.pickDay")}</p>
         {day && (
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={typeof heading === "string" ? heading : undefined}>
+          <div data-flow="pt-slot-times" className="flex flex-wrap gap-2" role="radiogroup" aria-label={typeof heading === "string" ? heading : undefined}>
             {SLOTS.map((s) => {
               const off = taken.has(s)
               const on = s === time
@@ -360,7 +360,7 @@ function VisitDrawer({
           <Icon name="printer" size={20} />
           {t("print")}
         </Button>
-        <Button onClick={() => open({ kind: "book" })}>
+        <Button data-flow="pt-v-followup" onClick={() => open({ kind: "book" })}>
           <Icon name="calendar-add" size={20} />
           {t("followUp")}
         </Button>
@@ -606,7 +606,7 @@ function BookVisit({ patient, record, onClose }: { patient: Patient; record: Pat
       description={`${b(patient.name)} · MRN ${patient.mrn}`}
       secondary={<Cancel onClick={onClose} />}
       primary={
-        <Button onClick={confirm}>
+        <Button data-flow="pt-bk-confirm" onClick={confirm}>
           <Icon name="tick-circle" size={20} />
           {t("confirm")}
         </Button>
@@ -623,7 +623,7 @@ function BookVisit({ patient, record, onClose }: { patient: Patient; record: Pat
                 setTime(null)
               }}
             >
-              <SelectTrigger {...f} className="w-full">
+              <SelectTrigger {...f} data-flow="pt-bk-clinic" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -639,7 +639,7 @@ function BookVisit({ patient, record, onClose }: { patient: Patient; record: Pat
         <Field label={t("doctor")} required>
           {(f) => (
             <Select value={String(doctor)} onValueChange={(v) => setDoctor(Number(v))}>
-              <SelectTrigger {...f} className="w-full">
+              <SelectTrigger {...f} data-flow="pt-bk-doctor" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -668,7 +668,7 @@ function BookVisit({ patient, record, onClose }: { patient: Patient; record: Pat
         <Field label={t("service")}>
           {(f) => (
             <Select value={service} onValueChange={(v) => setService(v as typeof service)}>
-              <SelectTrigger {...f} className="w-full">
+              <SelectTrigger {...f} data-flow="pt-bk-service" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

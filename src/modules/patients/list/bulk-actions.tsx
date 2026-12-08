@@ -163,13 +163,13 @@ export function BulkActions({
       {layout === "bar" ? (
         <>
           {canMessage && (
-            <Button variant="outline" size="sm" onClick={() => setDialog("message")}>
+            <Button data-flow="pt-b-message" variant="outline" size="sm" onClick={() => setDialog("message")}>
               <Icon name="sms" size={18} />
               {t("sendMessage")}
             </Button>
           )}
           {canExport && (
-            <Button variant="outline" size="sm" onClick={() => setDialog("export")}>
+            <Button data-flow="pt-b-export" variant="outline" size="sm" onClick={() => setDialog("export")}>
               <Icon name="export" size={18} />
               {t("export")}
             </Button>
@@ -179,13 +179,13 @@ export function BulkActions({
       ) : (
         <>
           {canMessage && (
-            <Button className="flex-1" onClick={() => setDialog("message")}>
+            <Button data-flow="pt-b-message" className="flex-1" onClick={() => setDialog("message")}>
               <Icon name="sms" size={20} />
               {t("message")}
             </Button>
           )}
           {canExport && (
-            <Button variant="outline" className="flex-1" onClick={() => setDialog("export")}>
+            <Button data-flow="pt-b-export" variant="outline" className="flex-1" onClick={() => setDialog("export")}>
               <Icon name="export" size={20} />
               {t("export")}
             </Button>
@@ -314,7 +314,7 @@ function BulkMessageDialog({
         </Button>
       }
       primary={
-        <Button onClick={send} disabled={!reachable.length}>
+        <Button data-flow="pt-m-send" onClick={send} disabled={!reachable.length}>
           <Icon name="sms" size={20} />
           {t("send", { n: reachable.length })}
         </Button>
@@ -347,7 +347,7 @@ function BulkMessageDialog({
         <Field label={t("sendBy")}>
           {(c) => (
             <Select value={via} onValueChange={(v) => setVia(v as typeof via)}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="pt-m-via" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -367,7 +367,7 @@ function BulkMessageDialog({
                 setBody(bi(TEMPLATES[k], locale))
               }}
             >
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="pt-m-tpl" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -380,7 +380,7 @@ function BulkMessageDialog({
         </Field>
       </div>
       <Field label={t("body")} helper={t(via === "sms" ? "helperSms" : "helperWa", { ph: FIRST_NAME })} error={tried && !body.trim() ? t("bodyError") : undefined}>
-        <Textarea value={body} onChange={(e) => setBody(e.target.value)} className="min-h-24" />
+        <Textarea data-flow="pt-m-body" value={body} onChange={(e) => setBody(e.target.value)} className="min-h-24" />
       </Field>
     </ResponsiveDialog>
   )

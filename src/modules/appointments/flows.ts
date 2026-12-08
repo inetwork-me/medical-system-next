@@ -1,4 +1,123 @@
 import type { FlowDef } from "@/components/flows/logic"
 
-/* appointments guided workflows (v17.0 rollout). Copy: messages/<locale>/<ns>.json › flows.<key>. See docs/flows.md. */
-export const APPOINTMENTS_FLOWS: FlowDef[] = []
+/*
+ * Appointments guided workflows (v17.0 rollout): reception books, moves and runs the day. Copy: messages/<locale>/
+ * appointments.json › flows.<key>. Targets are `data-flow` hooks on the Appointments screens (`ap-…`), and for the
+ * follow-up the patient file's hooks (`pt-…`), where that booking happens. `ap-fresh` is the booking made or moved last
+ * in this session (the calendar rings it); `ap-booked` is any booked or confirmed visit on the calendar. See docs/flows.md.
+ */
+
+export const APPOINTMENTS_FLOWS: FlowDef[] = [
+  {
+    id: "appointments.book",
+    ns: "appointments",
+    key: "book",
+    module: "appointments",
+    tab: "calendar",
+    perm: "create",
+    minutes: 3,
+    steps: [
+      { key: "open", route: "/appointments", target: "ap-new", advance: { on: "click" } },
+      { key: "search", target: "ap-n-search", advance: { on: "input" } },
+      { key: "pick", target: "ap-n-results", advance: { on: "click" } },
+      { key: "clinic", target: "ap-n-clinic", advance: { on: "input" } },
+      { key: "doctor", target: "ap-n-doctor", advance: { on: "input" } },
+      { key: "service", target: "ap-n-service", advance: { on: "input" } },
+      { key: "visit", target: "ap-n-visit", advance: { on: "next" } },
+      { key: "day", target: "ap-month", advance: { on: "click" } },
+      { key: "time", target: "ap-slots", advance: { on: "click" } },
+      { key: "reminders", target: "ap-n-reminders", advance: { on: "next" } },
+      { key: "book", target: "ap-n-book", advance: { on: "click" } },
+      { key: "result", target: "ap-fresh", advance: { on: "next" }, optional: true },
+    ],
+  },
+  {
+    id: "appointments.followUp",
+    ns: "appointments",
+    key: "followUp",
+    module: "appointments",
+    perm: "create",
+    minutes: 2,
+    articles: ["book-followup"],
+    steps: [
+      { key: "visits", route: "/patients/file?id=004891", target: "pt-ptab-visits", advance: { on: "click" } },
+      { key: "completed", target: "pt-v-chip-completed", advance: { on: "click" } },
+      { key: "open", target: "pt-v-view", advance: { on: "click" } },
+      { key: "followUp", target: "pt-v-followup", advance: { on: "click" } },
+      { key: "clinic", target: "pt-bk-clinic", advance: { on: "input" } },
+      { key: "doctor", target: "pt-bk-doctor", advance: { on: "input" } },
+      { key: "service", target: "pt-bk-service", advance: { on: "input" } },
+      { key: "day", target: "pt-slot-day", advance: { on: "click" } },
+      { key: "time", target: "pt-slot-times", advance: { on: "click" } },
+      { key: "confirm", target: "pt-bk-confirm", advance: { on: "gone" } },
+      { key: "upcoming", target: "pt-v-chip-upcoming", advance: { on: "click" } },
+    ],
+  },
+  {
+    id: "appointments.reschedule",
+    ns: "appointments",
+    key: "reschedule",
+    module: "appointments",
+    tab: "calendar",
+    perm: "edit",
+    minutes: 2,
+    articles: ["move-bookings"],
+    steps: [
+      { key: "open", route: "/appointments", target: "ap-booked", advance: { on: "click" } },
+      { key: "reschedule", target: "ap-d-reschedule", advance: { on: "click" } },
+      { key: "current", target: "ap-r-current", advance: { on: "next" } },
+      { key: "day", target: "ap-month", advance: { on: "click" } },
+      { key: "time", target: "ap-slots", advance: { on: "click" } },
+      { key: "confirm", target: "ap-r-confirm", advance: { on: "gone" } },
+    ],
+  },
+  {
+    id: "appointments.waitingRoom",
+    ns: "appointments",
+    key: "waitingRoom",
+    module: "appointments",
+    tab: "waiting",
+    perm: "edit",
+    minutes: 3,
+    articles: ["waiting-room"],
+    steps: [
+      // Below xl the four columns are tabs: the tab steps are skipped on wide screens, where every column shows.
+      { key: "tabExpected", route: "/appointments/waiting-room", target: "ap-w-tab-expected", advance: { on: "click" }, optional: true, waitMs: 1500 },
+      { key: "checkIn", route: "/appointments/waiting-room", target: "ap-w-checkin", advance: { on: "click" } },
+      { key: "pay", target: "ap-ci-pay", advance: { on: "click" } },
+      { key: "room", target: "ap-ci-room", advance: { on: "input" } },
+      { key: "confirm", target: "ap-ci-confirm", advance: { on: "gone" } },
+      { key: "tabWaiting", target: "ap-w-tab-waiting", advance: { on: "click" }, optional: true, waitMs: 1500 },
+      { key: "waiting", target: "ap-w-col-waiting", advance: { on: "next" } },
+      { key: "callIn", target: "ap-w-callin", advance: { on: "click" } },
+      { key: "tabWith", target: "ap-w-tab-withDoctor", advance: { on: "click" }, optional: true, waitMs: 1500 },
+      { key: "finish", target: "ap-w-finish", advance: { on: "click" } },
+      { key: "tabDone", target: "ap-w-tab-done", advance: { on: "click" }, optional: true, waitMs: 1500 },
+      { key: "collect", target: "ap-w-collect", advance: { on: "click" } },
+    ],
+  },
+  {
+    id: "appointments.homeVisit",
+    ns: "appointments",
+    key: "homeVisit",
+    module: "appointments",
+    perm: "create",
+    minutes: 4,
+    steps: [
+      { key: "open", route: "/appointments", target: "ap-new", advance: { on: "click" } },
+      { key: "search", target: "ap-n-search", advance: { on: "input" } },
+      { key: "pick", target: "ap-n-results", advance: { on: "click" } },
+      { key: "clinic", target: "ap-n-clinic", advance: { on: "input" } },
+      { key: "visit", target: "ap-n-visit", advance: { on: "click" } },
+      { key: "staff", target: "ap-n-doctor", advance: { on: "input" } },
+      { key: "service", target: "ap-n-service", advance: { on: "input" } },
+      { key: "address", target: "ap-n-address", advance: { on: "input" } },
+      { key: "phone", target: "ap-n-phone", advance: { on: "input" } },
+      { key: "access", target: "ap-n-access", advance: { on: "input" }, optional: true },
+      { key: "day", target: "ap-month", advance: { on: "click" } },
+      { key: "time", target: "ap-slots", advance: { on: "click" } },
+      { key: "book", target: "ap-n-book", advance: { on: "click" } },
+      { key: "result", target: "ap-fresh", advance: { on: "next" }, optional: true },
+    ],
+  },
+]

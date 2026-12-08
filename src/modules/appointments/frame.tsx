@@ -36,7 +36,7 @@ export function AppointmentsFrame({ onExport, children }: { onExport?: () => voi
             )}
             <IfCan module="appointments" action="create">
               <Button asChild>
-                <Link href="/appointments/new">
+                <Link data-flow="ap-new" href="/appointments/new">
                   <Icon name="calendar-add" size={24} />
                   {t("newAppointment")}
                 </Link>

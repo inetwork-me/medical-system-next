@@ -25,7 +25,7 @@ import {
 } from "../data"
 import { useHomeLine } from "../home-ui"
 import { useApptOverlay } from "../overlays"
-import { useAppointmentsOn } from "../store"
+import { useAppointmentsOn, useLastBooked } from "../store"
 import { Truncate } from "@/components/ds/truncate"
 
 /** 88px per hour (design · Day Board / Week Board). */
@@ -47,7 +47,7 @@ const LOOK: Record<ApptStatus | "break", { box: string; bar: string; sub: string
 }
 
 /** One appointment (or lunch break) on a board column: 3px status bar + time / name / reason. */
-function Block({ start, duration, name, reason, status, telehealth, home, label, onOpen }: {
+function Block({ start, duration, name, reason, status, telehealth, home, label, onOpen, fresh }: {
   start: number
   duration: number
   name: string
@@ -58,6 +58,8 @@ function Block({ start, duration, name, reason, status, telehealth, home, label,
   home?: string
   label?: string
   onOpen?: () => void
+  /** Booked or moved last in this session: ringed, and the guided flows point at it. */
+  fresh?: boolean
 }) {
   const t = useTranslations("appointments.calendar")
   const look = LOOK[status]
@@ -71,8 +73,10 @@ function Block({ start, duration, name, reason, status, telehealth, home, label,
       onClick={onOpen}
       role={label ? "listitem" : undefined}
       aria-label={label}
+      data-flow={fresh ? "ap-fresh" : status === "booked" || status === "confirmed" ? "ap-booked" : undefined}
       className={cn(
         "absolute inset-x-1 flex overflow-hidden rounded-lg text-start text-xs leading-4",
+        fresh && "ring-2 ring-primary",
         onOpen && "cursor-pointer outline-none hover:brightness-[0.97] focus-visible:ring-[3px] focus-visible:ring-ring/50",
         look.box
       )}
@@ -183,6 +187,7 @@ export function DayBoard({ date, doctors }: { date: string; doctors: DoctorId[] 
   const locale = useLocale()
   const text = useApptText()
   const list = useAppointmentsOn()(date)
+  const fresh = useLastBooked()
   const overlay = useApptOverlay()
   const today = date === TODAY
   // Staff outside the board (home care, every other clinic's doctors · v13.2) get a column only on days they have bookings.
@@ -222,6 +227,7 @@ export function DayBoard({ date, doctors }: { date: string; doctors: DoctorId[] 
                     home={text.home(a)}
                     label={text.label(a)}
                     onOpen={() => overlay.open("details", a)}
+                    fresh={a.id === fresh}
                   />
                 ))}
               {today && <NowLine />}
@@ -262,6 +268,7 @@ export function WeekBoard({ sunday, doctor }: { sunday: string; doctor: DoctorId
   const text = useApptText()
   const on = useAppointmentsOn()
   const overlay = useApptOverlay()
+  const fresh = useLastBooked()
   const days = weekDays(sunday)
   return (
     <BoardShell
@@ -307,6 +314,7 @@ export function WeekBoard({ sunday, doctor }: { sunday: string; doctor: DoctorId
                     home={text.home(a)}
                     label={text.label(a)}
                     onOpen={() => overlay.open("details", a)}
+                    fresh={a.id === fresh}
                   />
                 ))}
               {d === TODAY && <NowLine />}

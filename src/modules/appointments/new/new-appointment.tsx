@@ -300,7 +300,7 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
                   <Field label={t("service.clinic")} required>
                     {(p) => (
                       <Select value={clinic?.key} onValueChange={pickClinic}>
-                        <SelectTrigger {...p} className="w-full">
+                        <SelectTrigger {...p} data-flow="ap-n-clinic" className="w-full">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -320,7 +320,7 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
                   <Field label={home || !doctorsOnly ? th("staff") : t("service.doctor")} required>
                     {(p) => (
                       <Select value={doctor} onValueChange={(v) => pickDoctor(v as DoctorId)}>
-                        <SelectTrigger {...p} className="w-full">
+                        <SelectTrigger {...p} data-flow="ap-n-doctor" className="w-full">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -342,7 +342,7 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
                           setUrgent(false)
                         }}
                       >
-                        <SelectTrigger {...p} className="w-full">
+                        <SelectTrigger {...p} data-flow="ap-n-service" className="w-full">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -355,7 +355,7 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
                       </Select>
                     )}
                   </Field>
-                  <div className="flex flex-col gap-1.5">
+                  <div data-flow="ap-n-visit" className="flex flex-col gap-1.5">
                     <span className="text-xs font-medium" id="visit-type">
                       {t("service.visitType")}
                     </span>
@@ -378,7 +378,7 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
                     <Field label={th("address")} required error={tried ? errors.address : undefined}>
                       {(p) => (
                         <Select value={address?.id} onValueChange={setAddressId}>
-                          <SelectTrigger {...p} className="w-full">
+                          <SelectTrigger {...p} data-flow="ap-n-address" className="w-full">
                             <SelectValue placeholder={th("addressPlaceholder")} />
                           </SelectTrigger>
                           <SelectContent>
@@ -403,10 +403,10 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
                   {address && <AreaNote pin={address} />}
                   <div className="grid gap-4 @min-[30rem]/hv:grid-cols-2">
                     <Field label={th("phone")} required error={tried ? errors.phone : undefined}>
-                      <Input value={phone} onChange={(e) => setPhoneEdit({ id: patient?.id, v: e.target.value })} inputMode="tel" autoComplete="off" dir="ltr" className="rtl:text-right" />
+                      <Input data-flow="ap-n-phone" value={phone} onChange={(e) => setPhoneEdit({ id: patient?.id, v: e.target.value })} inputMode="tel" autoComplete="off" dir="ltr" className="rtl:text-right" />
                     </Field>
                     <Field label={th("access")}>
-                      <Input value={access} onChange={(e) => setAccessEdit({ id: address?.id, v: e.target.value })} placeholder={th("accessPlaceholder")} />
+                      <Input data-flow="ap-n-access" value={access} onChange={(e) => setAccessEdit({ id: address?.id, v: e.target.value })} placeholder={th("accessPlaceholder")} />
                     </Field>
                   </div>
                 </div>
@@ -461,7 +461,7 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
 
             {/* 4 · Reminders & notes */}
             <Step n={home ? 5 : 4} title={t("reminders.title")} text={t("reminders.text")}>
-              <div className="@container/rem flex flex-col gap-4">
+              <div data-flow="ap-n-reminders" className="@container/rem flex flex-col gap-4">
                 <div className="grid gap-4 @min-[30rem]/rem:grid-cols-2">
                   <SwitchCard label={t("reminders.sms")} hint={t("reminders.smsText")} checked={sms} onChange={setSms} />
                   <SwitchCard label={t("reminders.whatsapp")} hint={t("reminders.whatsappText")} checked={whatsapp} onChange={setWhatsapp} />
@@ -527,6 +527,7 @@ function PatientPicker({ value, onChange, error }: { value: Patient | null; onCh
             <Icon name="search-normal-1" size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
               {...p}
+              data-flow="ap-n-search"
               value={value ? bi(value.name, locale) : q}
               onChange={(e) => {
                 if (value) onChange(null)
@@ -544,7 +545,7 @@ function PatientPicker({ value, onChange, error }: { value: Patient | null; onCh
       ) : (
         q.trim().length >= 2 &&
         (results.length ? (
-          <ul aria-label={t("results")} className="flex flex-col gap-2">
+          <ul data-flow="ap-n-results" aria-label={t("results")} className="flex flex-col gap-2">
             {results.map((p) => (
               <li key={p.id}>
                 <PatientCard
@@ -620,7 +621,7 @@ export function MonthPicker({ date, onPick }: { date: string; onPick: (d: string
           <Icon name="arrow-right-1" size={20} />
         </Button>
       </div>
-      <div role="grid" className="grid grid-cols-7 gap-1 text-center text-xs">
+      <div data-flow="ap-month" role="grid" className="grid grid-cols-7 gap-1 text-center text-xs">
         {weekdays.map((w, i) => (
           <span key={i} role="columnheader" className="pb-1 text-muted-foreground">
             {w}
@@ -679,7 +680,7 @@ export function Slots({
     { title: t("afternoon"), list: slots.filter((s) => s.start >= 12 * 60) },
   ].filter((g) => g.list.length)
   return (
-    <div className="flex flex-col gap-2" role="radiogroup" aria-label={label} aria-invalid={!!error || undefined}>
+    <div data-flow="ap-slots" className="flex flex-col gap-2" role="radiogroup" aria-label={label} aria-invalid={!!error || undefined}>
       {groups.map((g) => (
         <React.Fragment key={g.title}>
           <span className="text-sm font-medium">{g.title}</span>
@@ -744,7 +745,7 @@ function Summary({ rows, conflict, outside, onBook }: { rows: [string, string][]
           {outside}
         </p>
       )}
-      <Button className="h-10 w-full" onClick={onBook} disabled={conflict || !!outside}>
+      <Button data-flow="ap-n-book" className="h-10 w-full" onClick={onBook} disabled={conflict || !!outside}>
         <Icon name="tick-circle" size={20} />
         {t("book")}
       </Button>

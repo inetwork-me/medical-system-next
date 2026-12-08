@@ -52,7 +52,7 @@ export function WaitingRoom() {
       <Kpis list={list} className="md:hidden xl:grid" />
       <div className="hidden items-start gap-4 xl:grid xl:grid-cols-4">
         {COLS.map((c) => (
-          <section key={c} aria-label={t(`columns.${c}`)} className="flex flex-col gap-2.5 rounded-xl bg-muted p-3">
+          <section key={c} data-flow={`ap-w-col-${c}`} aria-label={t(`columns.${c}`)} className="flex flex-col gap-2.5 rounded-xl bg-muted p-3">
             <header className="flex items-center gap-2">
               <h2 className="min-w-0 flex-1 text-sm font-medium">{t(`columns.${c}`)}</h2>
               <StatusBadge tone={TONE[c]}>{cols[c].length}</StatusBadge>
@@ -68,6 +68,7 @@ export function WaitingRoom() {
             <button
               key={c}
               type="button"
+              data-flow={`ap-w-tab-${c}`}
               role="tab"
               aria-selected={tab === c}
               onClick={() => setTab(c)}
@@ -81,7 +82,7 @@ export function WaitingRoom() {
             </button>
           ))}
         </div>
-        <div role="tabpanel" aria-label={t(`columns.${tab}`)} className="flex flex-col gap-4">
+        <div role="tabpanel" data-flow={`ap-w-col-${tab}`} aria-label={t(`columns.${tab}`)} className="flex flex-col gap-4">
           <Cards key={tab} col={tab} items={cols[tab]} />
         </div>
         <p className="text-xs text-muted-foreground">{t("summary", { avg: 12, max: longest })}</p>
@@ -162,22 +163,23 @@ function Card({ col, a }: { col: Col; a: LiveAppointment }) {
         )}
         <span className="flex-1" />
         {col === "expected" && (
-          <Button size="sm" onClick={() => overlay.open("checkIn", a)}>
+          <Button data-flow="ap-w-checkin" size="sm" onClick={() => overlay.open("checkIn", a)}>
             {tw("checkIn")}
           </Button>
         )}
         {col === "waiting" && (
-          <Button size="sm" onClick={() => move("withDoctor", t("list.toast.calledIn"), t("list.toast.calledInText", vars))}>
+          <Button data-flow="ap-w-callin" size="sm" onClick={() => move("withDoctor", t("list.toast.calledIn"), t("list.toast.calledInText", vars))}>
             {tw("callIn")}
           </Button>
         )}
         {col === "withDoctor" && (
-          <Button size="sm" variant="outline" onClick={() => move("completed", t("list.toast.finished"), tw("finishedText", vars))}>
+          <Button data-flow="ap-w-finish" size="sm" variant="outline" onClick={() => move("completed", t("list.toast.finished"), tw("finishedText", vars))}>
             {tw("finish")}
           </Button>
         )}
         {col === "done" && (
           <Button
+            data-flow="ap-w-collect"
             size="sm"
             variant="outline"
             onClick={() => {

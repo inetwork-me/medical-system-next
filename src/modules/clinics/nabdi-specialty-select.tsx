@@ -77,6 +77,7 @@ export function NabdiSpecialtySelect({
       aria-controls={listId}
       aria-haspopup="listbox"
       {...control}
+      data-placeholder={shown ? undefined : ""}
       onClick={mobile ? () => setOpen(true) : undefined}
       className="flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-card px-3 text-start text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 data-[state=open]:border-ring"
     >

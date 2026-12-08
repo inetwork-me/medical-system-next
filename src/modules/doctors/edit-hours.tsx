@@ -197,6 +197,7 @@ export function HoursEditorBody({
               }
             : undefined
         }
+        data-flow={`dr-h-${k}`}
         aria-label={t(k === "from" ? "start" : "end", { day: th(`days.${w}`) })}
         aria-invalid={invalid || undefined}
         className="w-full tabular-nums @xl/eh:w-26"
@@ -223,16 +224,20 @@ export function HoursEditorBody({
       {/* Tools: Applies from · Copy Sunday */}
       <div className="flex flex-col gap-2 @xl/eh:flex-row @xl/eh:items-end @xl/eh:gap-3">
         <Field label={t("appliesFrom")} required error={appliesError} className="min-w-0 flex-1">
-          {(p) => <DatePicker {...p} value={e.applies ? fromIso(e.applies) : undefined} onChange={(v) => e.setApplies(v ? isoOf(v) : "")} placeholder="dd/mm/yyyy" />}
+          {(p) => (
+            <div data-flow="dr-h-applies">
+              <DatePicker {...p} value={e.applies ? fromIso(e.applies) : undefined} onChange={(v) => e.setApplies(v ? isoOf(v) : "")} placeholder="dd/mm/yyyy" />
+            </div>
+          )}
         </Field>
-        <Button variant="outline" onClick={e.copySunday} className="self-start @xl/eh:self-end">
+        <Button data-flow="dr-h-copy" variant="outline" onClick={e.copySunday} className="self-start @xl/eh:self-end">
           <Icon name="copy" size={24} />
           {t("copy")}
         </Button>
       </div>
 
       {/* Days panel */}
-      <div className="overflow-hidden rounded-[10px] border bg-card">
+      <div data-flow="dr-h-days" className="overflow-hidden rounded-[10px] border bg-card">
         <ul className="divide-y @xl/eh:max-h-122 @xl/eh:overflow-y-auto">
           {WEEKDAYS.map((w) => {
             const shifts = e.week[w]
@@ -327,7 +332,7 @@ export function HoursEditorBody({
       )}
 
       {/* Summary */}
-      <p className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums" aria-live="polite">
+      <p data-flow="dr-h-summary" className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums" aria-live="polite">
         <Icon name="clock" size={16} className="shrink-0" />
         {t("summary", { h: fmtH(e.h), d: e.workdays, old: fmtH(e.was) })}
       </p>
@@ -405,7 +410,7 @@ export function EditHoursDialog({ doctor, onOpenChange }: { doctor: Doctor; onOp
         </Button>
       }
       primary={
-        <Button onClick={save} disabled={invalid}>
+        <Button data-flow="dr-h-save" onClick={save} disabled={invalid}>
           {t("save")}
         </Button>
       }

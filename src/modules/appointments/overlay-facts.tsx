@@ -68,9 +68,9 @@ export function useFacts(a: LiveAppointment) {
 }
 
 /** Muted key/value list (design: Details 10px radius, 12/16 rows, border between). */
-export function KV({ rows }: { rows: [string, React.ReactNode][] }) {
+export function KV({ rows, flow }: { rows: [string, React.ReactNode][]; flow?: string }) {
   return (
-    <dl className="flex flex-col divide-y overflow-hidden rounded-lg bg-muted text-xs">
+    <dl data-flow={flow} className="flex flex-col divide-y overflow-hidden rounded-lg bg-muted text-xs">
       {rows.map(([k, v]) => (
         <div key={k} className="flex items-center gap-2 px-3 py-[9px]">
           <dt className="min-w-0 flex-1 text-muted-foreground">{k}</dt>

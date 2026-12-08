@@ -145,7 +145,7 @@ function DetailsSheet({ a, open: isOpen, onOpenChange, onAction }: { a: LiveAppo
       </Button>
     ) : null
   const reschedule = (open(a) || a.status === "arrived") && (
-    <Button variant="outline" onClick={() => onAction("reschedule")}>
+    <Button data-flow="ap-d-reschedule" variant="outline" onClick={() => onAction("reschedule")}>
       <Icon name="calendar-2" size={24} />
       {t("details.reschedule")}
     </Button>
@@ -310,7 +310,7 @@ function CheckInDialog({ a, onOpenChange }: { a: LiveAppointment; onOpenChange: 
         </Button>
       }
       primary={
-        <Button onClick={confirm}>
+        <Button data-flow="ap-ci-confirm" onClick={confirm}>
           <Icon name="tick-circle" size={24} />
           {t("checkIn.confirm")}
         </Button>
@@ -320,7 +320,7 @@ function CheckInDialog({ a, onOpenChange }: { a: LiveAppointment; onOpenChange: 
       {f.plan ? check("insurance", t("checkIn.insurance", { plan: f.plan })) : <p className="text-sm text-muted-foreground">{t("checkIn.noInsurance")}</p>}
       {check("contact", t("checkIn.contact"))}
       <KV rows={[[t("checkIn.copay"), tf("feeValue", { n: f.plan ? COPAY : (servicesFor(a.doctor).find((s) => s.name.en === a.reason?.en)?.fee ?? 300) })]]} />
-      <RadioGroup value={pay} onValueChange={(v) => setPay(v as typeof pay)} className="gap-2" aria-label={t("checkIn.payLabel")}>
+      <RadioGroup data-flow="ap-ci-pay" value={pay} onValueChange={(v) => setPay(v as typeof pay)} className="gap-2" aria-label={t("checkIn.payLabel")}>
         {(["mada", "cash", "later"] as const).map((k) => (
           <RadioOption key={k} value={k} title={t(`checkIn.pay.${k}`)} />
         ))}
@@ -328,7 +328,7 @@ function CheckInDialog({ a, onOpenChange }: { a: LiveAppointment; onOpenChange: 
       <Field label={t("checkIn.room")}>
         {(p) => (
           <Select value={room} onValueChange={setRoom}>
-            <SelectTrigger {...p} className="w-full">
+            <SelectTrigger {...p} data-flow="ap-ci-room" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -515,13 +515,14 @@ function RescheduleDialog({ a, onOpenChange }: { a: LiveAppointment; onOpenChang
         </Button>
       }
       primary={
-        <Button onClick={confirm}>
+        <Button data-flow="ap-r-confirm" onClick={confirm}>
           <Icon name="tick-circle" size={24} />
           {t("reschedule.confirm")}
         </Button>
       }
     >
       <KV
+        flow="ap-r-current"
         rows={[
           [t("reschedule.current"), `${f.when} · ${f.time}`],
           [t("reschedule.clinic"), t("cancelAppt.clinicValue", { clinic: f.clinic, doctor: f.doctor })],

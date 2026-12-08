@@ -163,7 +163,7 @@ export function PatientsList() {
           </Button>
         </div>
         {chips.map((c) => (
-          <FilterChip key={c.key} selected={query.chip === c.key} count={n(chipCount(c.key))} onClick={() => update({ chip: c.key })}>
+          <FilterChip key={c.key} data-flow={`pt-chip-${c.key}`} selected={query.chip === c.key} count={n(chipCount(c.key))} onClick={() => update({ chip: c.key })}>
             {c.short ? (
               <>
                 <span className="md:hidden">{c.short}</span>
@@ -213,7 +213,7 @@ export function PatientsList() {
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-4">
-                    <Checkbox checked={sel.pageState(pageIds)} onCheckedChange={(v) => sel.togglePage(pageIds, v === true)} aria-label={t("selectAll")} />
+                    <Checkbox data-flow="pt-check-all" checked={sel.pageState(pageIds)} onCheckedChange={(v) => sel.togglePage(pageIds, v === true)} aria-label={t("selectAll")} />
                   </TableHead>
                   <TableHead className="xl:w-58.5">{t("columns.patient")}</TableHead>
                   <TableHead className="hidden w-30 xl:table-cell">{t("columns.phone")}</TableHead>
@@ -226,7 +226,7 @@ export function PatientsList() {
                   </TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody>
+              <TableBody data-flow="pt-rows">
                 {pageRows.map((p) => (
                   <PatientRow key={p.id} p={p} selected={sel.has(p.id)} onSelect={(on) => sel.toggle(p.id, on)} onView={() => update({ patient: p.id })} />
                 ))}
@@ -294,7 +294,7 @@ function PatientRow({ p, selected, onSelect, onView }: { p: Patient; selected: b
   return (
     <TableRow data-state={selected ? "selected" : undefined} aria-selected={selected} className="[tbody_&]:h-15 data-[state=selected]:bg-accent">
       <TableCell>
-        <Checkbox checked={selected} onCheckedChange={(v) => onSelect(v === true)} aria-label={t("selectRow", { name: r.name })} />
+        <Checkbox data-flow="pt-row-check" checked={selected} onCheckedChange={(v) => onSelect(v === true)} aria-label={t("selectRow", { name: r.name })} />
       </TableCell>
       <TableCell className="min-w-48 xl:max-w-0">
         <div className="flex items-center gap-3">
@@ -321,7 +321,7 @@ function PatientRow({ p, selected, onSelect, onView }: { p: Patient; selected: b
       <TableCell className="hidden font-medium xl:table-cell">{p.visits}</TableCell>
       <TableCell>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon-sm" onClick={onView} aria-label={t("viewPatient", { name: r.name })}>
+          <Button data-flow="pt-row-view" variant="ghost" size="icon-sm" onClick={onView} aria-label={t("viewPatient", { name: r.name })}>
             <Icon name="eye" size={20} />
           </Button>
           <RowActions patient={p} />

@@ -47,7 +47,7 @@ export function F({
   const { error } = useFormCtx()
   const err = error(k)
   return (
-    <div id={`field-${k}`} className={cn("scroll-mt-24", wide && "@min-[30rem]/sec:col-span-2")}>
+    <div id={`field-${k}`} data-flow={`pt-f-${k}`} className={cn("scroll-mt-24", wide && "@min-[30rem]/sec:col-span-2")}>
       <Field label={t(`fields.${k}`)} required={required} helper={helper} error={err && t(`errors.${err}`)}>
         {children}
       </Field>
@@ -183,7 +183,7 @@ export function CheckRow({ k, wide }: { k: "sameWhatsapp" | "noAllergies" | "con
   const { form, set, error } = useFormCtx()
   const err = error(k)
   return (
-    <div id={`field-${k}`} className={cn("flex flex-col gap-1", wide && "@min-[30rem]/sec:col-span-2")}>
+    <div id={`field-${k}`} data-flow={`pt-f-${k}`} className={cn("flex flex-col gap-1", wide && "@min-[30rem]/sec:col-span-2")}>
       <label className="flex cursor-pointer items-center gap-2 text-sm">
         <Checkbox checked={!!form[k]} onCheckedChange={(v) => set(k, v === true)} aria-invalid={err ? true : undefined} />
         {t(`fields.${k}`)}

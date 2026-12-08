@@ -711,6 +711,7 @@
     "affectedSettingsTitle": "Some booked visits are affected",
     "affectedSettingsText": "Keep each visit as it is or move it to a free time.",
     "settingsSaved": "Booking settings saved",
+    "planSummary": "{moved} moved · {cancelled} cancelled · {kept} kept",
     "movedKept": "{moved} moved · {kept} kept",
     "refusal": {
       "not_in_list": "Pick a value from the list.",

@@ -25,8 +25,10 @@ import { Widget } from "@/components/ds/widget"
 import { Unavailable } from "@/components/auth/parts"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { AffectedBookingsDialog, useAffectedFlow, type LoadSlots } from "../affected-bookings"
+import { useAffectedFlow, type LoadSlots } from "../affected-bookings"
+import { AffectedBookingsDialog } from "../affected-plan"
 import { LiveHoursDialog } from "../live-hours"
+import { usePlanOutcome } from "../plan-outcome"
 import { useSignedInPermission } from "../permissions"
 import { WEEKDAYS, type DoctorBooking, type Shift, type Weekday } from "../data"
 import { useDoctorText } from "../text"
@@ -144,6 +146,7 @@ function LiveHours({ id, data, refresh, className }: Props) {
   const canEdit = useSignedInPermission(["doctors.edit", "doctors.edit.own"])
   const writeError = useWriteError()
   const flow = useAffectedFlow()
+  const outcome = usePlanOutcome(id, refresh)
   const [editing, setEditing] = React.useState(false)
   const [pending, setPending] = React.useState<Weekday | null>(null)
   const [dayOf, setDayOf] = React.useState<{ day: Weekday; on: boolean } | null>(null)
@@ -161,8 +164,9 @@ function LiveHours({ id, data, refresh, className }: Props) {
     setDayOf({ day, on })
     const name = t(`days.${day}`)
     const err = await flow.start(async (d) => {
-      await toggleDoctorDay(id, day, on, d)
+      const done = await toggleDoctorDay(id, day, on, d)
       await refresh()
+      outcome.report(done.data)
       toast.success(on ? t("dayOn", { day: name }) : t("dayOff", { day: name }), { description: on ? t("dayOnText", { day: name }) : t("dayOffText", { day: name }) })
     })
     setPending(null)
@@ -184,10 +188,13 @@ function LiveHours({ id, data, refresh, className }: Props) {
       pending={pending}
       className={className}
     >
-      {editing && <LiveHoursDialog id={id} data={data} refresh={refresh} onOpenChange={(o) => !o && setEditing(false)} />}
+      {editing && <LiveHoursDialog id={id} data={data} refresh={refresh} onOpenChange={(o) => !o && setEditing(false)} onResult={outcome.report} />}
+      {outcome.node}
       {flow.list && dayOf && (
         <AffectedBookingsDialog
           list={flow.list}
+          candidates={flow.candidates}
+          clinic={clinic}
           title={ts("affectedDayTitle", { day: t(`days.${dayOf.day}`) })}
           description={ts("affectedDayText", { day: t(`days.${dayOf.day}`) })}
           busy={flow.busy}
@@ -208,13 +215,15 @@ function LiveSettings({ id, data, refresh, className }: Props) {
   const canEdit = useSignedInPermission(["doctors.edit", "doctors.edit.own"])
   const writeError = useWriteError()
   const flow = useAffectedFlow()
+  const outcome = usePlanOutcome(id, refresh)
+  const { b } = useDoctorText()
   const [draft, setDraft] = React.useState<Partial<DoctorBooking>>({})
   const [refused, setRefused] = React.useState<string | null>(null)
   const loadSlots = useSlotLoader(id)
   const bk = data.booking
-  const booking: DoctorBooking = {
+  const booking: Omit<DoctorBooking, "maxPerDay"> & { maxPerDay: number | null } = {
     visitMin: "visitMin" in draft ? (draft.visitMin ?? null) : bk.visit_min,
-    maxPerDay: draft.maxPerDay ?? bk.max_per_day ?? 20,
+    maxPerDay: draft.maxPerDay ?? bk.max_per_day,
     online: draft.online ?? bk.online,
     acceptsNew: draft.acceptsNew ?? bk.accepts_new,
     telehealth: draft.telehealth ?? bk.telehealth,
@@ -234,7 +243,11 @@ function LiveSettings({ id, data, refresh, className }: Props) {
       const r = await saveBookingSettings(id, body, d)
       await refresh()
       setDraft({})
-      toast.success(ts("settingsSaved"), r.data.moved || r.data.kept ? { description: ts("movedKept", { moved: r.data.moved ?? 0, kept: r.data.kept ?? 0 }) } : undefined)
+      outcome.report(r.data)
+      toast.success(
+        ts("settingsSaved"),
+        r.data.cancelled ? { description: ts("planSummary", { moved: r.data.moved ?? 0, cancelled: r.data.cancelled, kept: r.data.kept ?? 0 }) } : r.data.moved || r.data.kept ? { description: ts("movedKept", { moved: r.data.moved ?? 0, kept: r.data.kept ?? 0 }) } : undefined
+      )
     })
     if (err) {
       setDraft({})
@@ -268,6 +281,8 @@ function LiveSettings({ id, data, refresh, className }: Props) {
       {flow.list && (
         <AffectedBookingsDialog
           list={flow.list}
+          candidates={flow.candidates}
+          clinic={data.doctor.clinic ? b({ en: data.doctor.clinic.name_en, ar: data.doctor.clinic.name_ar }) : ""}
           title={ts("affectedSettingsTitle")}
           description={ts("affectedSettingsText")}
           busy={flow.busy}
@@ -277,6 +292,7 @@ function LiveSettings({ id, data, refresh, className }: Props) {
           onCancel={closeFlow}
         />
       )}
+      {outcome.node}
     </>
   )
 }

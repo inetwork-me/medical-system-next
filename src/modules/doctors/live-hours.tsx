@@ -3,12 +3,13 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { ApiError, getMoveSlots, previewDoctorHours, saveDoctorHours, type ApiHoursPreview, type ApiDoctorSchedule, type HoursInput } from "@/lib/api"
+import { AFFECTED_MANY, ApiError, getMoveSlots, previewDoctorHours, saveDoctorHours, type ApiCandidate, type ApiHoursPreview, type ApiDoctorSchedule, type ApiWriteResult, type HoursInput } from "@/lib/api"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { Spinner } from "@/components/ds/spinner"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
-import { AffectedBookings, useAffectedState, type LoadSlots } from "./affected-bookings"
+import { type LoadSlots } from "./affected-bookings"
+import { AffectedSection, useAffectedDecisions } from "./affected-plan"
 import { WEEKDAYS, type Weekday } from "./data"
 import { HoursEditorBody, useHoursEditor, type EditorDoctor, type HoursEditor, type HoursError } from "./edit-hours"
 import { todayIso, useWriteError } from "./schedule-shared"
@@ -31,7 +32,7 @@ const fmtH = (h: number) => (Number.isInteger(h) ? String(h) : h.toFixed(1))
  * waits until each of those has been kept or moved, then stores the new hours from "Applies from" (earlier dates keep the
  * old hours).
  */
-export function LiveHoursDialog({ id, data, refresh, onOpenChange }: { id: string; data: ApiDoctorSchedule; refresh: () => Promise<void>; onOpenChange: (o: boolean) => void }) {
+export function LiveHoursDialog({ id, data, refresh, onOpenChange, onResult }: { id: string; data: ApiDoctorSchedule; refresh: () => Promise<void>; onOpenChange: (o: boolean) => void; onResult: (r: ApiWriteResult) => void }) {
   const t = useTranslations("doctors.editHours")
   const { b, dates, locale } = useDoctorText()
   const writeError = useWriteError()
@@ -96,7 +97,24 @@ export function LiveHoursDialog({ id, data, refresh, onOpenChange }: { id: strin
   }, [e.errors, e.week, preview, b])
 
   const affected = preview?.affected ?? null
-  const state = useAffectedState(affected && affected.total > 0 ? affected : null)
+
+  // More than 5 bookings: the colleagues who could take them come with a second check (the first one stays fast).
+  const [found, setFound] = React.useState<{ key: string; list: ApiCandidate[] } | null>(null)
+  const many = !!affected && affected.total > AFFECTED_MANY && answer?.key === key
+  React.useEffect(() => {
+    if (!many || !e.applies) return
+    const ctl = new AbortController()
+    previewDoctorHours(id, JSON.parse(key) as HoursInput, ctl.signal, true)
+      .then((r) => setFound({ key, list: r.data.candidates ?? [] }))
+      .catch((err) => {
+        if (err instanceof DOMException && err.name === "AbortError") return
+        setFound({ key, list: [] })
+      })
+    return () => ctl.abort()
+  }, [id, key, many, e.applies])
+  const candidates = found?.key === key ? found.list : null
+  const decided = useAffectedDecisions(affected && affected.total > 0 ? affected : null, candidates)
+  const clinicName = data.doctor.clinic ? b({ en: data.doctor.clinic.name_en, ar: data.doctor.clinic.name_ar }) : ""
   const loadSlots = React.useCallback<LoadSlots>(
     async (date, booking, signal) => {
       const { week } = JSON.parse(key) as HoursInput
@@ -107,7 +125,7 @@ export function LiveHoursDialog({ id, data, refresh, onOpenChange }: { id: strin
 
   const appliesError = !e.applies ? t("required") : e.applies < today ? t("past") : undefined
   const invalid = Object.keys(errors).length > 0 || !!appliesError || (preview ? !preview.valid : false)
-  const needsChoice = !!affected && affected.total > 0 && !state.complete
+  const needsChoice = !!affected && affected.total > 0 && !decided.ready
   const [saving, setSaving] = React.useState(false)
   const [failure, setFailure] = React.useState<string | null>(null)
 
@@ -124,9 +142,10 @@ export function LiveHoursDialog({ id, data, refresh, onOpenChange }: { id: strin
     setSaving(true)
     setFailure(null)
     try {
-      await saveDoctorHours(id, JSON.parse(key) as HoursInput, state.decisions)
+      const saved = await saveDoctorHours(id, JSON.parse(key) as HoursInput, decided.decisions)
       await refresh()
       onOpenChange(false)
+      onResult(saved.data)
       toast.success(t("saved"), { description: ltr(t("savedText", { date: dayLabel(e.applies), h: fmtH(hours?.total ?? e.h) })) })
     } catch (err) {
       const apiErr = err instanceof ApiError ? err : new ApiError(0, "network")
@@ -172,7 +191,7 @@ export function LiveHoursDialog({ id, data, refresh, onOpenChange }: { id: strin
             x.kind === "order" ? t("errOrder") : x.kind === "overlap" ? t("errOverlap") : x.kind === "room_unknown" ? t("errRoomUnknown") : t("errRoom", { room: x.room ?? "", doctor: x.doctor ?? "" })
           }
           conflictNote={conflictNote}
-          reassign={affected && affected.total > 0 ? <AffectedBookings list={affected} state={state} loadSlots={loadSlots} /> : undefined}
+          reassign={affected && affected.total > 0 ? <AffectedSection list={affected} candidates={candidates} clinic={clinicName} decided={decided} loadSlots={loadSlots} /> : undefined}
         />
         {checkFailed && (
           <p role="alert" className="rounded-[10px] bg-destructive/10 p-3 text-xs text-destructive">

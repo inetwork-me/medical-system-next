@@ -1,5 +1,5 @@
 import { api } from "./client.ts"
-import type { AffectedDecisions } from "./doctor-schedule.ts"
+import type { AffectedDecisions, ApiWriteResult } from "./doctor-schedule.ts"
 
 /** Doctors > Leave & cover (DOC-04): shapes and calls of /api/doctors/leaves (docs/api/doctor-leave.md in the API repo). */
 export type ApiLeaveType = "annual" | "sick" | "conference" | "training" | "day_off"
@@ -59,10 +59,10 @@ export const listAwayLeaves = (from: string, to: string, signal?: AbortSignal) =
 
 /** Leave saved approved answers 422 `affected_bookings` with the list until each booking inside it has a choice (D27, D57). */
 export const createLeave = (input: NewLeaveInput, d: AffectedDecisions = {}) =>
-  api.post<{ data: ApiLeaveRequest & { moved?: number; kept?: number } }>("/api/doctors/leaves", { ...input, ...d })
+  api.post<{ data: ApiLeaveRequest & ApiWriteResult }>("/api/doctors/leaves", { ...input, ...d })
 
 export const approveLeave = (id: number, note: string, d: AffectedDecisions = {}) =>
-  api.post<{ data: { id: number; status: "approved"; moved: number; kept: number } }>(`/api/doctors/leaves/${id}/approve`, { note: note.trim() || undefined, ...d })
+  api.post<{ data: { id: number; status: "approved" } & ApiWriteResult }>(`/api/doctors/leaves/${id}/approve`, { note: note.trim() || undefined, ...d })
 
 /** Decline a pending request; `undo` puts a declined one back to pending. */
 export const declineLeave = (id: number, undo = false) => api.post<{ data: { id: number; status: "declined" | "pending" } }>(`/api/doctors/leaves/${id}/decline`, { undo })

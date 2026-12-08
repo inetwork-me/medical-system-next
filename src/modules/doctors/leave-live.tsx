@@ -32,8 +32,11 @@ import {
   type ApiLeavePreview,
   type ApiLeaveRequest,
   type ApiLeaveType,
+  type ApiWriteResult,
 } from "@/lib/api"
-import { AffectedBookingsDialog, useAffectedFlow, type LoadSlots } from "./affected-bookings"
+import { useAffectedFlow, type LoadSlots } from "./affected-bookings"
+import { AffectedBookingsDialog } from "./affected-plan"
+import { usePlanOutcome } from "./plan-outcome"
 import { DoctorsFrame } from "./frame"
 import { doctorHref } from "./href"
 import { awayRows } from "./leave-week"
@@ -87,6 +90,7 @@ export function LiveLeaveBoard() {
   const { canRequest, canApprove } = useLeaveRights()
   const [reviewing, setReviewing] = React.useState<ApiLeaveRequest | null>(null)
   const [adding, setAdding] = React.useState(false)
+  const [outcome, setOutcome] = React.useState<Outcome | null>(null)
   const [busy, setBusy] = React.useState<number | null>(null)
   const rows = React.useMemo(() => awayRows(src.away, src.week), [src.away, src.week])
   const first = src.week[0]
@@ -280,10 +284,28 @@ export function LiveLeaveBoard() {
         )}
       </Widget>
 
-      {reviewing && <LiveReviewDialog leave={reviewing} src={src} onOpenChange={(o) => !o && setReviewing(null)} />}
-      {adding && <LiveRequestDialog src={src} onOpenChange={setAdding} />}
+      {reviewing && <LiveReviewDialog leave={reviewing} src={src} onOpenChange={(o) => !o && setReviewing(null)} onOutcome={setOutcome} />}
+      {adding && <LiveRequestDialog src={src} onOpenChange={setAdding} onOutcome={setOutcome} />}
+      {outcome && <PlanOutcome key={outcome.key} outcome={outcome} reload={src.reload} onDone={() => setOutcome(null)} />}
     </DoctorsFrame>
   )
+}
+
+/** What a plan for a long list did, kept above the dialogs so it stays open after they close. */
+type Outcome = { key: number; doctorId: number; result: ApiWriteResult }
+
+function PlanOutcome({ outcome, reload, onDone }: { outcome: Outcome; reload: () => void; onDone: () => void }) {
+  const refresh = React.useCallback(async () => reload(), [reload])
+  const { report, node } = usePlanOutcome(String(outcome.doctorId), refresh)
+  const reported = React.useRef(false)
+  React.useEffect(() => {
+    if (reported.current) return
+    reported.current = true
+    const r = outcome.result
+    if (!r.plan_run && !(r.unplaced && r.unplaced.total > 0)) onDone()
+    else report(r)
+  }, [outcome, report, onDone])
+  return node
 }
 
 /** The free times a booking can move to on a day (the slots engine through the doctor's move-slots call). */
@@ -295,7 +317,7 @@ function useMoveSlots(doctorId: number): LoadSlots {
  * Overlay · Review leave (desktop dialog, mobile sheet): Doctor · Leave · Balance after · Cover, an info note, and a note to the doctor.
  * Approve saves the leave with the note; a failed approve keeps the dialog open. Moving the bookings is not connected yet (D49).
  */
-function LiveReviewDialog({ leave: l, src, onOpenChange }: { leave: ApiLeaveRequest; src: LeaveBoardSource; onOpenChange: (o: boolean) => void }) {
+function LiveReviewDialog({ leave: l, src, onOpenChange, onOutcome }: { leave: ApiLeaveRequest; src: LeaveBoardSource; onOpenChange: (o: boolean) => void; onOutcome: (o: Outcome) => void }) {
   const t = useTranslations("doctors.review")
   const tl = useTranslations("doctors.leave")
   const na = useTranslations("common.availability")
@@ -322,7 +344,8 @@ function LiveReviewDialog({ leave: l, src, onOpenChange }: { leave: ApiLeaveRequ
   // The bookings inside the leave are kept or moved before it is approved (D27, D57): the API answers with the list first.
   const approve = async () => {
     const err = await flow.start(async (d) => {
-      await approveLeave(l.id, note, d)
+      const done = await approveLeave(l.id, note, d)
+      onOutcome({ key: Date.now(), doctorId: l.doctor.id, result: done.data })
       src.drop(l.id)
       onOpenChange(false)
       toast.success(t("approved"))
@@ -376,6 +399,8 @@ function LiveReviewDialog({ leave: l, src, onOpenChange }: { leave: ApiLeaveRequ
       {flow.list && (
         <AffectedBookingsDialog
           list={flow.list}
+          candidates={flow.candidates}
+          clinic={clinic}
           title={t("affectedTitle")}
           description={t("affectedText")}
           busy={flow.busy}
@@ -394,7 +419,7 @@ function LiveReviewDialog({ leave: l, src, onOpenChange }: { leave: ApiLeaveRequ
  * visits and the annual days left; the Move bookings block; text patients. Choosing a cover doctor is not connected yet, so the block
  * says so (D49). A person who may approve saves the leave approved (D93), so the toast says which it was.
  */
-function LiveRequestDialog({ src, onOpenChange }: { src: LeaveBoardSource; onOpenChange: (o: boolean) => void }) {
+function LiveRequestDialog({ src, onOpenChange, onOutcome }: { src: LeaveBoardSource; onOpenChange: (o: boolean) => void; onOutcome: (o: Outcome) => void }) {
   const t = useTranslations("doctors.request")
   const tr = useTranslations("doctors.review")
   const tl = useTranslations("doctors.leave")
@@ -464,6 +489,7 @@ function LiveRequestDialog({ src, onOpenChange }: { src: LeaveBoardSource; onOpe
     const err = await flow.start(async (d) => {
       const done = await createLeave({ doctor_id: doctor.id, type, from: a, to: z, move: choice === "spread" ? "spread" : "cancel", text_patients: text }, d)
       onOpenChange(false)
+      onOutcome({ key: Date.now(), doctorId: doctor.id, result: done.data })
       if (done.data.status === "approved") toast.success(tr("approved"))
       else {
         const range = a === z ? dates.dayMonth(a) : dates.dayRange(a, z).replace(" – ", "–").replace(/ \d{4}$/, "")
@@ -575,6 +601,8 @@ function LiveRequestDialog({ src, onOpenChange }: { src: LeaveBoardSource; onOpe
       {flow.list && (
         <AffectedBookingsDialog
           list={flow.list}
+          candidates={flow.candidates}
+          clinic={clinic}
           title={tr("affectedTitle")}
           description={tr("affectedText")}
           busy={flow.busy}

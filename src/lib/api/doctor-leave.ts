@@ -70,3 +70,25 @@ export const declineLeave = (id: number, undo = false) => api.post<{ data: { id:
 
 export const getLeavePreview = (doctorId: number, from: string, to: string, signal?: AbortSignal) =>
   api.get<{ data: ApiLeavePreview }>(`/api/doctors/${doctorId}/cover-candidates`, { query: { from, to }, signal })
+
+/** The Leave card of a doctor's page: this year's annual balance and the leave that has not ended (approved or waiting). */
+export type ApiLeaveCard = {
+  year: number
+  total: number
+  used: number
+  left: number
+  /** Whether the signed-in user may request leave for this doctor. */
+  can_request: boolean
+  upcoming: {
+    id: number
+    type: ApiLeaveType
+    status: "approved" | "pending"
+    from: string
+    to: string
+    days: number
+    cover: { id: number; name_en: string; name_ar: string } | null
+    place: string | null
+  }[]
+}
+
+export const getLeaveCard = (doctorId: number, signal?: AbortSignal) => api.get<{ data: ApiLeaveCard }>(`/api/doctors/${doctorId}/leave-card`, { signal })

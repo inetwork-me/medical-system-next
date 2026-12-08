@@ -119,6 +119,7 @@ function PatientPicker({ value, onPick, invalid, id }: { value: PatientKey | nul
       <PopoverTrigger asChild>
         <button
           id={id}
+          data-flow="bl-ni-patient"
           type="button"
           role="combobox"
           aria-expanded={open}
@@ -143,7 +144,7 @@ function PatientPicker({ value, onPick, invalid, id }: { value: PatientKey | nul
           <CommandInput placeholder={t("patientSearch")} />
           <CommandList>
             <CommandEmpty>{t("patientEmpty")}</CommandEmpty>
-            <CommandGroup>
+            <CommandGroup data-flow="bl-ni-patients">
               {(Object.keys(PATIENTS) as PatientKey[]).map((k) => (
                 <CommandItem
                   key={k}
@@ -175,6 +176,7 @@ function AddService({ onAdd, invalid }: { onAdd: (code: string) => void; invalid
       <PopoverTrigger asChild>
         <button
           type="button"
+          data-flow="bl-ni-add-service"
           data-invalid={invalid || undefined}
           className="flex min-h-10 w-full items-center gap-2 border-t px-3 py-2.5 text-start text-sm text-primary outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[invalid]:text-destructive"
         >
@@ -187,7 +189,7 @@ function AddService({ onAdd, invalid }: { onAdd: (code: string) => void; invalid
           <CommandInput placeholder={t("serviceSearch")} />
           <CommandList>
             <CommandEmpty>{t("serviceEmpty")}</CommandEmpty>
-            <CommandGroup>
+            <CommandGroup data-flow="bl-ni-services">
               {PRICE_LIST.map((s) => (
                 <CommandItem
                   key={s.code}
@@ -269,6 +271,7 @@ export function NewInvoiceFormCards({ f, patch, errors }: { f: NewInvoiceForm; p
       <Card title={t("payerTitle")} description={t("payerText")}>
         <Field label={t("payer")} required>
           {(fp) => (
+            <div data-flow="bl-ni-payer">
             <Segmented
               {...fp}
               value={f.payer}
@@ -277,6 +280,7 @@ export function NewInvoiceFormCards({ f, patch, errors }: { f: NewInvoiceForm; p
               className="w-full *:flex-1"
               options={(["insurance", "cash", "company"] as ManualPayer[]).map((p) => ({ value: p, label: t(`payerValue.${p}`) }))}
             />
+            </div>
           )}
         </Field>
         {f.payer === "insurance" && (
@@ -348,7 +352,7 @@ export function NewInvoiceFormCards({ f, patch, errors }: { f: NewInvoiceForm; p
       </Card>
 
       <Card title={t("servicesTitle")} description={t("servicesText", { rate: ltrRun(`${Math.round((inv.lines[0]?.vatRate ?? (f.vatRule === "standard" ? 0.15 : 0)) * 100)}%`) })}>
-        <div className={cn("overflow-hidden rounded-[10px] border", errors.lines && "border-destructive")}>
+        <div data-flow="bl-ni-lines" className={cn("overflow-hidden rounded-[10px] border", errors.lines && "border-destructive")}>
           <table className="w-full border-collapse text-sm">
             <thead className="bg-muted text-xs text-muted-foreground">
               <tr>
@@ -428,7 +432,7 @@ export function NewInvoiceSummary({ f, className }: { f: NewInvoiceForm; classNa
     ],
   ]
   return (
-    <section className={cn("flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
+    <section data-flow="bl-ni-summary" className={cn("flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
       <header className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold text-foreground">{t("title")}</h2>
         <p className="text-xs text-muted-foreground">{t("text")}</p>
@@ -540,7 +544,7 @@ export function NewInvoicePage() {
       <Button variant="outline" onClick={save} className="max-md:flex-1">
         {t("saveDraft")}
       </Button>
-      <Button onClick={issue} disabled={!allowed} className="max-md:flex-1">
+      <Button data-flow="bl-ni-issue" onClick={issue} disabled={!allowed} className="max-md:flex-1">
         {t("issue")}
       </Button>
     </>

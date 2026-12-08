@@ -53,7 +53,7 @@ function NewInvoiceButton() {
   const t = useTranslations("billing.actions")
   if (!billCan(useBillRole(), "newInvoice")) return null
   return (
-    <Button asChild>
+    <Button asChild data-flow="bl-new-invoice">
       <Link href={NEW_INVOICE_HREF}>
         <Icon name="add" size={18} />
         {t("newInvoice")}
@@ -177,7 +177,7 @@ export function ClaimsTab() {
         <>
           <ExportButton what="claims" />
           {billCan(role, "claims") && (
-            <Button onClick={() => setSubmitting(true)} disabled={batch.count === 0}>
+            <Button data-flow="bl-send-claims" onClick={() => setSubmitting(true)} disabled={batch.count === 0}>
               <Icon name="send-2" size={18} />
               {t("actions.sendClaims", { n: batch.count })}
             </Button>

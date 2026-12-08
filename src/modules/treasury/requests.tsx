@@ -96,7 +96,7 @@ export function RequestsTab() {
       }
     >
       <Toolbar />
-      <div className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
+      <div data-flow="tr-rq-kpis" className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
         <StatCard
           icon="receipt-discount"
           label={t("kpi.discounts")}
@@ -119,7 +119,7 @@ export function RequestsTab() {
       <Card title={t("title")} description={t("sub")}>
         <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
           <Input type="search" value={q} onChange={(e) => (setQ(e.target.value), setExtra(0))} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="xl:w-64" />
-          <div className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
+          <div data-flow="tr-rq-filters" className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
             <Segmented
               size="sm"
               value={filter}
@@ -171,13 +171,14 @@ export function RequestsTab() {
                     </div>
                   </td>
                   <td className={cn(TD, "text-end")}>
-                    <Button variant="outline" size="sm" onClick={() => setOpen(r)}>
+                    <Button data-flow={r.status === "waiting" && r.type === "discount" ? "tr-rq-review" : undefined} variant="outline" size="sm" onClick={() => setOpen(r)}>
                       {r.status === "waiting" ? ta("review") : ta("view")}
                     </Button>
                   </td>
                 </tr>
               ))}
             </Table>
+            <div data-flow="tr-rq-mlist">
             <MobileList>
               {list.map((r) => (
                 <MobileRow
@@ -191,6 +192,7 @@ export function RequestsTab() {
                 />
               ))}
             </MobileList>
+            </div>
             <footer className="flex items-center gap-3">
               <span className="hidden flex-1 text-xs text-muted-foreground xl:block" aria-live="polite">
                 {t("showing", { shown: num(count), total: num(total) })}

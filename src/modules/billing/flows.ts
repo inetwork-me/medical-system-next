@@ -1,4 +1,117 @@
 import type { FlowDef } from "@/components/flows/logic"
 
-/* billing guided workflows (v17.0 rollout). Copy: messages/<locale>/<ns>.json › flows.<key>. See docs/flows.md. */
-export const BILLING_FLOWS: FlowDef[] = []
+/*
+ * Billing guided workflows (v17.0 rollout): the cashier, the claims officer and the signatory, step by step. Copy:
+ * messages/<locale>/billing.json › flows.<key>. Targets are `data-flow` hooks on the Billing screens and dialogs (`bl-…`),
+ * plus a few raw selectors scoped inside a hooked container (filters, the shared Send to patient block). See docs/flows.md.
+ */
+
+/** The Send invoice dialog's own Send button (the shared Send to patient dialog has no hook): primary is first in the footer. */
+const SEND_INVOICE = '[role=dialog]:has([data-flow="bl-send-summary"]) :is([data-slot=dialog-footer], [data-slot=drawer-footer]) > button:first-child'
+
+export const BILLING_FLOWS: FlowDef[] = [
+  {
+    id: "billing.newInvoice",
+    ns: "billing",
+    key: "newInvoice",
+    module: "billing",
+    tab: "invoices",
+    perm: "create",
+    minutes: 4,
+    articles: ["invoice-by-hand", "record-payment"],
+    steps: [
+      { key: "open", route: "/billing/invoices", target: "bl-new-invoice", advance: { on: "click" } },
+      { key: "patient", target: "bl-ni-patient", advance: { on: "click" } },
+      { key: "pickPatient", target: "bl-ni-patients", advance: { on: "click" } },
+      { key: "payer", target: "bl-ni-payer", advance: { on: "next" } },
+      { key: "addService", target: "bl-ni-add-service", advance: { on: "click" } },
+      { key: "pickService", target: "bl-ni-services", advance: { on: "click" } },
+      { key: "lines", target: "bl-ni-lines", advance: { on: "next" } },
+      { key: "summary", target: "bl-ni-summary", advance: { on: "next" } },
+      { key: "issue", target: "bl-ni-issue", advance: { on: "route", path: "/billing/invoices/invoice" } },
+      { key: "record", target: "bl-inv-record", advance: { on: "click" } },
+      { key: "method", target: '[data-flow="bl-pay-method"] [value="cash"]', advance: { on: "click" } },
+      { key: "amount", target: "bl-pay-amount", advance: { on: "input" } },
+      { key: "sms", target: "bl-pay-sms", advance: { on: "next" } },
+      { key: "save", target: "bl-pay-save", advance: { on: "gone" } },
+      { key: "paid", target: "bl-inv-pay", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "billing.sendInvoice",
+    ns: "billing",
+    key: "sendInvoice",
+    module: "billing",
+    tab: "invoices",
+    perm: "create",
+    minutes: 2,
+    steps: [
+      { key: "open", route: "/billing/invoices", target: "bl-inv-open", advance: { on: "route", path: "/billing/invoices/invoice" } },
+      { key: "send", target: "bl-inv-send", advance: { on: "click" } },
+      { key: "summary", target: "bl-send-summary", advance: { on: "next" } },
+      { key: "channel", target: '[data-flow="bl-send-summary"] ~ div [role="radiogroup"]', advance: { on: "next" } },
+      { key: "to", target: '[data-flow="bl-send-summary"] ~ div :is(input[type="tel"], input[type="email"])', advance: { on: "input" } },
+      { key: "confirm", target: SEND_INVOICE, advance: { on: "gone" } },
+      { key: "history", target: "bl-inv-history", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "billing.sendClaims",
+    ns: "billing",
+    key: "sendClaims",
+    module: "billing",
+    tab: "claims",
+    perm: "edit",
+    minutes: 2,
+    articles: ["send-claims"],
+    steps: [
+      { key: "summary", route: "/billing/claims", target: "bl-claims-summary", advance: { on: "next" } },
+      { key: "ready", target: '[data-flow="bl-claim-filters"] [value="ready"]', advance: { on: "click" } },
+      { key: "send", target: "bl-send-claims", advance: { on: "click" } },
+      { key: "batch", target: "bl-sc-batch", advance: { on: "next" } },
+      { key: "attach", target: "bl-sc-attach", advance: { on: "next" } },
+      { key: "confirm", target: "bl-sc-send", advance: { on: "gone" } },
+      { key: "inReview", target: "bl-claims-summary", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "billing.fixClaim",
+    ns: "billing",
+    key: "fixClaim",
+    module: "billing",
+    tab: "claims",
+    perm: "edit",
+    minutes: 3,
+    articles: ["fix-rejected", "why-rejects"],
+    steps: [
+      { key: "toFix", route: "/billing/claims", target: '[data-flow="bl-claim-filters"] [value="toFix"]', advance: { on: "click" } },
+      { key: "fix", target: "bl-claim-fix", advance: { on: "click" } },
+      { key: "reason", target: "bl-fx-reason", advance: { on: "next" }, optional: true },
+      { key: "preauth", target: "bl-fx-preauth", advance: { on: "input" } },
+      { key: "files", target: "bl-fx-files", advance: { on: "next" } },
+      { key: "note", target: "bl-fx-note", advance: { on: "input" }, optional: true },
+      { key: "resend", target: "bl-fx-send", advance: { on: "gone" } },
+      { key: "inReview", target: "bl-claims-summary", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "billing.signContract",
+    ns: "billing",
+    key: "signContract",
+    module: "billing",
+    tab: "contracts",
+    perm: "approve",
+    minutes: 2,
+    articles: ["nafath-contract"],
+    steps: [
+      { key: "toSign", route: "/billing/contracts", target: '[data-flow="bl-ct-filters"] [value="toSign"]', advance: { on: "click" } },
+      { key: "sign", target: "bl-ct-sign", advance: { on: "click" } },
+      { key: "summary", target: "bl-sg-summary", advance: { on: "next" } },
+      { key: "read", target: "bl-sg-read", advance: { on: "input" } },
+      { key: "id", target: "bl-sg-id", advance: { on: "next" } },
+      { key: "send", target: "bl-sg-send", advance: { on: "click" } },
+      { key: "approve", target: "bl-sg-nafath", advance: { on: "gone" }, waitMs: 10000 },
+      { key: "signed", target: "bl-contracts", advance: { on: "next" } },
+    ],
+  },
+]

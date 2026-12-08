@@ -151,7 +151,7 @@ export function ShiftsTab() {
             </Button>
           )}
           {treasuryCan("create") && (
-            <Button className="min-w-0 max-md:gap-1.5 max-md:px-2.5!" onClick={() => setOpening(true)} disabled={!free}>
+            <Button data-flow="tr-open-shift" className="min-w-0 max-md:gap-1.5 max-md:px-2.5!" onClick={() => setOpening(true)} disabled={!free}>
               <Icon name="add" size={18} />
               {ta("openShift")}
             </Button>
@@ -161,6 +161,7 @@ export function ShiftsTab() {
     >
       <Toolbar />
       <Kpis shifts={all} />
+      <div data-flow="tr-shifts">
       <Card title={t("title")} description={t("sub")}>
         <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
           <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="xl:w-64" />
@@ -204,7 +205,7 @@ export function ShiftsTab() {
                       </div>
                     </td>
                     <td className={cn(TD, "text-end")}>
-                      <Button variant="outline" size="sm" asChild>
+                      <Button data-flow={isOpen(s) && s.treasury !== "main" ? "tr-shift-open" : undefined} variant="outline" size="sm" asChild>
                         <Link href={shiftHref(s.id)}>{action(s)}</Link>
                       </Button>
                     </td>
@@ -212,6 +213,7 @@ export function ShiftsTab() {
                 )
               })}
             </Table>
+            <div data-flow="tr-shifts-mlist">
             <MobileList>
               {list.map((s) => (
                 <MobileRow
@@ -231,6 +233,7 @@ export function ShiftsTab() {
                 />
               ))}
             </MobileList>
+            </div>
             <footer className="flex items-center gap-3">
               <span className="hidden flex-1 text-xs text-muted-foreground xl:block">{t("showing", { shown: num(list.length), total: num(rows.length) })}</span>
               <Button variant="outline" size="sm" className="w-full xl:w-auto" onClick={() => setMore(true)} disabled={list.length >= rows.length}>
@@ -241,6 +244,7 @@ export function ShiftsTab() {
           </>
         )}
       </Card>
+      </div>
       {opening && <OpenShiftDialog onOpenChange={setOpening} treasury={v === "all" ? undefined : v} />}
     </TreasuryFrame>
   )
@@ -327,7 +331,9 @@ export function HandoverPage() {
       </Button>
     </>
   ) : canCount ? (
-    <Button onClick={() => setDlg("hand")}>{t("countHandOver")}</Button>
+    <Button data-flow="tr-hand" onClick={() => setDlg("hand")}>
+      {t("countHandOver")}
+    </Button>
   ) : null
   const addRows: { key: string; label: string; sub: string; amount: string; tone?: "destructive" | "warning"; strong?: boolean }[] = [
     {
@@ -369,7 +375,7 @@ export function HandoverPage() {
         {s.status === "returned" && s.returnNote && (
           <div className="rounded-lg bg-warning-soft px-4 py-3 text-sm text-warning-soft-foreground">{t("returnedState", { name: first(s.cashier), fix: b(s.returnNote) })}</div>
         )}
-        <div className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
+        <div data-flow="tr-ho-kpis" className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
           <StatCard icon="strongbox" tile="accent" label={t("kExpected")} value={money(expected, { whole: true })} delta={t("kFromSystem")} deltaTone="neutral" caption={t("kFormula")} />
           <StatCard
             icon="tick-circle"
@@ -438,6 +444,7 @@ export function HandoverPage() {
               <p className="py-6 text-sm text-muted-foreground">{t("notCountedYet", { name: first(s.cashier) })}</p>
             )}
           </Card>
+          <div data-flow="tr-ho-adds" className="h-full">
           <Card
             title={t("adds")}
             description={<bdi>{open ? t("addsSubOpen", { no: s.id, from: s.openedAt }) : t("addsSub", { no: s.id, from: s.openedAt, to: s.handedAt ?? "" })}</bdi>}
@@ -493,6 +500,7 @@ export function HandoverPage() {
               )
             )}
           </Card>
+          </div>
         </div>
       </PageContainer>
       {dlg === "hand" && <HandOverDialog shiftId={s.id} onOpenChange={() => setDlg(null)} />}

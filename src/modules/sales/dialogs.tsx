@@ -66,7 +66,7 @@ function parseDate(s: string) {
 }
 const toDmy = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`
 
-function useActions({ onCancel, primary, label, disabled, destructive }: { onCancel: () => void; primary: () => void; label: string; disabled?: boolean; destructive?: boolean }) {
+function useActions({ onCancel, primary, label, disabled, destructive, flow }: { onCancel: () => void; primary: () => void; label: string; disabled?: boolean; destructive?: boolean; flow?: string }) {
   const t = useTranslations("sales.actions")
   return {
     secondary: (
@@ -75,7 +75,7 @@ function useActions({ onCancel, primary, label, disabled, destructive }: { onCan
       </Button>
     ),
     primary: (
-      <Button variant={destructive ? "destructive" : "default"} onClick={primary} disabled={disabled}>
+      <Button data-flow={flow} variant={destructive ? "destructive" : "default"} onClick={primary} disabled={disabled}>
         {label}
       </Button>
     ),
@@ -94,9 +94,9 @@ export function CheckRow({ checked, onChange, children, disabled }: { checked: b
   )
 }
 
-function Radios<T extends string>({ value, onChange, options, label, cols = 3 }: { value: T; onChange: (v: T) => void; options: { value: T; title: string; description?: string; disabled?: boolean }[]; label: string; cols?: 2 | 3 }) {
+function Radios<T extends string>({ value, onChange, options, label, cols = 3, flow }: { value: T; onChange: (v: T) => void; options: { value: T; title: string; description?: string; disabled?: boolean }[]; label: string; cols?: 2 | 3; flow?: string }) {
   return (
-    <RadioGroup value={value} onValueChange={(v) => onChange(v as T)} aria-label={label} className={cols === 2 ? "grid gap-2 sm:grid-cols-2" : "grid gap-2 sm:grid-cols-3"}>
+    <RadioGroup data-flow={flow} value={value} onValueChange={(v) => onChange(v as T)} aria-label={label} className={cols === 2 ? "grid gap-2 sm:grid-cols-2" : "grid gap-2 sm:grid-cols-3"}>
       {options.map((o) => (
         <RadioOption key={o.value} value={o.value} title={o.title} description={o.description} disabled={o.disabled} />
       ))}
@@ -126,11 +126,12 @@ export function PayDialog({ onOpenChange, input, onPay }: Open & { input: PayInp
     onPay(method, method === "points" ? usable : 0, sms && !!c)
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: pay, label: t("charge", { amount: money(input.toPay) }) })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: pay, label: t("charge", { amount: money(input.toPay) }), flow: "sl-charge" })
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="card" title={t("title")} description={t("sub", { amount: money(input.toPay), name: c ? b(c.name) : tw("walkIn") })} width="sm:max-w-140" {...a}>
       <Radios
         cols={2}
+        flow="sl-pay-method"
         label={t("title")}
         value={method}
         onChange={setMethod}
@@ -362,7 +363,7 @@ export function DispenseDialog({ onOpenChange, rx, customer }: Open & { rx: Rx; 
     })
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: go, label: t("dispense") })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: go, label: t("dispense"), flow: "sl-dd-confirm" })
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="tick-circle" title={t("title", { name: customer ? b(customer.short) : "" })} description={<Latin>{rx.id}</Latin>} width="sm:max-w-140" {...a}>
       <KvRows
@@ -373,12 +374,16 @@ export function DispenseDialog({ onOpenChange, rx, customer }: Open & { rx: Rx; 
           [t("pays"), t("copay", { amount: money(copay) })],
         ]}
       />
-      <CheckRow checked={counselled} onChange={setCounselled}>
-        {t("counselled")}
-      </CheckRow>
-      <CheckRow checked={refill} onChange={setRefill}>
-        {t("refill")}
-      </CheckRow>
+      <div data-flow="sl-dd-counselled">
+        <CheckRow checked={counselled} onChange={setCounselled}>
+          {t("counselled")}
+        </CheckRow>
+      </div>
+      <div data-flow="sl-dd-refill">
+        <CheckRow checked={refill} onChange={setRefill}>
+          {t("refill")}
+        </CheckRow>
+      </div>
       {tried && errs.length > 0 && (
         <Note tone="destructive">
           {t("errFix")} {errs.join(" ")}

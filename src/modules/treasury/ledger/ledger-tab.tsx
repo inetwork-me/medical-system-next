@@ -147,7 +147,7 @@ export function LedgerTab() {
           <ActionMenu
             title={t("actions.moreTitle")}
             trigger={
-              <Button variant="outline" size="icon" aria-label={t("actions.more")}>
+              <Button data-flow="tr-lg-more" variant="outline" size="icon" aria-label={t("actions.more")}>
                 <Icon name="more" size={18} />
               </Button>
             }
@@ -178,13 +178,13 @@ export function LedgerTab() {
             ]}
           />
           {treasuryCan("export") && (
-            <Button variant="outline" onClick={() => setDlg({ kind: "export" })}>
+            <Button data-flow="tr-lg-export" variant="outline" onClick={() => setDlg({ kind: "export" })}>
               <Icon name="export" size={18} />
               {t("actions.export")}
             </Button>
           )}
           {treasuryCan("create") && (
-            <Button onClick={() => setDlg({ kind: "new" })}>
+            <Button data-flow="tr-lg-new" onClick={() => setDlg({ kind: "new" })}>
               <Icon name="add" size={18} />
               {t("actions.newEntry")}
             </Button>
@@ -194,7 +194,7 @@ export function LedgerTab() {
     >
       {/* Account chips + search, and the period */}
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
+        <div data-flow="tr-lg-accounts" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
           <Segmented
             size="sm"
             value={CHIP_ACCOUNTS.includes(account) ? account : ""}
@@ -224,7 +224,7 @@ export function LedgerTab() {
             description={t("periodSub")}
             groups={[monthMenu]}
             trigger={
-              <Button variant="outline" className="shrink-0">
+              <Button data-flow="tr-lg-period" variant="outline" className="shrink-0">
                 <Icon name="calendar" size={18} />
                 {t("period", { month: p.month })}
               </Button>
@@ -234,7 +234,7 @@ export function LedgerTab() {
       </div>
 
       {/* KPIs: the whole period */}
-      <div className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
+      <div data-flow="tr-lg-kpis" className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
         <StatCard
           icon="calendar"
           label={t("kpi.opening")}
@@ -271,6 +271,7 @@ export function LedgerTab() {
 
       {/* Entries waiting for approval, and documents whose entry couldn't post */}
       {pending.length > 0 && (
+        <div data-flow="tr-lg-pending">
         <Note tone="warning" icon="clipboard-text">
           <span className="flex flex-col gap-2">
             <span className="font-medium">{t("pending.title", { n: pending.length })}</span>
@@ -290,6 +291,7 @@ export function LedgerTab() {
             ))}
           </span>
         </Note>
+        </div>
       )}
       {queue.length > 0 && (
         <Note tone="destructive">

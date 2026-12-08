@@ -270,6 +270,7 @@ function InvoicesTable({ rows, onCollect }: { rows: Invoice[]; onCollect: (no: s
               <tr key={x.no} className="border-t">
                 <td className={td}>
                   <Link
+                    data-flow="bl-inv-open"
                     href={invoiceHref(x.no)}
                     className="flex flex-col gap-0.5 rounded-sm text-xs outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   >
@@ -324,6 +325,7 @@ function InvoiceCards({ rows }: { rows: Invoice[] }) {
         return (
           <li key={x.no} className="border-b last:border-b-0">
             <Link
+              data-flow="bl-inv-open"
               href={invoiceHref(x.no)}
               aria-label={t("open", { no: x.no })}
               className="flex items-center gap-2.5 rounded-sm py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"

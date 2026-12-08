@@ -88,6 +88,7 @@ function Grid({ onBlocked }: { onBlocked: (b: Blocked) => void }) {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
+          data-flow="sl-search"
           placeholder={t("search")}
           aria-label={t("search")}
           startIcon={<Icon name="search-normal-1" size={16} />}
@@ -139,6 +140,7 @@ function Grid({ onBlocked }: { onBlocked: (b: Blocked) => void }) {
                   }
                   dim={n <= 0}
                   onClick={() => add(p)}
+                  flow="sl-tile"
                 />
               </li>
             )
@@ -149,10 +151,11 @@ function Grid({ onBlocked }: { onBlocked: (b: Blocked) => void }) {
   )
 }
 
-function Tile({ icon, name, price, stock, chip, dim, onClick }: { icon: IconName; name: string; price: string; stock?: string; chip?: React.ReactNode; dim?: boolean; onClick: () => void }) {
+function Tile({ icon, name, price, stock, chip, dim, onClick, flow }: { icon: IconName; name: string; price: string; stock?: string; chip?: React.ReactNode; dim?: boolean; onClick: () => void; flow?: string }) {
   return (
     <button
       type="button"
+      data-flow={flow}
       onClick={onClick}
       className={cn(
         "flex h-full w-full flex-col gap-3 rounded-lg border bg-card p-3 text-start outline-none transition-colors hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50",
@@ -263,7 +266,7 @@ function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked
           <span className="text-xs text-muted-foreground">{t("empty")}</span>
         </div>
       ) : (
-        <ul className="flex flex-col">
+        <ul data-flow="sl-lines" className="flex flex-col">
           {priced.lines.map((l) => {
             const name = b(l.item.name)
             return (
@@ -281,6 +284,7 @@ function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked
                       {l.qty}
                     </span>
                     <Button
+                      data-flow="sl-plus"
                       variant="outline"
                       size="icon"
                       className="size-8"
@@ -310,7 +314,7 @@ function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked
           })}
         </ul>
       )}
-      <dl className="flex flex-col gap-2.5 rounded-[10px] border p-3 text-sm">
+      <dl data-flow="sl-totals" className="flex flex-col gap-2.5 rounded-[10px] border p-3 text-sm">
         <Row k={t("subtotal")} v={money(priced.subtotal)} />
         {priced.offer > 0 && <Row k={t("offerRow")} v={`− ${money(priced.offer)}`} tone="success" />}
         {priced.insurer > 0 && <Row k={t("insurerPays", { insurer })} v={`− ${money(priced.insurer)}`} tone="success" />}
@@ -351,7 +355,7 @@ function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked
           <Button variant="outline" size="lg" disabled={!priced.lines.length || discount > 0} onClick={() => setDlg("discount")}>
             {ta("discount")}
           </Button>
-          <Button size="lg" className="flex-1" disabled={!priced.lines.length} onClick={() => setDlg("pay")}>
+          <Button data-flow="sl-pay" size="lg" className="flex-1" disabled={!priced.lines.length} onClick={() => setDlg("pay")}>
             {ta("pay", { amount: money(priced.toPay) })}
           </Button>
             </>

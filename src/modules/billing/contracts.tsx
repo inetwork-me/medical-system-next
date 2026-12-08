@@ -52,7 +52,7 @@ function RowAction({ c, onSign }: { c: Contract; onSign: (no: string) => void })
   const s = contractStatus(c)
   if (s === "awaitingYou" && billCan(role, "sign"))
     return (
-      <Button size="sm" onClick={() => onSign(c.no)}>
+      <Button data-flow={c.kind === "staff" ? "bl-ct-sign" : undefined} size="sm" onClick={() => onSign(c.no)}>
         {t("sign")}
       </Button>
     )
@@ -97,7 +97,7 @@ export function ContractsList({ onSign }: { onSign: (no: string) => void }) {
   const label = (f: ContractFilter) => t(`filter.${f}`, { n: count(f) })
 
   return (
-    <section aria-labelledby="bill-contracts" className="@container/ct flex flex-col gap-4 rounded-xl border bg-card p-4 @4xl/ct:p-5">
+    <section aria-labelledby="bill-contracts" data-flow="bl-contracts" className="@container/ct flex flex-col gap-4 rounded-xl border bg-card p-4 @4xl/ct:p-5">
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 id="bill-contracts" className="text-lg font-semibold text-foreground">
@@ -115,7 +115,7 @@ export function ContractsList({ onSign }: { onSign: (no: string) => void }) {
         )}
       </header>
 
-      <div className="flex flex-col gap-2 @4xl/ct:flex-row @4xl/ct:items-center">
+      <div data-flow="bl-ct-filters" className="flex flex-col gap-2 @4xl/ct:flex-row @4xl/ct:items-center">
         <Input
           type="search"
           value={query}

@@ -141,13 +141,14 @@ export function ExportDialog({ open, onOpenChange, account, period: initial }: O
         </Button>
       }
       primary={
-        <Button onClick={run} disabled={busy || rangeBad}>
+        <Button data-flow="tr-ex-run" onClick={run} disabled={busy || rangeBad}>
           {t("export")}
         </Button>
       }
     >
       <Field label={t("accounts")}>
         {() => (
+          <div data-flow="tr-ex-scope">
           <Segmented
             aria-label={t("accounts")}
             value={scope}
@@ -155,6 +156,7 @@ export function ExportDialog({ open, onOpenChange, account, period: initial }: O
             className="w-full *:flex-1"
             options={(["this", "range", "all"] as Scope[]).map((s) => ({ value: s, label: t(`scope.${s}`) }))}
           />
+          </div>
         )}
       </Field>
       {scope === "range" && (
@@ -165,6 +167,7 @@ export function ExportDialog({ open, onOpenChange, account, period: initial }: O
           </Field>
         </div>
       )}
+      <div data-flow="tr-ex-period">
       <KvRows
         boxed
         rows={[
@@ -172,14 +175,19 @@ export function ExportDialog({ open, onOpenChange, account, period: initial }: O
           [t("hijri"), p.hSpan],
         ]}
       />
+      </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("periodField")}>{select(period, setPeriod, periods.map((x) => [x.month, periodText(x.month, locale).month]))}</Field>
         <Field label={t("page")}>
           <Input value={t("landscape")} readOnly aria-readonly />
         </Field>
       </div>
+      <div data-flow="tr-ex-format">
       <Field label={t("format")}>{select(format, setFormat, (["pdf", "xlsx", "csv"] as ExportFormat[]).map((f) => [f, t(`formats.${f}`)]))}</Field>
+      </div>
+      <div data-flow="tr-ex-lang">
       <Field label={t("language")}>{select(lang, setLang, (["ar", "en", "both"] as Lang[]).map((l) => [l, t(`langs.${l}`)]))}</Field>
+      </div>
       <Note>{t(`note.${format}`)}</Note>
     </ResponsiveDialog>
   )
@@ -233,9 +241,13 @@ export function NewEntryDialog({ open, onOpenChange }: Open) {
           {tl("dlg.export.cancel")}
         </Button>
       }
-      primary={<Button onClick={send}>{t("send")}</Button>}
+      primary={
+        <Button data-flow="tr-je-send" onClick={send}>
+          {t("send")}
+        </Button>
+      }
     >
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div data-flow="tr-je-when" className="grid gap-3 sm:grid-cols-2">
         <Field label={t("date")} required>
           {(f) => <DatePicker {...f} value={toDate(date)} onChange={(x) => (setDate(fromDate(x)), setError(null))} placeholder={t("datePh")} max={toDate(TODAY)} className="w-full" />}
         </Field>
@@ -257,9 +269,9 @@ export function NewEntryDialog({ open, onOpenChange }: Open) {
         </Field>
       </div>
       <Field label={t("desc")} required>
-        <Input value={desc} onChange={(e) => (setDesc(e.target.value), setError(null))} dir="auto" />
+        <Input data-flow="tr-je-desc" value={desc} onChange={(e) => (setDesc(e.target.value), setError(null))} dir="auto" />
       </Field>
-      <fieldset className="flex flex-col gap-2">
+      <fieldset data-flow="tr-je-lines" className="flex flex-col gap-2">
         <legend className="mb-1.5 text-sm font-medium text-foreground">{t("lines")}</legend>
         <div className="hidden grid-cols-[minmax(0,1fr)_120px_96px_96px_36px] gap-2 text-xs text-muted-foreground sm:grid">
           <span>{t("account")}</span>
@@ -305,13 +317,15 @@ export function NewEntryDialog({ open, onOpenChange }: Open) {
           {t("addLine")}
         </Button>
       </fieldset>
-      {error ? (
-        <Note tone="destructive">{error}</Note>
-      ) : (
-        <Note tone={balanced ? "info" : "warning"}>
-          <span dir={ar ? "rtl" : undefined}>{balanced ? t("balanced", { d: amount2(d), c: amount2(c) }) : t("unbalanced", { d: amount2(d), c: amount2(c) })}</span>
-        </Note>
-      )}
+      <div data-flow="tr-je-balance">
+        {error ? (
+          <Note tone="destructive">{error}</Note>
+        ) : (
+          <Note tone={balanced ? "info" : "warning"}>
+            <span dir={ar ? "rtl" : undefined}>{balanced ? t("balanced", { d: amount2(d), c: amount2(c) }) : t("unbalanced", { d: amount2(d), c: amount2(c) })}</span>
+          </Note>
+        )}
+      </div>
     </ResponsiveDialog>
   )
 }

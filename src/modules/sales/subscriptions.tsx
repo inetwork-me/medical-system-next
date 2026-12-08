@@ -133,11 +133,12 @@ export function SubscriptionsTab() {
           ))}
         </ul>
       </section>
+      <div data-flow="sl-subs">
       <Card
         title={t("subscribers")}
         action={
           canSubs && (
-            <Button variant="outline" size="sm" onClick={() => setSubDlg({ kind: "add" })}>
+            <Button data-flow="sl-add-sub" variant="outline" size="sm" onClick={() => setSubDlg({ kind: "add" })}>
               <Icon name="add" size={16} />
               {tm("addSubscriber")}
             </Button>
@@ -197,6 +198,7 @@ export function SubscriptionsTab() {
           </>
         )}
       </Card>
+      </div>
       {planning && <PlanDialog onOpenChange={setPlanning} />}
       {planDlg?.kind === "edit" && <PlanDialog plan={planDlg.plan} subscribers={subCounts[planDlg.plan.id] ?? 0} onOpenChange={(o) => !o && setPlanDlg(null)} />}
       {planDlg?.kind === "end" && <EndPlanDialog plan={planDlg.plan} subscribers={subCounts[planDlg.plan.id] ?? 0} onOpenChange={(o) => !o && setPlanDlg(null)} />}

@@ -48,7 +48,7 @@ export function ClaimsSummary() {
   const c = claimCounts(useClaims(), useBatchSent())
   const month = dates.g.monthLong(BILL_TODAY).replace(/\s*\d{4}$/, "")
   return (
-    <section aria-labelledby="bill-claims-summary" className="@container/cs flex flex-col gap-4 rounded-xl border bg-card p-4 @3xl/cs:p-5">
+    <section aria-labelledby="bill-claims-summary" data-flow="bl-claims-summary" className="@container/cs flex flex-col gap-4 rounded-xl border bg-card p-4 @3xl/cs:p-5">
       <header className="flex flex-col gap-1">
         <h2 id="bill-claims-summary" className="text-lg font-semibold text-foreground">
           {t("summary")}
@@ -122,7 +122,7 @@ function RowAction({ c, onFix, compact }: { c: Claim; onFix: (no: string) => voi
   const can = billCan(role, "claims")
   if (c.status === "rejected" && can)
     return (
-      <Button size="sm" onClick={() => onFix(c.no)}>
+      <Button data-flow="bl-claim-fix" size="sm" onClick={() => onFix(c.no)}>
         {t("fix")}
       </Button>
     )
@@ -184,7 +184,7 @@ export function ClaimsList({ onFix }: { onFix: (no: string) => void }) {
         <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
       </header>
 
-      <div className="flex flex-col gap-2 @4xl/cl:flex-row @4xl/cl:items-center">
+      <div data-flow="bl-claim-filters" className="flex flex-col gap-2 @4xl/cl:flex-row @4xl/cl:items-center">
         <Input
           type="search"
           value={query}

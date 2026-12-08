@@ -623,5 +623,215 @@
       "copy": "General ledger · {accounts} · {month}",
       "copyDesc": "{format} · {code} · {by}"
     }
+  },
+  "flows": {
+    "openShift": {
+      "title": "Open a shift",
+      "summary": "Open a cashier's shift on a free counter with its opening float.",
+      "role": "Cashier",
+      "done": "The shift is open: the float left the main treasury and is in the drawer, and every cash payment at this counter now lands in this shift.",
+      "steps": {
+        "open": {
+          "title": "Open a shift",
+          "text": "Press Open a shift. It works while a counter has no open shift."
+        },
+        "treasury": {
+          "title": "Treasury",
+          "text": "Pick the counter. Press Next to keep the one shown."
+        },
+        "float": {
+          "title": "Opening float",
+          "text": "The cash you start the drawer with. Change it if needed, then press Next."
+        },
+        "cashier": {
+          "title": "Cashier",
+          "text": "Who works this drawer. Press Next to keep the one shown."
+        },
+        "witness": {
+          "title": "Counted together",
+          "text": "The float comes from the main treasury, and you both sign on the screen. Press Next."
+        },
+        "print": {
+          "title": "Float receipt",
+          "text": "Leave Print the float receipt on to keep a paper copy in the drawer. Press Next."
+        },
+        "save": {
+          "title": "Open it",
+          "text": "Press Open shift at the bottom."
+        },
+        "listed": {
+          "title": "Shift open",
+          "text": "The new shift is in Shifts today with its float."
+        }
+      }
+    },
+    "handOver": {
+      "title": "Hand over a drawer",
+      "summary": "Count the drawer at the end of the shift and hand it to the treasurer.",
+      "role": "Cashier",
+      "done": "The shift is handed over with your count. The treasurer reviews it and moves the cash to the main treasury; a difference over SAR 100 carries your note.",
+      "steps": {
+        "open": {
+          "title": "Open your shift",
+          "text": "Press Open on your open shift."
+        },
+        "adds": {
+          "title": "What should be in the drawer",
+          "text": "The float plus cash sales, cash invoices and receipts, minus anything paid out. Press Next."
+        },
+        "hand": {
+          "title": "Count it",
+          "text": "Press Count and hand over."
+        },
+        "expected": {
+          "title": "Expected cash",
+          "text": "What the system says should be in the drawer, and mada and cards against the terminals. Press Next."
+        },
+        "count": {
+          "title": "Count by note",
+          "text": "Type how many of each note and the coins. Press Next when you're done."
+        },
+        "counted": {
+          "title": "Counted cash",
+          "text": "Your count adds up here. If it's short or over, the difference shows under it. Press Next."
+        },
+        "note": {
+          "title": "Your note",
+          "text": "Say what happened. You need one when the difference is over SAR 100. Press Next."
+        },
+        "save": {
+          "title": "Hand it over",
+          "text": "Press Hand over at the bottom."
+        },
+        "result": {
+          "title": "Handed over",
+          "text": "Counted and Difference now show your count. The treasurer reviews it from here."
+        }
+      }
+    },
+    "approveDiscount": {
+      "title": "Approve a discount",
+      "summary": "Decide a discount a cashier asked for, within your limit.",
+      "role": "Treasurer · finance manager",
+      "done": "The discount is approved and the invoice's new total applies; the cashier sees it on the held sale or the invoice. Over your limit, it went to the finance manager instead.",
+      "steps": {
+        "kpis": {
+          "title": "What's waiting",
+          "text": "Discount requests, cancellations and reprints today. Press Next."
+        },
+        "discounts": {
+          "title": "Discounts",
+          "text": "Press Discounts to list the ones waiting for you."
+        },
+        "review": {
+          "title": "Review one",
+          "text": "Press Review on a discount request."
+        },
+        "summary": {
+          "title": "Check it",
+          "text": "The invoice, the discount, the new total and who asked. Press Next."
+        },
+        "limit": {
+          "title": "Your limit",
+          "text": "Up to 15% you decide here. Over that, the button sends it to the finance manager. Press Next."
+        },
+        "note": {
+          "title": "Your note",
+          "text": "Optional: a line for the cashier. Press Next."
+        },
+        "approve": {
+          "title": "Approve",
+          "text": "Press the button at the bottom. Reject is next to it if the discount isn't right."
+        },
+        "done": {
+          "title": "Decided",
+          "text": "Done today counts it, and the request left the waiting list."
+        }
+      }
+    },
+    "journalEntry": {
+      "title": "Post a journal entry",
+      "summary": "Make a manual journal entry and send it for approval.",
+      "role": "Accountant",
+      "done": "The entry is balanced and waits for the finance manager. It posts to the ledger once they approve it; you can't approve your own.",
+      "steps": {
+        "open": {
+          "title": "New entry",
+          "text": "Press New journal entry."
+        },
+        "when": {
+          "title": "Date and type",
+          "text": "The entry date and whether it's an adjustment, opening, accrual or correction. Press Next."
+        },
+        "desc": {
+          "title": "Description",
+          "text": "Say what the entry is for. It prints on the ledger. Press Next."
+        },
+        "lines": {
+          "title": "Lines",
+          "text": "Each line is an account with a debit or a credit. Add a line for more accounts. Press Next."
+        },
+        "balance": {
+          "title": "Balanced?",
+          "text": "Debits must equal credits. Only balanced entries go for approval. Press Next."
+        },
+        "send": {
+          "title": "Send for approval",
+          "text": "Press Send for approval."
+        },
+        "pending": {
+          "title": "Waiting for approval",
+          "text": "Your entry is in the list waiting for the finance manager."
+        }
+      }
+    },
+    "printLedger": {
+      "title": "Print the general ledger",
+      "summary": "Export an account's ledger as a formal A4 PDF, like the paper ledgers.",
+      "role": "Accountant",
+      "done": "The ledger is exported as a PDF to print. Every page carries a code, so anyone can check a printed copy against the system.",
+      "steps": {
+        "account": {
+          "title": "Pick the account",
+          "text": "Press an account, for example 1101 · Cash – Main."
+        },
+        "period": {
+          "title": "Period",
+          "text": "The month you're printing. Pick another one here if needed, then press Next."
+        },
+        "kpis": {
+          "title": "The totals",
+          "text": "Opening balance, debits, credits and closing balance for the period. Press Next."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export."
+        },
+        "scope": {
+          "title": "Accounts",
+          "text": "This account, a range, or all accounts. Press Next."
+        },
+        "periodKv": {
+          "title": "The period on paper",
+          "text": "The Gregorian month with its Hijri dates, as it prints. Press Next."
+        },
+        "format": {
+          "title": "Format",
+          "text": "PDF is the formal print. Press Next to keep it."
+        },
+        "lang": {
+          "title": "Language",
+          "text": "Arabic, English or both. Press Next to keep the one shown."
+        },
+        "run": {
+          "title": "Export it",
+          "text": "Press Export at the bottom. The PDF downloads, ready to print."
+        },
+        "verify": {
+          "title": "Check a printed copy",
+          "text": "Later, More › Verify a printed copy checks a page's code against the system."
+        }
+      }
+    }
   }
 }

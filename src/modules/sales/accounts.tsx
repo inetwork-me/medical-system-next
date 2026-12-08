@@ -123,7 +123,7 @@ export function AccountsTab() {
               </td>
               <td className={cn(TD, "text-end")}>
                 <div className="flex items-center justify-end gap-1.5">
-                  <Button variant="outline" size="sm" asChild>
+                  <Button data-flow="sl-acct-open" variant="outline" size="sm" asChild>
                     <Link href={accountHref(a.id)}>{ta("open")}</Link>
                   </Button>
                   <ActionMenu
@@ -141,11 +141,13 @@ export function AccountsTab() {
             </tr>
           ))}
         </Table>
+        <div data-flow="sl-acct-mlist">
         <MobileList>
           {accounts.map((a) => (
             <MobileRow key={a.id} icon="buildings" title={b(a.name)} sub={`${money(a.balance, { whole: true })} / ${money(a.creditLimit, { whole: true })}`} badge={<AccountBadge state={accountState(a)} />} href={accountHref(a.id)} label={b(a.name)} />
           ))}
         </MobileList>
+        </div>
       </Card>
       {adding && <AddAccountDialog onOpenChange={setAdding} />}
       <AccountDialogs dlg={dlg} close={() => setDlg(null)} />
@@ -253,7 +255,11 @@ export function AccountPage() {
                 <Icon name="document-download" size={18} />
                 {ta("sendStatement")}
               </Button>
-              {canAct && <Button onClick={() => setDlg("quote")}>{ta("newQuote")}</Button>}
+              {canAct && (
+                <Button data-flow="sl-new-quote" onClick={() => setDlg("quote")}>
+                  {ta("newQuote")}
+                </Button>
+              )}
             </>
           }
         />
@@ -300,11 +306,12 @@ export function AccountPage() {
                 </table>
               </div>
             </Card>
+            <div data-flow="sl-quotes">
             <Card
               title={t("quotes")}
               action={
                 canAct && (
-                  <Button variant="outline" size="sm" onClick={() => setDlg("quote")}>
+                  <Button data-flow="sl-new-quote" variant="outline" size="sm" onClick={() => setDlg("quote")}>
                     <Icon name="add" size={16} />
                     {ta("newQuote")}
                   </Button>
@@ -350,6 +357,7 @@ export function AccountPage() {
                 <p className="py-6 text-center text-sm text-muted-foreground">{t("empty")}</p>
               )}
             </Card>
+            </div>
           </div>
           <div className="flex min-w-0 flex-col gap-4 xl:gap-6">
             <Card title={t("credit")} description={t("creditSub", { n: a.payDays, by: b(a.payBy) })}>

@@ -87,13 +87,14 @@ export function PharmacyTab() {
                     <RxStatusBadge status={rx.status} />
                   </td>
                   <td className={cn(TD, "text-end")}>
-                    <Button variant="outline" size="sm" asChild>
+                    <Button data-flow={rx.status === "handedOver" ? undefined : "sl-rx-open"} variant="outline" size="sm" asChild>
                       <Link href={rxHref(rx.id)}>{action(rx)}</Link>
                     </Button>
                   </td>
                 </tr>
               ))}
             </Table>
+            <div data-flow="sl-rx-mlist">
             <MobileList>
               {list.map((rx) => (
                 <MobileRow
@@ -112,6 +113,7 @@ export function PharmacyTab() {
                 />
               ))}
             </MobileList>
+            </div>
           </>
         )}
       </Card>
@@ -204,7 +206,7 @@ export function DispensePage() {
                 <Button variant="outline" onClick={label}>
                   {ta("printLabel")}
                 </Button>
-                <Button onClick={() => setDlg({ kind: "dispense" })}>{ta("dispense")}</Button>
+                <Button data-flow="sl-dp-dispense" onClick={() => setDlg({ kind: "dispense" })}>{ta("dispense")}</Button>
               </>
             }
           />
@@ -212,13 +214,16 @@ export function DispensePage() {
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_336px] xl:items-start xl:gap-6">
           <div className="flex min-w-0 flex-col gap-4 xl:gap-6">
             {done ? (
-              <Note>{later.length || rx.later?.length ? t("handedOverText", { n: rx.later?.length ?? 0, insurer: insurerShort }) : t("handedOverAll")}</Note>
+              <div data-flow="sl-dp-done">
+                <Note>{later.length || rx.later?.length ? t("handedOverText", { n: rx.later?.length ?? 0, insurer: insurerShort }) : t("handedOverAll")}</Note>
+              </div>
             ) : (
-              <p className="flex items-start gap-2 rounded-[10px] bg-success-soft p-3 text-xs text-success-soft-foreground">
+              <p data-flow="sl-dp-checked" className="flex items-start gap-2 rounded-[10px] bg-success-soft p-3 text-xs text-success-soft-foreground">
                 <Icon name="tick-circle" size={18} className="shrink-0" />
                 <span>{t("checked", { sex })}</span>
               </p>
             )}
+            <div data-flow="sl-dp-items">
             <Card title={t("items")} description={t("itemsSub")}>
               <ul className="flex flex-col">
                 {rx.items.map((it) => {
@@ -259,13 +264,14 @@ export function DispensePage() {
                 })}
               </ul>
             </Card>
+            </div>
             <Card title={t("serials")} description={t("serialsSub", { n: rx.serials.scanned, total: rx.serials.total })}>
               <Bar value={rx.serials.scanned / rx.serials.total} label={t("serials")} />
               {allScanned ? (
-                <span className="text-xs text-success">{t("serialsDone")}</span>
+                <span data-flow="sl-dp-serials-done" className="text-xs text-success">{t("serialsDone")}</span>
               ) : (
                 canAct && (
-                  <Button variant="outline" className="self-start" onClick={scan}>
+                  <Button data-flow="sl-dp-scan" variant="outline" className="self-start" onClick={scan}>
                     <Icon name="scan-barcode" size={18} />
                     {ta("scanNext")}
                   </Button>
@@ -308,6 +314,7 @@ export function DispensePage() {
                 )}
               </Card>
             )}
+            <div data-flow="sl-dp-copay">
             <Card title={t("pays")}>
               <KvRows
                 rows={[
@@ -322,6 +329,7 @@ export function DispensePage() {
                 </span>
               </div>
             </Card>
+            </div>
           </div>
         </div>
       </PageContainer>
@@ -330,7 +338,7 @@ export function DispensePage() {
           <Button variant="outline" onClick={label}>
             {ta("printLabel")}
           </Button>
-          <Button onClick={() => setDlg({ kind: "dispense" })}>{ta("dispense")}</Button>
+          <Button data-flow="sl-dp-dispense" onClick={() => setDlg({ kind: "dispense" })}>{ta("dispense")}</Button>
         </MobileActionBar>
       )}
       {dlg?.kind === "dispense" && <DispenseDialog rx={rx} customer={c} onOpenChange={close} />}

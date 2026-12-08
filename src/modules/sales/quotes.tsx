@@ -176,7 +176,7 @@ export function QuoteBuilder({ onOpenChange, account, quote }: Open & { account:
       description={editing ? <bdi>{t("editSub", { id: ltr(quote!.id), v: quote!.version ?? 1 })}</bdi> : t("sub")}
       width="sm:max-w-190"
       primary={
-        <Button onClick={() => save(true)} disabled={inactive}>
+        <Button data-flow="sl-q-send" onClick={() => save(true)} disabled={inactive}>
           {resend ? t("resend", { v: (quote!.version ?? 1) + 1 }) : t("send")}
         </Button>
       }
@@ -193,12 +193,12 @@ export function QuoteBuilder({ onOpenChange, account, quote }: Open & { account:
     >
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_200px]">
         <Field label={t("name")} required error={tried ? errs.name : undefined}>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePh")} />
+          <Input data-flow="sl-q-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePh")} />
         </Field>
         <Field label={t("valid")} required>
           {(c) => (
             <Select value={valid} onValueChange={setValid}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="sl-q-valid" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -215,7 +215,7 @@ export function QuoteBuilder({ onOpenChange, account, quote }: Open & { account:
 
       {/* Lines: a table on desktop, one card per line on mobile. */}
       {lines.length > 0 ? (
-        <div className="shrink-0 overflow-hidden rounded-xl border">
+        <div data-flow="sl-q-lines" className="shrink-0 overflow-hidden rounded-xl border">
           <div className="hidden grid-cols-[minmax(0,1fr)_80px_110px_100px_36px] items-center gap-3 bg-muted px-3 py-2.5 text-xs text-muted-foreground sm:grid">
             <span>{t("item")}</span>
             <span>{t("qty")}</span>
@@ -279,12 +279,12 @@ export function QuoteBuilder({ onOpenChange, account, quote }: Open & { account:
       {picking ? (
         <div className="flex shrink-0 flex-col gap-2 rounded-xl border p-3">
           <div className="flex gap-2">
-            <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} autoFocus />
+            <Input data-flow="sl-q-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} autoFocus />
             <Button variant="outline" onClick={() => (setPicking(false), setQ(""))}>
               {t("close")}
             </Button>
           </div>
-          <ul className="flex max-h-60 flex-col overflow-y-auto rounded-md border">
+          <ul data-flow="sl-q-items" className="flex max-h-60 flex-col overflow-y-auto rounded-md border">
             {matches.length ? (
               matches.map((c) => (
                 <li key={c.key} className="border-b last:border-b-0">
@@ -346,7 +346,7 @@ export function QuoteBuilder({ onOpenChange, account, quote }: Open & { account:
         </div>
       ) : (
         <div className="flex shrink-0 flex-wrap gap-2">
-          <Button variant="outline" onClick={() => setPicking(true)}>
+          <Button data-flow="sl-q-add" variant="outline" onClick={() => setPicking(true)}>
             <Icon name="add" size={18} />
             {t("addItem")}
           </Button>
@@ -358,7 +358,7 @@ export function QuoteBuilder({ onOpenChange, account, quote }: Open & { account:
       )}
 
       {/* Summary */}
-      <div className="flex shrink-0 flex-col divide-y rounded-xl border px-3">
+      <div data-flow="sl-q-summary" className="flex shrink-0 flex-col divide-y rounded-xl border px-3">
         <div className="flex items-center justify-between gap-3 py-2.5 text-sm">
           <span className="text-muted-foreground">{t("subtotal")}</span>
           <span className="tabular-nums text-foreground">

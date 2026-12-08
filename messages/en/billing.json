@@ -1619,5 +1619,227 @@
     "mobileSub": "{date} · {amount} · balance {balance}",
     "empty": "Nothing matches.",
     "footer": "All {n} entries {since} · balance {balance}"
+  },
+  "flows": {
+    "newInvoice": {
+      "title": "Make an invoice and take payment",
+      "summary": "Invoice a service that didn't come from a visit, then record what the patient pays.",
+      "role": "Cashier · billing team",
+      "done": "The invoice is issued and reported to ZATCA, the payment is on it, and the money landed in the open Treasury shift. The receipt went by SMS when that was on.",
+      "steps": {
+        "open": {
+          "title": "Start a new invoice",
+          "text": "Press New invoice. Use it for anything that didn't come from a visit."
+        },
+        "patient": {
+          "title": "Who is it for?",
+          "text": "Open Patient to search by name or MRN."
+        },
+        "pickPatient": {
+          "title": "Pick the patient",
+          "text": "Type a few letters, for example Huda, and pick the patient from the list."
+        },
+        "payer": {
+          "title": "Who pays",
+          "text": "Filled from the patient's file. Change it only if someone else pays this time, then press Next."
+        },
+        "addService": {
+          "title": "Add a service",
+          "text": "Press Add a service to search the price list by name or code."
+        },
+        "pickService": {
+          "title": "Pick the service",
+          "text": "Pick a service, for example Wound dressing. It comes in at its list price."
+        },
+        "lines": {
+          "title": "Check the lines",
+          "text": "Set the quantity if it's more than one. VAT and the total work themselves out. Press Next."
+        },
+        "summary": {
+          "title": "What the patient pays",
+          "text": "The summary shows the total and the patient's share, live. Press Next."
+        },
+        "issue": {
+          "title": "Issue the invoice",
+          "text": "Press Issue invoice. It's reported to ZATCA and the invoice opens."
+        },
+        "record": {
+          "title": "Take the payment",
+          "text": "Press Record payment."
+        },
+        "method": {
+          "title": "Paid by",
+          "text": "Pick Cash. mada and cards also ask for the terminal and its approval code."
+        },
+        "amount": {
+          "title": "Amount",
+          "text": "It's filled with the balance. Change it for a part payment, then press Next."
+        },
+        "sms": {
+          "title": "Receipt by SMS",
+          "text": "Leave it on to text the receipt to the number on file. Press Next."
+        },
+        "save": {
+          "title": "Save the payment",
+          "text": "Press Save payment."
+        },
+        "paid": {
+          "title": "Paid",
+          "text": "Paid and Balance show the payment straight away. Cash goes into the drawer of the open shift."
+        }
+      }
+    },
+    "sendInvoice": {
+      "title": "Send an invoice to the patient",
+      "summary": "Send an issued invoice by email, WhatsApp, SMS or on paper, and see it logged.",
+      "role": "Cashier",
+      "done": "The invoice went to the patient (or the guardian for a child) by the channel you picked, and it's logged in the invoice's History.",
+      "steps": {
+        "open": {
+          "title": "Open an invoice",
+          "text": "Press an invoice number in the list."
+        },
+        "send": {
+          "title": "Send it",
+          "text": "Press Send to patient."
+        },
+        "summary": {
+          "title": "What they owe",
+          "text": "Patient pays, Paid and Balance go with the invoice. Press Next."
+        },
+        "channel": {
+          "title": "How it goes",
+          "text": "Email comes first when there's one on file, then WhatsApp, SMS or Printed. Pick another one if the patient asks, then press Next."
+        },
+        "to": {
+          "title": "Send to",
+          "text": "Filled from the patient's file, and a child's goes to the guardian. Change it for this send only if needed, then press Next."
+        },
+        "confirm": {
+          "title": "Send",
+          "text": "Press Send at the bottom."
+        },
+        "history": {
+          "title": "Logged",
+          "text": "History shows when it went and by which channel."
+        }
+      }
+    },
+    "sendClaims": {
+      "title": "Send claims to NPHIES",
+      "summary": "Send the day's ready claims to the insurers in one batch.",
+      "role": "Claims officer",
+      "done": "The ready claims went to NPHIES with their lab results and reports, and they're now In review. Claims that need a pre-authorization stayed back.",
+      "steps": {
+        "summary": {
+          "title": "Where the claims stand",
+          "text": "Ready to send, In review, Rejected and Paid this month. Press Next."
+        },
+        "ready": {
+          "title": "See the ready ones",
+          "text": "Press Ready to list the claims that can go now."
+        },
+        "send": {
+          "title": "Send the batch",
+          "text": "Press Send claims at the top."
+        },
+        "batch": {
+          "title": "Check the batch",
+          "text": "Claims and amounts per insurer, and the total. Press Next."
+        },
+        "attach": {
+          "title": "Attachments",
+          "text": "Leave Attach lab results and reports automatically on, so insurers don't send claims back for missing papers. Press Next."
+        },
+        "confirm": {
+          "title": "Send to NPHIES",
+          "text": "Press Send claims at the bottom."
+        },
+        "inReview": {
+          "title": "In review",
+          "text": "The batch moved from Ready to send to In review. Insurers answer in a few days."
+        }
+      }
+    },
+    "fixClaim": {
+      "title": "Fix a rejected claim",
+      "summary": "Read why the insurer said no, add what was missing and resend it.",
+      "role": "Claims officer",
+      "done": "The claim went back to the insurer through NPHIES with the pre-authorization number and the approval letter, and it's In review again.",
+      "steps": {
+        "toFix": {
+          "title": "Claims to fix",
+          "text": "Press To fix. Rejected claims come first."
+        },
+        "fix": {
+          "title": "Fix it",
+          "text": "Press Fix & resend on a rejected claim."
+        },
+        "reason": {
+          "title": "Why it was rejected",
+          "text": "The insurer's reason and code. Press Next."
+        },
+        "preauth": {
+          "title": "Pre-authorization no.",
+          "text": "Type the number from the insurer's approval, for example PA-118204, then press Next."
+        },
+        "files": {
+          "title": "Approval letter",
+          "text": "Attach the insurer's letter if it isn't there yet (PDF or photo, up to 10 MB). Press Next."
+        },
+        "note": {
+          "title": "Note to the insurer",
+          "text": "Optional: a line the insurer reads with the claim. Press Next."
+        },
+        "resend": {
+          "title": "Resend",
+          "text": "Press Resend claim."
+        },
+        "inReview": {
+          "title": "Back in review",
+          "text": "The claim left To fix and counts In review again."
+        }
+      }
+    },
+    "signContract": {
+      "title": "Sign a staff contract with Nafath",
+      "summary": "Sign a staff contract for the center with your Nafath approval.",
+      "role": "CEO · medical director",
+      "done": "Your Nafath signature is on the contract with the time and the signed PDF's fingerprint. It now waits for the next signer, and it locks once everyone has signed.",
+      "steps": {
+        "toSign": {
+          "title": "Contracts to sign",
+          "text": "Press To sign. The ones waiting for you come first."
+        },
+        "sign": {
+          "title": "Open the signing",
+          "text": "Press Sign on the staff contract."
+        },
+        "summary": {
+          "title": "What you're signing",
+          "text": "The contract, the other side, the term and the pay. Press Next."
+        },
+        "read": {
+          "title": "Confirm you read it",
+          "text": "Tick I read the whole contract."
+        },
+        "id": {
+          "title": "Your national ID",
+          "text": "Comes from your profile and goes to Nafath only. Press Next."
+        },
+        "send": {
+          "title": "Send to Nafath",
+          "text": "Press Send to Nafath. A request goes to your phone."
+        },
+        "approve": {
+          "title": "Approve it in Nafath",
+          "text": "Open Nafath on your phone, pick the number shown here and confirm. This closes by itself once you approve."
+        },
+        "signed": {
+          "title": "Signed",
+          "text": "Your signature is in. The contract now waits for the next signer."
+        }
+      }
+    }
   }
 }

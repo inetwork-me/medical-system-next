@@ -1127,5 +1127,191 @@
       "deletedText": "{name} is gone"
     },
     "inactiveNote": "This account is inactive: no new quotes or orders. Statements and collections continue."
+  },
+  "flows": {
+    "sell": {
+      "title": "Sell over the counter",
+      "summary": "Find a product, add it to the sale and take the payment.",
+      "role": "Cashier",
+      "done": "Paid. The items left this branch's stock, the cash went into the open Treasury shift, and the customer earned points when they're on file.",
+      "steps": {
+        "search": {
+          "title": "Find the product",
+          "text": "Scan the barcode or type its name, for example Paracetamol. Press Next when you see it."
+        },
+        "add": {
+          "title": "Add it to the sale",
+          "text": "Press the product's tile. Prescription-only medicines go through Pharmacy instead."
+        },
+        "qty": {
+          "title": "Set the quantity",
+          "text": "Press + on the new line to sell one more."
+        },
+        "totals": {
+          "title": "Check the totals",
+          "text": "Subtotal, offers, what insurance covers and VAT. To pay is what the customer hands over. Press Next."
+        },
+        "pay": {
+          "title": "Take payment",
+          "text": "Press Pay with the amount."
+        },
+        "method": {
+          "title": "How do they pay?",
+          "text": "Pick Cash. mada or card, split and points work the same way."
+        },
+        "charge": {
+          "title": "Charge",
+          "text": "Press Charge at the bottom. The receipt goes by SMS when the customer is on file."
+        }
+      }
+    },
+    "dispense": {
+      "title": "Dispense a prescription",
+      "summary": "Check, scan and hand over a prescription from the queue, with the co-pay and SFDA reporting done for you.",
+      "role": "Pharmacist",
+      "done": "Dispensed and handed over. The boxes left stock from the right batches, their serials went to SFDA, and items waiting for the insurer's approval stay on the prescription.",
+      "steps": {
+        "open": {
+          "title": "Open a prescription",
+          "text": "Press Dispense on a prescription in the queue."
+        },
+        "checked": {
+          "title": "Safety check",
+          "text": "We checked it against the patient's file for allergies and interactions. Press Next."
+        },
+        "items": {
+          "title": "The items",
+          "text": "Each item with its batch (soonest expiry first) and what insurance covers. Swap for a generic here when the doctor allows it. Press Next."
+        },
+        "scan": {
+          "title": "Scan the boxes",
+          "text": "Press Scan next box for each box until they're all scanned and reported to SFDA."
+        },
+        "copay": {
+          "title": "What the patient pays",
+          "text": "The co-pay after insurance. Press Next."
+        },
+        "dispense": {
+          "title": "Dispense",
+          "text": "Press Dispense."
+        },
+        "counselled": {
+          "title": "Counselled the patient",
+          "text": "Tell them how to take it, then keep it ticked. Press Next."
+        },
+        "refill": {
+          "title": "Refill plan",
+          "text": "Leave Offer the monthly refill plan on for medicines they take every month. Press Next."
+        },
+        "confirm": {
+          "title": "Hand it over",
+          "text": "Press Dispense at the bottom."
+        },
+        "handed": {
+          "title": "Handed over",
+          "text": "The prescription is marked dispensed and handed over."
+        }
+      }
+    },
+    "refillPlan": {
+      "title": "Set up a refill plan",
+      "summary": "Sign a patient up to a monthly plan so their medicines come every month.",
+      "role": "Sales team",
+      "done": "The patient is subscribed: their first refill is set for the start date, delivered or ready to pick up, and they got the welcome SMS.",
+      "steps": {
+        "add": {
+          "title": "Add a subscriber",
+          "text": "Press Add subscriber."
+        },
+        "patient": {
+          "title": "Find the patient",
+          "text": "Search by name, MRN or phone, for example Reem."
+        },
+        "pick": {
+          "title": "Pick them",
+          "text": "Pick the patient from the list."
+        },
+        "plan": {
+          "title": "Plan",
+          "text": "Pick the plan they're joining. Press Next to keep the one shown."
+        },
+        "starts": {
+          "title": "Starts",
+          "text": "Today unless they want it later. Press Next."
+        },
+        "how": {
+          "title": "Gets it by",
+          "text": "Pick Delivery or pick up at the branch."
+        },
+        "pays": {
+          "title": "Pays with",
+          "text": "The card on file, or pay at the counter. Press Next."
+        },
+        "sms": {
+          "title": "Welcome SMS",
+          "text": "Leave Send the welcome SMS on so they know what's coming. Press Next."
+        },
+        "save": {
+          "title": "Add them",
+          "text": "Press Add subscriber at the bottom."
+        },
+        "listed": {
+          "title": "Subscribed",
+          "text": "They're in Subscribers, with the date of their next refill."
+        }
+      }
+    },
+    "quote": {
+      "title": "Send a quote",
+      "summary": "Price products and services for a business account and send them the quote.",
+      "role": "Sales team",
+      "done": "The quote is sent to the account's orders contact and listed under Quotes and orders. If a line is under their price list beyond your limit, it waits for approval first.",
+      "steps": {
+        "open": {
+          "title": "Open the account",
+          "text": "Press Open on a business account."
+        },
+        "newQuote": {
+          "title": "Start a quote",
+          "text": "Press New quote."
+        },
+        "name": {
+          "title": "Quote name",
+          "text": "Name it so both sides recognise it, for example Flu vaccines · Q1. Press Next."
+        },
+        "valid": {
+          "title": "Valid for",
+          "text": "How long the prices hold. Press Next to keep the one shown."
+        },
+        "addItem": {
+          "title": "Add an item",
+          "text": "Press Add item to search the catalogue."
+        },
+        "search": {
+          "title": "Search",
+          "text": "Type a product, service or package, for example vaccine."
+        },
+        "pick": {
+          "title": "Pick it",
+          "text": "Pick an item. Items on their price list come in at their price."
+        },
+        "lines": {
+          "title": "Quantities and prices",
+          "text": "Set the quantity and adjust the price if you agreed another one. Press Next."
+        },
+        "summary": {
+          "title": "Totals",
+          "text": "Subtotal, any extra discount, VAT and the total. Press Next."
+        },
+        "send": {
+          "title": "Send the quote",
+          "text": "Press Send quote."
+        },
+        "sent": {
+          "title": "Sent",
+          "text": "The quote is under Quotes and orders with its status."
+        }
+      }
+    }
   }
 }

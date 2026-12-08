@@ -126,12 +126,17 @@ export function RecordPaymentDialog({ invoiceNo, onOpenChange }: { invoiceNo: st
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("save")}</Button>}
+      primary={
+        <Button data-flow="bl-pay-save" onClick={save}>
+          {t("save")}
+        </Button>
+      }
     >
       <SummaryBox inv={inv} />
 
       <Field label={t("paidBy")} required>
         {(fp) => (
+          <div data-flow="bl-pay-method">
           <Segmented
             {...fp}
             value={method}
@@ -140,12 +145,14 @@ export function RecordPaymentDialog({ invoiceNo, onOpenChange }: { invoiceNo: st
             className="w-full *:flex-1"
             options={options}
           />
+          </div>
         )}
       </Field>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Field label={t("amount")} required error={tried && error && error !== "approval" ? errorText(error) : undefined}>
           <Input
+            data-flow="bl-pay-amount"
             inputMode="decimal"
             value={amount}
             onChange={(e) => setAmount(e.target.value.replace(/[^\d.,]/g, ""))}
@@ -180,7 +187,7 @@ export function RecordPaymentDialog({ invoiceNo, onOpenChange }: { invoiceNo: st
         </Field>
       )}
 
-      <div className={cn("flex items-center gap-3 rounded-lg border p-3", !p.mobile && "opacity-70")}>
+      <div data-flow="bl-pay-sms" className={cn("flex items-center gap-3 rounded-lg border p-3", !p.mobile && "opacity-70")}>
         <label htmlFor={smsId} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5">
           <span className="text-sm font-medium">{t("sms")}</span>
           {p.mobile && (

@@ -76,20 +76,26 @@ export function DiscountDialog({ request: r, onOpenChange }: Open & { request: T
           {t("reject")}
         </Button>
       }
-      primary={<Button onClick={approve}>{over ? t("forward") : t("approve")}</Button>}
+      primary={
+        <Button data-flow="tr-dc-approve" onClick={approve}>
+          {over ? t("forward") : t("approve")}
+        </Button>
+      }
     >
-      <KvRows
-        boxed
-        rows={[
-          [t("invoice"), <CodeLine key="i" code={r.target}>{money(total)}</CodeLine>],
-          [t("discount"), `${ltr(`${num(pct, 1)}%`)} · ${minus(off)}`],
-          [t("newTotal"), money(newTotal)],
-          [t("askedBy", { sex: sexOf(r.askedBy) }), `${name(r.askedBy)}${r.askedNote ? ` · ${b(r.askedNote)}` : ""}`],
-        ]}
-      />
-      {over ? <Note tone="warning">{t("overNote", { pct: num(pct, 1) })}</Note> : <Note>{t("limitNote")}</Note>}
+      <div data-flow="tr-dc-summary">
+        <KvRows
+          boxed
+          rows={[
+            [t("invoice"), <CodeLine key="i" code={r.target}>{money(total)}</CodeLine>],
+            [t("discount"), `${ltr(`${num(pct, 1)}%`)} · ${minus(off)}`],
+            [t("newTotal"), money(newTotal)],
+            [t("askedBy", { sex: sexOf(r.askedBy) }), `${name(r.askedBy)}${r.askedNote ? ` · ${b(r.askedNote)}` : ""}`],
+          ]}
+        />
+      </div>
+      <div data-flow="tr-dc-limit">{over ? <Note tone="warning">{t("overNote", { pct: num(pct, 1) })}</Note> : <Note>{t("limitNote")}</Note>}</div>
       <Field label={t("note")}>
-        <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("optional")} />
+        <Input data-flow="tr-dc-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("optional")} />
       </Field>
     </ResponsiveDialog>
   )

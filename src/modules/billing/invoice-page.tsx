@@ -266,9 +266,9 @@ export function InvoicePaper({ inv, className }: { inv: Invoice; className?: str
 
 /* ------------------------------------------------------------------ side column */
 
-function Card({ title, description, children }: { title: string; description?: React.ReactNode; children: React.ReactNode }) {
+function Card({ title, description, children, flow }: { title: string; description?: React.ReactNode; children: React.ReactNode; flow?: string }) {
   return (
-    <section className="flex flex-col gap-4 rounded-xl border bg-card p-5">
+    <section data-flow={flow} className="flex flex-col gap-4 rounded-xl border bg-card p-5">
       <header className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold text-foreground">{title}</h2>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
@@ -324,6 +324,7 @@ export function InvoiceSide({ inv, onRecord, onRequest }: { inv: Invoice; onReco
   return (
     <div className="flex flex-col gap-4">
       <Card
+        flow="bl-inv-pay"
         title={t("pay.title")}
         description={
           inv.payer === "cash"
@@ -359,7 +360,7 @@ export function InvoiceSide({ inv, onRecord, onRequest }: { inv: Invoice; onReco
           </Button>
         ))}
         {onRecord && canCollect(inv) && billCan(role, "collect") && (
-          <Button className="w-full" onClick={onRecord}>
+          <Button data-flow="bl-inv-record" className="w-full" onClick={onRecord}>
             <Icon name="wallet-money" size={24} />
             {t("record")}
           </Button>
@@ -421,7 +422,7 @@ export function InvoiceSide({ inv, onRecord, onRequest }: { inv: Invoice; onReco
       )}
 
       {events.length > 0 && (
-        <Card title={t("history.title")}>
+        <Card title={t("history.title")} flow="bl-inv-history">
           <ol className="flex flex-col gap-4">
             {events.map((e, i) => (
               <li key={i} className="flex gap-2.5 text-xs">
@@ -461,7 +462,7 @@ function SendInvoiceDialog({ inv, onOpenChange }: { inv: Invoice; onOpenChange: 
   }
   return (
     <SendToPatientDialog title={t("title")} description={<bdi>{`${ltrRun(inv.no)} · ${b(pt.name)}`}</bdi>} reach={reach} doc="invoice" no={inv.no} where="billing" prefer="email" width="sm:max-w-140" onSent={sent} onOpenChange={onOpenChange}>
-      <div className="flex flex-col rounded-lg border px-3">
+      <div data-flow="bl-send-summary" className="flex flex-col rounded-lg border px-3">
         <SumRow label={tp("patientPays")} value={money(tt.net.patient)} />
         <SumRow label={tp("paid")} value={money(rq.paid)} tone="success" />
         <SumRow label={tp("balance")} value={money(rq.balance)} tone={rq.balance > 0 ? "destructive" : undefined} last />
@@ -568,13 +569,13 @@ export function InvoicePage() {
                 </Button>
               )}
               {billCan(role, "sendInvoice") && (
-                <Button variant="outline" onClick={() => setSending(true)}>
+                <Button data-flow="bl-inv-send" variant="outline" onClick={() => setSending(true)}>
                   <Icon name="send-2" size={24} />
                   {t("send")}
                 </Button>
               )}
               {collect && (
-                <Button onClick={() => setPaying(true)}>
+                <Button data-flow="bl-inv-record" onClick={() => setPaying(true)}>
                   <Icon name="wallet-money" size={24} />
                   {t("record")}
                 </Button>

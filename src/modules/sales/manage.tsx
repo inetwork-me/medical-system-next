@@ -30,11 +30,11 @@ const W = "sm:max-w-140"
 const g = (c?: Customer) => (c?.sex === "f" ? "f" : "other")
 const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
-function useDialogButtons({ onCancel, onSubmit, label, destructive }: { onCancel: () => void; onSubmit: () => void; label: string; destructive?: boolean }) {
+function useDialogButtons({ onCancel, onSubmit, label, destructive, flow }: { onCancel: () => void; onSubmit: () => void; label: string; destructive?: boolean; flow?: string }) {
   const ta = useTranslations("sales.actions")
   return {
     primary: (
-      <Button variant={destructive ? "destructive" : "default"} onClick={onSubmit}>
+      <Button data-flow={flow} variant={destructive ? "destructive" : "default"} onClick={onSubmit}>
         {label}
       </Button>
     ),
@@ -230,7 +230,7 @@ export function AddSubscriberDialog({ onOpenChange, planId }: Open & { planId?: 
     })
     onOpenChange(false)
   }
-  const a = useDialogButtons({ onCancel: () => onOpenChange(false), onSubmit: go, label: t("add.submit") })
+  const a = useDialogButtons({ onCancel: () => onOpenChange(false), onSubmit: go, label: t("add.submit"), flow: "sl-as-save" })
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="user-add" title={t("add.title")} description={t("add.sub")} width={W} {...a}>
       <Field label={t("add.patient")} required error={tried ? errs.patient : undefined}>
@@ -246,9 +246,9 @@ export function AddSubscriberDialog({ onOpenChange, planId }: Open & { planId?: 
             </div>
           ) : (
             <div className="flex flex-col gap-1">
-              <Input {...ctl} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("add.patientPh")} startIcon={<Icon name="search-normal-1" size={16} />} autoFocus />
+              <Input {...ctl} data-flow="sl-as-patient" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("add.patientPh")} startIcon={<Icon name="search-normal-1" size={16} />} autoFocus />
               {query && (
-                <ul className="flex flex-col overflow-hidden rounded-md border">
+                <ul data-flow="sl-as-matches" className="flex flex-col overflow-hidden rounded-md border">
                   {matches.length ? (
                     matches.map((x) => (
                       <li key={x.id}>
@@ -274,7 +274,7 @@ export function AddSubscriberDialog({ onOpenChange, planId }: Open & { planId?: 
           <Field label={t("add.plan")} required error={tried ? errs.plan : undefined}>
             {(ctl) => (
               <Select value={plan} onValueChange={setPlan}>
-                <SelectTrigger {...ctl} className="w-full">
+                <SelectTrigger {...ctl} data-flow="sl-as-plan" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -289,6 +289,7 @@ export function AddSubscriberDialog({ onOpenChange, planId }: Open & { planId?: 
           </Field>
           <Field label={t("add.starts")} required helper={starts === SALES_TODAY ? t("add.todayDate", { date: date(SALES_TODAY) }) : undefined}>
             {(fp) => (
+              <div data-flow="sl-as-starts">
               <DatePicker
                 {...fp}
                 value={new Date(`${starts}T12:00`)}
@@ -297,6 +298,7 @@ export function AddSubscriberDialog({ onOpenChange, planId }: Open & { planId?: 
                 placeholder={t("add.pickDate")}
                 className="w-full"
               />
+              </div>
             )}
           </Field>
         </div>
@@ -305,6 +307,7 @@ export function AddSubscriberDialog({ onOpenChange, planId }: Open & { planId?: 
       )}
       <Field label={t("add.how")} required>
         {() => (
+          <div data-flow="sl-as-how">
           <Segmented
             value={how}
             onValueChange={setHow}
@@ -315,13 +318,14 @@ export function AddSubscriberDialog({ onOpenChange, planId }: Open & { planId?: 
               { value: "pickup", label: t("add.pickup", { branch: branch(HOME_BRANCH) }) },
             ]}
           />
+          </div>
         )}
       </Field>
       {p && p.price !== null ? (
         <Field label={t("add.pays")} required>
           {(ctl) => (
             <Select value={payWith} onValueChange={(v) => setPay(v as "card" | "counter")}>
-              <SelectTrigger {...ctl} className="w-full">
+              <SelectTrigger {...ctl} data-flow="sl-as-pays" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -334,9 +338,11 @@ export function AddSubscriberDialog({ onOpenChange, planId }: Open & { planId?: 
       ) : (
         p && <Note>{t("add.free")}</Note>
       )}
-      <CheckRow checked={sms} onChange={setSms}>
-        {t("add.sms")}
-      </CheckRow>
+      <div data-flow="sl-as-sms">
+        <CheckRow checked={sms} onChange={setSms}>
+          {t("add.sms")}
+        </CheckRow>
+      </div>
       {tried && invalid && <Note tone="destructive">{errs.patient && c ? errs.patient : t("add.errFix")}</Note>}
     </ResponsiveDialog>
   )

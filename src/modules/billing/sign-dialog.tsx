@@ -135,26 +135,28 @@ export function SignDialog({ contractNo, onOpenChange, initialStep }: { contract
         width="sm:max-w-140"
         secondary={close}
         primary={
-          <Button onClick={() => void send()} disabled={!allowed || busy}>
+          <Button data-flow="bl-sg-send" onClick={() => void send()} disabled={!allowed || busy}>
             {busy ? tn("sending") : tn("send")}
           </Button>
         }
       >
-        <KvBox rows={rows} />
+        <div data-flow="bl-sg-summary">
+          <KvBox rows={rows} />
+        </div>
         {!allowed && (
           <Strip tone="warning" icon="warning-2">
             {t("notYourTurn")}
           </Strip>
         )}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={readId} className="flex cursor-pointer items-center gap-2 text-sm">
+          <label htmlFor={readId} data-flow="bl-sg-read" className="flex cursor-pointer items-center gap-2 text-sm">
             <Checkbox id={readId} checked={read} onCheckedChange={(v) => setRead(v === true)} aria-invalid={tried && !read} />
             {t("read", { clauses, pages: c.pages })}
           </label>
           {tried && !read && <p className="text-xs text-destructive">{t("readError")}</p>}
         </div>
         <Field label={t("id")} required helper={t("idHint")}>
-          <Input dir="ltr" readOnly value={maskId(me.nationalId)} startIcon={<Icon name="personalcard" size={20} className="text-muted-foreground" />} className="tabular-nums" />
+          <Input data-flow="bl-sg-id" dir="ltr" readOnly value={maskId(me.nationalId)} startIcon={<Icon name="personalcard" size={20} className="text-muted-foreground" />} className="tabular-nums" />
         </Field>
         <Strip tone="info" icon="info-circle">
           {t("info")}
@@ -193,7 +195,9 @@ export function SignDialog({ contractNo, onOpenChange, initialStep }: { contract
       secondary={close}
       primary={<Button onClick={() => void check()}>{tn("check")}</Button>}
     >
-      <NafathApproval number={phase.req.random} left={phase.left} requester={b(CENTER.name)} />
+      <div data-flow="bl-sg-nafath">
+        <NafathApproval number={phase.req.random} left={phase.left} requester={b(CENTER.name)} />
+      </div>
     </ResponsiveDialog>
   )
 }

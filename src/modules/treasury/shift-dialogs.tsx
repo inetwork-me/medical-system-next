@@ -86,7 +86,7 @@ export function OpenShiftDialog({ onOpenChange, treasury: initial }: Open & { tr
       icon="clock"
       width={W}
       primary={
-        <Button onClick={save} disabled={!tre}>
+        <Button data-flow="tr-os-save" onClick={save} disabled={!tre}>
           {t("submit")}
         </Button>
       }
@@ -104,7 +104,7 @@ export function OpenShiftDialog({ onOpenChange, treasury: initial }: Open & { tr
             <Field label={t("treasury")}>
               {(c) => (
                 <Select value={tre} onValueChange={(v) => (setTre(v as TreasuryId), setFloat(v === "pharmacy" ? "300" : "500"))}>
-                  <SelectTrigger {...c} className="w-full">
+                  <SelectTrigger {...c} data-flow="tr-os-treasury" className="w-full">
                     <SelectValue>{b(TREASURIES.find((x) => x.id === tre)!.name)}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
@@ -120,12 +120,12 @@ export function OpenShiftDialog({ onOpenChange, treasury: initial }: Open & { tr
           )}
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t("float")} required error={tried ? errFloat : undefined}>
-              <Input inputMode="decimal" value={float} onChange={(e) => setFloat(e.target.value)} startIcon={<span className="text-xs text-muted-foreground">{b({ en: "SAR", ar: "ر.س" })}</span>} />
+              <Input data-flow="tr-os-float" inputMode="decimal" value={float} onChange={(e) => setFloat(e.target.value)} startIcon={<span className="text-xs text-muted-foreground">{b({ en: "SAR", ar: "ر.س" })}</span>} />
             </Field>
             <Field label={t("cashier")}>
               {(c) => (
                 <Select value={cashier} onValueChange={(v) => setCashier(v as PersonId)}>
-                  <SelectTrigger {...c} className="w-full">
+                  <SelectTrigger {...c} data-flow="tr-os-cashier" className="w-full">
                     <SelectValue>{cashier ? name(cashier) : "—"}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
@@ -138,12 +138,16 @@ export function OpenShiftDialog({ onOpenChange, treasury: initial }: Open & { tr
                 </Select>
               )}
             </Field>
-            <Shown label={t("from")}>{t("fromValue", { name: name(TREASURER) })}</Shown>
-            <Shown label={t("countedWith")}>{t("countedWithValue")}</Shown>
+            <div data-flow="tr-os-witness" className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
+              <Shown label={t("from")}>{t("fromValue", { name: name(TREASURER) })}</Shown>
+              <Shown label={t("countedWith")}>{t("countedWithValue")}</Shown>
+            </div>
           </div>
-          <CheckRow checked={print} onChange={setPrint}>
-            {t("print")}
-          </CheckRow>
+          <div data-flow="tr-os-print">
+            <CheckRow checked={print} onChange={setPrint}>
+              {t("print")}
+            </CheckRow>
+          </div>
           {tried && errFloat && <Note tone="destructive">{errFloat}</Note>}
         </>
       )}
@@ -193,14 +197,18 @@ export function HandOverDialog({ onOpenChange, shiftId }: Open & { shiftId: stri
       description={`${treasury(sh.treasury)} · ${name(sh.cashier)}`}
       icon="empty-wallet-time"
       width={W}
-      primary={<Button onClick={save}>{t("submit")}</Button>}
+      primary={
+        <Button data-flow="tr-hd-save" onClick={save}>
+          {t("submit")}
+        </Button>
+      }
       secondary={
         <Button variant="outline" onClick={() => onOpenChange(false)}>
           {ta("cancel")}
         </Button>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div data-flow="tr-hd-expected" className="grid gap-3 sm:grid-cols-2">
         <Shown label={t("expected")}>
           <bdi>{m(expected, { whole: true })}</bdi>
         </Shown>
@@ -208,7 +216,7 @@ export function HandOverDialog({ onOpenChange, shiftId }: Open & { shiftId: stri
       </div>
       <Field label={t("byNote")} required error={tried ? errCount : undefined}>
         {() => (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div data-flow="tr-hd-notes" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {NOTES.map((n) => (
               <label key={n} className="flex items-center gap-2 rounded-md border px-2.5 py-1.5">
                 <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
@@ -221,16 +229,18 @@ export function HandOverDialog({ onOpenChange, shiftId }: Open & { shiftId: stri
           </div>
         )}
       </Field>
-      <Shown label={t("counted")}>
-        <bdi className={cn(!anyCount && "text-muted-foreground")}>{anyCount ? m(counted, { whole: true }) : "—"}</bdi>
-      </Shown>
+      <div data-flow="tr-hd-counted">
+        <Shown label={t("counted")}>
+          <bdi className={cn(!anyCount && "text-muted-foreground")}>{anyCount ? m(counted, { whole: true }) : "—"}</bdi>
+        </Shown>
+      </div>
       {anyCount && diff !== 0 && (
         <Note tone={needsNote(diff) ? "warning" : "info"} icon="warning-2">
           {t(diff < 0 ? "short" : "over", { amount: num(Math.abs(diff)), n: NOTE_OVER })}
         </Note>
       )}
       <Field label={t("note")} required={anyCount && needsNote(diff)} error={tried ? errNote : undefined}>
-        <Textarea rows={2} placeholder={t("notePh")} value={note} onChange={(e) => setNote(e.target.value)} />
+        <Textarea data-flow="tr-hd-note" rows={2} placeholder={t("notePh")} value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
       {tried && (errCount || errNote) && <Note tone="destructive">{errCount ?? errNote}</Note>}
     </ResponsiveDialog>

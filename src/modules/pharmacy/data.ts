@@ -117,6 +117,12 @@ export const SALE_HISTORY: SaleLine[] = [
   S("S-2612-0058", "lantus-solostar", "L-55021", 10, 53, 39.8, "2026-12-03T12:10"),
   S("S-2611-0330", "glucophage-500", "G-30914", 60, 13.25, 8.2, "2026-11-20T11:40"),
   S("S-2611-0255", "vitamin-d3-50000", "D-7712", 14, 27.5, 14, "2026-11-18T17:15"),
+  // The two batches that expired on 30 Nov sold the rest of their packs before the 30-day window (received − left), so
+  // P&L · last 30 days shows them as write-off only, as drawn (V-1022 −71.60, G-29110 −340.40).
+  S("S-2606-0233", "ventolin-100", "V-1022", 14, 22.4, 17.9, "2026-06-10T11:20"),
+  S("S-2609-0047", "ventolin-100", "V-1022", 12, 22.4, 17.9, "2026-09-02T16:40"),
+  S("S-2603-0318", "glucophage-500", "G-29110", 40, 13.25, 8.51, "2026-03-15T10:05"),
+  S("S-2607-0201", "glucophage-500", "G-29110", 40, 13.25, 8.51, "2026-07-20T12:30"),
 ]
 
 export const WRITE_OFF_HISTORY: WriteOff[] = [{ productId: "amlodipine-5", batchNo: "B-22980", qty: 50, unitCost: 12, at: "2026-11-02T09:00", kind: "expired" }]

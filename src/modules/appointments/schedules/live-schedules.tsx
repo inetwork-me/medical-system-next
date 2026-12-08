@@ -47,7 +47,7 @@ export function LiveSchedules() {
   const tc = useTranslations("common")
   const locale = useLocale()
   const dates = useDates()
-  const { page, failed, reload } = useSchedules()
+  const { page, failed, reload, hasMore, more, loadingMore, moreFailed } = useSchedules()
   const canAdd = useSignedInPermission(["doctors.create", "doctors.create.own", "doctors.leave.request.own"])
   const [adding, setAdding] = React.useState(false)
   const [exporting, setExporting] = React.useState(false)
@@ -105,6 +105,15 @@ export function LiveSchedules() {
               <LiveRow key={d.id} doctor={d} />
             ))}
           </ul>
+        )}
+        {page && hasMore && (
+          <div className="flex items-center gap-3 pt-3">
+            <p className="flex-1 text-xs text-muted-foreground tabular-nums">{t("showing", { shown: page.data.length, total: page.meta.total })}</p>
+            {moreFailed && <p className="text-xs text-destructive">{t("moreFailed")}</p>}
+            <Button variant="outline" size="sm" loading={loadingMore} onClick={more}>
+              {t("showMore")}
+            </Button>
+          </div>
         )}
       </section>
       {adding && page && <LiveTimeOffDialog page={page} onClose={() => setAdding(false)} onSaved={onSaved} onUndone={reload} />}

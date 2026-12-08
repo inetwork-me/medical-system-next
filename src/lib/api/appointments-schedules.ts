@@ -41,7 +41,7 @@ export type ApiScheduleDoctor = {
 
 export type ApiSchedulesPage = {
   data: ApiScheduleDoctor[]
-  meta: { week_start: string; week_end: string; today: string; branch: { id: number | null; name_en: string | null; name_ar: string | null } }
+  meta: { week_start: string; week_end: string; today: string; page: number; per_page: number; total: number; last_page: number; branch: { id: number | null; name_en: string | null; name_ar: string | null } }
 }
 
 export type ApiTimeOffPreview = {
@@ -73,7 +73,10 @@ export type ApiTimeOffSaved = {
   undo_seconds: number
 }
 
-export const getSchedules = (signal?: AbortSignal) => api.get<ApiSchedulesPage>("/api/appointments/schedules", { query: { week_of: "today" }, signal })
+export const getSchedules = (page = 1, signal?: AbortSignal) => api.get<ApiSchedulesPage>("/api/appointments/schedules", { query: { week_of: "today", page, per_page: SCHEDULES_PER_PAGE }, signal })
+
+/** Doctors one page of the schedules holds (the API default); Show more reads the next page (D84). */
+export const SCHEDULES_PER_PAGE = 30
 
 export const previewTimeOff = (doctorId: number, from: string, to: string, signal?: AbortSignal) =>
   api.get<{ data: ApiTimeOffPreview }>("/api/appointments/time-off/preview", { query: { doctor_id: doctorId, from, to }, signal })

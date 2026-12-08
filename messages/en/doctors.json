@@ -178,6 +178,7 @@
     "used": "{used} of {total} used",
     "cover": "cover {name}",
     "none": "No leave booked",
+    "cardFailed": "Could not load the leave of this doctor",
     "type": {
       "annual": "Annual leave",
       "sick": "Sick leave",
@@ -246,6 +247,9 @@
   },
   "request": {
     "open": "Request",
+    "doctorPick": "Choose a doctor",
+    "doctorSearch": "Search doctors",
+    "doctorEmpty": "No doctor found",
     "title": "Request leave · {name}",
     "type": "Type",
     "cover": "Cover doctor",
@@ -266,7 +270,10 @@
     "sent": "Leave request sent",
     "sentText": "{dates} · waiting for approval",
     "sub": "Goes to the medical director for approval",
-    "notify": "Text patients about the change"
+    "notify": "Text patients about the change",
+    "overlap": "This doctor already has leave in these dates",
+    "sendFailed": "Request could not be sent",
+    "sendFailedText": "Nothing was saved. Check your connection and try again."
   },
   "patients": {
     "title": "{name}'s patients",
@@ -467,7 +474,14 @@
     },
     "noneAway": "Everyone's in this week",
     "today": "Today",
-    "toCancel": "{n, plural, =0 {No bookings to cancel} one {# booking to cancel} other {# bookings to cancel}}"
+    "toCancel": "{n, plural, =0 {No bookings to cancel} one {# booking to cancel} other {# bookings to cancel}}",
+    "toDecide": "{n, plural, =0 {No bookings in these dates} one {# booking to keep or move} other {# bookings to keep or move}}",
+    "noCoverLive": "No cover",
+    "spread": "Spread across the clinic's doctors",
+    "loadFailed": "Leave requests could not be loaded",
+    "loadFailedText": "Check your connection and try again.",
+    "declineFailed": "Could not decline the request",
+    "undoFailed": "Could not undo the decline"
   },
   "review": {
     "title": "Approve leave?",
@@ -483,6 +497,7 @@
     "busy": "{name} · away on {n, plural, one {# day} other {# days}} of these",
     "noCover": "No cover",
     "info": "{n, plural, =0 {No bookings fall in these dates.} one {# booking will move to {cover}. Patients get an SMS.} other {# bookings will move to {cover}. Patients get an SMS.}}",
+    "infoDecide": "{n, plural, =0 {No bookings fall in these dates.} one {# booking falls in these dates. You keep or move it when you approve.} other {# bookings fall in these dates. You keep or move them when you approve.}}",
     "infoCancel": "{n, plural, =0 {No bookings fall in these dates.} one {# booking will be cancelled. Patients get an SMS.} other {# bookings will be cancelled. Patients get an SMS.}}",
     "note": "Note to the doctor (optional)",
     "notePh": "Anything they should hand over before leaving",
@@ -496,7 +511,14 @@
       "conference": "Conference",
       "training": "Training",
       "dayOff": "Day off"
-    }
+    },
+    "spread": "Spread across the clinic's doctors",
+    "spreadShort": "the clinic's doctors",
+    "moveLabel": "Moving the bookings",
+    "approveFailed": "Leave could not be approved",
+    "approveFailedText": "Nothing was saved. Check your connection and try again.",
+    "affectedTitle": "Visits inside this leave",
+    "affectedText": "Keep or move each booked visit before the leave is approved. Nothing is cancelled."
   },
   "profile": {
     "personal": "Personal details",

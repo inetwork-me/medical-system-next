@@ -17,12 +17,8 @@ import {
   type ApiWeekday,
   type HoursInput,
 } from "@/lib/api"
-import { cn } from "@/lib/utils"
-import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
-import { Widget } from "@/components/ds/widget"
-import { Unavailable } from "@/components/auth/parts"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAffectedFlow, type LoadSlots } from "../affected-bookings"
@@ -34,6 +30,7 @@ import { WEEKDAYS, type DoctorBooking, type Shift, type Weekday } from "../data"
 import { useDoctorText } from "../text"
 import { todayIso, useWriteError } from "../schedule-shared"
 import { DoctorPage, LiveDoctorHeader, useDoctorKey } from "./frame"
+import { LeaveCardLive } from "./leave-card-live"
 import { BookingSettingsView, WeekHoursView } from "./schedule"
 
 /** The API's week as the cards draw it. */
@@ -114,7 +111,7 @@ export function LiveSchedule() {
               <LiveHours id={id} data={data} refresh={src.refresh} className="@xl/sc:col-span-2 @5xl/sc:col-span-1" />
               <div className="contents @5xl/sc:flex @5xl/sc:flex-col @5xl/sc:gap-6">
                 <LiveSettings id={id} data={data} refresh={src.refresh} className="@xl/sc:self-start @5xl/sc:self-stretch" />
-                <LeaveSoon className="@xl/sc:self-start @5xl/sc:self-stretch" />
+                <LeaveCardLive doctor={{ id: data.doctor.id, name_en: data.doctor.name_en, name_ar: data.doctor.name_ar, clinic: data.doctor.clinic ? { id: data.doctor.clinic.id, name_en: data.doctor.clinic.name_en, name_ar: data.doctor.clinic.name_ar } : null }} className="@xl/sc:self-start @5xl/sc:self-stretch" />
               </div>
             </div>
           </div>
@@ -298,28 +295,6 @@ function LiveSettings({ id, data, refresh, className }: Props) {
 }
 
 /* ================================================================== leave, states */
-
-/** The Leave card keeps its place; leave and time off are built with DOC-04, so the control is switched off and says so. */
-function LeaveSoon({ className }: { className?: string }) {
-  const t = useTranslations("doctors.leave")
-  const tr = useTranslations("doctors.request")
-  return (
-    <Widget
-      title={t("title")}
-      className={cn("gap-3 p-5", className)}
-      action={
-        <Unavailable reason="notAvailable" align="start">
-          <Button variant="ghost" size="sm" className="-me-2 shrink-0" disabled>
-            <Icon name="add" size={16} />
-            {tr("open")}
-          </Button>
-        </Unavailable>
-      }
-    >
-      <p className="py-2 text-xs text-muted-foreground">{t("none")}</p>
-    </Widget>
-  )
-}
 
 function Loading() {
   return (

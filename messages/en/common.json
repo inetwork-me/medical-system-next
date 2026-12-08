@@ -116,6 +116,18 @@
     "thirdParty": "Third-party service, not connected yet"
   },
   "affectedBookings": {
+    "planLoading": "Looking for doctors who can take these bookings",
+    "planTruncated": "Showing the first {shown} of {total}. The choice below applies to all {total}.",
+    "planWaitingTitle": "Moving your bookings",
+    "planWaitingText": "This takes a moment. You can close this window; the bookings keep being handled.",
+    "planProgress": "{n} bookings are being handled",
+    "planDoneTitle": "Bookings handled",
+    "planDoneText": "{moved} moved · {cancelled} cancelled · {kept} left booked",
+    "planFailedTitle": "The plan stopped",
+    "planFailed": "The plan stopped before it finished. Check the bookings and try again.",
+    "leftTitle": "{n, plural, one {# booking could not be placed} other {# bookings could not be placed}}",
+    "leftText": "They stay booked as they were. Nobody was cancelled without being asked.",
+    "close": "Close",
     "count": "{n, plural, one {# booked visit is affected} other {# booked visits are affected}}",
     "keepAll": "Keep all as they are",
     "truncated": "Showing the first {shown} of {total}. The rest stay as booked.",

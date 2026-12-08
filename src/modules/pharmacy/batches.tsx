@@ -1,12 +1,379 @@
 "use client"
 
-import { PharmacyFrame, PharmacyPlaceholder } from "./frame"
+import * as React from "react"
+import { useTranslations } from "next-intl"
+import { useSearchParams } from "next/navigation"
 
-/** Pharmacy · Batches & expiry (v16.0). Placeholder from the shared plumbing step; the screen is built in this file. */
+import { cn } from "@/lib/utils"
+import { can } from "@/lib/permissions"
+import { isTabEnabled } from "@/lib/modules"
+import { saveBlob, xlsxBlob } from "@/lib/export/files"
+import { Link } from "@/i18n/navigation"
+import { ButtonGroup } from "@/components/ds/button-group"
+import { Icon } from "@/components/ds/icon"
+import { Segmented } from "@/components/ds/segmented"
+import { StatCard } from "@/components/ds/stat-card"
+import { EmptyState } from "@/components/ds/states"
+import { StatusBadge } from "@/components/ds/status-badge"
+import { toast } from "@/components/ds/toast"
+import { Button } from "@/components/ui/button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { BRANCHES, type BranchId } from "@/modules/stock/data"
+import { useSuppliers } from "@/modules/stock/store"
+import { PHARMACY_TODAY } from "./data"
+import { ReceiveBatchDialog } from "./dialogs"
+import { PharmacyFrame } from "./frame"
+import { productHref } from "./href"
+import { Cap, Card, DaysChip, KpiGrid, Latin, NUM, PnlCell, TD, Table, XL, usePharmacyText } from "./parts"
+import { batchPnl, daysUntil, expiryBucket, isExpired, isSellable, recommendedBatch, round2, sellOrderCompare, type PBatch } from "./rules"
+import { closeBatches, setOffer, useLedger, usePharmacyBatches, usePharmacyFigures, usePharmacyProducts, usePnl30 } from "./store"
+
+/*
+ * Pharmacy · Batches & expiry (Figma "Pharmacy · Batches & expiry"): 4 KPIs, every batch in selling order with expiry
+ * buckets (≤ 90 days · expired · closed · all), branch and supplier filters (`?supplier=` from Suppliers), the action each
+ * batch needs (Return to supplier · Sell first · Discount · Transfer · Write off), "Expired · act now" and how the order works.
+ */
+
+type View = "all" | "in90" | "expired" | "closed"
+
 export function PharmacyBatches() {
   return (
-    <PharmacyFrame>
-      <PharmacyPlaceholder />
+    <React.Suspense fallback={null}>
+      <BatchesScreen />
+    </React.Suspense>
+  )
+}
+
+function BatchesScreen() {
+  const t = useTranslations("pharmacy")
+  const tb = useTranslations("pharmacy.batches")
+  const tt = useTranslations("pharmacy.toast")
+  const { money, pct, b, supplier, pack, ar, branch: branchName } = usePharmacyText()
+  const fig = usePharmacyFigures()
+  const p30 = usePnl30()
+  const batches = usePharmacyBatches()
+  const products = usePharmacyProducts()
+  const suppliers = useSuppliers()
+  const { lines, writeOffs } = useLedger()
+  const initialSupplier = useSearchParams().get("supplier")
+  const [view, setView] = React.useState<View>(initialSupplier ? "all" : "in90")
+  const [branch, setBranch] = React.useState<"all" | BranchId>("all")
+  const [sup, setSup] = React.useState(initialSupplier ?? "all")
+  const [dlg, setDlg] = React.useState(false)
+  const canAct = can("pharmacy", "edit")
+  const name = (id: string) => {
+    const p = products.find((x) => x.id === id)
+    return p ? b(p.fullName ?? p.name) : id
+  }
+  const inView = (x: PBatch) => {
+    if (view === "closed") return x.closed
+    if (view === "expired") return !x.closed && x.qty > 0 && isExpired(x, PHARMACY_TODAY)
+    if (view === "in90") return isSellable(x, PHARMACY_TODAY) && daysUntil(x.expiry, PHARMACY_TODAY) <= 90
+    return true
+  }
+  const list = batches
+    .filter((x) => inView(x) && (branch === "all" || x.rows.some((r) => r.branch === branch)) && (sup === "all" || x.supplierId === sup))
+    .sort(sellOrderCompare)
+  const expired = batches.filter((x) => !x.closed && x.qty > 0 && isExpired(x, PHARMACY_TODAY)).sort(sellOrderCompare)
+  const writeOffAll = () => {
+    const amount = expired.reduce((n, x) => n + x.qty * x.unitCost, 0)
+    closeBatches(
+      expired.map((x) => x.key),
+      "expired"
+    )
+    toast.success(tt("writtenOff", { n: expired.length, amount: money(amount) }), { description: tt("writtenOffText") })
+  }
+  const returnAll = () => {
+    for (const x of expired) toast.success(tt("returned", { batch: x.batchNo, supplier: supplier(x.supplierId) }), { description: tt("returnedText", { n: x.qty }) })
+    closeBatches(
+      expired.map((x) => x.key),
+      "returned"
+    )
+  }
+  const exportRows = () => {
+    const head = [tb("col.product"), tb("col.batch"), tb("col.supplier"), tb("col.expires"), tb("col.left"), tb("col.cost"), tb("col.pnl")]
+    const body = list.map((x) => [name(x.productId), x.batchNo, supplier(x.supplierId), pack(x.expiry), String(x.qty), x.unitCost.toFixed(2), batchPnl(x.key, lines, writeOffs).profit.toFixed(2)])
+    const file = `pharmacy-batches-${PHARMACY_TODAY}.xlsx`
+    saveBlob(xlsxBlob(head, body, { sheet: tb("title"), rtl: ar }), file)
+    toast.success(tt("exported", { file }), { description: tt("exportedText") })
+  }
+  return (
+    <PharmacyFrame
+      tab="batches"
+      actions={
+        <>
+          <Button variant="outline" className="max-xl:hidden" onClick={exportRows}>
+            <Icon name="export" size={16} />
+            {t("actions.export")}
+          </Button>
+          {can("pharmacy", "create") && (
+            <Button onClick={() => setDlg(true)}>
+              <Icon name="box-add" size={16} />
+              {t("actions.receive")}
+            </Button>
+          )}
+        </>
+      }
+    >
+      <KpiGrid>
+        <StatCard icon="danger" tile="destructive" label={tb("kpi.expired")} value={tb("kpi.batchesVal", { n: fig.expired })} caption={<Cap tone="destructive">{tb("kpi.expiredCap", { amount: money(fig.expiredCost) })}</Cap>} />
+        <StatCard icon="warning-2" tile="warning" label={tb("kpi.in30")} value={tb("kpi.batchesVal", { n: fig.in30 })} caption={<Cap tone="warning">{tb("kpi.in30Cap")}</Cap>} />
+        <StatCard icon="timer-1" tile="warning" label={tb("kpi.in90")} value={tb("kpi.batchesVal", { n: fig.in90 })} caption={<Cap tone="warning">{tb("kpi.in90Cap")}</Cap>} />
+        <StatCard
+          icon="trash"
+          tile="destructive"
+          label={tb("kpi.wo")}
+          value={money(Math.round(p30.writeOffs), { whole: true })}
+          caption={<Cap tone="destructive">{tb("kpi.woCap", { n: p30.writeOffBatches, pct: pct(p30.cost ? p30.writeOffs / p30.cost : 0) })}</Cap>}
+        />
+      </KpiGrid>
+
+      <Card title={tb("title")} description={tb("text")}>
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
+          <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0 xl:flex-1">
+            <Segmented<View>
+              value={view}
+              onValueChange={setView}
+              aria-label={tb("chipsLabel")}
+              className="w-max [&>*]:whitespace-nowrap"
+              options={[
+                { value: "all", label: tb("chips.all", { n: fig.batchesAll }) },
+                { value: "in90", label: tb("chips.in90", { n: fig.in90 }) },
+                { value: "expired", label: tb("chips.expired", { n: fig.expired }) },
+                { value: "closed", label: tb("chips.closed", { n: fig.closed }) },
+              ]}
+            />
+          </div>
+          <div className="flex gap-2">
+            <Select value={branch} onValueChange={(v) => setBranch(v as "all" | BranchId)}>
+              <SelectTrigger className="w-full sm:w-44" aria-label={tb("allBranches")}>
+                <Icon name="building-4" size={16} className="text-muted-foreground" />
+                <SelectValue>{branch === "all" ? tb("allBranches") : tb("branchOpt", { branch: branchName(branch) })}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{tb("allBranches")}</SelectItem>
+                {BRANCHES.map((x) => (
+                  <SelectItem key={x} value={x}>
+                    {tb("branchOpt", { branch: branchName(x) })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={sup} onValueChange={setSup}>
+              <SelectTrigger className="w-full sm:w-48" aria-label={tb("allSuppliers")}>
+                <SelectValue>{sup === "all" ? tb("allSuppliers") : supplier(sup)}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{tb("allSuppliers")}</SelectItem>
+                {suppliers.map((s) => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {supplier(s.id)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        {list.length === 0 ? (
+          <EmptyState icon="box" title={tb("emptyTitle")} description={tb("empty")} className="py-10" />
+        ) : (
+          <>
+            <Table
+              head={[tb("col.n"), tb("col.product"), tb("col.batch"), tb("col.supplier"), tb("col.expires"), tb("col.left"), tb("col.cost"), tb("col.pnl"), tb("col.action")]}
+              from="md"
+              cols={["w-[4%] xl", "w-[15%]", "w-[15%] xl", "w-[14%] xl", "w-[11%]", "w-[5%] num", "w-[6%] num xl", "w-[9%] num xl", "w-[15%]"]}
+            >
+              {list.map((x, i) => (
+                <tr key={x.key}>
+                  <td className={cn(TD, XL)}>{i + 1}</td>
+                  <td className={TD}>
+                    <div className="flex flex-col gap-0.5">
+                      <Link href={productHref(x.productId)} className="text-sm text-foreground hover:underline">
+                        {name(x.productId)}
+                      </Link>
+                      <span className="text-xs text-muted-foreground xl:hidden">
+                        <Latin>{x.batchNo}</Latin> · {supplier(x.supplierId)}
+                      </span>
+                    </div>
+                  </td>
+                  <td className={cn(TD, XL)}>
+                    <div className="flex flex-col gap-0.5">
+                      <Latin className="self-start text-sm text-foreground">{x.batchNo}</Latin>
+                      {x.receivedAt && <ReceivedLine iso={x.receivedAt} />}
+                    </div>
+                  </td>
+                  <td className={cn(TD, XL)}>{supplier(x.supplierId)}</td>
+                  <td className={TD}>
+                    <div className="flex flex-col items-start gap-1">
+                      <span className="tabular-nums">{pack(x.expiry)}</span>
+                      {!x.closed && <DaysChip expiry={x.expiry} />}
+                    </div>
+                  </td>
+                  <td className={cn(TD, NUM)}>{x.qty}</td>
+                  <td className={cn(TD, NUM, XL)}>{x.unitCost.toFixed(2)}</td>
+                  <td className={cn(TD, XL)}>
+                    <SoFar p={batchPnl(x.key, lines, writeOffs)} />
+                  </td>
+                  <td className={TD}>{canAct ? <RowAction x={x} all={batches} /> : null}</td>
+                </tr>
+              ))}
+            </Table>
+            <ul className="flex flex-col overflow-hidden rounded-lg border md:hidden">
+              {list.map((x) => (
+                <li key={x.key} className="flex items-center gap-3 border-b px-3.5 py-3 last:border-b-0">
+                  <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                    <span className="text-sm font-medium text-foreground">{name(x.productId)}</span>
+                    <span className="text-xs text-muted-foreground">{tb("mobileLine", { batch: x.batchNo, supplier: supplier(x.supplierId), left: x.qty })}</span>
+                    <StatusBadge tone={x.closed ? "neutral" : expiryBucket(x, PHARMACY_TODAY) === "later" ? "success" : expiryBucket(x, PHARMACY_TODAY) === "in90" ? "warning" : "destructive"}>
+                      {x.closed ? pack(x.expiry) : `${pack(x.expiry)} · ${daysUntil(x.expiry, PHARMACY_TODAY) < 0 ? t("expiry.expired") : t("expiry.inDays", { n: daysUntil(x.expiry, PHARMACY_TODAY) })}`}
+                    </StatusBadge>
+                  </div>
+                  {canAct && <RowAction x={x} all={batches} />}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </Card>
+
+      <div className="grid auto-rows-fr gap-4 md:grid-cols-2 md:gap-6">
+        <Card title={tb("act.title")} description={tb("act.text")}>
+          {expired.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{tb("act.none")}</p>
+          ) : (
+            <>
+              <ul className="flex flex-col overflow-hidden rounded-lg border">
+                {expired.map((x) => (
+                  <li key={x.key} className="flex items-start gap-3 border-b px-3.5 py-3 last:border-b-0">
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="text-sm font-medium text-foreground">
+                        {b(products.find((p) => p.id === x.productId)?.short ?? { en: x.productId, ar: x.productId })} · <Latin>{x.batchNo}</Latin>
+                      </span>
+                      <span className="text-xs text-muted-foreground">{tb("act.line", { supplier: supplier(x.supplierId), date: pack(x.expiry), n: x.qty })}</span>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-0.5">
+                      <span className="text-sm font-semibold text-destructive tabular-nums">
+                        <bdi>{money(x.qty * x.unitCost)}</bdi>
+                      </span>
+                      <span className="text-xs text-muted-foreground">{tb("act.atCost")}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              {canAct && (
+                <ButtonGroup className="mt-auto *:flex-1">
+                  <Button variant="outline" onClick={returnAll}>
+                    {t("actions.returnToSupplier")}
+                  </Button>
+                  <Button variant="destructive" onClick={writeOffAll}>
+                    <Icon name="trash" size={16} />
+                    {t("actions.writeOff")}
+                  </Button>
+                </ButtonGroup>
+              )}
+            </>
+          )}
+        </Card>
+        <Card title={tb("how.title")} description={tb("how.text")}>
+          <ol className="flex flex-col gap-4">
+            {(["1", "2", "3", "4"] as const).map((n) => (
+              <li key={n} className="flex items-start gap-3">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-medium text-accent-foreground">{n}</span>
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-sm font-semibold text-foreground">{tb(`how.s${n}`)}</span>
+                  <span className="text-xs text-muted-foreground">{tb(`how.s${n}Text`)}</span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Card>
+      </div>
+      {dlg && <ReceiveBatchDialog onOpenChange={(o) => !o && setDlg(false)} />}
     </PharmacyFrame>
+  )
+}
+
+/** P&L so far: "—" until the batch sold or lost something. */
+function SoFar({ p }: { p: { qty: number; writeOffs: number; profit: number } }) {
+  if (!p.qty && !p.writeOffs) return <span className="block text-end text-muted-foreground">—</span>
+  return <PnlCell value={p.profit} />
+}
+
+function ReceivedLine({ iso }: { iso: string }) {
+  const tb = useTranslations("pharmacy.batches")
+  const { day } = usePharmacyText()
+  return <span className="text-xs whitespace-nowrap text-muted-foreground">{tb("received", { date: day(iso) })}</span>
+}
+
+/**
+ * What a batch needs now: closed → nothing; expired → write off; the design's own suggestion (return · discount · transfer);
+ * the product's recommended batch within 90 days → "Sell first"; within 30 days → return to the supplier; else a discount.
+ * Transfer needs Stock › Transfers on for the branch, otherwise the batch gets a discount instead.
+ */
+function RowAction({ x, all }: { x: PBatch; all: PBatch[] }) {
+  const t = useTranslations("pharmacy")
+  const tt = useTranslations("pharmacy.toast")
+  const { money, supplier } = usePharmacyText()
+  if (x.closed) return <StatusBadge tone="neutral">{t("batches.closedTag")}</StatusBadge>
+  const bucket = expiryBucket(x, PHARMACY_TODAY)
+  if (bucket === "expired") {
+    return (
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          closeBatches([x.key], "expired")
+          toast.success(tt("writtenOff", { n: 1, amount: money(x.qty * x.unitCost) }), { description: tt("writtenOffText") })
+        }}
+      >
+        <Icon name="trash" size={16} />
+        {t("actions.writeOff")}
+      </Button>
+    )
+  }
+  const rec = recommendedBatch(all, x.productId, PHARMACY_TODAY)
+  const transferOk = isTabEnabled("stock", "transfers") && can("stock", "create")
+  let kind: "return" | "discount" | "transfer" | "sellFirst" | null = x.action ?? null
+  if (kind === "transfer" && !transferOk) kind = "discount"
+  if (!kind) kind = bucket === "in30" ? "return" : rec?.key === x.key && bucket === "in90" ? "sellFirst" : bucket === "in90" ? "discount" : null
+  if (!kind) return null
+  if (kind === "sellFirst") return <StatusBadge tone="warning">{t("batches.sellFirst")}</StatusBadge>
+  if (kind === "transfer") {
+    return (
+      <Button variant="outline" size="sm" asChild>
+        <Link href="/stock/transfers">
+          <Icon name="arrow-swap-horizontal" size={16} />
+          {t("actions.transfer")}
+        </Link>
+      </Button>
+    )
+  }
+  if (kind === "return") {
+    return (
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          closeBatches([x.key], "returned")
+          toast.success(tt("returned", { batch: x.batchNo, supplier: supplier(x.supplierId) }), { description: tt("returnedText", { n: x.qty }) })
+        }}
+      >
+        {t("actions.returnToSupplier")}
+      </Button>
+    )
+  }
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={() => {
+        const price = round2(x.sellPrice * 0.8)
+        setOffer(x.key, price)
+        toast.success(tt("offer", { batch: x.batchNo, price: money(price) }), { description: tt("offerText") })
+      }}
+    >
+      <Icon name="ticket-discount" size={16} />
+      {t("actions.discount")}
+    </Button>
   )
 }

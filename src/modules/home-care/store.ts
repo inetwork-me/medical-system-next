@@ -1,0 +1,163 @@
+"use client"
+
+import * as React from "react"
+
+import { AMBULANCES, PAST_VISITS, VISITS } from "./data"
+import type { Ambulance, Clock, Visit } from "./types"
+
+/**
+ * Home care session store: the design's day with this session's changes — assignments, queue orders, status changes,
+ * new requests, every message sent to a patient (tracking links, arrival times, new times after a reorder or a delay) and
+ * every opening of a tracking link. Kept in sessionStorage like the other module stores.
+ */
+
+export type SendKind = "link" | "assigned" | "reorder" | "delay"
+export type SendLog = {
+  visitId: string
+  kind: SendKind
+  channel: "sms" | "whatsapp" | "email"
+  to: string
+  app: boolean
+  at: Clock
+  /** WhatsApp didn't go through and the SMS went instead. */
+  fellBack?: boolean
+  /** The time the patient was told. */
+  eta?: Clock
+}
+export type OpenLog = { token: string; at: string; ok: boolean }
+
+type State = {
+  visits: Record<string, Partial<Visit>>
+  added: Visit[]
+  queues: Record<string, string[]>
+  sends: SendLog[]
+  opens: OpenLog[]
+  directions: { token: string; text: string; at: string }[]
+  seq: number
+}
+
+const KEY = "ms.homeCare.session"
+const EMPTY: State = { visits: {}, added: [], queues: {}, sends: [], opens: [], directions: [], seq: 1 }
+let state: State = EMPTY
+let loaded = false
+const listeners = new Set<() => void>()
+
+function load() {
+  if (loaded || typeof window === "undefined") return
+  loaded = true
+  try {
+    const raw = sessionStorage.getItem(KEY)
+    if (raw) state = { ...EMPTY, ...(JSON.parse(raw) as Partial<State>) }
+  } catch {}
+}
+function commit(next: State) {
+  state = next
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify(state))
+  } catch {}
+  for (const l of listeners) l()
+}
+function subscribe(l: () => void) {
+  load()
+  listeners.add(l)
+  return () => {
+    listeners.delete(l)
+  }
+}
+const read = () => {
+  load()
+  return state
+}
+const serverState = () => EMPTY
+function useSlice<T>(select: (s: State) => T): T {
+  return select(React.useSyncExternalStore(subscribe, read, serverState))
+}
+
+let vCache: { s: State; list: Visit[] } | null = null
+function visitsOf(s: State): Visit[] {
+  if (vCache?.s === s) return vCache.list
+  const list = [...s.added, ...VISITS].map((v) => (s.visits[v.id] ? { ...v, ...s.visits[v.id] } : v))
+  vCache = { s, list }
+  return list
+}
+let uCache: { s: State; list: Ambulance[] } | null = null
+function unitsOf(s: State): Ambulance[] {
+  if (uCache?.s === s) return uCache.list
+  const list = AMBULANCES.map((u) => (s.queues[u.id] ? { ...u, queue: s.queues[u.id] } : u))
+  uCache = { s, list }
+  return list
+}
+
+/** Today's visits and requests (with this session's changes). */
+export const useVisits = () => useSlice(visitsOf)
+export const useUnits = () => useSlice(unitsOf)
+export const useSends = () => useSlice((s) => s.sends)
+/** The sends as stored right now (effects: the hook's first render is the server snapshot). */
+export const readSends = () => read().sends
+export const useOpens = () => useSlice((s) => s.opens)
+/** History: past visits plus today's done and cancelled ones. */
+export function usePastVisits() {
+  const today = useVisits()
+  return React.useMemo(() => [...today.filter((v) => v.status === "done" || v.status === "cancelled"), ...PAST_VISITS], [today])
+}
+
+/* ------------------------------------------------------------------ actions */
+
+const patch = (s: State, id: string, p: Partial<Visit>): State => ({ ...s, visits: { ...s.visits, [id]: { ...s.visits[id], ...p } } })
+
+/** Put a waiting request on a unit at `index` of its queue (the dispatcher's choice). */
+export function assignVisit(visitId: string, unitId: string, index: number, window: Visit["window"], etaAt: Clock, sent?: SendLog) {
+  const s = read()
+  const unit = unitsOf(s).find((u) => u.id === unitId)!
+  const open = unit.queue.filter((id) => {
+    const v = visitsOf(s).find((x) => x.id === id)
+    return v && v.status !== "done" && v.status !== "cancelled"
+  })
+  const done = unit.queue.filter((id) => !open.includes(id))
+  const q = [...open.filter((id) => id !== visitId)]
+  q.splice(Math.min(index, q.length), 0, visitId)
+  let next = patch(s, visitId, { status: "assigned", ambulanceId: unitId, window, etaAt })
+  next = { ...next, queues: { ...next.queues, [unitId]: [...done, ...q] } }
+  if (sent) next = { ...next, sends: [...next.sends, sent] }
+  commit(next)
+}
+
+/** New order for a unit's queue, with the new ETAs and the messages sent to the patients whose time changed. */
+export function reorderQueue(unitId: string, order: string[], etas: Record<string, Clock>, sent: SendLog[]) {
+  let next = { ...read(), queues: { ...read().queues, [unitId]: order } }
+  for (const [id, eta] of Object.entries(etas)) next = patch(next, id, { etaAt: eta })
+  commit({ ...next, sends: [...next.sends, ...sent] })
+}
+
+export function logSend(e: SendLog | SendLog[]) {
+  const s = read()
+  commit({ ...s, sends: [...s.sends, ...(Array.isArray(e) ? e : [e])] })
+}
+
+/** A tracking link for the visit (the one it has, or a new token). */
+export function tokenFor(visitId: string) {
+  const s = read()
+  const v = visitsOf(s).find((x) => x.id === visitId)
+  if (v?.token) return v.token
+  const token = `${visitId.replace(/[^a-z]/gi, "").slice(0, 2).toUpperCase()}${(s.seq + 40).toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 3).toUpperCase()}`
+  commit({ ...patch(s, visitId, { token }), seq: s.seq + 1 })
+  return token
+}
+
+/** New request (call centre / desk): waiting to assign. */
+export function addRequest(v: Omit<Visit, "id" | "status">) {
+  const s = read()
+  const id = `v-new-${s.seq}`
+  commit({ ...s, added: [{ ...v, id, status: "waiting" }, ...s.added], seq: s.seq + 1 })
+  return id
+}
+
+/** Every opening of a tracking link is logged (also the wrong date-of-birth tries). */
+export function logOpen(token: string, ok: boolean) {
+  const s = read()
+  commit({ ...s, opens: [...s.opens, { token, at: new Date().toISOString(), ok }] })
+}
+export function logDirections(token: string, text: string) {
+  const s = read()
+  commit({ ...s, directions: [...s.directions, { token, text, at: new Date().toISOString() }] })
+}

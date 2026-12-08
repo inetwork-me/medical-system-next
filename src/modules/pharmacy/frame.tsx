@@ -4,13 +4,32 @@ import { useTranslations } from "next-intl"
 import * as React from "react"
 
 import { EmptyState } from "@/components/ds/states"
+import { usePageTitle } from "@/components/shell/page-title"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
+import { PHARMACY_HREF } from "./href"
+
+export type PharmacyTab = "counter" | "products" | "batches" | "pnl" | "suppliers"
 
 /**
  * Pharmacy module frame (every module tab, v16.0): the module tabs row with the tab's actions at the end. Mobile: the tabs
- * (scrolling), then the actions. Pass `counts` keyed by tab key to show a count pill on a tab.
+ * (scrolling), then the actions. Pass `counts` keyed by tab key to show a count pill on a tab. The app header reads
+ * "Pharmacy / <tab>" over "Pharmacy" (as drawn); `crumb` replaces the tab name ("Counter · Olaya").
  */
-export function PharmacyFrame({ actions, counts, children }: { actions?: React.ReactNode; counts?: Partial<Record<string, number>>; children?: React.ReactNode }) {
+export function PharmacyFrame({
+  tab,
+  crumb,
+  actions,
+  counts,
+  children,
+}: {
+  tab?: PharmacyTab
+  crumb?: string
+  actions?: React.ReactNode
+  counts?: Partial<Record<string, number>>
+  children?: React.ReactNode
+}) {
+  const t = useTranslations("pharmacy")
+  usePageTitle(tab ? { title: t("title"), crumbs: [{ label: t("title"), href: PHARMACY_HREF }, { label: crumb ?? t(`tabs.${tab}`), href: tab === "counter" ? PHARMACY_HREF : `${PHARMACY_HREF}/${tab}` }] } : null)
   return (
     <PageContainer>
       <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="pharmacy" counts={counts} />} actions={actions} />

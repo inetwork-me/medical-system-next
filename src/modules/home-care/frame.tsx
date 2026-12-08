@@ -3,8 +3,65 @@
 import { useTranslations } from "next-intl"
 import * as React from "react"
 
+import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
+import { Button } from "@/components/ui/button"
+import { AssignDialog } from "./dialogs/assign"
+import { NewRequestDialog } from "./dialogs/new-request"
+import { SendLinkDialog } from "./dialogs/send-link"
+import { useDelayWatch } from "./rows"
+import { useVisits } from "./store"
+
+type Dialog = { kind: "assign" | "send"; visitId: string } | { kind: "new" } | null
+const Ctx = React.createContext<(d: Dialog) => void>(() => {})
+/** Open a Home care overlay from anywhere in the module: Assign, Send tracking link, New request. */
+export const useHcDialog = () => React.useContext(Ctx)
+
+/** The visit "Send tracking link" goes to from a tab header: the next ambulance arrival. */
+function useNextArrival() {
+  const visits = useVisits()
+  return visits.filter((v) => v.status === "onTheWay" && v.etaAt !== undefined).sort((a, b) => a.etaAt! - b.etaAt!)[0]
+}
+
+/**
+ * The tab header's actions on Live map and Requests: New request (primary) · Send tracking link. Passed as a component,
+ * so it lists its buttons primary FIRST (AGENTS.md); the header lays the primary out rightmost in both languages.
+ */
+export function DefaultActions() {
+  const t = useTranslations("homeCare")
+  const open = useHcDialog()
+  const next = useNextArrival()
+  return (
+    <>
+      <Button onClick={() => open({ kind: "new" })} className="gap-1.5">
+        <Icon name="add" size={20} />
+        {t("newRequest.button")}
+      </Button>
+      <Button variant="outline" onClick={() => next && open({ kind: "send", visitId: next.id })} disabled={!next} className="gap-1.5">
+        <Icon name="routing-2" size={20} />
+        {t("sendLink")}
+      </Button>
+    </>
+  )
+}
+
+/** Dialog host + the Delayed auto-notify; wraps every Home care page (tabs and the ambulance page). */
+export function HomeCareDialogs({ children }: { children: React.ReactNode }) {
+  const [dialog, setDialog] = React.useState<Dialog>(null)
+  useDelayWatch()
+  const close = (o: boolean) => {
+    if (!o) setDialog(null)
+  }
+  return (
+    <Ctx.Provider value={setDialog}>
+      {children}
+      {dialog?.kind === "assign" && <AssignDialog visitId={dialog.visitId} onOpenChange={close} />}
+      {dialog?.kind === "send" && <SendLinkDialog visitId={dialog.visitId} onOpenChange={close} />}
+      {dialog?.kind === "new" && <NewRequestDialog onOpenChange={close} />}
+    </Ctx.Provider>
+  )
+}
 
 /**
  * HomeCare module frame (every module tab, v16.0): the module tabs row with the tab's actions at the end. Mobile: the tabs
@@ -12,10 +69,12 @@ import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/pag
  */
 export function HomeCareFrame({ actions, counts, children }: { actions?: React.ReactNode; counts?: Partial<Record<string, number>>; children?: React.ReactNode }) {
   return (
-    <PageContainer>
-      <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="homeCare" counts={counts} />} actions={actions} />
-      {children}
-    </PageContainer>
+    <HomeCareDialogs>
+      <PageContainer>
+        <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="homeCare" counts={counts} />} actions={actions} />
+        {children}
+      </PageContainer>
+    </HomeCareDialogs>
   )
 }
 

@@ -24,6 +24,7 @@ import {
   approveLeave,
   createLeave,
   declineLeave,
+  getMoveSlots,
   getLeavePreview,
   listDoctors,
   type ApiAwayKind,
@@ -32,10 +33,12 @@ import {
   type ApiLeaveRequest,
   type ApiLeaveType,
 } from "@/lib/api"
+import { AffectedBookingsDialog, useAffectedFlow, type LoadSlots } from "./affected-bookings"
 import { DoctorsFrame } from "./frame"
 import { doctorHref } from "./href"
 import { awayRows } from "./leave-week"
 import { useLeaveBoard, useLeaveRights, type LeaveBoardSource } from "./leave-source"
+import { useWriteError } from "./schedule-shared"
 import { ltr, useDoctorText } from "./text"
 import { riyadhToday } from "@/modules/appointments/new/booking-day"
 
@@ -283,6 +286,11 @@ export function LiveLeaveBoard() {
   )
 }
 
+/** The free times a booking can move to on a day (the slots engine through the doctor's move-slots call). */
+function useMoveSlots(doctorId: number): LoadSlots {
+  return React.useCallback(async (date, booking, signal) => (await getMoveSlots(doctorId, { date, appointment_id: booking.id }, signal)).data.slots.map((s) => s.start), [doctorId])
+}
+
 /**
  * Overlay · Review leave (desktop dialog, mobile sheet): Doctor · Leave · Balance after · Cover, an info note, and a note to the doctor.
  * Approve saves the leave with the note; a failed approve keeps the dialog open. Moving the bookings is not connected yet (D49).
@@ -294,7 +302,9 @@ function LiveReviewDialog({ leave: l, src, onOpenChange }: { leave: ApiLeaveRequ
   const name = useName()
   const range = useRange()
   const [note, setNote] = React.useState("")
-  const [busy, setBusy] = React.useState(false)
+  const flow = useAffectedFlow()
+  const writeError = useWriteError()
+  const loadSlots = useMoveSlots(l.doctor.id)
 
   const cover = l.cover ? name(l.cover) : ""
   const moving = l.move !== "cancel"
@@ -309,20 +319,19 @@ function LiveReviewDialog({ leave: l, src, onOpenChange }: { leave: ApiLeaveRequ
     [t("cover"), coverValue],
   ]
 
+  // The bookings inside the leave are kept or moved before it is approved (D27, D57): the API answers with the list first.
   const approve = async () => {
-    setBusy(true)
-    try {
-      await approveLeave(l.id, note)
+    const err = await flow.start(async (d) => {
+      await approveLeave(l.id, note, d)
       src.drop(l.id)
       onOpenChange(false)
       toast.success(t("approved"))
       src.reload()
-    } catch {
-      // The dialog stays open with what was typed.
-      toast.error(t("approveFailed"), { description: t("approveFailedText"), retry: () => void approve() })
-      setBusy(false)
-    }
+    })
+    // The dialog stays open with what was typed.
+    if (err) toast.error(t("approveFailed"), { description: writeError(err), retry: () => void approve() })
   }
+  const busy = flow.busy
 
   return (
     <ResponsiveDialog
@@ -364,6 +373,18 @@ function LiveReviewDialog({ leave: l, src, onOpenChange }: { leave: ApiLeaveRequ
       <Field label={t("note")}>
         <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("notePh")} rows={3} maxLength={500} />
       </Field>
+      {flow.list && (
+        <AffectedBookingsDialog
+          list={flow.list}
+          title={t("affectedTitle")}
+          description={t("affectedText")}
+          busy={flow.busy}
+          error={flow.error ? writeError(flow.error) : null}
+          loadSlots={loadSlots}
+          onConfirm={(d) => void flow.confirm(d)}
+          onCancel={flow.cancel}
+        />
+      )}
     </ResponsiveDialog>
   )
 }
@@ -391,7 +412,8 @@ function LiveRequestDialog({ src, onOpenChange }: { src: LeaveBoardSource; onOpe
   const [text, setText] = React.useState(true)
   const [choice, setChoice] = React.useState<ReassignChoice>("cancel")
   const [tried, setTried] = React.useState(false)
-  const [busy, setBusy] = React.useState(false)
+  const flow = useAffectedFlow()
+  const writeError = useWriteError()
   const [overlapKey, setOverlapKey] = React.useState("")
   const [loaded, setLoaded] = React.useState<{ key: string; data: ApiLeavePreview } | null>(null)
 
@@ -438,9 +460,9 @@ function LiveRequestDialog({ src, onOpenChange }: { src: LeaveBoardSource; onOpe
   const send = async () => {
     setTried(true)
     if (!doctor || !ready || a < today || moveNeedsCover) return
-    setBusy(true)
-    try {
-      const done = await createLeave({ doctor_id: doctor.id, type, from: a, to: z, move: choice === "spread" ? "spread" : "cancel", text_patients: text })
+    // Leave saved approved (a person who may approve) lists the bookings inside it first (D27, D57).
+    const err = await flow.start(async (d) => {
+      const done = await createLeave({ doctor_id: doctor.id, type, from: a, to: z, move: choice === "spread" ? "spread" : "cancel", text_patients: text }, d)
       onOpenChange(false)
       if (done.data.status === "approved") toast.success(tr("approved"))
       else {
@@ -448,12 +470,14 @@ function LiveRequestDialog({ src, onOpenChange }: { src: LeaveBoardSource; onOpe
         toast.success(t("sent"), { description: ltr(t("sentText", { dates: range })) })
       }
       src.reload()
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 422 && e.fieldErrors?.from) setOverlapKey(key)
+    })
+    if (err) {
+      if (err instanceof ApiError && err.status === 422 && err.fieldErrors?.from) setOverlapKey(key)
       else toast.error(t("sendFailed"), { description: t("sendFailedText"), retry: () => void send() })
-      setBusy(false)
     }
   }
+  const busy = flow.busy
+  const loadSlots = useMoveSlots(doctor?.id ?? 0)
 
   return (
     <ResponsiveDialog
@@ -548,6 +572,18 @@ function LiveRequestDialog({ src, onOpenChange }: { src: LeaveBoardSource; onOpe
         </label>
         <span className="ps-6 text-xs text-muted-foreground">{na("thirdParty")}</span>
       </div>
+      {flow.list && (
+        <AffectedBookingsDialog
+          list={flow.list}
+          title={tr("affectedTitle")}
+          description={tr("affectedText")}
+          busy={flow.busy}
+          error={flow.error ? writeError(flow.error) : null}
+          loadSlots={loadSlots}
+          onConfirm={(d) => void flow.confirm(d)}
+          onCancel={flow.cancel}
+        />
+      )}
     </ResponsiveDialog>
   )
 }

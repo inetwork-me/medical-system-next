@@ -31,7 +31,7 @@ export type { ApiCredentialAlert, ApiCredentialType, ApiDoctorCounts, ApiDoctorC
 export { exportCredentials, getCredentialFile, getCredentialTiles, getDoctorCredentials, listCredentials, remindAllCredentials, remindCredential, renewCredential } from "./doctor-credentials.ts"
 export type { ApiCmeCourse, ApiCredentialRow, ApiCredentialTiles, ApiIssuer, ApiPrivilege, ApiTabCredential, CredentialBoard, DoctorCredentialsTab, RemindResult, RenewCredentialInput, RenewedCredential } from "./doctor-credentials.ts"
 export { approveLeave, createLeave, declineLeave, getLeavePreview, listAwayLeaves, listPendingLeaves } from "./doctor-leave.ts"
-export type { ApiAwayKind, ApiAwayRow, ApiLeaveMove, ApiLeavePreview, ApiLeaveRequest, ApiLeaveType, LeaveRequestPage, NewLeaveInput } from "./doctor-leave.ts"
+export type { ApiAwayKind, ApiAwayRow, ApiCoverage, ApiCoverCandidate, ApiLeaveMove, ApiLeavePreview, ApiLeaveRequest, ApiLeaveType, LeaveRequestPage, NewLeaveInput } from "./doctor-leave.ts"
 export { addTrustedNetwork, getSecurity, putSecurity, removeTrustedNetwork } from "./security.ts"
 export type { ApiNetwork, ApiPolicy, ApiSecurityPage, ApiSecurityRole, NetworkInput, NetworkOne, SecurityInput, SecurityPageAnswer } from "./security.ts"
 export { getNotificationRules, putNotificationRule, putQuietHours } from "./notifications.ts"

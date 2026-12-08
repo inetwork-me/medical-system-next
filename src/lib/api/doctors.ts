@@ -145,7 +145,7 @@ export type ApiDoctorProfile = {
   ext: string | null
   e_prescribing: boolean
   account: { mobile: string | null; email: string | null; roles: { key: string; name_en: string; name_ar: string }[] } | null
-  deactivation: { deactivated_at: string; last_working_day: string | null; reason: string | null; keep_readonly_until: string | null; left: boolean } | null
+  deactivation: { deactivated_at: string; last_working_day: string | null; reason: string | null; left: boolean } | null
 }
 
 /** The body of PATCH /api/doctors/{id}: only what the form saves. The SCFHS number, mobile, email and role are never sent. */
@@ -181,7 +181,6 @@ export type ApiDeactivationPreview = {
 export type DeactivateInput = {
   last_working_day: string
   reason: ApiDeactivationReason
-  keep_access: boolean
   plan?: import("./doctor-schedule.ts").AffectedPlan
 }
 

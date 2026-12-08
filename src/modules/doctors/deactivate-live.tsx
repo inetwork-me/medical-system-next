@@ -79,7 +79,6 @@ export function DeactivateLive({ profile, onOpenChange, onDone }: { profile: Api
   const today = todayIso()
   const [lastDay, setLastDay] = React.useState<Date | undefined>(() => fromIso(endOfNextMonth(today)))
   const [reason, setReason] = React.useState<ApiDeactivationReason>("contract")
-  const [keep, setKeep] = React.useState(true)
   const [tried, setTried] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
   const [failure, setFailure] = React.useState<string | null>(null)
@@ -104,7 +103,6 @@ export function DeactivateLive({ profile, onOpenChange, onDone }: { profile: Api
       const res = await deactivateDoctor(profile.id, {
         last_working_day: iso,
         reason,
-        keep_access: keep,
         ...(list && list.total > 0 && decided.plan.plan ? { plan: decided.plan.plan } : {}),
       })
       onOpenChange(false)
@@ -198,9 +196,11 @@ export function DeactivateLive({ profile, onOpenChange, onDone }: { profile: Api
           {failure}
         </p>
       )}
-      <label className="flex cursor-pointer items-center gap-2 text-sm">
-        <Checkbox checked={keep} onCheckedChange={(v) => setKeep(v === true)} />
-        {t("keep", { female: String(profile.female) })}
+      {/* Read-only access after the last day needs a read-only role, which does not exist yet (D49). */}
+      <label className="flex cursor-not-allowed items-center gap-2 text-sm text-muted-foreground">
+        <Checkbox checked={false} disabled />
+        <span>{t("keep", { female: String(profile.female) })}</span>
+        <span className="text-xs">{tav("notAvailable")}</span>
       </label>
     </ResponsiveDialog>
   )

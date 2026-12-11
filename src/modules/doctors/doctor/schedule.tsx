@@ -66,13 +66,7 @@ function WeekHours({ doctor: d, className }: { doctor: Doctor; className?: strin
   }
   // Shifts in other clinics (Assign clinic): read-only chips with the clinic's name; edited from Works in, not here.
   const extraChips = (day: Weekday) =>
-    assignmentsOn(d, day).map((a) => (
-      <span key={`${a.clinic}-${a.from}`} className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-dashed bg-card px-2.5 text-xs font-medium tabular-nums">
-        <Icon name="hospital" size={14} className="text-muted-foreground" />
-        <bdi dir="ltr">{`${a.from}–${a.to}`}</bdi>
-        <span className="text-muted-foreground">· {clinicName(a.clinic)}</span>
-      </span>
-    ))
+    assignmentsOn(d, day).map((a) => <OtherClinicChip key={`${a.clinic}-${a.from}`} from={a.from} to={a.to} clinic={clinicName(a.clinic)} />)
 
   return (
     <WeekHoursView
@@ -88,6 +82,17 @@ function WeekHours({ doctor: d, className }: { doctor: Doctor; className?: strin
     >
       {editing && <EditHoursDialog doctor={d} onOpenChange={(o) => !o && setEditing(false)} />}
     </WeekHoursView>
+  )
+}
+
+/** A shift in another clinic, drawn dashed beside the day's own shifts. */
+export function OtherClinicChip({ from, to, clinic }: { from: string; to: string; clinic: string }) {
+  return (
+    <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-dashed bg-card px-2.5 text-xs font-medium tabular-nums">
+      <Icon name="hospital" size={14} className="text-muted-foreground" />
+      <bdi dir="ltr">{`${from}–${to}`}</bdi>
+      <span className="text-muted-foreground">· {clinic}</span>
+    </span>
   )
 }
 

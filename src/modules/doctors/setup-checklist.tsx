@@ -16,8 +16,9 @@ const STEP_TAB: Record<SetupStep, DoctorTab> = { personal: "settings", licence: 
  * Widget / New Doctor Checklist — "Before they can be booked": progress, the 5 steps (done = green tick) and the note.
  * On a doctor page (doctorKey set) the open steps link to the tab that finishes them, like the Clinics checklist.
  */
-export function SetupChecklist({ done, doctorKey, className }: { done: Record<SetupStep, boolean>; doctorKey?: string; className?: string }) {
+export function SetupChecklist({ done, doctorKey, className, linkable }: { done: Record<SetupStep, boolean>; doctorKey?: string; className?: string; linkable?: readonly DoctorTab[] }) {
   const t = useTranslations("doctors.setup")
+  const tc = useTranslations("common.availability")
   const n = SETUP_STEPS.filter((k) => done[k]).length
   const total = SETUP_STEPS.length
   return (
@@ -29,7 +30,13 @@ export function SetupChecklist({ done, doctorKey, className }: { done: Record<Se
           return (
             <li key={k} className="flex items-center gap-2">
               <Icon name={ok ? "tick-circle" : "record-circle"} size={18} className={ok ? "text-success" : "text-muted-foreground"} />
-              {doctorKey && !ok ? (
+              {doctorKey && !ok && linkable && !linkable.includes(STEP_TAB[k]) ? (
+                // A tab that is not on the API yet: the step stays visible, switched off (D49).
+                <span aria-disabled="true" className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
+                  {t(k)}
+                  <span className="text-xs">{tc("notAvailable")}</span>
+                </span>
+              ) : doctorKey && !ok ? (
                 <Link href={doctorHref(doctorKey, STEP_TAB[k])} className="text-sm text-primary underline-offset-2 hover:underline">
                   {t(k)}
                 </Link>

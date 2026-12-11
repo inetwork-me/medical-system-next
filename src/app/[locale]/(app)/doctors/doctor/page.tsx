@@ -1,7 +1,7 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 import { getTranslations } from "next-intl/server"
 
-import { DoctorOverview } from "@/modules/doctors/doctor/overview"
+import { DoctorOverviewTab } from "@/modules/doctors/doctor/overview-tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
@@ -11,5 +11,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 /** Doctor page · Overview. */
 export default async function DoctorOverviewPage({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
-  return <DoctorOverview />
+  return <DoctorOverviewTab />
 }

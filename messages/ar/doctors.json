@@ -105,7 +105,13 @@
     "acceptsNew": "يستقبل مرضى جدد",
     "acceptsNewF": "تستقبل مرضى جدد",
     "noNew": "ما يستقبل مرضى جدد",
-    "noNewF": "ما تستقبل مرضى جدد"
+    "noNewF": "ما تستقبل مرضى جدد",
+    "status": {
+      "in": "في العيادة",
+      "later": "يبدأ {time}",
+      "off": "إجازة اليوم",
+      "leave": "في إجازة · يرجع {date}"
+    }
   },
   "today": {
     "title": "مرضى اليوم",
@@ -120,7 +126,11 @@
       "checkedIn": "سجّل وصوله",
       "free": "متاح للحجز",
       "booked": "محجوز"
-    }
+    },
+    "textNoFree": "انكشف على {seen} من {booked}",
+    "awayOff": "ما يداوم اليوم.",
+    "awayLeave": "في إجازة، يرجع {date}.",
+    "patientHidden": "المريض مخفي"
   },
   "week": {
     "title": "مرضى هالأسبوع",
@@ -607,7 +617,10 @@
     "cancel": "إلغاء",
     "confirm": "أضف",
     "toast": "انضاف لعيادة {clinic}",
-    "toastText": "{female, select, true {ينحجز عندها} other {ينحجز عنده}} كل {day, select, sun {أحد} mon {اثنين} tue {ثلاثاء} wed {أربعاء} thu {خميس} fri {جمعة} other {سبت}} من {date}"
+    "toastText": "{female, select, true {ينحجز عندها} other {ينحجز عنده}} كل {day, select, sun {أحد} mon {اثنين} tue {ثلاثاء} wed {أربعاء} thu {خميس} fri {جمعة} other {سبت}} من {date}",
+    "failed": "تعذّر تعيين الطبيب",
+    "failedText": "ما انحفظ شي، حاول مرة ثانية.",
+    "noClinics": "ما فيه عيادة ثانية للتعيين."
   },
   "deactivate": {
     "title": "توقف {name}؟",

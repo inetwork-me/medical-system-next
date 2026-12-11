@@ -8,11 +8,11 @@ import { cn } from "@/lib/utils"
 import {
   createTimeOff,
   getMoveSlots,
+  listDoctors,
   previewTimeOff,
   withdrawLeave,
   type AffectedDecisions,
   type ApiScheduleDoctor,
-  type ApiSchedulesPage,
   type ApiTimeOffPreview,
   type ApiTimeOffReason,
   type ApiTimeOffSaved,
@@ -33,6 +33,7 @@ import { usePlanOutcome } from "@/modules/doctors/plan-outcome"
 import { useSignedInPermission } from "@/modules/doctors/permissions"
 import { useWriteError } from "@/modules/doctors/schedule-shared"
 import { CalendarExportDialog } from "../calendar/calendar-export"
+import { loadTimeOffDoctors, type TimeOffDoctor } from "./time-off-doctors"
 import { addDays, iso, toDate } from "../data"
 import { AppointmentsFrame } from "../frame"
 import { hoursText, leaveRangeText } from "./hours-text"
@@ -47,7 +48,7 @@ export function LiveSchedules() {
   const tc = useTranslations("common")
   const locale = useLocale()
   const dates = useDates()
-  const { page, failed, reload } = useSchedules()
+  const { page, failed, reload, hasMore, more, loadingMore, moreFailed } = useSchedules()
   const canAdd = useSignedInPermission(["doctors.create", "doctors.create.own", "doctors.leave.request.own"])
   const [adding, setAdding] = React.useState(false)
   const [exporting, setExporting] = React.useState(false)
@@ -106,8 +107,17 @@ export function LiveSchedules() {
             ))}
           </ul>
         )}
+        {page && hasMore && (
+          <div className="flex items-center gap-3 pt-3">
+            <p className="flex-1 text-xs text-muted-foreground tabular-nums">{t("showing", { shown: page.data.length, total: page.meta.total })}</p>
+            {moreFailed && <p className="text-xs text-destructive">{t("moreFailed")}</p>}
+            <Button variant="outline" size="sm" loading={loadingMore} onClick={more}>
+              {t("showMore")}
+            </Button>
+          </div>
+        )}
       </section>
-      {adding && page && <LiveTimeOffDialog page={page} onClose={() => setAdding(false)} onSaved={onSaved} onUndone={reload} />}
+      {adding && page && <LiveTimeOffDialog today={page.meta.today} onClose={() => setAdding(false)} onSaved={onSaved} onUndone={reload} />}
       {outcome.node}
       {exporting && page && (
         <CalendarExportDialog
@@ -115,7 +125,8 @@ export function LiveSchedules() {
           onOpenChange={setExporting}
           from={page.meta.week_start}
           to={page.meta.week_end}
-          doctors={page.data.map((d) => d.id)}
+          doctors={[]}
+        allDoctors
           count={null}
           rangeLabel={dates.dayRange(page.meta.week_start, page.meta.week_end)}
           fileStem={`schedules-week-${page.meta.week_start}`}
@@ -144,7 +155,7 @@ function LiveRow({ doctor }: { doctor: ApiScheduleDoctor }) {
 }
 
 /** Overlay · Add time off on the API: doctor · dates · reason, the booked-patients note, then Save time off (Undo in the toast). */
-function LiveTimeOffDialog({ page, onClose, onSaved, onUndone }: { page: ApiSchedulesPage; onClose: () => void; onSaved: (doctorId: number, r: ApiTimeOffSaved) => void; onUndone: () => void }) {
+function LiveTimeOffDialog({ today, onClose, onSaved, onUndone }: { today: string; onClose: () => void; onSaved: (doctorId: number, r: ApiTimeOffSaved) => void; onUndone: () => void }) {
   const t = useTranslations("appointments.schedules.timeOff")
   const tc = useTranslations("common")
   const locale = useLocale()
@@ -152,11 +163,24 @@ function LiveTimeOffDialog({ page, onClose, onSaved, onUndone }: { page: ApiSche
   const writeError = useWriteError()
   const flow = useAffectedFlow()
   const canApprove = useSignedInPermission(["doctors.approve", "doctors.approve.own"])
-  const today = page.meta.today
-  const options = React.useMemo(() => (canApprove ? page.data : page.data.filter((d) => d.own)), [canApprove, page.data])
-  const nameOf = React.useCallback((d: ApiScheduleDoctor) => (locale === "ar" ? (d.name_ar ?? d.name_en) : d.name_en), [locale])
+  // Every doctor of the branch, not the rows shown so far: the list on the page is paged (D84).
+  const [options, setOptions] = React.useState<TimeOffDoctor[] | null>(null)
+  const nameOf = React.useCallback((d: TimeOffDoctor) => (locale === "ar" ? (d.name_ar ?? d.name_en) : d.name_en), [locale])
 
-  const [doctorId, setDoctorId] = React.useState<number | null>(options[0]?.id ?? null)
+  const [doctorId, setDoctorId] = React.useState<number | null>(null)
+  React.useEffect(() => {
+    const ctl = new AbortController()
+    loadTimeOffDoctors((n) => listDoctors({ search: "", clinicId: null }, n, 100, ctl.signal), canApprove).then(
+      (rows) => {
+        setOptions(rows)
+        setDoctorId((id) => id ?? rows[0]?.id ?? null)
+      },
+      () => {
+        if (!ctl.signal.aborted) setOptions([])
+      }
+    )
+    return () => ctl.abort()
+  }, [canApprove])
   const [range, setRange] = React.useState<DateRange | undefined>(() => ({ from: toDate(addDays(today, 13)), to: toDate(addDays(today, 15)) }))
   const [reason, setReason] = React.useState<ApiTimeOffReason>("annual")
   const [tried, setTried] = React.useState(false)
@@ -164,7 +188,7 @@ function LiveTimeOffDialog({ page, onClose, onSaved, onUndone }: { page: ApiSche
 
   const from = range?.from ? iso(range.from) : undefined
   const to = range?.to ? iso(range.to) : from
-  const doctor = options.find((d) => d.id === doctorId) ?? null
+  const doctor = (options ?? []).find((d) => d.id === doctorId) ?? null
   const key = doctor && from && to ? `${doctor.id}|${from}|${to}` : null
   const settled = key !== null && answer?.key === key
   const preview = settled ? answer.preview : null
@@ -254,7 +278,7 @@ function LiveTimeOffDialog({ page, onClose, onSaved, onUndone }: { page: ApiSche
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {options.map((d) => (
+                {(options ?? []).map((d) => (
                   <SelectItem key={d.id} value={String(d.id)}>
                     {nameOf(d)}
                   </SelectItem>

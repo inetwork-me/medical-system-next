@@ -24,7 +24,7 @@ export type FormLists = {
 
 const bi = (en: string, ar: string): Bi => ({ en, ar })
 
-const toLists = (a: ApiDoctorFormLists): Omit<FormLists, "status" | "reload"> => ({
+export const toLists = (a: ApiDoctorFormLists): Omit<FormLists, "status" | "reload"> => ({
   specialties: a.specialties.map((s) => ({ value: String(s.id), label: bi(s.name_en, s.name_ar) })),
   nationalities: a.nationalities.map((n) => ({ value: n.key, label: bi(n.name_en, n.name_ar) })),
   languages: a.languages.map((l) => ({ key: l.key, name: bi(l.name_en, l.name_ar) })),

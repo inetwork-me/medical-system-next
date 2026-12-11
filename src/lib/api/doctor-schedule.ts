@@ -1,4 +1,5 @@
 import { api } from "./client.ts"
+import type { ApiAssignment } from "./doctor-overview.ts"
 
 /** Doctors > Schedule (DOC-07): shapes and calls of /api/doctors/{id}/schedule (docs/api/doctor-schedule.md in the API repo). */
 
@@ -84,7 +85,8 @@ export type ApiDoctorSchedule = {
   booked_dates: Partial<Record<ApiWeekday, string>>
   versions: { id: number; applies_from: string; applies_until: string | null; hours: number }[]
   rooms: string[]
-  other_clinics: unknown[]
+  /** Shifts in other clinics (Assign clinic), for the dashed chips. */
+  other_clinics: ApiAssignment[]
   booking: ApiScheduleBooking
   leave: null
 }

@@ -243,7 +243,10 @@
     "empty": "No doctors in this branch yet",
     "emptyText": "Doctors you add to this branch show here with their week.",
     "loadFailed": "The schedules could not be loaded",
-    "loadFailedText": "Check your connection and try again."
+    "loadFailedText": "Check your connection and try again.",
+    "showing": "Showing {shown} of {total} doctors",
+    "showMore": "Show more",
+    "moreFailed": "Couldn't load more."
   },
   "new": {
     "title": "New appointment",

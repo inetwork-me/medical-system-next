@@ -4,6 +4,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
+import { Link } from "@/i18n/navigation"
 import type { Bi } from "@/lib/mock/bi"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
@@ -20,6 +21,7 @@ import { SwitchCard } from "@/modules/clinics/parts"
 import { useClinics } from "@/modules/clinics/store"
 import { OPTIONS } from "@/modules/patients/edit/form"
 import { LANGUAGES, SCFHS_PATTERN, SYSTEM_ROLES, contactOf, languageKeys, languagesOf, type Doctor, type Grade, type SystemRole } from "./data"
+import { doctorHref } from "./href"
 import type { FormLists } from "./new-source"
 import { useDoctorText } from "./text"
 
@@ -46,6 +48,17 @@ export type ProfileForm = {
   ePrescribing: boolean
 }
 export type ProfileErrors = Partial<Record<keyof ProfileForm, string>>
+
+/**
+ * The form of a saved doctor on the real session (Settings, DOC-11). The SCFHS number changes through Credentials only (D97); the mobile,
+ * email and roles belong to the user account (D18) and are shown, never edited, here. `readOnly` switches every control off.
+ */
+export type ProfileView = {
+  doctorKey: string
+  readOnly: boolean
+  /** Null for a viewer who may not edit doctors: the API does not send the account. */
+  account: { mobile: string; email: string; roles: string } | null
+}
 
 const GRADES: Grade[] = ["consultant", "specialist", "resident"]
 const stripDr = (s: string) => s.replace(/^(Dr\.|د\.)\s*/, "").trim()
@@ -165,6 +178,7 @@ export function DoctorProfileForm({
   danger,
   lists,
   failure,
+  view,
 }: {
   form: ProfileForm
   set: <K extends keyof ProfileForm>(k: K, v: ProfileForm[K]) => void
@@ -174,6 +188,8 @@ export function DoctorProfileForm({
   lists?: FormLists
   /** The text of a save that failed as a whole (not a field): shown in the alert on top; the form keeps what was typed. */
   failure?: string
+  /** A saved doctor on the real session: see `ProfileView`. */
+  view?: ProfileView
 }) {
   const t = useTranslations("doctors.profile")
   const tg = useTranslations("doctors.credTab")
@@ -183,6 +199,7 @@ export function DoctorProfileForm({
   const { b } = useDoctorText()
   const sampleClinics = useClinics().filter((c) => !c.archived)
   const live = lists !== undefined
+  const ro = view?.readOnly ?? false
   const loading = lists?.status === "loading"
   const clinics = live ? lists.clinics.map((c) => ({ value: c.value, label: b(c.label) })) : sampleClinics.map((c) => ({ value: c.key, label: b(c.name) }))
   const specialties = live ? lists.specialties.map((s) => ({ value: s.value, label: b(s.label) })) : SPECIALTIES.map((s) => ({ value: s.en, label: b(s) }))
@@ -203,7 +220,7 @@ export function DoctorProfileForm({
       {(p) => {
         if (opts.loading) return <Skeleton className="h-9 w-full rounded-md" aria-busy="true" />
         const box = (
-          <Select value={(form[k] as string) || undefined} onValueChange={(v) => set(k, v as never)} disabled={opts.off}>
+          <Select value={(form[k] as string) || undefined} onValueChange={(v) => set(k, v as never)} disabled={opts.off || ro}>
             <SelectTrigger {...p} className="w-full">
               <SelectValue placeholder={opts.ph ?? t("choose")} />
             </SelectTrigger>
@@ -224,11 +241,25 @@ export function DoctorProfileForm({
       }}
     </Field>
   )
-  const text = (k: "nameEn" | "nameAr" | "scfhs" | "years" | "mobile" | "email" | "ext", label: string, opts: { required?: boolean; ph?: string; dir?: "ltr" | "rtl"; inputMode?: "numeric" | "tel" | "email" } = {}) => (
-    <Field label={label} required={opts.required} error={errors[k]}>
-      <Input value={form[k]} onChange={(e) => set(k, e.target.value)} placeholder={opts.ph} dir={opts.dir} inputMode={opts.inputMode} />
+  const text = (
+    k: "nameEn" | "nameAr" | "scfhs" | "years" | "mobile" | "email" | "ext",
+    label: string,
+    opts: { required?: boolean; ph?: string; dir?: "ltr" | "rtl"; inputMode?: "numeric" | "tel" | "email"; locked?: boolean; value?: string; helper?: React.ReactNode } = {}
+  ) => (
+    <Field label={label} required={opts.required && !opts.locked} error={errors[k]} helper={opts.helper}>
+      <Input
+        value={opts.value ?? form[k]}
+        onChange={(e) => set(k, e.target.value)}
+        placeholder={opts.ph}
+        dir={opts.dir}
+        inputMode={opts.inputMode}
+        disabled={ro || opts.locked}
+      />
     </Field>
   )
+  // What the account holds (Settings > Users), shown here and never changed here.
+  const acct = view?.account
+  const accountNote = t("accountManaged")
   const section = (title: string, desc: string, children: React.ReactNode, extra?: React.ReactNode) => (
     <Widget title={title} description={desc} className="gap-4 p-4 md:p-6">
       <div className="@container/form">
@@ -275,6 +306,7 @@ export function DoctorProfileForm({
               <DropdownMenu>
                 <DropdownMenuTrigger
                   {...p}
+                  disabled={ro}
                   className={cn(
                     "flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-card px-3 text-sm whitespace-nowrap shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
                     !langLabel && "text-muted-foreground"
@@ -307,7 +339,25 @@ export function DoctorProfileForm({
         <>
           {select("specialty", t("specialty"), specialties, { required: true, ph: t("specialtyPh"), loading })}
           {select("grade", t("grade"), GRADES.map((g) => ({ value: g, label: tg(`${form.gender === "female" ? "gradeF" : "grade"}.${g}`) })), { required: true })}
-          {text("scfhs", t("scfhs"), { required: true, ph: "XX-00-0000000", dir: "ltr" })}
+          {text(
+            "scfhs",
+            t("scfhs"),
+            view
+              ? {
+                  ph: "XX-00-0000000",
+                  dir: "ltr",
+                  locked: true,
+                  helper: (
+                    <>
+                      {t("scfhsLocked")}{" "}
+                      <Link href={doctorHref(view.doctorKey, "credentials")} className="font-medium text-primary underline-offset-2 hover:underline">
+                        {t("scfhsLink")}
+                      </Link>
+                    </>
+                  ),
+                }
+              : { required: true, ph: "XX-00-0000000", dir: "ltr" }
+          )}
           {text("years", t("years"), { ph: "0", dir: "ltr", inputMode: "numeric" })}
         </>
       )}
@@ -319,20 +369,32 @@ export function DoctorProfileForm({
           {select("room", t("room"), rooms.map((r) => ({ value: r, label: t("roomValue", { n: r }) })), { ph: t("roomPh"), loading, off: noRooms })}
         </>,
         <>
-          <SwitchCard label={t("online")} hint={live ? `${t("onlineText")} · ${na}` : t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
-          <SwitchCard label={t("acceptsNew")} checked={form.acceptsNew} onCheckedChange={(v) => set("acceptsNew", v)} />
+          <SwitchCard label={t("online")} hint={live ? `${t("onlineText")} · ${na}` : t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} disabled={ro} />
+          <SwitchCard label={t("acceptsNew")} checked={form.acceptsNew} onCheckedChange={(v) => set("acceptsNew", v)} disabled={ro} />
         </>
       )}
       {section(
         t("contact"),
         t("contactText"),
         <>
-          {text("mobile", t("mobile"), { ph: "+966…", dir: "ltr", inputMode: "tel" })}
-          {text("email", t("email"), { ph: "name@alnoor.sa", dir: "ltr", inputMode: "email" })}
-          {select("role", t("role"), SYSTEM_ROLES.map((r) => ({ value: r, label: t(`roles.${r}`) })), { unavailable: live ? SYSTEM_ROLES.filter((r) => r !== "doctor") : undefined })}
+          {view ? (
+            <>
+              {text("mobile", t("mobile"), { dir: "ltr", locked: true, value: acct?.mobile ?? "", ph: "—", helper: accountNote })}
+              {text("email", t("email"), { dir: "ltr", locked: true, value: acct?.email ?? "", ph: "—", helper: accountNote })}
+              <Field label={t("role")} helper={accountNote}>
+                <Input value={acct?.roles ?? ""} placeholder="—" disabled readOnly />
+              </Field>
+            </>
+          ) : (
+            <>
+              {text("mobile", t("mobile"), { ph: "+966…", dir: "ltr", inputMode: "tel" })}
+              {text("email", t("email"), { ph: "name@alnoor.sa", dir: "ltr", inputMode: "email" })}
+              {select("role", t("role"), SYSTEM_ROLES.map((r) => ({ value: r, label: t(`roles.${r}`) })), { unavailable: live ? SYSTEM_ROLES.filter((r) => r !== "doctor") : undefined })}
+            </>
+          )}
           {text("ext", t("ext"), { ph: t("extPh"), dir: "ltr", inputMode: "numeric" })}
         </>,
-        <SwitchCard label={t("ePrescribing")} hint={live ? `${t("ePrescribingText")} · ${tav("thirdParty")}` : t("ePrescribingText")} checked={form.ePrescribing} onCheckedChange={(v) => set("ePrescribing", v)} />
+        <SwitchCard label={t("ePrescribing")} hint={live ? `${t("ePrescribingText")} · ${tav("thirdParty")}` : t("ePrescribingText")} checked={form.ePrescribing} onCheckedChange={(v) => set("ePrescribing", v)} disabled={ro} />
       )}
       {danger}
     </div>

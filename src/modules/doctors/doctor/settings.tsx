@@ -16,7 +16,9 @@ import { doctorHref } from "../href"
 import { DoctorProfileForm, focusInvalid, profileFields, profileOf, useProfileForm, validateProfile } from "../profile-form"
 import { updateDoctor } from "../store"
 import { useDoctorText } from "../text"
+import { useAuthMode } from "@/components/shell/session"
 import { DoctorPage, useCurrentDoctor } from "./frame"
+import { LiveSettings } from "./settings-live"
 
 /** Grade in both languages for the title made from grade + specialty ("Consultant · Pediatrics" / "استشاري · طب الأطفال"). */
 const GRADE_BI: Record<Grade, { en: string; ar: string; arF: string }> = {
@@ -32,6 +34,11 @@ export const gradeLabel = (g: Grade, female: boolean) => ({ en: GRADE_BI[g].en, 
  * Mobile: the fixed action bar replaces the bottom nav; Deactivate goes full width.
  */
 export function DoctorSettings() {
+  return useAuthMode() === "api" ? <LiveSettings /> : <SampleSettings />
+}
+
+/** The sample build: the Doctors store. */
+function SampleSettings() {
   const d = useCurrentDoctor()
   const t = useTranslations("doctors.settings")
   const tp = useTranslations("doctors.profile")

@@ -27,6 +27,8 @@ import { DoctorProfileForm, focusInvalid, useProfileForm, validateProfile, type 
 import { useWriteError } from "../schedule-shared"
 import { useDoctorText } from "../text"
 import { DoctorPage, LiveDoctorHeader, useDoctorKey } from "./frame"
+import { useRouter } from "@/i18n/navigation"
+import { doctorHref } from "../href"
 
 /* ================================================================== data */
 
@@ -179,6 +181,7 @@ export function LiveSettings() {
 }
 
 function Editor({ id, profile, source }: { id: string; profile: ApiDoctorProfile; source: Source }) {
+  const router = useRouter()
   const t = useTranslations("doctors.settings")
   const tp = useTranslations("doctors.profile")
   const ts = useTranslations("doctors.scheduleTab")
@@ -223,6 +226,7 @@ function Editor({ id, profile, source }: { id: string; profile: ApiDoctorProfile
     setTried(false)
     setRefused({})
     setFailure(undefined)
+    router.push(doctorHref(id))
   }
   const save = async () => {
     setTried(true)

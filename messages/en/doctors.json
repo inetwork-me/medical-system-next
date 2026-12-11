@@ -585,7 +585,10 @@
     "fieldInvalid": "Check this value",
     "listsFailed": "The lists could not be loaded",
     "userLimit": "Your plan has no seat left for another account. Go to Plan to add more.",
-    "saveFailed": "The doctor could not be saved. Try again."
+    "saveFailed": "The doctor could not be saved. Try again.",
+    "scfhsLocked": "Changed only through Credentials > Renew.",
+    "scfhsLink": "Open Credentials",
+    "accountManaged": "Kept on the doctor's user account (Settings > Users)."
   },
   "settings": {
     "discard": "Discard",
@@ -595,7 +598,10 @@
     "danger": "Deactivate doctor",
     "dangerText": "Future bookings move to another doctor or get cancelled",
     "deactivate": "Deactivate doctor",
-    "deactivatedText": "Deactivated · last working day {date}"
+    "deactivatedText": "Deactivated · last working day {date}",
+    "loadFailed": "The doctor's settings could not be loaded",
+    "loadFailedText": "Check your connection and try again.",
+    "savedFailedText": "Nothing was changed. Try again."
   },
   "assign": {
     "title": "Assign to a clinic",
@@ -648,7 +654,14 @@
     "toastCancelled": "From {date} · {n, plural, =0 {no bookings to cancel} one {# booking cancelled} other {# bookings cancelled}}",
     "toastMovedTo": "{n, plural, one {# booking} other {# bookings}} moved to {name}",
     "toastSpread": "{n, plural, one {# booking} other {# bookings}} spread across {k, plural, one {# doctor} other {# doctors}}",
-    "toastCancelledAll": "{n, plural, =0 {No bookings to cancel} one {# booking cancelled} other {# bookings cancelled}} · patients notified"
+    "toastCancelledAll": "{n, plural, =0 {No bookings to cancel} one {# booking cancelled} other {# bookings cancelled}} · patients notified",
+    "openLive": "{n, plural, one {# future booking} other {# future bookings}} · Open referrals: {na} · Unsigned notes: {na}",
+    "previewLoading": "Checking the bookings after that day",
+    "previewFailed": "The bookings after that day could not be loaded.",
+    "retry": "Try again",
+    "failed": "Not deactivated",
+    "already": "This doctor is already deactivated.",
+    "noPlan": "Pick what happens to the bookings first."
   },
   "newDoctor": {
     "title": "New doctor",

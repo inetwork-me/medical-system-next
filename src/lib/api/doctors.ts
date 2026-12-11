@@ -121,3 +121,74 @@ export type ApiDoctorCreated = {
 
 export const getDoctorFormLists = (signal?: AbortSignal) => api.get<{ data: ApiDoctorFormLists }>("/api/lookups/doctor-form", { signal })
 export const createDoctor = (body: NewDoctorInput) => api.post<{ data: ApiDoctorCreated }>("/api/doctors", body)
+
+/* ---- Doctor Settings (DOC-11): GET and PATCH /api/doctors/{id}, the deactivation preview and POST /api/doctors/{id}/deactivate ---- */
+
+/** The form's doctor. `account` (the mobile, email and roles of the user account, D18) is sent to people who may edit doctors only. */
+export type ApiDoctorProfile = {
+  id: number
+  name_en: string
+  name_ar: string
+  title_en: string | null
+  title_ar: string | null
+  female: boolean
+  nationality: string | null
+  languages: string[]
+  specialty: { id: number; name_en: string; name_ar: string } | null
+  grade: "consultant" | "specialist" | "resident"
+  scfhs: string | null
+  years_experience: number | null
+  clinic: { id: number; name_en: string; name_ar: string } | null
+  room: string | null
+  accepts_online: boolean
+  accepts_new: boolean
+  ext: string | null
+  e_prescribing: boolean
+  account: { mobile: string | null; email: string | null; roles: { key: string; name_en: string; name_ar: string }[] } | null
+  deactivation: { deactivated_at: string; last_working_day: string | null; reason: string | null; left: boolean } | null
+}
+
+/** The body of PATCH /api/doctors/{id}: only what the form saves. The SCFHS number, mobile, email and role are never sent. */
+export type DoctorProfileInput = {
+  name_en: string
+  name_ar: string
+  gender: "male" | "female"
+  nationality?: string | null
+  languages: string[]
+  specialty_id: number
+  grade: "consultant" | "specialist" | "resident"
+  years_experience?: number | null
+  main_clinic_id: number
+  room?: string | null
+  accepts_online: boolean
+  accepts_new: boolean
+  ext?: string | null
+  e_prescribing: boolean
+}
+
+export type ApiDeactivationReason = "contract" | "resigned" | "transfer" | "retired" | "other"
+
+/** What the Deactivate dialog shows for a last working day. Open referrals and unsigned notes are null: they come from Records, which is not built. */
+export type ApiDeactivationPreview = {
+  last_working_day: string
+  future_bookings: number
+  open_referrals: number | null
+  unsigned_notes: number | null
+  affected: import("./doctor-schedule.ts").ApiAffected | null
+  candidates: import("./doctor-schedule.ts").ApiCandidate[] | null
+}
+
+export type DeactivateInput = {
+  last_working_day: string
+  reason: ApiDeactivationReason
+  plan?: import("./doctor-schedule.ts").AffectedPlan
+}
+
+export type ApiDeactivated = import("./doctor-schedule.ts").ApiWriteResult & { doctor: ApiDoctorProfile }
+
+export const getDoctorProfile = (id: string | number, signal?: AbortSignal) => api.get<{ data: ApiDoctorProfile }>(`/api/doctors/${id}`, { signal })
+export const getDoctorFormListsWithRooms = (signal?: AbortSignal) => api.get<{ data: ApiDoctorFormLists }>("/api/lookups/doctor-form", { query: { rooms: 1 }, signal })
+export const saveDoctorProfile = (id: string | number, body: DoctorProfileInput) => api.patch<{ data: ApiDoctorProfile }>(`/api/doctors/${id}`, body)
+export const previewDeactivation = (id: string | number, from: string, signal?: AbortSignal) =>
+  api.get<{ data: ApiDeactivationPreview }>(`/api/doctors/${id}/deactivation-preview`, { query: { from }, signal })
+export const deactivateDoctor = (id: string | number, body: DeactivateInput) => api.post<{ data: ApiDeactivated }>(`/api/doctors/${id}/deactivate`, body)

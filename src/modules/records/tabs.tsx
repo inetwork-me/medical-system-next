@@ -8,10 +8,13 @@ import { usePageTitle } from "@/components/shell/page-title"
 import { Link, useRouter } from "@/i18n/navigation"
 import { ActionMenu } from "@/components/ds/action-menu"
 import { isTabEnabled } from "@/lib/modules"
+import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
 import { Button } from "@/components/ui/button"
 import { RecordsFrame } from "./frame"
 import { noteHref, notesHref, prescriptionHref, requestHref } from "./href"
 import { RequestsList } from "./requests"
+import { useAuthMode } from "@/components/shell/session"
+import { LiveVisitsList, useExportLiveVisits, type VisitsView } from "./live-visits"
 import { VisitsList, useExportVisits } from "./visits"
 import type { Visit } from "./visits-data"
 import { CompletionList, remindable, useRemind } from "./completion"
@@ -94,6 +97,10 @@ export function OverviewTab() {
 
 /** Visits: header "Medical records / Visits"; Export; the visits list (doctors: their clinic). */
 export function VisitsTab() {
+  return useAuthMode() === "api" ? <LiveVisitsTab /> : <MockVisitsTab />
+}
+
+function MockVisitsTab() {
   const t = useTranslations("records.actions")
   const exportVisits = useExportVisits()
   const [rows, setRows] = React.useState<Visit[]>([])
@@ -108,6 +115,39 @@ export function VisitsTab() {
       }
     >
       <VisitsList onRows={setRows} />
+    </RecordsFrame>
+  )
+}
+
+/** The same tab on the API: Export takes the filter, search and clinic in view and the server builds the CSV. */
+function LiveVisitsTab() {
+  const t = useTranslations("records.actions")
+  const exportVisits = useExportLiveVisits()
+  const [view, setView] = React.useState<VisitsView | null>(null)
+  const [busy, setBusy] = React.useState(false)
+  const canExport = React.useSyncExternalStore(subscribeSignedIn, () => holdsPermission("records.visit.export"), () => false)
+  const run = async () => {
+    if (!view) return
+    setBusy(true)
+    try {
+      await exportVisits({ filter: view.filter, q: view.q, clinic: view.clinic }, view.day)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <RecordsFrame
+      tab="visits"
+      actions={
+        canExport ? (
+          <Button variant="outline" onClick={() => void run()} disabled={!view || !view.total || busy}>
+            <Icon name="export" size={18} />
+            {t("export")}
+          </Button>
+        ) : undefined
+      }
+    >
+      <LiveVisitsList onView={setView} />
     </RecordsFrame>
   )
 }

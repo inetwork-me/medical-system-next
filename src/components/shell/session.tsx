@@ -7,7 +7,7 @@ import { getCurrentUser, onSessionEnded, setForbiddenHandler, type CurrentUser }
 import type { AuthMode } from "@/lib/auth-mode"
 import type { ModuleId } from "@/config/modules"
 import { NAV_BADGES, SESSION_USER } from "@/lib/mock/shell"
-import { clearSignedIn, writeSignedIn } from "@/lib/permissions"
+import { clearSignedIn, PERM_ACTIONS, writeSignedIn, type ModuleGrants } from "@/lib/permissions"
 import { toSessionUser, type SessionUser } from "@/lib/session-user"
 import { accessFor } from "@/modules/settings/access"
 import { EmptyState, LoadingState } from "@/components/ds/states"
@@ -64,6 +64,17 @@ async function fetchSession(): Promise<SessionUser> {
     const grant = held.has(`settings.${section}.edit`) ? "edit" : held.has(`settings.${section}.view`) ? "view" : undefined
     if (grant) access.settings[section] = grant
     else delete access.settings[section]
+  }
+  // D52: a module moves to the API's permissions when its first page is on the API. Records (REC-02) reads the
+  // records.<action> and records.<action>.own grants the session holds, so the module-job roles (records officer) work too.
+  for (const mod of ["records"] as const) {
+    const grants: ModuleGrants = {}
+    for (const action of PERM_ACTIONS) {
+      if (held.has(`${mod}.${action}`)) grants[action] = "all"
+      else if (held.has(`${mod}.${action}.own`)) grants[action] = "own"
+    }
+    if (Object.keys(grants).length > 0) access.modules[mod] = grants
+    else delete access.modules[mod]
   }
   writeSignedIn({ user: String(cur.user.id), roles: cur.user.roles, access, at: new Date().toISOString(), held: cur.user.permissions, modules: cur.modules ? { hiddenModules: cur.modules.hidden_modules, hiddenTabs: cur.modules.hidden_tabs } : undefined })
   return toSessionUser(cur)

@@ -1121,7 +1121,11 @@
       "lab": "Lab done {time} · over {h} h",
       "doctor": "Doctor done {time} · over {h} h",
       "endOfDay": "Still open at the end of {date}"
-    }
+    },
+    "loadFailed": "Couldn't load the visits",
+    "loadFailedText": "Check your connection and try again. Nothing was changed.",
+    "exportTooMany": "Too many visits to export",
+    "exportTooManyText": "Narrow the list with a filter, a search or a clinic, then export again."
   },
   "visit": {
     "mobileTitle": "Visit",

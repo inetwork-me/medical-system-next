@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { ApiError, VISIT_FILTERS, exportVisits, getVisitMissingCounts, listVisits, type ApiVisitFilter, type ApiVisitList, type ApiVisitQuery, type ApiVisitRow } from "@/lib/api"
 import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
-import { usePathname, useRouter } from "@/i18n/navigation"
+import { Link, usePathname, useRouter } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { saveBlob } from "@/lib/export/files"
 import { Icon } from "@/components/ds/icon"
@@ -18,6 +18,7 @@ import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { missingHref } from "./href"
 import { Latin, InitialsAvatar } from "./parts"
 import { LEFT_AFTER_HOURS, PAYERS, type Payer, type VisitStatus } from "./visits-data"
 
@@ -128,7 +129,6 @@ export type VisitsView = ApiVisitQuery & { total: number | null; day: string }
  */
 export function LiveVisitsList({ onView }: { onView?: (view: VisitsView) => void }) {
   const t = useTranslations("records.visits")
-  const ta = useTranslations("common.availability")
   const tf = useTranslations("records.frame")
   const tc = useTranslations("common.actions")
   const locale = useLocale()
@@ -207,12 +207,9 @@ export function LiveVisitsList({ onView }: { onView?: (view: VisitsView) => void
             <Icon name="warning-2" size={18} className="shrink-0" />
             {t("fixStrip", { n: nationality })}
           </span>
-          <span className="flex flex-col items-start gap-1 max-@4xl/vis:w-full">
-            <Button size="sm" variant="outline" className="bg-card text-foreground max-@4xl/vis:w-full" disabled>
-              {t("fixNow")}
-            </Button>
-            <span className="text-[11px] leading-none">{ta("notAvailable")}</span>
-          </span>
+          <Button size="sm" variant="outline" className="bg-card text-foreground max-@4xl/vis:w-full" asChild>
+            <Link href={missingHref("nationality", (meta?.today ?? "").slice(0, 7))}>{t("fixNow")}</Link>
+          </Button>
         </div>
       )}
       <div className="flex flex-col gap-2 @4xl/vis:flex-row @4xl/vis:items-center">

@@ -466,7 +466,9 @@
       "labsText": "{date} · {panel}",
       "noLabs": "No lab results yet",
       "range": "Normal range {range}",
-      "since": "Since {date}"
+      "since": "Since {date}",
+      "loadFailed": "Could not load the medical record.",
+      "noAccess": "You do not have access to the medical record."
     },
     "files": {
       "title": "Patient files",
@@ -518,7 +520,8 @@
         "vipOff": "Removed the VIP mark",
         "banned": "Banned the patient",
         "bannedWhy": "Banned the patient · {reason}",
-        "duplicate_warning_overridden": "Saved despite a possible duplicate"
+        "duplicate_warning_overridden": "Saved despite a possible duplicate",
+        "medication_prescribed": "Prescribed a medicine"
       }
     },
     "pdf": {
@@ -1441,7 +1444,10 @@
         "evening": "Once daily · evening"
       },
       "days": "{n} days",
-      "none": "None"
+      "none": "None",
+      "failed": "Could not save the prescription",
+      "failedText": "Nothing was saved. Try again.",
+      "searchFailed": "Could not search the medicines. Try again."
     },
     "upload": {
       "title": "Upload files",

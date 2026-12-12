@@ -80,7 +80,7 @@ function Sar({ amount, className }: { amount: number; className?: string }) {
 }
 
 /** Filter row: select + chips (one line on wide cards, stacked on compact). */
-function Filters({ select, chips }: { select: React.ReactNode; chips: React.ReactNode }) {
+export function Filters({ select, chips }: { select: React.ReactNode; chips: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-3 @min-[45rem]/tab:flex-row @min-[45rem]/tab:flex-wrap @min-[45rem]/tab:items-center">
       {select}
@@ -90,7 +90,7 @@ function Filters({ select, chips }: { select: React.ReactNode; chips: React.Reac
 }
 
 /** Table shell used by the wide layouts (header row muted, rows divided). */
-function Table({ head, cols, children }: { head: React.ReactNode[]; cols: string; children: React.ReactNode }) {
+export function Table({ head, cols, children }: { head: React.ReactNode[]; cols: string; children: React.ReactNode }) {
   return (
     <div className="hidden overflow-hidden rounded-lg border @min-[45rem]/tab:block" role="table">
       <div role="row" className={cn("grid items-center gap-3 border-b bg-muted px-4 py-2.5 text-xs font-medium text-muted-foreground", cols)}>
@@ -105,7 +105,7 @@ function Table({ head, cols, children }: { head: React.ReactNode[]; cols: string
   )
 }
 
-function TRow({ cols, className, children }: { cols: string; className?: string; children: React.ReactNode }) {
+export function TRow({ cols, className, children }: { cols: string; className?: string; children: React.ReactNode }) {
   return (
     <div role="row" className={cn("grid items-center gap-3 border-b px-4 py-3 text-sm last:border-0", cols, className)}>
       {React.Children.map(children, (c) => (

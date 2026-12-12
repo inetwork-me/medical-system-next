@@ -413,7 +413,12 @@
       "amount": "Amount",
       "view": "View visit",
       "empty": "No visits match",
-      "emptyText": "Try another status or clinic."
+      "emptyText": "Try another status or clinic.",
+      "pendingBoth": "Diagnosis and amount",
+      "pendingAmount": "Amount",
+      "reasonOnly": "Reason",
+      "loadFailed": "Could not load the visits.",
+      "types": { "follow_up": "Follow-up visit", "new": "New visit", "urgent": "Urgent visit", "procedure": "Procedure", "lab_only": "Lab only" }
     },
     "payments": {
       "billed": "Total billed",
@@ -1338,7 +1343,9 @@
       "followUp": "Book follow-up",
       "reschedule": "Reschedule",
       "cancelAppt": "Cancel appointment",
-      "none": "Nothing recorded for this visit."
+      "none": "Nothing recorded for this visit.",
+      "detailFailed": "Could not load the visit details.",
+      "apptNa": "Cancel and reschedule: {na}"
     },
     "appt": {
       "current": "Current",

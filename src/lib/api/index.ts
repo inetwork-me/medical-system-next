@@ -63,6 +63,9 @@ export type { ApiPatientReport, ApiPatientReportKey } from "./patients-reports.t
 export { addPatientNote, exportPatientActivity, getPatientActivity, getPatientFile, getPatientOverview, recordPatientProfileExport } from "./patient-file.ts"
 export type { ApiActivityEvent, ApiActivityKind, ApiPatientActivity, ApiPatientActivityPage, PatientActivityFilter, ApiPatientFile, ApiPatientMissing, ApiPatientName, ApiPatientNote, ApiPatientNoteType, ApiPatientOverview, NewPatientNoteInput } from "./patient-file.ts"
 
+export { PATIENT_VISIT_STATUSES, listPatientVisits } from "./patient-visits.ts"
+export type { ApiPatientVisitCounts, ApiPatientVisitRow, ApiPatientVisitStatus, ApiPatientVisits, ApiPatientVisitsQuery } from "./patient-visits.ts"
+
 export { getPatientEdit, updatePatient } from "./patient-edit.ts"
 export type { ApiPatientEdit, ApiPatientSaved, UpdatePatientInput } from "./patient-edit.ts"
 

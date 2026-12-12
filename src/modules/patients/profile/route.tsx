@@ -7,7 +7,8 @@ import { PatientFrame } from "./frame"
 import { LiveActivityTab, LiveTabLayout } from "./activity-live"
 import { LiveFrame, LiveOverviewLayout } from "./live"
 import { OverviewLayout } from "./overview"
-import { ActivityTab, TabLayout } from "./tabs"
+import { ActivityTab, TabLayout, VisitsTab } from "./tabs"
+import { LiveVisitsTab } from "./visits-live"
 
 /** The patient file runs on the API when the app is signed in for real, and on the sample data in the sample build. */
 export function PatientFrameRoute({ children }: { children: React.ReactNode }) {
@@ -27,6 +28,19 @@ export function ActivityRoute() {
   ) : (
     <TabLayout>
       <ActivityTab />
+    </TabLayout>
+  )
+}
+
+/** The Visits tab: the patient's visits and appointments of the session branch on the real session, the sample record in the sample build. */
+export function VisitsRoute() {
+  return useAuthMode() === "api" ? (
+    <LiveTabLayout>
+      <LiveVisitsTab />
+    </LiveTabLayout>
+  ) : (
+    <TabLayout>
+      <VisitsTab />
     </TabLayout>
   )
 }

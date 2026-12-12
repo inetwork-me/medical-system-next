@@ -17,12 +17,14 @@ import { Widget } from "@/components/ds/widget"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useAuthMode } from "@/components/shell/session"
 import { allPatients } from "@/modules/patients/data"
 import { patientHref } from "@/modules/patients/href"
 import { isFollowUpDue, panelOf, patientsOf, type Doctor, type DoctorPatient } from "../data"
 import { bookHref } from "../href"
 import { ltr, useDoctorText } from "../text"
 import { DoctorPage, useCurrentDoctor } from "./frame"
+import { LivePatients } from "./patients-live"
 
 type Filter = "all" | "due" | "new"
 
@@ -35,6 +37,10 @@ export const shortName = (name: string) => name.split(" ").slice(0, 2).join(" ")
  * rows with age · MRN, last visit and the condition chip otherwise. Rows open the patient file in Patients.
  */
 export function DoctorPatients() {
+  return useAuthMode() === "api" ? <LivePatients /> : <SamplePatients />
+}
+
+function SamplePatients() {
   const d = useCurrentDoctor()
   return (
     <DoctorPage>

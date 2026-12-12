@@ -34,6 +34,8 @@ export { exportCredentials, getCredentialFile, getCredentialTiles, getDoctorCred
 export type { ApiCmeCourse, ApiCredentialRow, ApiCredentialTiles, ApiIssuer, ApiPrivilege, ApiTabCredential, CredentialBoard, DoctorCredentialsTab, RemindResult, RenewCredentialInput, RenewedCredential } from "./doctor-credentials.ts"
 export { createTimeOff, getSchedules, previewTimeOff, withdrawLeave } from "./appointments-schedules.ts"
 export type { ApiScheduleCell, ApiScheduleDoctor, ApiSchedulesPage, ApiScheduleTimeOff, ApiTimeOffPreview, ApiTimeOffReason, ApiTimeOffSaved, NewTimeOffInput } from "./appointments-schedules.ts"
+export { DOCTOR_PATIENT_FILTERS, exportDoctorPatients, listDoctorPatients } from "./doctor-patients.ts"
+export type { ApiDoctorPatientRow, ApiDoctorPatients, ApiDoctorPatientsFilter, ApiDoctorPatientsQuery } from "./doctor-patients.ts"
 export { assignDoctor, getDoctorOverview } from "./doctor-overview.ts"
 export type { ApiAssignRole, ApiAssignment, ApiDoctorOverview, ApiOverviewCredential, ApiOverviewShift, ApiOverviewStatus, ApiOverviewVisit, ApiOverviewVisitState, ApiOverviewWeekday, AssignInput } from "./doctor-overview.ts"
 export { approveLeave, createLeave, declineLeave, getLeaveCard, getLeavePreview, listAwayLeaves, listPendingLeaves } from "./doctor-leave.ts"

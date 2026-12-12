@@ -20,8 +20,8 @@ import { useDoctor } from "../store"
 import { useDoctorText } from "../text"
 import type { Bi } from "@/lib/mock/bi"
 
-/** `doctor` is null on the real session, where only the Overview, Credentials, Schedule and Settings tabs are on the API (the others keep the sample doctor, DOC-06). */
-const LIVE_TABS: readonly DoctorTab[] = ["overview", "credentials", "schedule", "settings"]
+/** `doctor` is null on the real session, where only the Overview, Credentials, Schedule, Patients and Settings tabs are on the API (the others keep the sample doctor, DOC-06). */
+const LIVE_TABS: readonly DoctorTab[] = ["overview", "credentials", "schedule", "patients", "settings"]
 const Ctx = React.createContext<{ doctor: Doctor | null; key: string; tab: DoctorTab } | null>(null)
 
 /** The doctor of the current doctor page (inside DoctorFrame). */
@@ -65,7 +65,7 @@ export function DoctorFrame({ children }: { children: React.ReactNode }) {
   const value = React.useMemo(() => (doctor ? { doctor, key: doctor.key, tab } : null), [doctor, tab])
   const liveValue = React.useMemo(() => ({ doctor: null, key: id, tab }), [id, tab])
 
-  // Real session: the Credentials, Schedule and Settings tabs read their own doctor from the API and draw their own header; the other tabs are not built yet.
+  // Real session: the Credentials, Schedule, Patients and Settings tabs read their own doctor from the API and draw their own header; the other tabs are not built yet.
   if (live && LIVE_TABS.includes(tab) && id) return <Ctx.Provider value={liveValue}>{children}</Ctx.Provider>
 
   if (!doctor) {
@@ -205,7 +205,7 @@ function DoctorTabs({ active, doctorKey, live }: { active: DoctorTab; doctorKey:
       <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
         {DOCTOR_TABS.map((key) => {
           const on = key === active
-          // Real session: only the Overview, Credentials, Schedule and Settings tabs are on the API; the others stay visible and switched off (D49).
+          // Real session: only the Overview, Credentials, Schedule, Patients and Settings tabs are on the API; the others stay visible and switched off (D49).
           if (live && !on && !LIVE_TABS.includes(key)) {
             return (
               <span

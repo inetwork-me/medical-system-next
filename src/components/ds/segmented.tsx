@@ -16,7 +16,7 @@ export function Segmented<T extends string>({
 }: {
   value: T
   onValueChange: (v: T) => void
-  options: { value: T; label: React.ReactNode }[]
+  options: { value: T; label: React.ReactNode; disabled?: boolean }[]
   /** sm = 28px items, 12px labels, sized to their text (FigCraft small segmented, e.g. the payer switch). */
   size?: "default" | "sm"
   className?: string
@@ -35,9 +35,10 @@ export function Segmented<T extends string>({
         <RadioGroupPrimitive.Item
           key={o.value}
           value={o.value}
+          disabled={o.disabled}
           className={cn(
             size === "sm" ? "h-7 px-2.5 text-xs whitespace-nowrap" : "h-8 px-3 text-sm",
-            "flex-1 cursor-pointer rounded-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=checked]:bg-card data-[state=checked]:text-foreground data-[state=checked]:shadow-xs"
+            "flex-1 cursor-pointer rounded-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-muted-foreground data-[state=checked]:bg-card data-[state=checked]:text-foreground data-[state=checked]:shadow-xs"
           )}
         >
           {o.label}

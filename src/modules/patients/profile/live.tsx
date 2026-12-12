@@ -327,7 +327,7 @@ function LiveTabs({ active, id }: { active: PatientTab; id: string }) {
       <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
         {tabs.map((key) => {
           const label = key === "visits" || key === "files" ? tl(key) : t(`tabs.${key}`)
-          if (key !== "overview" && key !== "activity") {
+          if (key !== "overview" && key !== "visits" && key !== "activity" && key !== "files") {
             return (
               <Unavailable key={key}>
                 <span aria-disabled="true" className={cn(cls, "pointer-events-none opacity-50")}>

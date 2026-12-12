@@ -680,7 +680,10 @@
       "reception": "reception",
       "claims": "claims",
       "billing": "billing",
-      "admin": "management"
+      "admin": "management",
+      "director": "management",
+      "lab": "laboratory",
+      "pharmacy": "pharmacy"
     },
     "showAll": "Show all {n}",
     "showLess": "Show less",
@@ -1015,6 +1018,10 @@
     "fileRefusedText": "Only PDF, JPG or PNG files up to 10 MB can be attached.",
     "startFailed": "Couldn't start the chat",
     "startFailedText": "Nothing was created. Try again.",
-    "side": "Members, pinned files, patients shared here and notifications"
+    "membersFailed": "Couldn't load the members",
+    "saveFailed": "Couldn't save your choice",
+    "saveFailedText": "It was put back. Try again.",
+    "addFailed": "Couldn't add people",
+    "addFailedText": "Nobody was added. Try again."
   }
 }

@@ -910,7 +910,20 @@
       "text": "Open a possible duplicate and choose Review & merge.",
       "action": "Show possible duplicates"
     },
-    "sameFile": "These are the same file."
+    "sameFile": "These are the same file.",
+    "live": {
+      "noAccess": "You can't merge files",
+      "noAccessText": "Merging patient files needs the approve permission for patients. Ask an administrator.",
+      "loadFailed": "Couldn't load the two files",
+      "loadFailedText": "Check your connection and try again. Nothing was changed.",
+      "mergeFailed": "Couldn't merge the files",
+      "mergeFailedText": "Both files are unchanged. Check your connection and try again.",
+      "undoFailed": "Couldn't undo the merge",
+      "undoFailedText": "The files are still merged. You can undo for 24 hours.",
+      "keptWarning": "{state, select, banned {The main file is banned.} archived {The main file is archived.} other {The main file is banned and archived.}} Merging will keep it that way. Confirm to go on.",
+      "noteText": "Confirm the national ID with the {who, select, guardian {guardian} other {patient}}. MRN {drop} will be closed and redirected to {keep}; you can undo for 24 hours.",
+      "undoNote": "You can undo this merge for 24 hours, from the message that appears after it."
+    }
   },
   "reports": {
     "open": "Open report",

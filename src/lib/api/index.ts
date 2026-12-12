@@ -66,6 +66,9 @@ export type { ApiActivityEvent, ApiActivityKind, ApiPatientActivity, ApiPatientA
 export { PATIENT_VISIT_STATUSES, listPatientVisits } from "./patient-visits.ts"
 export type { ApiPatientVisitCounts, ApiPatientVisitRow, ApiPatientVisitStatus, ApiPatientVisits, ApiPatientVisitsQuery } from "./patient-visits.ts"
 
+export { mergePatients, previewPatientMerge, undoPatientMerge } from "./patient-merge.ts"
+export type { ApiMerged, ApiMergeFile, ApiMergePreview, ApiMergeRow, ApiMergeWarning, MergeInput } from "./patient-merge.ts"
+
 export { getPatientEdit, updatePatient } from "./patient-edit.ts"
 export type { ApiPatientEdit, ApiPatientSaved, UpdatePatientInput } from "./patient-edit.ts"
 

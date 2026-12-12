@@ -1299,7 +1299,22 @@
     "addNationality": "Add nationality",
     "openFile": "Open patient file",
     "copy": "Copy visit number",
-    "copied": "Visit number copied"
+    "copied": "Visit number copied",
+    "live": {
+      "loadFailed": "Couldn't load this visit",
+      "loadFailedText": "Check your connection and try again. Nothing was changed.",
+      "vitalsTime": "{time}",
+      "printNotLogged": "The print wasn't logged",
+      "printNotLoggedText": "The PDF was downloaded but the log could not be saved. Try printing again.",
+      "activity": {
+        "checkedIn": "{name} checked the patient in",
+        "checkedInPlain": "Checked in",
+        "vitals": "Vitals taken by {name}",
+        "opened": "{name} opened the file",
+        "samples": "{name} took the samples",
+        "paid": "{name} took the payment"
+      }
+    }
   },
   "addNationality": {
     "title": "Add nationality",

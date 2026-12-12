@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { ApiError, VISIT_FILTERS, exportVisits, getVisitMissingCounts, listVisits, type ApiVisitFilter, type ApiVisitList, type ApiVisitQuery, type ApiVisitRow } from "@/lib/api"
 import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
-import { usePathname, useRouter } from "@/i18n/navigation"
+import { Link, usePathname, useRouter } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { saveBlob } from "@/lib/export/files"
 import { Icon } from "@/components/ds/icon"
@@ -18,6 +18,7 @@ import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { visitHref } from "./href"
 import { Latin, InitialsAvatar } from "./parts"
 import { LEFT_AFTER_HOURS, PAYERS, type Payer, type VisitStatus } from "./visits-data"
 
@@ -351,7 +352,6 @@ function Badge({ status }: { status: ApiVisitRow["status"] }) {
 
 function LiveVisitsTable({ rows, today }: { rows: ApiVisitRow[]; today: string }) {
   const t = useTranslations("records.visits")
-  const ta = useTranslations("common.availability")
   const x = useRowText(today)
   const th = "h-10 px-2 text-start text-xs font-normal text-muted-foreground first:ps-4 last:pe-4"
   const td = "px-2 py-3 align-middle first:ps-4 last:pe-4"
@@ -419,12 +419,11 @@ function LiveVisitsTable({ rows, today }: { rows: ApiVisitRow[]; today: string }
                   </span>
                 </td>
                 <td className={cn(td, "text-end")}>
-                  <span className="flex flex-col items-end gap-1">
-                    <Button size="sm" variant="outline" disabled aria-label={t("openLabel", { no: v.number, name })}>
+                  <Button size="sm" variant="outline" asChild>
+                    <Link href={visitHref(v.number)} aria-label={t("openLabel", { no: v.number, name })}>
                       {t("open")}
-                    </Button>
-                    <span className="text-[11px] leading-none text-muted-foreground">{ta("notAvailable")}</span>
-                  </span>
+                    </Link>
+                  </Button>
                 </td>
               </tr>
             )
@@ -437,13 +436,16 @@ function LiveVisitsTable({ rows, today }: { rows: ApiVisitRow[]; today: string }
 
 function LiveVisitCards({ rows, today }: { rows: ApiVisitRow[]; today: string }) {
   const t = useTranslations("records.visits")
-  const ta = useTranslations("common.availability")
   const x = useRowText(today)
   return (
     <ul className="flex flex-col">
       {rows.map((v) => (
         <li key={v.id} className="border-b last:border-b-0">
-          <div className="flex items-center gap-2.5 py-3" aria-label={t("openLabel", { no: v.number, name: x.patient(v) })}>
+          <Link
+            href={visitHref(v.number)}
+            aria-label={t("openLabel", { no: v.number, name: x.patient(v) })}
+            className="flex items-center gap-2.5 rounded-sm py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
             <InitialsAvatar initials={initialsOf(v.patient?.name_en ?? "")} className="self-start" />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="truncate text-sm text-foreground">{x.patient(v)}</span>
@@ -451,10 +453,12 @@ function LiveVisitCards({ rows, today }: { rows: ApiVisitRow[]; today: string })
               <span className="flex flex-wrap items-center gap-1.5">
                 <Badge status={v.status} />
                 {v.missing && <StatusBadge tone="warning">{x.missing(v)}</StatusBadge>}
-                <span className="text-[11px] text-muted-foreground">{ta("notAvailable")}</span>
               </span>
             </div>
-          </div>
+            <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center text-foreground">
+              <Icon name="arrow-right-1" size={24} />
+            </span>
+          </Link>
         </li>
       ))}
     </ul>

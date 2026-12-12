@@ -144,7 +144,8 @@ export function MergeView({ keep, drop, commit, live = false }: { keep: Facts; d
       case "insurance": {
         if (x.selfPay) return t("selfPay")
         const ins = optionLabel("insurer", x.insurer)
-        if (!ins) return null
+        // An insurer name that is not one of the known options is shown as it is stored.
+        if (!ins) return x.insurer.trim() || null
         const name = b({ en: ins.en.replace(" Arabia", ""), ar: ins.ar.replace(" العربية", "") })
         if (x.expiry && x.expiry < TODAY) return t("expired", { insurer: name, year: x.expiry.slice(0, 4) })
         const cls = optionLabel("insuranceClass", x.insuranceClass)

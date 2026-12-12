@@ -28,17 +28,6 @@ const bookHref = (mrn: string) => `/appointments/new?patient=${encodeURIComponen
 
 const REASONS: Record<string, BanReason> = { noShows: "no_shows", unpaid: "unpaid", abusive: "abusive", other: "other" }
 
-/** A row of a menu that waits for a page or module that is not on the API yet: shown, switched off, with the D49 label. */
-function NotYetLabel({ children }: { children: React.ReactNode }) {
-  const t = useTranslations("common.availability")
-  return (
-    <span className="flex min-w-0 flex-1 flex-col">
-      <span>{children}</span>
-      <span className="text-xs font-normal text-muted-foreground">{t("notAvailable")}</span>
-    </span>
-  )
-}
-
 /**
  * Overlay · Row actions menu: View profile · Edit details · Book visit | Mark as VIP · Merge with another file |
  * Ban patient · Archive file (destructive). Dropdown on desktop, bottom sheet (name + MRN) on mobile.
@@ -94,15 +83,12 @@ export function RowActions({ patient, trigger }: { patient: ListPatient; trigger
                 )
               },
             },
-            can("patients", "approve") &&
-              (live
-                ? { key: "merge", icon: "people", label: <NotYetLabel>{t("rowMenu.merge")}</NotYetLabel>, disabled: true }
-                : {
-                    key: "merge",
-                    icon: "people",
-                    label: t("rowMenu.merge"),
-                    href: `/patients/merge?a=${patient.id}${patient.duplicateOf ? `&b=${patient.duplicateOf}` : ""}`,
-                  }),
+            can("patients", "approve") && {
+              key: "merge",
+              icon: "people",
+              label: t("rowMenu.merge"),
+              href: `/patients/merge?a=${patient.id}${patient.duplicateOf ? `&b=${patient.duplicateOf}` : ""}`,
+            },
           ],
           [
             can("patients", "edit") && !patient.tags.includes("banned") && { key: "ban", icon: "lock", label: t("rowMenu.ban"), destructive: true, onSelect: () => setDialog("ban") },

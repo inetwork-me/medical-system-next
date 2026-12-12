@@ -12,6 +12,7 @@ import { Icon, type IconName } from "@/components/ds/icon"
 import { EmptyState, SkeletonCard, SkeletonRow } from "@/components/ds/states"
 import { StatCard } from "@/components/ds/stat-card"
 import { Button } from "@/components/ui/button"
+import { Link } from "@/i18n/navigation"
 import { RecordsFrame } from "./frame"
 import { useLiveTabs } from "./live-tabs"
 import { useB } from "./parts"
@@ -145,10 +146,10 @@ export function LiveNotesToSign({ state }: { state: ReturnType<typeof useOvervie
   )
 }
 
-type Item = { key: string; icon: IconName; tone: "destructive" | "warning" | "info"; title: React.ReactNode; text: React.ReactNode; action: string }
+type Item = { key: string; icon: IconName; tone: "destructive" | "warning" | "info"; title: React.ReactNode; text: React.ReactNode; action: string; href?: string }
 
 /**
- * Needs attention: the first suspected duplicate file is real (Merge is switched off: merging is PAT-12's); restricted file opened,
+ * Needs attention: the first suspected duplicate file is real (Merge opens the merge page for users who may approve merges); restricted file opened,
  * copy due soon and charts not complete have no source yet, so each row says so and its button is switched off.
  */
 export function LiveNeedsAttention({ state }: { state: ReturnType<typeof useOverview> }) {
@@ -174,6 +175,7 @@ export function LiveNeedsAttention({ state }: { state: ReturnType<typeof useOver
       title: t("duplicate"),
       text: <bdi>{t("duplicateText", { name: b({ en: dup.patient.name_en, ar: dup.patient.name_ar }), a: `⁦${dup.patient.mrn}⁩`, b: `⁦${dup.of.mrn}⁩` })}</bdi>,
       action: t("merge"),
+      href: can("patients", "approve") ? `/patients/merge?a=${dup.patient.id}&b=${dup.of.id}` : undefined,
     })
   }
   if (on("completion")) {
@@ -210,11 +212,19 @@ export function LiveNeedsAttention({ state }: { state: ReturnType<typeof useOver
                 <span className="text-sm text-foreground">{x.title}</span>
                 <span className="text-xs text-muted-foreground">{x.text}</span>
               </span>
-              <Unavailable reason="notAvailable">
-                <Button size="sm" variant="outline" disabled>
-                  {x.action}
-                </Button>
-              </Unavailable>
+              {x.key === "dup" ? (
+                x.href ? (
+                  <Button size="sm" variant="outline" asChild>
+                    <Link href={x.href}>{x.action}</Link>
+                  </Button>
+                ) : null
+              ) : (
+                <Unavailable reason="notAvailable">
+                  <Button size="sm" variant="outline" disabled>
+                    {x.action}
+                  </Button>
+                </Unavailable>
+              )}
             </li>
           ))}
         </ul>

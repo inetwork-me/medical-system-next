@@ -68,16 +68,6 @@ export function PatientSheet({ id, onOpenChange }: { id: string | null; onOpenCh
   )
 }
 
-/** A link to a page that is not on the API yet is shown switched off with the D49 label. */
-function Pending({ children, className, size = "sm" }: { children: React.ReactNode; className?: string; size?: "sm" | "default" }) {
-  const t = useTranslations("common.availability")
-  return (
-    <Button variant="outline" size={size} disabled title={t("notAvailable")} aria-label={t("notAvailable")} className={className}>
-      {children}
-    </Button>
-  )
-}
-
 function SheetBodyContent({ patient: p, d }: { patient: ListPatient; d: SheetDetails }) {
   const live = useAuthMode() === "api"
   const t = useTranslations("patients")
@@ -178,13 +168,11 @@ function SheetBodyContent({ patient: p, d }: { patient: ListPatient; d: SheetDet
             name: bi(d.duplicate.name, locale),
           })}
         >
-          {live ? (
-            <Pending>{t("sheet.reviewMerge")}</Pending>
-          ) : (
+          <IfCan module="patients" action="approve">
             <Button variant="outline" size="sm" asChild>
-              <Link href={`/patients/merge?a=${p.id}&b=${d.duplicate.mrn}`}>{t("sheet.reviewMerge")}</Link>
+              <Link href={`/patients/merge?a=${p.id}&b=${live ? d.duplicate.id : d.duplicate.mrn}`}>{t("sheet.reviewMerge")}</Link>
             </Button>
-          )}
+          </IfCan>
         </Callout>
       )}
 

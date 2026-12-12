@@ -129,6 +129,9 @@ export class ApiError extends Error {
   readonly branches?: { id: number; name_en: string; name_ar: string }[]
   /** The files that match the patient being registered (422 duplicate_found). */
   readonly matches?: ApiPatientMatch[]
+  /** The reason a 422 gave in `code` that is not one of the known codes (a clinic pause refused: from_past, too_long, name_taken ...). */
+  readonly reason?: string
+
   /** The bookings a change leaves at risk, and the ones with no decision yet (422 affected_bookings). */
   readonly affected?: ApiAffected
   readonly missing?: number[]
@@ -139,7 +142,7 @@ export class ApiError extends Error {
   /** Which booking setting broke the clinic's rules and why (422 settings_refused). */
   readonly refusal?: ApiSettingsRefusal
 
-  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal } = {}) {
+  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string } = {}) {
     // The message is for developers and logs: the code, never text from the API.
     super(`API error ${status} ${code}`)
     this.name = "ApiError"
@@ -157,6 +160,7 @@ export class ApiError extends Error {
     this.candidates = extra.candidates
     this.hoursErrors = extra.hoursErrors
     this.refusal = extra.refusal
+    this.reason = extra.reason
   }
 }
 
@@ -197,7 +201,7 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
     code === "settings_refused" && typeof b?.field === "string" && typeof b?.reason === "string"
       ? { field: b.field, reason: b.reason, params: b.params && typeof b.params === "object" && !Array.isArray(b.params) ? (b.params as Record<string, number>) : {} }
       : undefined
-  return new ApiError(status, code, { retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal })
+  return new ApiError(status, code, { retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
 }
 
 export const networkError = () => new ApiError(0, "network")

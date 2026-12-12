@@ -15,21 +15,29 @@ import { PageContainer, PageHeader } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Button } from "@/components/ui/button"
+import type { ApiClinicPage } from "@/lib/api"
 import { isSettingUp, type Clinic } from "../data"
 import { CLINIC_TABS, clinicHref, type ClinicTab } from "../href"
 import { useClinicText } from "../text"
 import { useDoctorCount, useForgetDoctorCount } from "./doctors-source"
-import { useClinicPage } from "./source"
+import { useCanEditClinics } from "../rooms-source"
+import { fromApi, useClinicPage } from "./source"
 
 /** The clinic tabs that run on the API; the others stay visible, switched off and labelled on the real session (D49). */
-const LIVE_TABS: readonly ClinicTab[] = ["overview", "doctors", "rooms", "services", "schedule"]
+const LIVE_TABS: readonly ClinicTab[] = ["overview", "doctors", "rooms", "services", "schedule", "settings"]
 
-const Ctx = React.createContext<{ clinic: Clinic; tab: ClinicTab; setHoursDone: (done: boolean) => void } | null>(null)
+const Ctx = React.createContext<{ clinic: Clinic; tab: ClinicTab; setHoursDone: (done: boolean) => void; applyClinic: (a: ApiClinicPage) => void; reload: () => void } | null>(null)
 
 /** The Schedule tab tells the frame when the clinic has hours or no longer has any, so the checklist and the setting-up banner follow at once (CLN-05). */
 export function useMarkHoursDone(): (done: boolean) => void {
   const c = React.useContext(Ctx)
   return c ? c.setHoursDone : () => {}
+}
+
+/** Settings (CLN-04) hands the clinic the API answered after a save, a pause or an archive to the page, so the header and the tabs follow at once. */
+export function useApplyClinic(): (a: ApiClinicPage) => void {
+  const c = React.useContext(Ctx)
+  return c ? c.applyClinic : () => {}
 }
 
 /** The clinic of the current clinic page (inside ClinicFrame). */
@@ -78,11 +86,20 @@ export function ClinicFrame({ children }: { children: React.ReactNode }) {
   // The Doctors tab count follows an add or a remove made on its page; leaving the clinic forgets it.
   useForgetDoctorCount(clinic?.key ?? "")
   const [hoursDone, setHoursDone] = React.useState<{ key: string; done: boolean } | null>(null)
+  // What a save answered replaces the clinic read first, until the clinic is read again.
+  const [applied, setApplied] = React.useState<{ base: Clinic; clinic: Clinic } | null>(null)
+  const current = clinic && applied?.base === clinic ? applied.clinic : clinic
   const value = React.useMemo(() => {
-    if (!clinic) return null
-    const marked = clinic.live && hoursDone?.key === clinic.key ? { ...clinic, live: { ...clinic.live, checklist: { ...clinic.live.checklist, hours: hoursDone.done } } } : clinic
-    return { clinic: marked, tab, setHoursDone: (done: boolean) => setHoursDone({ key: clinic.key, done }) }
-  }, [clinic, tab, hoursDone])
+    if (!current || !clinic) return null
+    const marked = current.live && hoursDone?.key === current.key ? { ...current, live: { ...current.live, checklist: { ...current.live.checklist, hours: hoursDone.done } } } : current
+    return {
+      clinic: marked,
+      tab,
+      setHoursDone: (done: boolean) => setHoursDone({ key: current.key, done }),
+      applyClinic: (a: ApiClinicPage) => setApplied({ base: clinic, clinic: fromApi(a) }),
+      reload,
+    }
+  }, [current, clinic, tab, hoursDone, reload])
 
   // The clinic loads first; the tabs are drawn when it has landed.
   if (state === "loading") {
@@ -136,7 +153,7 @@ export function ClinicFrame({ children }: { children: React.ReactNode }) {
     )
   }
 
-  const shown = value?.clinic ?? clinic
+  const shown = value?.clinic ?? current ?? clinic
   const name = b(shown.name)
   const crumbs = [{ label: tn("clinics"), href: "/clinics" }]
   if (tab === "settings") crumbs.push({ label: name, href: clinicHref(clinic.key) })
@@ -165,17 +182,10 @@ export function ClinicPage({ actions, className, children }: { actions?: React.R
 export function OverviewActions() {
   const t = useTranslations("clinics.page")
   const c = useCurrentClinic()
+  const canEdit = useCanEditClinics()
   return (
     <>
-      {c.live ? (
-        // Settings (CLN-04) is not on the API yet: Edit stays visible and switched off (D49).
-        <UnavailableTip>
-          <Button variant="outline" disabled>
-            <Icon name="edit-2" size={24} />
-            {t("edit")}
-          </Button>
-        </UnavailableTip>
-      ) : (
+      {c.live && !canEdit ? null : (
         <Button variant="outline" asChild>
           <Link href={clinicHref(c.key, "settings")}>
             <Icon name="edit-2" size={24} />
@@ -198,7 +208,7 @@ export function OverviewActions() {
 function MobileBar({ clinic }: { clinic: Clinic }) {
   const t = useTranslations("clinics.page")
   const tc = useTranslations("clinics")
-  const na = useTranslations("common.availability")("notAvailable")
+  const canEdit = useCanEditClinics()
   const { b } = useClinicText()
   return (
     <div data-mobile-page-bar className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-card px-3 md:hidden">
@@ -208,21 +218,19 @@ function MobileBar({ clinic }: { clinic: Clinic }) {
         </Link>
       </Button>
       <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{b(clinic.name)}</h1>
-      <ActionMenu
-        title={b(clinic.name)}
-        trigger={
-          <Button variant="ghost" size="icon" aria-label={t("more")}>
-            <Icon name="more" size={20} />
-          </Button>
-        }
-        groups={[
-          [
-            clinic.live
-              ? { key: "settings", icon: "setting-2", label: `${tc("menu.settings")} · ${na}`, href: clinicHref(clinic.key, "settings"), disabled: true }
-              : { key: "settings", icon: "setting-2", label: tc("menu.settings"), href: clinicHref(clinic.key, "settings") },
-          ],
-        ]}
-      />
+      {(!clinic.live || canEdit) && (
+        <ActionMenu
+          title={b(clinic.name)}
+          trigger={
+            <Button variant="ghost" size="icon" aria-label={t("more")}>
+              <Icon name="more" size={20} />
+            </Button>
+          }
+          groups={[
+            [{ key: "settings", icon: "setting-2", label: tc("menu.settings"), href: clinicHref(clinic.key, "settings") }],
+          ]}
+        />
+      )}
     </div>
   )
 }

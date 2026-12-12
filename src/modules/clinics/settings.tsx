@@ -4,6 +4,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
+import { getClinic, getClinicPlanRun, resumeClinic, type ApiClinicWriteResult } from "@/lib/api"
 import { Link, useRouter } from "@/i18n/navigation"
 import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
 import type { Bi } from "@/lib/mock/bi"
@@ -23,7 +24,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ClinicPage, useCurrentClinic } from "./clinic/frame"
+import { ClinicPage, useApplyClinic, useCurrentClinic } from "./clinic/frame"
 import {
   ALL_DOCTORS,
   BRANCHES,
@@ -41,7 +42,9 @@ import { ltr } from "@/modules/doctors/text"
 import { clinicHref, type ClinicTab } from "./href"
 import { nextOpenDays, siteCandidates, type SiteCover } from "./reassign"
 import { SwitchCard } from "./parts"
-import { saveClinic, useClinicFormLists, type ClinicFormLists, type FieldProblem } from "./new-source"
+import { saveClinic, saveSettings, useClinicFormLists, type ClinicFormLists, type FieldProblem } from "./new-source"
+import { isPausedNow, LiveArchiveDialog, LivePauseDialog, undoArchive, useClinicHolds } from "./settings-live"
+import { usePlanOutcome } from "@/modules/doctors/plan-outcome"
 import { addClinic, updateClinic, useClinics } from "./store"
 import { useClinicText } from "./text"
 
@@ -86,6 +89,11 @@ function formOf(c: Clinic, placeText: string): Form {
     eyes: c.specialtyTools.eyes,
     dental: c.specialtyTools.dental,
   }
+}
+
+/** The form of a clinic on the real session: the specialty, the head and the branch are ids (the lists of the form hold them). */
+function liveFormOf(c: Clinic, placeText: string, branch: string): Form {
+  return { ...formOf(c, placeText), specialty: c.live?.specialtyId ? String(c.live.specialtyId) : "", head: c.live?.headId ? String(c.live.headId) : "", branch }
 }
 
 type Errors = Partial<Record<keyof Form, string>>
@@ -133,6 +141,7 @@ function ClinicForm({
   heads,
   lists,
   failure,
+  lockBranch,
   danger,
 }: {
   form: Form
@@ -143,6 +152,8 @@ function ClinicForm({
   lists?: ClinicFormLists
   /** A failed save: shown in the red alert on top, the form stays filled. */
   failure?: string
+  /** Settings of a clinic on the real session: the branch of a clinic is fixed. */
+  lockBranch?: boolean
   danger?: React.ReactNode
 }) {
   const t = useTranslations("clinics.settings")
@@ -151,10 +162,10 @@ function ClinicForm({
   const { b } = useClinicText()
   const eyesOn = isTabEnabled("patients", "eyes")
   const dentalOn = isTabEnabled("patients", "dental")
-  const select = (k: "specialty" | "head" | "ages" | "branch", label: string, options: { value: string; label: string }[], opts: { required?: boolean; ph?: string; wide?: boolean } = {}) => (
+  const select = (k: "specialty" | "head" | "ages" | "branch", label: string, options: { value: string; label: string }[], opts: { required?: boolean; ph?: string; wide?: boolean; disabled?: boolean } = {}) => (
     <Field label={label} required={opts.required} error={errors[k]} className={cn(opts.wide && "@xl/form:col-span-2")}>
       {(p) => (
-        <Select value={form[k] || undefined} onValueChange={(v) => set(k, v as never)}>
+        <Select value={form[k] || undefined} onValueChange={(v) => set(k, v as never)} disabled={opts.disabled}>
           <SelectTrigger {...p} className="w-full">
             <SelectValue placeholder={opts.ph} />
           </SelectTrigger>
@@ -220,7 +231,7 @@ function ClinicForm({
         t("location"),
         t("locationText"),
         <>
-          {select("branch", t("branch"), lists ? lists.branches.map((br) => ({ value: br.value, label: b(br.label) })) : BRANCHES.map((br) => ({ value: br.key, label: b(br.name) })), { required: true })}
+          {select("branch", t("branch"), lists ? lists.branches.map((br) => ({ value: br.value, label: b(br.label) })) : BRANCHES.map((br) => ({ value: br.key, label: b(br.name) })), { required: true, disabled: lockBranch })}
           {text("place", t("place"), { ph: t("placePh") })}
           {text("ext", t("ext"), { ph: t("extPh"), dir: "ltr", inputMode: "numeric" })}
           {text("whatsapp", t("whatsapp"), { ph: "+966…", dir: "ltr", inputMode: "tel", icon: <Icon name="message" size={16} /> })}
@@ -257,35 +268,136 @@ function useForm(initial: () => Form) {
 export function ClinicSettingsPage() {
   const c = useCurrentClinic()
   const t = useTranslations("clinics.settings")
+  const tn = useTranslations("clinics.newClinic")
+  const tp = useTranslations("clinics.pause")
+  const ta = useTranslations("clinics.archive")
+  const tc = useTranslations("common.availability")
   const { place, b } = useClinicText()
   const router = useRouter()
   const clinics = useClinics()
-  const { form, set, setForm, tried, setTried } = useForm(() => formOf(c, place(c)))
-  const errors = tried ? validate(form, t) : {}
+  const live = !!c.live
+  const lists = useClinicFormLists()
+  const holds = useClinicHolds()
+  const applyClinic = useApplyClinic()
+  const onlyBranch = lists?.branches.length === 1 ? lists.branches[0].value : ""
+  const [startPlace] = React.useState(() => (c.floor ? place(c) : ""))
+  const { form, set: setValue, setForm, tried, setTried } = useForm(() => (live ? liveFormOf(c, place(c), "") : formOf(c, place(c))))
+  const [saving, setSaving] = React.useState(false)
+  const [failure, setFailure] = React.useState<string>()
+  // What the server refused (a name used twice in the branch, a value it does not accept); it clears when the field changes.
+  const [refused, setRefused] = React.useState<Partial<Record<keyof Form, FieldProblem>>>({})
+  const set: typeof setValue = (k, v) => {
+    setValue(k, v)
+    setRefused((r) => (k in r ? Object.fromEntries(Object.entries(r).filter(([key]) => key !== k)) : r))
+  }
+  React.useEffect(() => {
+    if (live && onlyBranch) setForm((f) => (f.branch === onlyBranch ? f : { ...f, branch: onlyBranch }))
+  }, [live, onlyBranch, setForm])
+  const errors: Errors = tried ? validate(form, t) : {}
+  for (const [k, p] of Object.entries(refused) as [keyof Form, FieldProblem][]) {
+    if (!errors[k]) errors[k] = p === "taken" ? tn("nameTaken") : tn("fieldInvalid")
+  }
   const [dialog, setDialog] = React.useState<null | "pause" | "archive">(null)
+  // A long plan runs in the queue: the outcome dialog polls it and reads the clinic again when it is done.
+  const refresh = React.useCallback(async () => {
+    const res = await getClinic(c.key)
+    applyClinic(res.data)
+  }, [c.key, applyClinic])
+  const outcome = usePlanOutcome(c.key, refresh, getClinicPlanRun)
 
   const discard = () => {
-    setForm(formOf(c, place(c)))
+    setForm(live ? liveFormOf(c, place(c), onlyBranch) : formOf(c, place(c)))
     setTried(false)
+    setRefused({})
+    setFailure(undefined)
     router.push(clinicHref(c.key))
   }
-  const save = () => {
+  const save = async () => {
     setTried(true)
     if (Object.keys(validate(form, t)).length) return focusInvalid()
-    updateClinic(c.key, fieldsOf(form, clinics, c))
-    toast.success(t("saved"), { description: t("savedText") })
+    if (!live) {
+      updateClinic(c.key, fieldsOf(form, clinics, c))
+      toast.success(t("saved"), { description: t("savedText") })
+      return
+    }
+    if (saving || !holds.edit) return
+    setSaving(true)
+    setFailure(undefined)
+    // The place box is one text; when it was not touched the stored floor and wing go back as they are.
+    const { floor, wing } = parsePlace(form.place)
+    const untouched = form.place === startPlace
+    const ages = AGES[form.ages]
+    const res = await saveSettings(c.key, {
+      name_en: form.nameEn.trim(),
+      name_ar: form.nameAr.trim(),
+      specialty_id: Number(form.specialty),
+      head_doctor_id: form.head ? Number(form.head) : null,
+      ages_from: ages ? ages[0] : null,
+      ages_to: ages ? ages[1] : null,
+      floor: untouched ? (c.live?.floor ?? null) : form.place.trim() && floor > 0 ? floor : null,
+      wing: untouched ? (c.live?.wing ?? null) : wing || null,
+      ext: form.ext || null,
+      whatsapp: form.whatsapp.trim() || null,
+      online_booking: form.online,
+      walk_ins: form.walkIns,
+      eyes_tool: form.eyes,
+      dental_tool: form.dental,
+    })
+    setSaving(false)
+    if (res.ok) {
+      applyClinic(res.clinic)
+      toast.success(t("saved"), { description: t("savedText") })
+      return
+    }
+    if (res.kind === "fields") {
+      setRefused(res.fields)
+      return focusInvalid()
+    }
+    setFailure(t("saveFailed"))
+    requestAnimationFrame(() => document.querySelector("[role=alert]")?.scrollIntoView({ block: "center", behavior: "smooth" }))
   }
-  const paused = c.status === "paused" || (!!c.pausedFrom && !!c.pausedUntil && c.pausedUntil > CLINICS_TODAY)
-  const resume = () => {
-    updateClinic(c.key, { status: "open", pausedFrom: undefined, pausedUntil: undefined, pauseNote: undefined })
+  const paused = live ? isPausedNow(c) : c.status === "paused" || (!!c.pausedFrom && !!c.pausedUntil && c.pausedUntil > CLINICS_TODAY)
+  const resume = async () => {
+    if (live) {
+      try {
+        applyClinic((await resumeClinic(c.key)).data.clinic)
+      } catch {
+        toast.error(tp("resumeFailed"), { retry: () => void resume() })
+        return
+      }
+    } else {
+      updateClinic(c.key, { status: "open", pausedFrom: undefined, pausedUntil: undefined, pauseNote: undefined })
+    }
     toast.success(t("resumed"), { description: t("resumedText", { clinic: b(c.name) }) })
   }
+  const onPaused = (r: ApiClinicWriteResult, range: string) => {
+    setDialog(null)
+    if (r.clinic) applyClinic(r.clinic)
+    outcome.report(r)
+    const parts = [r.moved > 0 && tp("liveMoved", { n: r.moved }), r.cancelled > 0 && tp("liveCancelled", { n: r.cancelled }), r.unplaced && r.unplaced.total > 0 && tp("liveLeft", { n: r.unplaced.total })].filter(Boolean)
+    toast.success(tp("toast", { clinic: b(c.name), range }), { description: r.total > 0 && !r.plan_run ? parts.join(" · ") : undefined })
+  }
+  const onArchived = (r: ApiClinicWriteResult) => {
+    setDialog(null)
+    router.replace("/clinics")
+    const undo = async () => {
+      const bad = await undoArchive(c.key, { failed: ta("undoFailed"), taken: ta("undoTaken") })
+      if (bad) toast.error(bad, { retry: () => void undo() })
+    }
+    toast.success(ta("toast", { clinic: b(c.name) }), {
+      description: r.cancelled > 0 ? ta("toastCancelled", { n: r.cancelled }) : ta("toastText"),
+      action: { label: ta("undo"), onClick: () => void undo() },
+    })
+  }
+  const canSave = !live || holds.edit
+  const showPause = !live || holds.pause
+  const showArchive = !live || holds.archive
   const actions = (
     <>
       <Button variant="outline" onClick={discard}>
         {t("discard")}
       </Button>
-      <Button onClick={save}>
+      <Button onClick={() => void save()} disabled={!canSave || saving} aria-busy={saving || undefined} title={canSave ? undefined : t("noEdit")}>
         <Icon name="tick-circle" size={24} />
         {t("save")}
       </Button>
@@ -298,7 +410,7 @@ export function ClinicSettingsPage() {
           <Button variant="outline" className="max-md:hidden" onClick={discard}>
             {t("discard")}
           </Button>
-          <Button className="max-md:hidden" onClick={save}>
+          <Button className="max-md:hidden" onClick={() => void save()} disabled={!canSave || saving} aria-busy={saving || undefined} title={canSave ? undefined : t("noEdit")}>
             <Icon name="tick-circle" size={24} />
             {t("save")}
           </Button>
@@ -311,31 +423,41 @@ export function ClinicSettingsPage() {
         set={set}
         errors={errors}
         heads={c.doctors.map((d) => ({ name: d.name, initials: d.initials }))}
+        lists={live ? lists : undefined}
+        failure={failure}
+        lockBranch={live}
         danger={
-          <Widget title={t("danger")} description={t("dangerText")} className="gap-4 p-4 md:p-6">
-            <div className="flex flex-col gap-2 md:flex-row">
-              {paused ? (
-                <Button variant="outline" onClick={resume}>
-                  <Icon name="refresh" size={24} />
-                  {t("resume")}
-                </Button>
-              ) : (
-                <Button variant="outline" onClick={() => setDialog("pause")}>
-                  <Icon name="pause-circle" size={24} />
-                  {t("pause")}
-                </Button>
-              )}
-              <Button variant="destructive" onClick={() => setDialog("archive")}>
-                <Icon name="archive" size={24} />
-                {t("archive")}
-              </Button>
-            </div>
-          </Widget>
+          showPause || showArchive ? (
+            <Widget title={t("danger")} description={t("dangerText")} className="gap-4 p-4 md:p-6">
+              {live && <p className="-mt-2 text-xs text-muted-foreground">{tc("thirdParty")}</p>}
+              <div className="flex flex-col gap-2 md:flex-row">
+                {showPause &&
+                  (paused ? (
+                    <Button variant="outline" onClick={() => void resume()}>
+                      <Icon name="refresh" size={24} />
+                      {t("resume")}
+                    </Button>
+                  ) : (
+                    <Button variant="outline" onClick={() => setDialog("pause")}>
+                      <Icon name="pause-circle" size={24} />
+                      {t("pause")}
+                    </Button>
+                  ))}
+                {showArchive && (
+                  <Button variant="destructive" onClick={() => setDialog("archive")}>
+                    <Icon name="archive" size={24} />
+                    {t("archive")}
+                  </Button>
+                )}
+              </div>
+            </Widget>
+          ) : undefined
         }
       />
       <MobileActionBar>{actions}</MobileActionBar>
-      {dialog === "pause" && <PauseDialog clinic={c} onOpenChange={(o) => !o && setDialog(null)} />}
-      {dialog === "archive" && <ArchiveDialog clinic={c} onOpenChange={(o) => !o && setDialog(null)} />}
+      {dialog === "pause" && (live ? <LivePauseDialog clinic={c} moves={holds.moves} onOpenChange={(o) => !o && setDialog(null)} onDone={onPaused} /> : <PauseDialog clinic={c} onOpenChange={(o) => !o && setDialog(null)} />)}
+      {dialog === "archive" && (live ? <LiveArchiveDialog clinic={c} moves={holds.moves} onOpenChange={(o) => !o && setDialog(null)} onDone={onArchived} /> : <ArchiveDialog clinic={c} onOpenChange={(o) => !o && setDialog(null)} />)}
+      {outcome.node}
     </ClinicPage>
   )
 }

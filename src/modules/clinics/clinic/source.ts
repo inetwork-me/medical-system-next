@@ -41,9 +41,11 @@ export function fromApi(a: ApiClinicPage): Clinic {
     doctorCount: a.doctors,
     roomCount: a.rooms ?? 0,
     isNew: a.is_new,
-    live: { checklist: a.checklist, doctors: a.doctors, rooms: a.rooms, headId: a.head?.id ?? null },
+    live: { checklist: a.checklist, doctors: a.doctors, rooms: a.rooms, headId: a.head?.id ?? null, specialtyId: a.specialty_id, floor: a.floor, wing: a.wing },
+    whatsapp: a.whatsapp ?? "",
+    specialtyTools: { eyes: a.eyes_tool, dental: a.dental_tool },
   })
-  return { ...clinic, rules: { ...clinic.rules, online: a.online_booking } }
+  return { ...clinic, rules: { ...clinic.rules, online: a.online_booking, walkIns: a.walk_ins } }
 }
 
 /** A clinic id is a number on the real session; anything else is not a clinic. */

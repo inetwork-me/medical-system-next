@@ -56,6 +56,10 @@ export type LiveClinic = {
   rooms: number | null
   /** The head of clinic's doctor id (Book visit preselects them), or null. */
   headId: number | null
+  /** The specialty's id and the stored floor and wing (null when empty): the Settings form saves them back as they are when its place box is not touched. */
+  specialtyId: number | null
+  floor: number | null
+  wing: string | null
 }
 
 export type Clinic = {

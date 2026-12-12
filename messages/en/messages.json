@@ -987,6 +987,20 @@
     "err": "Write the signature in {lang}",
     "strip": "Check both languages."
   },
+  "accountsLive": {
+    "loadFailed": "Couldn't load mail accounts",
+    "loadFailedText": "Check your connection and try again.",
+    "ruleFailed": "Couldn't save the rule",
+    "personalFailed": "Couldn't save the rules",
+    "createFailed": "Couldn't create the mailbox",
+    "noDomain": "Add the centre's e-mail address in Settings first",
+    "noMailboxes": "No shared mailboxes yet",
+    "noMailboxesText": "Press New to create the first one.",
+    "neverSynced": "–",
+    "hoursAgo": "{n, plural, one {# hour ago} other {# hours ago}}",
+    "daysAgo": "{n, plural, one {# day ago} other {# days ago}}",
+    "cardiologySignature": "Cardiology clinic team"
+  },
   "chatLive": {
     "you": "You: {text}",
     "started": "No messages yet",

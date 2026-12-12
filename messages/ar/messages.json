@@ -987,6 +987,20 @@
     "err": "اكتب التوقيع بـ{lang}",
     "strip": "راجع اللغتين."
   },
+  "accountsLive": {
+    "loadFailed": "ما قدرنا نحمّل حسابات البريد",
+    "loadFailedText": "تأكد من اتصالك وجرّب مرة ثانية.",
+    "ruleFailed": "ما قدرنا نحفظ القاعدة",
+    "personalFailed": "ما قدرنا نحفظ القواعد",
+    "createFailed": "ما قدرنا ننشئ الصندوق",
+    "noDomain": "أضف بريد المنشأة في الإعدادات أول",
+    "noMailboxes": "ما فيه صناديق مشتركة للحين",
+    "noMailboxesText": "اضغط جديد لإنشاء أول صندوق.",
+    "neverSynced": "–",
+    "hoursAgo": "{n, plural, one {قبل ساعة} two {قبل ساعتين} few {قبل # ساعات} other {قبل # ساعة}}",
+    "daysAgo": "{n, plural, one {قبل يوم} two {قبل يومين} few {قبل # أيام} other {قبل # يوم}}",
+    "cardiologySignature": "فريق عيادة القلب"
+  },
   "chatLive": {
     "you": "أنت: {text}",
     "started": "لا توجد رسائل بعد",

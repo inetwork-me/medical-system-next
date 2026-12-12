@@ -34,7 +34,7 @@ import { ACCESS_ORDER, type AccessLevel, type Mailbox, type Membership, type Pro
 
 /* ------------------------------------------------------------------ helpers */
 
-function CheckRow({ label, checked, onChange, disabled }: { label: React.ReactNode; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+export function CheckRow({ label, checked, onChange, disabled }: { label: React.ReactNode; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   const id = React.useId()
   return (
     <div className="flex items-center gap-2 py-1">
@@ -46,7 +46,7 @@ function CheckRow({ label, checked, onChange, disabled }: { label: React.ReactNo
   )
 }
 
-const CheckBox = ({ children }: { children: React.ReactNode }) => <div className="flex flex-col rounded-[10px] border px-3 py-1.5">{children}</div>
+export const CheckBox = ({ children }: { children: React.ReactNode }) => <div className="flex flex-col rounded-[10px] border px-3 py-1.5">{children}</div>
 
 const PROVIDER_NAME: Record<Provider, string> = { m365: "Microsoft 365", google: "Google Workspace", imap: "IMAP" }
 const ORG_CONNECTION: Partial<Record<Provider, string>> = { m365: "c-m365", google: "c-google" }
@@ -268,7 +268,7 @@ export function ConnectDialog({
 
 /* ------------------------------------------------------------------ Personal mailboxes (Rules) */
 
-const PERSONAL_ROLES: StaffRole[] = ["doctor", "admin", "nurse", "reception"]
+export const PERSONAL_ROLES: StaffRole[] = ["doctor", "admin", "nurse", "reception"]
 
 /**
  * Overlay · Personal mailboxes (Rules on the Personal mailboxes card): roles that may link (doctors, management on; nurses,

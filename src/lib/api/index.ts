@@ -109,3 +109,5 @@ export { REQUEST_FILTERS, createRecordsRequest, listRecordsRequests, releaseReco
 export type { ApiReleaseVia, ApiRequestCounts, ApiRequestFilter, ApiRequestFrom, ApiRequestList, ApiRequestPart, ApiRequestPatient, ApiRequestPeriod, ApiRequestPurpose, ApiRequestQuery, ApiRequestRow, ApiRequestStatus, NewRequestInput, ReleaseInput } from "./records-requests.ts"
 export { createChatRoom, downloadChatFile, listChatPosts, listChatRooms, markChatRead, openChatPatientCard, postChatFile, postChatText, searchChatPeople } from "./messages-chat.ts"
 export type { ApiChatKind, ApiChatPerson, ApiChatPost, ApiChatPostKind, ApiChatPostQuery, ApiChatPosts, ApiChatRoom, ApiChatRooms, ApiPresence, NewChatInput } from "./messages-chat.ts"
+export { createSharedMailbox, getMailAccounts, savePolicies } from "./messages-accounts.ts"
+export type { ApiMailAccounts, ApiMailConnection, ApiMailGrant, ApiMailLevel, ApiMailPolicies, ApiPersonalRole, ApiPolicyPatch, ApiSharedMailbox, NewSharedMailboxInput } from "./messages-accounts.ts"

@@ -4,6 +4,8 @@ import { useTranslations } from "next-intl"
 
 import { usePageTitle } from "@/components/shell/page-title"
 import { AccountsActions, AccountsBody, useAccountsScreen } from "./accounts"
+import { LiveAccountsTab } from "./accounts-live"
+import { useAuthMode } from "@/components/shell/session"
 import { ChatActions, ChatBody } from "./chat"
 import { InboxActions, InboxBody } from "./inbox"
 import { PatientActions, PatientsBody } from "./patient-msgs"
@@ -78,6 +80,10 @@ function TemplatesTab() {
 
 /** Mail accounts (admin): New shared mailbox · Connect; Connections, Shared mailboxes, Rules (step 2). */
 function AccountsTab() {
+  return useAuthMode() === "api" ? <LiveAccountsTab /> : <MockAccountsTab />
+}
+
+function MockAccountsTab() {
   const { open, dialogs } = useAccountsScreen()
   return (
     <MessagesFrame tab="accounts" actions={<AccountsActions open={open} />}>

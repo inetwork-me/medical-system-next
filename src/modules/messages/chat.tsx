@@ -20,6 +20,8 @@ import { CountPill, PersonAvatar, PresenceDot, useMsgText } from "./parts"
 import { msgCan } from "./roles"
 import { inCareTeam, roomsOf } from "./rules"
 import { NewChatDialog } from "./chat-dialogs"
+import { LiveChatActions, LiveChatBody } from "./chat-live"
+import { useAuthMode } from "@/components/shell/session"
 import { logEvent, logPatientCard, postChat, readRoom, useChatMessages, useMe, useMsgRole, usePolicies, useRooms } from "./store"
 import type { Attachment, ChatMessage, ChatRoom } from "./types"
 
@@ -419,6 +421,10 @@ export function ConversationPane({
 
 /** Header action on Chat: New chat. */
 export function ChatActions() {
+  return useAuthMode() === "api" ? <LiveChatActions /> : <MockChatActions />
+}
+
+function MockChatActions() {
   const { t } = useMsgText()
   const [open, setOpen] = React.useState(false)
   return (
@@ -437,6 +443,10 @@ export function ChatActions() {
  * the open conversation. Tablet / mobile: the list only; rows open the Conversation page.
  */
 export function ChatBody() {
+  return useAuthMode() === "api" ? <LiveChatBody /> : <MockChatBody />
+}
+
+function MockChatBody() {
   const { t } = useMsgText()
   const me = useMe()
   const rooms = roomsOf(useRooms(), me).sort((a, b) => b.last.at.localeCompare(a.last.at))

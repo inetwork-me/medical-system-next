@@ -5,13 +5,19 @@ import { useTranslations } from "next-intl"
 
 import { EmptyState } from "@/components/ds/states"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
+import { useAuthMode } from "@/components/shell/session"
+import { holdsPermission } from "@/lib/permissions"
+import { useChatRooms } from "./chat-live-store"
 import { msgTabs, type MsgTab } from "./roles"
 import { useMsgCounts, useMsgRole } from "./store"
 
 /** Tab counts (design): Inbox · unread across your mailboxes, Chat · unread posts, Patient messages · replies. */
 export function useTabCounts() {
   const c = useMsgCounts()
-  return { inbox: c.inbox.unread || undefined, chat: c.chat || undefined, patients: c.patients.replies || undefined }
+  // On the API the Chat badge is the server count of unread posts (the room list polls while the frame is open).
+  const live = useAuthMode() === "api"
+  const liveUnread = useChatRooms(live && holdsPermission("messages.chat.read")).unread
+  return { inbox: c.inbox.unread || undefined, chat: (live ? liveUnread : c.chat) || undefined, patients: c.patients.replies || undefined }
 }
 
 /**

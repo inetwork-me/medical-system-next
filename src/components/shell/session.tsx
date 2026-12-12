@@ -67,7 +67,7 @@ async function fetchSession(): Promise<SessionUser> {
   }
   // D52: a module moves to the API's permissions when its first page is on the API. Records (REC-02) reads the
   // records.<action> and records.<action>.own grants the session holds, so the module-job roles (records officer) work too.
-  for (const mod of ["records"] as const) {
+  for (const mod of ["records", "messages"] as const) {
     const grants: ModuleGrants = {}
     for (const action of PERM_ACTIONS) {
       if (held.has(`${mod}.${action}`)) grants[action] = "all"

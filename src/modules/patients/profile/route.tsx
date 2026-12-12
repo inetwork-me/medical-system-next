@@ -5,9 +5,11 @@ import * as React from "react"
 import { useAuthMode } from "@/components/shell/session"
 import { PatientFrame } from "./frame"
 import { LiveActivityTab, LiveTabLayout } from "./activity-live"
+import { LiveFilesTab } from "./files-live"
 import { LiveFrame, LiveOverviewLayout } from "./live"
+import { LiveMedicalTab } from "./medical-live"
 import { OverviewLayout } from "./overview"
-import { ActivityTab, TabLayout, VisitsTab } from "./tabs"
+import { ActivityTab, FilesTab, MedicalTab, TabLayout, VisitsTab } from "./tabs"
 import { LiveVisitsTab } from "./visits-live"
 
 /** The patient file runs on the API when the app is signed in for real, and on the sample data in the sample build. */
@@ -41,6 +43,32 @@ export function VisitsRoute() {
   ) : (
     <TabLayout>
       <VisitsTab />
+    </TabLayout>
+  )
+}
+
+/** The Files tab: the patient's papers in the secure file store on the real session, the sample record in the sample build. */
+export function FilesRoute() {
+  return useAuthMode() === "api" ? (
+    <LiveTabLayout>
+      <LiveFilesTab />
+    </LiveTabLayout>
+  ) : (
+    <TabLayout>
+      <FilesTab />
+    </TabLayout>
+  )
+}
+
+/** The Medical tab: allergies, diagnoses, medications, vitals and the prescribe dialog on the real session, the sample record in the sample build. */
+export function MedicalRoute() {
+  return useAuthMode() === "api" ? (
+    <LiveTabLayout>
+      <LiveMedicalTab />
+    </LiveTabLayout>
+  ) : (
+    <TabLayout>
+      <MedicalTab />
     </TabLayout>
   )
 }

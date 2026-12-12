@@ -14,6 +14,7 @@ import { RecordsFrame } from "./frame"
 import { noteHref, notesHref, prescriptionHref, requestHref } from "./href"
 import { RequestsList } from "./requests"
 import { useAuthMode } from "@/components/shell/session"
+import { LiveOverviewTab } from "./live-overview"
 import { LiveVisitsList, useExportLiveVisits, type VisitsView } from "./live-visits"
 import { VisitsList, useExportVisits } from "./visits"
 import type { Visit } from "./visits-data"
@@ -57,8 +58,13 @@ function NewRequestButton({ primary }: { primary?: boolean }) {
   )
 }
 
-/** Overview (module home): header "Home / Medical records"; New request · My notes. */
+/** Overview (module home): on the API the live page (REC-01), otherwise the mock. */
 export function OverviewTab() {
+  return useAuthMode() === "api" ? <LiveOverviewTab /> : <MockOverviewTab />
+}
+
+/** Overview (module home): header "Home / Medical records"; New request · My notes. */
+function MockOverviewTab() {
   const t = useTranslations("records")
   const tn = useTranslations("shell.nav")
   const role = useRecRole()

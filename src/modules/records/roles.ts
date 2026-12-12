@@ -1,4 +1,5 @@
 import { can, type PermAction } from "@/lib/permissions"
+import { tabsOfRole, type RecViewRole } from "./tabs-by-role"
 
 /**
  * Medical records permissions (brief §4):
@@ -11,7 +12,7 @@ import { can, type PermAction } from "@/lib/permissions"
  * - nobody can delete a signed note or a log entry (there is no such action).
  * "lead" is the demo role: every permission (switchable in the dev stories).
  */
-export type RecViewRole = "doctor" | "nurse" | "records" | "privacy" | "reception" | "lead"
+export type { RecViewRole }
 
 export const REC_ROLES: RecViewRole[] = ["lead", "doctor", "nurse", "records", "privacy", "reception"]
 
@@ -63,18 +64,5 @@ export function recCan(role: RecViewRole, action: RecAction): boolean {
 
 /** Which module tabs a role sees (branch-hidden tabs stay hidden on top of this). */
 export function recTabs(role: RecViewRole): string[] {
-  switch (role) {
-    case "doctor":
-      return ["overview", "visits", "notes", "documents", "completion"]
-    case "nurse":
-      return ["notes"]
-    case "records":
-      return ["overview", "visits", "documents", "requests", "completion"]
-    case "privacy":
-      return ["overview", "access"]
-    case "reception":
-      return ["visits"]
-    default:
-      return ["overview", "visits", "notes", "documents", "requests", "completion", "access"]
-  }
+  return tabsOfRole(role)
 }

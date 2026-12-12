@@ -93,5 +93,7 @@ export type { AffectedChoice, AffectedDecisions, AffectedPlan, ApiAffected, ApiC
 
 export { VISIT_FILTERS, exportVisits, getVisitMissingCounts, getVisitPage, listVisits, recordVisitPrint } from "./records-visits.ts"
 export type { ApiVisitPage, ApiVisitPageActivityKind, ApiVisitCounts, ApiVisitFilter, ApiVisitList, ApiVisitMissingCounts, ApiVisitQuery, ApiVisitRow, ApiVisitStatus } from "./records-visits.ts"
+export { getRecordsOverview } from "./records-overview.ts"
+export type { ApiRecordsOverview } from "./records-overview.ts"
 export { exportMissing, getNationalities, listMissing, savePatientIds, sendToReception } from "./records-missing.ts"
 export type { ApiMissingList, ApiMissingPatient, ApiMissingQuery, ApiMissingRow, ApiMissingRule, ApiNationality, ApiReceptionTask, ApiSavedIds, SaveIdsInput } from "./records-missing.ts"

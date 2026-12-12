@@ -1,0 +1,56 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+import { recordsTabsFor } from "../../src/modules/records/live-tabs-rules.ts"
+import { tabsOfRole } from "../../src/modules/records/tabs-by-role.ts"
+
+const ALL = ["overview", "visits", "notes", "documents", "requests", "completion", "access"]
+const FULL = ["records.overview.view", "records.visit.view", "records.view", "records.create", "records.edit", "records.approve", "records.export"]
+
+test("a user with no records permission has no tab", () => {
+  assert.deepEqual(recordsTabsFor([], ["doctor"]), [])
+  assert.deepEqual(recordsTabsFor(["patients.view"], ["admin"]), [])
+})
+
+test("overview and visits follow their own named permissions, whatever the role", () => {
+  assert.deepEqual(recordsTabsFor(["records.overview.view"], []), ["overview"])
+  assert.deepEqual(recordsTabsFor(["records.visit.view"], ["somebody"]), ["visits"])
+})
+
+test("a doctor sees no Requests and no Access log, even holding every records grant", () => {
+  const tabs = recordsTabsFor(FULL, ["doctor"])
+  assert.deepEqual(tabs, ["overview", "visits", "notes", "documents", "completion"])
+  assert.ok(!tabs.includes("requests") && !tabs.includes("access"))
+})
+
+test("the records officer sees Requests, and no Visit notes or Access log", () => {
+  const held = ["records.overview.view", "records.visit.view", "records.view", "records.edit", "records.approve"]
+  assert.deepEqual(recordsTabsFor(held, ["records"]), ["overview", "visits", "documents", "requests", "completion"])
+})
+
+test("admin and director see every tab", () => {
+  assert.deepEqual(recordsTabsFor(FULL, ["admin"]), ALL)
+  assert.deepEqual(recordsTabsFor(FULL, ["director"]), ALL)
+})
+
+test("a nurse keeps only Visit notes among the unbuilt tabs", () => {
+  const held = ["records.overview.view", "records.visit.view", "records.view.own", "records.create.own", "records.edit.own"]
+  assert.deepEqual(recordsTabsFor(held, ["nurse"]), ["overview", "visits", "notes"])
+})
+
+test("the privacy officer sees the Access log with the export grant", () => {
+  assert.deepEqual(recordsTabsFor(["records.view", "records.export"], ["privacy"]), ["access"])
+})
+
+test("a role the design does not know gets none of the unbuilt tabs", () => {
+  assert.deepEqual(recordsTabsFor(FULL, ["claims"]), ["overview", "visits"])
+  assert.deepEqual(recordsTabsFor(FULL, []), ["overview", "visits"])
+})
+
+test("no role is shown an unbuilt tab the design hides from it", () => {
+  const unbuilt = ["notes", "documents", "requests", "completion", "access"]
+  const roles = { doctor: "doctor", nurse: "nurse", records: "records", privacy: "privacy", reception: "reception", admin: "lead", director: "lead" } as const
+  for (const [name, design] of Object.entries(roles)) {
+    for (const tab of recordsTabsFor(FULL, [name]).filter((t) => unbuilt.includes(t))) assert.ok(tabsOfRole(design).includes(tab), `${name} ${tab}`)
+  }
+})

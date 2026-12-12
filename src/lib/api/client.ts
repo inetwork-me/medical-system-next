@@ -130,6 +130,42 @@ async function send<T>(method: Method, path: string, opts: RequestOptions, isPub
   throw error
 }
 
+/**
+ * A form upload that reports how much of the body has gone (fetch cannot). Same headers, same error typing, same 401 and 403
+ * handling as `send`. `onProgress` gets 0 to 100.
+ */
+function upload<T>(path: string, body: FormData, opts: { signal?: AbortSignal; onProgress?: (percent: number) => void } = {}): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open("POST", buildUrl(path))
+    xhr.setRequestHeader("Accept", "application/json")
+    xhr.setRequestHeader("X-Auth-Mode", "cookie")
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) opts.onProgress?.(Math.min(100, Math.round((e.loaded / e.total) * 100)))
+    }
+    xhr.onerror = () => reject(networkError())
+    xhr.onabort = () => reject(new DOMException("Aborted", "AbortError"))
+    xhr.onload = () => {
+      let parsed: unknown = null
+      try {
+        parsed = xhr.responseText ? JSON.parse(xhr.responseText) : null
+      } catch {
+        parsed = null
+      }
+      if (xhr.status >= 200 && xhr.status < 300) return resolve(dropToken(parsed) as T)
+      const error = apiErrorFrom(xhr.status, parsed, xhr.getResponseHeader("Retry-After"))
+      if (xhr.status === 401) endSession()
+      else if (xhr.status === 403) reloadUserOnce()
+      reject(error)
+    }
+    if (opts.signal) {
+      if (opts.signal.aborted) return reject(new DOMException("Aborted", "AbortError"))
+      opts.signal.addEventListener("abort", () => xhr.abort(), { once: true })
+    }
+    xhr.send(body)
+  })
+}
+
 function make(isPublic: boolean) {
   return {
     get: <T>(path: string, opts: Omit<RequestOptions, "body"> = {}) => send<T>("GET", path, opts, isPublic),
@@ -139,6 +175,8 @@ function make(isPublic: boolean) {
     delete: <T>(path: string, opts: Omit<RequestOptions, "body"> = {}) => send<T>("DELETE", path, opts, isPublic),
     /** A GET whose answer is a file (a CSV export). Errors are typed like any other call. */
     blob: (path: string, opts: Omit<RequestOptions, "body"> = {}) => send<Blob>("GET", path, opts, isPublic, true),
+    /** A form upload with progress (0 to 100). Signed-in calls only. */
+    upload: <T>(path: string, body: FormData, opts: { signal?: AbortSignal; onProgress?: (percent: number) => void } = {}) => upload<T>(path, body, opts),
   }
 }
 

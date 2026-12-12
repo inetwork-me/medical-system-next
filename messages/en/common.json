@@ -46,7 +46,8 @@
     "hint": "PDF, JPG or PNG · up to 10 MB",
     "progress": "{done} MB of {total} MB",
     "uploaded": "{size} MB · Uploaded",
-    "failed": "Upload failed. Try again"
+    "failed": "Upload failed. Try again",
+    "ready": "{size} MB · Ready to save"
   },
   "pagination": {
     "showing": "Showing {from}–{to} of {total}"

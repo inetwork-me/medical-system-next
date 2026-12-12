@@ -105,6 +105,7 @@ export function UploadItem({
   totalMb,
   onRemove,
   onRetry,
+  completeText,
 }: {
   name: string
   state: "uploading" | "complete" | "error"
@@ -115,6 +116,8 @@ export function UploadItem({
   totalMb: string
   onRemove?: () => void
   onRetry?: () => void
+  /** Replaces "x MB · Uploaded" when the file is complete but not saved yet (e.g. "Ready to save"). */
+  completeText?: string
 }) {
   const t = useTranslations("common")
   const error = state === "error"
@@ -137,7 +140,7 @@ export function UploadItem({
         {state === "uploading" && <Progress value={progress} aria-label={name} />}
         <p className={cn("text-xs", error ? "text-destructive" : "text-muted-foreground")}>
           {state === "uploading" && t("upload.progress", { done: doneMb ?? "0", total: totalMb })}
-          {state === "complete" && t("upload.uploaded", { size: totalMb })}
+          {state === "complete" && (completeText ?? t("upload.uploaded", { size: totalMb }))}
           {error && t("upload.failed")}
         </p>
       </div>

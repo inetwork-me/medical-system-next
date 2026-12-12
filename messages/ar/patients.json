@@ -466,7 +466,9 @@
       "labsText": "{date} · {panel}",
       "noLabs": "ما فيه نتائج تحاليل للحين",
       "range": "المعدل الطبيعي {range}",
-      "since": "من {date}"
+      "since": "من {date}",
+      "loadFailed": "ما قدرنا نحمّل السجل الطبي.",
+      "noAccess": "ما عندك صلاحية على السجل الطبي."
     },
     "files": {
       "title": "ملفات المريض",
@@ -492,7 +494,16 @@
       "uploaded": "{count, plural, one {انضاف ملف} two {انضاف ملفين} few {انضافت # ملفات} other {انضاف # ملف}}",
       "uploadedText": "انحفظت في ملف {name}.",
       "downloaded": "{size} ميجا · انتزّل",
-      "downloading": "جاري تنزيل {name}"
+      "downloading": "جاري تنزيل {name}",
+    "live": {
+      "loadFailed": "ما انحملت الملفات.",
+      "downloadFailed": "ما قدرنا ننزّل الملف",
+      "downloadFailedText": "ما اننزل شي. حاول مرة ثانية.",
+      "uploadFailed": "ما انحفظت بعض الملفات",
+      "uploadFailedText": "الملفات اللي عليها خطأ ما انحفظت. حاول مرة ثانية.",
+      "viewFailed": "ما قدرنا نفتح الملف",
+      "viewFailedText": "حاول مرة ثانية، أو نزّل الملف عشان تفتحه."
+    }
     },
     "activity": {
       "title": "سجل الملف",
@@ -518,7 +529,8 @@
         "vipOff": "شال علامة VIP",
         "banned": "حظر المريض",
         "bannedWhy": "حظر المريض · {reason}",
-        "duplicate_warning_overridden": "حفظ الملف رغم احتمال التكرار"
+        "duplicate_warning_overridden": "حفظ الملف رغم احتمال التكرار",
+        "medication_prescribed": "كتب دواء"
       }
     },
     "pdf": {
@@ -1441,7 +1453,10 @@
         "evening": "مرة باليوم · بالليل"
       },
       "days": "{n} يوم",
-      "none": "ما فيه"
+      "none": "ما فيه",
+      "failed": "ما قدرنا نحفظ الوصفة",
+      "failedText": "ما انحفظ شي. حاول مرة ثانية.",
+      "searchFailed": "ما قدرنا نبحث في الأدوية. حاول مرة ثانية."
     },
     "upload": {
       "title": "ارفع ملفات",

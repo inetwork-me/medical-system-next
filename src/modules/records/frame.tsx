@@ -5,7 +5,9 @@ import { useTranslations } from "next-intl"
 
 import { EmptyState } from "@/components/ds/states"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
+import { useAuthMode } from "@/components/shell/session"
 import { accessCounts, completionCounts, noteCounts, requestCounts } from "./counts"
+import { useLiveTabs } from "./live-tabs"
 import { recTabs } from "./roles"
 import { ME } from "./session"
 import { useAccess, useCompletion, useEncounters, useNotes, useRecRole, useRequests } from "./store"
@@ -28,8 +30,14 @@ export function useTabCounts() {
  */
 export function RecordsFrame({ tab, actions, children }: { tab: string; actions?: React.ReactNode; children?: React.ReactNode }) {
   const t = useTranslations("records.frame")
-  const counts = useTabCounts()
-  const allowed = recTabs(useRecRole())
+  const live = useAuthMode() === "api"
+  const mockCounts = useTabCounts()
+  const mockTabs = recTabs(useRecRole())
+  const liveTabs = useLiveTabs()
+  // On the API the tabs follow the records.* grants the session holds (D52), and a count shows only when the API gives one (none yet:
+  // the sources of the four counts are not built). The mock role and the mock counts are for the sample build only.
+  const counts = live ? {} : mockCounts
+  const allowed = live ? liveTabs : mockTabs
   const ok = allowed.includes(tab)
   return (
     <PageContainer>

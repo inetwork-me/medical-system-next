@@ -998,6 +998,18 @@
     "openNote": "Open {name}'s visit note",
     "notesEmpty": "All signed",
     "notesEmptyText": "No notes waiting for your signature.",
+    "live": {
+      "loadFailed": "Couldn't load the overview",
+      "loadFailedText": "Check your connection and try again. Nothing was changed.",
+      "notesNotAvailable": "Your unsigned visit notes will be listed here.",
+      "restrictedTitle": "Restricted file opened",
+      "restrictedText": "Files opened by break the glass wait here for review.",
+      "copyTitle": "Copy of file due soon",
+      "copyText": "The first request for records that is due soon shows here.",
+      "chartsTitle": "Charts not complete",
+      "chartsText": "Charts that doctors still have to complete show here.",
+      "attentionNotAvailable": "Items that need attention will be listed here."
+    },
     "attention": {
       "title": "Needs attention",
       "text": "Records office",

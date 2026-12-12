@@ -29,8 +29,8 @@ export type ApiDoctorPatients = {
     per_page: number
     total: number
     last_page: number
-    /** `due` is null while no follow-up date is recorded. */
-    counts: { all: number; due: number | null; new: number }
+    /** `due` is null while no follow-up date is recorded. The whole object is null on a request with a search text (the numbers do not follow it). */
+    counts: { all: number; due: number | null; new: number } | null
     follow_up_available: boolean
   }
 }

@@ -50,6 +50,7 @@ function usePatients(doctor: number | null, filter: ApiDoctorPatientsFilter, sea
   const key = `${doctor}|${filter}|${search}`
   const [loaded, setLoaded] = React.useState<Loaded | null>(null)
   const [meta, setMeta] = React.useState<ApiDoctorPatients["meta"] | null>(null)
+  const [counts, setCounts] = React.useState<ApiDoctorPatients["meta"]["counts"]>(null)
   const [failed, setFailed] = React.useState<{ key: string; status: number } | null>(null)
   const [loadingMore, setLoadingMore] = React.useState(false)
   const [attempt, setAttempt] = React.useState(0)
@@ -61,6 +62,7 @@ function usePatients(doctor: number | null, filter: ApiDoctorPatientsFilter, sea
       .then((res) => {
         setFailed(null)
         setMeta(res.meta)
+        if (res.meta.counts) setCounts(res.meta.counts)
         setLoaded({ key, rows: res.data, meta: res.meta, page: 1 })
       })
       .catch((e: unknown) => {
@@ -88,6 +90,7 @@ function usePatients(doctor: number | null, filter: ApiDoctorPatientsFilter, sea
     rows: current?.rows ?? null,
     total: current ? current.meta.total : null,
     meta: current?.meta ?? meta,
+    counts,
     failed: failed && failed.key === key ? failed.status : null,
     loadingMore,
     more,
@@ -135,7 +138,7 @@ export function LivePatients() {
   const meta = data.meta
   const rows = data.rows
   const shown = rows?.length ?? 0
-  const counts = meta?.counts
+  const counts = data.counts
   const name = meta ? (locale === "ar" ? meta.doctor.name_ar || meta.doctor.name_en : meta.doctor.name_en || meta.doctor.name_ar) : ""
   const clear = () => {
     setText("")

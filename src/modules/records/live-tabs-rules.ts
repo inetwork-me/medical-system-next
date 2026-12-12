@@ -10,7 +10,7 @@ import { tabsOfRole, type RecViewRole } from "./tabs-by-role.ts"
  */
 export const LIVE_TAB_ORDER = ["overview", "visits", "notes", "documents", "requests", "completion", "access"] as const
 
-const BUILT = ["overview", "visits"]
+const BUILT = ["overview", "visits", "requests"]
 
 /** The design role a session role name stands for (admin and director are the demo "lead": every tab). */
 const DESIGN_ROLE: Record<string, RecViewRole> = { doctor: "doctor", nurse: "nurse", records: "records", privacy: "privacy", reception: "reception", admin: "lead", director: "lead" }
@@ -24,7 +24,7 @@ export function recordsTabsFor(held: readonly string[], roles: readonly string[]
     visits: has("records.visit.view"),
     notes: cell("create"),
     documents: cell("create") || cell("edit"),
-    requests: cell("edit"),
+    requests: has("records.request.view"),
     completion: cell("create") || cell("edit"),
     access: cell("export"),
   }

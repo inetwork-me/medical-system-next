@@ -633,7 +633,13 @@
     "showMoreN": "Show {n} more",
     "empty": "No requests match",
     "emptyText": "Try another request no., name or requester.",
-    "clear": "Clear search"
+    "clear": "Clear search",
+    "live": {
+      "loadFailed": "Couldn't load the requests",
+      "loadFailedText": "Check your connection and try again. Nothing was changed.",
+      "releaseOther": "The person who logged a request cannot release it. Another person from the records office does.",
+      "loggedByYou": "You logged it"
+    }
   },
   "request": {
     "title": "{no} · {name}",
@@ -773,6 +779,19 @@
       "hospital": "Attach the hospital's request"
     },
     "fileMeta": "PDF · {size} KB · uploaded",
+    "fileMetaLive": "{size} KB",
+    "fileType": "Attach a PDF, JPG or PNG file",
+    "fileTooBig": "The file is over 10 MB",
+    "fileRefused": "The file was refused. Use a PDF, JPG or PNG up to 10 MB.",
+    "saving": "Saving…",
+    "patientHint": "Type at least 2 letters of the name or the MRN",
+    "patientSearching": "Searching…",
+    "patientFailed": "Couldn't search. Try again.",
+    "patientRefused": "Choose a patient of this branch",
+    "refused": "The request was not saved. Check the fields and try again.",
+    "saveFailed": "Couldn't save the request",
+    "saveFailedText": "Check your connection and try again. Nothing was saved.",
+    "infoLive": "Due in {n} days. We confirm the identity before anything is prepared.",
     "removeFile": "Remove {name}",
     "fileError": "Attach the file before saving",
     "info": "Due in {n} days (by {date}). We confirm the identity before anything is prepared.",
@@ -813,6 +832,11 @@
     "release": "Release",
     "releasing": "Releasing…",
     "toast": "Records released",
+    "notAllowedSelf": "You logged this request, so another person from the records office releases it.",
+    "refusedFields": "Check the details below and try again.",
+    "toastTextNotSent": "Recorded for {who}. Nothing was sent: sending is not connected yet.",
+    "failed": "Couldn't release the records",
+    "failedText": "Check your connection and try again. Nothing was released.",
     "toastText": {
       "link": "{who} got the link{sms, select, yes { · password by SMS} other {}}",
       "printed": "Printed and handed over · logged",

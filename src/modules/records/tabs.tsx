@@ -15,6 +15,7 @@ import { noteHref, notesHref, prescriptionHref, requestHref } from "./href"
 import { RequestsList } from "./requests"
 import { useAuthMode } from "@/components/shell/session"
 import { LiveOverviewTab } from "./live-overview"
+import { LiveRequestsTab } from "./live-requests-tab"
 import { LiveVisitsList, useExportLiveVisits, type VisitsView } from "./live-visits"
 import { VisitsList, useExportVisits } from "./visits"
 import type { Visit } from "./visits-data"
@@ -244,8 +245,13 @@ export function DocumentsTab() {
   )
 }
 
-/** Requests: header "Medical records / Requests for records"; New request; the list (Release → Release the records). */
+/** Requests: on the API the live page (REC-11), otherwise the mock. */
 export function RequestsTab() {
+  return useAuthMode() === "api" ? <LiveRequestsTab /> : <MockRequestsTab />
+}
+
+/** Requests: header "Medical records / Requests for records"; New request; the list (Release → Release the records). */
+function MockRequestsTab() {
   const t = useTranslations("records")
   const tn = useTranslations("shell.nav")
   const [releasing, setReleasing] = React.useState<string | null>(null)

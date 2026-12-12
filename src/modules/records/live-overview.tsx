@@ -14,8 +14,9 @@ import { StatCard } from "@/components/ds/stat-card"
 import { Button } from "@/components/ui/button"
 import { Link } from "@/i18n/navigation"
 import { RecordsFrame } from "./frame"
+import { LiveNewRequestButton } from "./live-requests-tab"
 import { useLiveTabs } from "./live-tabs"
-import { useB } from "./parts"
+import { Latin, useB } from "./parts"
 import { usePageTitle } from "@/components/shell/page-title"
 
 /*
@@ -86,6 +87,23 @@ function UnavailableTile({ icon, tile, label }: { icon: IconName; tile: "warning
   return <StatCard icon={icon} tile={tile} label={label} value="–" caption={ta("notAvailable")} />
 }
 
+/** Open requests, how many are due within 3 days, and how many were logged this month (REC-11). */
+function RequestsTile({ data }: { data: Overview }) {
+  const t = useTranslations("records.overview.kpi")
+  const soon = data.kpis.requests_due_soon ?? 0
+  return (
+    <StatCard
+      icon="folder-open"
+      tile="info"
+      label={t("requests")}
+      value={data.kpis.open_requests ?? 0}
+      delta={soon ? t("dueSoon", { n: soon }) : t("noneDue")}
+      deltaTone={soon ? "warning" : "success"}
+      caption={t("requestsCaption", { n: data.kpis.requests_this_month ?? 0 })}
+    />
+  )
+}
+
 export function LiveKpis({ state }: { state: ReturnType<typeof useOverview> }) {
   const t = useTranslations("records.overview.kpi")
   const on = useOn()
@@ -106,7 +124,7 @@ export function LiveKpis({ state }: { state: ReturnType<typeof useOverview> }) {
       ) : !state.data ? (
         shown.map((x) => <SkeletonCard key={x.tab} />)
       ) : (
-        shown.map((x) => <UnavailableTile key={x.tab} icon={x.icon} tile={x.tile} label={x.label} />)
+        shown.map((x) => (x.tab === "requests" && state.data?.available.requests ? <RequestsTile key={x.tab} data={state.data} /> : <UnavailableTile key={x.tab} icon={x.icon} tile={x.tile} label={x.label} />))
       )}
     </div>
   )
@@ -163,7 +181,25 @@ export function LiveNeedsAttention({ state }: { state: ReturnType<typeof useOver
   if (on("access") && can("records", "approve")) {
     items.push({ key: "bg", icon: "lock", tone: "destructive", title: tl("restrictedTitle"), text: tl("restrictedText"), action: t("review") })
   }
-  if (on("requests")) {
+  const copy = state.data?.needs_attention.copy_due
+  if (on("requests") && state.data?.available.requests) {
+    // A copy due soon: the one ready to release first, else the soonest. None due soon means no item.
+    if (copy) {
+      const n = copy.due_in
+      items.push({
+        key: "req",
+        icon: "timer-1",
+        tone: "warning",
+        title: n <= 0 ? t("copyToday") : n === 1 ? t("copyTomorrow") : t("copyIn", { n }),
+        text: (
+          <>
+            <Latin>{copy.number}</Latin> · {b({ en: copy.patient.name_en, ar: copy.patient.name_ar })} · {t("forWho", { who: copy.asked_by })}
+          </>
+        ),
+        action: t("open"),
+      })
+    }
+  } else if (on("requests")) {
     items.push({ key: "req", icon: "timer-1", tone: "warning", title: tl("copyTitle"), text: tl("copyText"), action: t("open") })
   }
   const dup = state.data?.needs_attention.duplicate
@@ -239,14 +275,7 @@ function LiveActions() {
   const on = useOn()
   return (
     <>
-      {can("records", "edit") && on("requests") && (
-        <Unavailable reason="notAvailable" align="start">
-          <Button variant="outline" disabled>
-            <Icon name="add" size={18} />
-            {t("newRequest")}
-          </Button>
-        </Unavailable>
-      )}
+      {on("requests") && <LiveNewRequestButton />}
       {can("records", "create") && can("records", "approve") && on("notes") && (
         <Unavailable reason="notAvailable" align="start">
           <Button disabled>{t("myNotes")}</Button>

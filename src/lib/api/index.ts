@@ -102,3 +102,5 @@ export { exportMissing, getNationalities, listMissing, savePatientIds, sendToRec
 export type { ApiMissingList, ApiMissingPatient, ApiMissingQuery, ApiMissingRow, ApiMissingRule, ApiNationality, ApiReceptionTask, ApiSavedIds, SaveIdsInput } from "./records-missing.ts"
 export { REQUEST_FILTERS, createRecordsRequest, listRecordsRequests, releaseRecordsRequest, searchRequestPatients } from "./records-requests.ts"
 export type { ApiReleaseVia, ApiRequestCounts, ApiRequestFilter, ApiRequestFrom, ApiRequestList, ApiRequestPart, ApiRequestPatient, ApiRequestPeriod, ApiRequestPurpose, ApiRequestQuery, ApiRequestRow, ApiRequestStatus, NewRequestInput, ReleaseInput } from "./records-requests.ts"
+export { createChatRoom, downloadChatFile, listChatPosts, listChatRooms, markChatRead, openChatPatientCard, postChatFile, postChatText, searchChatPeople } from "./messages-chat.ts"
+export type { ApiChatKind, ApiChatPerson, ApiChatPost, ApiChatPostKind, ApiChatPostQuery, ApiChatPosts, ApiChatRoom, ApiChatRooms, ApiPresence, NewChatInput } from "./messages-chat.ts"

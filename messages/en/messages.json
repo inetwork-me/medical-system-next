@@ -986,5 +986,21 @@
     "note": "The branch footer is added under it on outside mail.",
     "err": "Write the signature in {lang}",
     "strip": "Check both languages."
+  },
+  "chatLive": {
+    "you": "You: {text}",
+    "started": "No messages yet",
+    "loadFailed": "Couldn't load chats",
+    "postsFailed": "Couldn't load messages",
+    "loadFailedText": "Check your connection and try again.",
+    "openFailed": "Couldn't open the patient card",
+    "openFailedText": "Try again in a moment.",
+    "downloadFailed": "Couldn't download the file",
+    "sendFailed": "Couldn't send. Your text is kept; try again.",
+    "fileRefused": "File not attached",
+    "fileRefusedText": "Only PDF, JPG or PNG files up to 10 MB can be attached.",
+    "startFailed": "Couldn't start the chat",
+    "startFailedText": "Nothing was created. Try again.",
+    "side": "Members, pinned files, patients shared here and notifications"
   }
 }

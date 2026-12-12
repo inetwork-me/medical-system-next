@@ -14,6 +14,8 @@ import { PATIENTS } from "@/modules/records/data"
 import { ME, MSG_NOW, SHARED_PATIENTS, STAFF } from "./data"
 import { AddPeopleDialog, NewChatDialog } from "./chat-dialogs"
 import { ConversationPane, downloadFile, usePatientCard, useRoomName } from "./chat"
+import { useAuthMode } from "@/components/shell/session"
+import { LiveConversationPage } from "./conversation-live"
 import { MessagesInner } from "./frame"
 import { chatHref } from "./href"
 import { MsgCard, PersonAvatar, SwitchRow, useMsgText } from "./parts"
@@ -29,7 +31,12 @@ const pts = PATIENTS as unknown as Record<string, Pt>
  * over the room's name; Mute · Add people. The conversation card (its header on desktop and tablet; the app bar on
  * mobile). Side: Members (4 · Add · Show all), Pinned and files, Patients shared here (care team only), Notifications.
  */
+/** The page: the rooms of the API when signed in to it, the sample rooms otherwise. */
 export function ConversationPage() {
+  return useAuthMode() === "api" ? <LiveConversationPage /> : <MockConversationPage />
+}
+
+function MockConversationPage() {
   const { t } = useMsgText()
   const id = useSearchParams().get("id") ?? ""
   const me = useMe()

@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { Link, useRouter } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
+import { useAuthMode } from "@/components/shell/session"
 import { pdfDocument, type PdfBlock } from "@/lib/export/pdf"
 import { saveBlob } from "@/lib/export/files"
 import { ActionMenu } from "@/components/ds/action-menu"
@@ -29,6 +30,7 @@ import { PatientBanner } from "./note-page"
 import { AddIdDialog, AddNationalityDialog } from "./nationality-dialog"
 import { DocKindChip, Latin, NoteStatusBadge, RxStatusBadge, useB } from "./parts"
 import { RestrictedFileDialog } from "./access-dialogs"
+import { LiveVisitPage } from "./live-visit-page"
 import { recCan, recTabs } from "./roles"
 import { needsBreakGlass, noteStatus } from "./rules"
 import { ME } from "./session"
@@ -62,7 +64,7 @@ export function useIdText() {
 
 /* ------------------------------------------------------------------ cards */
 
-function Card({ id, title, subtitle, children, className }: { id: string; title: React.ReactNode; subtitle?: React.ReactNode; children: React.ReactNode; className?: string }) {
+export function Card({ id, title, subtitle, children, className }: { id: string; title: React.ReactNode; subtitle?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <section aria-labelledby={id} className={cn("flex flex-col gap-5 rounded-xl border bg-card p-4 md:p-6", className)}>
       <header className="flex flex-col gap-1">
@@ -171,7 +173,7 @@ function HowItWent({ v }: { v: Visit }) {
   )
 }
 
-function StepDot({ state, n }: { state: StepState; n: number }) {
+export function StepDot({ state, n }: { state: StepState; n: number }) {
   if (state === "done")
     return (
       <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground">
@@ -565,7 +567,8 @@ function usePrintSummary(v: Visit, note?: VisitNote) {
  * Back · "Visit" · ⋯ replaces the app bar. Opening a visit is written to the Access log; doctors only open their own
  * clinic's visits; restricted files go through break the glass.
  */
-export function VisitPage() {
+/** The sample page (static and sample builds). */
+function MockVisitPage() {
   const t = useTranslations("records.visit")
   const tn = useTranslations("shell.nav")
   const tt = useTranslations("shell.tabs.records")
@@ -642,6 +645,11 @@ export function VisitPage() {
   }
 
   return <VisitBody v={v} note={note} crumbs={crumbs} />
+}
+
+/** The visit page: the API when signed in to a server, the sample otherwise. */
+export function VisitPage() {
+  return useAuthMode() === "api" ? <LiveVisitPage /> : <MockVisitPage />
 }
 
 function VisitBody({ v, note, crumbs }: { v: Visit; note?: VisitNote; crumbs: { label: string; href: string }[] }) {

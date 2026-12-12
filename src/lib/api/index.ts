@@ -86,7 +86,7 @@ export type { ApiDashboardAppointment, ApiDashboardAppointments, ApiDashboardKpi
 export { AFFECTED_MANY, getDoctorSchedule, getMoveSlots, getPlanRun, previewDoctorHours, saveBookingSettings, saveDoctorHours, toggleDoctorDay } from "./doctor-schedule.ts"
 export type { AffectedChoice, AffectedDecisions, AffectedPlan, ApiAffected, ApiCandidate, ApiPlanRun, ApiPlanRunRef, ApiAffectedBooking, ApiBookingSettingsPatch, ApiHoursError, ApiHoursPreview, ApiMoveSlots, ApiDoctorSchedule, ApiScheduleBooking, ApiSettingsRefusal, ApiShift, ApiWeek, ApiWeekday, ApiWriteResult, HoursInput } from "./doctor-schedule.ts"
 
-export { VISIT_FILTERS, exportVisits, getVisitMissingCounts, listVisits } from "./records-visits.ts"
-export type { ApiVisitCounts, ApiVisitFilter, ApiVisitList, ApiVisitMissingCounts, ApiVisitQuery, ApiVisitRow, ApiVisitStatus } from "./records-visits.ts"
+export { VISIT_FILTERS, exportVisits, getVisitMissingCounts, getVisitPage, listVisits, recordVisitPrint } from "./records-visits.ts"
+export type { ApiVisitPage, ApiVisitPageActivityKind, ApiVisitCounts, ApiVisitFilter, ApiVisitList, ApiVisitMissingCounts, ApiVisitQuery, ApiVisitRow, ApiVisitStatus } from "./records-visits.ts"
 export { exportMissing, getNationalities, listMissing, savePatientIds, sendToReception } from "./records-missing.ts"
 export type { ApiMissingList, ApiMissingPatient, ApiMissingQuery, ApiMissingRow, ApiMissingRule, ApiNationality, ApiReceptionTask, ApiSavedIds, SaveIdsInput } from "./records-missing.ts"

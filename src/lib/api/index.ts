@@ -65,6 +65,8 @@ export type { ApiActivityEvent, ApiActivityKind, ApiPatientActivity, ApiPatientA
 
 export { FILE_CATEGORIES, FILE_GROUPS, fetchPatientFile, listPatientFiles, uploadPatientFile } from "./patient-files.ts"
 export type { ApiFileCategory, ApiFileGroup, ApiPatientFileRow, ApiPatientFiles } from "./patient-files.ts"
+export { API_DURATIONS, API_FREQUENCIES, getPatientMedical, prescribeMedicine, searchMedicines } from "./patient-medical.ts"
+export type { ApiDiagnosisStatus, ApiFrequency, ApiMedicalAllergy, ApiMedicalDiagnosis, ApiMedicalVitals, ApiMedication, ApiMedicine, ApiPatientMedical, ApiPrescribeBody } from "./patient-medical.ts"
 
 export { PATIENT_VISIT_STATUSES, listPatientVisits } from "./patient-visits.ts"
 export type { ApiPatientVisitCounts, ApiPatientVisitRow, ApiPatientVisitStatus, ApiPatientVisits, ApiPatientVisitsQuery } from "./patient-visits.ts"

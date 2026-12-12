@@ -66,7 +66,7 @@ const shiftDay = (key: string, days: number) => {
   return d.toISOString().slice(0, 10)
 }
 
-function useLive() {
+export function useLive() {
   const m = useMsgText()
   const { locale, t, dates } = m
   const ar = locale === "ar"
@@ -91,7 +91,7 @@ function useLive() {
   return { ...m, pick, personName, roomName, day, when, clockText: (iso: string) => isolate(clock(iso), locale) }
 }
 
-const initialsOf = (name: string) =>
+export const initialsOf = (name: string) =>
   name
     .replace(/[⁦⁩]/g, "")
     .split(/\s+/)
@@ -219,8 +219,12 @@ type Row = ApiChatPost & { pending?: boolean }
  * The posts of one room: the newest 50 on opening (the room is marked read), older pages on demand, new posts every
  * POSTS_POLL_MS while the browser tab is visible. "Seen by" numbers are read again every few polls.
  */
-function useRoomPosts(roomId: number) {
+function useRoomPosts(roomId: number, onNew?: (posts: ApiChatPost[]) => void) {
   const { t } = useLive()
+  const onNewRef = React.useRef(onNew)
+  React.useEffect(() => {
+    onNewRef.current = onNew
+  })
   const [rows, setRows] = React.useState<Row[] | null>(null)
   const [failed, setFailed] = React.useState(false)
   const [hasMore, setHasMore] = React.useState(false)
@@ -267,6 +271,7 @@ function useRoomPosts(roomId: number) {
       listChatPosts(roomId, { after: newest })
         .then((res) => {
           if (res.data.length) {
+            onNewRef.current?.(res.data)
             setRows((all) => {
               const seen = new Set((all ?? []).map((r) => r.id))
               return [...(all ?? []), ...res.data.filter((p) => !seen.has(p.id))]
@@ -322,28 +327,42 @@ function useRoomPosts(roomId: number) {
 const cardCls =
   "flex w-fit max-w-full items-center gap-2.5 rounded-[10px] border bg-card py-2 ps-2 pe-3 text-start outline-none hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60"
 
-function PatientCard({ post, room }: { post: ApiChatPost; room: ApiChatRoom }) {
-  const { t, personName, l } = useLive()
+/** Open a patient card: the API checks the care team and logs the open or the refusal (the same for a card in a post and one in the side card). */
+export function useOpenPatientCard(roomId: number) {
+  const { t, personName } = useLive()
   const router = useRouter()
   const [busy, setBusy] = React.useState(false)
+  const again = React.useRef<(p: { id: number; name_en: string; name_ar: string }) => void>(() => undefined)
+  const open = React.useCallback(
+    (p: { id: number; name_en: string; name_ar: string }) => {
+      if (busy) return
+      setBusy(true)
+      openChatPatientCard(p.id, roomId)
+        .then((res) => {
+          if (!res.data.allowed) {
+            toast.warning(t("chat.locked", { name: personName(p).split(" ")[0] }), { description: t("chat.lockedText") })
+            return
+          }
+          if (isModuleEnabled("patients")) router.push(patientHref(String(p.id)))
+        })
+        .catch(() => toast.error(t("chatLive.openFailed"), { description: t("chatLive.openFailedText"), retry: () => again.current(p) }))
+        .finally(() => setBusy(false))
+    },
+    [busy, roomId, router, t, personName]
+  )
+  React.useEffect(() => {
+    again.current = open
+  })
+  return { open, busy }
+}
+
+function PatientCard({ post, room }: { post: ApiChatPost; room: ApiChatRoom }) {
+  const { t, personName, l } = useLive()
+  const { open, busy } = useOpenPatientCard(room.id)
   const p = post.patient
   if (!p) return null
-  const open = () => {
-    if (busy) return
-    setBusy(true)
-    openChatPatientCard(p.id, room.id)
-      .then((res) => {
-        if (!res.data.allowed) {
-          toast.warning(t("chat.locked", { name: personName(p).split(" ")[0] }), { description: t("chat.lockedText") })
-          return
-        }
-        if (isModuleEnabled("patients")) router.push(patientHref(String(p.id)))
-      })
-      .catch(() => toast.error(t("chatLive.openFailed"), { description: t("chatLive.openFailedText"), retry: open }))
-      .finally(() => setBusy(false))
-  }
   return (
-    <button type="button" onClick={open} disabled={busy} className={cardCls}>
+    <button type="button" onClick={() => open(p)} disabled={busy} className={cardCls}>
       <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-accent text-primary">
         <Icon name="profile-2user" size={18} />
       </span>
@@ -568,9 +587,27 @@ function Composer({ room, setRows, onSent }: { room: ApiChatRoom; setRows: React
 }
 
 /** Conversation pane: header (mark, name, members and branch, info), posts, composer. `fill` = the two-pane view with its own scroll. */
-export function LiveConversationPane({ room, head = true, headClass, fill, info }: { room: ApiChatRoom; head?: boolean; headClass?: string; fill?: boolean; info?: boolean }) {
+export function LiveConversationPane({
+  room,
+  head = true,
+  headClass,
+  fill,
+  info,
+  note,
+  onNewPosts,
+}: {
+  room: ApiChatRoom
+  head?: boolean
+  headClass?: string
+  fill?: boolean
+  info?: boolean
+  /** A short line after the members line (the Conversation page: "Muted until 23:10"). */
+  note?: string
+  /** Called with the posts that arrive while the room is open (the Conversation page reads its side cards again for files and patient cards). */
+  onNewPosts?: (posts: ApiChatPost[]) => void
+}) {
   const { t, roomName, personName, pick } = useLive()
-  const { rows, setRows, failed, hasMore, loadingOlder, older, retry } = useRoomPosts(room.id)
+  const { rows, setRows, failed, hasMore, loadingOlder, older, retry } = useRoomPosts(room.id, onNewPosts)
   const scroller = React.useRef<HTMLDivElement>(null)
   const stick = React.useRef(true)
   const before = React.useRef<number | null>(null)
@@ -609,6 +646,7 @@ export function LiveConversationPane({ room, head = true, headClass, fill, info 
                 : room.branch
                   ? t("chat.membersBranch", { n: room.member_count, branch: pick(room.branch.name_en, room.branch.name_ar) })
                   : t("chat.members", { n: room.member_count })}
+              {note ? ` · ${note}` : ""}
             </span>
           </span>
           {info && (
@@ -723,7 +761,7 @@ export function LiveChatActions() {
 /* ------------------------------------------------------------------ New chat */
 
 /** New chat on the API: type, name (not for Direct), people (type-ahead chips from the branch's staff), patients checkbox, Start chat. */
-function LiveNewChatDialog({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
+export function LiveNewChatDialog({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
   const { t, personName, pick } = useLive()
   const router = useRouter()
   const [type, setType] = React.useState<"direct" | "group" | "channel">("group")

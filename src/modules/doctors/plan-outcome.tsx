@@ -17,21 +17,24 @@ import { ltr, useDoctorText } from "./text"
 
 type View = { kind: "run"; run: ApiPlanRunRef } | { kind: "left"; unplaced: ApiAffected; moved: number; cancelled: number }
 
+/** Reads one run: a doctor's by default, a clinic's for a pause or an archive (CLN-04). */
+export type ReadPlanRun = (id: string, run: number, signal?: AbortSignal) => Promise<{ data: ApiPlanRun }>
+
 /** `report` takes the answer of a write; `node` is the dialog to render (or null). */
-export function usePlanOutcome(id: string, refresh: () => Promise<void>) {
+export function usePlanOutcome(id: string, refresh: () => Promise<void>, readRun: ReadPlanRun = getPlanRun) {
   const [view, setView] = React.useState<View | null>(null)
   const report = React.useCallback((r: ApiWriteResult) => {
     if (r.plan_run) setView({ kind: "run", run: r.plan_run })
     else if (r.unplaced && r.unplaced.total > 0) setView({ kind: "left", unplaced: r.unplaced, moved: r.moved ?? 0, cancelled: r.cancelled ?? 0 })
   }, [])
   const close = React.useCallback(() => setView(null), [])
-  const node = view ? <PlanOutcomeDialog id={id} view={view} refresh={refresh} onClose={close} /> : null
+  const node = view ? <PlanOutcomeDialog id={id} view={view} refresh={refresh} readRun={readRun} onClose={close} /> : null
   return { report, node }
 }
 
 const POLL_MS = 1500
 
-function PlanOutcomeDialog({ id, view, refresh, onClose }: { id: string; view: View; refresh: () => Promise<void>; onClose: () => void }) {
+function PlanOutcomeDialog({ id, view, refresh, readRun, onClose }: { id: string; view: View; refresh: () => Promise<void>; readRun: ReadPlanRun; onClose: () => void }) {
   const t = useTranslations("common.affectedBookings")
   const [run, setRun] = React.useState<ApiPlanRun | null>(null)
   const runId = view.kind === "run" ? view.run.id : null
@@ -43,7 +46,7 @@ function PlanOutcomeDialog({ id, view, refresh, onClose }: { id: string; view: V
     let timer: ReturnType<typeof setTimeout> | undefined
     const tick = async () => {
       try {
-        const r = (await getPlanRun(id, runId, ctl.signal)).data
+        const r = (await readRun(id, runId, ctl.signal)).data
         setRun(r)
         if (r.status === "queued" || r.status === "running") timer = setTimeout(() => void tick(), POLL_MS)
         else void refresh()
@@ -57,7 +60,7 @@ function PlanOutcomeDialog({ id, view, refresh, onClose }: { id: string; view: V
       ctl.abort()
       clearTimeout(timer)
     }
-  }, [id, runId, refresh])
+  }, [id, runId, refresh, readRun])
 
   const left = view.kind === "left" ? view.unplaced : (run?.unplaced ?? null)
   const moved = view.kind === "left" ? view.moved : (run?.placed ?? 0)

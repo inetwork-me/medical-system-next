@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { ApiError, createClinic, getClinicFormLists, onSessionEnded, type ApiClinicFormLists, type NewClinicInput } from "@/lib/api"
+import { ApiError, createClinic, getClinicFormLists, onSessionEnded, saveClinicSettings, type ApiClinicFormLists, type ApiClinicPage, type NewClinicInput } from "@/lib/api"
 import { useAuthMode } from "@/components/shell/session"
 import type { Bi } from "@/lib/mock/bi"
 
@@ -97,20 +97,32 @@ const FIELD: Record<string, "nameEn" | "nameAr" | "specialty" | "head" | "ages" 
   whatsapp: "whatsapp",
 }
 
+/** A 422 that names fields: the form fields with what is wrong with each (a name used twice is `taken`). */
+function fieldProblems(e: unknown): Extract<SaveResult, { kind: "fields" }> | null {
+  if (!(e instanceof ApiError && e.status === 422 && e.fieldErrors)) return null
+  const fields: Extract<SaveResult, { kind: "fields" }>["fields"] = {}
+  for (const key of Object.keys(e.fieldErrors)) {
+    const field = FIELD[key.split(".")[0]]
+    if (field) fields[field] = field === "nameEn" || field === "nameAr" ? "taken" : "invalid"
+  }
+  return Object.keys(fields).length ? { ok: false, kind: "fields", fields } : null
+}
+
 /** Save the clinic. A 422 maps to the fields it names (a name used twice in the branch is `taken`); any other failure is `failed`. */
 export async function saveClinic(body: NewClinicInput): Promise<SaveResult> {
   try {
     const res = await createClinic(body)
     return { ok: true, id: String(res.data.id) }
   } catch (e) {
-    if (e instanceof ApiError && e.status === 422 && e.fieldErrors) {
-      const fields: Extract<SaveResult, { kind: "fields" }>["fields"] = {}
-      for (const key of Object.keys(e.fieldErrors)) {
-        const field = FIELD[key.split(".")[0]]
-        if (field) fields[field] = field === "nameEn" || field === "nameAr" ? "taken" : "invalid"
-      }
-      if (Object.keys(fields).length) return { ok: false, kind: "fields", fields }
-    }
-    return { ok: false, kind: "failed" }
+    return fieldProblems(e) ?? { ok: false, kind: "failed" }
+  }
+}
+
+/** Save the settings of a clinic (CLN-04). Same answers as a new clinic, and the clinic as the API has it now. */
+export async function saveSettings(id: string, body: NewClinicInput): Promise<{ ok: true; clinic: ApiClinicPage } | Exclude<SaveResult, { ok: true }>> {
+  try {
+    return { ok: true, clinic: (await saveClinicSettings(id, body)).data }
+  } catch (e) {
+    return fieldProblems(e) ?? { ok: false, kind: "failed" }
   }
 }

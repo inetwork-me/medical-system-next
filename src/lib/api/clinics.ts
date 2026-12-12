@@ -1,4 +1,5 @@
 import { api } from "./client.ts"
+import type { ApiAffected, ApiPlanRun, ApiPlanRunRef } from "./doctor-schedule.ts"
 
 /** Clinics > Clinics (CLN-01): shapes and calls of /api/clinics (docs/api/clinics.md in the API repo). */
 export type ApiClinicStatus = "open" | "busy" | "paused"
@@ -112,6 +113,14 @@ export type ApiClinicPage = {
   rooms: number | null
   head: { id: number; name_en: string; name_ar: string; initials: string } | null
   checklist: ApiClinicChecklist
+  /** The settings form (CLN-04). */
+  specialty_id: number | null
+  head_doctor_id: number | null
+  whatsapp: string | null
+  walk_ins: boolean
+  eyes_tool: boolean
+  dental_tool: boolean
+  pause_reason: ClinicPauseReason | null
 }
 
 /** One doctor of the clinic. `status` (today's state) has no source yet and is null. */
@@ -128,6 +137,43 @@ export type ApiClinicOverview = {
   queue: null
   rooms: null
 }
+
+export type ClinicPauseReason = "leave" | "renovation" | "training" | "other"
+
+/* ---- Clinic settings, pause and archive (CLN-04): /api/clinics/{id} ---- */
+
+/** The settings form. The branch is fixed for the clinic and is not sent. */
+export type ClinicSettingsInput = NewClinicInput
+
+/** Where the bookings of the paused days go: `spread` = each keeps its doctor and takes the next free time after the pause. */
+export type ClinicPlan = { mode: "spread" | "cancel" }
+
+export type ClinicPauseInput = { from: string; until: string; reason: ClinicPauseReason; plan?: ClinicPlan; notify?: boolean }
+
+/** The booked visits in the dates and where they would go on the next open days (`next_days` is null when the list is too long to simulate). */
+export type ApiClinicPausePreview = { total: number; next_days: { days: { date: string; n: number }[]; waiting: number } | null }
+
+/** What a pause or an archive did to the bookings. A long plan runs in the queue: poll `getClinicPlanRun`. */
+export type ApiClinicWriteResult = {
+  total: number
+  moved: number
+  cancelled: number
+  unplaced: ApiAffected | null
+  plan_run: ApiPlanRunRef | null
+  clinic?: ApiClinicPage
+  notify?: boolean
+}
+
+const settingsPath = (id: string) => `/api/clinics/${encodeURIComponent(id)}`
+
+export const saveClinicSettings = (id: string, body: ClinicSettingsInput) => api.patch<{ data: ApiClinicPage }>(settingsPath(id), body)
+export const getClinicPausePreview = (id: string, from: string, until: string, signal?: AbortSignal) =>
+  api.get<{ data: ApiClinicPausePreview }>(`${settingsPath(id)}/pause-preview`, { query: { from, until }, signal })
+export const pauseClinic = (id: string, body: ClinicPauseInput) => api.post<{ data: ApiClinicWriteResult }>(`${settingsPath(id)}/pause`, body)
+export const resumeClinic = (id: string) => api.post<{ data: { clinic: ApiClinicPage } }>(`${settingsPath(id)}/resume`)
+export const archiveClinic = (id: string, plan?: ClinicPlan) => api.post<{ data: ApiClinicWriteResult }>(`${settingsPath(id)}/archive`, plan ? { plan } : {})
+export const unarchiveClinic = (id: string) => api.post<{ data: { clinic: ApiClinicPage } }>(`${settingsPath(id)}/unarchive`)
+export const getClinicPlanRun = (id: string, run: number, signal?: AbortSignal) => api.get<{ data: ApiPlanRun }>(`${settingsPath(id)}/plan-runs/${run}`, { signal })
 
 export const getClinic = (id: string, signal?: AbortSignal) => api.get<{ data: ApiClinicPage }>(`/api/clinics/${encodeURIComponent(id)}`, { signal })
 export const getClinicOverview = (id: string, signal?: AbortSignal) => api.get<{ data: ApiClinicOverview }>(`/api/clinics/${encodeURIComponent(id)}/overview`, { signal })

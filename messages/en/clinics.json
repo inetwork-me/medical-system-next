@@ -453,7 +453,10 @@
     "resumedText": "{clinic} takes bookings again",
     "archive": "Archive clinic",
     "required": "Required",
-    "extInvalid": "Use 4 digits"
+    "extInvalid": "Use 4 digits",
+    "saveFailed": "The changes could not be saved. Try again.",
+    "branchFixed": "The branch of a clinic cannot be changed here",
+    "noEdit": "You need the right to edit clinics to save changes"
   },
   "pause": {
     "title": "Pause {clinic}?",
@@ -485,7 +488,23 @@
     "sitePaused": "Paused too {range}",
     "toastNextDays": "{n} moved to {days}",
     "toastSite": "{n} moved to {clinic}",
-    "toastNone": "No bookings to move"
+    "toastNone": "No bookings to move",
+    "liveMoved": "{n, plural, one {# booking moved to the next open days} other {# bookings moved to the next open days}}",
+    "liveCancelled": "{n, plural, one {# booking cancelled} other {# bookings cancelled}}",
+    "liveLeft": "{n, plural, one {# stays booked} other {# stay booked}}",
+    "liveNone": "No bookings to move",
+    "counting": "Counting the booked visits",
+    "countFailed": "The booked visits could not be counted. Pick the dates again.",
+    "tooMany": "Too many bookings fall in these dates. Pick fewer days.",
+    "changed": "Bookings changed while you were choosing. Check the list and try again.",
+    "failed": "The clinic could not be paused. Try again.",
+    "resumeFailed": "The clinic could not be opened again. Try again.",
+    "reason_from_past": "A pause starts today or later.",
+    "reason_until_before_from": "Pick an end date after the start.",
+    "reason_too_long": "A pause can last up to 120 days.",
+    "reason_already_paused": "This clinic is already paused. Resume it first.",
+    "reason_not_paused": "This clinic is not paused.",
+    "needsAppointments": "You need the right to edit appointments to move or cancel bookings"
   },
   "archive": {
     "title": "Archive {clinic}?",
@@ -494,7 +513,15 @@
     "confirm": "Archive clinic",
     "toast": "{clinic} archived",
     "toastText": "It's hidden from booking",
-    "undo": "Undo"
+    "undo": "Undo",
+    "bookingsTitle": "{n, plural, one {# booked visit is still ahead} other {# booked visits are still ahead}}",
+    "bookingsText": "They are cancelled when the clinic is archived. Nothing is cancelled unless you tick the box.",
+    "cancelThem": "Cancel these bookings and archive",
+    "failed": "The clinic could not be archived. Try again.",
+    "tooMany": "Too many bookings are still ahead to archive this clinic at once.",
+    "undoFailed": "The clinic could not be restored. Try again.",
+    "undoTaken": "A clinic with this name is already open in this branch.",
+    "toastCancelled": "{n, plural, one {# booking cancelled} other {# bookings cancelled}}"
   },
   "newClinic": {
     "title": "New clinic",

@@ -1473,7 +1473,20 @@
     "yakeenChecked": "checked with Yakeen",
     "yakeenNot": "not checked with Yakeen",
     "onToday": "{n} · today",
-    "missingId": "Missing"
+    "missingId": "Missing",
+    "live": {
+      "staleFile": "This file was changed by someone else",
+      "staleFileText": "The list is reloaded. Open the patient again to add the details.",
+      "idTaken": "Another patient already has this ID number",
+      "saveFailed": "Couldn't save the details",
+      "saveFailedText": "Nothing was changed. Try again.",
+      "sendFailed": "Couldn't send the list",
+      "sendFailedText": "Nothing was sent. Try again.",
+      "nothingToSend": "Nothing to send",
+      "nothingToSendText": "Nobody is missing this for the month.",
+      "tooManyToSend": "The list is too long to send",
+      "tooManyToSendText": "Fix some of the files first, then send the rest."
+    }
   },
   "addId": {
     "title": "Add ID number",

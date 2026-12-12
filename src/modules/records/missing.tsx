@@ -15,6 +15,7 @@ import { Segmented } from "@/components/ds/segmented"
 import { EmptyState } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
+import { useAuthMode } from "@/components/shell/session"
 import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -25,6 +26,7 @@ import { RecordsFrame } from "./frame"
 import { VISITS_HREF, receptionHref, visitHref } from "./href"
 import { patientOf } from "./lookup"
 import { AddIdDialog, AddNationalityDialog } from "./nationality-dialog"
+import { LiveMissingPage } from "./live-missing"
 import { reminders } from "./notify"
 import { InitialsAvatar, Latin, useB, useShowMore, useWaitLabel } from "./parts"
 import { recCan, type RecViewRole } from "./roles"
@@ -151,13 +153,18 @@ function useMissingQuery() {
 
 /* ------------------------------------------------------------------ page */
 
+/** Visits with missing data: on the API when signed in to it, on the mock data otherwise. */
+export function MissingPage() {
+  return useAuthMode() === "api" ? <LiveMissingPage /> : <MockMissingPage />
+}
+
 /**
  * Visits · Missing nationality / ID number / diagnosis code (inner page of Visits; where a return's check lands). The
  * rule filter switches between the three (?rule=nationality|id|dx). Nationality and ID: rows per patient (they're
  * patient fields: one save fills every visit), Send list to reception. Diagnosis code: rows per visit (the doctor codes
  * it), Remind / Open, Remind all n doctors. After Add nationality saves, this page shows what was saved (After a fix).
  */
-export function MissingPage() {
+function MockMissingPage() {
   const t = useTranslations("records.missingView")
   const tn = useTranslations("shell.nav")
   const tt = useTranslations("shell.tabs.records")

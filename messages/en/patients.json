@@ -466,7 +466,9 @@
       "labsText": "{date} · {panel}",
       "noLabs": "No lab results yet",
       "range": "Normal range {range}",
-      "since": "Since {date}"
+      "since": "Since {date}",
+      "loadFailed": "Could not load the medical record.",
+      "noAccess": "You do not have access to the medical record."
     },
     "files": {
       "title": "Patient files",
@@ -492,7 +494,16 @@
       "uploaded": "{count, plural, one {# file added} other {# files added}}",
       "uploadedText": "Saved to {name}'s file.",
       "downloaded": "{size} MB · Downloaded",
-      "downloading": "Downloading {name}"
+      "downloading": "Downloading {name}",
+    "live": {
+      "loadFailed": "Couldn't load the files.",
+      "downloadFailed": "Couldn't download the file",
+      "downloadFailedText": "Nothing was downloaded. Try again.",
+      "uploadFailed": "Couldn't save some files",
+      "uploadFailedText": "The files marked with an error were not saved. Try again.",
+      "viewFailed": "Couldn't open the file",
+      "viewFailedText": "Try again, or download it to open it."
+    }
     },
     "activity": {
       "title": "File activity",
@@ -518,7 +529,8 @@
         "vipOff": "Removed the VIP mark",
         "banned": "Banned the patient",
         "bannedWhy": "Banned the patient · {reason}",
-        "duplicate_warning_overridden": "Saved despite a possible duplicate"
+        "duplicate_warning_overridden": "Saved despite a possible duplicate",
+        "medication_prescribed": "Prescribed a medicine"
       }
     },
     "pdf": {
@@ -1441,7 +1453,10 @@
         "evening": "Once daily · evening"
       },
       "days": "{n} days",
-      "none": "None"
+      "none": "None",
+      "failed": "Could not save the prescription",
+      "failedText": "Nothing was saved. Try again.",
+      "searchFailed": "Could not search the medicines. Try again."
     },
     "upload": {
       "title": "Upload files",

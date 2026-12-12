@@ -151,6 +151,7 @@ export function Combobox({
   searchPlaceholder,
   emptyText,
   className,
+  onSearch,
   ...aria
 }: {
   options: ComboOption[]
@@ -160,6 +161,8 @@ export function Combobox({
   searchPlaceholder: string
   emptyText: string
   className?: string
+  /** Server-side search: the list is the server's answer to the typed text, so the built-in filter is switched off. */
+  onSearch?: (q: string) => void
   "aria-invalid"?: boolean
   id?: string
 }) {
@@ -183,8 +186,8 @@ export function Combobox({
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-60 p-0">
-        <Command>
-          <CommandInput placeholder={searchPlaceholder} />
+        <Command shouldFilter={!onSearch}>
+          <CommandInput placeholder={searchPlaceholder} onValueChange={onSearch} />
           <CommandList>
             <CommandEmpty>{emptyText}</CommandEmpty>
             {groups.map((g) => (

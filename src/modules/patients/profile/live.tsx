@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { IfModule } from "@/lib/modules"
-import { can } from "@/lib/permissions"
+import { can, holdsPermission, subscribeSignedIn } from "@/lib/permissions"
 import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
 import { Field } from "@/components/ds/field"
 import { Icon, type IconName } from "@/components/ds/icon"
@@ -319,7 +319,9 @@ function MoreActions({ variant = "outline" }: { variant?: "outline" | "ghost" })
 function LiveTabs({ active, id }: { active: PatientTab; id: string }) {
   const t = useTranslations("patients.page")
   const tl = useTranslations("patients.page.live.tabs")
-  const tabs = usePatientTabs()
+  // The Medical tab needs records.record.view (PAT-07); the API checks it again.
+  const seesMedical = React.useSyncExternalStore(subscribeSignedIn, () => holdsPermission("records.record.view"), () => false)
+  const tabs = usePatientTabs().filter((k) => k !== "medical" || seesMedical)
   const cls =
     "inline-flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none transition-[color,background-color,box-shadow]"
   return (
@@ -327,7 +329,7 @@ function LiveTabs({ active, id }: { active: PatientTab; id: string }) {
       <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
         {tabs.map((key) => {
           const label = key === "visits" || key === "files" ? tl(key) : t(`tabs.${key}`)
-          if (key !== "overview" && key !== "activity") {
+          if (key !== "overview" && key !== "visits" && key !== "activity" && key !== "files" && key !== "medical") {
             return (
               <Unavailable key={key}>
                 <span aria-disabled="true" className={cn(cls, "pointer-events-none opacity-50")}>

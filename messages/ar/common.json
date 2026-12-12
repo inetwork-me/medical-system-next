@@ -46,7 +46,8 @@
     "hint": "PDF أو JPG أو PNG · بحد أقصى 10 ميجا",
     "progress": "{done} من {total} ميجا",
     "uploaded": "{size} ميجا · انرفع",
-    "failed": "ما انرفع الملف، جرّب مرة ثانية"
+    "failed": "ما انرفع الملف، جرّب مرة ثانية",
+    "ready": "{size} ميجا · جاهز للحفظ"
   },
   "pagination": {
     "showing": "عرض {from}–{to} من {total}"

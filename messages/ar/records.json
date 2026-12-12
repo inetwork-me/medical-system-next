@@ -1299,7 +1299,22 @@
     "addNationality": "أضف الجنسية",
     "openFile": "افتح ملف المريض",
     "copy": "انسخ رقم الزيارة",
-    "copied": "انتسخ رقم الزيارة"
+    "copied": "انتسخ رقم الزيارة",
+    "live": {
+      "loadFailed": "تعذّر تحميل الزيارة",
+      "loadFailedText": "تأكد من اتصالك وحاول مرة ثانية. ما تغيّر شي.",
+      "vitalsTime": "{time}",
+      "printNotLogged": "ما انسجّلت الطباعة",
+      "printNotLoggedText": "نزل ملف PDF بس تعذّر حفظ السجل. حاول الطباعة مرة ثانية.",
+      "activity": {
+        "checkedIn": "سجّل {name} وصول المريض",
+        "checkedInPlain": "سجّل وصول المريض",
+        "vitals": "أخذ {name} العلامات الحيوية",
+        "opened": "فتح {name} الملف",
+        "samples": "سحب {name} العينات",
+        "paid": "استلم {name} الدفع"
+      }
+    }
   },
   "addNationality": {
     "title": "إضافة الجنسية",

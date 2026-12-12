@@ -77,7 +77,10 @@ function useText() {
     doctor: (d: { name_en: string; name_ar: string }) => pick(d.name_en, d.name_ar),
     payer: (key: string | null) => (key && key in PAYERS ? pick(PAYERS[key as Payer].en, PAYERS[key as Payer].ar) : (key ?? "")),
     payerShort: (key: string | null) => (key && key in PAYER_SHORT ? pick(PAYER_SHORT[key as Payer].en, PAYER_SHORT[key as Payer].ar) : (key ?? "")),
-    nationality: (code: string) => (code in NATIONALITIES ? pick(NATIONALITIES[code].en, NATIONALITIES[code].ar) : code),
+    nationality: (code: string) => {
+      const known = NATIONALITIES[code.toUpperCase()]
+      return known ? pick(known.en, known.ar) : code
+    },
   }
 }
 

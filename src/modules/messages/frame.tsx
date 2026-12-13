@@ -26,7 +26,7 @@ export function useTabCounts() {
  * equal full-width buttons. Tabs the role can't open are hidden and show "no access" on their deep links.
  */
 export function MessagesFrame({ tab, actions, children }: { tab: MsgTab; actions?: React.ReactNode; children?: React.ReactNode }) {
-  const allowed = msgTabs(useMsgRole())
+  const allowed = useAllowedTabs()
   const ok = allowed.includes(tab)
   return (
     <PageContainer>
@@ -34,6 +34,16 @@ export function MessagesFrame({ tab, actions, children }: { tab: MsgTab; actions
       {ok ? children : <NoAccess />}
     </PageContainer>
   )
+}
+
+/**
+ * The tabs this user may open. On the API the Mail accounts tab follows the named permission `messages.account.manage` (the admin job);
+ * the demo role of the sample data decides it otherwise.
+ */
+function useAllowedTabs() {
+  const tabs = msgTabs(useMsgRole())
+  const live = useAuthMode() === "api"
+  return live && !holdsPermission("messages.account.manage") ? tabs.filter((x) => x !== "accounts") : tabs
 }
 
 /** Inner page frame (Message, New message, Conversation …): no tabs; the role check still applies. */

@@ -66,9 +66,9 @@ export function AccountsBody({ open }: { open: (d: Dialog) => void }) {
 
 /* ------------------------------------------------------------------ connections */
 
-const capFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+export const capFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-function ConnCard({
+export function ConnCard({
   brand,
   title,
   status,
@@ -311,7 +311,7 @@ function Rules() {
 }
 
 /** "doctors and management" → EN "Doctors and management"; AR "للأطباء والإدارة" (لـ + ال → لل). */
-function useForRoles(lowerList: string) {
+export function useForRoles(lowerList: string) {
   const locale = useLocale()
   if (!lowerList) return ""
   if (locale !== "ar") return lowerList.charAt(0).toUpperCase() + lowerList.slice(1)

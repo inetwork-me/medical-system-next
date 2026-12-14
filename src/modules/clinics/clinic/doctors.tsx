@@ -22,7 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import type { Bi } from "@/lib/mock/bi"
 import { DoctorName } from "@/modules/doctors/link"
 import { doctorHref } from "@/modules/doctors/href"
-import type { Clinic, ClinicDoctor, DoctorTone } from "../data"
+import { clinicName, type Clinic, type ClinicDoctor, type DoctorTone } from "../data"
 import { arFor } from "../parts"
 import { useCanEditClinics, useClinicRooms } from "../rooms-source"
 import { updateClinic, useClinics } from "../store"
@@ -135,7 +135,7 @@ function DoctorsCard({ clinic: c }: { clinic: Clinic }) {
       className="gap-4 p-4 md:p-5"
       action={
         menu ? (
-          <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => setAdding(true)} disabled={loading || failed}>
+          <Button variant="outline" size="sm" className="shrink-0" onClick={() => setAdding(true)} disabled={loading || failed}>
             <Icon name="add" size={16} />
             {t("add")}
           </Button>
@@ -281,10 +281,10 @@ function RowMenu({ d, onRemove }: { d: Row; onRemove: () => void }) {
 type Candidate = { id: string; initials: string; name: Bi; specialty: Bi }
 /** Doctors on the branch's staff who can join a clinic (sample build; design: Dr. Rana Al-Mutlaq · Pediatrics first). */
 const CANDIDATES: Candidate[] = [
-  { id: "RA", initials: "RA", name: { en: "Dr. Rana Al-Mutlaq", ar: "د. رنا المطلق" }, specialty: { en: "Pediatrics", ar: "أطفال" } },
-  { id: "HA", initials: "HA", name: { en: "Dr. Hatem Al-Juhani", ar: "د. حاتم الجهني" }, specialty: { en: "Family medicine", ar: "طب أسرة" } },
-  { id: "SA", initials: "SA", name: { en: "Dr. Sara Al-Otaibi", ar: "د. سارة العتيبي" }, specialty: { en: "General practice", ar: "طب عام" } },
-  { id: "MA", initials: "MA", name: { en: "Dr. Mazen Al-Ahmadi", ar: "د. مازن الأحمدي" }, specialty: { en: "Internal medicine", ar: "باطنية" } },
+  { id: "RA", initials: "RA", name: { en: "Dr. Rana Al-Mutlaq", ar: "د. رنا المطلق" }, specialty: clinicName("peds") },
+  { id: "HA", initials: "HA", name: { en: "Dr. Hatem Al-Juhani", ar: "د. حاتم الجهني" }, specialty: clinicName("fm") },
+  { id: "SA", initials: "SA", name: { en: "Dr. Sara Al-Otaibi", ar: "د. سارة العتيبي" }, specialty: clinicName("fm") },
+  { id: "MA", initials: "MA", name: { en: "Dr. Mazen Al-Ahmadi", ar: "د. مازن الأحمدي" }, specialty: clinicName("internal") },
 ]
 const SAMPLE_HOURS = ["16:00–22:00", "08:00–16:00", "14:00–22:00", "08:00–14:00"]
 const DAY_TEXT: Record<(typeof DAYS)[number], Bi> = {

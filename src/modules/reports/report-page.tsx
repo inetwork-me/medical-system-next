@@ -157,7 +157,7 @@ export function ReportViewer({ report: r }: { report: SavedReport }) {
           </span>
         </div>
       )}
-      <section aria-labelledby="rv-chart" className="flex flex-col gap-4 rounded-xl border bg-card p-5">
+      <section data-flow="rp-report-chart" aria-labelledby="rv-chart" className="flex flex-col gap-4 rounded-xl border bg-card p-5">
         <header className="flex flex-col gap-1">
           <h2 id="rv-chart" className="text-lg font-semibold text-foreground">
             {t("chartTitle", { measure: b(m.name), group: t(`group.${r.groupBy}`) })}
@@ -229,7 +229,7 @@ export function ReportViewer({ report: r }: { report: SavedReport }) {
                     </td>
                     <td className="py-3 pe-4 text-end">
                       {href && (
-                        <Button size="sm" variant="ghost" asChild>
+                        <Button size="sm" variant="outline" asChild>
                           <Link href={href} aria-label={t("openLabel", { group: b(x.label) })}>
                             {t("open")}
                           </Link>

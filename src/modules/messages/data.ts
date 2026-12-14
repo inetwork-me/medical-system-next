@@ -1,4 +1,7 @@
 import type { Bi } from "@/lib/mock/bi"
+import { clinicName } from "@/modules/clinics/data"
+import { dateFormatter } from "@/i18n/dates"
+import { PARTNER_ORGS } from "@/lib/mock/partners"
 import type {
   AuditEvent,
   ChatMessage,
@@ -28,13 +31,26 @@ import type {
  */
 
 const bi = (en: string, ar: string): Bi => ({ en, ar })
+/** v15.2: clinic teams and appointment clinics read the Clinics seed's names. */
+const CARDIO_TEAM = clinicName("cardio")
+/** v13.5.1 · "Accreditation · valid to …" from a stored ISO day, in the main calendar (read on render, so it follows Settings). */
+const validTo = (iso: string): Bi => ({
+  get en() {
+    return `Accreditation · valid to ${dateFormatter("en").monthYear(iso)}`
+  },
+  get ar() {
+    return `الاعتماد · صالح لين ${dateFormatter("ar").monthLong(iso)}`
+  },
+})
+/** "Contract CTR-26-030" / "العقد CTR-26-030" — the number comes from the shared partner record (lib/mock/partners). */
+const contractLabel = (no: string): Bi => bi(`Contract ${no}`, `العقد ${no}`)
 
 /** Messages demo clock: Wednesday 25 Nov 2026 (the design's "today"; mail from 24 Nov reads as yesterday). */
 export const MSG_TODAY = "2026-11-25"
 export const MSG_NOW = `${MSG_TODAY}T11:00`
 
 export const ORG_DOMAIN = "alnoor.sa"
-export const CENTER = bi("Al Noor Medical Center", "مجمع النور الطبي")
+export const CENTER = bi("Al Noor Hospital", "مستشفى النور")
 
 /* ------------------------------------------------------------------ staff */
 
@@ -57,20 +73,20 @@ const HR = bi("HR", "الموارد البشرية")
 export const STAFF: Record<StaffKey, Staff> = {
   khaled: s("khaled", "KM", "Dr. Khaled Mansour", "د. خالد منصور", bi("Head of cardiology", "رئيس القلب"), "doctor", {
     email: "khaled.mansour@alnoor.sa",
-    team: bi("Cardiology", "القلب"),
+    team: CARDIO_TEAM,
     presence: "online",
     recUser: "khaled",
   }),
   sami: s("sami", "SA", "Dr. Sami Al-Otaibi", "د. سامي العتيبي", bi("Cardiologist", "استشاري قلب"), "doctor", {
     email: "sami.otaibi@alnoor.sa",
     availability: bi("In clinic until 14:00", "في العيادة لين 14:00"),
-    team: bi("Cardiology", "القلب"),
+    team: CARDIO_TEAM,
     presence: "online",
     recUser: "sami",
   }),
   lama: s("lama", "LH", "Dr. Lama Al-Harbi", "د. لمى الحربي", bi("Cardiologist", "استشارية قلب"), "doctor", {
     email: "lama.harbi@alnoor.sa",
-    team: bi("Cardiology", "القلب"),
+    team: CARDIO_TEAM,
     female: true,
     presence: "online",
   }),
@@ -95,13 +111,13 @@ export const STAFF: Record<StaffKey, Staff> = {
   }),
   hala: s("hala", "HN", "Dr. Hala Nasser", "د. هالة ناصر", bi("Dermatologist", "استشارية جلدية"), "doctor", {
     email: "hala.nasser@alnoor.sa",
-    team: bi("Dermatology", "الجلدية"),
+    team: clinicName("derma"),
     female: true,
     recUser: "hala",
   }),
-  fawaz: s("fawaz", "FS", "Dr. Fawaz Al-Shehri", "د. فواز الشهري", bi("Cardiology fellow", "زميل القلب"), "doctor", { team: bi("Cardiology", "القلب") }),
+  fawaz: s("fawaz", "FS", "Dr. Fawaz Al-Shehri", "د. فواز الشهري", bi("Cardiology fellow", "زميل القلب"), "doctor", { team: CARDIO_TEAM }),
   huda: s("huda", "HM", "Nurse Huda Al-Mutairi", "الممرضة هدى المطيري", bi("Cardiology nurse", "ممرضة القلب"), "nurse", {
-    team: bi("Cardiology", "القلب"),
+    team: CARDIO_TEAM,
     female: true,
     presence: "online",
   }),
@@ -131,7 +147,7 @@ export const STAFF: Record<StaffKey, Staff> = {
 /** Groups a role rule or a new shared mailbox can grant access to. */
 export type RoleGroup = { id: string; who: Bi; match: (x: Staff) => boolean }
 export const ROLE_GROUPS: RoleGroup[] = [
-  { id: "cardioDoctors", who: bi("Cardiology doctors", "أطباء القلب"), match: (x) => x.role === "doctor" && x.team?.en === "Cardiology" },
+  { id: "cardioDoctors", who: bi(`${CARDIO_TEAM.en} doctors`, `أطباء ${CARDIO_TEAM.ar}`), match: (x) => x.role === "doctor" && x.team?.en === CARDIO_TEAM.en },
   { id: "cardioNurses", who: bi("Cardiology nurses", "ممرضات القلب"), match: (x) => x.role === "nurse" },
   { id: "claims", who: bi("Claims team", "فريق المطالبات"), match: (x) => x.role === "claims" },
   { id: "billing", who: bi("Billing team", "فريق الفواتير"), match: (x) => x.role === "billing" },
@@ -415,7 +431,7 @@ export const THREADS: Thread[] = [
     mailbox: "cardiology",
     folder: "inbox",
     subject: bi("Send-out results ready · 2 patients", "نتائج العينات الخارجية جاهزة · مريضين"),
-    sender: { name: bi("Al Borg Laboratories", "مختبرات البرج"), initials: "AB", tone: "success" },
+    sender: { name: PARTNER_ORGS.alborg.name, initials: PARTNER_ORGS.alborg.initials, tone: "success" },
     snippet: bi("Both are on the portal now.", "الثنتين موجودة في البوابة الحين."),
     partner: "alborg",
     unread: true,
@@ -426,7 +442,7 @@ export const THREADS: Thread[] = [
     messages: [
       {
         id: "m-alborg-1",
-        from: { name: bi("Send-out desk", "مكتب العينات الخارجية"), email: "sendout@alborg.example", org: bi("Al Borg Laboratories", "مختبرات البرج"), partner: "alborg" },
+        from: { name: bi("Send-out desk", "مكتب العينات الخارجية"), email: "sendout@alborg.example", org: PARTNER_ORGS.alborg.name, partner: "alborg" },
         to: [CARDIO],
         at: "2026-11-25T09:15",
         summary: bi("Send-out results ready · 2 patients", "نتائج العينات الخارجية جاهزة · مريضين"),
@@ -516,20 +532,20 @@ export const THREADS: Thread[] = [
     mailbox: "cardiology",
     folder: "inbox",
     subject: bi("Holter recorders due for service", "أجهزة الهولتر عليها صيانة"),
-    sender: { name: bi("Gulf Medical Supplies", "الخليج للمستلزمات الطبية"), initials: "GM", tone: "warning" },
+    sender: { name: PARTNER_ORGS.gulfmed.name, initials: PARTNER_ORGS.gulfmed.initials, tone: "warning" },
     snippet: bi("Two recorders are due on 1 Dec. Can we collect them Sunday?", "جهازين صيانتهم 1 ديسمبر. نقدر ناخذهم الأحد؟"),
     partner: "gulfmed",
     unread: true,
     flagged: true,
     assignee: { to: "khaled", by: "amal", at: "2026-11-21T09:30" },
-    links: [{ kind: "contract", ref: "CTR-26-022", label: bi("Contract CTR-26-022", "العقد CTR-26-022"), sub: bi("Gulf Medical Supplies · service", "الخليج للمستلزمات الطبية · الصيانة"), auto: true }],
+    links: [{ kind: "contract", ref: PARTNER_ORGS.gulfmed.contract, label: contractLabel(PARTNER_ORGS.gulfmed.contract), sub: bi("Gulf Medical Supplies · service", "الخليج للمستلزمات الطبية · الصيانة"), auto: true }],
     status: "waitingUs",
     lastAt: "2026-11-21T09:12",
     files: 0,
     messages: [
       {
         id: "m-gulf-1",
-        from: { name: bi("Omar Haddad", "عمر حداد"), email: "service@gulfmed.example", org: bi("Gulf Medical Supplies", "الخليج للمستلزمات الطبية"), partner: "gulfmed" },
+        from: { name: bi("Omar Haddad", "عمر حداد"), email: "service@gulfmed.example", org: PARTNER_ORGS.gulfmed.name, partner: "gulfmed" },
         to: [CARDIO],
         at: "2026-11-21T09:12",
         summary: bi("Holter recorders due for service", "أجهزة الهولتر عليها صيانة"),
@@ -854,7 +870,7 @@ export const PATIENT_THREADS: PatientThread[] = [
     ],
     appointment: {
       at: "2026-11-26T10:30",
-      clinic: bi("Dermatology", "الجلدية"),
+      clinic: clinicName("derma"),
       doctor: bi("Dr. Hala Nasser", "د. هالة ناصر"),
       status: bi("Asked to move to 12:00", "تبي تغيّره للساعة 12:00"),
       statusTone: "warning",
@@ -888,7 +904,7 @@ export const PATIENT_THREADS: PatientThread[] = [
     channel: "whatsapp",
     language: "ar",
     last: { text: bi("Reminder for 26 Nov", "تذكير بموعد 26 نوفمبر"), at: "2026-11-25T08:00", state: "delivered" },
-    appointment: { at: "2026-11-26T09:00", clinic: bi("Cardiology", "القلب"), doctor: bi("Dr. Sami Al-Otaibi", "د. سامي العتيبي"), status: bi("Reminder delivered · no reply yet", "وصل التذكير · ما رد للحين") },
+    appointment: { at: "2026-11-26T09:00", clinic: CARDIO_TEAM, doctor: bi("Dr. Sami Al-Otaibi", "د. سامي العتيبي"), status: bi("Reminder delivered · no reply yet", "وصل التذكير · ما رد للحين") },
     messages: [
       {
         id: "pm-omar-1",
@@ -911,7 +927,7 @@ export const PATIENT_THREADS: PatientThread[] = [
     channel: "sms",
     language: "ar",
     last: { text: bi("Number not reachable", "الرقم ما يرد"), at: "2026-11-25T08:00", state: "failed" },
-    appointment: { at: "2026-11-26T11:00", clinic: bi("Pediatrics", "الأطفال"), doctor: bi("Dr. Ahmed Zaki", "د. أحمد زكي"), status: bi("Reminder not delivered · call the father", "ما وصل التذكير · كلّم الأب"), statusTone: "warning" },
+    appointment: { at: "2026-11-26T11:00", clinic: clinicName("peds"), doctor: bi("Dr. Ahmed Zaki", "د. أحمد زكي"), status: bi("Reminder not delivered · call the father", "ما وصل التذكير · كلّم الأب"), statusTone: "warning" },
     hint: bi("The SMS gateway couldn't reach 0592330871 · check the number on his file", "بوابة الرسائل ما وصلت للرقم · راجع الرقم في ملفه · 0592330871"),
     needsAction: true,
     messages: [
@@ -936,7 +952,7 @@ export const PATIENT_THREADS: PatientThread[] = [
     channel: "whatsapp",
     language: "en",
     last: { text: bi("Thank you, see you Sunday", "مشكورين، أشوفكم الأحد"), at: "2026-11-24T19:10", state: "replied" },
-    appointment: { at: "2026-11-29T08:00", clinic: bi("Pediatrics", "الأطفال"), doctor: bi("Dr. Ahmed Zaki", "د. أحمد زكي"), status: bi("Confirmed by the patient", "أكدها المريض") },
+    appointment: { at: "2026-11-29T08:00", clinic: clinicName("peds"), doctor: bi("Dr. Ahmed Zaki", "د. أحمد زكي"), status: bi("Confirmed by the patient", "أكدها المريض") },
     messages: [
       {
         id: "pm-lina-1",
@@ -962,7 +978,7 @@ export const PATIENT_THREADS: PatientThread[] = [
     language: "ar",
     last: { text: bi("1", "1"), at: "2026-11-24T18:40", state: "replied" },
     // Replying "1" to a reminder confirms the appointment on its own: nothing left for reception.
-    appointment: { at: "2026-11-26T12:30", clinic: bi("Cardiology", "القلب"), doctor: bi("Dr. Khaled Mansour", "د. خالد منصور"), status: bi("Confirmed by reply 1", "انأكد بالرد 1") },
+    appointment: { at: "2026-11-26T12:30", clinic: CARDIO_TEAM, doctor: bi("Dr. Khaled Mansour", "د. خالد منصور"), status: bi("Confirmed by reply 1", "انأكد بالرد 1") },
     messages: [
       {
         id: "pm-mona-1",
@@ -1041,27 +1057,29 @@ export const PARTNERS: Partner[] = [
     id: "alborg",
     lastAt: "2026-11-25T09:15",
     openCount: 1,
-    initials: "AB",
+    initials: PARTNER_ORGS.alborg.initials,
     tone: "success",
-    name: bi("Al Borg Laboratories", "مختبرات البرج"),
+    name: PARTNER_ORGS.alborg.name,
     type: "lab",
     domains: ["alborg.example"],
     since: 2020,
     mainContact: bi("Send-out desk", "مكتب العينات الخارجية"),
-    linked: bi("Contract CTR-26-018", "العقد CTR-26-018"),
+    linked: contractLabel(PARTNER_ORGS.alborg.contract),
+    contract: PARTNER_ORGS.alborg.contract,
   },
   {
     id: "gulfmed",
     lastAt: "2026-11-24T14:10",
     openCount: 1,
-    initials: "GM",
+    initials: PARTNER_ORGS.gulfmed.initials,
     tone: "warning",
-    name: bi("Gulf Medical Supplies", "الخليج للمستلزمات الطبية"),
+    name: PARTNER_ORGS.gulfmed.name,
     type: "supplier",
     domains: ["gulfmed.example"],
     since: 2022,
     mainContact: bi("Omar Haddad · service", "عمر حداد · الصيانة"),
-    linked: bi("Contract CTR-26-022", "العقد CTR-26-022"),
+    linked: contractLabel(PARTNER_ORGS.gulfmed.contract),
+    contract: PARTNER_ORGS.gulfmed.contract,
   },
   {
     id: "moh",
@@ -1111,7 +1129,7 @@ PARTNERS.push(
   more("medtronic", "MD", "Medtronic Saudi", "مدترونك السعودية", "supplier", "medtronic.example", bi("Cardiac rhythm team", "فريق نظم القلب"), bi("Contract CTR-26-015", "العقد CTR-26-015"), "2026-10-26T13:30"),
   more("tamer", "TG", "Tamer Group", "مجموعة تامر", "supplier", "tamer.example", bi("Pharma orders", "طلبات الأدوية"), bi("Price list 2026", "قائمة أسعار 2026"), "2026-10-12T10:10"),
   more("spimaco", "SP", "SPIMACO", "الدوائية", "supplier", "spimaco.example", bi("Hospital sales", "مبيعات المستشفيات"), bi("Price list 2026", "قائمة أسعار 2026"), "2026-09-19T12:00"),
-  more("cchi", "CH", "Council of Health Insurance", "مجلس الضمان الصحي", "government", "cchi.example", bi("Provider affairs", "شؤون مقدمي الخدمة"), bi("Accreditation · valid to Jun 2027", "الاعتماد · صالح لين يونيو 2027"), "2026-11-02T08:30", { openCount: 1 })
+  more("cchi", "CH", "Council of Health Insurance", "مجلس الضمان الصحي", "government", "cchi.example", bi("Provider affairs", "شؤون مقدمي الخدمة"), validTo("2027-06-30"), "2026-11-02T08:30", { openCount: 1 })
 )
 
 /** Bupa conversations in the mailboxes the design draws (claims@, billing@, reception) and the older ones behind "18 this year". */
@@ -1240,8 +1258,8 @@ export const TEMPLATES: Template[] = [
     audience: "patients",
     channels: ["sms", "whatsapp"],
     text: bi(
-      "Hi {first_name}, Al Noor Medical Center Olaya: maps.app/alnoor-olaya · parking at the back entrance.",
-      "هلا {first_name}، مجمع النور الطبي بالعليا: maps.app/alnoor-olaya · المواقف عند المدخل الخلفي."
+      "Hi {first_name}, Al Noor Hospital Olaya: maps.app/alnoor-olaya · parking at the back entrance.",
+      "هلا {first_name}، مستشفى النور بالعليا: maps.app/alnoor-olaya · المواقف عند المدخل الخلفي."
     ),
     used: 96,
     whatsapp: { state: "approved", on: "2026-09-14" },
@@ -1354,8 +1372,8 @@ export const SIGNATURES: Signature[] = [
     title: bi("Your signature", "توقيعك"),
     sub: bi("khaled.mansour@alnoor.sa", "khaled.mansour@alnoor.sa"),
     lines: {
-      en: ["Dr. Khaled Mansour", "Consultant cardiologist · Head of cardiology", "Al Noor Medical Center · Olaya"],
-      ar: ["د. خالد منصور", "استشاري قلب · رئيس قسم القلب", "مجمع النور الطبي · العليا"],
+      en: ["Dr. Khaled Mansour", "Consultant cardiologist · Head of cardiology", "Al Noor Hospital · Olaya"],
+      ar: ["د. خالد منصور", "استشاري قلب · رئيس قسم القلب", "مستشفى النور · العليا"],
     },
     logo: true,
     onReplies: true,
@@ -1366,7 +1384,7 @@ export const SIGNATURES: Signature[] = [
     owner: "cardiology",
     title: bi("Cardiology clinic team", "فريق عيادة القلب"),
     sub: bi("cardiology@alnoor.sa · you manage it", "cardiology@alnoor.sa · أنت تديره"),
-    lines: { en: ["Cardiology clinic team", "Al Noor Medical Center · 920000000"], ar: ["فريق عيادة القلب", "مجمع النور الطبي · 920000000"] },
+    lines: { en: ["Cardiology clinic team", "Al Noor Hospital · 920000000"], ar: ["فريق عيادة القلب", "مستشفى النور · 920000000"] },
     onReplies: true,
   },
   {

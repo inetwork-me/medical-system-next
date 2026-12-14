@@ -13,13 +13,14 @@ import { EmptyState } from "@/components/ds/states"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { useAuthMode } from "@/components/shell/session"
+import { Truncate } from "@/components/ds/truncate"
 import { Widget } from "@/components/ds/widget"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ClinicPage, useCurrentClinic } from "./clinic/frame"
-import type { Clinic, Room, RoomStatus } from "./data"
+import { floorOfRoom, type Clinic, type Room, type RoomStatus } from "./data"
 import { ClinicsFrame } from "./frame"
 import { clinicHref } from "./href"
 import { updateClinic, useClinics } from "./store"
@@ -62,7 +63,7 @@ export function ClinicRoomsPage() {
         className="gap-4 p-4 md:p-5"
         action={
           !live || canEdit ? (
-            <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => setAdding(true)} disabled={loading || failed}>
+            <Button variant="outline" size="sm" className="shrink-0" onClick={() => setAdding(true)} disabled={loading || failed}>
               <Icon name="add" size={16} />
               {t("add")}
             </Button>
@@ -140,11 +141,10 @@ export function RoomsBoardPage() {
   const clinics = useClinics()
   const src = useRoomsBoard(live)
   const { b } = useClinicText()
-  const name = (c: Clinic) => (t.has(`names.${c.key}` as "names.peds") ? t(`names.${c.key}` as "names.peds") : null)
-  // The sample build reads the Clinics store; on the real session the tiles are the API's (the clinic's own name).
+  // The sample build reads the Clinics store (Home care has no rooms, v13.2: it stays off the board); on the real session the tiles are the API's. v15.2: the clinic's own name.
   const tiles: BoardTile[] = live
     ? src.rooms.map((r) => ({ number: r.number, floor: r.floor, status: BOARD_STATUS[r.status], key: String(r.clinic.id), clinic: b({ en: r.clinic.name_en, ar: r.clinic.name_ar }) }))
-    : clinics.flatMap((c) => c.rooms.map((r) => ({ number: r.number, floor: Number(r.number[0]), status: r.status, key: c.key, clinic: name(c) ?? b(c.short) })))
+    : clinics.filter((c) => c.hasRooms).flatMap((c) => c.rooms.map((r) => ({ number: r.number, floor: floorOfRoom(r.number), status: r.status, key: c.key, clinic: b(c.name) })))
   const floors = [...new Set(tiles.map((x) => x.floor))].sort((x, y) => x - y)
   const loading = live && src.state === "loading"
   const failed = live && src.state === "error"
@@ -162,7 +162,7 @@ export function RoomsBoardPage() {
         {loading ? (
           <div className="flex flex-wrap gap-2" aria-hidden>
             {Array.from({ length: 12 }, (_, i) => (
-              <Skeleton key={i} className="h-16 w-18 rounded-lg @xl/widget:w-24" />
+              <Skeleton key={i} className="h-16 w-24 rounded-lg @xl/widget:w-32" />
             ))}
           </div>
         ) : failed ? (
@@ -175,7 +175,7 @@ export function RoomsBoardPage() {
         ) : (
           floors.map((f) => (
             <section key={f} className="flex flex-col gap-2">
-              <h3 className="text-xs font-medium">{t("floor", { n: f })}</h3>
+              <h3 className="text-xs font-medium">{f === 0 ? t("ground") : t("floor", { n: f })}</h3>
               <ul className="flex flex-wrap gap-2">
                 {tiles
                   .filter((x) => x.floor === f)
@@ -186,12 +186,14 @@ export function RoomsBoardPage() {
                         href={clinicHref(x.key, "rooms")}
                         aria-label={t("open", { n: x.number, clinic: x.clinic, status: tr(`status.${x.status}`) })}
                         className={cn(
-                          "flex w-18 flex-col gap-0.5 rounded-lg p-2.5 outline-none transition-opacity hover:opacity-80 focus-visible:ring-[3px] focus-visible:ring-ring/50 @xl/widget:w-24",
+                          "flex h-full w-24 flex-col gap-0.5 rounded-lg p-2.5 outline-none transition-opacity hover:opacity-80 focus-visible:ring-[3px] focus-visible:ring-ring/50 @xl/widget:w-32",
                           ROOM_TILE[x.status]
                         )}
                       >
                         <span className="text-sm font-medium tabular-nums">{x.number}</span>
-                        <span className="text-xs break-words">{x.clinic}</span>
+                        <Truncate lines={2} className="text-xs">
+                          {x.clinic}
+                        </Truncate>
                       </Link>
                     </li>
                   ))}

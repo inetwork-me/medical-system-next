@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import { clinicName } from "@/modules/clinics/data"
 
 /**
  * Patients module sample data.
@@ -303,10 +304,13 @@ export function filterPatients(list: Patient[], q: PatientQuery, locale: string)
 export type VisitStatus = "completed" | "cancelled" | "inProgress" | "confirmed" | "pending"
 export type PatientVisit = { date: string; service: Bi; status: VisitStatus; amount: number }
 
+/** "Pediatrics & newborns · Dr. Ahmed Zaki" — the clinic's name from the Clinics seed (v15.2). */
+const seen = (clinic: string, en: string, ar: string): Bi => ({ en: `${clinicName(clinic).en} · ${en}`, ar: `${clinicName(clinic).ar} · ${ar}` })
+
 const FAHAD_VISITS: PatientVisit[] = [
-  { date: "2026-10-28", service: { en: "Pediatrics · Dr. Ahmed Zaki", ar: "طب الأطفال · د. أحمد زكي" }, status: "completed", amount: 350 },
-  { date: "2026-10-02", service: { en: "Dental · Dr. Sami Odeh", ar: "الأسنان · د. سامي عودة" }, status: "completed", amount: 520 },
-  { date: "2026-09-15", service: { en: "Pediatrics · Dr. Ahmed Zaki", ar: "طب الأطفال · د. أحمد زكي" }, status: "cancelled", amount: 0 },
+  { date: "2026-10-28", service: seen("peds", "Dr. Ahmed Zaki", "د. أحمد زكي"), status: "completed", amount: 350 },
+  { date: "2026-10-02", service: seen("dental", "Dr. Sami Odeh", "د. سامي عودة"), status: "completed", amount: 520 },
+  { date: "2026-09-15", service: seen("peds", "Dr. Ahmed Zaki", "د. أحمد زكي"), status: "cancelled", amount: 0 },
   { date: "2026-08-21", service: { en: "Lab · CBC, Vitamin D", ar: "التحاليل · CBC، فيتامين د" }, status: "completed", amount: 280 },
 ]
 const SERVICES: Bi[] = [

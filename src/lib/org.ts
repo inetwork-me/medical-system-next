@@ -26,7 +26,7 @@ export type OrgIdentity = {
 }
 
 export const ORG_DEFAULT: OrgIdentity = {
-  name: { en: "Al Noor Medical Center", ar: "مجمع النور الطبي" },
+  name: { en: "Al Noor Hospital", ar: "مستشفى النور" },
   short: { en: "Al Noor", ar: "النور" },
   cr: "1010567890",
   vat: "310123456700003",

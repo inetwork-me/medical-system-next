@@ -113,7 +113,7 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={() => void send()} loading={busy}>{t("invite.send")}</Button>}
+      primary={<Button data-flow="se-inv-send" onClick={() => void send()} loading={busy}>{t("invite.send")}</Button>}
     >
       {limit && (
         <Note tone="destructive" icon="danger">
@@ -126,13 +126,13 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         <Field label={t("invite.name")} required error={tried ? errors.name : undefined}>
-          <Input value={name} onChange={(e) => { setName(e.target.value); setServer((f) => f.filter((x) => x !== "name")) }} placeholder={t("invite.namePh")} autoComplete="off" />
+          <Input data-flow="se-inv-name" value={name} onChange={(e) => { setName(e.target.value); setServer((f) => f.filter((x) => x !== "name")) }} placeholder={t("invite.namePh")} autoComplete="off" />
         </Field>
         <Field label={t("invite.mobile")} required error={tried ? errors.mobile : undefined}>
           {(c) => (
             <div className="relative" dir="ltr">
               <Icon name="call" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input {...c} dir="ltr" inputMode="tel" value={mobile} onChange={(e) => { setMobile(e.target.value); setServer((f) => f.filter((x) => x !== "mobile")) }} placeholder="05XXXXXXXX" className="ps-9 text-start" />
+              <Input {...c} data-flow="se-inv-mobile" dir="ltr" inputMode="tel" value={mobile} onChange={(e) => { setMobile(e.target.value); setServer((f) => f.filter((x) => x !== "mobile")) }} placeholder="05XXXXXXXX" className="ps-9 text-start" />
             </div>
           )}
         </Field>
@@ -141,7 +141,7 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
         {(c) => (
           <div className="relative" dir="ltr">
             <Icon name="sms" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <Input {...c} dir="ltr" type="email" value={email} onChange={(e) => { setEmail(e.target.value); setServer((f) => f.filter((x) => x !== "email")) }} placeholder="name@alnoor.sa" className="ps-9 text-start" />
+            <Input {...c} data-flow="se-inv-email" dir="ltr" type="email" value={email} onChange={(e) => { setEmail(e.target.value); setServer((f) => f.filter((x) => x !== "email")) }} placeholder="name@alnoor.sa" className="ps-9 text-start" />
           </div>
         )}
       </Field>
@@ -149,7 +149,7 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
         <Field label={t("invite.role")} required error={tried ? errors.role : undefined}>
           {(c) => (
             <Select value={role} onValueChange={chooseRole}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="se-inv-role" className="w-full">
                 <SelectValue placeholder={t("invite.pick")} />
               </SelectTrigger>
               <SelectContent>
@@ -165,7 +165,7 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
         <Field label={t("invite.branches")} required error={tried ? errors.branch : undefined}>
           {(c) => (
             <Select value={branch} onValueChange={(v) => { setBranch(v); setServer((f) => f.filter((x) => x !== "branch")) }}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="se-inv-branch" className="w-full">
                 <SelectValue placeholder={t("invite.pick")} />
               </SelectTrigger>
               <SelectContent>
@@ -183,7 +183,7 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
         <Field label={t("invite.clinic")}>
           {(c) => (
             <Select value={clinic} onValueChange={setClinic}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="se-inv-clinic" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

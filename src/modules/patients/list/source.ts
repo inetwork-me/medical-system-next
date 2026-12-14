@@ -191,6 +191,8 @@ export type PatientListSource = {
   pageRows: ListPatient[]
   /** The cards of a phone: the first page and every page loaded with Load more. */
   cards: ListPatient[]
+  /** Ids of every file that matches (the sample build only; the real session has no bulk actions yet). */
+  allIds: string[]
   /** Files that match the chosen chip. */
   total: number
   pageCount: number
@@ -295,6 +297,7 @@ export function usePatientList(query: PatientQuery, page: number, mobile: boolea
       live,
       pageRows: rows.slice((current - 1) * PAGE, current * PAGE),
       cards: rows.slice(0, mobileCount),
+      allIds: rows.map((p) => p.id),
       total: rows.length,
       pageCount,
       current,
@@ -316,6 +319,7 @@ export function usePatientList(query: PatientQuery, page: number, mobile: boolea
     live,
     pageRows: data?.rows ?? [],
     cards,
+    allIds: [],
     total,
     pageCount,
     current: Math.min(page, pageCount),

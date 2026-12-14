@@ -23,7 +23,7 @@ export const BUILDER_SOURCES: SourceId[] = ["appointments", "visits", "invoices"
 export const SOURCE_MEASURES: Record<SourceId, MeasureId[]> = {
   appointments: ["noShowRate", "missedVisits", "revenueMissed", "roomsInUse"],
   visits: ["visits", "newPatients", "avgWait", "avgVisit", "notesOnTime", "returns30", "visitsPerDoctor", "rating"],
-  invoices: ["revenue"],
+  invoices: ["revenue", "collections", "collectedByStaff", "refunds", "discountsGiven", "receiptChanges"],
   claims: ["claimRejections"],
   lab: ["labTurnaround"],
   prescriptions: ["antibiotics"],
@@ -33,7 +33,7 @@ export const SOURCE_MEASURES: Record<SourceId, MeasureId[]> = {
 export const SOURCE_GROUPS: Record<SourceId, GroupBy[]> = {
   appointments: ["clinic", "doctor", "hour"],
   visits: ["clinic", "doctor", "hour", "insurer"],
-  invoices: ["clinic", "insurer", "user", "doctor"],
+  invoices: ["clinic", "insurer", "user", "doctor", "method", "kind"],
   claims: ["insurer", "clinic", "doctor"],
   lab: ["test", "clinic", "doctor"],
   prescriptions: ["doctor", "clinic"],
@@ -117,6 +117,19 @@ const USERS: { id: string; name: Bi }[] = [
   { id: "huda", name: bi("Huda Al-Shehri", "هدى الشهري") },
 ]
 
+/** v12.1 finance groupings: payment method, and cancelled / reprinted receipts. */
+const METHODS: { id: string; name: Bi }[] = [
+  { id: "mada", name: bi("mada", "مدى") },
+  { id: "cash", name: bi("Cash", "كاش") },
+  { id: "cards", name: bi("Cards and Apple Pay", "البطاقات وأبل باي") },
+  { id: "transfer", name: bi("Bank transfer", "تحويل بنكي") },
+]
+const KINDS: { id: string; name: Bi }[] = [
+  { id: "cancelled", name: bi("Receipts cancelled", "إيصالات ملغاة") },
+  { id: "cancelAsked", name: bi("Cancellations waiting", "إلغاء ينتظر الموافقة") },
+  { id: "reprinted", name: bi("Copies printed", "نسخ مطبوعة") },
+]
+
 /** The groups of a dimension, as the filters narrow them. */
 export function groupsOf(g: GroupBy, f: ReportFilters, source: SourceId): { key: string; label: Bi }[] {
   switch (g) {
@@ -132,6 +145,10 @@ export function groupsOf(g: GroupBy, f: ReportFilters, source: SourceId): { key:
       return TESTS.map((x) => ({ key: x.id, label: x.name }))
     case "user":
       return USERS.map((x) => ({ key: x.id, label: x.name }))
+    case "method":
+      return METHODS.map((x) => ({ key: x.id, label: x.name }))
+    case "kind":
+      return KINDS.map((x) => ({ key: x.id, label: x.name }))
   }
 }
 
@@ -155,6 +172,11 @@ const TYPICAL: Record<MeasureId, [number, number]> = {
   returns30: [6, 3],
   visitsPerDoctor: [18, 6],
   antibiotics: [14, 6],
+  refunds: [3_000, 1_500],
+  collections: [60_000, 25_000],
+  collectedByStaff: [9_000, 5_000],
+  discountsGiven: [3_500, 1_500],
+  receiptChanges: [20, 10],
 }
 
 /** Stable pseudo-random 0–1 from a string (the same settings always preview the same numbers). */

@@ -2,10 +2,7 @@
 name: CI
 
 on:
-  pull_request:
-    branches: [dev, stg, main]
-  push:
-    branches: [dev, stg, main]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}

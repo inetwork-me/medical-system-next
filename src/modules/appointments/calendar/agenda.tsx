@@ -129,7 +129,7 @@ export function Agenda({
         <>
           {done.length > 0 && !earlier && (
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               className="w-fit self-center text-muted-foreground"
               onClick={() => setEarlier(true)}

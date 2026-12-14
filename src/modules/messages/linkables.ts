@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import { dateFormatter } from "@/i18n/dates"
 import { CLAIMS, CONTRACTS, INSURERS, INVOICES } from "@/modules/billing/data"
 import { ENCOUNTERS, PATIENTS, REQUESTS } from "@/modules/records/data"
 import type { LinkKind, RecordLink } from "./types"
@@ -13,10 +14,8 @@ const bi = (en: string, ar: string): Bi => ({ en, ar })
 type Pt = { name: Bi; mrn: string; sex: "m" | "f" }
 const pts = PATIENTS as unknown as Record<string, Pt>
 const insurer = (id: string) => INSURERS.find((i) => i.id === id)
-const dm = (iso: string) => {
-  const d = new Date(`${iso.slice(0, 10)}T12:00`)
-  return bi(`${d.getDate()} ${d.toLocaleString("en-GB", { month: "short" })}`, `${d.getDate()} ${new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { month: "long" }).format(d)}`)
-}
+/** "8 Jumada II" / «8 جمادى الآخرة» (or "18 Nov" when the main calendar is Gregorian). */
+const dm = (iso: string) => bi(dateFormatter("en").dayMonth(iso), dateFormatter("ar").dayMonth(iso))
 
 export type Linkable = RecordLink & { icon: string; search: string; patientName?: Bi }
 

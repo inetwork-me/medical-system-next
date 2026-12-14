@@ -26,12 +26,12 @@ export const VISITS_A_DAY = [412, 455, 438, 470, 401, 449, 476, 463, 480, 304]
 
 export type ClinicRow = { clinic: string; visits: number; noShow: number; wait: number; rooms: number; color: string }
 export const CLINIC_ROWS: ClinicRow[] = [
-  { clinic: "pediatrics", visits: 1920, noShow: 7.2, wait: 14, rooms: 88, color: "var(--chart-1)" },
+  { clinic: "peds", visits: 1920, noShow: 7.2, wait: 14, rooms: 88, color: "var(--chart-1)" },
   { clinic: "dental", visits: 1480, noShow: 13.6, wait: 11, rooms: 79, color: "var(--chart-2)" },
-  { clinic: "cardiology", visits: 1210, noShow: 8.1, wait: 22, rooms: 91, color: "var(--chart-3)" },
+  { clinic: "cardio", visits: 1210, noShow: 8.1, wait: 22, rooms: 91, color: "var(--chart-3)" },
   { clinic: "eyes", visits: 1040, noShow: 9.4, wait: 17, rooms: 74, color: "var(--chart-4)" },
-  { clinic: "dermatology", visits: 980, noShow: 10.9, wait: 15, rooms: 69, color: "var(--chart-5)" },
-  { clinic: "family", visits: 1782, noShow: 8.8, wait: 19, rooms: 93, color: "var(--chart-1)" },
+  { clinic: "derma", visits: 980, noShow: 10.9, wait: 15, rooms: 69, color: "var(--chart-5)" },
+  { clinic: "internal", visits: 1782, noShow: 8.8, wait: 19, rooms: 93, color: "var(--chart-1)" },
 ]
 
 export const OPS_KPIS = {
@@ -118,11 +118,11 @@ export const CLIN_KPIS = {
 /** `doctorKey` = the Doctors module's key, when that doctor exists there (the row opens the doctor's page). */
 export type DoctorRow = { id: string; initials: string; name: Bi; clinic: string; visits: number; avgVisit: number; notesOnTime: number; rating: number; doctorKey?: string }
 export const DOCTOR_ROWS: DoctorRow[] = [
-  { id: "zaki", initials: "AZ", name: bi("Dr. Ahmed Zaki", "د. أحمد زكي"), clinic: "pediatrics", visits: 402, avgVisit: 12, notesOnTime: 98, rating: 4.8, doctorKey: "zaki" },
-  { id: "hala", initials: "HN", name: bi("Dr. Hala Nasser", "د. هالة ناصر"), clinic: "dermatology", visits: 318, avgVisit: 15, notesOnTime: 96, rating: 4.7 },
-  { id: "khaled", initials: "KM", name: bi("Dr. Khaled Mansour", "د. خالد منصور"), clinic: "cardiology", visits: 286, avgVisit: 19, notesOnTime: 91, rating: 4.6, doctorKey: "mansour" },
-  { id: "sami", initials: "SO", name: bi("Dr. Sami Al-Otaibi", "د. سامي العتيبي"), clinic: "cardiology", visits: 241, avgVisit: 21, notesOnTime: 84, rating: 4.4 },
-  { id: "lama", initials: "LS", name: bi("Dr. Lama Al-Saud", "د. لمى آل سعود"), clinic: "pediatrics", visits: 377, avgVisit: 13, notesOnTime: 97, rating: 4.9, doctorKey: "saud" },
+  { id: "zaki", initials: "AZ", name: bi("Dr. Ahmed Zaki", "د. أحمد زكي"), clinic: "peds", visits: 402, avgVisit: 12, notesOnTime: 98, rating: 4.8, doctorKey: "zaki" },
+  { id: "hala", initials: "HN", name: bi("Dr. Hala Nasser", "د. هالة ناصر"), clinic: "derma", visits: 318, avgVisit: 15, notesOnTime: 96, rating: 4.7 },
+  { id: "khaled", initials: "KM", name: bi("Dr. Khaled Mansour", "د. خالد منصور"), clinic: "cardio", visits: 286, avgVisit: 19, notesOnTime: 91, rating: 4.6, doctorKey: "mansour" },
+  { id: "sami", initials: "SO", name: bi("Dr. Sami Al-Otaibi", "د. سامي العتيبي"), clinic: "cardio", visits: 241, avgVisit: 21, notesOnTime: 84, rating: 4.4 },
+  { id: "lama", initials: "LS", name: bi("Dr. Lama Al-Saud", "د. لمى آل سعود"), clinic: "peds", visits: 377, avgVisit: 13, notesOnTime: 97, rating: 4.9, doctorKey: "saud" },
   { id: "reem", initials: "RA", name: bi("Dr. Reem Al-Otaibi", "د. ريم العتيبي"), clinic: "eyes", visits: 295, avgVisit: 16, notesOnTime: 93, rating: 4.7, doctorKey: "otaibi" },
 ]
 

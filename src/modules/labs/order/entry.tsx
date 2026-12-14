@@ -202,7 +202,7 @@ export function useResultEntry({
           )}
         </div>
         {canEdit && imported > 0 && (
-          <Button variant="ghost" size="sm" onClick={importValues}>
+          <Button variant="outline" size="sm" onClick={importValues}>
             <Icon name="import" size={24} />
             {t("import")}
           </Button>

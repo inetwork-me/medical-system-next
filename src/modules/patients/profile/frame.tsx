@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/ds/states"
 import { PageContainer } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import type { Patient } from "../data"
 import { BanDialog, ArchiveDialog } from "../list/row-actions"
 import { toggleTag, usePatientsStore } from "../store"
@@ -111,15 +112,17 @@ function HeadingActions({ patient }: { patient: Patient }) {
   const t = useTranslations("patients.page")
   return (
     <div className="hidden items-center gap-2 md:flex">
-      <Button variant="outline" asChild>
-        <Link href={patientHref(patient.id, "edit")}>
-          <Icon name="edit-2" size={20} />
-          {t("edit")}
-        </Link>
-      </Button>
-      <IfModule id="appointments">
-        <BookButton label={t("book")} />
-      </IfModule>
+      <ButtonGroup>
+        <Button variant="outline" asChild>
+          <Link href={patientHref(patient.id, "edit")}>
+            <Icon name="edit-2" size={20} />
+            {t("edit")}
+          </Link>
+        </Button>
+        <IfModule id="appointments">
+          <BookButton label={t("book")} />
+        </IfModule>
+      </ButtonGroup>
       <MoreActions patient={patient} />
     </div>
   )
@@ -230,6 +233,7 @@ function PatientTabs({ active, id, counts }: { active: PatientTab; id: string; c
           return (
             <Link
               key={key}
+              data-flow={`pt-ptab-${key}`}
               ref={on ? activeRef : undefined}
               href={patientHref(id, key === "overview" ? undefined : key)}
               aria-current={on ? "page" : undefined}

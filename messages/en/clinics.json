@@ -6,7 +6,9 @@
   "status": {
     "open": "Open · until {time}",
     "busy": "Busy · long wait",
-    "paused": "Paused · back {date}"
+    "paused": "Paused · back {date}",
+    "openVisits": "Open · visits {from}–{to}",
+    "open24": "Open · 24 hours"
   },
   "statusShort": {
     "open": "Open",
@@ -19,7 +21,14 @@
     "seenToday": "Seen today",
     "waiting": "Waiting",
     "avgWait": "Avg wait",
-    "doctors": "Doctors"
+    "doctors": "Doctors",
+    "therapists": "Therapists",
+    "dietitians": "Dietitians",
+    "practitioners": "Practitioners",
+    "visitsToday": "Visits today",
+    "onTheWay": "On the way",
+    "leftToday": "Left today",
+    "staff": "Staff"
   },
   "kpi": {
     "clinics": "Clinics",
@@ -48,7 +57,8 @@
   "clearFilters": "Clear filters",
   "menu": {
     "open": "Open clinic",
-    "settings": "Clinic settings"
+    "settings": "Clinic settings",
+    "physio": "Open Physiotherapy"
   },
   "exported": "Clinics list exported",
   "exportedText": "{file} is in your downloads.",
@@ -71,7 +81,8 @@
       "schedule": "Schedule",
       "services": "Services & prices",
       "rooms": "Rooms",
-      "settings": "Settings"
+      "settings": "Settings",
+      "staff": "Staff · {n}"
     },
     "tabsLabel": "Clinic sections",
     "edit": "Edit",
@@ -94,7 +105,9 @@
     "online": "Online booking on",
     "onlineOff": "Online booking off",
     "agesFrom": "Ages {from}+",
-    "roomsNa": "Rooms · Not available yet"
+    "roomsNa": "Rooms · Not available yet",
+    "nabdiOn": "Nabdi on",
+    "staff": "{n} staff"
   },
   "flow": {
     "title": "Patients by hour",
@@ -118,7 +131,8 @@
     "title": "Doctors on duty",
     "text": "{on} of {all} today",
     "empty": "No doctors on duty today",
-    "textNa": "Not available yet · {all, plural, one {# doctor} other {# doctors}}"
+    "textNa": "Not available yet · {all, plural, one {# doctor} other {# doctors}}",
+    "titleStaff": "Staff on duty"
   },
   "queue": {
     "title": "Next in line",
@@ -227,6 +241,9 @@
     "aheadValue": "{n} days ahead",
     "minutes": "{n} min",
     "online": "Online booking",
+    "nabdi": "Book through Nabdi",
+    "nabdiText": "Patients find and book this clinic on Nabdi",
+    "nabdiNeedsSpecialty": "Pick a Nabdi specialty to list this clinic on Nabdi",
     "onlineText": "Patients book from the app and WhatsApp",
     "walkIns": "Walk-ins",
     "walkInsText": "Up to {n, plural, one {# extra patient} other {# extra patients}} per hour",
@@ -366,19 +383,9 @@
     "title": "Rooms board",
     "text": "Live · updates every minute",
     "floor": "Floor {n}",
+    "ground": "Ground floor",
     "legend": "Legend",
-    "open": "Room {n} · {clinic} · {status}",
-    "names": {
-      "peds": "Pediatrics",
-      "dental": "Dental",
-      "eyes": "Ophthalmology",
-      "cardio": "Cardiology",
-      "internal": "Internal",
-      "derma": "Dermatology",
-      "ortho": "Orthopedics",
-      "obgyn": "OB/GYN",
-      "ent": "ENT"
-    }
+    "open": "Room {n} · {clinic} · {status}"
   },
   "addRoom": {
     "title": "Add room",
@@ -412,8 +419,8 @@
     "basicsText": "Name and specialty shown to patients",
     "nameEn": "Clinic name (English)",
     "nameAr": "Clinic name (Arabic)",
-    "nameEnPh": "e.g. Cardiology",
-    "nameArPh": "e.g. القلب",
+    "nameEnPh": "e.g. Family medicine",
+    "nameArPh": "e.g. طب الأسرة",
     "specialty": "Specialty",
     "specialtyPh": "Choose specialty",
     "head": "Head of clinic",
@@ -456,7 +463,23 @@
     "extInvalid": "Use 4 digits",
     "saveFailed": "The changes could not be saved. Try again.",
     "branchFixed": "The branch of a clinic cannot be changed here",
-    "noEdit": "You need the right to edit clinics to save changes"
+    "noEdit": "You need the right to edit clinics to save changes",
+    "basicsTextNabdi": "Name and specialty, from the same list as Nabdi",
+    "nabdiSpecialty": "Nabdi specialty",
+    "nabdiSpecialtyPh": "Choose from Nabdi's list",
+    "nabdiSearch": "Search Nabdi specialties",
+    "specialtySearch": "Search specialties",
+    "nabdiEmpty": "No specialty matches that.",
+    "nabdiGroup": "{name} · {n}",
+    "notOnNabdi": "Not on Nabdi",
+    "other": "Other",
+    "notOnNabdiHint": "Booked in the system only, e.g. Orthopedics",
+    "nabdiNote": "Same list as Nabdi, so this clinic shows up there under the right specialty.",
+    "nabdi": "Book through Nabdi",
+    "nabdiText": "Patients find and book this clinic on Nabdi",
+    "nabdiNeedsSpecialty": "Pick a Nabdi specialty to list this clinic on Nabdi",
+    "home": "Offers home visits",
+    "homeText": "Booking shows Home visit for this clinic when Home visits is on for the branch"
   },
   "pause": {
     "title": "Pause {clinic}?",
@@ -570,5 +593,159 @@
   "loading": "Loading clinics",
   "loadFailed": "Clinics could not be loaded",
   "loadFailedText": "Check your connection and try again.",
-  "exportFailed": "The clinics list could not be exported"
+  "exportFailed": "The clinics list could not be exported",
+  "placeGround": "Ground floor · Wing {wing}",
+  "placeHome": "{place} · home visits too",
+  "homeArea": "Home visits · up to {km} km",
+  "homeVisits": {
+    "title": "Today's visits",
+    "text": "{done} of {all} done · {left} left",
+    "all": "All appointments",
+    "empty": "No home visits today",
+    "status": {
+      "booked": "Booked",
+      "onTheWay": "On the way",
+      "arrived": "Arrived",
+      "completed": "Done",
+      "notHome": "Not home"
+    }
+  },
+  "flows": {
+    "add": {
+      "title": "Add a clinic",
+      "summary": "Create a clinic from the Nabdi specialty list, set where it is and how it takes bookings.",
+      "role": "Admin",
+      "done": "The clinic is created and shows as setting up. It opens for booking once its checklist is done: hours, services and a doctor.",
+      "steps": {
+        "open": {
+          "title": "Add clinic",
+          "text": "Press Add clinic."
+        },
+        "specialty": {
+          "title": "Nabdi specialty",
+          "text": "Pick the specialty from the Nabdi list. Both names fill in for you."
+        },
+        "names": {
+          "title": "Names",
+          "text": "Check the English and Arabic names and edit them if you like, then press Next."
+        },
+        "head": {
+          "title": "Head of clinic",
+          "text": "Pick the doctor who heads it."
+        },
+        "branch": {
+          "title": "Branch",
+          "text": "Pick the branch, or press Next."
+        },
+        "place": {
+          "title": "Floor & wing",
+          "text": "Where patients find it, like Floor 2 · East wing. Press Next."
+        },
+        "ext": {
+          "title": "Extension",
+          "text": "A 4-digit phone extension. Press Next to skip it."
+        },
+        "booking": {
+          "title": "Booking",
+          "text": "Choose how patients book: online, through Nabdi and walk-ins. Press Next."
+        },
+        "checklist": {
+          "title": "Before you open it",
+          "text": "The steps left before the clinic takes bookings. Press Next."
+        },
+        "create": {
+          "title": "Create",
+          "text": "Press Create clinic."
+        },
+        "result": {
+          "title": "Next steps",
+          "text": "You're on the new clinic. Each open step links to the tab where you finish it."
+        }
+      }
+    },
+    "prices": {
+      "title": "Change service prices",
+      "summary": "Open a clinic's Services & prices and set new cash and insurer prices from a date.",
+      "role": "Finance",
+      "done": "The new prices are saved. If they start later, the row shows New prices from that date and bookings until then keep the old price; from today, they apply now.",
+      "steps": {
+        "open": {
+          "title": "Open a clinic",
+          "text": "Press a clinic's name."
+        },
+        "services": {
+          "title": "Services & prices",
+          "text": "Open the Services & prices tab."
+        },
+        "edit": {
+          "title": "Edit price",
+          "text": "Press the pencil on the service to change."
+        },
+        "cash": {
+          "title": "Cash price",
+          "text": "Type the new Cash (SAR) price."
+        },
+        "insurers": {
+          "title": "Insurer prices",
+          "text": "Bupa, Tawuniya and MedGulf each have their own price. Change any that need it, then press Next."
+        },
+        "from": {
+          "title": "Applies from",
+          "text": "The first of next month is set. Keep it, or pick today to change prices now. Press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save prices."
+        },
+        "result": {
+          "title": "Saved",
+          "text": "Here's the service with its prices. A later start shows as New prices from that date."
+        }
+      }
+    },
+    "pause": {
+      "title": "Pause a clinic",
+      "summary": "Close a clinic for some days, decide what happens to its bookings and tell the patients.",
+      "role": "Admin",
+      "done": "The clinic is paused for those days: no new bookings, its bookings moved the way you chose, and patients got an SMS. Resume clinic brings it back early.",
+      "steps": {
+        "open": {
+          "title": "Open a clinic",
+          "text": "Press a clinic's name."
+        },
+        "settings": {
+          "title": "Settings",
+          "text": "Open the Settings tab."
+        },
+        "pause": {
+          "title": "Pause clinic",
+          "text": "Under Pause or archive, press Pause clinic."
+        },
+        "from": {
+          "title": "From",
+          "text": "The first day it's closed. Change it, or press Next."
+        },
+        "until": {
+          "title": "Until",
+          "text": "The last day it's closed. The warning shows how many bookings fall in those days. Press Next."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "Pick the reason, or press Next."
+        },
+        "bookings": {
+          "title": "The bookings",
+          "text": "Move them to the next open days or to another clinic, or cancel them with an SMS. Press Next."
+        },
+        "confirm": {
+          "title": "Pause it",
+          "text": "Leave Text patients about the change ticked, then press Pause clinic."
+        },
+        "result": {
+          "title": "Paused",
+          "text": "The clinic is paused, and Resume clinic is here if you need it back early."
+        }
+      }
+    }
+  }
 }

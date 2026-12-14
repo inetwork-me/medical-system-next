@@ -25,7 +25,7 @@ export function visibleModules(): ModuleDef[] {
 /** Enabled tabs of a module ("patients.payments" can be hidden per branch). */
 export function moduleTabs(m: ModuleDef): ModuleTab[] {
   const hidden = branchConfig().hiddenTabs
-  return (m.tabs ?? []).filter((t) => !hidden.includes(`${m.id}.${t.key}`))
+  return (m.tabs ?? []).filter((t) => !hidden.includes(`${m.id}.${t.key}`) && (!t.needs || isModuleEnabled(t.needs)))
 }
 
 /** Where a module's nav item goes: its home tab, or the first tab left on when the home tab is off for the branch. */
@@ -37,7 +37,8 @@ export function moduleHome(m: ModuleDef): string {
 
 /** Is a module tab or record tab ("patients.eyes") on for the active branch? Off with its module, too. */
 export function isTabEnabled(id: ModuleId, key: string) {
-  return isModuleEnabled(id) && !branchConfig().hiddenTabs.includes(`${id}.${key}`)
+  const needs = MODULES.find((m) => m.id === id)?.tabs?.find((t) => t.key === key)?.needs
+  return isModuleEnabled(id) && !branchConfig().hiddenTabs.includes(`${id}.${key}`) && (!needs || isModuleEnabled(needs))
 }
 
 /** Renders children only when that tab is on — wrap every button that opens a specialty tab or workspace. */
@@ -77,7 +78,13 @@ export function activeTab(m: ModuleDef, pathname: string): ModuleTab | undefined
 export function fallbackHref(id: ModuleId): string | undefined {
   const f = MODULE_FALLBACKS[id]
   if (!f.href || !f.via) return undefined
-  return isModuleEnabled(f.via) && can(f.via, "view") ? f.href : undefined
+  if (!isModuleEnabled(f.via) || !can(f.via, "view")) return undefined
+  // The fallback may be one tab of that module (Pharmacy → Sales › Pharmacy): if the branch hides that tab, go to the
+  // module's own home instead of a page that isn't there.
+  const via = MODULES.find((m) => m.id === f.via)
+  const tab = via?.tabs?.find((t) => t.href === f.href)
+  if (via && tab && !isTabEnabled(f.via, tab.key)) return via.href
+  return f.href
 }
 
 /** The module tab a path belongs to, even when that tab is off for the branch (for the "not here" page). */

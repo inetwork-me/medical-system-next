@@ -10,7 +10,14 @@
     "recordsShort": "Records",
     "lab": "Lab",
     "labShort": "Lab",
+    "imaging": "Imaging",
+    "physiotherapy": "Physiotherapy",
+    "homeCare": "Home care",
     "billing": "Billing",
+    "sales": "Sales",
+    "pharmacy": "Pharmacy",
+    "treasury": "Treasury",
+    "stock": "Stock",
     "reports": "Reports",
     "messages": "Messages",
     "settings": "Settings",
@@ -56,12 +63,69 @@
       "catalog": "Test catalog",
       "reports": "Reports"
     },
+    "imaging": {
+      "worklist": "Worklist",
+      "scanners": "Scanners",
+      "reading": "Reading",
+      "catalog": "Exam catalog",
+      "reports": "Reports"
+    },
+    "physiotherapy": {
+      "today": "Today",
+      "therapists": "Therapists",
+      "plans": "Plans of care",
+      "exercises": "Exercises",
+      "foodplans": "Food plans",
+      "reports": "Reports"
+    },
+    "homeCare": {
+      "map": "Live map",
+      "ambulances": "Ambulances",
+      "requests": "Requests",
+      "history": "History"
+    },
     "billing": {
       "overview": "Overview",
       "invoices": "Invoices",
       "claims": "Claims",
       "insurers": "Insurers",
       "contracts": "Contracts"
+    },
+    "sales": {
+      "overview": "Overview",
+      "counter": "Counter",
+      "pharmacy": "Pharmacy",
+      "orders": "Orders",
+      "subscriptions": "Subscriptions",
+      "accounts": "Business accounts",
+      "offers": "Offers and loyalty"
+    },
+    "pharmacy": {
+      "counter": "Counter",
+      "products": "Products",
+      "batches": "Batches & expiry",
+      "pnl": "Profit & loss",
+      "suppliers": "Suppliers"
+    },
+    "treasury": {
+      "overview": "Overview",
+      "shifts": "Shifts",
+      "vouchers": "Vouchers",
+      "deposits": "Deposits",
+      "custody": "Custody",
+      "reconciliation": "Reconciliation",
+      "requests": "Requests",
+      "ledger": "Ledger",
+      "reports": "Reports"
+    },
+    "stock": {
+      "overview": "Overview",
+      "products": "Products",
+      "batches": "Batches and expiry",
+      "transfers": "Transfers",
+      "counts": "Counts",
+      "purchasing": "Purchasing",
+      "suppliers": "Suppliers"
     },
     "records": {
       "overview": "Overview",
@@ -117,7 +181,8 @@
   },
   "more": {
     "title": "More",
-    "language": "Language"
+    "language": "Language",
+    "labTile": "Lab results"
   },
   "placeholder": {
     "title": "{module} is on the way",
@@ -144,7 +209,14 @@
     "doctors": "This branch lists its doctors under Clinics: open a clinic to see its doctors.",
     "clinics": "This branch lists its clinics through Doctors: each doctor shows the clinic they work in.",
     "lab": "This branch sends lab orders to Al Borg. Results come back to each patient's file.",
+    "imaging": "This branch sends scans to a partner centre. Reports come back to each patient's file.",
+    "physiotherapy": "This branch refers patients to a partner rehab centre. Old progress reports stay on each patient's file.",
+    "homeCare": "This branch has no ambulances. Home visits are booked in Appointments and done by the home-visit staff.",
     "billing": "The main branch issues this branch's invoices and claims.",
+    "sales": "This branch doesn't sell. Stock still works for clinic supplies.",
+    "pharmacy": "This branch has no pharmacy desk. Medicines are dispensed from Sales › Pharmacy where it's on.",
+    "treasury": "This branch doesn't handle cash. Payments are still recorded in Billing and Sales.",
+    "stock": "This branch gets its supplies from the main branch.",
     "records": "Notes and documents stay on each patient's file.",
     "reports": "This branch's reports come from the main branch.",
     "messages": "This branch reaches patients by phone and SMS."

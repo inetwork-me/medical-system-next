@@ -60,14 +60,11 @@ function useSegmentTab(): ClinicTab {
   return (CLINIC_TABS as readonly string[]).includes(seg ?? "") ? (seg as ClinicTab) : "overview"
 }
 
-/** Appointments doctor ids for the clinic heads that Appointments knows (Book visit preselects them). */
-const APPT_DOCTOR: Record<string, string> = { peds: "az", dental: "so", cardio: "km", ortho: "hf" }
-
-/** Book visit → Appointments · New appointment (hidden when Appointments is off for the branch). */
+/** Book visit → Appointments · New appointment with this clinic chosen (v13.2: every clinic is bookable). */
 export function bookVisitHref(c: Clinic) {
-  // On the real session the head of clinic is the doctor's id; in the sample build it is one of the Appointments sample doctors.
-  const d = c.live ? (c.live.headId === null ? undefined : String(c.live.headId)) : APPT_DOCTOR[c.key]
-  return d ? `/appointments/new?doctor=${d}` : "/appointments/new"
+  // On the real session the head of clinic is the doctor's id; in the sample build the clinic itself is chosen.
+  if (c.live) return c.live.headId === null ? "/appointments/new" : `/appointments/new?doctor=${c.live.headId}`
+  return `/appointments/new?clinic=${encodeURIComponent(c.key)}`
 }
 
 /**
@@ -178,21 +175,16 @@ export function ClinicPage({ actions, className, children }: { actions?: React.R
   )
 }
 
-/** Overview actions: Edit (→ Settings) · Book visit (→ Appointments, only when that module is on). */
+/**
+ * Overview actions: Book visit (→ Appointments, only when that module is on) · Edit (→ Settings). Passed to the header
+ * as one component, so it lists its buttons primary FIRST (the group lays them out primary-rightmost).
+ */
 export function OverviewActions() {
   const t = useTranslations("clinics.page")
   const c = useCurrentClinic()
   const canEdit = useCanEditClinics()
   return (
     <>
-      {c.live && !canEdit ? null : (
-        <Button variant="outline" asChild>
-          <Link href={clinicHref(c.key, "settings")}>
-            <Icon name="edit-2" size={24} />
-            {t("edit")}
-          </Link>
-        </Button>
-      )}
       <IfModule id="appointments">
         <Button asChild className={cn(isSettingUp(c) && "hidden")}>
           <Link href={bookVisitHref(c)}>
@@ -201,6 +193,14 @@ export function OverviewActions() {
           </Link>
         </Button>
       </IfModule>
+      {c.live && !canEdit ? null : (
+        <Button variant="outline" asChild>
+          <Link href={clinicHref(c.key, "settings")}>
+            <Icon name="edit-2" size={24} />
+            {t("edit")}
+          </Link>
+        </Button>
+      )}
     </>
   )
 }
@@ -254,9 +254,10 @@ function ClinicTabs({ active, clinic }: { active: ClinicTab; clinic: Clinic }) {
   return (
     <nav ref={navRef} aria-label={t("tabsLabel")} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
       <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
-        {CLINIC_TABS.map((key) => {
+        {/* v13.2: Home care has no rooms (no Rooms tab); its Doctors tab is "Staff". */}
+        {CLINIC_TABS.filter((key) => key !== "rooms" || clinic.hasRooms).map((key) => {
           const on = key === active
-          const label = key === "doctors" ? t("tabs.doctors", { n: clinic.live ? doctorCount : clinic.doctors.length }) : t(`tabs.${key}`)
+          const label = key === "doctors" ? t(clinic.kind === "homecare" ? "tabs.staff" : "tabs.doctors", { n: clinic.live ? doctorCount : clinic.doctors.length }) : t(`tabs.${key}`)
           // On the real session only some tabs are on the API: the others stay visible, switched off and labelled (D49).
           if (clinic.live && !LIVE_TABS.includes(key) && !on) {
             return (
@@ -270,6 +271,7 @@ function ClinicTabs({ active, clinic }: { active: ClinicTab; clinic: Clinic }) {
           return (
             <Link
               key={key}
+              data-flow={`cl-ctab-${key}`}
               ref={on ? activeRef : undefined}
               href={clinicHref(clinic.key, key)}
               aria-current={on ? "page" : undefined}

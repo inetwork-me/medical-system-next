@@ -156,7 +156,7 @@ function MiniMonth({
     <section className={cn(card, "gap-2.5")} aria-label={t("miniCalendar")}>
       <header className="flex items-center gap-1.5">
         <h2 className="flex-1 text-sm font-medium" aria-live="polite">
-          {dates.monthLong(`${month}-01`)}
+          {dates.g.monthLong(`${month}-01`)}
         </h2>
         <Button
           variant="ghost"

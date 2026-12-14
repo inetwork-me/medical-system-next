@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import { hijriIsoOf } from "@/lib/hijri"
 
 /**
  * Doctors module mock data — the one doctor roster shared by Doctors, Clinics and Appointments.
@@ -59,6 +60,9 @@ export type Doctor = {
   mobile?: string
   email?: string
   role?: SystemRole
+  /** Date of birth (ISO) and the same day in Hijri (Umm al-Qura), both stored (birth date picker, design v9.2). */
+  birthDate?: string
+  birthHijri?: string
   /** Sends prescriptions to Wasfaty; default on. */
   ePrescribing?: boolean
   /** Extra clinics (Assign clinic): weekly shifts outside the main clinic, bookable from `start`. */
@@ -67,7 +71,17 @@ export type Doctor = {
   hoursHistory?: { until: string; week: Record<Weekday, Shift[]> }[]
   /** Set by Deactivate doctor: no slots after the last working day. */
   deactivation?: Deactivation
+  /**
+   * v13.2: who they are on the shared staff roster — a doctor (default), a nurse or a therapist — and whether they go
+   * to patients' homes (Appointments books their home visits; the Home care clinic lists them as staff).
+   */
+  staffRole?: StaffRole
+  doesHomeVisits?: boolean
 }
+
+export type StaffRole = "doctor" | "nurse" | "therapist"
+export const STAFF_ROLES: StaffRole[] = ["doctor", "nurse", "therapist"]
+export const staffRoleOf = (d: Pick<Doctor, "staffRole">): StaffRole => d.staffRole ?? "doctor"
 
 export type SystemRole = "doctor" | "head" | "director"
 export const SYSTEM_ROLES: SystemRole[] = ["doctor", "head", "director"]
@@ -126,7 +140,18 @@ export function openItems(d: Doctor) {
 }
 
 /** Booking settings that override the clinic rules; visitMin null = the clinic's visit length. */
-export type DoctorBooking = { visitMin: number | null; maxPerDay: number; online: boolean; acceptsNew: boolean; telehealth: boolean }
+export type DoctorBooking = {
+  visitMin: number | null
+  maxPerDay: number
+  online: boolean
+  /**
+   * v13.6 · Book through Nabdi. Bookable there only while the doctor's clinic has Nabdi on; a doctor on leave stays on but
+   * Nabdi gets no slots in the leave dates.
+   */
+  nabdi: boolean
+  acceptsNew: boolean
+  telehealth: boolean
+}
 
 export type Weekday = "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat"
 export const WEEKDAYS: Weekday[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
@@ -356,7 +381,8 @@ const EXTRA: Extra[] = [
   ["rashid", bi("Dr. Lulwa Al-Rashid", "د. لولوة الرشيد"), true, "derma", "311", "specialist", "in", 9, 12, "12:00", 224, "4.7"],
   ["anazi", bi("Dr. Turki Al-Anazi", "د. تركي العنزي"), false, "ortho", "121", "specialist", "in", 9, 12, "12:45", 156, "4.6"],
   ["ghamdi", bi("Dr. Mona Al-Ghamdi", "د. منى الغامدي"), true, "obgyn", "220", "consultant", "in", 15, 20, "13:20", 318, "4.8"],
-  ["sulami", bi("Dr. Abeer Al-Sulami", "د. عبير السلمي"), true, "obgyn", "221", "specialist", "later", 0, 20, "15:00", 287, "4.7"],
+  // v15.2: Dr. Abeer Al-Sulami heads Psychiatry & mental health (Figma · Clinics list).
+  ["sulami", bi("Dr. Abeer Al-Sulami", "د. عبير السلمي"), true, "psych", "401", "specialist", "later", 0, 20, "15:00", 287, "4.7"],
   ["nharthi", bi("Dr. Nouf Al-Harthi", "د. نوف الحارثي"), true, "obgyn", "222", "specialist", "off", 0, 0, "2026-11-19", 243, "4.9"],
   ["kamal", bi("Dr. Yasser Kamal", "د. ياسر كمال"), false, "peds", "103", "specialist", "in", 12, 16, "11:15", 280, "4.6"],
   // Pediatrics team in the Move bookings block (design v4.6): Omar works Sun–Wed, Rana every day but Monday, Hessa
@@ -364,7 +390,73 @@ const EXTRA: Extra[] = [
   ["oghamdi", bi("Dr. Omar Al-Ghamdi", "د. عمر الغامدي"), false, "peds", "104", "consultant", "in", 10, 14, "12:40", 238, "4.7"],
   ["mutlaq", bi("Dr. Rana Al-Mutlaq", "د. رنا المطلق"), true, "peds", "105", "specialist", "in", 9, 12, "11:30", 196, "4.8"],
   ["hdossari", bi("Dr. Hessa Al-Dossari", "د. حصة الدوسري"), true, "peds", "106", "specialist", "leave", 0, 0, "2027-01-06", 120, "4.6"],
+  // v13.2: the home-visit nurse and the physiotherapists join the shared roster (they were Appointments-only in v13.0).
+  ["pt", bi("Bandar Al-Harbi", "بندر الحربي"), false, "physio", "130", "specialist", "in", 7, 11, "11:30", 214, "4.8"],
+  ["qurashi", bi("Reem Al-Qurashi", "ريم القرشي"), true, "physio", "131", "specialist", "in", 5, 7, "12:15", 162, "4.7"],
+  ["nh", bi("Nurse Huda Al-Qahtani", "الممرضة هدى القحطاني"), true, "homecare", "—", "specialist", "in", 3, 6, "12:30", 138, "4.9"],
+  // v15.2: the leads of the 22 clinics added to match Nabdi's specialties (Dr. Abeer Al-Sulami moves to Psychiatry, above),
+  // plus a second doctor in Family medicine and in Emergency. Roster: 52, on duty 41 (Clinics KPI, Figma).
+  ["bsubaie", bi("Dr. Bader Al-Subaie", "د. بدر السبيعي"), false, "gi", "230", "consultant", "in", 6, 9, "12:10", 236, "4.7"],
+  ["rharthi", bi("Dr. Rakan Al-Harthi", "د. راكان الحارثي"), false, "neuro", "330", "consultant", "in", 9, 14, "12:30", 198, "4.8"],
+  ["wamri", bi("Dr. Waleed Al-Amri", "د. وليد العمري"), false, "nsurg", "331", "consultant", "in", 5, 8, "13:40", 104, "4.7"],
+  ["mjuhani", bi("Dr. Mazen Al-Juhani", "د. مازن الجهني"), false, "cts", "332", "consultant", "in", 4, 6, "13:00", 82, "4.8"],
+  ["hkhaldi", bi("Dr. Hind Al-Khaldi", "د. هند الخالدي"), true, "onc", "232", "consultant", "in", 7, 10, "12:20", 146, "4.9"],
+  ["notaibi", bi("Dr. Naif Al-Otaibi", "د. نايف العتيبي"), false, "id", "240", "consultant", "in", 6, 9, "11:50", 128, "4.6"],
+  ["rsaleh", bi("Reem Al-Saleh", "ريم الصالح"), true, "nut", "140", "specialist", "in", 8, 10, "11:40", 204, "4.8"],
+  ["fzahrani", bi("Dr. Fahad Al-Zahrani", "د. فهد الزهراني"), false, "gs", "340", "consultant", "in", 7, 10, "12:50", 214, "4.7"],
+  ["amutairi", bi("Dr. Amal Al-Mutairi", "د. أمل المطيري"), true, "rheum", "233", "consultant", "in", 8, 12, "12:15", 176, "4.8"],
+  ["obakr", bi("Dr. Omar Bakr", "د. عمر بكر"), false, "chest", "333", "consultant", "off", 0, 0, "2026-11-19", 248, "4.7"],
+  ["sharbi", bi("Dr. Sara Al-Harbi", "د. سارة الحربي"), true, "fm", "141", "consultant", "in", 14, 17, "11:45", 486, "4.9"],
+  ["kdawood", bi("Dr. Khalid Al-Dawood", "د. خالد الداود"), false, "pain", "150", "consultant", "in", 6, 10, "12:40", 132, "4.6"],
+  ["tmutairi", bi("Dr. Turki Al-Mutairi", "د. تركي المطيري"), false, "er", "G01", "consultant", "in", 10, 14, "11:10", 512, "4.7"],
+  ["hanid", bi("Dr. Hani Al-Dosari", "د. هاني الدوسري"), false, "ger", "151", "consultant", "in", 10, 14, "12:00", 196, "4.8"],
+  ["sbishi", bi("Dr. Saad Al-Bishi", "د. سعد البيشي"), false, "sport", "152", "consultant", "in", 7, 12, "12:20", 154, "4.7"],
+  ["yghamdi", bi("Dr. Yousef Al-Ghamdi", "د. يوسف الغامدي"), false, "uro", "241", "consultant", "off", 0, 0, "2026-11-19", 232, "4.7"],
+  ["lshammari", bi("Dr. Lama Al-Shammari", "د. لمى الشمري"), true, "endo", "153", "consultant", "leave", 0, 0, "2026-11-25", 318, "4.9"],
+  ["aqarni", bi("Dr. Ali Al-Qarni", "د. علي القرني"), false, "vasc", "335", "consultant", "in", 6, 9, "12:30", 112, "4.6"],
+  ["manazi", bi("Maha Al-Anazi", "مها العنزي"), true, "ot", "160", "specialist", "in", 5, 7, "11:30", 168, "4.8"],
+  ["nshahri", bi("Nouf Al-Shahri", "نوف الشهري"), true, "slp", "161", "specialist", "in", 4, 5, "11:20", 142, "4.9"],
+  ["homari", bi("Hamad Al-Omari", "حمد العمري"), false, "alt", "G10", "specialist", "in", 4, 6, "12:00", 150, "4.7"],
+  ["mfahad", bi("Dr. Mishari Al-Fahad", "د. مشاري الفهد"), false, "fm", "142", "specialist", "off", 0, 0, "2026-11-19", 402, "4.7"],
+  ["gtamimi", bi("Dr. Ghadah Al-Tamimi", "د. غادة التميمي"), true, "er", "G02", "specialist", "leave", 0, 0, "2026-11-25", 388, "4.6"],
 ]
+/** v15.2: who heads each of the new clinics (the design doctors and Dr. Mona Al-Ghamdi carry `headOf` themselves). */
+const LEADS: Record<string, string> = {
+  ghamdi: "obgyn",
+  sulami: "psych",
+  bsubaie: "gi",
+  rharthi: "neuro",
+  wamri: "nsurg",
+  mjuhani: "cts",
+  hkhaldi: "onc",
+  notaibi: "id",
+  rsaleh: "nut",
+  fzahrani: "gs",
+  amutairi: "rheum",
+  obakr: "chest",
+  sharbi: "fm",
+  kdawood: "pain",
+  tmutairi: "er",
+  hanid: "ger",
+  sbishi: "sport",
+  yghamdi: "uro",
+  lshammari: "endo",
+  aqarni: "vasc",
+  manazi: "ot",
+  nshahri: "slp",
+  homari: "alt",
+}
+/** v13.2: nurses and therapists (role, title and home visits); everyone else on the roster is a doctor. */
+const STAFF: Record<string, { role: StaffRole; title: Bi; home?: boolean; initials?: string; headOf?: string }> = {
+  pt: { role: "therapist", title: bi("Physiotherapist", "أخصائي علاج طبيعي"), home: true, initials: "BH", headOf: "physio" },
+  qurashi: { role: "therapist", title: bi("Physiotherapist", "أخصائية علاج طبيعي") },
+  nh: { role: "nurse", title: bi("Home-care nurse", "ممرضة رعاية منزلية"), home: true, initials: "HQ", headOf: "homecare" },
+  // v15.2: dietitian, occupational and speech therapists, and the cupping practitioner (non-doctor clinic leads).
+  rsaleh: { role: "therapist", title: bi("Clinical dietitian", "أخصائية تغذية علاجية") },
+  manazi: { role: "therapist", title: bi("Occupational therapist", "أخصائية علاج وظيفي") },
+  nshahri: { role: "therapist", title: bi("Speech and language therapist", "أخصائية نطق وتخاطب") },
+  homari: { role: "therapist", title: bi("Cupping practitioner", "ممارس حجامة") },
+}
 /** Status line overrides for the extra doctors (default leave text says "back 25 Nov"). */
 const EXTRA_STATUS: Record<string, Bi> = { hdossari: { en: "On leave · back 6 Jan", ar: "في إجازة · ترجع 6 يناير" } }
 /** Weekly hours that aren't the standard Sun–Thu day shift. */
@@ -380,6 +472,31 @@ const TITLES: Record<string, [string, string, string]> = {
   ortho: ["Orthopedics", "orthopedic surgeon", "عظام"],
   obgyn: ["OB/GYN", "obstetrician", "نساء وولادة"],
   peds: ["Pediatrics", "pediatrician", "أطفال"],
+  physio: ["Physiotherapy", "physiotherapist", "علاج طبيعي"],
+  homecare: ["Home healthcare", "home-care nurse", "رعاية منزلية"],
+  // v15.2 clinics
+  gi: ["Gastroenterology", "gastroenterologist", "جهاز هضمي"],
+  neuro: ["Neurology", "neurologist", "مخ وأعصاب"],
+  nsurg: ["Neurosurgery", "neurosurgeon", "جراحة مخ وأعصاب"],
+  cts: ["Cardiothoracic surgery", "cardiothoracic surgeon", "جراحة قلب وصدر"],
+  onc: ["Hematology and oncology", "hematologist-oncologist", "أمراض دم وأورام"],
+  id: ["Infectious diseases", "infectious disease physician", "أمراض معدية"],
+  nut: ["Therapeutic nutrition", "dietitian", "تغذية علاجية"],
+  gs: ["General surgery", "general surgeon", "جراحة عامة"],
+  rheum: ["Rheumatology", "rheumatologist", "روماتيزم"],
+  chest: ["Pulmonology", "pulmonologist", "صدرية"],
+  fm: ["Family medicine", "family physician", "طب أسرة"],
+  pain: ["Pain medicine", "pain physician", "طب الألم"],
+  er: ["Emergency medicine", "emergency physician", "طوارئ"],
+  ger: ["Geriatrics", "geriatrician", "طب كبار السن"],
+  sport: ["Sports medicine", "sports physician", "طب رياضي"],
+  uro: ["Urology", "urologist", "مسالك بولية"],
+  endo: ["Endocrinology", "endocrinologist", "غدد صماء"],
+  vasc: ["Vascular surgery", "vascular surgeon", "جراحة أوعية دموية"],
+  psych: ["Psychiatry", "psychiatrist", "طب نفسي"],
+  ot: ["Occupational therapy", "occupational therapist", "علاج وظيفي"],
+  slp: ["Speech therapy", "speech therapist", "نطق وتخاطب"],
+  alt: ["Cupping", "cupping practitioner", "حجامة"],
 }
 const GRADE_AR: Record<Grade, [string, string]> = { consultant: ["استشاري", "استشارية"], specialist: ["أخصائي", "أخصائية"], resident: ["مقيم", "مقيمة"] }
 const titleOf = (clinic: string, grade: Grade, female: boolean): Bi => {
@@ -400,14 +517,15 @@ const initialsOf = (name: string) =>
 
 const OTHER: Base[] = EXTRA.map(([key, name, female, clinic, room, grade, status, seen, booked, next, visits, rating], i) => ({
   key,
-  initials: initialsOf(name.en),
+  initials: STAFF[key]?.initials ?? initialsOf(name.en),
   name,
-  title: titleOf(clinic, grade, female),
+  title: STAFF[key]?.title ?? titleOf(clinic, grade, female),
   grade,
   female,
   clinic,
   room,
-  ...(key === "ghamdi" ? { headOf: "obgyn" } : {}),
+  ...(LEADS[key] ? { headOf: LEADS[key] } : {}),
+  ...(STAFF[key] ? { staffRole: STAFF[key].role, doesHomeVisits: !!STAFF[key].home, ...(STAFF[key].headOf ? { headOf: STAFF[key].headOf } : {}) } : {}),
   status,
   statusLabel: EXTRA_STATUS[key] ??
     (status === "in"
@@ -449,8 +567,20 @@ const REP: Record<string, [number, number, number, number, number]> = {
 /** Wait before seen (min) and follow-ups that return (%) — the design's Pediatrics figures, generated for the rest. */
 const PERF: Record<string, [number, number]> = { zaki: [11, 72], saud: [12, 66], kamal: [16, 54] }
 
+/**
+ * Date of birth: the design's Dr. Ahmed Zaki is 15 Mar 1979 (47 years old); the rest qualified at 26–28 plus their years
+ * of experience, spread over the year so the sample isn't all 1 January.
+ */
+function birthOf(key: string, i: number, yearsExp: number) {
+  if (key === "zaki") return "1979-03-15"
+  const y = Number(DOCTORS_TODAY.slice(0, 4)) - 26 - yearsExp - (i % 3)
+  return `${y}-${String(1 + ((i * 5) % 12)).padStart(2, "0")}-${String(1 + ((i * 7) % 28)).padStart(2, "0")}`
+}
+
 function profile(b: Base, i: number): Doctor {
   const zaki = b.key === "zaki"
+  const yearsExp = zaki ? 18 : b.grade === "consultant" ? 14 + (i % 6) : b.grade === "specialist" ? 6 + (i % 5) : 2 + (i % 2)
+  const birthDate = b.birthDate ?? birthOf(b.key, i, yearsExp)
   const later = b.status === "later"
   const shift = later ? LATE_SHIFT : DAY_SHIFT
   const week: Record<Weekday, Shift[]> = zaki
@@ -467,10 +597,12 @@ function profile(b: Base, i: number): Doctor {
     ...b,
     month: { ...b.month, reviews, consult, noShow: Math.round(noShow * 10) / 10, utilisation, revenue, delta: zaki ? 5 : ((i * 7) % 11) - 4, wait: (PERF[b.key] ?? [9 + (i % 7), 0])[0], returnRate: (PERF[b.key] ?? [0, 58 + ((i * 5) % 20)])[1] },
     ext: zaki ? "1121" : String(1100 + i * 7),
-    yearsExp: zaki ? 18 : b.grade === "consultant" ? 14 + (i % 6) : b.grade === "specialist" ? 6 + (i % 5) : 2 + (i % 2),
+    yearsExp,
+    birthDate,
+    birthHijri: hijriIsoOf(birthDate),
     languages: i % 3 === 2 ? { en: "Arabic · English · French", ar: "عربي · إنجليزي · فرنسي" } : { en: "Arabic · English", ar: "عربي · إنجليزي" },
     ages: b.clinic === "peds" ? [0, 14] : null,
-    booking: { visitMin: zaki ? 15 : null, maxPerDay: zaki ? 24 : 20, online: true, acceptsNew: b.status !== "leave", telehealth: zaki },
+    booking: { visitMin: zaki ? 15 : null, maxPerDay: zaki ? 24 : 20, online: true, nabdi: true, acceptsNew: b.status !== "leave", telehealth: zaki },
     week,
     booked,
     leaveUsed: zaki ? 9 : b.key === "qahtani" ? 8 : 4 + (i % 8),
@@ -506,7 +638,7 @@ export function blankDoctor(key: string, f: Partial<Doctor> & { scfhs: string })
     yearsExp: 0,
     languages: bi("Arabic", "عربي"),
     ages: null,
-    booking: { visitMin: null, maxPerDay: 20, online: true, acceptsNew: true, telehealth: false },
+    booking: { visitMin: null, maxPerDay: 20, online: true, nabdi: true, acceptsNew: true, telehealth: false },
     week: { sun: [], mon: [], tue: [], wed: [], thu: [], fri: [], sat: [] },
     booked: none,
     leaveUsed: 0,
@@ -519,6 +651,14 @@ export const headOf = (clinic: string) => DOCTORS.find((d) => d.headOf === clini
 /** A clinic's doctors, head first. */
 export const doctorsIn = (clinic: string) =>
   DOCTORS.filter((d) => d.clinic === clinic).sort((a, b) => Number(b.headOf === clinic) - Number(a.headOf === clinic))
+/**
+ * v13.2: a clinic's bookable staff. Home care has no doctors of its own: its staff are everyone who does home visits
+ * (the nurse first, then the physiotherapist who also goes to homes).
+ */
+export const staffIn = (clinic: string, list: Doctor[] = DOCTORS) =>
+  clinic === "homecare"
+    ? list.filter((d) => d.doesHomeVisits).sort((a, b) => Number(b.headOf === clinic) - Number(a.headOf === clinic))
+    : list.filter((d) => d.clinic === clinic).sort((a, b) => Number(b.headOf === clinic) - Number(a.headOf === clinic))
 /** Appointments board doctor ids → roster keys (Book preselects these doctors). */
 export const APPT_DOCTOR_KEY: Record<"km" | "az" | "so" | "hf", string> = { km: "mansour", az: "zaki", so: "odeh", hf: "fares" }
 /** Doctor by English name (Clinics rows carry names). */

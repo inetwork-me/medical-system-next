@@ -22,6 +22,7 @@ import { paymentError, recordPayment, totals, usesTerminal, type PaymentError } 
 import { getInvoice, saveInvoice, useBillRole, useInvoice } from "./store"
 import { useBillText } from "./text"
 import { currentUser } from "./session"
+import { postPayment } from "@/modules/treasury/store"
 
 const METHODS: PayMethod[] = ["cash", "mada", "card", "applepay", "transfer"]
 // Mobile sheet: 4 methods (Transfer is a desk task).
@@ -96,6 +97,8 @@ export function RecordPaymentDialog({ invoiceNo, onOpenChange }: { invoiceNo: st
       smsReceipt: sms && !!p.mobile,
     })
     saveInvoice(next)
+    // Treasury (when it's on): the payment lands in Counter 1's open shift (cash in the drawer, cards in "mada and cards").
+    postPayment({ source: "billing", method: method === "applepay" ? "applePay" : method, amount: value, ref: inv.no })
     onOpenChange(false)
     const left = totals(next).balance
     const sent = sms && !!p.mobile
@@ -123,12 +126,17 @@ export function RecordPaymentDialog({ invoiceNo, onOpenChange }: { invoiceNo: st
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("save")}</Button>}
+      primary={
+        <Button data-flow="bl-pay-save" onClick={save}>
+          {t("save")}
+        </Button>
+      }
     >
       <SummaryBox inv={inv} />
 
       <Field label={t("paidBy")} required>
         {(fp) => (
+          <div data-flow="bl-pay-method">
           <Segmented
             {...fp}
             value={method}
@@ -137,12 +145,14 @@ export function RecordPaymentDialog({ invoiceNo, onOpenChange }: { invoiceNo: st
             className="w-full *:flex-1"
             options={options}
           />
+          </div>
         )}
       </Field>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Field label={t("amount")} required error={tried && error && error !== "approval" ? errorText(error) : undefined}>
           <Input
+            data-flow="bl-pay-amount"
             inputMode="decimal"
             value={amount}
             onChange={(e) => setAmount(e.target.value.replace(/[^\d.,]/g, ""))}
@@ -177,7 +187,7 @@ export function RecordPaymentDialog({ invoiceNo, onOpenChange }: { invoiceNo: st
         </Field>
       )}
 
-      <div className={cn("flex items-center gap-3 rounded-lg border p-3", !p.mobile && "opacity-70")}>
+      <div data-flow="bl-pay-sms" className={cn("flex items-center gap-3 rounded-lg border p-3", !p.mobile && "opacity-70")}>
         <label htmlFor={smsId} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5">
           <span className="text-sm font-medium">{t("sms")}</span>
           {p.mobile && (

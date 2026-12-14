@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: (await getTranslations("billing.templateEditor"))("mobileTitle") }
 }
 
-/** Billing · Template editor (`?id=staff-doctors&v=5`); part of the Contracts tab (off with it). */
+/** Billing · Template editor (`?id=partner-reference-lab&v=4`); part of the Contracts tab (off with it). */
 export default async function BillingTemplateEditorPage({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
   return (

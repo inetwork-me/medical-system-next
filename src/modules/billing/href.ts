@@ -29,5 +29,5 @@ export const newContractHref = (type?: "staff" | "partner" | "insurer", template
 /** Templates library (inner page of Contracts); `?id=` selects a template. */
 export const TEMPLATES_HREF = "/billing/contracts/templates"
 export const templatesHref = (id?: string) => (id ? `${TEMPLATES_HREF}?${new URLSearchParams({ id })}` : TEMPLATES_HREF)
-/** Template editor (inner page of Contracts › Templates): `/billing/contracts/templates/edit?id=staff-doctors&v=5`. */
+/** Template editor (inner page of Contracts › Templates): `/billing/contracts/templates/edit?id=partner-reference-lab&v=4`. */
 export const templateEditHref = (id: string, v: number) => `/billing/contracts/templates/edit?${new URLSearchParams({ id, v: String(v) })}`

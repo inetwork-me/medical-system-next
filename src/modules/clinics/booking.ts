@@ -2,6 +2,7 @@
 
 import { isModuleEnabled } from "@/lib/modules"
 import { APPT_DOCTOR_CLINIC, CLINICS_TODAY, WEEKDAYS, isSettingUp, type Clinic } from "./data"
+import { doctorByKey } from "@/modules/doctors/data"
 import { useClinics } from "./store"
 
 /** "08:00–14:00" → [480, 840] */
@@ -44,7 +45,7 @@ export function useClinicLimits(): (doctor: string, date: string) => ClinicDayLi
   const on = isModuleEnabled("clinics")
   return (doctor, date) => {
     if (!on) return null
-    const c = clinics.find((x) => x.key === APPT_DOCTOR_CLINIC[doctor])
+    const c = clinics.find((x) => x.key === (APPT_DOCTOR_CLINIC[doctor] ?? doctorByKey(doctor)?.clinic))
     return c ? clinicDayLimits(c, date) : null
   }
 }

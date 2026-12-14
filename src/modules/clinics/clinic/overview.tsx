@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
+import { isNabdiEnabled } from "@/lib/integrations/nabdi"
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { IfModule } from "@/lib/modules"
@@ -22,6 +23,7 @@ import { ClinicPage, OverviewActions, useCurrentClinic } from "./frame"
 import { useDoctorCount } from "./doctors-source"
 import { LiveFlow, LiveMonth, LiveOnDuty, LiveQueue, LiveRooms, doctorCountOf } from "./overview-live"
 import { useClinicOverview } from "./source"
+import { HomeVisitsToday } from "./home-visits-today"
 
 /**
  * Clinic page · Overview. One DOM order, arranged by the content width:
@@ -60,10 +62,13 @@ export function ClinicOverview() {
             )}
             {live ? (
               <LiveQueue ov={ov} className="order-1 @xl/ov:order-4 @xl/ov:self-start @5xl/ov:self-stretch" />
+            ) : c.kind === "homecare" ? (
+              // v13.2: Home care lists today's visits (district + status) instead of the waiting queue, and has no rooms.
+              <HomeVisitsToday clinic={c} className="order-1 @xl/ov:order-4 @xl/ov:self-start @5xl/ov:self-stretch" />
             ) : (
               <Queue clinic={c} className="order-1 @xl/ov:order-4 @xl/ov:self-start @5xl/ov:self-stretch" />
             )}
-            {live ? <LiveRooms ov={ov} className="order-5 @xl/ov:col-span-2" /> : <RoomsNow clinic={c} className="order-5 @xl/ov:col-span-2" />}
+            {live ? <LiveRooms ov={ov} className="order-5 @xl/ov:col-span-2" /> : c.hasRooms && <RoomsNow clinic={c} className="order-5 @xl/ov:col-span-2" />}
           </div>
         </div>
       </div>
@@ -77,11 +82,13 @@ export function ClinicHeader({ clinic: c }: { clinic: Clinic }) {
   const { b, status } = useClinicText()
   const doctorCount = useDoctorCount(c.key, doctorCountOf(c))
   const facts = [
-    t("doctors", { n: doctorCount }),
+    c.kind === "homecare" ? t("staff", { n: doctorCount }) : t("doctors", { n: doctorCount }),
     // Rooms is not on the API yet: the chip says so instead of a made-up number (D49).
-    c.live ? t("roomsNa") : t("rooms", { n: c.rooms.length }),
+    c.live ? t("roomsNa") : c.hasRooms ? t("rooms", { n: c.rooms.length }) : null,
     !c.ages ? t("allAges") : c.ages[1] >= 120 ? t("agesFrom", { from: c.ages[0] }) : t("ages", { from: c.ages[0], to: c.ages[1] }),
     c.rules.online ? t("online") : t("onlineOff"),
+    // v13.6: "Nabdi on" after the online chip; nothing when it's off (or when the branch isn't linked to Nabdi).
+    isNabdiEnabled() && c.rules.nabdi ? t("nabdiOn") : null,
   ]
   return (
     <section className="@container/hd rounded-xl border bg-card p-5">
@@ -99,7 +106,7 @@ export function ClinicHeader({ clinic: c }: { clinic: Clinic }) {
           </div>
         </div>
         <ul className="flex flex-wrap gap-1.5">
-          {facts.map((f) => (
+          {facts.filter((f): f is string => !!f).map((f) => (
             <li key={f} className="inline-flex h-6 items-center rounded-full border bg-card px-2.5 text-xs font-medium text-foreground">
               {f}
             </li>
@@ -147,7 +154,7 @@ function Month({ clinic: c, className }: { clinic: Clinic; className?: string })
   const m = c.month
   const sign = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0")
   const items = [
-    { k: "visits", label: t("visits"), value: m.visits.toLocaleString("en"), cap: t("visitsDelta", { d: `${sign(m.visitsDelta)}%`, month: dates.month("2026-10-15") }), good: true },
+    { k: "visits", label: t("visits"), value: m.visits.toLocaleString("en"), cap: t("visitsDelta", { d: `${sign(m.visitsDelta)}%`, month: dates.g.month("2026-10-15") }), good: true },
     { k: "noShow", label: t("noShow"), value: `${m.noShow}%`, cap: t("noShowDelta", { d: sign(m.noShowDelta) }), good: true },
     { k: "rating", label: t("rating"), value: `${m.rating} / 5`, cap: t("reviews", { n: m.reviews }) },
     { k: "revenue", label: t("revenue"), value: t("revenueValue", { n: m.revenue }), cap: t("insured", { n: m.insuredPct }) },
@@ -177,7 +184,7 @@ function OnDuty({ clinic: c, className }: { clinic: Clinic; className?: string }
   const { b } = useClinicText()
   const on = c.status === "paused" ? 0 : c.doctors.length
   return (
-    <Widget title={t("title")} description={t("text", { on, all: c.doctors.length })} className={cn("gap-2 p-5", className)}>
+    <Widget title={c.kind === "homecare" ? t("titleStaff") : t("title")} description={t("text", { on, all: c.doctors.length })} className={cn("gap-2 p-5", className)}>
       {c.doctors.length === 0 ? (
         <EmptyState icon="people" title={t("empty")} className="py-6" />
       ) : (
@@ -215,7 +222,7 @@ function Queue({ clinic: c, className }: { clinic: Clinic; className?: string })
       className={cn("gap-2 p-5", className)}
       action={
         <IfModule id="appointments">
-          <Button variant="ghost" size="sm" className="-me-2 shrink-0" asChild>
+          <Button variant="outline" size="sm" className="shrink-0" asChild>
             <Link href="/appointments/waiting-room">
               {t("waitingRoom")}
               <Icon name="arrow-right-1" size={16} />

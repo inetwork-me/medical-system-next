@@ -4,7 +4,8 @@ import { useLocale, useTranslations } from "next-intl"
 
 import { bi, type Bi } from "@/lib/mock/bi"
 import { useDates } from "@/i18n/dates"
-import { CHECKLIST, checklistOf, isSettingUp, type Clinic } from "./data"
+import { useHomeVisits } from "@/lib/home-visits"
+import { CHECKLIST, checklistOf, isAllDay, isSettingUp, type Clinic, type ClinicKind, type VisitType } from "./data"
 import type { CardClinic } from "./list/source"
 
 /** "22:00" → "10 PM" / "10 م"; minutes only when not on the hour ("1:30 PM"). */
@@ -22,6 +23,13 @@ export function useClinicText() {
   const tc = useTranslations("clinics.checklist")
   const dates = useDates()
   const b = (v: Bi) => bi(v, locale)
+  const hv = useHomeVisits()
+  /** Home care: "8 AM–8 PM" from its first working day's hours. */
+  const visitHours = (c: Pick<Clinic, "hours">) => {
+    const day = Object.values(c.hours).find((s) => s.length)?.[0]
+    const [from, to] = (day ?? "08:00–20:00").split("–")
+    return { from: clock12(from, locale), to: clock12(to, locale) }
+  }
   return {
     locale,
     t,
@@ -29,8 +37,17 @@ export function useClinicText() {
     b,
     /** "11 min" / "11 د" */
     min: (n: number) => t("min", { n }),
-    /** "Floor 1 · Wing A" */
-    place: (c: Pick<Clinic, "floor" | "wing" | "branch"> | CardClinic) => (c.floor ? t("place", { floor: c.floor, wing: c.wing }) : bi(c.branch, locale)),
+    /** "Floor 1 · Wing A" · "Ground floor · Wing A" */
+    place: (c: { kind: ClinicKind; floor: number | null; wing: string; visitTypes: VisitType[]; branch: Bi }) =>
+      c.kind === "homecare"
+        ? t("homeArea", { km: hv.radiusKm })
+        : c.floor === 0 && c.wing
+          ? t("placeGround", { wing: c.wing })
+          : c.floor
+            ? c.visitTypes.includes("home")
+              ? t("placeHome", { place: t("place", { floor: c.floor, wing: c.wing }) })
+              : t("place", { floor: c.floor, wing: c.wing })
+            : bi(c.branch, locale),
     /** "Open · until 10 PM" · "Busy · long wait" · "Paused · back 20 Nov" */
     status: (c: Clinic) =>
       isSettingUp(c)
@@ -39,7 +56,11 @@ export function useClinicText() {
         ? t("status.paused", { date: c.pausedUntil ? dates.dayMonth(c.pausedUntil) : "" })
         : c.status === "busy"
           ? t("status.busy")
-          : t("status.open", { time: clock12(c.closesAt, locale) }),
+          : c.kind === "homecare"
+            ? t("status.openVisits", visitHours(c))
+            : isAllDay(c)
+              ? t("status.open24")
+              : t("status.open", { time: clock12(c.closesAt, locale) }),
     /** The same badge text for a clinic card (sample or real session). An open clinic with no closing time says just "Open". */
     cardStatus: (c: CardClinic) =>
       c.setup
@@ -48,9 +69,13 @@ export function useClinicText() {
           ? t("status.paused", { date: c.pausedUntil ? dates.dayMonth(c.pausedUntil) : "" })
           : c.status === "busy"
             ? t("status.busy")
-            : c.closesAt
-              ? t("status.open", { time: clock12(c.closesAt, locale) })
-              : t("statusShort.open"),
+            : c.hours && c.kind === "homecare"
+              ? t("status.openVisits", visitHours({ hours: c.hours }))
+              : c.hours && isAllDay({ hours: c.hours })
+                ? t("status.open24")
+                : c.closesAt
+                  ? t("status.open", { time: clock12(c.closesAt, locale) })
+                  : t("statusShort.open"),
   }
 }
 

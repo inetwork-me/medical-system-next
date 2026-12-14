@@ -70,7 +70,7 @@ export function SampleDetail({ order: o, onPrint }: { order: LabOrder; onPrint?:
         }
         action={
           onPrint && (
-            <Button variant="ghost" size="sm" onClick={onPrint}>
+            <Button variant="outline" size="sm" onClick={onPrint}>
               <Icon name="printer" size={24} />
               {t("printLabels")}
             </Button>

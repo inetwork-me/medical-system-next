@@ -146,7 +146,7 @@ export function VisitsTab() {
       })}
       action={
         <IfModule id="appointments">
-          <Button variant="ghost" size="sm" onClick={() => overlay.open({ kind: "book" })}>
+          <Button variant="outline" size="sm" onClick={() => overlay.open({ kind: "book" })}>
             <Icon name="calendar-add" size={16} />
             {t("visits.book")}
           </Button>
@@ -170,7 +170,7 @@ export function VisitsTab() {
           </Select>
         }
         chips={(["all", "upcoming", "completed", "cancelled"] as const).map((s) => (
-          <FilterChip key={s} selected={status === s} count={s === "all" ? visits.length : count(s)} onClick={() => setStatus(s)}>
+          <FilterChip key={s} data-flow={`pt-v-chip-${s}`} selected={status === s} count={s === "all" ? visits.length : count(s)} onClick={() => setStatus(s)}>
             {s === "all" ? t("visits.all") : t(`status.${s}`)}
           </FilterChip>
         ))}
@@ -212,7 +212,7 @@ export function VisitsTab() {
                 </div>
                 <StatusBadge tone={VISIT_TONE[v.status]}>{t(`status.${v.status}`)}</StatusBadge>
                 <Sar amount={v.amount} className="font-medium" />
-                <Button variant="ghost" size="icon-sm" aria-label={t("visits.view")} onClick={() => overlay.open({ kind: "visit", id: v.id })}>
+                <Button data-flow="pt-v-view" variant="ghost" size="icon-sm" aria-label={t("visits.view")} onClick={() => overlay.open({ kind: "visit", id: v.id })}>
                   <Icon name="eye" size={16} />
                 </Button>
               </TRow>
@@ -223,6 +223,7 @@ export function VisitsTab() {
               <li key={v.id} className="border-b last:border-0">
                 <button
                   type="button"
+                  data-flow="pt-v-view"
                   onClick={() => overlay.open({ kind: "visit", id: v.id })}
                   className="flex w-full cursor-pointer items-start gap-3 py-3 text-start"
                 >
@@ -318,7 +319,7 @@ export function PaymentsTab() {
           date: dates.monthYear(patient.registered),
         })}
         action={
-          <Button variant="ghost" size="sm" onClick={() => setDialog("statement")}>
+          <Button variant="outline" size="sm" onClick={() => setDialog("statement")}>
             <Icon name="printer" size={16} />
             {t("payments.statement")}
           </Button>
@@ -514,7 +515,7 @@ export function MedicalTab() {
             : undefined
         }
         action={
-          <Button variant="ghost" size="sm" onClick={() => overlay.open({ kind: "rx" })}>
+          <Button variant="outline" size="sm" onClick={() => overlay.open({ kind: "rx" })}>
             <Icon name="note-2" size={16} />
             {t("medical.prescribe")}
           </Button>
@@ -586,7 +587,7 @@ export function MedicalTab() {
           }
           action={
             r.labs && (
-              <Button variant="ghost" size="sm" onClick={() => overlay.open({ kind: "viewer", file: "__labs" })}>
+              <Button variant="outline" size="sm" onClick={() => overlay.open({ kind: "viewer", file: "__labs" })}>
                 <Icon name="document-download" size={16} />
                 PDF
               </Button>
@@ -791,7 +792,7 @@ export function ActivityTab() {
         name: b(patient.name).split(" ")[0],
       })}
       action={
-        <Button variant="ghost" size="sm" loading={exports.busy} onClick={() => exports.activityCsv(patient, shown, (k) => t(`status.${k}`))}>
+        <Button variant="outline" size="sm" loading={exports.busy} onClick={() => exports.activityCsv(patient, shown, (k) => t(`status.${k}`))}>
           {!exports.busy && <Icon name="export" size={16} />}
           {t("activity.export")}
         </Button>

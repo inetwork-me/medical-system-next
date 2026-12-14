@@ -8,8 +8,9 @@ import { ICON_NAMES, type IconName } from "@/components/ds/icon"
 import { useAuthMode, useSessionUser } from "@/components/shell/session"
 import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
 import { saveBlob, stamp } from "@/lib/export/files"
+import type { StaffLabel } from "@/lib/data/nabdi-specialties"
 import type { Bi } from "@/lib/mock/bi"
-import { CHECKLIST, checklistOf, clinicKpis, isSettingUp, type Clinic, type ClinicStatus, type TileTone } from "../data"
+import { CHECKLIST, checklistOf, clinicKpis, isSettingUp, staffLabel, type Clinic, type ClinicKind, type ClinicStatus, type TileTone, type VisitType } from "../data"
 import { useClinics } from "../store"
 
 export type Chip = "all" | ClinicStatus
@@ -35,6 +36,13 @@ export type CardClinic = {
   roomCount: number | null
   /** The clinic's own page runs on the real session (CLN-03), so the card links to it. */
   linked: boolean
+  /** v13.2: Home care has its own card figures. The real session has clinics only (home care is a module that is off, D99). */
+  kind: ClinicKind
+  visitTypes: VisitType[]
+  /** Opening hours of the sample clinics (the badge says "Open 24 hours" or "visits 8 AM-8 PM" from them); the API row has none. */
+  hours?: Clinic["hours"]
+  /** v15.2: Doctors, Therapists, Dietitians or Practitioners, from the clinic's Nabdi specialty. */
+  staff: StaffLabel
 }
 
 export type Kpis = {
@@ -73,6 +81,9 @@ const toCard = (r: ApiClinicRow): CardClinic => ({
   doctorCount: r.doctors,
   roomCount: r.rooms,
   linked: true,
+  kind: "clinic",
+  visitTypes: ["inPerson"],
+  staff: "doctors",
 })
 
 const fromMock = (c: Clinic): CardClinic => ({
@@ -93,6 +104,10 @@ const fromMock = (c: Clinic): CardClinic => ({
   doctorCount: c.doctorCount,
   roomCount: c.roomCount,
   linked: true,
+  kind: c.kind,
+  visitTypes: c.visitTypes,
+  hours: c.hours,
+  staff: staffLabel(c),
 })
 
 /* ---------------------------------------------------------------- the KPI figures (one request, shared by the tabs and the page) */

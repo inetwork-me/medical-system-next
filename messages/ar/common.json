@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "النظام الطبي"
+    "name": "نبضي"
   },
   "language": {
     "switchLabel": "غيّر اللغة",
@@ -155,5 +155,85 @@
     },
     "cancel": "إلغاء",
     "confirm": "حفظ التغيير"
+  },
+  "dateField": {
+    "choose": "اختر التاريخ",
+    "mask": "يوم/شهر/سنة",
+    "invalid": "اكتب تاريخ صحيح (يوم/شهر/سنة)",
+    "outOfRange": "اكتب تاريخ بين {min} و{max}",
+    "tooEarly": "اكتب تاريخ من {min} وبعد",
+    "tooLate": "اكتب تاريخ لين {max}",
+    "order": "تاريخ النهاية ما يصير قبل البداية",
+    "from": "من",
+    "to": "إلى"
+  },
+  "birth": {
+    "title": "تاريخ الميلاد",
+    "subYear": "اختر السنة أول",
+    "subYearHijri": "اختر السنة الهجرية",
+    "subMonth": "{year} · الحين الشهر",
+    "subDay": "{month} {year} · الحين اليوم",
+    "calendar": "التقويم",
+    "gregorian": "ميلادي",
+    "hijri": "هجري",
+    "typeIt": "أو اكتبه",
+    "typePh": "يوم/شهر/سنة",
+    "typePhHijri": "يوم/شهر/سنة هجري",
+    "typedInvalid": "هذا مو تاريخ · اكتبه يوم/شهر/سنة",
+    "future": "هذا تاريخ جاي",
+    "year": "السنة",
+    "month": "الشهر",
+    "day": "اليوم",
+    "prev": "السابق",
+    "next": "التالي",
+    "onlyYear": "يعرف السنة بس · ينحفظ تقريبي",
+    "summary": "{date} · عمره {age} سنة · {group}",
+    "estimatedSummary": "تقريباً 1 يوليو {year} · عمره ≈ {age} سنة · تقريبي",
+    "hijriLine": "بالهجري: {date}",
+    "gregorianLine": "بالميلادي: {date}",
+    "groups": {
+      "child": "طفل",
+      "adult": "بالغ",
+      "senior": "كبير سن"
+    },
+    "guardian": "أقل من 18 · يطلع قسم ولي الأمر",
+    "over120": "أكثر من 120 سنة · تأكد من السنة",
+    "cancel": "إلغاء",
+    "apply": "تطبيق",
+    "estimatedValue": "{year} · تقريبي",
+    "estimatedTag": "تقريبي",
+    "idCard": "لازم يطابق الهوية",
+    "summaryStaff": "{date} · عمره {age} سنة",
+    "age": "عمره {age} سنة",
+    "outOfRange": "قبل 1900 · تأكد من السنة"
+  },
+  "nafath": {
+    "approveTitle": "وافق من تطبيق نفاذ",
+    "approveText": "أرسلنا طلب لجوالك",
+    "check": "تحقق",
+    "pick": "اختر هالرقم في نفاذ",
+    "expires": "ينتهي بعد {time}",
+    "step1": "افتح تطبيق نفاذ في جوالك",
+    "step2": "اضغط على الطلب من {center}",
+    "step3": "اختر {n} وأكّد بوجهك أو بصمتك",
+    "waiting": "ننتظر موافقتك… الصفحة تتحدث لحالها.",
+    "again": "أرسل طلب جديد",
+    "expired": "انتهت مدة الطلب",
+    "expiredText": "ما انوقّع شي. أرسل طلب جديد لنفاذ.",
+    "rejected": "انرفض الطلب في نفاذ",
+    "rejectedText": "ما انوقّع شي. أرسل طلب جديد لو كان بالغلط.",
+    "failed": "نفاذ ما يرد",
+    "failedText": "ما انوقّع شي. جرّب بعد دقيقة.",
+    "sending": "جاري الإرسال…",
+    "send": "أرسل لنفاذ"
+  },
+  "selection": {
+    "label": "الصفوف المحددة",
+    "clear": "امسح التحديد",
+    "selected": "{n, plural, one {# محدد} other {# محددين}}",
+    "selectAll": "حدد الكل {total}",
+    "selectAllShort": "حدد الكل",
+    "allSelected": "كلهم محددين {total}",
+    "clearLink": "امسح"
   }
 }

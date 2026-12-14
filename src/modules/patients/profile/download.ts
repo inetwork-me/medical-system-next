@@ -74,7 +74,7 @@ async function standIn(file: PatientFile): Promise<Blob> {
     g.fillStyle = "#64748B"
     g.font = "20px system-ui, sans-serif"
     g.fillText(`${file.name} · ${file.date}`, 40, 120)
-    g.fillText("Sample file · Medical System demo", 40, 450)
+    g.fillText("Sample file · Nabdi demo", 40, 450)
     const type = ext === "png" ? "image/png" : "image/jpeg"
     return new Promise((resolve) => canvas.toBlob((b) => resolve(b!), type, 0.92))
   }
@@ -82,7 +82,7 @@ async function standIn(file: PatientFile): Promise<Blob> {
     [
       { kind: "title", text: file.title.en },
       { kind: "meta", text: `${file.name} · ${file.date}` },
-      { kind: "note", text: "Sample file · Medical System demo" },
+      { kind: "note", text: "Sample file · Nabdi demo" },
     ],
     { dir: "ltr", title: file.name },
   )

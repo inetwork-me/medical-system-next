@@ -1,6 +1,6 @@
 {
   "name": "medical-system-web",
-  "version": "0.1.0",
+  "version": "17.0.1",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -12,11 +12,14 @@
     "build:pages": "node scripts/build-pages.mjs",
     "build:e2e": "node scripts/build-e2e.mjs",
     "e2e": "playwright test",
-    "e2e:ui": "playwright test --ui"
+    "e2e:ui": "playwright test --ui",
+    "check:buttons": "node scripts/check-button-groups.mjs",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/test-hooks.mjs --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@umalqura/core": "0.0.7",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",

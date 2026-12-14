@@ -9,6 +9,9 @@ import { activeTab, visibleModules, moduleHome } from "@/lib/modules"
 import { bi } from "@/lib/mock/bi"
 import { Icon } from "@/components/ds/icon"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { CustomerLogo } from "@/components/brand/customer-logo"
+import { NabdiLogo } from "@/components/brand/nabdi-logo"
+import { tenant, tenantName } from "@/lib/tenant"
 import { Button } from "@/components/ui/button"
 import { useNavBadges, useSampleData, useSessionUser } from "./session"
 import { UnavailableTip } from "./unavailable-tip"
@@ -18,6 +21,7 @@ import { MobileSearch } from "./header-search"
 import { MobileNotifications } from "./notifications"
 import { MobileUserMenu } from "./user-menu"
 import { useLocaleSwitch, useNav } from "./use-shell"
+import { HelpButton } from "@/modules/help/panel"
 
 /**
  * DS sheet 08 · App Bar Mobile (56px, card, border-b): avatar (→ user menu sheet) · page title (18 SemiBold) ·
@@ -65,6 +69,7 @@ export function MobileAppBar({ className }: { className?: string }) {
         <Button variant="ghost" size="icon" aria-label={tc("language.switchLabel")} onClick={switchLocale} lang={other}>
           <Icon name="language-square" size={24} />
         </Button>
+        <HelpButton />
         {sample ? (
           <Button variant="ghost" size="icon" aria-label={t("header.notifications")} onClick={() => setSheet("notifications")}>
             <Icon name="notification" size={24} />
@@ -90,11 +95,11 @@ export function MobileAppBar({ className }: { className?: string }) {
  * dot badge for unread. Hidden on form pages (they render a <MobileActionBar>).
  */
 export function BottomNav({ className }: { className?: string }) {
-  const { current, label, t, inSettings } = useNav()
+  const { current, label, t, inSettings, inHelp } = useNav()
   const [more, setMore] = React.useState(false)
   const slots = visibleModules().filter((m) => m.mobile === "bottom")
   const badges = useNavBadges()
-  const moreActive = current?.mobile === "more" || inSettings
+  const moreActive = current?.mobile === "more" || inSettings || inHelp
 
   return (
     <>
@@ -149,9 +154,11 @@ function Indicator({ active, dot, children }: { active?: boolean; dot?: boolean;
 }
 
 /**
- * DS sheet 08 · More Sheet: title + close · profile row (→ profile) · destination tiles for the modules that
- * don't fit the bottom nav (3 per row, muted tile, 40px card icon tile) · settings list: Language (→ other locale),
- * Dark mode (switch; postponed), Settings, Log out (destructive).
+ * DS sheet 08 · More Sheet (v12.2 spec): handle 36×4 · header 32 (title 20/28 + close) · profile card · destination
+ * tiles for the modules that don't fit the bottom nav (3 per row, all one height) · settings list: Language, Help &
+ * support, Settings, Log out (Dark mode joins between Language and Help once it's built; it's left out until then).
+ * Fits a 390×844 phone; on shorter screens only the body scrolls (the handle and header stay), and the bottom keeps
+ * 32 + the home-bar safe area. Scrolling the body never closes it; a drag on the handle or header does.
  */
 function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const user = useSessionUser()
@@ -160,54 +167,63 @@ function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
   const tc = useTranslations("common.language")
   const { other, switchLocale } = useLocaleSwitch()
   const tiles = visibleModules().filter((m) => m.mobile === "more")
+  const ten = tenant()
+  const sample = useSampleData()
   const close = () => onOpenChange(false)
-  const row = "flex h-13 w-full items-center gap-3 px-3.5 text-sm font-medium text-foreground outline-none hover:bg-muted/60 focus-visible:bg-muted/60"
+  const row = "flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-sm font-medium text-foreground outline-none hover:bg-muted/60 focus-visible:bg-muted/60"
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="bg-popover">
-        <DrawerHeader>
-          <DrawerTitle>{t("more.title")}</DrawerTitle>
+      <DrawerContent className="max-h-[calc(100dvh-72px)] gap-3 rounded-t-3xl bg-popover px-4 pt-2 pb-[calc(32px+env(safe-area-inset-bottom))] [&>[aria-hidden]:first-child]:w-9">
+        <DrawerHeader className="h-8 shrink-0">
+          <DrawerTitle className="text-xl leading-7">{t("more.title")}</DrawerTitle>
         </DrawerHeader>
-        <DrawerBody className="flex flex-col gap-4">
-          <Link href="/settings/account" onClick={close} className="flex items-center gap-3 rounded-xl border p-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+        <DrawerBody data-vaul-no-drag className="flex flex-col gap-3 overscroll-contain">
+          <Link href="/settings/account" onClick={close} className="flex shrink-0 items-center gap-3 rounded-xl border px-3 py-2.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
             <Avatar>
               <AvatarFallback>{user.initials}</AvatarFallback>
             </Avatar>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-sm font-medium text-foreground">{bi(user.name, locale)}</span>
               <span className="truncate text-xs text-muted-foreground">
-                {bi(user.role, locale)} · {bi(user.facility, locale)}
+                {bi(user.role, locale)} · {tenantName(ten, locale)}
               </span>
             </span>
             <Icon name="arrow-right-1" size={16} className="text-muted-foreground" />
           </Link>
 
           {tiles.length > 0 && (
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid shrink-0 auto-rows-fr grid-cols-3 gap-2">
               {tiles.map((m) => (
                 <Link
                   key={m.id}
                   href={moduleHome(m)}
                   onClick={close}
-                  className="flex flex-col items-center gap-2 rounded-xl bg-muted px-1 pt-3.5 pb-3 text-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="flex h-full flex-col items-center gap-1.5 rounded-xl bg-muted px-1 py-2.5 text-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
                   <span className="flex size-10 items-center justify-center rounded-lg bg-card text-primary">
                     <Icon name={m.icon} size={20} />
                   </span>
-                  <span className="text-xs font-medium text-foreground">{label(m, true)}</span>
+                  <span className="text-xs leading-4 font-medium text-foreground rtl:leading-5">{m.id === "lab" ? t("more.labTile") : label(m, true)}</span>
                 </Link>
               ))}
             </div>
           )}
 
-          <div className="flex flex-col divide-y overflow-hidden rounded-xl border">
+          <div className="flex shrink-0 flex-col divide-y overflow-hidden rounded-xl border">
             <button type="button" onClick={() => { close(); switchLocale() }} className={cn(row, "cursor-pointer")}>
               <Icon name="language-square" size={20} />
               <span className="flex-1 text-start">{t("more.language")}</span>
               <span lang={other} className="font-normal text-muted-foreground">{tc("other")}</span>
               <Icon name="arrow-right-1" size={16} className="text-muted-foreground" />
             </button>
+            {sample && (
+            <Link href="/help" onClick={close} className={row}>
+              <Icon name="message-question" size={20} />
+              <span className="flex-1">{t("nav.help")}</span>
+              <Icon name="arrow-right-1" size={16} className="text-muted-foreground" />
+            </Link>
+            )}
             <Link href="/settings" onClick={close} className={row}>
               <Icon name="setting-2" size={20} />
               <span className="flex-1">{t("nav.settings")}</span>
@@ -217,6 +233,13 @@ function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
               <Icon name="logout" size={20} />
               <span className="flex-1">{t("nav.logout")}</span>
             </Link>
+          </div>
+          {/* v15.3 · Brand row: customer logo 24 · hospital name 13 SemiBold · 1×20 divider · Nabdi h18 (RTL reverses it). */}
+          <div className="flex shrink-0 items-center justify-center gap-2 py-1">
+            <CustomerLogo src={ten.logoUrl} size={24} />
+            <span className="min-w-0 truncate text-[13px] leading-4 font-semibold text-primary">{tenantName(ten, locale)}</span>
+            <span aria-hidden className="h-5 w-px shrink-0 bg-border" />
+            <NabdiLogo height={18} locale={locale} />
           </div>
         </DrawerBody>
       </DrawerContent>

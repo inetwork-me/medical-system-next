@@ -23,7 +23,8 @@ import { toggleFavourite, useFavourites, useLibrary, useSchedules } from "./stor
 export type LibFilter = "all" | "favourites" | "mine" | "shared" | "scheduled"
 const FILTERS: LibFilter[] = ["all", "favourites", "mine", "shared", "scheduled"]
 const FILTERS_COMPACT: LibFilter[] = ["all", "favourites", "mine"]
-const PAGE = 7
+/** The design's first page: its seven, then the six v12.1 finance reports ("Showing 13 of 48"). */
+const PAGE = 13
 const ME = "mansour"
 
 const AREA_CHIP: Record<AreaId, string> = {

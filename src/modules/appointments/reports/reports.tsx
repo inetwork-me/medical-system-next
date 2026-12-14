@@ -8,6 +8,7 @@ import { bi } from "@/lib/mock/bi"
 import { csvBlob, saveBlob, stamp } from "@/lib/export/files"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
+import { isNabdiEnabled } from "@/lib/integrations/nabdi"
 import { Donut, HBars, Kpis, ReportCard, ReportFilters, ReportTable, VBars, type Column, type Kpi } from "@/components/reports/parts"
 import { Icon } from "@/components/ds/icon"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
@@ -21,6 +22,7 @@ import { ExportDialog } from "../calendar/export"
 import { LiveAppointmentsReportsIndex } from "./live-reports"
 import { DOCTORS, TODAY } from "../data"
 import { AppointmentsFrame } from "../frame"
+import { useClinics } from "@/modules/clinics/store"
 import { useAppointmentsOn } from "../store"
 import {
   BY_TYPE,
@@ -122,6 +124,7 @@ function ReportShell({ report, csv, children }: { report: ReportKey; csv: (c: Ct
     n: (v) => format.number(Math.round(v), "integer"),
     range: dates.dayRange(p.from, p.to),
   }
+  const liveClinics = useClinics()
   const clinicDoctors = RDOCTORS.filter((d) => f.clinic === "all" || d.clinic === f.clinic)
 
   const exportCsv = () => {
@@ -140,7 +143,7 @@ function ReportShell({ report, csv, children }: { report: ReportKey; csv: (c: Ct
           { label: t("back"), href: "/appointments/reports" },
         ]}
       />
-      <Button variant="ghost" size="sm" className="-ms-2 -mb-2 w-fit md:hidden" asChild>
+      <Button variant="outline" size="sm" className="w-fit md:hidden" asChild>
         <Link href="/appointments/reports">
           <Icon name="arrow-left" size={20} />
           {t("back")}
@@ -174,7 +177,7 @@ function ReportShell({ report, csv, children }: { report: ReportKey; csv: (c: Ct
             label: t("filter.clinic"),
             value: f.clinic,
             onChange: (v) => setF((s) => ({ ...s, clinic: v as Filters["clinic"], doctor: "all" })),
-            options: [{ value: "all", label: t("filter.allClinics") }, ...CLINICS.map((c) => ({ value: c.key, label: bi(c.name, locale) }))],
+            options: [{ value: "all", label: t("filter.allClinics") }, ...liveClinics.map((c) => ({ value: c.key, label: bi(c.name, locale) }))],
           },
           {
             label: t("filter.doctor"),
@@ -208,7 +211,7 @@ export function AppointmentsReport({ report }: { report: ReportKey }) {
 
 /* ================================================================== helpers */
 
-const CLINIC_COLOR: Record<ClinicKey, string> = { cardiology: "bg-chart-1", pediatrics: "bg-chart-2", orthopedics: "bg-chart-4", dental: "bg-chart-3" }
+const CLINIC_COLOR: Record<ClinicKey, string> = { cardio: "bg-chart-1", peds: "bg-chart-2", ortho: "bg-chart-4", dental: "bg-chart-3" }
 const pct = (v: number, digits = 0) => `${v.toFixed(digits)}%`
 
 function DoctorCell({ d }: { d: ReportDoctor }) {
@@ -216,7 +219,7 @@ function DoctorCell({ d }: { d: ReportDoctor }) {
   return (
     <span className="flex min-w-0 flex-col">
       <span className="truncate">{bi(d.name, locale)}</span>
-      <span className="truncate text-xs text-muted-foreground">{bi(CLINICS.find((c) => c.key === d.clinic)!.name, locale)}</span>
+      <span className="truncate text-xs text-muted-foreground">{bi(CLINICS.find((c) => c.key === d.clinic)?.name ?? { en: d.clinic, ar: d.clinic }, locale)}</span>
     </span>
   )
 }
@@ -307,7 +310,7 @@ function VolumeBody() {
       </ReportCard>
       <Grid2>
         <ReportCard title={t("volume.byClinic")} description={t("volume.byClinicSub", { n: n(total) })}>
-          <HBars rows={clinics.map(({ c, v }) => ({ key: c.key, label: bi(c.name, locale), value: n(v), amount: v, color: CLINIC_COLOR[c.key] }))} vmax={cmax * 1.1} />
+          <HBars rows={clinics.map(({ c, v }) => ({ key: c.key, label: bi(c.name, locale), value: n(v), amount: v, color: CLINIC_COLOR[c.key] ?? "bg-chart-5" }))} vmax={cmax * 1.1} />
         </ReportCard>
         <ReportCard title={t("volume.byType")} description={t("volume.byTypeSub")}>
           <HBars rows={types.map(({ k, v }) => ({ key: k, label: t(`volume.type.${k}`), value: n(v), amount: v, color: k === "telehealth" ? "bg-chart-2" : "bg-chart-1" }))} vmax={tmax * 1.02} />
@@ -323,7 +326,7 @@ function VolumeBody() {
             return (
               <Item
                 title={bi(d.name, locale)}
-                sub={t("volume.item", { clinic: bi(CLINICS.find((c) => c.key === d.clinic)!.name, locale), booked: n(v.booked * factor), noShow: n(v.noShow * factor) })}
+                sub={t("volume.item", { clinic: bi(CLINICS.find((c) => c.key === d.clinic)?.name ?? { en: d.clinic, ar: d.clinic }, locale), booked: n(v.booked * factor), noShow: n(v.noShow * factor) })}
                 end={pct((v.completed / v.booked) * 100)}
               />
             )
@@ -584,11 +587,15 @@ function WaitingBody() {
   const { doctors, n, scale } = useR()
   const rows = LONGEST_WAITS.filter((w) => doctors.some((d) => d.key === w.doctor))
   const doc = (k: string) => bi(RDOCTORS.find((d) => d.key === k)!.name, locale)
+  // v15.2: the longest wait's clinic, named from the Clinics module (no report-only names).
+  const clinics = useClinics()
+  const top = [...LONGEST_WAITS].sort((a, b) => b.wait - a.wait)[0]
+  const topClinic = clinics.find((c) => c.key === RDOCTORS.find((d) => d.key === top.doctor)?.clinic)
   const kpis: Kpi[] = [
     { icon: "timer-1", label: t("waiting.kAvg"), value: t("min", { n: 12 }), delta: t("min", { n: "−2" }), tone: "success", caption: t("vsPrev") },
     { icon: "activity", label: t("waiting.kMedian"), value: t("min", { n: 9 }), delta: t("min", { n: "−1" }), tone: "info", caption: t("vsPrev") },
     { icon: "warning-2", tile: "warning", label: t("waiting.kOver"), value: "4%", delta: n(scale(71)), tone: "warning", caption: t("waiting.kOverCap") },
-    { icon: "danger", tile: "destructive", label: t("waiting.kLongest"), value: t("min", { n: 52 }), delta: t("waiting.kLongestDelta"), tone: "destructive", caption: t("waiting.kLongestCap") },
+    { icon: "danger", tile: "destructive", label: t("waiting.kLongest"), value: t("min", { n: top.wait }), delta: topClinic ? bi(topClinic.name, locale) : "", tone: "destructive", caption: t("waiting.kLongestCap") },
   ]
   const waitBadge = (m: number) => <StatusBadge tone={m > 45 ? "destructive" : "warning"}>{t("min", { n: m })}</StatusBadge>
   const cols: Column<(typeof LONGEST_WAITS)[number]>[] = [
@@ -629,6 +636,12 @@ function WaitingBody() {
 
 const noShowTone = (v: number): StatusTone => (v < 5 ? "success" : v < 8 ? "warning" : "destructive")
 
+/**
+ * v13.6: the channels in the report. A branch not linked to Nabdi drops the Nabdi channel, unless it has historic Nabdi
+ * bookings (then they stay in the report).
+ */
+const channelsShown = () => CHANNELS.filter((c) => c.key !== "nabdi" || isNabdiEnabled() || c.bookings > 0)
+
 function ChannelsReport() {
   return (
     <ReportShell
@@ -636,7 +649,7 @@ function ChannelsReport() {
       csv={({ scale }) => ({
         name: "booking-channels",
         head: ["Channel", "Bookings", "No-show %", "Cancelled %", "Avg lead (days)"],
-        rows: CHANNELS.map((c) => [c.key, scale(c.bookings), c.noShow, c.cancelled, c.lead]),
+        rows: channelsShown().map((c) => [c.key, scale(c.bookings), c.noShow, c.cancelled, c.lead]),
       })}
     >
       <ChannelsBody />
@@ -647,9 +660,12 @@ function ChannelsReport() {
 function ChannelsBody() {
   const t = useTranslations("appointments.reports")
   const { scale, n } = useR()
-  const total = CHANNELS.reduce((s, c) => s + scale(c.bookings), 0)
+  const channels = channelsShown()
+  const withNabdi = channels.some((c) => c.key === "nabdi")
+  const online = channels.filter((c) => c.key === "online" || c.key === "nabdi").reduce((s, c) => s + c.share, 0)
+  const total = channels.reduce((s, c) => s + scale(c.bookings), 0)
   const kpis: Kpi[] = [
-    { icon: "global", label: t("channels.channel.online"), value: "46%", delta: t("pts", { n: "+5" }), tone: "success", caption: t("vsPrev") },
+    { icon: "global", label: t(withNabdi ? "channels.channel.onlineNabdi" : "channels.channel.online"), value: `${online}%`, delta: t("pts", { n: "+5" }), tone: "success", caption: t("vsPrev") },
     { icon: "call", label: t("channels.channel.phone"), value: "31%", delta: t("pts", { n: "−3" }), tone: "neutral", caption: t("vsPrev") },
     { icon: "profile-2user", tile: "warning", label: t("channels.channel.walkIn"), value: "15%", delta: n(scale(292)), tone: "neutral", caption: t("channels.kWalkCap") },
     { icon: "calendar-2", label: t("channels.kLead"), value: t("days", { n: "3.4" }), delta: t("channels.kLeadDelta"), tone: "info", caption: t("channels.kLeadCap") },
@@ -666,7 +682,7 @@ function ChannelsBody() {
       <Kpis items={kpis} />
       <Grid2>
         <ReportCard title={t("channels.donut")} description={t("channels.donutSub", { n: n(total) })}>
-          <Donut rows={CHANNELS.map((c) => ({ key: c.key, label: t(`channels.channel.${c.key}`), value: c.share, color: c.color }))} center="46%" caption="" />
+          <Donut rows={channels.map((c) => ({ key: c.key, label: t(`channels.channel.${c.key}`), value: c.share, color: c.color }))} center={`${channels[0].share}%`} caption="" />
         </ReportCard>
         <ReportCard title={t("channels.lead")} description={t("channels.leadSub", { avg: "3.4" })}>
           <div className="@max-[30rem]/rpt:hidden">
@@ -697,7 +713,7 @@ function ChannelsBody() {
       </Grid2>
       <ReportCard title={t("channels.byChannel")} description={t("channels.byChannelSub")}>
         <ReportTable
-          rows={CHANNELS}
+          rows={channels}
           columns={cols}
           rowKey={(c) => c.key}
           item={(c) => (

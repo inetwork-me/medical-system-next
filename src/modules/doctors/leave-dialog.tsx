@@ -82,13 +82,17 @@ export function RequestLeaveDialog({ doctorKey, onOpenChange }: { doctorKey?: st
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={send}>{t("send")}</Button>}
+      primary={
+        <Button data-flow="dr-l-send" onClick={send}>
+          {t("send")}
+        </Button>
+      }
     >
       {!doctorKey && (
         <Field label={tc("doctor")}>
           {(p) => (
             <Select value={who} onValueChange={setWho}>
-              <SelectTrigger {...p} className="w-full">
+              <SelectTrigger {...p} data-flow="dr-l-doctor" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -105,7 +109,7 @@ export function RequestLeaveDialog({ doctorKey, onOpenChange }: { doctorKey?: st
       <Field label={t("type")}>
         {(p) => (
           <Select value={type} onValueChange={(v) => setType(v as LeaveType)}>
-            <SelectTrigger {...p} className="w-full">
+            <SelectTrigger {...p} data-flow="dr-l-type" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -120,10 +124,18 @@ export function RequestLeaveDialog({ doctorKey, onOpenChange }: { doctorKey?: st
       </Field>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label={t("from")} required error={fromErr}>
-          {(p) => <DatePicker {...p} value={from} onChange={setFrom} placeholder="dd/mm/yyyy" />}
+          {(p) => (
+            <div data-flow="dr-l-from">
+              <DatePicker {...p} value={from} onChange={setFrom} placeholder="dd/mm/yyyy" />
+            </div>
+          )}
         </Field>
         <Field label={t("until")} required error={toErr}>
-          {(p) => <DatePicker {...p} value={to} onChange={setTo} placeholder="dd/mm/yyyy" />}
+          {(p) => (
+            <div data-flow="dr-l-until">
+              <DatePicker {...p} value={to} onChange={setTo} placeholder="dd/mm/yyyy" />
+            </div>
+          )}
         </Field>
       </div>
       {ready && (
@@ -135,7 +147,7 @@ export function RequestLeaveDialog({ doctorKey, onOpenChange }: { doctorKey?: st
           </span>
         </p>
       )}
-      {move.element}
+      {move.element && <div data-flow="dr-l-move">{move.element}</div>}
       <label className="flex cursor-pointer items-center gap-2 text-sm">
         <Checkbox checked={text} onCheckedChange={(v) => setText(v === true)} />
         {t("notify")}

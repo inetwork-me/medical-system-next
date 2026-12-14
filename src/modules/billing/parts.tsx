@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { useFormatter, useLocale, useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
+import { useDates } from "@/i18n/dates"
 import { bi, type Bi } from "@/lib/mock/bi"
 import { toast } from "@/components/ds/toast"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
@@ -28,6 +29,12 @@ export function Latin({ children, className }: { children: React.ReactNode; clas
 
 /** A Latin run inside a translated string: a Unicode left-to-right isolate, so it never reorders in Arabic. */
 export const ltrRun = (s: string) => `⁦${s}⁩`
+
+/** Arabic "to / of" before a name: لـ + البرج → للبرج, لـ + ملاذ → لـملاذ. */
+export const arabicLam = (name: string) => (name.startsWith("ال") ? `لل${name.slice(2)}` : `لـ${name}`)
+
+/** "Their price list less 10%" → "Their list less 10%" (contract details and the New contract summary, as drawn). */
+export const shortPricing = (s: string) => s.replace(/^Their price list/, "Their list").replace(/^قائمة أسعارهم/, "أسعارهم")
 
 /** Known gaps (Templates, New invoice, Credit note, Export, Show more): a "coming soon" toast. */
 export function useSoon() {
@@ -124,8 +131,8 @@ const DOC_FEMININE: Record<DocKind, boolean> = {
 
 export function DocStatusBadge({ status, kind, validTo, className }: { status: DocStatus; kind: DocKind; validTo?: string; className?: string }) {
   const t = useTranslations("billing.status.doc")
-  const format = useFormatter()
-  const month = validTo ? format.dateTime(new Date(`${validTo}T12:00`), { month: "short", numberingSystem: "latn", calendar: "gregory" }) : ""
+  const dates = useDates()
+  const month = validTo ? dates.month(validTo) : ""
   return (
     <StatusBadge tone={DOC_TONE[status]} className={className}>
       {t(status, { g: DOC_FEMININE[kind] ? "f" : "m", month })}
@@ -151,14 +158,18 @@ export function SignerBadge({ signer, yourTurn, className }: { signer: Pick<Sign
 
 /* ------------------------------------------------------------------ chips, tiles, dots */
 
-/** Contract type chip: pill 22, 12 Regular; Insurer in accent (primary text), Staff / Partner outlined. */
+/** Contract type chip: pill 22, 12 Regular; Staff violet (v13.4), Insurer in accent (primary text), Partner outlined. */
 export function KindChip({ kind, className }: { kind: ContractKind; className?: string }) {
   const t = useTranslations("billing.kind")
   return (
     <span
       className={cn(
         "inline-flex h-[22px] w-fit shrink-0 items-center rounded-full px-2.5 text-xs leading-4 whitespace-nowrap",
-        kind === "insurer" ? "bg-accent text-primary" : "border bg-card text-foreground",
+        kind === "insurer"
+          ? "bg-accent text-primary"
+          : kind === "staff"
+            ? "border border-[#ddd6ff] bg-[#f5f3ff] text-[#7008e7] dark:border-violet-400/30 dark:bg-violet-400/10 dark:text-violet-300"
+            : "border bg-card text-foreground",
         className
       )}
     >

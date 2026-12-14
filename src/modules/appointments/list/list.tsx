@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { bi } from "@/lib/mock/bi"
 import { useRouter } from "@/i18n/navigation"
+import { isNabdiEnabled } from "@/lib/integrations/nabdi"
 import { useDates } from "@/i18n/dates"
 import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
@@ -16,12 +17,14 @@ import { EmptyState } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { STATUS_TONE } from "../calendar/agenda"
 import { ExportDialog } from "../calendar/export"
 import { DOCTORS, doctorById, hhmm, TODAY, type ApptStatus } from "../data"
 import { useAuthMode } from "@/components/shell/session"
 import { AppointmentsFrame } from "../frame"
 import { LiveAppointmentsList } from "./live-list"
+import { useHomeLine } from "../home-ui"
 import { useApptOverlay } from "../overlays"
 import { useAppointmentActions, useAppointmentsOn, type LiveAppointment } from "../store"
 
@@ -29,6 +32,9 @@ type Chip = "all" | "waiting" | "withDoctor" | "completed" | "noShow" | "cancell
 const CHIPS: Chip[] = ["all", "waiting", "withDoctor", "completed", "noShow", "cancelled"]
 const match = (c: Chip, s: ApptStatus) => c === "all" || (c === "waiting" ? s === "arrived" : s === c)
 const PAGE = 10
+/** Visit type filter (v13.0 adds Home visit). */
+type VisitFilter = "all" | "inPerson" | "telehealth" | "home"
+const visitOf = (a: { telehealth?: boolean; home?: unknown }): VisitFilter => (a.home ? "home" : a.telehealth ? "telehealth" : "inPerson")
 
 /**
  * Appointments · List (1440 / 768 / 390): KPIs (md+) + "Today's appointments" card with status chips.
@@ -45,8 +51,10 @@ function MockAppointmentsList() {
   const [page, setPage] = React.useState(1)
   const [all, setAll] = React.useState(false)
   const [exporting, setExporting] = React.useState(false)
+  const [visit, setVisit] = React.useState<VisitFilter>("all")
+  const tv = useTranslations("appointments")
 
-  const rows = list.filter((a) => match(chip, a.status))
+  const rows = list.filter((a) => match(chip, a.status) && (visit === "all" || visitOf(a) === visit))
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE))
   const current = Math.min(page, pageCount)
   const paged = rows.slice((current - 1) * PAGE, current * PAGE)
@@ -89,6 +97,24 @@ function MockAppointmentsList() {
               {t(`chips.${c}`)}
             </FilterChip>
           ))}
+          <Select
+            value={visit}
+            onValueChange={(v) => {
+              setVisit(v as VisitFilter)
+              setPage(1)
+              setAll(false)
+            }}
+          >
+            <SelectTrigger size="sm" className="ms-auto h-8 w-auto min-w-40" aria-label={t("visitFilter.label")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              <SelectItem value="all">{t("visitFilter.all")}</SelectItem>
+              <SelectItem value="inPerson">{tv("new.service.inPerson")}</SelectItem>
+              <SelectItem value="telehealth">{tv("new.service.telehealth")}</SelectItem>
+              <SelectItem value="home">{tv("home.filter")}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         {rows.length === 0 ? (
@@ -187,7 +213,9 @@ function useRowText(a: LiveAppointment) {
   const t = useTranslations("appointments")
   const locale = useLocale()
   const doc = doctorById(a.doctor)
+  const home = useHomeLine()(a)
   return {
+    home,
     name: a.patient ? bi(a.patient, locale) : t("calendar.bookedSlot"),
     doctor: bi(doc.name, locale),
     clinic: bi(doc.clinic, locale),
@@ -212,13 +240,20 @@ function TableRow({ a }: { a: LiveAppointment }) {
         </span>
       </td>
       <td className="truncate px-2 font-medium">
-        <button
-          type="button"
-          onClick={() => overlay.open("details", a)}
-          className={cn("cursor-pointer truncate text-start hover:underline", a.status === "cancelled" && "text-muted-foreground line-through")}
-        >
-          {x.name}
-        </button>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => overlay.open("details", a)}
+            className={cn("cursor-pointer truncate text-start hover:underline", a.status === "cancelled" && "text-muted-foreground line-through")}
+          >
+            {x.name}
+          </button>
+          {a.bookedVia === "nabdi" && isNabdiEnabled() && (
+            <span className="inline-flex h-5 shrink-0 items-center rounded-full border border-rose-200 bg-rose-50 px-1.5 text-[11px] font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-300">
+              {t("nabdiBadge")}
+            </span>
+          )}
+        </span>
       </td>
       <td className="px-2">
         <span className="flex flex-col">
@@ -228,8 +263,16 @@ function TableRow({ a }: { a: LiveAppointment }) {
       </td>
       <td className="px-2">
         <span className="flex items-center gap-1.5">
-          <Icon name={a.telehealth ? "video" : "hospital"} size={14} className="shrink-0 text-muted-foreground" aria-label={a.telehealth ? t("video") : t("inClinic")} />
-          <span className="truncate">{x.reason}</span>
+          <Icon
+            name={a.home ? "house" : a.telehealth ? "video" : "hospital"}
+            size={14}
+            className="shrink-0 text-muted-foreground"
+            aria-label={a.home ? x.home : a.telehealth ? t("video") : t("inClinic")}
+          />
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate">{x.reason}</span>
+            {x.home && <span className="truncate text-xs text-muted-foreground">{x.home}</span>}
+          </span>
         </span>
       </td>
       <td className="px-2">
@@ -277,6 +320,12 @@ function CompactRow({ a }: { a: LiveAppointment }) {
               <span className="text-xs text-muted-foreground">
                 {x.doctor} · {x.reason}
               </span>
+              {x.home && (
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Icon name="house" size={14} className="shrink-0" aria-hidden />
+                  {x.home}
+                </span>
+              )}
             </span>
             <StatusBadge tone={STATUS_TONE[a.status]}>{x.status}</StatusBadge>
           </button>
@@ -317,11 +366,14 @@ function RowMenu({ a, trigger }: { a: LiveAppointment; trigger: React.ReactEleme
   }
 
   const open = a.status === "booked" || a.status === "confirmed"
+  // Home visits (v13.0): check in / call in / finish happen in the details panel (On my way → Arrived → Complete).
+  const home = !!a.home
+  const th = useTranslations("appointments.home")
   const items: (ActionItem | false)[][] = [
     [
       { key: "details", icon: "document-text", label: t("menu.details"), onSelect: () => overlay.open("details", a) },
-      open && { key: "checkIn", icon: "tick-circle", label: t("menu.checkIn"), onSelect: () => overlay.open("checkIn", a) },
-      a.status === "arrived" && { key: "callIn", icon: "people", label: t("menu.callIn"), onSelect: () => move("withDoctor", t("toast.calledIn"), t("toast.calledInText", vars)) },
+      open && !home && { key: "checkIn", icon: "tick-circle", label: t("menu.checkIn"), onSelect: () => overlay.open("checkIn", a) },
+      a.status === "arrived" && !home && { key: "callIn", icon: "people", label: t("menu.callIn"), onSelect: () => move("withDoctor", t("toast.calledIn"), t("toast.calledInText", vars)) },
       a.status === "withDoctor" && { key: "finish", icon: "tick-square", label: t("menu.finish"), onSelect: () => move("completed", t("toast.finished"), t("toast.finishedText", vars)) },
       { key: "day", icon: "calendar-2", label: t("menu.openDay"), onSelect: () => router.push(a.date === TODAY ? "/appointments" : `/appointments?date=${a.date}`) },
     ],
@@ -338,9 +390,9 @@ function RowMenu({ a, trigger }: { a: LiveAppointment; trigger: React.ReactEleme
       (open || a.status === "arrived") && {
         key: "noShow",
         icon: "close-circle",
-        label: t("menu.noShow"),
+        label: home ? th("details.notHome") : t("menu.noShow"),
         destructive: true,
-        onSelect: () => overlay.open("noShow", a),
+        onSelect: () => overlay.open(home ? "notHome" : "noShow", a),
       },
       (open || a.status === "arrived") && {
         key: "cancel",

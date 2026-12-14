@@ -57,6 +57,7 @@ export function ModulesPage() {
   const x = useModuleText(source.branches)
   const { t } = x
   const tc = useTranslations("common.actions")
+  const ta = useTranslations("common.availability")
   const edit = canEditSection("modules")
   const [open, setOpen] = React.useState<Partial<Record<ModuleId, boolean>>>({})
   const [turnOff, setTurnOff] = React.useState<RowId | null>(null)
@@ -70,6 +71,11 @@ export function ModulesPage() {
   const failedWith = (r: Exclude<Awaited<ReturnType<ModulesSource["turnOn"]>>, { ok: true }>, retry: () => void) =>
     r.kind === "platform" ? toast.error(t("mods.offPlatform"), { retry }) : r.kind === "last_tab" ? toast.error(t("mods.errLastTab"), { retry }) : toast.error(t("mods.errSave"), { retry })
 
+  const toggleNabdi = (on: boolean) => {
+    source.nabdi.set(on)
+    writeAudit({ what: { en: `Turned Nabdi booking ${on ? "on" : "off"} at ${x.branchEn(branch)}`, ar: `${on ? "فعّل" : "قفل"} الحجز عن طريق نبضي في ${bn}` }, where: "modules" })
+    toast.success(t(on ? "mods.nabdiOn" : "mods.nabdiOff", { branch: bn }), { description: t("mods.nabdiText") })
+  }
   const turnOn = async (id: RowId) => {
     const r = await source.turnOn(id)
     if (!r.ok) return failedWith(r, () => void turnOn(id))
@@ -104,14 +110,16 @@ export function ModulesPage() {
     >
       <SetCard title={t("pageTitles.modules")} sub={t("mods.sub")}>
         {source.branches.length > 0 && (
-          <Segmented
-            size="sm"
-            value={branch}
-            onValueChange={pick}
-            options={source.branches.map((y) => ({ value: y.key, label: x.b(y.name) }))}
-            aria-label={t("mods.branch")}
-            className="max-md:w-full md:w-fit"
-          />
+          <div data-flow="se-mod-branch">
+            <Segmented
+              size="sm"
+              value={branch}
+              onValueChange={pick}
+              options={source.branches.map((y) => ({ value: y.key, label: x.b(y.name) }))}
+              aria-label={t("mods.branch")}
+              className="max-md:w-full md:w-fit"
+            />
+          </div>
         )}
         <Note icon="shield-tick">{t("mods.rule")}</Note>
         {source.state === "loading" && (
@@ -134,7 +142,7 @@ export function ModulesPage() {
               const items = row.openItems
               const showTabs = !!m && on && !locked && tabs.length > 1 && (open[m.id] ?? tabsOn.length < tabs.length)
               return (
-                <li key={id} className={cn("flex flex-col gap-3 px-4 py-3", !on && "bg-muted/40")}>
+                <li key={id} data-flow={`se-mod-row-${id}`} className={cn("flex flex-col gap-3 px-4 py-3", !on && "bg-muted/40")}>
                   <div className="flex items-center gap-3">
                     <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-md", on ? "bg-accent text-primary" : "bg-muted text-muted-foreground")}>
                       <Icon name={x.icon(id)} size={20} />
@@ -145,6 +153,8 @@ export function ModulesPage() {
                         <span className="text-xs text-muted-foreground">
                           {locked ? (
                             t("mods.alwaysOn")
+                          ) : row.notYet ? (
+                            ta("notAvailable")
                           ) : row.platformOff ? (
                             t("mods.offPlatform")
                           ) : !on ? (
@@ -184,6 +194,7 @@ export function ModulesPage() {
                     </div>
                     {locked && <Icon name="lock" size={18} className="shrink-0 text-muted-foreground" label={t("mods.alwaysOn")} />}
                     <Switch
+                      data-flow={`se-mod-${id}`}
                       checked={on && !row.scheduledAt}
                       disabled={locked || !edit || row.platformOff}
                       aria-label={t("mods.switch", { module: x.name(id), branch: bn })}
@@ -216,6 +227,33 @@ export function ModulesPage() {
                 </li>
               )
             })}
+          </ul>
+        )}
+        {/* v13.6: Nabdi (outside booking system) per branch, switched like the modules above. On the real session it is switched off (D107). */}
+        {source.state === "ready" && known && (
+          <ul className="flex flex-col rounded-lg border">
+            <li className={cn("flex items-center gap-3 px-4 py-3", !source.nabdi.on && "bg-muted/40")}>
+              <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-md", source.nabdi.on ? "bg-accent text-primary" : "bg-muted text-muted-foreground")}>
+                <Icon name="global" size={20} />
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5 md:flex-row md:items-center md:gap-4">
+                <div className="flex min-w-0 flex-col gap-0.5 md:flex-1">
+                  <span className={cn("text-sm font-medium", source.nabdi.on ? "text-foreground" : "text-muted-foreground")}>{t("mods.nabdi")}</span>
+                  <span className="text-xs text-muted-foreground">{source.nabdi.locked ? ta("thirdParty") : source.nabdi.on ? t("mods.nabdiLine") : t("mods.offHere")}</span>
+                  <span className="text-xs text-info-soft-foreground md:hidden">{t("mods.whenOffLine", { what: t("mods.nabdiWhenOff") })}</span>
+                </div>
+                <span className="hidden w-[300px] shrink-0 items-center gap-1.5 text-xs text-muted-foreground md:flex">
+                  <Icon name="routing-2" size={16} className="shrink-0" />
+                  {t("mods.nabdiWhenOff")}
+                </span>
+              </div>
+              <Switch
+                checked={source.nabdi.on}
+                disabled={!edit || source.nabdi.locked}
+                aria-label={t("mods.switch", { module: t("mods.nabdi"), branch: bn })}
+                onCheckedChange={toggleNabdi}
+              />
+            </li>
           </ul>
         )}
       </SetCard>
@@ -299,7 +337,7 @@ function TurnOffDialog({ source, row, onOpenChange }: { source: ModulesSource; r
         </Button>
       }
       primary={
-        <Button onClick={go} disabled={busy}>
+        <Button data-flow="se-off-confirm" onClick={go} disabled={busy}>
           {t("turnOff.confirm")}
         </Button>
       }
@@ -317,7 +355,7 @@ function TurnOffDialog({ source, row, onOpenChange }: { source: ModulesSource; r
           [id === "lab" ? t("turnOff.openOrders") : t("turnOff.openItems"), items > 0 ? t("turnOff.itemsValue", { n: items }) : t("turnOff.none"), items > 0 ? "warning" : undefined],
         ]}
       />
-      <ul className="flex flex-col gap-2 rounded-[10px] bg-muted/70 p-3 text-xs text-foreground">
+      <ul data-flow="se-off-what" className="flex flex-col gap-2 rounded-[10px] bg-muted/70 p-3 text-xs text-foreground">
         {lines.map(([ic, text]) => (
           <li key={ic} className="flex items-start gap-2">
             <Icon name={ic} size={16} className="mt-px shrink-0 text-primary" />
@@ -331,15 +369,17 @@ function TurnOffDialog({ source, row, onOpenChange }: { source: ModulesSource; r
       </ul>
       <Field label={t("turnOff.when")} required error={tried ? error : undefined}>
         {(c) => (
-          <Segmented<When>
-            {...c}
-            value={when}
-            onValueChange={setWhen}
-            options={[
-              { value: "tonight", label: t("turnOff.tonight", { time: x.l(TONIGHT) }) },
-              { value: "now", label: t("turnOff.now") },
-            ]}
-          />
+          <div data-flow="se-off-when">
+            <Segmented<When>
+              {...c}
+              value={when}
+              onValueChange={setWhen}
+              options={[
+                { value: "tonight", label: t("turnOff.tonight", { time: x.l(TONIGHT) }) },
+                { value: "now", label: t("turnOff.now") },
+              ]}
+            />
+          </div>
         )}
       </Field>
     </ResponsiveDialog>

@@ -8,6 +8,7 @@ import { bi } from "@/lib/mock/bi"
 import { useDates } from "@/i18n/dates"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
+import { Truncate } from "@/components/ds/truncate"
 import { addDays, hhmm, type ApptStatus } from "../data"
 import { useCalendarContext, type CalAppt, type CalDoctor } from "./data"
 import { useCalOverlay } from "./overlays"
@@ -103,6 +104,7 @@ function Block({
       onClick={onOpen}
       role={label ? "listitem" : undefined}
       aria-label={label}
+      data-flow={status === "booked" || status === "confirmed" ? "ap-booked" : undefined}
       className={cn(
         "absolute inset-x-1 flex overflow-hidden rounded-lg text-start text-xs leading-4",
         onOpen &&
@@ -370,9 +372,9 @@ function DoctorHead({ doctor, count }: { doctor: CalDoctor; count: number }) {
       </span>
       <span className="flex min-w-0 flex-1 flex-col text-xs leading-4">
         <span className="truncate font-medium">{bi(doctor.name, locale)}</span>
-        <span className="text-muted-foreground">
+        <Truncate className="text-muted-foreground">
           {t("clinicAppts", { clinic: bi(doctor.clinic, locale), count })}
-        </span>
+        </Truncate>
       </span>
       <span
         aria-hidden

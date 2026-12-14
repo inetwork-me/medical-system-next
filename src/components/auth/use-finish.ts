@@ -3,6 +3,7 @@
 import { useLocale } from "next-intl"
 
 import { safeNext } from "@/lib/safe-next"
+import { resetTours } from "@/components/tour/tour"
 
 /**
  * After a real sign-in: a full page load of `next` (or the dashboard) in the current language. The cookie is already set; a
@@ -10,5 +11,9 @@ import { safeNext } from "@/lib/safe-next"
  */
 export function useFinishSignIn(next?: string) {
   const locale = useLocale()
-  return () => window.location.replace(`/${locale}${safeNext(next) ?? "/dashboard"}`)
+  return () => {
+    // A new sign-in shows the page tours again.
+    resetTours()
+    window.location.replace(`/${locale}${safeNext(next) ?? "/dashboard"}`)
+  }
 }

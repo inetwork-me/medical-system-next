@@ -186,7 +186,7 @@ function PanelBody({ id, rec, fdi, onClose, readOnly, className }: { id: string;
           <span className="text-xs font-medium">{t("xrays", { count: xrays.length })}</span>
           {!readOnly && (
             <>
-              <Button variant="ghost" size="sm" onClick={() => fileRef.current?.click()}>
+              <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
                 <Icon name="document-upload" size={16} />
                 {t("upload")}
               </Button>

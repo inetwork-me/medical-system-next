@@ -3,9 +3,12 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
+import { isNabdiEnabled } from "@/lib/integrations/nabdi"
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
+import { hijriIsoOf, ymdOf } from "@/lib/hijri"
 import type { Bi } from "@/lib/mock/bi"
+import { BirthDateField, ageOn } from "@/components/ds/birth-date"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { Widget } from "@/components/ds/widget"
@@ -20,7 +23,7 @@ import { SPECIALTIES } from "@/modules/clinics/data"
 import { SwitchCard } from "@/modules/clinics/parts"
 import { useClinics } from "@/modules/clinics/store"
 import { OPTIONS } from "@/modules/patients/edit/form"
-import { LANGUAGES, SCFHS_PATTERN, SYSTEM_ROLES, contactOf, languageKeys, languagesOf, type Doctor, type Grade, type SystemRole } from "./data"
+import { DOCTORS_TODAY, LANGUAGES, SCFHS_PATTERN, SYSTEM_ROLES, contactOf, languageKeys, languagesOf, type Doctor, type Grade, type SystemRole } from "./data"
 import { doctorHref } from "./href"
 import type { FormLists } from "./new-source"
 import { useDoctorText } from "./text"
@@ -31,6 +34,9 @@ export type ProfileForm = {
   nameEn: string
   nameAr: string
   gender: "" | "male" | "female"
+  /** ISO day + the same day in Hijri (shared birth date picker, personType "staff"). */
+  birthDate: string
+  birthHijri: string
   nationality: string
   languages: string[]
   specialty: string
@@ -40,6 +46,8 @@ export type ProfileForm = {
   clinic: string
   room: string
   online: boolean
+  /** v13.6 · Book through Nabdi (only while the clinic has it on). */
+  nabdi: boolean
   acceptsNew: boolean
   mobile: string
   email: string
@@ -70,6 +78,8 @@ export function profileOf(d: Doctor, clinicSpecialty?: Bi): ProfileForm {
     nameEn: stripDr(d.name.en),
     nameAr: stripDr(d.name.ar),
     gender: d.female ? "female" : "male",
+    birthDate: d.birthDate ?? "",
+    birthHijri: d.birthHijri ?? hijriIsoOf(d.birthDate ?? ""),
     nationality: c.nationality,
     languages: languageKeys(d.languages),
     specialty: (d.specialty ?? clinicSpecialty)?.en ?? "",
@@ -79,6 +89,7 @@ export function profileOf(d: Doctor, clinicSpecialty?: Bi): ProfileForm {
     clinic: d.clinic,
     room: d.room,
     online: d.booking.online,
+    nabdi: d.booking.nabdi,
     acceptsNew: d.booking.acceptsNew,
     mobile: c.mobile,
     email: c.email,
@@ -92,6 +103,8 @@ export const EMPTY_PROFILE: ProfileForm = {
   nameEn: "",
   nameAr: "",
   gender: "",
+  birthDate: "",
+  birthHijri: "",
   nationality: "",
   languages: ["ar"],
   specialty: "",
@@ -101,6 +114,7 @@ export const EMPTY_PROFILE: ProfileForm = {
   clinic: "",
   room: "",
   online: true,
+  nabdi: true,
   acceptsNew: true,
   mobile: "",
   email: "",
@@ -109,9 +123,10 @@ export const EMPTY_PROFILE: ProfileForm = {
   ePrescribing: true,
 }
 
-export function validateProfile(f: ProfileForm, t: (k: "required" | "scfhsInvalid" | "extInvalid" | "emailInvalid") => string): ProfileErrors {
+/** `birthRequired` is off on the real session: the API has no staff birth date yet. */
+export function validateProfile(f: ProfileForm, t: (k: "required" | "scfhsInvalid" | "extInvalid" | "emailInvalid") => string, birthRequired = true): ProfileErrors {
   const e: ProfileErrors = {}
-  for (const k of ["nameEn", "nameAr", "gender", "specialty", "grade", "scfhs", "clinic"] as const) if (!f[k].trim()) e[k] = t("required")
+  for (const k of ["nameEn", "nameAr", "gender", "birthDate", "specialty", "grade", "scfhs", "clinic"] as const) if (!f[k].trim() && (birthRequired || k !== "birthDate")) e[k] = t("required")
   if (f.scfhs.trim() && !SCFHS_PATTERN.test(f.scfhs.trim().toUpperCase())) e.scfhs = t("scfhsInvalid")
   if (f.ext && !/^\d{4}$/.test(f.ext)) e.ext = t("extInvalid")
   if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = t("emailInvalid")
@@ -135,6 +150,8 @@ export function profileFields(f: ProfileForm, base: Doctor, gradeLabel: (g: Grad
     name: { en: nameEn, ar: nameAr },
     initials: f.nameEn.trim().split(/\s+/).map((w) => w[0]?.toUpperCase() ?? "").filter(Boolean).slice(0, 2).join("") || base.initials,
     female,
+    birthDate: f.birthDate,
+    birthHijri: f.birthHijri,
     nationality: f.nationality || undefined,
     languages: f.languages.length ? languagesOf(f.languages) : base.languages,
     ...(spec ? { specialty: spec } : {}),
@@ -144,7 +161,7 @@ export function profileFields(f: ProfileForm, base: Doctor, gradeLabel: (g: Grad
     yearsExp: Number(f.years) || 0,
     clinic: f.clinic,
     room: f.room,
-    booking: { ...base.booking, online: f.online, acceptsNew: f.acceptsNew },
+    booking: { ...base.booking, online: f.online, nabdi: f.nabdi, acceptsNew: f.acceptsNew },
     mobile: f.mobile.trim(),
     email: f.email.trim(),
     role: f.role,
@@ -192,6 +209,7 @@ export function DoctorProfileForm({
   view?: ProfileView
 }) {
   const t = useTranslations("doctors.profile")
+  const tb = useTranslations("common.birth")
   const tg = useTranslations("doctors.credTab")
   const tav = useTranslations("common.availability")
   const na = tav("notAvailable")
@@ -297,6 +315,29 @@ export function DoctorProfileForm({
           {text("nameEn", t("nameEn"), { required: true, ph: t("nameEnPh"), dir: "ltr" })}
           {text("nameAr", t("nameAr"), { required: true, ph: t("nameArPh") })}
           {select("gender", t("gender"), [{ value: "male", label: t("male") }, { value: "female", label: t("female") }], { required: true })}
+          {/* v9.2: date of birth is required in the sample build; the API has no birth date for staff yet, so on the real session it is switched off (D49). */}
+          <Field
+            label={t("birthDate")}
+            required={!live}
+            error={errors.birthDate}
+            helper={live ? na : form.birthDate ? tb("age", { age: ageOn(ymdOf(form.birthDate), DOCTORS_TODAY) }) : tb("idCard")}
+          >
+            {(p) => (
+              <fieldset disabled={live || ro} className="contents">
+                <BirthDateField
+                  {...p}
+                  personType="staff"
+                  today={DOCTORS_TODAY}
+                  value={{ birthDate: form.birthDate, birthHijri: form.birthHijri, birthEstimated: false }}
+                  onChange={(v) => {
+                    set("birthDate", v.birthDate)
+                    set("birthHijri", v.birthHijri)
+                  }}
+                  placeholder={t("birthPh")}
+                />
+              </fieldset>
+            )}
+          </Field>
           {select("nationality", t("nationality"), nationalities, { loading })}
           <Field label={t("languages")} className="@xl/form:col-span-2">
             {(p) =>
@@ -370,6 +411,15 @@ export function DoctorProfileForm({
         </>,
         <>
           <SwitchCard label={t("online")} hint={live ? `${t("onlineText")} · ${na}` : t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} disabled={ro} />
+          {isNabdiEnabled() && (
+            <SwitchCard
+              label={t("nabdi")}
+              hint={live ? `${t(form.gender === "female" ? "nabdiTextF" : "nabdiText")} · ${tav("thirdParty")}` : clinic && !clinic.rules.nabdi ? t("nabdiClinicOff") : t(form.gender === "female" ? "nabdiTextF" : "nabdiText")}
+              checked={!live && form.nabdi && (!clinic || clinic.rules.nabdi)}
+              disabled={ro || live || (!!clinic && !clinic.rules.nabdi)}
+              onCheckedChange={(v) => set("nabdi", v)}
+            />
+          )}
           <SwitchCard label={t("acceptsNew")} checked={form.acceptsNew} onCheckedChange={(v) => set("acceptsNew", v)} disabled={ro} />
         </>
       )}

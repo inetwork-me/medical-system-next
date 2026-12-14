@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
+import { dateFormatter } from "@/i18n/dates"
 import { csvBlob, saveBlob, xlsxBlob } from "@/lib/export/files"
 import { pdfDocument, type PdfBlock } from "@/lib/export/pdf"
 import { Field } from "@/components/ds/field"
@@ -50,7 +51,7 @@ export function ExportDialog({ initial, onOpenChange }: { initial: ExportWhat; o
   const t = useTranslations("billing.export")
   const ts = useTranslations("billing.status")
   const tk = useTranslations("billing.kind")
-  const { b, ar, locale, date, patient, payerName, insurerShort } = useBillText()
+  const { b, ar, locale, patient, payerName, insurerShort } = useBillText()
   const role = useBillRole()
   const invoicesAll = useAllInvoices()
   const invoices = useInvoices()
@@ -75,10 +76,11 @@ export function ExportDialog({ initial, onOpenChange }: { initial: ExportWhat; o
   const hasPatients = what === "invoices" || what === "claims"
   const money = (n: number) => formatMoney(n, locale)
   const [from, to] = range(period)
-  const dm = (iso: string) => date(iso).replace(/\s\d{4}$/, "")
+  // The export periods are Gregorian months (the books close on them), so their labels stay Gregorian (v13.5 exception).
+  const g = dateFormatter(locale, "gregory")
   const periodLabel = (p: Period) => {
     const [a, z] = range(p)
-    return t(`period.${p}`, { from: dm(a).replace(/\s\S+$/, ""), to: dm(z), month: date(a).replace(/^\d+\s/, "").replace(/\s\d{4}$/, ""), year: a.slice(0, 4) })
+    return t(`period.${p}`, { from: String(Number(a.slice(8, 10))), to: g.dayMonth(z), month: g.monthName(a), year: a.slice(0, 4) })
   }
 
   /** The table to export: header + rows, as the screen words them. */

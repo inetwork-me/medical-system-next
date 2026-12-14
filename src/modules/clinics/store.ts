@@ -41,7 +41,9 @@ function subscribe(l: () => void) {
 function list(): Clinic[] {
   load()
   if (cache?.state === state) return cache.list
-  const all = [...CLINICS, ...state.added].map((c) => (state.edits[c.key] ? { ...c, ...state.edits[c.key] } : c)).filter((c) => !c.archived)
+  // Clinics added before v13.2 in this session have no visit types / rooms flag yet: give them a regular clinic's.
+  const added = state.added.map((c): Clinic => ({ ...c, visitTypes: c.visitTypes ?? ["inPerson", "telehealth"], hasRooms: c.hasRooms ?? true, kind: c.kind ?? "clinic" }))
+  const all = [...CLINICS, ...added].map((c) => (state.edits[c.key] ? { ...c, ...state.edits[c.key] } : c)).filter((c) => !c.archived)
   cache = { state, list: all }
   return all
 }

@@ -104,7 +104,7 @@ export function CompletionList() {
     if (!canAct) return null
     if (x.remindedAt)
       return (
-        <Button size={size} variant="ghost" disabled>
+        <Button size={size} variant="outline" disabled>
           <Icon name="tick-circle" size={16} />
           {t("reminded")}
         </Button>

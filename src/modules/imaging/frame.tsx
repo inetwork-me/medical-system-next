@@ -1,0 +1,21 @@
+"use client"
+
+import * as React from "react"
+
+import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
+import { dayCounts } from "./machine"
+import { useImagingOrders } from "./store"
+
+/**
+ * Imaging module frame (every module tab): tabs Worklist · 64, Scanners · 12, Reading · 9, Exam catalog, Reports,
+ * with the tab's actions at the end of the row. Mobile: the tabs (scrolling), then the actions as full-width buttons.
+ */
+export function ImagingFrame({ actions, children }: { actions?: React.ReactNode; children?: React.ReactNode }) {
+  const c = dayCounts(useImagingOrders())
+  return (
+    <PageContainer>
+      <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="imaging" counts={{ worklist: c.all, scanners: c.toScan, reading: c.toSign }} />} actions={actions} />
+      {children}
+    </PageContainer>
+  )
+}

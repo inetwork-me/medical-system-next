@@ -1,0 +1,809 @@
+{
+  "title": "Pharmacy",
+  "role": "Pharmacist",
+  "tabs": {
+    "counter": "Counter",
+    "products": "Products",
+    "batches": "Batches & expiry",
+    "pnl": "Profit & loss",
+    "suppliers": "Suppliers"
+  },
+  "product": {
+    "title": "Product"
+  },
+  "placeholder": "This screen is being built.",
+  "suppliers": {
+    "gulf": "Gulf Pharma Distribution",
+    "medico": "Medico Supplies",
+    "najd": "Najd Medical Trading",
+    "redsea": "Red Sea Pharma"
+  },
+  "crumb": {
+    "counter": "Counter · {branch}"
+  },
+  "actions": {
+    "heldSales": "Held sales · {n}",
+    "receive": "Receive batch",
+    "newSale": "New sale",
+    "addProduct": "Add product",
+    "export": "Export",
+    "print": "Print",
+    "editProduct": "Edit product",
+    "seeAll": "See all {n}",
+    "clear": "Clear",
+    "change": "Change",
+    "add": "Add",
+    "hold": "Hold",
+    "takePayment": "Take payment",
+    "returnToSupplier": "Return to supplier",
+    "discount": "Discount",
+    "transfer": "Transfer",
+    "writeOff": "Write off",
+    "cancel": "Cancel",
+    "view": "View",
+    "more": "More actions",
+    "showMore": "Show more",
+    "filters": "Filters",
+    "clearFilter": "Clear filter",
+    "changeBatch": "Change batch"
+  },
+  "expiry": {
+    "expired": "expired",
+    "inDays": "in {n} days"
+  },
+  "category": {
+    "medicines": "Medicines",
+    "diabetes": "Diabetes",
+    "vitamins": "Vitamins",
+    "optical": "Optical",
+    "skin": "Skin care",
+    "supplies": "Supplies"
+  },
+  "counter": {
+    "findTitle": "Find a product",
+    "findText": "Scan the pack or type a name, SKU or GTIN",
+    "searchLabel": "Find a product",
+    "searchPlaceholder": "Scan or type a name, SKU or GTIN",
+    "noMatch": "Nothing matches “{q}”",
+    "resultLine": "{stock} in stock · {batches, plural, one {# batch} other {# batches}} · next {batch} ({month})",
+    "outOfStock": "Out of stock · no open batch",
+    "addLabel": "Add {name}",
+    "saleTitle": "Current sale · {id}",
+    "saleText": "{n, plural, one {# item} other {# items}} · batches picked by expiry, then age",
+    "col": {
+      "item": "Item",
+      "batch": "Batch",
+      "qty": "Qty",
+      "price": "Price",
+      "total": "Total"
+    },
+    "rxLine": "Prescription · SKU {sku}",
+    "otcLine": "No prescription · VAT {vat}%",
+    "otcNoVat": "No prescription · SKU {sku}",
+    "exp": "Exp {month} · {state}",
+    "state": {
+      "sellFirst": "sell first",
+      "oldest": "oldest here",
+      "picked": "picked by you"
+    },
+    "changeBatch": "Change batch for {name}, now {batch}",
+    "decrease": "One less {name}",
+    "increase": "One more {name}",
+    "qtyOf": "Quantity of {name}",
+    "remove": "Remove {name}",
+    "lineTotal": "{qty} × {price}",
+    "batchNote": "Batches are picked for you: soonest expiry first, then the oldest received. Tap a batch only if the pack in hand is from another one.",
+    "emptyTitle": "No items yet",
+    "empty": "Scan a pack or search for a product to start the sale.",
+    "patientTitle": "Patient & prescription",
+    "patientLine": "MRN {mrn} · {age} years · insured",
+    "rxItems": "{n} of {m} Rx items",
+    "prescribedBy": "Prescribed by",
+    "written": "Written",
+    "today": "Today · {date}",
+    "walkin": "Walk-in customer",
+    "walkinText": "No prescription · pays in full",
+    "pickPatient": "Patient on this sale",
+    "rxMissing": "{n, plural, one {# prescription item needs} other {# prescription items need}} a prescription. Pick the patient with the prescription first.",
+    "recTitle": "Recommended batches",
+    "recText": "{name} · sell the soonest expiry first, then the oldest",
+    "recEmpty": "Add an item to see its batches in sell order.",
+    "recFirst": "{batch} · sell first",
+    "soonest": "Soonest",
+    "recLineFirst": "{supplier} · expires {date} ({n} days) · {left} left",
+    "recLine": "{supplier} · expires {month} · {pos} · {left} left",
+    "pos": {
+      "after": "oldest after it",
+      "next": "then",
+      "newest": "newest"
+    },
+    "payTitle": "Payment",
+    "subtotal": "Subtotal",
+    "vat": "VAT 15% · non-prescription items",
+    "insurance": "Insurance share · {pct}% of Rx",
+    "pays": "Patient pays",
+    "method": {
+      "card": "Card",
+      "cash": "Cash",
+      "split": "Split"
+    },
+    "methodLabel": "Payment method",
+    "heldTitle": "Held sales",
+    "heldItem": "{id} · {n, plural, one {# item} other {# items}} · {time}",
+    "noHeld": "No held sales"
+  },
+  "toast": {
+    "paid": "{id} paid · {amount}",
+    "paidText": "Receipt sent by SMS to {phone}",
+    "paidWalkin": "Receipt printed for the walk-in customer",
+    "printing": "Printing the receipt",
+    "held": "{id} held",
+    "heldText": "Find it under Held sales. The counter starts {next}.",
+    "resumed": "{id} is back on the counter",
+    "max": "Only {n} packs left in {batch}",
+    "none": "No open batch to sell from",
+    "noneText": "Receive a batch of {name} first.",
+    "received": "{batch} received · {qty} packs",
+    "receivedText": "{branch} · sells after {after} (expires {month})",
+    "receivedFirst": "{branch} · sells first (expires {month})",
+    "productAdded": "{name} added",
+    "productAddedText": "Shared with Stock and Sales. Receive its first batch when it arrives.",
+    "productAddedBatch": "Shared with Stock and Sales · first batch {batch} received",
+    "productSaved": "{name} saved",
+    "writtenOff": "{n, plural, one {# batch} other {# batches}} written off · {amount}",
+    "writtenOffText": "At cost · counted against profit",
+    "returned": "{batch} going back to {supplier}",
+    "returnedText": "{n} packs · credit note asked",
+    "offer": "{batch} on offer · {price}",
+    "offerText": "20% off until the batch is sold",
+    "exported": "Exported {file}",
+    "exportedText": "Excel file with what's on screen",
+    "batchChanged": "{name} now sells from {batch}",
+    "batchChangedText": "Reason saved in the sale log: {reason}",
+    "cleared": "Sale cleared",
+    "maxOther": "Another batch of it still has packs.",
+    "offerRefused": "No offer on {batch}",
+    "offerRefusedText": "20% off would sell it below what it cost us ({cost}).",
+    "returnedMany": "{n, plural, one {# batch} other {# batches}} going back to the suppliers",
+    "returnedManyText": "{n} packs · credit notes asked"
+  },
+  "receive": {
+    "title": "Receive a batch",
+    "text": "Each batch keeps its own supplier, cost and expiry",
+    "product": "Product",
+    "productPh": "Pick a product",
+    "productOpt": "{name} · SKU {sku}",
+    "searchProduct": "Search products",
+    "noProduct": "No product found",
+    "supplier": "Supplier",
+    "supplierPh": "Pick a supplier",
+    "invoice": "Supplier invoice",
+    "batchNo": "Batch number",
+    "expiry": "Expiry date",
+    "expiryHint": "Gregorian, as printed on the pack",
+    "qty": "Quantity",
+    "packs": "packs",
+    "receivedAt": "Received at",
+    "branchOpt": "{branch} branch",
+    "today": "Today · {date}",
+    "cost": "Cost price per pack",
+    "price": "Selling price per pack",
+    "lastBatch": "Last batch {cost}",
+    "margin": "Margin {pct}",
+    "sfda": "SFDA max {max}",
+    "orderAfter": "Sell order: {batch} expires last, so it sells after {after}.",
+    "orderBetween": "Sell order: {batch} sells after {after}, before {before}.",
+    "orderFirst": "Sell order: {batch} expires first, so it sells before {before}.",
+    "orderOnly": "Sell order: {batch} is the only open batch, so it sells first.",
+    "submit": "Receive batch",
+    "errors": {
+      "required": "Fill this in",
+      "duplicate": "{batch} is already in for this product",
+      "qty": "Enter packs above 0",
+      "money": "Enter an amount above 0",
+      "belowCost": "The price is under the cost",
+      "expired": "This date has passed: the pack is expired",
+      "summary": "Fix the highlighted fields to receive the batch."
+    }
+  },
+  "add": {
+    "title": "Add a product",
+    "editTitle": "Edit product",
+    "text": "Shared catalogue with Stock and Sales",
+    "name": "Product name",
+    "namePh": "Name, strength and pack",
+    "category": "Category",
+    "cat": {
+      "stomach": "Medicines › Stomach",
+      "heart": "Medicines › Heart",
+      "pain": "Medicines › Pain relief",
+      "antibiotics": "Medicines › Antibiotics",
+      "respiratory": "Medicines › Respiratory",
+      "diabetes": "Diabetes",
+      "vitamins": "Vitamins",
+      "skin": "Skin care"
+    },
+    "supplier": "Main supplier",
+    "barcode": "Barcode (GTIN)",
+    "sfda": "SFDA registration",
+    "vat": "VAT",
+    "vatOpt": {
+      "0": "0% · medicine",
+      "15": "15% · standard"
+    },
+    "storage": "Storage",
+    "storageOpt": {
+      "room": "Room temperature",
+      "fridge": "Fridge · 2–8 °C"
+    },
+    "rx": "Needs a prescription",
+    "rxText": "The counter asks for the Rx code before selling",
+    "firstBatch": "First batch · optional",
+    "batchNo": "Batch number",
+    "expiry": "Expiry date",
+    "qty": "Quantity",
+    "cost": "Cost per pack",
+    "price": "Selling price per pack",
+    "margin": "Margin {pct}",
+    "note": "Pharmacy works on its own. If Stock or Sales are on, they see the same product and batches.",
+    "submit": "Add product",
+    "save": "Save changes",
+    "errors": {
+      "required": "Fill this in",
+      "gtin": "A GTIN has 13 digits",
+      "batch": "Fill in batch number, expiry, quantity and both prices, or leave the first batch empty",
+      "summary": "Fix the highlighted fields to add the product.",
+      "whole": "Enter a whole number of packs"
+    },
+    "reorderAt": "Reorder level",
+    "reorderAtHint": "We reorder when the counter branch gets down to this",
+    "reorderQty": "Reorder quantity"
+  },
+  "change": {
+    "title": "Pick a batch",
+    "text": "{name} · {n, plural, one {# pack} other {# packs}} in this sale",
+    "recommended": "{batch} · recommended",
+    "sellFirst": "Sell first",
+    "line": "Expires {date}{days} · {supplier} · {left} left",
+    "days": " ({n} days)",
+    "skipping": "You're skipping {batch}, which expires first. It stays first in line for the next sale.",
+    "reason": "Reason",
+    "reasonPh": "Pick a reason",
+    "reasons": {
+      "packInHand": "The pack in hand is from {batch}",
+      "patientAsked": "The patient asked for a longer expiry",
+      "otherBranch": "{skipped} isn't on the shelf here",
+      "damaged": "The {skipped} packs are damaged"
+    },
+    "reasonHint": "Saved in the sale log",
+    "reasonRequired": "Pick a reason to sell from another batch",
+    "submit": "Use {batch}"
+  },
+  "products": {
+    "kpi": {
+      "products": "Products",
+      "productsCap": "{n} below reorder level",
+      "near": "Near expiry",
+      "nearVal": "{n} batches",
+      "nearCap": "Within 90 days · {amount} at cost",
+      "value": "Stock value",
+      "valueCap": "At cost · sells for {amount}",
+      "profit": "Profit · 30 days",
+      "profitCap": "Margin {pct} · after write-offs"
+    },
+    "title": "Products",
+    "text": "Same catalogue as Stock · each batch keeps its own cost and supplier",
+    "search": "Search products",
+    "allSuppliers": "All suppliers",
+    "allCategories": "All categories",
+    "rx": {
+      "all": "All",
+      "rx": "Prescription",
+      "otc": "No prescription"
+    },
+    "rxLabel": "Dispensing",
+    "col": {
+      "product": "Product",
+      "supplier": "Main supplier",
+      "batches": "Batches",
+      "stock": "In stock",
+      "avgCost": "Avg cost",
+      "price": "Sell price",
+      "avgSold": "Avg sold",
+      "pnl": "P&L · 30 days",
+      "next": "Next to sell"
+    },
+    "sub": "{cat} · {rx}",
+    "rxWord": "prescription",
+    "otcWord": "no prescription",
+    "fridge": "fridge 2–8 °C",
+    "moreSuppliers": "+{n, plural, one {# more supplier} other {# more suppliers}}",
+    "low": "Low stock",
+    "exp": "Exp {month}",
+    "noBatch": "No open batch",
+    "mobileLine": "{supplier} · {n, plural, one {# batch} other {# batches}} · {stock} in stock",
+    "note": "Avg cost is weighted by what is left in stock. Avg sold is what patients actually paid after discounts and insurance. P&L counts sold units minus their own batch cost and any write-offs.",
+    "emptyTitle": "No products match",
+    "empty": "Try another name, supplier or category."
+  },
+  "productPage": {
+    "notFound": "Product not found",
+    "notFoundText": "It may have been removed from the catalogue.",
+    "back": "Back to products",
+    "meta": "{cat} › {sub} · {rx} · {vat}% VAT · {storage}",
+    "metaNoSub": "{cat} · {rx} · {vat}% VAT · {storage}",
+    "rxOnly": "prescription only",
+    "otc": "over the counter",
+    "room": "room temperature",
+    "fridge": "fridge",
+    "inStock": "In stock",
+    "openBatches": "{n, plural, one {# open batch} other {# open batches}}",
+    "avgCost": "Avg cost",
+    "weighted": "Weighted on what is left",
+    "sellPrice": "Sell price",
+    "sfdaMax": "SFDA max {amount}",
+    "noMax": "No SFDA max price",
+    "avgSold": "Avg sold",
+    "allSold": "All batches · {n} sold",
+    "reorder": "Reorder",
+    "reorderVal": "Below {point} → order {qty} from {supplier}",
+    "storage": "Storage",
+    "storageVal": {
+      "room": "Room temperature · 15–25 °C",
+      "fridge": "Fridge · 2–8 °C"
+    },
+    "dispensing": "Dispensing",
+    "dispRx": "Prescription only · max {n} packs per Rx",
+    "dispRxNoMax": "Prescription only",
+    "dispOtc": "Over the counter",
+    "sold30": "Sold · 30 days",
+    "sold30Val": "{n} packs · {perDay} a day · lasts {days} days",
+    "sold30None": "None sold in 30 days",
+    "next": {
+      "title": "Sell next",
+      "text": "The counter picks this batch automatically",
+      "sellFirst": "Sell first",
+      "line": "{supplier} · expires {date} · {n} days left",
+      "left": "Left in this batch",
+      "soonest": "Soonest expiry",
+      "oldest": "Oldest open batch",
+      "then": "Then · expires {month} · {left} left",
+      "last": "Last · expires {month} · {left} left",
+      "none": "No open batch. Receive one to sell this product."
+    },
+    "batches": {
+      "title": "Batches",
+      "text": "{n, plural, one {# batch} other {# batches}} · {open} open · in sell order: soonest expiry first, then oldest received",
+      "all": "All",
+      "open": "Open",
+      "show": "Show batches",
+      "col": {
+        "n": "#",
+        "batch": "Batch",
+        "supplier": "Supplier",
+        "expires": "Expires",
+        "left": "Left / received",
+        "cost": "Cost",
+        "price": "Sell price",
+        "avgSold": "Avg sold",
+        "sold": "Sold",
+        "pnl": "P&L"
+      },
+      "received": "Received {date}",
+      "closedWo": "Closed · {n} written off",
+      "closedOut": "Closed · sold out",
+      "inv": "INV {no}",
+      "total": "All batches",
+      "suppliers": "{n, plural, one {# supplier} other {# suppliers}}",
+      "margin": "Margin {pct}",
+      "mobileHead": "{batch} · {supplier}",
+      "mobileLine": "Expires {date} · left {left} / {received}",
+      "costChip": "Cost {cost}",
+      "avgChip": "Avg sold {avg}",
+      "mobileTotal": "All batches · {n} sold · avg {amount}"
+    },
+    "pnl": {
+      "title": "Profit & loss · all batches",
+      "text": "Each sale is costed at its own batch price, not an average",
+      "revenue": "Revenue",
+      "packs": "{n} packs",
+      "cost": "Cost of sold",
+      "byCost": "By batch cost",
+      "written": "Written off",
+      "writtenCap": "{batch} · {n} expired",
+      "writtenNone": "Nothing written off",
+      "profit": "Profit",
+      "margin": "Margin {pct}"
+    },
+    "sup": {
+      "title": "Suppliers",
+      "text": "Who supplied each batch",
+      "main": "Main",
+      "loss": "Loss",
+      "open": "{n, plural, one {# open batch} other {# open batches}} · last cost {cost} · {days}-day delivery",
+      "closed": "{n, plural, one {# closed batch} other {# closed batches}} · {cost} · {wo} expired unsold",
+      "closedNoWo": "{n, plural, one {# closed batch} other {# closed batches}} · {cost}",
+      "view": "Batches from {supplier}"
+    }
+  },
+  "batches": {
+    "kpi": {
+      "expired": "Expired",
+      "batchesVal": "{n} batches",
+      "expiredCap": "{amount} at cost · blocked at the counter",
+      "in30": "Within 30 days",
+      "in30Cap": "Return or discount now",
+      "in90": "Within 90 days",
+      "in90Cap": "Sold first at the counter",
+      "wo": "Write-offs · 30 days",
+      "woCap": "{n} batches · {pct} of cost of sold"
+    },
+    "title": "Batches by expiry",
+    "text": "Sell order across all products · soonest expiry first, then oldest received",
+    "chips": {
+      "all": "All · {n}",
+      "in90": "≤ 90 days · {n}",
+      "expired": "Expired · {n}",
+      "closed": "Closed · {n}"
+    },
+    "chipsLabel": "Show",
+    "allBranches": "All branches",
+    "branchOpt": "{branch} branch",
+    "allSuppliers": "All suppliers",
+    "col": {
+      "n": "#",
+      "product": "Product",
+      "batch": "Batch",
+      "supplier": "Supplier",
+      "expires": "Expires",
+      "left": "Left",
+      "cost": "Cost",
+      "pnl": "P&L so far",
+      "action": "Action"
+    },
+    "received": "Received {date}",
+    "closedTag": "Closed",
+    "sellFirst": "Sell first",
+    "mobileLine": "{batch} · {supplier} · left {left}",
+    "emptyTitle": "No batches here",
+    "empty": "Nothing matches this view. Try another filter.",
+    "act": {
+      "title": "Expired · act now",
+      "text": "Blocked at the counter. Write off, or return if the supplier accepts it.",
+      "line": "{supplier} · expired {date} · {n} packs",
+      "atCost": "at cost",
+      "none": "Nothing expired. Every batch on the shelf can be sold."
+    },
+    "how": {
+      "title": "How sell order works",
+      "text": "Same rules at the counter, in Sales and in online orders",
+      "s1": "Soonest expiry first",
+      "s1Text": "The batch that expires first is sold first (FEFO).",
+      "s2": "Same expiry → oldest received",
+      "s2Text": "If two batches expire together, the one received first goes first (FIFO).",
+      "s3": "Expired is blocked",
+      "s3Text": "Expired batches can't be sold. They move to “Expired · act now”.",
+      "s4": "Override with a reason",
+      "s4Text": "The pharmacist can pick another batch; the reason is logged."
+    },
+    "filteredBy": "Batches from {supplier}",
+    "onOffer": "On offer · {price}",
+    "justReceived": "Just received"
+  },
+  "pnl": {
+    "range": {
+      "month": "This month",
+      "last30": "Last 30 days",
+      "year": "This year"
+    },
+    "rangeLabel": "Period",
+    "allBranches": "All branches",
+    "branchOpt": "{branch} branch",
+    "kpi": {
+      "revenue": "Revenue",
+      "revenueCap": "{n} packs sold",
+      "cost": "Cost of sold",
+      "costCap": "At each batch's own cost",
+      "wo": "Write-offs",
+      "woCap": "{n} batches expired",
+      "profit": "Profit",
+      "profitCap": "Margin {pct} · up {pts} pts"
+    },
+    "week": {
+      "title": "Profit by week",
+      "text": "Last 30 days · after write-offs",
+      "wk": "Wk {n}",
+      "wkNow": "Wk {n} · so far",
+      "legend": "Profit · SAR",
+      "legendNow": "Week in progress",
+      "aria": "Profit by week: {list}"
+    },
+    "sup": {
+      "title": "By supplier",
+      "text": "Profit from their batches · last 30 days",
+      "line": "{n} batches · margin {pct}",
+      "lineWo": "{n} batches · margin {pct} · {amount} written off",
+      "most": "Most write-offs",
+      "all": "All suppliers"
+    },
+    "batch": {
+      "title": "By batch",
+      "text": "Each sale is costed at its own batch price · top movers and losses",
+      "seeAll": "See all {n}",
+      "col": {
+        "product": "Product",
+        "batch": "Batch",
+        "supplier": "Supplier",
+        "sold": "Sold",
+        "avgSold": "Avg sold",
+        "cost": "Unit cost",
+        "wo": "Written off",
+        "pnl": "P&L"
+      },
+      "woVal": "{n} · {amount}",
+      "woTag": "Write-off",
+      "margin": "Margin {pct}",
+      "total": "All batches · {n}",
+      "mobileLine": "{batch} · {supplier} · {n} sold",
+      "totalBranch": "{branch} branch · {n, plural, one {# batch} other {# batches}}"
+    },
+    "file": "pharmacy-pnl"
+  },
+  "supplierTab": {
+    "title": "Suppliers",
+    "text": "One row per supplier · click a row to see its batches",
+    "col": {
+      "supplier": "Supplier",
+      "batches": "Batches in stock",
+      "products": "Products",
+      "margin": "Margin · 30 days",
+      "wo": "Write-offs",
+      "last": "Last delivery",
+      "contact": "Contact"
+    },
+    "mobileLine": "{batches} batches in stock · {products} products · margin {pct}",
+    "none": "—",
+    "view": "Batches from {supplier}",
+    "note": "Margin and write-offs count the last 30 days of each supplier's batches. Write-offs count against the supplier's profit."
+  },
+  "closeDlg": {
+    "writeOffTitle": "Write off {n, plural, one {# batch} other {# batches}}?",
+    "returnTitle": "Return {n, plural, one {# batch} other {# batches}} to the supplier?",
+    "writeOffText": "Their packs leave stock and count against profit at cost. This can't be undone.",
+    "returnText": "Their packs leave stock. The supplier sends a credit note, so it's no loss.",
+    "batches": "Batches",
+    "packs": "Packs",
+    "cost": "At cost",
+    "line": "{name} · {n} packs · {batch}"
+  },
+  "flows": {
+    "sell": {
+      "title": "Sell at the counter",
+      "summary": "From scanning the pack to taking payment, with the right batch on every line.",
+      "role": "Pharmacist",
+      "done": "Paid. Every line is logged with its batch, cost and real price for profit by batch, and when the patient is on file the receipt goes to them by SMS.",
+      "steps": {
+        "newSale": {
+          "title": "Start a new sale",
+          "text": "Press New sale. Anything on the counter now waits in Held sales, so nothing is lost."
+        },
+        "search": {
+          "title": "Find the product",
+          "text": "Scan the pack or type its name, for example Panadol. Press Next when you see it in the list."
+        },
+        "add": {
+          "title": "Add it to the sale",
+          "text": "Press Add next to the product. The line gets the batch that expires first."
+        },
+        "recommended": {
+          "title": "This is the batch we sell first",
+          "text": "Recommended batches lists the product's batches in selling order: soonest expiry first, then the oldest received."
+        },
+        "batch": {
+          "title": "Change the batch on the line",
+          "text": "Say the patient hands you a pack from another batch. Press the batch on the line."
+        },
+        "pick": {
+          "title": "Pick the other batch",
+          "text": "Choose any batch that isn't the first one."
+        },
+        "reason": {
+          "title": "Say why",
+          "text": "Pick the reason. It's saved in the sale log, and the skipped batch stays first in line."
+        },
+        "saveBatch": {
+          "title": "Save the change",
+          "text": "Press the button at the bottom to sell from this batch."
+        },
+        "qty": {
+          "title": "Set the quantity",
+          "text": "Use + and − to set how many packs."
+        },
+        "method": {
+          "title": "How do they pay?",
+          "text": "Pick card, cash or split."
+        },
+        "pay": {
+          "title": "Take payment",
+          "text": "Press Take payment. The packs leave their batches, and the receipt goes by SMS when the patient is on file."
+        }
+      }
+    },
+    "addProduct": {
+      "title": "Add a product and receive its first batch",
+      "summary": "Create the product, receive its first batch, and see where it lands in the selling order.",
+      "role": "Pharmacist",
+      "done": "The product is in the one catalogue Pharmacy, Stock and Sales share, and its first batch is in the selling order.",
+      "steps": {
+        "open": {
+          "title": "Open Add product",
+          "text": "Press Add product at the top."
+        },
+        "name": {
+          "title": "Name, strength and pack",
+          "text": "Type the name with its strength and pack, for example Omeprazole 20 mg · 14 capsules. Press Next."
+        },
+        "barcode": {
+          "title": "Barcode",
+          "text": "Scan the barcode on the pack or type its 13 digits. No barcode? Press Next."
+        },
+        "category": {
+          "title": "Category",
+          "text": "Pick where it belongs. Press Next to keep the one shown."
+        },
+        "storage": {
+          "title": "Storage",
+          "text": "Room temperature or fridge. Fridge items are handled as cold chain. Press Next to keep it."
+        },
+        "rx": {
+          "title": "Needs a prescription?",
+          "text": "Leave it ticked for prescription-only medicines; untick it for over-the-counter items."
+        },
+        "reorder": {
+          "title": "Reorder level",
+          "text": "When stock at your branch drops under this, we remind you to order. Press Next."
+        },
+        "save": {
+          "title": "Save the product",
+          "text": "Press the button at the bottom to save it. Its first batch comes next."
+        },
+        "receive": {
+          "title": "Receive its first batch",
+          "text": "Press Receive batch."
+        },
+        "product": {
+          "title": "Your new product is picked",
+          "text": "We picked the product you just added. Press Next."
+        },
+        "supplier": {
+          "title": "Supplier",
+          "text": "Pick who delivered it. Press Next to keep the one shown."
+        },
+        "batchNo": {
+          "title": "Batch number",
+          "text": "Type the batch number printed on the pack, for example B-25001."
+        },
+        "expiry": {
+          "title": "Expiry date",
+          "text": "Type it as printed on the pack: day/month/year in the Gregorian calendar, for example 31/12/2027."
+        },
+        "qty": {
+          "title": "How many packs",
+          "text": "Type the number of packs you received."
+        },
+        "cost": {
+          "title": "Cost per pack",
+          "text": "What you paid the supplier for one pack."
+        },
+        "price": {
+          "title": "Selling price",
+          "text": "Type the price per pack. The margin under the field updates as you type."
+        },
+        "saveBatch": {
+          "title": "Save the batch",
+          "text": "Press the button at the bottom to receive it."
+        },
+        "toBatches": {
+          "title": "See it in the selling order",
+          "text": "Open the Batches & expiry tab."
+        },
+        "inOrder": {
+          "title": "Here's your new batch",
+          "text": "It's marked Just received and sits in the selling order by its expiry: batches that expire sooner sell before it."
+        }
+      }
+    },
+    "writeOff": {
+      "title": "Write off an expired batch",
+      "summary": "Take expired packs out of stock and see what it costs in profit.",
+      "role": "Pharmacist",
+      "done": "The batch is closed and its packs left stock. Its loss at cost was already in the write-offs figure in Profit & loss, so it's counted once.",
+      "steps": {
+        "expired": {
+          "title": "Show expired batches",
+          "text": "Press Expired to list batches past their date that still have packs."
+        },
+        "writeOff": {
+          "title": "Write it off",
+          "text": "Press Write off on the batch."
+        },
+        "confirm": {
+          "title": "Check and confirm",
+          "text": "You see the packs and their cost. Press Write off to confirm; it can't be undone."
+        },
+        "toPnl": {
+          "title": "See the effect on profit",
+          "text": "Open the Profit & loss tab."
+        },
+        "effect": {
+          "title": "Already counted as a loss",
+          "text": "Expired packs count as a loss at cost from the day they expire, so the write-offs figure already includes this batch. Writing it off takes the packs out of stock and closes the batch."
+        }
+      }
+    },
+    "returnBatch": {
+      "title": "Return a batch to the supplier",
+      "summary": "Send a batch that expires within 30 days back to its supplier for a credit note, before it becomes a loss.",
+      "role": "Pharmacist",
+      "done": "The batch left stock and is closed as returned. The supplier owes a credit note, so it doesn't count as a write-off against profit.",
+      "steps": {
+        "return": {
+          "title": "Pick the batch",
+          "text": "Batches that expire within 30 days get Return to supplier. Press it on the first one."
+        },
+        "summary": {
+          "title": "What goes back",
+          "text": "Check the batches, packs and their cost. The supplier sends a credit note, so it's no loss. Press Next."
+        },
+        "confirm": {
+          "title": "Return it",
+          "text": "Press Return to supplier."
+        },
+        "closed": {
+          "title": "See it closed",
+          "text": "Press Closed."
+        },
+        "list": {
+          "title": "Closed as returned",
+          "text": "The batch is closed with no packs left, and it's out of the selling order."
+        }
+      }
+    },
+    "compareSuppliers": {
+      "title": "Compare suppliers",
+      "summary": "See which supplier's batches make money and which ones expire on the shelf.",
+      "role": "Pharmacy manager",
+      "done": "You compared margins and write-offs by supplier and opened the batches of the one that loses most, ready to return the next short-dated ones or order less.",
+      "steps": {
+        "range": {
+          "title": "Pick the period",
+          "text": "Profit & loss counts the last 30 days. Switch to this month or this year if you need. Press Next."
+        },
+        "bySupplier": {
+          "title": "By supplier",
+          "text": "Each supplier's profit from their batches, with the margin. Press Next."
+        },
+        "most": {
+          "title": "Most write-offs",
+          "text": "This supplier lost the most to expiry. Their margin is the lowest because of it. Press Next."
+        },
+        "toSuppliers": {
+          "title": "Open Suppliers",
+          "text": "Open the Suppliers tab."
+        },
+        "table": {
+          "title": "Side by side",
+          "text": "Batches in stock, margin, write-offs, last delivery and who to call, for every supplier. Press Next."
+        },
+        "open": {
+          "title": "Open their batches",
+          "text": "Press the supplier with the most write-offs."
+        },
+        "batches": {
+          "title": "Their batches",
+          "text": "Only their batches show, soonest expiry first. Return the ones close to expiry before they're lost."
+        }
+      }
+    }
+  }
+}

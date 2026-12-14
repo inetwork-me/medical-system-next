@@ -14,7 +14,7 @@ import { toast } from "@/components/ds/toast"
 import { usePageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
 import { INSURERS } from "@/modules/billing/data"
-import { claimsHref, insurerHref } from "@/modules/billing/href"
+import { claimsHref, contractHref, insurerHref } from "@/modules/billing/href"
 import { CONTACTS, MSG_TODAY, PARTNERS, STAFF } from "./data"
 import { MessagesInner } from "./frame"
 import { composeHref, partnersHref, threadHref } from "./href"
@@ -24,6 +24,7 @@ import { AddContactDialog } from "./partners"
 import { canOpenThread } from "./rules"
 import { useContacts, useMailboxes, useMe, useMemberships, useThreads } from "./store"
 import type { Partner, Thread } from "./types"
+import { clinicName } from "@/modules/clinics/data"
 
 /** Pre-auths this month (Billing doesn't track pre-auth requests yet; the design's Bupa figure). */
 const PREAUTHS: Record<string, { n: number; waiting: number }> = { bupa: { n: 41, waiting: 2 } }
@@ -31,7 +32,7 @@ const PREAUTHS: Record<string, { n: number; waiting: number }> = { bupa: { n: 41
 const TEAM: Record<string, { en: string; ar: string }> = {
   claims: { en: "Claims", ar: "المطالبات" },
   billing: { en: "Billing", ar: "الفواتير" },
-  cardiology: { en: "Cardiology", ar: "القلب" },
+  cardiology: clinicName("cardio"),
   referrals: { en: "Referrals", ar: "التحويلات" },
   "reception-olaya": { en: "Olaya reception", ar: "استقبال العليا" },
 }
@@ -283,7 +284,7 @@ function People({ p, onAdd }: { p: Partner; onAdd: () => void }) {
       title={t("partner.people", { name: short })}
       sub={people.length ? t("partner.contactsN", { n: people.length }) : t("partner.noContacts")}
       action={
-        <Button variant="ghost" onClick={onAdd}>
+        <Button variant="outline" onClick={onAdd}>
           <Icon name="user-add" size={18} />
           {t("actions.add")}
         </Button>
@@ -314,7 +315,10 @@ function People({ p, onAdd }: { p: Partner; onAdd: () => void }) {
   )
 }
 
-/** Linked: agreement and money owed come from Billing; non-insurers show their contract / referral line. */
+/**
+ * Linked: agreement and money owed come from Billing; non-insurers show their contract / referral line. A contract
+ * links to Billing when Billing and its Contracts tab are on for the branch, else it's plain text.
+ */
 function Linked({ p }: { p: Partner }) {
   const { t, b, l, dates } = useMsgText()
   const ins = p.billingInsurer ? INSURERS.find((i) => i.id === p.billingInsurer) : undefined
@@ -325,7 +329,18 @@ function Linked({ p }: { p: Partner }) {
         [t("partner.openClaims"), t("partner.openClaimsVal", { amount: ins.stats.owed.toLocaleString("en-US"), n: ins.stats.owedOverdueClaims }), ins.stats.owedOverdueClaims ? "warning" : undefined],
         ...(pre ? ([[t("partner.preauths"), t("partner.preauthsVal", pre)]] as [React.ReactNode, React.ReactNode][]) : []),
       ]
-    : [[t("partner.agreement"), b(p.linked)]]
+    : [
+        [
+          t("partner.agreement"),
+          p.contract && isModuleEnabled("billing") && isTabEnabled("billing", "contracts") ? (
+            <Link href={contractHref(p.contract)} className="text-primary underline-offset-4 hover:underline">
+              {b(p.linked)}
+            </Link>
+          ) : (
+            b(p.linked)
+          ),
+        ],
+      ]
   return (
     <MsgCard title={t("partner.linked")}>
       <KvRows rows={rows} />

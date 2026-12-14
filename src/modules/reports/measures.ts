@@ -24,6 +24,12 @@ export type MeasureId =
   | "returns30"
   | "visitsPerDoctor"
   | "antibiotics"
+  // v12.1 finance reports
+  | "refunds"
+  | "collections"
+  | "collectedByStaff"
+  | "discountsGiven"
+  | "receiptChanges"
 
 export type Unit = "count" | "percent" | "minutes" | "sar" | "hours" | "stars"
 /** Which way is good: a rise in visits is good, a rise in no-shows is bad. */
@@ -105,6 +111,51 @@ export const MEASURES: Record<MeasureId, Measure> = {
     source: "invoices",
     ruleLabel: bi("Counts as revenue", "تنحسب إيراد"),
     rule: bi("Invoiced, before VAT, credit notes taken off", "المفوتر قبل الضريبة، بعد خصم الإشعارات الدائنة"),
+  },
+  refunds: {
+    id: "refunds",
+    name: bi("Refunds", "المرتجعات"),
+    unit: "sar",
+    better: "down",
+    source: "invoices",
+    ruleLabel: bi("Counts as a refund", "ينحسب مرتجع"),
+    rule: bi("A credit note, or cash and card money given back", "إشعار دائن، أو فلوس رجعت كاش أو على البطاقة"),
+  },
+  collections: {
+    id: "collections",
+    name: bi("Collected", "المحصّل"),
+    unit: "sar",
+    better: "up",
+    source: "invoices",
+    ruleLabel: bi("Counts as collected", "ينحسب محصّل"),
+    rule: bi("Money taken at a desk or by transfer, by the shift it landed in", "الفلوس اللي انستلمت على الكاونتر أو بتحويل، حسب الوردية اللي دخلت فيها"),
+  },
+  collectedByStaff: {
+    id: "collectedByStaff",
+    name: bi("Collected", "المحصّل"),
+    unit: "sar",
+    better: "up",
+    source: "invoices",
+    ruleLabel: bi("Counts for", "ينحسب لـ"),
+    rule: bi("The cashier on the shift that took the payment", "الكاشير اللي على الوردية اللي استلمت الدفع"),
+  },
+  discountsGiven: {
+    id: "discountsGiven",
+    name: bi("Discounts given", "الخصومات"),
+    unit: "sar",
+    better: "down",
+    source: "invoices",
+    ruleLabel: bi("Counts as given", "ينحسب خصم"),
+    rule: bi("Approved discounts, by who asked; who approved is on each request", "الخصومات الموافق عليها حسب اللي طلبها، واللي وافق مكتوب على كل طلب"),
+  },
+  receiptChanges: {
+    id: "receiptChanges",
+    name: bi("Cancelled and reprinted", "الملغاة والمعاد طباعتها"),
+    unit: "count",
+    better: "down",
+    source: "invoices",
+    ruleLabel: bi("Counts", "ينحسب"),
+    rule: bi("Each cancellation asked or done, and each copy printed after the first", "كل إلغاء انطلب أو تم، وكل نسخة انطبعت بعد الأولى"),
   },
   revenueMissed: {
     id: "revenueMissed",

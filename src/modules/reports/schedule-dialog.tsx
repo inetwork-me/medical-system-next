@@ -123,7 +123,11 @@ export function ScheduleDialog({
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("save")}</Button>}
+      primary={
+        <Button data-flow="rp-sc-save" onClick={save}>
+          {t("save")}
+        </Button>
+      }
     >
       {tried && invalid && (
         <Strip tone="destructive" icon="info-circle">
@@ -144,7 +148,7 @@ export function ScheduleDialog({
         <Field label={t("report")} required error={tried && !picked ? t("reportError") : undefined}>
           {(fp) => (
             <Select value={picked} onValueChange={setPicked}>
-              <SelectTrigger {...fp} className="w-full">
+              <SelectTrigger {...fp} data-flow="rp-sc-report" className="w-full">
                 <SelectValue placeholder={t("reportPick")} />
               </SelectTrigger>
               <SelectContent>
@@ -158,7 +162,7 @@ export function ScheduleDialog({
           )}
         </Field>
       )}
-      <div className="flex flex-col gap-1.5">
+      <div data-flow="rp-sc-freq" className="flex flex-col gap-1.5">
         <span id={`${id}-s`} className="text-xs font-medium text-foreground">
           {t("send")}
           <span aria-hidden className="text-destructive">
@@ -180,7 +184,7 @@ export function ScheduleDialog({
           <Field label={t("day")}>
             {(fp) => (
               <Select value={String(day)} onValueChange={(v) => setDay(Number(v))}>
-                <SelectTrigger {...fp} className="w-full">
+                <SelectTrigger {...fp} data-flow="rp-sc-day" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -203,7 +207,7 @@ export function ScheduleDialog({
         <Field label={t("time")} className={frequency === "daily" ? "sm:col-span-2" : undefined}>
           {(fp) => (
             <Select value={time} onValueChange={setTime}>
-              <SelectTrigger {...fp} className="w-full">
+              <SelectTrigger {...fp} data-flow="rp-sc-time" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -242,7 +246,7 @@ export function ScheduleDialog({
       ) : (
         tried && <p className="text-xs text-destructive">{t("noOne")}</p>
       )}
-      <div className="flex flex-col gap-1.5">
+      <div data-flow="rp-sc-add" className="flex flex-col gap-1.5">
         <Field label={t("add")} error={addError || undefined}>
           <Input
             value={query}
@@ -266,6 +270,7 @@ export function ScheduleDialog({
               <li key={p.id}>
                 <button
                   type="button"
+                  data-flow="rp-sc-match"
                   onClick={() => add({ personId: p.id, email: p.email, name: p.name, role: p.role })}
                   className="flex w-full items-center gap-2 px-3 py-2 text-start text-sm outline-none hover:bg-muted focus-visible:bg-muted"
                 >
@@ -277,7 +282,7 @@ export function ScheduleDialog({
           </ul>
         )}
       </div>
-      <div className="flex flex-col gap-1.5">
+      <div data-flow="rp-sc-as" className="flex flex-col gap-1.5">
         <span id={`${id}-as`} className="text-xs font-medium text-foreground">
           {t("as")}
         </span>

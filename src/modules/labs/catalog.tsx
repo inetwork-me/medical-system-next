@@ -72,7 +72,7 @@ export function TestCatalog() {
       text={src.live ? (src.counts ? t("text", src.counts) : undefined) : t("text", CATALOG_TOTALS)}
       action={
         canEdit && (
-          <Button variant="ghost" size="sm" onClick={() => setAdding(true)}>
+          <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
             <Icon name="add" size={24} />
             {t("add")}
           </Button>

@@ -98,7 +98,7 @@ export function UsersPage() {
             {t("users.export")}
           </Button>
           {edit && (
-            <Button onClick={() => setInvite(true)} disabled={source.state !== "ready"}>
+            <Button data-flow="se-invite" onClick={() => setInvite(true)} disabled={source.state !== "ready"}>
               <Icon name="user-add" size={20} />
               {t("users.invite")}
             </Button>
@@ -125,14 +125,16 @@ export function UsersPage() {
             />
           </div>
           {/* Desktop: all four; below xl the design keeps three (No 2-step shows when it's the active filter). */}
-          <Segmented size="sm" value={filter} onValueChange={pick} options={filters} aria-label={t("users.filterLabel")} className="hidden xl:inline-flex" />
-          <Segmented
-            value={filter}
-            onValueChange={pick}
-            options={filters.filter((f) => f.value !== "no2fa" || filter === "no2fa")}
-            aria-label={t("users.filterLabel")}
-            className="w-full xl:hidden"
-          />
+          <div data-flow="se-users-filter">
+            <Segmented size="sm" value={filter} onValueChange={pick} options={filters} aria-label={t("users.filterLabel")} className="hidden xl:inline-flex" />
+            <Segmented
+              value={filter}
+              onValueChange={pick}
+              options={filters.filter((f) => f.value !== "no2fa" || filter === "no2fa")}
+              aria-label={t("users.filterLabel")}
+              className="w-full xl:hidden"
+            />
+          </div>
         </div>
 
         {source.state === "error" ? (
@@ -164,7 +166,7 @@ export function UsersPage() {
                 </thead>
                 <tbody>
                   {visible.map((u) => (
-                    <tr key={u.id} className={cn("border-t", u.status === "deactivated" && "text-muted-foreground")}>
+                    <tr key={u.id} data-flow={u.id === fresh ? "se-new-user" : undefined} className={cn("border-t", u.status === "deactivated" && "text-muted-foreground", u.id === fresh && "bg-accent/50")}>
                       <td className="px-4 py-3">
                         <div className="flex min-w-0 items-center gap-3">
                           <Initials user={u} />

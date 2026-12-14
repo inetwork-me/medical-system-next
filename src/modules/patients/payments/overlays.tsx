@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import type { Bi } from "@/lib/mock/bi"
-import { useDates } from "@/i18n/dates"
+import { formatDate, useDates } from "@/i18n/dates"
 import { pdfDocument, type PdfBlock } from "@/lib/export/pdf"
 import { saveBlob } from "@/lib/export/files"
 import { Field } from "@/components/ds/field"
@@ -258,13 +258,14 @@ export type ReceiptData = {
 /** Overlay · Receipt: clinic header, patient / service / doctor, subtotal, VAT, paid; Download PDF · Print. */
 export function ReceiptDialog({ data: r, open, onOpenChange }: { data: ReceiptData; open: boolean; onOpenChange: (o: boolean) => void }) {
   const t = useTranslations("patients.pay")
-  const dates = useDates()
+  const locale = useLocale()
   const { b } = useText()
   const sar = useSar()
   const pdf = usePdfDownload()
   const text = t("receipt.text", {
     status: r.status === "paid" ? t("receipt.paidOn") : t("receipt.issuedOn"),
-    date: dates.short(r.date),
+    // A receipt is a document: main calendar date, then the other one (v13.5.1).
+    date: formatDate(r.date, locale, { withSecond: true }),
     method: r.method ? b(r.method) : "—",
   })
   const rows: [string, React.ReactNode][] = [

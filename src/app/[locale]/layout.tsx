@@ -1,5 +1,5 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -8,17 +8,24 @@ import { Providers } from "@/components/providers";
 import { dirOf, routing } from "@/i18n/routing";
 import { inter, plexArabic } from "@/lib/fonts";
 import { STATIC_EXPORT } from "@/lib/static";
+import { TENANT_DEFAULT, tenantShort } from "@/lib/tenant";
 import "../globals.css";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+/** viewport-fit=cover, so env(safe-area-inset-*) works for sheets above the iPhone home bar (v12.2). */
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   await setLocaleFrom(params)
   const { locale } = await params;
-  const t = await getTranslations({ locale: hasLocale(routing.locales, locale) ? locale : "en", namespace: "common" });
-  return { title: { default: t("app.name"), template: `%s · ${t("app.name")}` } };
+  const loc = hasLocale(routing.locales, locale) ? locale : "en";
+  const t = await getTranslations({ locale: loc, namespace: "common" });
+  // v15.3: "{page} · Nabdi · {tenant short name}", e.g. "Billing · Nabdi · Al Noor".
+  const brand = `${t("app.name")} · ${tenantShort(TENANT_DEFAULT, loc)}`;
+  return { title: { default: brand, template: `%s · ${brand}` } };
 }
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {

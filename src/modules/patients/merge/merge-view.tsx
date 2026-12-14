@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { MobileActionBar, PageContainer } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { Button } from "@/components/ui/button"
 import { TODAY, type Tag } from "../data"
 import { CORE_REQUIRED, optionLabel, toLocal, type EditForm } from "../edit/form"
@@ -235,18 +236,18 @@ export function MergeView({ keep, drop, commit, live = false }: { keep: Facts; d
           </div>
         )}
         <div className="hidden items-center justify-end gap-3 md:flex">
-          <div className="flex items-center gap-2">
+          <ButtonGroup>
             <Button variant="outline" asChild>
               <Link href={patientHref(keep.patient.id)}>
                 <Icon name="close-circle" size={20} />
                 {t("cancel")}
               </Link>
             </Button>
-            <Button onClick={() => setConfirm(true)}>
+            <Button data-flow="pt-merge" onClick={() => setConfirm(true)}>
               <Icon name="people" size={20} />
               {t("merge")}
             </Button>
-          </div>
+          </ButtonGroup>
         </div>
 
         <div className="grid items-start gap-4 md:gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">
@@ -262,7 +263,7 @@ export function MergeView({ keep, drop, commit, live = false }: { keep: Facts; d
             </header>
 
             {/* File heads */}
-            <div className="grid grid-cols-2 gap-3 @min-[36rem]/cmp:grid-cols-[150px_1fr_1fr]">
+            <div data-flow="pt-merge-heads" className="grid grid-cols-2 gap-3 @min-[36rem]/cmp:grid-cols-[150px_1fr_1fr]">
               <span className="hidden @min-[36rem]/cmp:block" />
               {[
                 { f: keep, tone: "success" as const, label: t("mainFile") },
@@ -283,7 +284,7 @@ export function MergeView({ keep, drop, commit, live = false }: { keep: Facts; d
             </div>
 
             {/* Rows */}
-            <div className="flex flex-col gap-4">
+            <div data-flow="pt-merge-rows" className="flex flex-col gap-4">
               {rows.map((k) => {
                 const isSame = same(k)
                 const label = t(`rows.${k}`)
@@ -335,7 +336,7 @@ export function MergeView({ keep, drop, commit, live = false }: { keep: Facts; d
           </section>
 
           <aside className="order-3 flex flex-col gap-4 md:order-1 xl:sticky xl:top-22 xl:order-2">
-            <section className="flex flex-col gap-4 rounded-xl border bg-card p-5" aria-labelledby="after-title">
+            <section data-flow="pt-merge-after" className="flex flex-col gap-4 rounded-xl border bg-card p-5" aria-labelledby="after-title">
               <div className="flex flex-col gap-0.5">
                 <h2 id="after-title" className="text-lg font-semibold">
                   {t("after.title")}
@@ -377,7 +378,7 @@ export function MergeView({ keep, drop, commit, live = false }: { keep: Facts; d
       </PageContainer>
 
       <MobileActionBar>
-        <Button size="lg" onClick={() => setConfirm(true)}>
+        <Button data-flow="pt-merge" size="lg" onClick={() => setConfirm(true)}>
           <Icon name="people" size={20} />
           {t("merge")}
         </Button>
@@ -396,7 +397,7 @@ export function MergeView({ keep, drop, commit, live = false }: { keep: Facts; d
           </Button>
         }
         primary={
-          <Button onClick={doMerge} disabled={busy}>
+          <Button data-flow="pt-merge-confirm" onClick={doMerge} disabled={busy}>
             <Icon name="tick-circle" size={20} />
             {t("confirm.action")}
           </Button>

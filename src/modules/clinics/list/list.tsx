@@ -24,7 +24,7 @@ import { ClinicCard } from "./clinic-card"
 import { useClinicActions, useClinicsSource, type CardClinic, type Chip } from "./source"
 
 const CHIPS: Chip[] = ["all", "open", "busy", "paused"]
-/** Mobile shows the first 5 clinics, then "Show 4 more clinics". */
+/** Mobile shows the first 5 clinics, then "Show 28 more clinics" (counted). */
 const MOBILE_FIRST = 5
 
 /**
@@ -102,7 +102,7 @@ export function ClinicsList() {
     </UnavailableTip>
   ) : (
     <Button asChild>
-      <Link href="/clinics/new">
+      <Link data-flow="cl-add" href="/clinics/new">
         <Icon name="add" size={24} />
         {t("addClinic")}
       </Link>

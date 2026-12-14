@@ -237,7 +237,7 @@ function UserBody({ user, source }: { user: SetUser; source: UserPageSource }) {
       <SetCard
         title={t("user.roleTitle")}
         end={
-          <Button variant="ghost" size="sm" asChild>
+          <Button variant="outline" size="sm" asChild>
             <Link href={roleHref}>{t("user.changeRole")}</Link>
           </Button>
         }

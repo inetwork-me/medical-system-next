@@ -212,7 +212,7 @@ function Editor({ id, profile, source }: { id: string; profile: ApiDoctorProfile
 
   const check = (): ProfileErrors => {
     // The SCFHS number and the account's email are not edited here, so they are not checked here.
-    const { scfhs: _scfhs, email: _email, ...errs } = validateProfile(form, tp)
+    const { scfhs: _scfhs, email: _email, ...errs } = validateProfile(form, tp, false)
     void _scfhs
     void _email
     if (form.years.trim() && !/^\d+$/.test(form.years.trim())) errs.years = tp("fieldInvalid")

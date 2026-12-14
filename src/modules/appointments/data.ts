@@ -1,6 +1,6 @@
 import type { Bi } from "@/lib/mock/bi"
 import { clinicByKey } from "@/modules/clinics/data"
-import { APPT_DOCTOR_KEY, doctorByKey } from "@/modules/doctors/data"
+import { APPT_DOCTOR_KEY, DOCTORS as ROSTER, doctorByKey, type Doctor as RosterDoctor } from "@/modules/doctors/data"
 
 /**
  * Appointments mock data (FigCraft · Appointments). "Today" is Mon 16 Nov 2026 and "now" is 10:40, like the design.
@@ -15,11 +15,17 @@ export const NOW_LABEL = "10:40"
 export const DAY_START = 8 * 60
 export const DAY_END = 16 * 60
 
-export type DoctorId = "km" | "az" | "so" | "hf"
+/**
+ * v13.2: a bookable staff id. The 4 board doctors keep their short ids (km, az, so, hf); everyone else in the shared
+ * roster (Doctors module) — every clinic's doctors, the home-care nurse "nh", the physiotherapists "pt"… — is booked
+ * by their roster key.
+ */
+export type DoctorId = string
+type BoardId = "km" | "az" | "so" | "hf"
 export type Doctor = { id: DoctorId; initials: string; name: Bi; clinic: Bi; color: string; room: number }
 
 /** The Appointments board's 4 doctors, from the shared roster (Doctors module). */
-const BOARD_LOOK: { id: DoctorId; color: string; room: number }[] = [
+const BOARD_LOOK: { id: BoardId; color: string; room: number }[] = [
   { id: "km", color: "var(--chart-1)", room: 3 },
   { id: "az", color: "var(--chart-2)", room: 1 },
   { id: "so", color: "var(--chart-3)", room: 5 },
@@ -29,7 +35,35 @@ export const DOCTORS: Doctor[] = BOARD_LOOK.map(({ id, color, room }) => {
   const d = doctorByKey(APPT_DOCTOR_KEY[id])!
   return { id, initials: d.initials, name: d.name, clinic: clinicByKey(d.clinic)!.name, color, room }
 })
-export const doctorById = (id: DoctorId) => DOCTORS.find((d) => d.id === id)!
+/** Roster key → booking id (the board doctors keep their short ids). */
+const BOARD_ID = Object.fromEntries(Object.entries(APPT_DOCTOR_KEY).map(([id, key]) => [key, id])) as Record<string, BoardId>
+export const apptIdOf = (rosterKey: string): DoctorId => BOARD_ID[rosterKey] ?? rosterKey
+/** Booking id → roster key. */
+export const rosterKeyOf = (id: DoctorId): string => APPT_DOCTOR_KEY[id as BoardId] ?? id
+const LOOK_COLORS = ["var(--chart-5)", "var(--chart-2)", "var(--chart-3)", "var(--chart-1)", "var(--chart-4)"]
+/** A roster member as an Appointments doctor (no board column, no room number). */
+export function apptDoctorOf(d: RosterDoctor): Doctor {
+  const board = DOCTORS.find((x) => x.id === apptIdOf(d.key))
+  if (board) return board
+  const n = [...d.key].reduce((a, ch) => a + ch.charCodeAt(0), 0)
+  return { id: d.key, initials: d.initials, name: d.name, clinic: clinicByKey(d.clinic)?.name ?? d.title, color: LOOK_COLORS[n % LOOK_COLORS.length], room: 0 }
+}
+/**
+ * Home care staff (v13.0 → v13.2): roster members flagged "does home visits" (role nurse / therapist), from the shared
+ * roster (Doctors module). Their clinic stays their own: the nurse is Home care, the physiotherapist is Physiotherapy.
+ */
+export const HOME_STAFF: Doctor[] = ROSTER.filter((d) => d.doesHomeVisits).map(apptDoctorOf)
+/** The board's 4 doctors (fixed columns); everyone else gets a column only on days they have bookings. */
+export const isBoardDoctor = (id: DoctorId) => DOCTORS.some((d) => d.id === id)
+/** v13.2: every bookable staff id (board doctors first, then the rest of the shared roster). */
+export const ALL_STAFF_IDS: DoctorId[] = [...DOCTORS.map((d) => d.id), ...ROSTER.map((d) => apptIdOf(d.key)).filter((id) => !DOCTORS.some((d) => d.id === id))]
+export const isHomeStaff = (id: DoctorId) => !!doctorByKey(rosterKeyOf(id))?.doesHomeVisits
+export const doctorById = (id: DoctorId): Doctor => {
+  const board = DOCTORS.find((d) => d.id === id)
+  if (board) return board
+  const d = doctorByKey(id)
+  return d ? apptDoctorOf(d) : { id, initials: "—", name: { en: id, ar: id }, clinic: { en: "—", ar: "—" }, color: "var(--chart-5)", room: 0 }
+}
 
 export type ApptStatus = "booked" | "confirmed" | "arrived" | "withDoctor" | "completed" | "noShow" | "cancelled"
 export const STATUSES: ApptStatus[] = ["booked", "confirmed", "arrived", "withDoctor", "completed", "noShow", "cancelled"]
@@ -48,6 +82,36 @@ export type Appointment = {
   telehealth?: boolean
   /** Minutes from midnight the patient arrived (arrived) or was called in (with doctor) — waiting room timers. */
   since?: number
+  /** v13.0: a home visit (the nurse or therapist goes to the patient). */
+  home?: HomeVisit
+  /** How it was booked when it's known (v13.6 seeds the Nabdi ones); otherwise the overlays derive it. */
+  bookedVia?: BookedVia
+}
+
+/** Booking channel: phone, online (app, website, WhatsApp), the desk, or Nabdi (outside booking system, v13.6). */
+export type BookedVia = "phone" | "online" | "desk" | "nabdi"
+
+/** Home visit tracking: booked → on the way → arrived → completed (or the patient wasn't home). */
+export type HomeStatus = "booked" | "onTheWay" | "arrived" | "completed" | "notHome"
+export type HomeVisit = {
+  addressId: string
+  /** Distance from the branch and the fee band it falls in. */
+  km: number
+  fee: number
+  phone: string
+  /** How to get in (gate code, floor). */
+  access: Bi
+  kind: "vaccine" | "physio"
+  /** Service key (home services). */
+  service: string
+  bookedBy: Bi
+  bookedOn: string
+  bookedVia: BookedVia
+  status: HomeStatus
+  /** Minutes from midnight. */
+  onTheWayAt?: number
+  arrivedAt?: number
+  completedAt?: number
 }
 
 /** Lunch breaks drawn on the boards (not appointments). */
@@ -90,6 +154,8 @@ const TODAY_ROWS: Row[] = [
 ]
 
 const BREAKS: Break[] = [
+  { doctor: "nh", start: t("12:00"), duration: 90 },
+  { doctor: "pt", start: t("12:00"), duration: 60 },
   { doctor: "km", start: t("12:00"), duration: 60 },
   { doctor: "az", start: t("12:30"), duration: 30 },
   { doctor: "hf", start: t("13:00"), duration: 60 },
@@ -118,7 +184,10 @@ const fromRow = (date: string, [doctor, start, duration, en, ar, ren, rar, statu
   status,
   telehealth: tele,
   since: SINCE[en] ? t(SINCE[en]) : undefined,
+  ...(NABDI_BOOKED.includes(en) ? { bookedVia: "nabdi" as const } : {}),
 })
+/** v13.6 sample: today's visits booked through Nabdi (both with Dr. Ahmed Zaki, Pediatrics). */
+const NABDI_BOOKED = ["Layan Ali", "Tala Ahmed"]
 
 /* ---------------------------------------------------------------- Dr. Khaled Mansour's week (design · Week view) */
 
@@ -169,6 +238,8 @@ const REASONS: Record<DoctorId, Bi[]> = {
     { en: "Back pain", ar: "ألم الظهر" },
     { en: "Physio review", ar: "مراجعة علاج طبيعي" },
   ],
+  nh: [],
+  pt: [],
 }
 /** Slot templates per doctor (start, minutes). */
 const TEMPLATES: Record<DoctorId, [string, number][]> = {
@@ -176,6 +247,8 @@ const TEMPLATES: Record<DoctorId, [string, number][]> = {
   az: [["08:00", 20], ["08:40", 20], ["09:20", 20], ["10:00", 20], ["10:40", 20], ["11:20", 20], ["13:30", 20], ["14:20", 20], ["15:00", 20]],
   so: [["09:00", 60], ["10:15", 45], ["11:15", 45], ["14:00", 60], ["15:00", 45]],
   hf: [["08:30", 30], ["09:30", 30], ["10:30", 30], ["11:00", 30], ["12:00", 30], ["14:00", 30], ["15:30", 30]],
+  nh: [],
+  pt: [],
 }
 
 function hash(s: string) {
@@ -238,6 +311,7 @@ export function appointmentsOn(date: string): Appointment[] {
       )
     }
   }
+  list.push(...HOME_VISITS.filter((h) => h.date === date))
   // Design · New appointment · Conflict: Dr. Ahmed Zaki already has Layan Ali at 11:00 on 18 Nov.
   if (date === "2026-11-18") {
     list = list.filter((a) => !(a.doctor === "az" && a.start < t("11:20") && a.start + a.duration > t("11:00")))
@@ -291,11 +365,34 @@ export function monthCells(date: string) {
 
 /** Working hours Sunday → Saturday: "08–16", "off" (day off this week) or null (not a working day). */
 export type DayHours = string | "off" | null
-export const SCHEDULES: Record<DoctorId, { slot: number; week: DayHours[]; load: [number, number] }> = {
+export type Schedule = { slot: number; week: DayHours[]; load: [number, number] }
+export const SCHEDULES: Record<DoctorId, Schedule> = {
   km: { slot: 30, week: ["08–16", "08–16", "08–16", "08–14", "08–16", null, "09–13"], load: [14, 16] },
   az: { slot: 20, week: ["08–16", "08–16", "off", "08–16", "08–16", null, null], load: [18, 20] },
   so: { slot: 45, week: ["09–17", "09–17", "09–17", "09–17", "09–13", null, "09–13"], load: [8, 12] },
   hf: { slot: 30, week: ["08–16", "08–16", "08–16", "08–16", "08–16", null, null], load: [10, 14] },
+  nh: { slot: 20, week: ["08–16", "08–16", "08–16", "08–16", "08–16", null, null], load: [6, 10] },
+  pt: { slot: 45, week: ["08–16", "08–16", "08–16", "08–16", "08–16", null, null], load: [4, 6] },
+}
+
+/**
+ * v13.2: any bookable staff member's schedule. Board doctors and the home staff use SCHEDULES; every other clinic's
+ * doctor gets one from their roster hours (Clinic page › Schedule / Doctor › Hours): Sun → Sat, slot = clinic visit
+ * length + gap.
+ */
+export function scheduleOf(id: DoctorId): Schedule {
+  if (SCHEDULES[id]) return SCHEDULES[id]
+  const d = doctorByKey(rosterKeyOf(id))
+  const rules = d ? clinicByKey(d.clinic)?.rules : undefined
+  const days = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const
+  const week: DayHours[] = days.map((wd) => {
+    const shifts = d?.week[wd] ?? []
+    if (!shifts.length) return null
+    const from = Math.min(...shifts.map((s) => Number(s.from.slice(0, 2))))
+    const to = Math.max(...shifts.map((s) => Math.ceil(Number(s.to.slice(0, 2)) + Number(s.to.slice(3, 5)) / 60)))
+    return `${String(from).padStart(2, "0")}–${String(to).padStart(2, "0")}`
+  })
+  return { slot: (d?.booking.visitMin ?? rules?.slotMin ?? 15) + (rules?.gapMin ?? 5), week, load: [d?.today.booked ?? 0, d?.booking.maxPerDay ?? 16] }
 }
 
 export type TimeOffReason = "annual" | "sick" | "training" | "personal" | "other"
@@ -337,6 +434,24 @@ export const SERVICES: Record<DoctorId, Service[]> = {
     { key: "consultation", name: { en: "Consultation", ar: "استشارة" }, minutes: 30, fee: 500 },
     { key: "physio", name: { en: "Physio review", ar: "مراجعة علاج طبيعي" }, minutes: 30, fee: 350 },
   ],
+  // Home services (flagged "can be done at home"), v13.0.
+  nh: [
+    { key: "flu-adult", name: { en: "Flu vaccine · adult", ar: "لقاح الإنفلونزا · بالغ" }, minutes: 15, fee: 90 },
+    { key: "flu-child", name: { en: "Flu vaccine · child", ar: "لقاح الإنفلونزا · طفل" }, minutes: 15, fee: 70 },
+  ],
+  pt: [{ key: "physio", name: { en: "Physiotherapy session", ar: "جلسة علاج طبيعي" }, minutes: 45, fee: 300 }],
+}
+
+/**
+ * v13.2: services a staff member can book. Board doctors and the home staff keep their own lists; every other clinic's
+ * doctor books their clinic's services (Clinic page › Services & prices, cash price).
+ */
+export function servicesFor(id: DoctorId, clinic?: { services: { id: string; name: Bi; minutes: number; active: boolean; prices: { cash: number } }[] }): Service[] {
+  // Home staff keep their home-service list for home visits; booked in clinic (a clinic passed) they book its services.
+  if (SERVICES[id] && (!clinic || DOCTORS.some((d) => d.id === id))) return SERVICES[id]
+  const d = doctorByKey(rosterKeyOf(id))
+  const c = clinic ?? (d ? clinicByKey(d.clinic) : undefined)
+  return (c?.services ?? []).filter((s) => s.active).map((s) => ({ key: s.id, name: s.name, minutes: s.minutes, fee: s.prices.cash }))
 }
 
 export type Slot = { start: number; held: boolean; past: boolean }
@@ -372,14 +487,15 @@ export function slotsFor(doctor: DoctorId, date: string, clinic?: ClinicLimits |
   const day = new Date(`${date}T12:00:00Z`).getUTCDay()
   if (clinic?.closed) return []
   const own = clinic && clinic.own
-  const hours = own ? `${clinic.from / 60}–${clinic.to / 60}` : SCHEDULES[doctor].week[day]
+  const sched = scheduleOf(doctor)
+  const hours = own ? `${clinic.from / 60}–${clinic.to / 60}` : sched.week[day]
   if (!hours || hours === "off") return []
   let [open, close] = own ? [clinic.from, clinic.to] : hours.split("–").map((h) => Number(h) * 60)
   if (clinic && !own) {
     open = Math.max(open, clinic.from)
     close = Math.min(close, clinic.to)
   }
-  const step = clinic?.step ?? SCHEDULES[doctor].slot
+  const step = clinic?.step ?? sched.slot
   const lunch = breaksFor(doctor)
   const out: Slot[] = []
   for (let m = open; m + step <= close; m += step) {
@@ -391,3 +507,64 @@ export function slotsFor(doctor: DoctorId, date: string, clinic?: ClinicLimits |
   }
   return out
 }
+
+/* ---------------------------------------------------------------- home visits (v13.0) */
+
+/** Home-service keys that are vaccines (Complete home visit asks for a batch). */
+export const VACCINE_SERVICES = ["flu-adult", "flu-child"]
+
+const home = (id: string, date: string, doctor: DoctorId, start: string, minutes: number, patient: Bi, reason: Bi, status: ApptStatus, h: Omit<HomeVisit, "kind">): Appointment => ({
+  id,
+  date,
+  doctor,
+  start: t(start),
+  duration: minutes,
+  patient,
+  reason,
+  status,
+  home: { kind: VACCINE_SERVICES.includes(h.service) ? "vaccine" : "physio", ...h },
+})
+
+/**
+ * The design's home visit (Fahad Al-Dosari, Wed 18 Nov 10:20, nurse on the way since 10:02) plus two more that day, so
+ * the calendar, list and the nurse's day have home visits to show (today's design counts stay as drawn).
+ */
+export const HOME_VISITS: Appointment[] = [
+  home("hv-2026-11-18-fahad", "2026-11-18", "nh", "10:20", 15, { en: "Fahad Al-Dosari", ar: "فهد الدوسري" }, { en: "Flu vaccine · adult", ar: "لقاح الإنفلونزا · بالغ" }, "confirmed", {
+    addressId: "adr-004891-home",
+    km: 12,
+    fee: 150,
+    phone: "059 300 1287",
+    access: { en: "Gate code 2580 · 2nd floor", ar: "رمز البوابة 2580 · الدور الثاني" },
+    service: "flu-adult",
+    bookedBy: { en: "Reem", ar: "ريم" },
+    bookedOn: "2026-11-16",
+    bookedVia: "phone",
+    status: "onTheWay",
+    onTheWayAt: t("10:02"),
+  }),
+  home("hv-2026-11-18-sara", "2026-11-18", "nh", "08:40", 15, { en: "Sara Ahmed", ar: "سارة أحمد" }, { en: "Flu vaccine · adult", ar: "لقاح الإنفلونزا · بالغ" }, "confirmed", {
+    addressId: "adr-004812-home",
+    km: 8,
+    fee: 150,
+    phone: "050 123 4567",
+    access: { en: "Villa 22 · ring the bell", ar: "فيلا 22 · دق الجرس" },
+    service: "flu-adult",
+    bookedBy: { en: "Huda", ar: "هدى" },
+    bookedOn: "2026-11-12",
+    bookedVia: "online",
+    status: "booked",
+  }),
+  home("hv-2026-11-18-yousef", "2026-11-18", "pt", "13:30", 45, { en: "Yousef Nasser", ar: "يوسف ناصر" }, { en: "Physiotherapy session", ar: "جلسة علاج طبيعي" }, "booked", {
+    addressId: "adr-004861-home",
+    km: 17,
+    fee: 250,
+    phone: "054 222 8890",
+    access: { en: "Ground floor · ramp at the side door", ar: "الدور الأرضي · فيه منحدر عند الباب الجانبي" },
+    service: "physio",
+    bookedBy: { en: "Sami", ar: "سامي" },
+    bookedOn: "2026-11-10",
+    bookedVia: "phone",
+    status: "booked",
+  }),
+]

@@ -190,7 +190,7 @@ export function Favourites() {
       text={t("favText")}
       end={
         lib && (
-          <Button variant="ghost" size="sm" asChild>
+          <Button variant="outline" size="sm" asChild>
             <Link href={LIBRARY_HREF}>{tt("library")}</Link>
           </Button>
         )

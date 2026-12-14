@@ -31,7 +31,7 @@ export function usePanelTitle() {
  */
 export function LabResults({ order: o, onLogCall }: { order: LabOrder; onLogCall: () => void }) {
   return (
-    <div className="@container/res flex min-w-0 flex-col gap-4">
+    <div data-flow="lb-results" className="@container/res flex min-w-0 flex-col gap-4">
       <CriticalBanner order={o} onLogCall={onLogCall} />
       {o.panels.filter(shown).map((p) => (
         <PanelCard key={p.test} order={o} panel={p} />

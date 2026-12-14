@@ -95,7 +95,8 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
   )
 }
 
-function SelectItem({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Item>) {
+/** `meta`: a muted note at the end of the row (not part of the selected value), e.g. "Home visits only". */
+function SelectItem({ className, children, meta, ...props }: React.ComponentProps<typeof SelectPrimitive.Item> & { meta?: React.ReactNode }) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
@@ -111,6 +112,11 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
         </SelectPrimitive.ItemIndicator>
       </span>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      {meta && (
+        <span data-slot="select-item-meta" className="ms-auto shrink-0 ps-4 text-xs text-muted-foreground">
+          {meta}
+        </span>
+      )}
     </SelectPrimitive.Item>
   )
 }

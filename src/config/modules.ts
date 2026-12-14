@@ -15,7 +15,14 @@ export type ModuleId =
   | "clinics"
   | "records"
   | "lab"
+  | "imaging"
+  | "physiotherapy"
+  | "homeCare"
   | "billing"
+  | "sales"
+  | "pharmacy"
+  | "treasury"
+  | "stock"
   | "reports"
   | "messages"
 
@@ -28,6 +35,8 @@ export type ModuleTab = {
   icon?: IconName
   /** Header shows "module / tab" for this tab (design: reports, payments); other tabs show "Home / module". */
   ownTitle?: boolean
+  /** The tab only exists while that module is on for the branch (Sales › Pharmacy needs Stock). */
+  needs?: ModuleId
 }
 
 export type ModuleDef = {
@@ -154,6 +163,59 @@ export const MODULES: ModuleDef[] = [
       { key: "reports", href: "/lab/reports", ownTitle: true },
     ],
   },
+  // Imaging (v14.0): scan centres / radiology, separate from Lab. Opens the Worklist.
+  {
+    id: "imaging",
+    icon: "scan",
+    href: "/imaging",
+    group: "clinical",
+    labelKey: "imaging",
+    mobile: "more",
+    built: true,
+    tabs: [
+      { key: "worklist", href: "/imaging" },
+      { key: "scanners", href: "/imaging/scanners", ownTitle: true },
+      { key: "reading", href: "/imaging/reading", ownTitle: true },
+      { key: "catalog", href: "/imaging/catalog", ownTitle: true },
+      { key: "reports", href: "/imaging/reports", ownTitle: true },
+    ],
+  },
+  // Physiotherapy (v15.0): rehab department, plan of care from referral to discharge. Opens Today.
+  {
+    id: "physiotherapy",
+    icon: "activity",
+    href: "/physiotherapy",
+    group: "clinical",
+    labelKey: "physiotherapy",
+    mobile: "more",
+    built: true,
+    tabs: [
+      { key: "today", href: "/physiotherapy" },
+      { key: "therapists", href: "/physiotherapy/therapists", ownTitle: true },
+      { key: "plans", href: "/physiotherapy/plans", ownTitle: true },
+      { key: "exercises", href: "/physiotherapy/exercises", ownTitle: true },
+      { key: "foodplans", href: "/physiotherapy/food-plans", ownTitle: true },
+      { key: "reports", href: "/physiotherapy/reports", ownTitle: true },
+    ],
+  },
+  // Home care (v16.0): full-service ambulances followed live by GPS, the services each carries, and the ordered list of
+  // patients each one visits today. Opens the Live map. Requests come from Appointments › Home visits, the Nabdi app and the
+  // call centre, so it keeps working at a branch where Appointments is off.
+  {
+    id: "homeCare",
+    icon: "ambulance",
+    href: "/home-care",
+    group: "clinical",
+    labelKey: "homeCare",
+    mobile: "more",
+    built: true,
+    tabs: [
+      { key: "map", href: "/home-care" },
+      { key: "ambulances", href: "/home-care/ambulances", ownTitle: true },
+      { key: "requests", href: "/home-care/requests", ownTitle: true },
+      { key: "history", href: "/home-care/history", ownTitle: true },
+    ],
+  },
   // Billing & contracts (design v5.0): opens Overview. Each tab can be hidden per branch ("billing.claims" at a
   // cash-only branch, "billing.contracts", …); hiding one removes its tab, counts and every link into it.
   {
@@ -170,6 +232,91 @@ export const MODULES: ModuleDef[] = [
       { key: "claims", href: "/billing/claims", ownTitle: true },
       { key: "insurers", href: "/billing/insurers", ownTitle: true },
       { key: "contracts", href: "/billing/contracts", ownTitle: true },
+    ],
+  },
+  // Sales (design v11.0): opens Overview. Counter (POS), pharmacy dispensing, orders from every channel, subscriptions,
+  // business accounts, offers and loyalty. Pharmacy needs Stock: at a branch without Stock it hides and the counter sells
+  // services and packages only.
+  {
+    id: "sales",
+    icon: "shop",
+    href: "/sales",
+    group: "admin",
+    labelKey: "sales",
+    mobile: "more",
+    built: true,
+    tabs: [
+      { key: "overview", href: "/sales" },
+      { key: "counter", href: "/sales/counter", ownTitle: true },
+      { key: "pharmacy", href: "/sales/pharmacy", ownTitle: true, needs: "stock" },
+      { key: "orders", href: "/sales/orders", ownTitle: true },
+      { key: "subscriptions", href: "/sales/subscriptions", ownTitle: true },
+      { key: "accounts", href: "/sales/accounts", ownTitle: true },
+      { key: "offers", href: "/sales/offers", ownTitle: true },
+    ],
+  },
+  // Pharmacy (v16.0): one self-contained module for the pharmacist: counter (FEFO→FIFO batch pick), products, batches and
+  // expiry, profit and loss per batch, and suppliers. Runs with Stock and Sales off; when they're on, all three read the same
+  // products and batches (modules/stock/store.ts). Sales › Pharmacy stays for branches that dispense from Sales.
+  {
+    id: "pharmacy",
+    icon: "pill",
+    href: "/pharmacy",
+    group: "admin",
+    labelKey: "pharmacy",
+    mobile: "more",
+    built: true,
+    tabs: [
+      { key: "counter", href: "/pharmacy" },
+      { key: "products", href: "/pharmacy/products", ownTitle: true },
+      { key: "batches", href: "/pharmacy/batches", ownTitle: true },
+      { key: "pnl", href: "/pharmacy/pnl", ownTitle: true },
+      { key: "suppliers", href: "/pharmacy/suppliers", ownTitle: true },
+    ],
+  },
+  // Treasury (design v12.0): opens Overview. Where the money actually is: cash drawers and shifts, handovers to the main
+  // treasury, cash vouchers, bank deposits, staff custody, card machines against the bank, and the discount / cancel /
+  // reprint requests raised in Billing and Sales. Its own module: a branch without cash handling turns it off and Billing
+  // and Sales keep taking payments (they just don't post into a shift).
+  {
+    id: "treasury",
+    icon: "strongbox",
+    href: "/treasury",
+    group: "admin",
+    labelKey: "treasury",
+    mobile: "more",
+    built: true,
+    tabs: [
+      { key: "overview", href: "/treasury" },
+      { key: "shifts", href: "/treasury/shifts", ownTitle: true },
+      { key: "vouchers", href: "/treasury/vouchers", ownTitle: true },
+      { key: "deposits", href: "/treasury/deposits", ownTitle: true },
+      { key: "custody", href: "/treasury/custody", ownTitle: true },
+      { key: "reconciliation", href: "/treasury/reconciliation", ownTitle: true },
+      { key: "requests", href: "/treasury/requests", ownTitle: true },
+      // v15.1: General ledger «دفتر الأستاذ» — the branch flag treasury.ledger is this tab's switch (Settings › Modules).
+      { key: "ledger", href: "/treasury/ledger", ownTitle: true },
+      { key: "reports", href: "/treasury/reports", ownTitle: true },
+    ],
+  },
+  // Stock (design v11.0): opens Overview. Products, batches and expiry, transfers between branches, counts, purchasing and
+  // suppliers. Its own module, so a branch without a pharmacy or shop turns it off without breaking Sales.
+  {
+    id: "stock",
+    icon: "box",
+    href: "/stock",
+    group: "admin",
+    labelKey: "stock",
+    mobile: "more",
+    built: true,
+    tabs: [
+      { key: "overview", href: "/stock" },
+      { key: "products", href: "/stock/products", ownTitle: true },
+      { key: "batches", href: "/stock/batches", ownTitle: true },
+      { key: "transfers", href: "/stock/transfers", ownTitle: true },
+      { key: "counts", href: "/stock/counts", ownTitle: true },
+      { key: "purchasing", href: "/stock/purchasing", ownTitle: true },
+      { key: "suppliers", href: "/stock/suppliers", ownTitle: true },
     ],
   },
   // Reports (design v7.0): opens Overview. Each tab can be hidden per branch ("reports.returns", …); hiding one removes
@@ -214,6 +361,12 @@ export const MODULES: ModuleDef[] = [
   },
 ]
 
+/**
+ * D99: modules whose first page does not run on the API yet. They are off for every hospital on a real session (not in the
+ * navigation; their routes show the module-off page) and show in the sample build only, so no sample data looks real.
+ */
+export const API_OFF_MODULES: ModuleId[] = ["imaging", "physiotherapy", "homeCare", "sales", "pharmacy", "treasury", "stock"]
+
 export const NAV_GROUPS: NavGroup[] = ["main", "clinical", "admin"]
 
 /**
@@ -232,8 +385,22 @@ export const MODULE_FALLBACKS: Record<ModuleId, ModuleFallback> = {
   clinics: { href: "/doctors", via: "doctors" },
   // Lab orders go to the send-out partner; results land in the patient file.
   lab: { href: "/patients", via: "patients" },
+  // Scans go to a partner centre; reports land in the patient file.
+  imaging: { href: "/patients", via: "patients" },
+  // No rehab department: patients are referred out; old progress reports stay readable in the patient file.
+  physiotherapy: { href: "/patients", via: "patients" },
+  // No ambulances at this branch: home visits are booked in Appointments and done by the home-visit staff.
+  homeCare: { href: "/appointments", via: "appointments" },
   // Invoices are issued by the main branch.
   billing: {},
+  // No sales at this branch: Stock still works for internal use (clinic supplies).
+  sales: {},
+  // No pharmacy at this branch: Sales › Pharmacy dispenses where Sales and Stock are on.
+  pharmacy: { href: "/sales/pharmacy", via: "sales" },
+  // No cash handling at this branch: payments are still recorded in Billing and Sales.
+  treasury: {},
+  // No stock kept at this branch: its supplies come from the main branch.
+  stock: {},
   // Notes stay on the patient file.
   records: { href: "/patients", via: "patients" },
   // Reports come from the main branch.

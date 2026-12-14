@@ -14,16 +14,18 @@ import { toast } from "@/components/ds/toast"
 import { PageContainer, PageHeader } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
-import { CENTER, STAFF, userById, type BillDocument, type Contract, type ContractEvent, type Signer } from "./data"
+import { CENTER, BILL_USERS, userById, type BillDocument, type BillUser, type Contract, type ContractEvent, type Signer } from "./data"
 import { CONTRACTS_HREF } from "./href"
 import { FactRow } from "./insurers"
 import { formatMoney } from "./money"
-import { ContractStatusBadge, InitialsAvatar, SignerBadge, ltrRun } from "./parts"
+import { ContractStatusBadge, InitialsAvatar, SignerBadge, arabicLam, ltrRun, shortPricing } from "./parts"
 import { billCan } from "./roles"
-import { contractStatus, daysLeft, idTail, maskId, monthlyPay, nextSigner, ordered, signedCount } from "./rules"
+import { visibleContracts } from "./contracts"
+import { idTail, monthlyPay } from "./staff-terms"
+import { contractStatus, daysLeft, nextSigner, ordered, signedCount } from "./rules"
 import { SignDialog } from "./sign-dialog"
 import { clausesOf } from "./templates"
-import { visibleContracts } from "./contracts"
+import { useContractTitle } from "./contract-title"
 import { useBillRole, useContract } from "./store"
 import { useBillUser } from "./session"
 import { useBillText } from "./text"
@@ -54,7 +56,7 @@ function PartyBox({ label, name, lines }: { label: string; name: React.ReactNode
   )
 }
 
-function SignatureBox({ label, s, yourTurn }: { label: string; s: Signer; yourTurn: boolean }) {
+function SignatureBox({ label, s, yourTurn, role }: { label: string; s: Signer; yourTurn: boolean; role?: string }) {
   const t = useTranslations("billing.contract.box")
   const { b, date } = useBillText()
   const signed = s.status === "signed"
@@ -68,7 +70,7 @@ function SignatureBox({ label, s, yourTurn }: { label: string; s: Signer; yourTu
       <span className="text-xs text-muted-foreground">{label}</span>
       <span className="text-sm text-foreground">
         {b(s.name)}
-        {s.side === "center" && ` · ${b(s.role)}`}
+        {s.side === "center" ? ` · ${b(s.role)}` : role ? ` · ${role}` : ""}
       </span>
       <span className={cn("inline-flex items-center gap-1.5 text-xs", signed ? "text-success" : yourTurn ? "text-primary" : "text-muted-foreground")}>
         <Icon name={signed ? "tick-circle" : "edit-2"} size={16} />
@@ -84,28 +86,37 @@ function SignatureBox({ label, s, yourTurn }: { label: string; s: Signer; yourTu
 
 /**
  * Widget / Bill Contract — the contract paper (prints on A4): letterhead, title, no. + version, status; first party
- * (the center + its representative) and second party (employee with SCFHS no. and the national ID masked to its last
- * 3 digits, or the company with its CR); numbered clauses; signature boxes (signed = success with time + Nafath, your
+ * (the center + its representative) and second party (the employee with job, national ID ending and SCFHS no.; or the
+ * company, who represents it and its CR); numbered clauses; signature boxes (signed = success with time + Nafath, your
  * turn = dashed primary); the verify line.
  */
 export function ContractPaper({ c, className }: { c: Contract; className?: string }) {
   const t = useTranslations("billing.contract")
-  const { b, date } = useBillText()
+  const { b, date, docDate, ar } = useBillText()
   const myTurn = useMyTurn(c)
   const status = contractStatus(c)
   const p = c.party
   const center = c.signers.find((s) => s.side === "center")
   const party = c.signers.find((s) => s.side === "party")
   // The center is represented by the user who signs for it on this contract.
-  const rep = userById(center?.userId) ?? STAFF[CENTER.signatory]
-  const idText = p.nationalId
-    ? p.licence
-      ? t("employeeIds", { id: ltrRun(maskId(p.nationalId)), tail: ltrRun(idTail(p.nationalId)), licence: ltrRun(p.licence.no) })
-      : t("employeeId", { id: ltrRun(maskId(p.nationalId)), tail: ltrRun(idTail(p.nationalId)) })
+  const rep = userById(center?.userId) ?? BILL_USERS[CENTER.signatory]
+  // "Represented by Majed Al-Ghamdi, CEO · CR 1010234567" when the company's signer is known, else CR · city.
+  const idText = p.kind === "employee"
+    ? t(p.licence ? "employeeIds" : "employeeId", { role: b(p.role), tail: ltrRun(idTail(p.nationalId ?? "")), licence: ltrRun(p.licence?.no ?? "") })
+    : p.contact
+    ? t("representedCr", { name: b(p.contact.name), role: b(p.contact.role), cr: ltrRun(p.cr ?? "—") })
     : t("companyIds", { cr: ltrRun(p.cr ?? "—"), city: p.city ? b(p.city) : b(CENTER.city) })
+  // "Reference lab contract" (partners are titled by what they do), "Provider agreement" (insurers).
+  const title = useContractTitle()(c).title
   const next = nextSigner(c)
+  // "Majed Al-Ghamdi · Al Borg CEO" / "ماجد الغامدي · الرئيس التنفيذي للبرج" when the company's signer is its contact.
+  const org = b(p.short ?? p.name)
+  const partyRole =
+    p.kind === "employee"
+      ? t("employeeLower", { female: p.female ? "yes" : "no" })
+      : p.contact && party && b(party.name) === b(p.contact.name) ? (ar ? `${b(p.contact.role)} ${arabicLam(org)}` : `${org} ${b(p.contact.role)}`) : undefined
   return (
-    <article data-bill-paper aria-label={t(`kindTitle.${c.kind}`)} className={cn("@container/paper rounded-lg border bg-card shadow-md", className)}>
+    <article data-bill-paper aria-label={title} className={cn("@container/paper rounded-lg border bg-card shadow-md", className)}>
       <div className="flex flex-col gap-5 p-4 @xl/paper:p-9">
         <header className="flex items-start gap-3">
           <span aria-hidden className="inline-flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-accent text-primary">
@@ -114,7 +125,7 @@ export function ContractPaper({ c, className }: { c: Contract; className?: strin
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <p className="text-lg font-semibold text-foreground">{b(CENTER.name)}</p>
             <p className="text-xs text-muted-foreground">
-              <bdi>{t("letterhead", { cr: ltrRun(CENTER.cr), city: b(CENTER.city), email: ltrRun(c.kind === "staff" ? CENTER.hrEmail : CENTER.billingEmail) })}</bdi>
+              <bdi>{t("letterhead", { cr: ltrRun(CENTER.cr), city: b(CENTER.city), email: ltrRun(CENTER.contractsEmail) })}</bdi>
             </p>
           </div>
         </header>
@@ -123,9 +134,9 @@ export function ContractPaper({ c, className }: { c: Contract; className?: strin
 
         <div className="flex flex-col items-start gap-2 @xl/paper:flex-row @xl/paper:gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <h2 className="text-xl font-semibold text-foreground">{t(`kindTitle.${c.kind}`)}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{title}</h2>
             <p className="text-xs text-muted-foreground">
-              <bdi>{t("meta", { no: ltrRun(c.no), date: date(c.draftedAt), v: c.version })}</bdi>
+              <bdi>{t("meta", { no: ltrRun(c.no), date: docDate(c.draftedAt), v: c.version })}</bdi>
             </p>
           </div>
           <ContractStatusBadge status={status} days={daysLeft(c.end)} label={t(`paperStatus.${myTurn || status !== "awaitingYou" ? status : "awaitingThem"}`, { n: daysLeft(c.end) })} />
@@ -133,11 +144,15 @@ export function ContractPaper({ c, className }: { c: Contract; className?: strin
 
         <div className="grid gap-3 @xl/paper:grid-cols-2">
           <PartyBox
-            label={c.kind === "staff" ? t("firstRole") : t("firstRoleCompany")}
+            label={t("firstRole")}
             name={b(CENTER.name)}
             lines={t("represented", { name: b(rep.name), role: b(rep.role) })}
           />
-          <PartyBox label={t(`secondRole.${c.kind}`, { female: p.female ? "yes" : "no" })} name={b(p.name)} lines={<bdi>{idText}</bdi>} />
+          <PartyBox
+            label={c.kind === "partner" ? t("secondRoleDetail", { detail: b(c.kindDetail) }) : t(`secondRole.${c.kind}`, { female: p.female ? "yes" : "no" })}
+            name={b(p.name)}
+            lines={<bdi>{idText}</bdi>}
+          />
         </div>
 
         <ol className="flex flex-col gap-4">
@@ -151,7 +166,7 @@ export function ContractPaper({ c, className }: { c: Contract; className?: strin
 
         <div className="grid gap-3 @xl/paper:grid-cols-2">
           {center && <SignatureBox label={t("firstParty")} s={center} yourTurn={myTurn && next?.order === center.order} />}
-          {party && <SignatureBox label={t("secondParty")} s={party} yourTurn={false} />}
+          {party && <SignatureBox label={t("secondParty")} s={party} yourTurn={false} role={partyRole} />}
         </div>
 
         <p className="text-xs text-muted-foreground">
@@ -164,9 +179,9 @@ export function ContractPaper({ c, className }: { c: Contract; className?: strin
 
 /* ------------------------------------------------------------------ side */
 
-function Card({ title, description, children }: { title: string; description?: React.ReactNode; children: React.ReactNode }) {
+function Card({ title, description, children, flow }: { title: string; description?: React.ReactNode; children: React.ReactNode; flow?: string }) {
   return (
-    <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 @3xl/cp:p-5">
+    <section data-flow={flow} className="flex flex-col gap-4 rounded-xl border bg-card p-4 @3xl/cp:p-5">
       <header className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold text-foreground">{title}</h2>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
@@ -187,7 +202,7 @@ function useEventText() {
       case "locked":
         return t("event.locked")
       case "copies":
-        return t("event.copies", { to: t(`copiesTo.${c.kind}`, { party: e.who ? b(e.who) : "" }) })
+        return t("event.copies", { to: e.who ? b(e.who) : "" })
       case "filed":
         return t("event.filed", { place: t(`filedIn.${c.kind}`) })
       case "drafted":
@@ -201,7 +216,7 @@ function useEventText() {
 }
 
 function fileMetaKey(f: BillDocument) {
-  return f.pages ? "pages" : f.validTo ? "ends" : "plain"
+  return f.pages ? "pages" : f.validTo ? "ends" : f.detail ? "sized" : "plain"
 }
 
 /**
@@ -221,11 +236,11 @@ export function ContractSide({ c, onSign }: { c: Contract; onSign?: () => void }
   const next = nextSigner(c)
   const tp = useTranslations("billing.pdf")
   const download = () => toast.success(tp("done"), { description: tp("doneText") })
-  const by = STAFF[c.draftedBy]
+  const by: BillUser = BILL_USERS[c.draftedBy]
 
   return (
     <div className="flex flex-col gap-4 @3xl/cp:gap-6">
-      <Card title={t("signatures")} description={t("signaturesText", { n: signed, total })}>
+      <Card flow="bl-cp-signatures" title={t("signatures")} description={t("signaturesText", { n: signed, total })}>
         <div className="h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={signed}>
           <div className="h-full rounded-full bg-success" style={{ width: `${(signed / total) * 100}%` }} />
         </div>
@@ -254,7 +269,7 @@ export function ContractSide({ c, onSign }: { c: Contract; onSign?: () => void }
           })}
         </ol>
         {myTurn && onSign && (
-          <Button className="w-full" onClick={onSign}>
+          <Button data-flow="bl-cp-sign" className="w-full" onClick={onSign}>
             <Icon name="finger-scan" size={24} />
             {t("signNafath")}
           </Button>
@@ -264,18 +279,23 @@ export function ContractSide({ c, onSign }: { c: Contract; onSign?: () => void }
       <Card title={t("details")}>
         <div className="flex flex-col">
           <FactRow label={t("d.type")}>{t("d.typeValue", { kind: tk(c.kind), detail: b(c.kindDetail) })}</FactRow>
-          {c.department && <FactRow label={t("d.department")}>{b(c.department)}</FactRow>}
-          <FactRow label={t("d.starts")}>{date(c.start)}</FactRow>
-          <FactRow label={t("d.ends")}>{c.autoRenew ? t("d.endsRenews", { date: date(c.end) }) : date(c.end)}</FactRow>
           {c.terms.staff && <FactRow label={t("d.pay")}>{t("d.payValue", { amount: formatMoney(monthlyPay(c.terms.staff), locale, { whole: true }) })}</FactRow>}
-          {c.terms.partner && <FactRow label={t("d.pricing")}>{b(c.terms.partner.pricing)}</FactRow>}
+          {c.terms.partner && (
+            <FactRow label={t("d.pricing")}>
+              <bdi>{shortPricing(b(c.terms.partner.pricing))}</bdi>
+            </FactRow>
+          )}
           {c.terms.insurer && (
             <FactRow label={t("d.discount")}>
               <bdi>{ltrRun(`${c.terms.insurer.discountPct}%`)}</bdi>
             </FactRow>
           )}
+          <FactRow label={t("d.starts")}>{date(c.start)}</FactRow>
+          <FactRow label={t("d.ends")}>{c.autoRenew ? t("d.endsRenews", { date: date(c.end) }) : date(c.end)}</FactRow>
+          {(c.terms.partner ?? c.terms.insurer) && <FactRow label={t("d.payWithin")}>{t("d.days", { n: (c.terms.partner ?? c.terms.insurer)!.paymentDays })}</FactRow>}
+          {c.department && <FactRow label={t("d.department")}>{b(c.department)}</FactRow>}
           <FactRow label={t("d.preparedBy")} last>
-            {t("d.preparedValue", { name: b(by.name), role: b(by.role) })}
+            {t("d.preparedValue", { name: b(by.name), role: b(by.team ?? by.role) })}
           </FactRow>
         </div>
       </Card>
@@ -293,7 +313,7 @@ export function ContractSide({ c, onSign }: { c: Contract; onSign?: () => void }
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-sm text-foreground">{b(f.title)}</span>
                   <span className="text-xs text-muted-foreground">
-                    {t(`fileMeta.${fileMetaKey(f)}`, { format: f.format, n: f.pages ?? 0, year: f.validTo?.slice(0, 4) ?? "" })}
+                    {t(`fileMeta.${fileMetaKey(f)}`, { format: f.format, n: f.pages ?? 0, until: f.validTo ? date(f.validTo).replace(/^\d+\s/, "") : "", size: f.detail ? b(f.detail) : "" })}
                   </span>
                 </div>
                 <Button variant="ghost" size="icon-sm" onClick={download} aria-label={t("downloadFile", { name: b(f.title) })}>
@@ -417,7 +437,7 @@ export function ContractPage() {
                 <span className="truncate">{t("download")}</span>
               </Button>
               {sign && (
-                <Button className="min-w-0 max-md:gap-1.5 max-md:px-2.5!" onClick={sign}>
+                <Button data-flow="bl-cp-sign" className="min-w-0 max-md:gap-1.5 max-md:px-2.5!" onClick={sign}>
                   <Icon name="finger-scan" size={24} />
                   <span className="truncate">{t("signNafath")}</span>
                 </Button>

@@ -1,5 +1,6 @@
 import type { IconName } from "@/components/ds/icon"
 import type { StatusTone } from "@/components/ds/status-badge"
+import { clinicByKey } from "@/modules/clinics/data"
 import type { Bi } from "./bi"
 
 /** Dashboard sample data from design-scripts/dash_widgets.py + dash_common.py. Replace with API data later. */
@@ -65,10 +66,12 @@ export const ER_CAPACITY = { used: 42, total: 54 }
 
 export type BedRow = { id: string; name: Bi; used: number; total: number; color: `var(--chart-${1 | 2 | 3 | 4 | 5})` }
 
+/** v13.2: the clinic rows take their key and name from the Clinics module (ICU, Surgery and Other are wards, not clinics). */
+const clinicRow = (key: string): Pick<BedRow, "id" | "name"> => ({ id: key, name: clinicByKey(key)?.name ?? { en: key, ar: key } })
 export const BEDS: BedRow[] = [
   { id: "icu", name: { en: "ICU", ar: "العناية المركزة" }, used: 36, total: 40, color: "var(--chart-1)" },
-  { id: "cardiology", name: { en: "Cardiology", ar: "أمراض القلب" }, used: 58, total: 72, color: "var(--chart-2)" },
-  { id: "pediatrics", name: { en: "Pediatrics", ar: "طب الأطفال" }, used: 44, total: 68, color: "var(--chart-3)" },
+  { ...clinicRow("cardio"), used: 58, total: 72, color: "var(--chart-2)" },
+  { ...clinicRow("peds"), used: 44, total: 68, color: "var(--chart-3)" },
   { id: "surgery", name: { en: "Surgery", ar: "الجراحة" }, used: 52, total: 74, color: "var(--chart-4)" },
   { id: "other", name: { en: "Other", ar: "أخرى" }, used: 122, total: 146, color: "var(--chart-5)" },
 ]

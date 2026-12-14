@@ -6,6 +6,9 @@ import { useFormatter, useLocale, useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import { useIsMobile } from "@/hooks/use-media-query"
+import { useLongPress } from "@/hooks/use-long-press"
+import { useRowSelection } from "@/hooks/use-row-selection"
+import { BulkActionBar, SelectionBar, SelectionHeader } from "@/components/ds/selection-bar"
 import { Link } from "@/i18n/navigation"
 import { bi } from "@/lib/mock/bi"
 import { Icon } from "@/components/ds/icon"
@@ -18,7 +21,9 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useDates } from "@/i18n/dates"
-import { REGIONS, type Tag } from "../data"
+import { REGIONS, type Patient, type Tag } from "../data"
+import { BulkActions } from "./bulk-actions"
+import { usePatientsStore } from "../store"
 import { FiltersPanel } from "./filters-panel"
 import { PatientTags } from "./patient-badges"
 import { PatientSheet } from "./patient-sheet"
@@ -30,13 +35,15 @@ import { useListQuery } from "./use-list-query"
  * Widget / Patients Table (md+) and Patients List · Compact (mobile).
  * Toolbar: search, filter chips (with counts), Filters panel. Table columns: select · patient · phone · region ·
  * tags · last visit · visits · view (side sheet) · row menu — tablet keeps patient · tags · last visit · actions.
+ * Selection (design v9.5): ticking 1+ rows swaps the toolbar for the selection bar (✕ · "3 selected" · Select all ·
+ * Send message · Export · ⋯); on mobile a long-press starts selection mode — cards get checkboxes, a tap toggles, the
+ * bulk action bar replaces the bottom nav; ✕, Esc, clearing the last one or Back leave it.
  */
 export function PatientsList() {
   const t = useTranslations("patients.list")
   const format = useFormatter()
   const { query, page, update, activeFilters, sheetId } = useListQuery()
   const [filtersOpen, setFiltersOpen] = React.useState(false)
-  const [selected, setSelected] = React.useState<Set<string>>(new Set())
   const [search, setSearch] = React.useState(query.q ?? "")
   const mobile = useIsMobile()
 
@@ -56,15 +63,54 @@ export function PatientsList() {
   }, [list.live, state, busy, total, page, pageCount]) // eslint-disable-line react-hooks/exhaustive-deps
   const n = (v: number) => format.number(v, "integer")
 
-  const allOnPage = pageRows.length > 0 && pageRows.every((p) => selected.has(p.id))
-  const someOnPage = pageRows.some((p) => selected.has(p.id))
-  const toggle = (id: string, on: boolean) =>
-    setSelected((s) => {
-      const next = new Set(s)
-      if (on) next.add(id)
-      else next.delete(id)
-      return next
-    })
+  const { get } = usePatientsStore()
+  const na = useTranslations("common.availability")("notAvailable")
+  const matching = list.allIds
+  const sel = useRowSelection(matching)
+  const selecting = sel.count > 0
+  const selectedPatients = React.useMemo(() => sel.ids.map((id) => get(id)).filter((p): p is Patient => !!p), [sel.ids, get])
+  const pageIds = pageRows.map((p) => p.id)
+  // The click that ends a long-press lands on the card it just turned into a checkbox; ignore it.
+  const justPressed = React.useRef(false)
+  const startSelecting = (id: string) => {
+    justPressed.current = true
+    setTimeout(() => (justPressed.current = false), 600)
+    sel.toggle(id, true)
+  }
+  const tapCard = (id: string, on: boolean) => {
+    if (justPressed.current) return
+    sel.toggle(id, on)
+  }
+  const tb = useTranslations("patients.bulk")
+
+  // Mobile: selection mode sits on its own history entry, so the back gesture leaves it instead of the page.
+  const pushed = React.useRef(false)
+  React.useEffect(() => {
+    if (!mobile) return
+    if (selecting && !pushed.current) {
+      window.history.pushState({ ...window.history.state, msSelecting: true }, "")
+      pushed.current = true
+    } else if (!selecting && pushed.current) {
+      pushed.current = false
+      if (window.history.state?.msSelecting) window.history.back()
+    }
+  }, [mobile, selecting])
+  const clearSel = sel.clear
+  React.useEffect(() => {
+    const onPop = () => {
+      if (!pushed.current) return
+      pushed.current = false
+      clearSel()
+    }
+    window.addEventListener("popstate", onPop)
+    return () => window.removeEventListener("popstate", onPop)
+  }, [clearSel])
+  /** After an action: clear; `navigating` (Merge opens its page) keeps the history entry instead of going back. */
+  const done = (navigating?: boolean) => {
+    if (navigating) pushed.current = false
+    sel.clear()
+  }
+  const selectionProps = { count: sel.count, total: matching.length, all: sel.all, onClear: sel.clear, onSelectAll: sel.selectAll }
 
   const clearAll = () => {
     setSearch("")
@@ -81,8 +127,25 @@ export function PatientsList() {
 
   return (
     <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-6">
+      {/* Selection bar (md+) replaces the toolbar in place while rows are selected; mobile shows the selection header. */}
+      {selecting && (
+        <>
+          <SelectionBar
+            {...selectionProps}
+            className="hidden md:flex"
+            actions={<BulkActions layout="bar" patients={selectedPatients} onDone={done} onView={(chip) => update({ chip })} />}
+          />
+          <div className="md:hidden">
+            <SelectionHeader {...selectionProps} hint={tb("hint")} />
+          </div>
+          <BulkActionBar label={tb("selected", { n: sel.count })}>
+            <BulkActions layout="mobile" patients={selectedPatients} onDone={done} onView={(chip) => update({ chip })} />
+          </BulkActionBar>
+        </>
+      )}
+
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={cn("flex flex-wrap items-center gap-2", selecting && "hidden")}>
         <div className="flex w-full items-center gap-2 md:w-75">
           <Input
             value={search}
@@ -99,7 +162,7 @@ export function PatientsList() {
           </Button>
         </div>
         {chips.map((c) => (
-          <FilterChip key={c.key} selected={query.chip === c.key} count={n(chipCount(c.key))} onClick={() => update({ chip: c.key })}>
+          <FilterChip key={c.key} data-flow={`pt-chip-${c.key}`} selected={query.chip === c.key} count={n(chipCount(c.key))} onClick={() => update({ chip: c.key })}>
             {c.short ? (
               <>
                 <span className="md:hidden">{c.short}</span>
@@ -167,11 +230,7 @@ export function PatientsList() {
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-4">
-                    <Checkbox
-                      checked={allOnPage ? true : someOnPage ? "indeterminate" : false}
-                      onCheckedChange={(v) => pageRows.forEach((p) => toggle(p.id, v === true))}
-                      aria-label={t("selectAll")}
-                    />
+                    <Checkbox data-flow="pt-check-all" checked={sel.pageState(pageIds)} onCheckedChange={(v) => sel.togglePage(pageIds, v === true)} aria-label={t("selectAll")} disabled={list.live} title={list.live ? na : undefined} />
                   </TableHead>
                   <TableHead className="xl:w-58.5">{t("columns.patient")}</TableHead>
                   <TableHead className="hidden w-30 xl:table-cell">{t("columns.phone")}</TableHead>
@@ -184,18 +243,18 @@ export function PatientsList() {
                   </TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody>
+              <TableBody data-flow="pt-rows">
                 {pageRows.map((p) => (
-                  <PatientRow key={p.id} p={p} selected={selected.has(p.id)} onSelect={(on) => toggle(p.id, on)} onView={() => update({ patient: p.id })} />
+                  <PatientRow key={p.id} p={p} bulk={!list.live} na={na} selected={sel.has(p.id)} onSelect={(on) => sel.toggle(p.id, on)} onView={() => update({ patient: p.id })} />
                 ))}
               </TableBody>
             </Table>
           </div>
 
           {/* mobile: cards + load more */}
-          <ul className="flex flex-col md:hidden">
+          <ul data-flow="pt-rows" className="flex flex-col md:hidden">
             {cards.map((p) => (
-              <PatientCard key={p.id} p={p} />
+              <PatientCard key={p.id} p={p} bulk={!list.live} selecting={selecting} selected={sel.has(p.id)} onLongPress={() => startSelecting(p.id)} onToggle={(on) => tapCard(p.id, on)} />
             ))}
           </ul>
           {list.hasMore && (
@@ -249,13 +308,13 @@ function useRowText(p: ListPatient) {
   }
 }
 
-function PatientRow({ p, selected, onSelect, onView }: { p: ListPatient; selected: boolean; onSelect: (on: boolean) => void; onView: () => void }) {
+function PatientRow({ p, bulk, na, selected, onSelect, onView }: { p: ListPatient; bulk: boolean; na: string; selected: boolean; onSelect: (on: boolean) => void; onView: () => void }) {
   const t = useTranslations("patients.list")
   const r = useRowText(p)
   return (
-    <TableRow data-state={selected ? "selected" : undefined} className="[tbody_&]:h-15">
+    <TableRow data-state={selected ? "selected" : undefined} aria-selected={selected} className="[tbody_&]:h-15 data-[state=selected]:bg-accent">
       <TableCell>
-        <Checkbox checked={selected} onCheckedChange={(v) => onSelect(v === true)} aria-label={t("selectRow", { name: r.name })} />
+        <Checkbox data-flow="pt-row-check" checked={selected} onCheckedChange={(v) => onSelect(v === true)} aria-label={t("selectRow", { name: r.name })} disabled={!bulk} title={bulk ? undefined : na} />
       </TableCell>
       <TableCell className="min-w-48 xl:max-w-0">
         <div className="flex items-center gap-3">
@@ -282,7 +341,7 @@ function PatientRow({ p, selected, onSelect, onView }: { p: ListPatient; selecte
       <TableCell className="hidden font-medium xl:table-cell">{p.visits}</TableCell>
       <TableCell>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon-sm" onClick={onView} aria-label={t("viewPatient", { name: r.name })}>
+          <Button data-flow="pt-row-view" variant="ghost" size="icon-sm" onClick={onView} aria-label={t("viewPatient", { name: r.name })}>
             <Icon name="eye" size={20} />
           </Button>
           <RowActions patient={p} />
@@ -292,25 +351,80 @@ function PatientRow({ p, selected, onSelect, onView }: { p: ListPatient; selecte
   )
 }
 
-/** Patient card · Compact (mobile): opens the full patient page (prototype). */
-function PatientCard({ p }: { p: ListPatient }) {
+/**
+ * Patient card · Compact (mobile): opens the full patient page; a long-press (500 ms) starts selection mode. In
+ * selection mode the card shows a checkbox at the start and a tap toggles it (Patients List · Selecting). The real
+ * session has no bulk actions yet (`bulk` off), so a long-press does nothing there.
+ */
+function PatientCard({
+  p,
+  bulk,
+  selecting,
+  selected,
+  onToggle,
+  onLongPress,
+}: {
+  p: ListPatient
+  bulk: boolean
+  selecting: boolean
+  selected: boolean
+  onToggle: (on: boolean) => void
+  onLongPress: () => void
+}) {
   const t = useTranslations("patients.list")
   const r = useRowText(p)
-  return (
-    <li className="flex items-start gap-1 border-b last:border-0">
-      <Link href={patientHref(p.id)} className="flex min-w-0 flex-1 items-start gap-3 rounded-lg px-1 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-        <Avatar>
-          <AvatarFallback>{p.initials}</AvatarFallback>
-        </Avatar>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="truncate text-sm font-medium">{r.name}</p>
-          <p className="truncate text-xs text-muted-foreground">
-            <bdi dir="ltr">MRN {p.mrn}</bdi>
-            {r.mrnLine.slice(r.mrnLine.indexOf(" · "))} · {r.region}
-          </p>
-          {p.tags.length > 0 && <PatientTags tags={p.tags} />}
-          <p className="text-xs text-muted-foreground">{t("lastVisitLine", { date: r.lastVisit })}</p>
+  const press = useLongPress(onLongPress, { enabled: bulk && !selecting })
+  const body = (
+    <>
+      <Avatar>
+        <AvatarFallback>{p.initials}</AvatarFallback>
+      </Avatar>
+      <div className="flex min-w-0 flex-1 flex-col gap-1 text-start">
+        <p className="truncate text-sm font-medium">{r.name}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          <bdi dir="ltr">MRN {p.mrn}</bdi>
+          {r.mrnLine.slice(r.mrnLine.indexOf(" · "))} · {r.region}
+        </p>
+        {p.tags.length > 0 && <PatientTags tags={p.tags} />}
+        {!selecting && <p className="text-xs text-muted-foreground">{t("lastVisitLine", { date: r.lastVisit })}</p>}
+      </div>
+    </>
+  )
+  if (selecting)
+    return (
+      <li className={cn("border-b last:border-0", selected && "border-transparent")}>
+        <div
+          data-flow="pt-row-check"
+          role="checkbox"
+          aria-checked={selected}
+          aria-label={t("selectRow", { name: r.name })}
+          tabIndex={0}
+          onClick={() => onToggle(!selected)}
+          onKeyDown={(e) => {
+            if (e.key === " " || e.key === "Enter") {
+              e.preventDefault()
+              onToggle(!selected)
+            }
+          }}
+          className={cn(
+            "my-0.5 flex cursor-pointer items-start gap-3 rounded-lg px-2 py-3 outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            selected && "bg-accent"
+          )}
+        >
+          <Checkbox checked={selected} tabIndex={-1} aria-hidden className="pointer-events-none mt-3" />
+          {body}
         </div>
+      </li>
+    )
+  return (
+    <li data-flow="pt-row-check" className="flex items-start gap-1 border-b last:border-0">
+      <Link
+        data-flow="pt-row-view"
+        href={patientHref(p.id)}
+        {...press}
+        className="flex min-w-0 flex-1 items-start gap-3 rounded-lg px-1 py-3 outline-none select-none [-webkit-touch-callout:none] focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        {body}
       </Link>
       <div className="pt-2.5">
         <RowActions patient={p} />

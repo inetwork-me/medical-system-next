@@ -2,7 +2,7 @@
 
 import { isModuleEnabled } from "@/lib/modules"
 import type { ClinicLimits } from "@/modules/appointments/data"
-import { shiftRange } from "@/modules/clinics/booking"
+import { clinicDayLimits, shiftRange } from "@/modules/clinics/booking"
 import { useClinicLimits } from "@/modules/clinics/booking"
 import { useClinics } from "@/modules/clinics/store"
 import { APPT_DOCTOR_KEY, WEEKDAYS, employedOn, isBlocked, setupDone, weekOn, type Doctor, type Leave } from "./data"
@@ -60,10 +60,11 @@ export function useBookingLimits(): (apptDoctor: string, date: string) => Clinic
   const clinics = useClinics()
   const on = isModuleEnabled("doctors")
   return (apptDoctor, date) => {
-    const cl = clinicLimits(apptDoctor, date)
-    const d = on ? doctors.find((x) => x.key === APPT_DOCTOR_KEY[apptDoctor as keyof typeof APPT_DOCTOR_KEY]) : undefined
+    // v13.2: board doctors map to their roster key; every other clinic's doctor is booked by roster key.
+    const d = on ? doctors.find((x) => x.key === (APPT_DOCTOR_KEY[apptDoctor as keyof typeof APPT_DOCTOR_KEY] ?? apptDoctor)) : undefined
+    const c = d ? clinics.find((x) => x.key === d.clinic) : undefined
+    const cl = clinicLimits(apptDoctor, date) ?? (c && isModuleEnabled("clinics") ? clinicDayLimits(c, date) : null)
     if (!d) return cl
-    const c = clinics.find((x) => x.key === d.clinic)
     return doctorDayLimits(d, date, cl, c && isModuleEnabled("clinics") ? c.rules : null, leaves)
   }
 }

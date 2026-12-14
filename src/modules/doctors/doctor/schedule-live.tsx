@@ -227,6 +227,7 @@ function LiveSettings({ id, data, refresh, className }: Props) {
     visitMin: "visitMin" in draft ? (draft.visitMin ?? null) : bk.visit_min,
     maxPerDay: draft.maxPerDay ?? bk.max_per_day,
     online: draft.online ?? bk.online,
+    nabdi: false,
     acceptsNew: draft.acceptsNew ?? bk.accepts_new,
     telehealth: draft.telehealth ?? bk.telehealth,
   }

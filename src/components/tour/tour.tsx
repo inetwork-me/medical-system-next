@@ -5,7 +5,9 @@ import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import { usePathname } from "@/i18n/navigation"
-import { activeModule, activeTab } from "@/lib/modules"
+import { MODULES, type ModuleId } from "@/config/modules"
+import { readSignedIn } from "@/lib/permissions"
+import { activeModule, activeTab, isModuleEnabled } from "@/lib/modules"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ds/button-group"
@@ -129,6 +131,12 @@ function resolve(pg: TourPage, replay = false): Part[] {
   return PARTS.filter((p) => p === "welcome" || ((p !== "tabs" && p !== "help") || intro) && !!locate(p))
 }
 
+/** A tour never starts for a module that is off here, or for Help on the real session (no API yet, D99). */
+function tourOff(module: string) {
+  if (module === "help") return readSignedIn()?.held !== undefined
+  return MODULES.some((m) => m.id === module) && !isModuleEnabled(module as ModuleId)
+}
+
 /* ------------------------------------------------------------------ host */
 
 /** Mounted once in the app shell: starts a page's tour the first time it's opened after signing in. */
@@ -139,7 +147,7 @@ export function TourHost() {
   const [run, setRun] = React.useState<{ pg: TourPage; parts: Part[] } | null>(null)
 
   React.useEffect(() => {
-    if (!pg || run || seen().includes(pg.key)) return
+    if (!pg || run || seen().includes(pg.key) || tourOff(pg.module)) return
     // Give the page a moment to render its cards and tables, and don't start over an open dialog or a running guide.
     const id = window.setTimeout(() => {
       if (document.querySelector("[role=dialog]") || flowRunning()) return

@@ -268,7 +268,7 @@ export function RolesPage() {
         {role.locked ? <Note tone="warning">{t("roles.lockedNote")}</Note> : <Note>{t("roles.note")}</Note>}
       </section>
 
-      <ApprovalLimits />
+      <ApprovalLimits live={source.live} />
 
       {sheet && <RowSheet row={sheet} role={role} access={access} onChange={update} onOpenChange={(o) => !o && setSheet(null)} />}
       {newRole && (

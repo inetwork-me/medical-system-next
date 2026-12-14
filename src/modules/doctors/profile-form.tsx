@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { isNabdiEnabled } from "@/lib/integrations/nabdi"
+import { showNabdiSwitch } from "@/lib/integrations/nabdi"
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { hijriIsoOf, ymdOf } from "@/lib/hijri"
@@ -225,6 +225,8 @@ export function DoctorProfileForm({
   const languages = live ? lists.languages : LANGUAGES
   // Rooms of the chosen clinic. The real session has no Rooms source yet, so the Room list is switched off and says so (D49).
   const noRooms = live && lists.clinics.every((c) => c.rooms === null)
+  // v13.6: Nabdi works clinic first; the clinic chosen in the form decides whether the doctor can be on it (sample build).
+  const clinic = live ? undefined : sampleClinics.find((c) => c.key === form.clinic)
   const roomsOf = live ? (lists.clinics.find((c) => c.value === form.clinic)?.rooms ?? []) : (sampleClinics.find((c) => c.key === form.clinic)?.rooms.map((r) => r.number) ?? [])
   const rooms = [...new Set([...roomsOf, ...(form.room ? [form.room] : [])])]
 
@@ -411,7 +413,7 @@ export function DoctorProfileForm({
         </>,
         <>
           <SwitchCard label={t("online")} hint={live ? `${t("onlineText")} · ${na}` : t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} disabled={ro} />
-          {isNabdiEnabled() && (
+          {showNabdiSwitch() && (
             <SwitchCard
               label={t("nabdi")}
               hint={live ? `${t(form.gender === "female" ? "nabdiTextF" : "nabdiText")} · ${tav("thirdParty")}` : clinic && !clinic.rules.nabdi ? t("nabdiClinicOff") : t(form.gender === "female" ? "nabdiTextF" : "nabdiText")}

@@ -135,11 +135,14 @@ export type Env = {
   moduleOn: (id: string) => boolean
   tabOn: (id: string, tab: string) => boolean
   can: (module: string, action: PermAction) => boolean
+  /** The flow is hidden here regardless of the above (the real session hides flows whose screens are not built, D100). */
+  off?: (f: Pick<FlowDef, "id" | "module">) => boolean
 }
 
 /** Is the flow available here: module on, tab on (if it has one) and the user allowed? */
 export function flowAvailable(f: FlowDef, env: Env): boolean {
   if (!env.moduleOn(f.module)) return false
+  if (env.off?.(f)) return false
   if (f.tab && !env.tabOn(f.module, f.tab)) return false
   return env.can(f.module, f.perm ?? "view")
 }

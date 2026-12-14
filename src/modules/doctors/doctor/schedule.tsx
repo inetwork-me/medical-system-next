@@ -14,7 +14,7 @@ import { Switch } from "@/components/ui/switch"
 import { SwitchCard } from "@/modules/clinics/parts"
 import { useClinics } from "@/modules/clinics/store"
 import { nabdiSwitched } from "@/modules/clinics/nabdi"
-import { isNabdiEnabled } from "@/lib/integrations/nabdi"
+import { showNabdiSwitch } from "@/lib/integrations/nabdi"
 import { WEEKDAYS, assignmentsOn, type Doctor, type DoctorBooking, type Shift, type Weekday } from "../data"
 import { EditHoursDialog } from "../edit-hours"
 import { updateDoctor } from "../store"
@@ -264,7 +264,7 @@ export function BookingSettingsView({ female, booking: bk, rule, teleDays, onCha
         {select(t("max"), bk.maxPerDay === null ? "" : String(bk.maxPerDay), (v) => set({ maxPerDay: Number(v) }), withCurrent(MAX, bk.maxPerDay).map((n) => ({ value: String(n), label: t("patients", { n }) })))}
       </div>
       <SwitchCard label={t("online")} hint={t("onlineText")} checked={bk.online} onCheckedChange={(v) => set({ online: v })} disabled={readOnly || (onlineOff && !bk.online)} />
-      {isNabdiEnabled() && (
+      {showNabdiSwitch() && (
         <SwitchCard
           label={t("nabdi")}
           hint={!nabdi ? ta("thirdParty") : nabdi.clinicOn ? t(female ? "nabdiTextF" : "nabdiText") : t("nabdiClinicOff")}

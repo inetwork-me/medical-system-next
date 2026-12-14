@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 import { getClinic, getClinicPlanRun, resumeClinic, type ApiClinicWriteResult } from "@/lib/api"
 import { Link, useRouter } from "@/i18n/navigation"
 import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
-import { isNabdiEnabled, syncNabdi } from "@/lib/integrations/nabdi"
+import { isNabdiEnabled, showNabdiSwitch, syncNabdi } from "@/lib/integrations/nabdi"
 import type { Bi } from "@/lib/mock/bi"
 import { Icon } from "@/components/ds/icon"
 import { Field } from "@/components/ds/field"
@@ -299,7 +299,7 @@ function ClinicForm({
       <div data-flow="cl-f-booking">
         <Widget title={t("booking")} description={t("bookingText")} className="gap-4 p-4 md:p-6">
           <SwitchCard label={t("online")} hint={t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
-          {nabdiOn && (
+          {showNabdiSwitch() && (
             // D107: on the real session Nabdi is a third-party service that is not connected yet: the switch stays, switched off.
             <SwitchCard
               label={t("nabdi")}

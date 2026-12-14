@@ -44,9 +44,9 @@ export function PermissionsGate({ children }: { children: React.ReactNode }) {
   // not built yet stay off on the API (the sample build shows them), so no sample data looks real.
   const live = signed?.modules
   const config = live
-    ? { hiddenModules: [...(live.hiddenModules as ModuleId[]), ...API_OFF_MODULES.filter((m) => !live.hiddenModules.includes(m))], hiddenTabs: live.hiddenTabs }
+    ? { hiddenModules: [...(live.hiddenModules as ModuleId[]), ...API_OFF_MODULES.filter((m) => !live.hiddenModules.includes(m))], hiddenTabs: live.hiddenTabs, integrations: { nabdi: false } }
     : signed?.held
-      ? { hiddenModules: [...API_OFF_MODULES], hiddenTabs: [] as string[] }
+      ? { hiddenModules: [...API_OFF_MODULES], hiddenTabs: [] as string[], integrations: { nabdi: false } }
       : modules
         ? { hiddenModules: modules.hiddenModules as ModuleId[], hiddenTabs: modules.hiddenTabs, integrations: modules.integrations }
         : null

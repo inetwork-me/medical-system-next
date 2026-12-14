@@ -5,9 +5,9 @@ import { useTranslations } from "next-intl"
 import { DismissableLayer } from "radix-ui/internal"
 
 import { cn } from "@/lib/utils"
-import { can } from "@/lib/permissions"
+import { can, readSignedIn } from "@/lib/permissions"
 import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
-import type { ModuleId } from "@/config/modules"
+import { API_OFF_MODULES, type ModuleId } from "@/config/modules"
 import { usePathname, useRouter } from "@/i18n/navigation"
 import { Icon } from "@/components/ds/icon"
 import { ButtonGroup } from "@/components/ds/button-group"
@@ -93,12 +93,18 @@ export function startFlow(id: string) {
   window.dispatchEvent(new Event(FLOW_EVENT))
 }
 
+/** D100: on the real session these guides point at screens that are not on the API yet, so they never show. */
+const API_OFF_FLOWS = new Set(["appointments.followUp", "patients.bulk", "patients.merge", "records.release", "messages.sharedMailbox", "settings.moduleOff"])
+const apiSession = () => readSignedIn()?.held !== undefined
+const flowOffOnApi = (f: { id: string; module: string }) => apiSession() && (API_OFF_FLOWS.has(f.id) || (API_OFF_MODULES as string[]).includes(f.module))
+
 /** Module on, tab on and permission, from the branch config and the signed-in user's role. */
 export function flowEnv(): Env {
   return {
     moduleOn: (id) => isModuleEnabled(id as ModuleId),
     tabOn: (id, tab) => isTabEnabled(id as ModuleId, tab),
     can: (m, a) => can(m as Parameters<typeof can>[0], a),
+    off: flowOffOnApi,
   }
 }
 export const screenFlows = (module: string | undefined, tab: string | undefined) => flowsForScreen(FLOWS, flowEnv(), module, tab)

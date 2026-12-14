@@ -2,6 +2,8 @@
 
 import * as React from "react"
 
+import { useTranslations } from "next-intl"
+
 import { cn } from "@/lib/utils"
 import { LIMIT_REQUESTS, LIMIT_ROLES, setLimit, useLimits, type Limit, type LimitRequest, type LimitRole } from "@/lib/approval-limits"
 import { Field } from "@/components/ds/field"
@@ -134,8 +136,10 @@ function useLimitText() {
  * (Request × Cashier · Treasurer · Branch manager · Finance manager). Tablet and mobile: one row per request with role
  * chips (in Arabic they stack, right-aligned, Cashier first). Per branch; a row opens Edit; every change is audited.
  */
-export function ApprovalLimits() {
+/** `live`: on the real session the card is switched off (built with Billing, SET-16; D112): its values are not on the API yet. */
+export function ApprovalLimits({ live }: { live?: boolean }) {
   const { t, ar, cell, chip } = useLimitText()
+  const ta = useTranslations("common.availability")
   const { b } = useUserText()
   const branches = useBranches().filter((x) => x.status !== "draft")
   const [branch, setBranch] = React.useState(branches[0]?.key ?? "olaya")
@@ -143,6 +147,18 @@ export function ApprovalLimits() {
   const edit = canEditSection("roles")
   const [editing, setEditing] = React.useState<LimitRequest | null>(null)
   const branchName = b(branches.find((x) => x.key === branch)?.name ?? { en: branch, ar: branch })
+  if (live)
+    return (
+      <section aria-labelledby="limits-title" className="flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-6">
+        <header className="flex flex-col gap-1">
+          <h2 id="limits-title" className="text-lg font-semibold text-foreground">
+            {t("limits.title")}
+          </h2>
+          <p className="text-xs text-muted-foreground">{t("limits.sub")}</p>
+        </header>
+        <Note>{ta("notAvailable")}</Note>
+      </section>
+    )
   return (
     <section aria-labelledby="limits-title" className="flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-6">
       <header className="flex flex-col gap-3 md:flex-row md:items-start">

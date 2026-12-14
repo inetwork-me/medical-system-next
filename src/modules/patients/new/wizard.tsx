@@ -19,6 +19,7 @@ import { PageTitle } from "@/components/shell/page-title"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ds/button-group"
+import { useBirthToday } from "../today"
 import { TODAY, findByNationalId, type Patient, type Tag } from "../data"
 import { CheckRow, ChipsField, F, FormCtx, SelectField, SwitchRow, TextField, useFormCtx, type FormCtxValue } from "../edit/fields"
 import {
@@ -653,6 +654,7 @@ function StepCard({
   const te = useTranslations("patients.edit")
   const tb = useTranslations("common.birth")
   const { form, set } = useFormCtx()
+  const today = useBirthToday()
   const age = ageFrom(form.birthDate ?? "")
   const insurance = form.payment !== "selfPay"
   return (
@@ -726,7 +728,7 @@ function StepCard({
                     set("birthEstimated", v.birthEstimated)
                   }}
                   placeholder={tf("birthPlaceholder")}
-                  today={TODAY}
+                  today={today}
                 />
               )}
             </F>

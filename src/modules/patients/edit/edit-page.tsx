@@ -25,7 +25,8 @@ import { useAuthMode } from "@/components/shell/session"
 import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Skeleton } from "@/components/ui/skeleton"
 import { patientHref, usePatientId } from "@/modules/patients/href"
-import { TODAY, type Tag } from "../data"
+import type { Tag } from "../data"
+import { useBirthToday } from "../today"
 import { usePatientLists } from "../new/source"
 import { usePatient, useText } from "../profile/use-patient"
 import { usePatientsStore } from "../store"
@@ -591,6 +592,7 @@ function SectionFields({ sectionKey }: { sectionKey: SectionKey }) {
   const t = useTranslations("patients.edit.fields")
   const tb = useTranslations("common.birth")
   const { form, set } = useFormCtx()
+  const today = useBirthToday()
   const age = ageFrom(form.birthDate)
   switch (sectionKey) {
     case "personal":
@@ -622,7 +624,7 @@ function SectionFields({ sectionKey }: { sectionKey: SectionKey }) {
                   set("birthEstimated", v.birthEstimated)
                 }}
                 placeholder={t("birthPlaceholder")}
-                today={TODAY}
+                today={today}
               />
             )}
           </F>

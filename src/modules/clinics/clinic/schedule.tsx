@@ -20,7 +20,7 @@ import { RadioGroup } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { shiftRange } from "../booking"
-import { isNabdiEnabled } from "@/lib/integrations/nabdi"
+import { showNabdiSwitch } from "@/lib/integrations/nabdi"
 import { nabdiSwitched } from "../nabdi"
 import { WEEKDAYS, type BookingRules, type Closure, type Weekday } from "../data"
 import { SwitchCard } from "../parts"
@@ -265,7 +265,7 @@ function Rules({ src, className }: { src: ScheduleSource; className?: string }) 
       </div>
       {pick(t("ahead"), r.maxDaysAhead, AHEAD, (n) => t("aheadValue", { n }), "maxDaysAhead")}
       <SwitchCard label={t("online")} hint={src.live ? `${t("onlineText")} · ${ta("thirdParty")}` : t("onlineText")} checked={r.online} onCheckedChange={(v) => void set({ online: v })} disabled={!src.canEdit} />
-      {isNabdiEnabled() && (
+      {showNabdiSwitch() && (
         // v15.2: only a clinic with a Nabdi specialty can be listed on Nabdi (Orthopedics: off and disabled, with the hint).
         // On the real session the switch stays visible and switched off: Nabdi is a third-party service, not connected yet (D107).
         <SwitchCard

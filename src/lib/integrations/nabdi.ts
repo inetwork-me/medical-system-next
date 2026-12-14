@@ -6,6 +6,7 @@
  * Swap the body of `adapter` for the real client (slots sync, incoming bookings, cancellations) and keep the interface.
  */
 import { branchConfig } from "@/config/branches"
+import { readSignedIn } from "@/lib/permissions"
 
 /** Who is published on Nabdi: a whole clinic or one doctor. */
 export type NabdiTarget = { kind: "clinic" | "doctor"; id: string }
@@ -62,6 +63,12 @@ export const nabdi: NabdiAdapter = {
 
 /** Branch flag (config/branches · `integrations.nabdi`, on unless set to false): off hides every Nabdi switch, chip and badge. */
 export const isNabdiEnabled = () => branchConfig().integrations?.nabdi !== false
+
+/**
+ * Where a Nabdi switch is drawn: where Nabdi is on, and on the real session too, where it stays visible and switched off
+ * with "Third-party service, not connected yet" (D107). Chips, badges and report channels use `isNabdiEnabled` (off there).
+ */
+export const showNabdiSwitch = () => isNabdiEnabled() || readSignedIn()?.held !== undefined
 
 /** A switch was turned on or off: publish (clinics with their Nabdi specialty listing) or unpublish on Nabdi. */
 export function syncNabdi(target: NabdiTarget, on: boolean, listing?: NabdiClinicListing) {

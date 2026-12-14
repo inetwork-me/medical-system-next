@@ -561,7 +561,15 @@
     "needDiagnosis": "Pick the diagnosis",
     "created": "Lab order created",
     "createdText": "{no} · {n, plural, one {1 test} other {# tests}} · patient sent to collection",
-    "createdTextOther": "{no} · {n, plural, one {1 test} other {# tests}}"
+    "createdTextOther": "{no} · {n, plural, one {1 test} other {# tests}}",
+    "loading": "Loading…",
+    "loadFailed": "Could not load the list",
+    "retry": "Try again",
+    "errTitle": "Could not create the order",
+    "errDoctor": "Only a doctor of this branch can order lab tests.",
+    "errForbidden": "You do not have permission to create lab orders.",
+    "errCheck": "Check the patient, tests and diagnosis, then try again.",
+    "errGeneric": "Something went wrong. Your entries are kept; try again."
   },
   "tubeShort": {
     "gold": "gold",

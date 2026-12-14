@@ -110,7 +110,7 @@ export function CredentialsBoard() {
   )
   const renewBtn = (r: BoardRow) =>
     canRenew && (
-      <Button data-flow={`dr-renew-${r.c.type}`} variant="outline" size="sm" onClick={() => setRenewing(r)}>
+      <Button data-flow={`dr-renew-${r.type}`} variant="outline" size="sm" onClick={() => setRenewing(r)}>
         {t("renew")}
       </Button>
     )

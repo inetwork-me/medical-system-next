@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useTranslations } from "next-intl"
+import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ds/toast"
 
 import { useRouter } from "@/i18n/navigation"

@@ -435,6 +435,7 @@ export function LiveProfileCard({ className }: { className?: string }) {
 /** Widget / Patient Personal Info: icon tiles (accent; warning + "Missing" badge when a field is empty). */
 export function LivePersonalInfo({ className }: { className?: string }) {
   const t = useTranslations("patients")
+  const tb = useTranslations("common.birth")
   const locale = useLocale()
   const date = useDates().short
   const f = useFile()
@@ -443,7 +444,7 @@ export function LivePersonalInfo({ className }: { className?: string }) {
     [
       "calendar-2",
       t("page.info.birth"),
-      f.birth_date ? `${date(f.birth_date)}${f.age === null ? "" : ` · ${t("page.years", { n: f.age })}`}${f.birth_estimated ? ` · ${t("birth.estimatedTag")}` : ""}` : null,
+      f.birth_date ? `${date(f.birth_date)}${f.age === null ? "" : ` · ${t("page.years", { n: f.age })}`}${f.birth_estimated ? ` · ${tb("estimatedTag")}` : ""}` : null,
     ],
     ["call", t("page.info.phone"), f.mobile && <bdi dir="ltr">{f.mobile}</bdi>],
     ["personalcard", t("page.info.nationalId"), f.national_id && <bdi dir="ltr">{f.national_id}</bdi>],

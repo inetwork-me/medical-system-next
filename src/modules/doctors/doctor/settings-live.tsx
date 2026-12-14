@@ -122,6 +122,9 @@ const formOf = (p: ApiDoctorProfile): ProfileForm => ({
   role: "doctor",
   ext: p.ext ?? "",
   ePrescribing: p.e_prescribing,
+  birthDate: "",
+  birthHijri: "",
+  nabdi: false,
 })
 
 /** The body of the save. The SCFHS number, mobile, email and role are never sent: they are not changed here (D97, D18). */

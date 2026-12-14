@@ -85,7 +85,7 @@ function SheetBodyContent({ patient: p, d }: { patient: ListPatient; d: SheetDet
     [t("sheet.facts.phone"), p.mobile, true],
     [t("sheet.facts.whatsapp"), d.whatsapp, true],
     [t("sheet.facts.nationalId"), d.nationalId, true],
-    [t("sheet.facts.birth"), d.birthDate ? `${date(d.birthDate)}${p.age === null ? "" : ` · ${t("sheet.years", { n: p.age })}`}${d.birthEstimated ? ` · ${t("birth.estimatedTag")}` : ""}` : null],
+    [t("sheet.facts.birth"), d.birthDate ? `${date(d.birthDate)}${p.age === null ? "" : ` · ${t("sheet.years", { n: p.age })}`}${d.birthEstimated ? ` · ${tb("estimatedTag")}` : ""}` : null],
     [t("sheet.facts.nationality"), d.nationality && bi(d.nationality, locale)],
     [t("sheet.facts.region"), [bi(d.region ?? p.city ?? REGIONS[p.region].long, locale), d.district && bi(d.district, locale)].filter(Boolean).join(" · ")],
     [t("sheet.facts.insurance"), d.insurance && bi(d.insurance, locale)],

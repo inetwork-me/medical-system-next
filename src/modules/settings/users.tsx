@@ -166,7 +166,7 @@ export function UsersPage() {
                 </thead>
                 <tbody>
                   {visible.map((u) => (
-                    <tr key={u.id} data-flow={u.id === fresh ? "se-new-user" : undefined} className={cn("border-t", u.status === "deactivated" && "text-muted-foreground", u.id === fresh && "bg-accent/50")}>
+                    <tr key={u.id} className={cn("border-t", u.status === "deactivated" && "text-muted-foreground")}>
                       <td className="px-4 py-3">
                         <div className="flex min-w-0 items-center gap-3">
                           <Initials user={u} />

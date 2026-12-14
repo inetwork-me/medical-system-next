@@ -963,7 +963,7 @@
       "failedText": "Nothing was saved. Try again.",
       "alreadyReviewed": "This access was reviewed already. Close this and the list will show the outcome.",
       "notSentAsk": "Saved, but the message could not be sent: the person is not in this branch's chat",
-      "notSentBreach": "Saved and written to the audit log, but no records officer could be reached in chat"
+      "notSentBreach": "Saved and written to the audit log, but no other privacy officer could be reached in chat"
     }
   },
   "merge": {

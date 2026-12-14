@@ -684,7 +684,12 @@
     "zatcaNote": "Old {doc}s keep their numbers. ZATCA needs every number to be unique per branch.",
     "oldNote": "Old numbers stay as they are.",
     "errPrefix": "1–5 letters, A–Z",
-    "errReset": "The date part must include the period, or numbers repeat",
+    "errReset": {
+      "never": "The date part must include the period, or numbers repeat",
+      "daily": "A counter that resets daily needs the full date (YYMMDD) in the number.",
+      "monthly": "A counter that resets monthly needs the month (YYMM) or the full date (YYMMDD) in the number.",
+      "yearly": "A counter that resets yearly needs the year (YY), the month (YYMM) or the full date (YYMMDD) in the number."
+    },
     "loading": "Loading the numbering settings",
     "loadError": "We couldn't load the numbering settings",
     "errSave": "We couldn't save. Try again."

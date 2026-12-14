@@ -205,7 +205,7 @@ function FormatDialog({ source, doc, onOpenChange }: { source: NumberingSource; 
   const name = t(`numbering.docs.${doc}`)
   const errors = {
     prefix: !/^[A-Z]{1,5}$/.test(prefix) ? t("numbering.errPrefix") : serverErr.prefix,
-    reset: !resetCovered(f) ? t("numbering.errReset") : serverErr.reset,
+    reset: !resetCovered(f) ? t(`numbering.errReset.${resetP}`) : serverErr.reset,
   }
   const invalid = Object.values(errors).some(Boolean)
 
@@ -218,7 +218,7 @@ function FormatDialog({ source, doc, onOpenChange }: { source: NumberingSource; 
     setBusy(false)
     if (!res.ok) {
       const fe = res.fields
-      setServerErr({ prefix: fe.prefix ? t("numbering.errPrefix") : undefined, reset: fe.reset ? t("numbering.errReset") : undefined, other: !fe.prefix && !fe.reset })
+      setServerErr({ prefix: fe.prefix ? t("numbering.errPrefix") : undefined, reset: fe.date_part || fe.reset ? t(`numbering.errReset.${resetP}`) : undefined, other: !fe.prefix && !fe.date_part && !fe.reset })
       return
     }
     toast.success(t("toasts.formatSaved"), { description: t("toasts.formatSavedText", { doc: name.toLowerCase(), no: l(preview) }) })

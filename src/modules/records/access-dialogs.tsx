@@ -26,6 +26,11 @@ import { grantAccess, logAccess, saveMerge, saveReview, useAccess, useDuplicates
 const REASONS: BreakGlassReason[] = ["emergency", "consult", "covering", "other"]
 const OUTCOMES: ReviewOutcome[] = ["justified", "askWhy", "breach"]
 
+/** A unique id part for a sample log row; called from the click handler, never while rendering. */
+function stampNow() {
+  return Date.now()
+}
+
 /* ------------------------------------------------------------------ restricted file */
 
 /**
@@ -79,7 +84,7 @@ export function RestrictedFileDialog({
     const until = addHours(REC_NOW, BREAK_GLASS_HOURS)
     const why = { en: `${t(`reasons.${reason}`)} · ${details.trim()}`, ar: `${t(`reasons.${reason}`)} · ${details.trim()}` }
     // Logged and flagged at once; the privacy officer is told (stub: the flagged row is their notification).
-    logAccess({ id: `ax-bg-${patient}-${Date.now()}`, at: REC_NOW, user: ME, patient, action: "breakGlass", why, flag: "breakGlass", until })
+    logAccess({ id: `ax-bg-${patient}-${stampNow()}`, at: REC_NOW, user: ME, patient, action: "breakGlass", why, flag: "breakGlass", until })
     grantAccess(patient, until)
     onOpenChange(false)
     onGranted?.()

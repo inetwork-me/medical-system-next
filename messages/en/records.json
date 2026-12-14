@@ -916,7 +916,14 @@
     "exportToastText": "The export itself is logged",
     "exportFailed": "Couldn't export the log",
     "exportFailedText": "Nothing was saved. Try again.",
-    "exportedLog": "Exported the log"
+    "exportedLog": "Exported the log",
+    "live": {
+      "loadFailed": "Couldn't load the access log",
+      "loadFailedText": "Check your connection and try again. Nothing was changed.",
+      "clearSearch": "Clear the search",
+      "exportTooMany": "Too many entries to export",
+      "exportTooManyText": "Narrow the log with a filter or a search, then export again."
+    }
   },
   "review": {
     "title": "Review this access",
@@ -949,6 +956,14 @@
       "justified": "Marked as justified",
       "askWhy": "{female, select, yes {{name} was asked to explain} other {{name} was asked to explain}}",
       "breach": "Reported as a breach · the privacy officer follows up"
+    },
+    "live": {
+      "saving": "Saving…",
+      "failed": "Couldn't save the review",
+      "failedText": "Nothing was saved. Try again.",
+      "alreadyReviewed": "This access was reviewed already. Close this and the list will show the outcome.",
+      "notSentAsk": "Saved, but the message could not be sent: the person is not in this branch's chat",
+      "notSentBreach": "Saved and written to the audit log, but no records officer could be reached in chat"
     }
   },
   "merge": {
@@ -993,7 +1008,13 @@
     "cancel": "Cancel",
     "open": "Open the file",
     "toast": "Access granted for {h} hours",
-    "toastText": "The privacy officer was told"
+    "toastText": "The privacy officer was told",
+    "live": {
+      "nobodyTold": "Logged and flagged, but no privacy officer could be reached in chat",
+      "failed": "Couldn't open the file",
+      "failedText": "Nothing was granted. Try again.",
+      "notAllowed": "Your role can't break the glass."
+    }
   },
   "overview": {
     "kpi": {

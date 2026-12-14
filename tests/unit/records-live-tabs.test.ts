@@ -29,7 +29,7 @@ test("the records officer sees Requests, and no Visit notes or Access log", () =
 })
 
 test("admin and director see every tab", () => {
-  const held = [...FULL, "records.request.view"]
+  const held = [...FULL, "records.request.view", "records.access.view"]
   assert.deepEqual(recordsTabsFor(held, ["admin"]), ALL)
   assert.deepEqual(recordsTabsFor(held, ["director"]), ALL)
 })
@@ -45,8 +45,14 @@ test("a nurse keeps only Visit notes among the unbuilt tabs", () => {
   assert.deepEqual(recordsTabsFor(held, ["nurse"]), ["overview", "visits", "notes"])
 })
 
-test("the privacy officer sees the Access log with the export grant", () => {
-  assert.deepEqual(recordsTabsFor(["records.view", "records.export"], ["privacy"]), ["access"])
+test("the Access log follows records.access.view, not the records export grant", () => {
+  assert.deepEqual(recordsTabsFor(["records.access.view"], ["privacy"]), ["access"])
+  assert.deepEqual(recordsTabsFor(["records.access.view"], []), ["access"])
+  assert.deepEqual(recordsTabsFor(["records.view", "records.export"], ["privacy"]), [])
+})
+
+test("a doctor holding the access view grant by mistake still sees the tab: the API permission decides", () => {
+  assert.deepEqual(recordsTabsFor(["records.access.view"], ["doctor"]), ["access"])
 })
 
 test("a role the design does not know gets none of the unbuilt tabs", () => {

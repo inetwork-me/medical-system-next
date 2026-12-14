@@ -15,6 +15,7 @@ import { noteHref, notesHref, prescriptionHref, requestHref } from "./href"
 import { RequestsList } from "./requests"
 import { useAuthMode } from "@/components/shell/session"
 import { LiveOverviewTab } from "./live-overview"
+import { LiveAccessTab } from "./live-access-tab"
 import { LiveRequestsTab } from "./live-requests-tab"
 import { LiveVisitsList, useExportLiveVisits, type VisitsView } from "./live-visits"
 import { VisitsList, useExportVisits } from "./visits"
@@ -301,8 +302,13 @@ export function CompletionTab() {
   )
 }
 
-/** Access log: header "Medical records / Access log"; Export (privacy officer); the read-only log (Review on flagged rows). */
+/** Access log: on the API the live page (REC-14), otherwise the mock. */
 export function AccessTab() {
+  return useAuthMode() === "api" ? <LiveAccessTab /> : <MockAccessTab />
+}
+
+/** Access log: header "Medical records / Access log"; Export (privacy officer); the read-only log (Review on flagged rows). */
+function MockAccessTab() {
   const t = useTranslations("records")
   const tn = useTranslations("shell.nav")
   const exportLog = useExportLog()

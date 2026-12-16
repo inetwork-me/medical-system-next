@@ -4,13 +4,14 @@ import { tabsOfRole, type RecViewRole } from "./tabs-by-role.ts"
  * Which Medical records tabs an API session opens (D52, REC-01).
  *  - Overview and Visits are on the API: their own named permissions decide (records.overview.view, records.visit.view).
  *  - Requests (records.request.view) and the Access log (records.access.view) are on the API too: their named permissions decide.
- *  - The other tabs (Visit notes, Documents, Chart completion) have no page on the API yet. A tab shows only when
- *    BOTH the matrix cell its actions need is held (Visit notes: create; Documents and Chart completion: create or edit; an `.own` grant counts) AND the design's role matrix gives it to one of the user's roles, so a role never sees a
+ *  - Visit notes is on the API too (REC-06): records.note.view decides.
+ *  - The other tabs (Documents, Chart completion) have no page on the API yet. A tab shows only when
+ *    BOTH the matrix cell its actions need is held (Documents and Chart completion: create or edit; an `.own` grant counts) AND the design's role matrix gives it to one of the user's roles, so a role never sees a
  *    tab the design hides from it. A role the design does not know gets none of these tabs.
  */
 export const LIVE_TAB_ORDER = ["overview", "visits", "notes", "documents", "requests", "completion", "access"] as const
 
-const BUILT = ["overview", "visits", "requests", "access"]
+const BUILT = ["overview", "visits", "notes", "requests", "access"]
 
 /** The design role a session role name stands for (admin and director are the demo "lead": every tab). */
 const DESIGN_ROLE: Record<string, RecViewRole> = { doctor: "doctor", nurse: "nurse", records: "records", privacy: "privacy", reception: "reception", admin: "lead", director: "lead" }
@@ -22,7 +23,7 @@ export function recordsTabsFor(held: readonly string[], roles: readonly string[]
   const ok: Record<(typeof LIVE_TAB_ORDER)[number], boolean> = {
     overview: has("records.overview.view"),
     visits: has("records.visit.view"),
-    notes: cell("create"),
+    notes: has("records.note.view"),
     documents: cell("create") || cell("edit"),
     requests: has("records.request.view"),
     completion: cell("create") || cell("edit"),

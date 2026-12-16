@@ -6,6 +6,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { exportDashboard } from "@/lib/api"
 import { can } from "@/lib/permissions"
 import { bi } from "@/lib/mock/bi"
+import { tenant, tenantName } from "@/lib/tenant"
 import { ATTENTION, ATTENTION_UPDATED, BEDS, ER_CAPACITY, KPIS, TODAY_APPOINTMENTS, VISITS, VISITS_YEAR } from "@/lib/mock/dashboard"
 import { csvBlob, saveBlob, stamp, xlsxBook, type XlsxSheet } from "@/lib/export/files"
 import { pdfDocument, type PdfBlock } from "@/lib/export/pdf"
@@ -182,7 +183,7 @@ function DashboardExportDialog({ open, onOpenChange }: { open: boolean; onOpenCh
         saveBlob(csvBlob(rows[0], rows.slice(1)), `${base}.csv`)
       } else {
         const blocks: PdfBlock[] = [
-          { kind: "brand", title: tx("pdfBrand"), subtitle: tx("pdfMeta", { date: dates.short(new Date()), time: ATTENTION_UPDATED }) },
+          { kind: "brand", title: tx("pdfBrand", { tenant: tenantName(tenant(), locale) }), subtitle: tx("pdfMeta", { date: dates.short(new Date()), time: ATTENTION_UPDATED }) },
           { kind: "title", text: tx("pdfTitle") },
         ]
         for (const s of sheets) blocks.push({ kind: "title", text: s.name }, { kind: "table", head: s.head, rows: s.rows })

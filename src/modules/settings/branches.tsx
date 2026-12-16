@@ -15,12 +15,14 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useTranslations } from "next-intl"
 
+import { isModuleEnabled } from "@/lib/modules"
 import { statusMoves, type ApiBranchStatus } from "@/lib/api"
 import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { canEditSection } from "./access"
-import { useBranchSource, type BranchRow, type BranchSource, type SaveResult } from "./branches-source"
+import { MODULE_ROWS_ALL, useBranchSource, type BranchRow, type BranchSource, type SaveResult } from "./branches-source"
 import { CITIES, type FridayRule } from "./data"
 import { SettingsFrame } from "./frame"
+import { HomeVisitsCard } from "./home-visits"
 import { Note, SetCard, useUserText } from "./parts"
 import { writeAudit } from "./store"
 
@@ -30,7 +32,7 @@ const TIMES = Array.from({ length: 37 }, (_, i) => `${String(6 + Math.floor(i / 
 const PHONE = /^(01\d{8}|05\d{8}|9200\d{5})$/
 
 /**
- * Settings · Branches: columns branch + address, hours today, modules on (n / 11), staff, status (Open, Draft), Modules
+ * Settings · Branches: columns branch + address, hours today, modules on (n / MODULE_ROWS.length + 1), staff, status (Open, Draft), Modules
  * (→ Modules per branch for that branch), Edit. Below xl a list; a row opens Edit. Header: Add branch.
  */
 export function BranchesPage() {
@@ -103,12 +105,12 @@ export function BranchesPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2.5 text-foreground tabular-nums">{hours(br)}</td>
-                  <td className="px-3 py-2.5 text-foreground tabular-nums">{l(`${br.modulesOn} / 11`)}</td>
+                  <td className="px-3 py-2.5 text-foreground tabular-nums">{l(`${br.modulesOn} / ${source.live ? 11 : MODULE_ROWS_ALL + 1}`)}</td>
                   <td className="px-3 py-2.5 text-foreground tabular-nums">{br.staff}</td>
                   <td className="px-3 py-2.5">{badge(br)}</td>
                   <td className="px-4 py-2.5">
                     <div className="flex items-center justify-end gap-2">
-                      <Button variant="ghost" size="sm" asChild>
+                      <Button variant="outline" size="sm" asChild>
                         <Link href={`/settings/modules?branch=${br.key}`}>{t("sections.modules")}</Link>
                       </Button>
                       {edit && (
@@ -150,6 +152,8 @@ export function BranchesPage() {
           </>
         )}
       </SetCard>
+      {/* Home visits per branch (v13.0): only while Appointments is on for the branch. */}
+      {isModuleEnabled("appointments") && <HomeVisitsCard />}
       {adding && <AddBranchDialog source={source} onOpenChange={setAdding} />}
       {editRow && <EditBranchDialog source={source} branch={editRow} onOpenChange={(o) => !o && setEditing(null)} />}
     </SettingsFrame>

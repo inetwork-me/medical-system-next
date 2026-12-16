@@ -13,6 +13,7 @@ import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { STATUS_TONE } from "@/lib/mock/dashboard"
@@ -71,6 +72,7 @@ export function PatientSheet({ id, onOpenChange }: { id: string | null; onOpenCh
 function SheetBodyContent({ patient: p, d }: { patient: ListPatient; d: SheetDetails }) {
   const live = useAuthMode() === "api"
   const t = useTranslations("patients")
+  const tb = useTranslations("common.birth")
   const tg = useTranslations("patients.gender")
   const ts = useTranslations("common.status")
   const format = useFormatter()
@@ -83,7 +85,7 @@ function SheetBodyContent({ patient: p, d }: { patient: ListPatient; d: SheetDet
     [t("sheet.facts.phone"), p.mobile, true],
     [t("sheet.facts.whatsapp"), d.whatsapp, true],
     [t("sheet.facts.nationalId"), d.nationalId, true],
-    [t("sheet.facts.birth"), d.birthDate ? `${date(d.birthDate)}${p.age === null ? "" : ` · ${t("sheet.years", { n: p.age })}`}${d.birthEstimated ? ` · ${t("birth.estimatedTag")}` : ""}` : null],
+    [t("sheet.facts.birth"), d.birthDate ? `${date(d.birthDate)}${p.age === null ? "" : ` · ${t("sheet.years", { n: p.age })}`}${d.birthEstimated ? ` · ${tb("estimatedTag")}` : ""}` : null],
     [t("sheet.facts.nationality"), d.nationality && bi(d.nationality, locale)],
     [t("sheet.facts.region"), [bi(d.region ?? p.city ?? REGIONS[p.region].long, locale), d.district && bi(d.district, locale)].filter(Boolean).join(" · ")],
     [t("sheet.facts.insurance"), d.insurance && bi(d.insurance, locale)],
@@ -117,7 +119,7 @@ function SheetBodyContent({ patient: p, d }: { patient: ListPatient; d: SheetDet
           </SheetDescription>
           <PatientTags tags={p.tags} />
         </div>
-        <div className="flex items-center gap-2">
+        <ButtonGroup>
           <IfCan module="patients" action="edit">
             <Button variant="outline" size="sm" asChild>
               <Link href={patientHref(p.id, "edit")}>
@@ -145,7 +147,7 @@ function SheetBodyContent({ patient: p, d }: { patient: ListPatient; d: SheetDet
               </Button>
             )}
           </IfModule>
-        </div>
+        </ButtonGroup>
       </div>
 
       {/* Data-quality callouts */}
@@ -170,7 +172,7 @@ function SheetBodyContent({ patient: p, d }: { patient: ListPatient; d: SheetDet
         >
           <IfCan module="patients" action="approve">
             <Button variant="outline" size="sm" asChild>
-              <Link href={`/patients/merge?a=${p.id}&b=${live ? d.duplicate.id : d.duplicate.mrn}`}>{t("sheet.reviewMerge")}</Link>
+              <Link data-flow="pt-sheet-merge" href={`/patients/merge?a=${p.id}&b=${live ? d.duplicate.id : d.duplicate.mrn}`}>{t("sheet.reviewMerge")}</Link>
             </Button>
           </IfCan>
         </Callout>

@@ -200,10 +200,24 @@ export function useMissingLabel() {
 /* ------------------------------------------------------------------ dialog atoms */
 
 /** Info / warning / error strip inside dialogs and cards (never a toast for a validation error). */
-export function Strip({ tone, icon, children, className }: { tone: "info" | "success" | "warning" | "destructive"; icon: IconName; children: React.ReactNode; className?: string }) {
+export function Strip({
+  tone,
+  icon,
+  children,
+  className,
+  flow,
+}: {
+  tone: "info" | "success" | "warning" | "destructive"
+  icon: IconName
+  children: React.ReactNode
+  className?: string
+  /** Guided-workflow hook (`data-flow`). */
+  flow?: string
+}) {
   return (
     <p
       role={tone === "warning" || tone === "destructive" ? "alert" : undefined}
+      data-flow={flow}
       className={cn(
         "flex items-start gap-2 rounded-lg p-3 text-xs",
         tone === "info" && "bg-info-soft text-info-soft-foreground",
@@ -220,9 +234,9 @@ export function Strip({ tone, icon, children, className }: { tone: "info" | "suc
 }
 
 /** Bordered label / value box (dialog summaries). */
-export function KvBox({ rows }: { rows: [React.ReactNode, React.ReactNode][] }) {
+export function KvBox({ rows, flow }: { rows: [React.ReactNode, React.ReactNode][]; flow?: string }) {
   return (
-    <div className="rounded-lg border px-3">
+    <div data-flow={flow} className="rounded-lg border px-3">
       {rows.map(([k, v], i) => (
         <div key={i} className="flex items-start gap-3 border-b py-2.5 last:border-b-0">
           <span className="w-[140px] shrink-0 pt-px text-xs text-muted-foreground max-sm:w-[130px]">{k}</span>

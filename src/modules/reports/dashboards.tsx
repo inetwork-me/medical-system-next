@@ -77,7 +77,7 @@ function FullReport({ id }: { id: string }) {
   const t = useTranslations("reports.dash")
   if (!isTabEnabled("reports", "library")) return null
   return (
-    <Button variant="ghost" size="sm" asChild>
+    <Button variant="outline" size="sm" asChild>
       <Link href={reportHref(id)}>{t("fullReport")}</Link>
     </Button>
   )

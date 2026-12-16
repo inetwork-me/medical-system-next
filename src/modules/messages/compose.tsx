@@ -330,8 +330,9 @@ export function ComposePage() {
       </div>
       <PageContainer className="max-md:pb-28">
         <PageHeader
+          className="max-md:hidden"
           actions={
-            <div className="hidden gap-2 md:flex">
+            <>
               <Button variant="outline" onClick={save} disabled={busy}>
                 {t("compose.save")}
               </Button>
@@ -339,7 +340,7 @@ export function ComposePage() {
                 <Icon name="send-2" size={18} />
                 {busy ? t("compose.sending") : t("compose.send")}
               </Button>
-            </div>
+            </>
           }
         />
         <input ref={fileInput} type="file" multiple hidden onChange={(e) => attachLocal(e.target.files)} />
@@ -400,7 +401,7 @@ export function ComposePage() {
             ))}
             <div>
               {attachMenu(
-                <Button variant="ghost" className="-ms-2">
+                <Button variant="outline">
                   <Icon name="paperclip-2" size={18} />
                   {t("compose.attach")}
                 </Button>

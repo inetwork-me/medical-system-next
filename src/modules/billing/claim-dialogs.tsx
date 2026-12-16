@@ -102,7 +102,7 @@ export function SubmitClaimsDialog({ onOpenChange }: { onOpenChange: (open: bool
         </Button>
       }
       primary={
-        <Button onClick={() => void send()} disabled={!can || busy}>
+        <Button data-flow="bl-sc-send" onClick={() => void send()} disabled={!can || busy}>
           {busy ? t("sending") : t("confirm")}
         </Button>
       }
@@ -113,19 +113,21 @@ export function SubmitClaimsDialog({ onOpenChange }: { onOpenChange: (open: bool
       {batch.count === 0 ? (
         <p className="text-sm text-muted-foreground">{t("none")}</p>
       ) : (
+        <div data-flow="bl-sc-batch">
         <KvBox
           rows={[
             ...batch.groups.map((g) => [t("row", { insurer: payerName({ payer: g.insurer }), n: g.count }), money(g.amount, { whole: true })] as [string, string]),
             [t("total", { n: batch.count }), money(batch.amount, { whole: true })],
           ]}
         />
+        </div>
       )}
       {held.length > 0 && (
         <Strip tone="warning" icon="danger">
           {held.length === 1 ? t("heldOne", { name: b(patient(held[0].patient).name), insurer: insurerShort(held[0].insurer) }) : t("heldMany", { n: held.length })}
         </Strip>
       )}
-      <label htmlFor={attachId} className="flex cursor-pointer items-center gap-2 text-sm">
+      <label htmlFor={attachId} data-flow="bl-sc-attach" className="flex cursor-pointer items-center gap-2 text-sm">
         <Checkbox id={attachId} checked={attach} onCheckedChange={(v) => setAttach(v === true)} />
         {t("attach")}
       </label>
@@ -216,15 +218,17 @@ export function FixClaimDialog({
         </Button>
       }
       primary={
-        <Button onClick={() => void resend()} disabled={busy}>
+        <Button data-flow="bl-fx-send" onClick={() => void resend()} disabled={busy}>
           {busy ? t("sending") : t("confirm")}
         </Button>
       }
     >
       {reason && (
-        <Strip tone="destructive" icon="warning-2">
-          <bdi>{c.reasonCode ? t("reason", { insurer: ins, reason, code: ltrRun(c.reasonCode) }) : `${ins}: ${reason}`}</bdi>
-        </Strip>
+        <div data-flow="bl-fx-reason">
+          <Strip tone="destructive" icon="warning-2">
+            <bdi>{c.reasonCode ? t("reason", { insurer: ins, reason, code: ltrRun(c.reasonCode) }) : `${ins}: ${reason}`}</bdi>
+          </Strip>
+        </div>
       )}
       <KvBox
         rows={[
@@ -234,8 +238,9 @@ export function FixClaimDialog({
         ]}
       />
       <Field label={t("preauth")} required error={tried && missing ? t("preauthError") : undefined}>
-        <Input dir="ltr" value={preauth} onChange={(e) => setPreauth(e.target.value.toUpperCase())} placeholder="PA-000000" />
+        <Input data-flow="bl-fx-preauth" dir="ltr" value={preauth} onChange={(e) => setPreauth(e.target.value.toUpperCase())} placeholder="PA-000000" />
       </Field>
+      <div data-flow="bl-fx-files" className="flex flex-col gap-4">
       {files.length > 0 ? (
         files.map((f, i) => (
           <AttachmentRow
@@ -261,8 +266,9 @@ export function FixClaimDialog({
           }
         />
       )}
+      </div>
       <Field label={t("note", { insurer: ins })}>
-        <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+        <Textarea data-flow="bl-fx-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
     </ResponsiveDialog>
   )

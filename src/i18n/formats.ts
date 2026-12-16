@@ -3,11 +3,13 @@ import type { Formats } from "next-intl";
 /**
  * Number/date rules (brief §5.2, DS sheet 07):
  * - Latin digits in both languages  → numberingSystem "latn" on every format
- * - Gregorian calendar, Arabic month names in AR → calendar "gregory" (ar-SA would otherwise default to Hijri)
- * Use these named formats: format.dateTime(d, "short"), format.number(n, "integer"), t("x", {n}) with {n, number, integer}.
+ * - Dates: show them with useDates() (i18n/dates), which follows the main calendar from Settings (v13.5: Hijri ·
+ *   Umm al-Qura by default, Gregorian second). These named date formats are server-side and can't read that setting;
+ *   they're kept for next-intl's types only — don't use them for dates people read.
+ * Use these named formats: format.number(n, "integer"), t("x", {n}) with {n, number, integer}.
  */
 const base = { numberingSystem: "latn" } as const;
-const date = { ...base, calendar: "gregory" } as const;
+const date = { ...base, timeZone: "Asia/Riyadh" } as const;
 
 export const formats = {
   number: {

@@ -79,6 +79,11 @@ const serverLeaves = () => LEAVES
 export function useLeaves(): Leave[] {
   return React.useSyncExternalStore(subscribe, leaves, serverLeaves)
 }
+/** The leave request added last in this session: Leave & cover rings it, and the guided flows point at it. */
+export function useLastLeave(): string | undefined {
+  const all = useLeaves()
+  return all.length > LEAVES.length ? all[all.length - 1].id : undefined
+}
 export function addLeave(l: Leave) {
   load()
   commit({ ...state, leaves: [...state.leaves, l] })
@@ -93,3 +98,9 @@ export function addDoctor(d: Doctor) {
   load()
   commit({ ...state, added: [...state.added, d] })
 }
+
+/**
+ * The roster outside React (Billing's employee picker, v13.4): the same list as useDoctors, read on demand. The roster is
+ * shared data, so this works even when the Doctors module is hidden for the branch.
+ */
+export const getDoctors = (): Doctor[] => list()

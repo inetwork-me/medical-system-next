@@ -1,0 +1,837 @@
+{
+  "title": "Treasury",
+  "allTreasuries": "All treasuries",
+  "pickerLabel": "Treasury",
+  "today": "Today · {day}",
+  "matches": "Matches",
+  "shiftStatus": {
+    "open": "Open",
+    "handedOver": "To review",
+    "accepted": "Accepted",
+    "returned": "Returned"
+  },
+  "actions": {
+    "export": "Export",
+    "newVoucher": "New voucher",
+    "openShift": "Open a shift",
+    "review": "Review",
+    "open": "Open",
+    "view": "View",
+    "showMore": "Show more",
+    "cancel": "Cancel",
+    "more": "More"
+  },
+  "showing": "Showing {shown} of {total}",
+  "exported": "Export ready",
+  "exportedSub": "{name} downloaded as CSV",
+  "kpi": {
+    "cash": "Cash in treasuries",
+    "cashOpen": "{n} open",
+    "cashSub": "drawers + main",
+    "collected": "Collected today",
+    "up": "+{n}%",
+    "vsLast": "vs last Wed",
+    "paidOut": "Paid out today",
+    "vouchersN": "{n, plural, one {# voucher} other {# vouchers}}",
+    "pettyCash": "petty cash",
+    "discounts": "Discounts given",
+    "invoicesN": "{n, plural, one {# invoice} other {# invoices}}",
+    "waitingN": "{n} waiting",
+    "handovers": "Handovers to review",
+    "short": "SAR {amount} short",
+    "over": "SAR {amount} over",
+    "allMatch": "all match",
+    "requests": "Requests to approve",
+    "discountsN": "{n, plural, one {# discount} other {# discounts}}",
+    "cancellationsN": "{n, plural, one {# cancellation} other {# cancellations}}",
+    "vouchers": "Vouchers to approve",
+    "oldest": "oldest {n} h",
+    "deposit": "Deposit due today",
+    "by": "by {time}",
+    "noDeposit": "Nothing due",
+    "recorded": "recorded"
+  },
+  "waiting": {
+    "title": "Waiting for you",
+    "sub": "Needs your OK today",
+    "handoversSub": "{name} is SAR {amount} short",
+    "handoversNone": "Nothing to review",
+    "requestsSub": "{d} · {c}",
+    "vouchersSub": "{amount} · oldest {n} h",
+    "depositSub": "{amount} · {bank}",
+    "openRequests": "Open requests"
+  },
+  "drawers": {
+    "title": "Treasuries",
+    "sub": "Who holds what right now · {branch}",
+    "treasury": "Treasury",
+    "expected": "Expected cash",
+    "status": "Status",
+    "treasurer": "{name} · treasurer",
+    "since": "{name} · since {time}",
+    "closed": "{name} · closed {time}",
+    "noShift": "No open shift",
+    "depositDue": "Deposit due {time}",
+    "last": "Last {time}",
+    "short": "SAR {amount} short",
+    "over": "SAR {amount} over",
+    "toReviewShort": "To review · SAR {amount} short",
+    "count": "{n} treasuries at {branch}",
+    "openShifts": "Open shifts",
+    "closedState": "Closed",
+    "rowSub": "{name} · {amount}"
+  },
+  "methods": {
+    "title": "Collected by method",
+    "sub": "Today so far · {branch}",
+    "up": "Up {n}% on last Wednesday",
+    "cash": "Cash",
+    "cashSub": "In drawers · {n} payments",
+    "mada": "mada",
+    "madaSub": "Card machines · {n} payments",
+    "cards": "Cards and Apple Pay",
+    "cardsSub": "Visa, Mastercard, Apple Pay · {n}",
+    "transfer": "Bank transfer",
+    "transferSub": "Business accounts · {n}"
+  },
+  "invoices": {
+    "title": "Today's invoices",
+    "sub": "Every invoice at the selected treasuries",
+    "search": "Search patient or invoice…",
+    "filter": "Status",
+    "all": "All",
+    "unpaidN": "Unpaid · {n}",
+    "partly": "Partly paid",
+    "paid": "Paid",
+    "discounted": "Discounted",
+    "invoice": "Invoice",
+    "doctor": "Doctor · service",
+    "payer": "Payer",
+    "total": "Total",
+    "paidCol": "Paid",
+    "left": "Left",
+    "status": "Status",
+    "cash": "Cash",
+    "state": {
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "partly": "Partly paid",
+      "discountAsked": "Discount asked"
+    },
+    "byPaid": "by {name}",
+    "notYet": "Not collected yet",
+    "askedBy": "Asked by {name}",
+    "mPaid": "{no} · {total} · paid {paid}",
+    "mLeft": "{no} · {left} left",
+    "mDiscount": "{no} · {paid} · {note}",
+    "showing": "Showing {shown} of {total} today",
+    "empty": "No invoices match.",
+    "allInBilling": "Show more"
+  },
+  "night": "{name} night",
+  "mainShort": "Main",
+  "shifts": {
+    "kOpen": "Open shifts",
+    "kLive": "Live",
+    "kClosed": "Closed today",
+    "kAccepted": "{n} accepted",
+    "kToReview": "{n} to review",
+    "kReview": "Handovers to review",
+    "kOldest": "oldest {n} h",
+    "kOverShort": "Over / short today",
+    "kShort": "SAR {amount} short",
+    "kOverBy": "{n} over by SAR {amount}",
+    "kAllMatch": "all match",
+    "kNone": "none yet",
+    "title": "Shifts today",
+    "sub": "Each drawer from open to handover",
+    "search": "Search cashier or shift…",
+    "filter": "Status",
+    "all": "All",
+    "openN": "Open · {n}",
+    "reviewN": "To review · {n}",
+    "accepted": "Accepted",
+    "shift": "Shift",
+    "opened": "Opened",
+    "expected": "Expected",
+    "counted": "Counted",
+    "difference": "Difference",
+    "status": "Status",
+    "yesterday": "{time} · yesterday",
+    "float": "Float {amount}",
+    "opening": "Opening {amount}",
+    "notCounted": "Not counted",
+    "lastSale": "Last sale {time}",
+    "depositDue": "Deposit due {time}",
+    "handedAt": "Handed over {time}",
+    "acceptedBy": "by {name} · {time}",
+    "returned": "Back with {name}",
+    "noSales": "No sales yet",
+    "mobileSub": "{no} · {treasury} · {amount}",
+    "showing": "Showing {shown} of {total} today",
+    "empty": "No shifts match."
+  },
+  "handover": {
+    "title": "Handover · {treasury}",
+    "kExpected": "Expected cash",
+    "kFromSystem": "From the system",
+    "kFormula": "float + in − out",
+    "kCounted": "Counted",
+    "kBy": "by {name}",
+    "kDifference": "Difference",
+    "kShort": "Short",
+    "kOver": "Over",
+    "kMatches": "Matches",
+    "kNeedsNote": "over SAR {n} needs a note",
+    "kNoNote": "no note needed",
+    "kCards": "mada and cards",
+    "kTerminal": "Matches terminal",
+    "kTerminalOff": "Check the terminal",
+    "kPayments": "{n} payments",
+    "kNotCounted": "Not counted yet",
+    "kOpenNow": "shift still open",
+    "count": "Cash count",
+    "countedBy": "Counted by {name} · {time}",
+    "note": "Note",
+    "countCol": "Count",
+    "amount": "Amount",
+    "notes": "Notes",
+    "coins": "Coins",
+    "coinsLabel": "SAR 1 and coins",
+    "total": "Total counted {amount}",
+    "recount": "Ask for a recount",
+    "notCountedYet": "{name} hasn't counted the drawer yet.",
+    "adds": "How the expected cash adds up",
+    "addsSub": "Shift {no} · {from} to {to}",
+    "addsSubOpen": "Shift {no} · since {from}",
+    "item": "Item",
+    "openingFloat": "Opening float",
+    "openingBalance": "Opening balance",
+    "handedBy": "Handed by {name} · {time}",
+    "carried": "Carried from yesterday",
+    "cashSales": "Cash sales",
+    "salesN": "{n} counter sales",
+    "cashInvoices": "Cash on invoices",
+    "invoicesN": "{n} invoices",
+    "cashReceipts": "Cash received",
+    "receiptsN": "{n} receipts and handovers",
+    "paidOut": "Paid out",
+    "expected": "Expected cash",
+    "expectedSub": "What should be in the drawer",
+    "counted": "Counted",
+    "countedSub": "From the cash count",
+    "difference": "Difference",
+    "cashierNote": "{name}'s note: {note}",
+    "addNote": "Add your note",
+    "yourNote": "Your note",
+    "saveNote": "Save note",
+    "noteSaved": "Note saved",
+    "noteSavedSub": "It stays with shift {no}",
+    "return": "Return to cashier",
+    "accept": "Accept handover",
+    "countHandOver": "Count and hand over",
+    "acceptedState": "Accepted by {name} · {time}",
+    "decision": {
+      "charge": "Shortfall charged to the cashier",
+      "writeOff": "Shortfall written off",
+      "lookInto": "Shortfall being looked into"
+    },
+    "returnedState": "Returned to {name}: {fix}",
+    "notFound": "Shift not found",
+    "notFoundSub": "It may be from another day. Open the shifts list to find it.",
+    "back": "Shifts"
+  },
+  "dlg": {
+    "open": {
+      "title": "Open a shift",
+      "treasury": "Treasury",
+      "float": "Opening float",
+      "cashier": "Cashier",
+      "from": "Float from",
+      "fromValue": "Main treasury · {name}",
+      "countedWith": "Counted with",
+      "countedWithValue": "Both sign on the screen",
+      "print": "Print the float receipt",
+      "submit": "Open shift",
+      "noFree": "Every treasury has an open shift.",
+      "errFloat": "Enter the float"
+    },
+    "hand": {
+      "title": "Count and hand over",
+      "expected": "Expected cash",
+      "cards": "mada and cards",
+      "cardsValue": "{amount} · matches the terminals",
+      "counted": "Counted cash",
+      "byNote": "Count by note",
+      "short": "SAR {amount} short. Over SAR {n} needs a note for the treasurer.",
+      "over": "SAR {amount} over. Over SAR {n} needs a note for the treasurer.",
+      "note": "Your note",
+      "notePh": "What happened?",
+      "errNote": "Write a note for the treasurer",
+      "errCount": "Count the drawer first",
+      "submit": "Hand over"
+    },
+    "accept": {
+      "title": "Accept handover",
+      "counted": "Counted",
+      "difference": "Difference",
+      "short": "short",
+      "over": "over",
+      "noteOf": "{name}'s note",
+      "shortfall": "The shortfall",
+      "overage": "The overage",
+      "charge": "Charge to cashier",
+      "writeOff": "Write off",
+      "lookInto": "Look into it",
+      "note": "Your note",
+      "optional": "Optional",
+      "errDecision": "Choose what happens to it",
+      "submit": "Accept handover"
+    },
+    "ret": {
+      "title": "Return to cashier",
+      "fix": "What to fix",
+      "fixPh": "Recount the 50s and the coins",
+      "recountFix": "Recount the drawer",
+      "sms": "Tell {name} by SMS",
+      "errFix": "Say what to fix",
+      "submit": "Return"
+    }
+  },
+  "toast": {
+    "opened": "Shift {no} opened",
+    "openedSub": "{name} · float {amount}",
+    "handed": "Shift handed over",
+    "handedSub": "{name} will review it",
+    "accepted": "Handover accepted",
+    "acceptedSub": "{amount} moved to the main treasury",
+    "returned": "Returned to {name}",
+    "returnedSub": "{g, select, f {She gets} other {He gets}} an SMS with your note",
+    "returnedNoSms": "{g, select, f {She sees} other {He sees}} your note on the shift"
+  },
+  "ledger": {
+    "title": "Ledger · {account}",
+    "sub": "Posted entries in date order · amounts in SAR · {span}",
+    "subShort": "Posted entries in date order · amounts in SAR",
+    "chipsLabel": "Account",
+    "findAccount": "Find an account",
+    "findAccountSearch": "Code or name…",
+    "noAccount": "No account matches",
+    "period": "Period · {month}",
+    "periodTitle": "Accounting period",
+    "periodSub": "Gregorian months: the official fiscal and VAT period",
+    "periodOpen": "{month} · open",
+    "periodClosed": "{month} · closed",
+    "kpi": {
+      "opening": "Opening balance",
+      "openingCap": "Brought forward · {date}",
+      "debit": "Total debit",
+      "credit": "Total credit",
+      "entries": "{n} entries",
+      "moneyIn": "Money in",
+      "moneyOut": "Money out",
+      "debitsCap": "Debits this period",
+      "creditsCap": "Credits this period",
+      "closing": "Closing balance",
+      "matches": "Matches the cash count",
+      "short": "{amount} short of the cash count",
+      "over": "{amount} over the cash count",
+      "carried": "Carried to the next period"
+    },
+    "side": {
+      "dr": "Dr",
+      "cr": "Cr"
+    },
+    "search": "Search entry or reference…",
+    "filterLabel": "Show",
+    "filter": {
+      "all": "All",
+      "debit": "Debit · {n}",
+      "credit": "Credit · {n}",
+      "manual": "Manual · {n}"
+    },
+    "col": {
+      "date": "Date",
+      "desc": "Description",
+      "debit": "Debit",
+      "credit": "Credit",
+      "balance": "Balance",
+      "source": "Source",
+      "action": "Open"
+    },
+    "opening": "Opening balance",
+    "openingSub": "Brought forward from {month}",
+    "openingBadge": "Opening",
+    "openingClosed": "{month} closed",
+    "openingOpen": "{month} still open",
+    "source": {
+      "shift": "Shift handover",
+      "invoice": "Invoice",
+      "payment": "Payment",
+      "voucher": "Payment voucher",
+      "receipt": "Receipt voucher",
+      "deposit": "Bank deposit",
+      "custody": "Custody",
+      "sale": "Sale",
+      "stock": "Medicines",
+      "manual": "Manual entry",
+      "opening": "Opening",
+      "reversal": "Reversal",
+      "discount": "Discount"
+    },
+    "caption": {
+      "auto": "Auto · {name}",
+      "approved": "Approved · {name}",
+      "reverses": "Reverses {id}",
+      "reversedBy": "Reversed by {id}"
+    },
+    "view": "View",
+    "showing": "Showing {shown} of {total} entries",
+    "showMore": "Show more",
+    "empty": "No posted entries on this account in {month}.",
+    "noMatch": "No entries match.",
+    "actions": {
+      "export": "Export",
+      "newEntry": "New journal entry",
+      "more": "More",
+      "moreTitle": "Ledger",
+      "verify": "Verify a printed copy",
+      "close": "Close {month}",
+      "retry": "Post the waiting entries · {n}"
+    },
+    "pending": {
+      "title": "Waiting for the finance manager · {n}",
+      "row": "{id} · {desc} · {amount}",
+      "review": "Review"
+    },
+    "queue": {
+      "title": "Needs posting · {n}",
+      "text": "Their documents are saved. They post once the problem is fixed.",
+      "retry": "Retry"
+    },
+    "dlg": {
+      "view": {
+        "title": "Journal entry {id}",
+        "sub": "{status} · {date} · from {source}",
+        "subManual": "{status} · {date} · manual",
+        "debit": "Debit",
+        "credit": "Credit",
+        "line": "{code} {name} · {amount}",
+        "postedBy": "Posted by",
+        "createdBy": "Created by",
+        "approvedBy": "Approved by",
+        "postedAt": "{name} · {time}",
+        "sourceDoc": "Source document",
+        "reversedBy": "Reversed by",
+        "reverses": "Reverses",
+        "late": "Note",
+        "reasonGiven": "Reason",
+        "reason": "Reason to reverse",
+        "reasonPh": "Needed only if you reverse it",
+        "reasonErr": "Write why you're reversing it",
+        "reverse": "Reverse entry",
+        "print": "Print entry",
+        "approve": "Approve and post",
+        "reject": "Reject",
+        "rejectReason": "Reason to reject",
+        "rejectPh": "Needed only if you reject it",
+        "rejectErr": "Write why you're rejecting it",
+        "self": "You created this entry, so another finance manager approves it.",
+        "notAllowed": "Only the finance manager approves journal entries.",
+        "closedErr": "{month} is closed. Nothing posts into it.",
+        "cantReverse": "A reversal can't be reversed. Post a new entry instead.",
+        "reversedNote": "Reversed by {id}. Posted entries are never edited.",
+        "pendingNote": "Waits for the finance manager. It posts once approved.",
+        "close": "Close"
+      },
+      "new": {
+        "title": "New journal entry",
+        "sub": "{id} · draft · manual",
+        "date": "Entry date",
+        "datePh": "Pick a date",
+        "type": "Type",
+        "types": {
+          "adjustment": "Adjustment",
+          "opening": "Opening",
+          "accrual": "Accrual",
+          "correction": "Correction"
+        },
+        "desc": "Description",
+        "descDefault": "Custody left over, returned in cash · CU-2611-001",
+        "lines": "Lines",
+        "account": "Account",
+        "accountPh": "Pick an account",
+        "cc": "Cost centre",
+        "noCc": "None",
+        "debit": "Debit",
+        "credit": "Credit",
+        "addLine": "Add line",
+        "remove": "Remove line",
+        "balanced": "Balanced: debit {d} = credit {c}. A finance manager approves it before it posts.",
+        "unbalanced": "Not balanced: debit {d} ≠ credit {c}. Fix the lines to send it.",
+        "err": {
+          "empty": "Add at least two lines.",
+          "account": "Pick an account on every line.",
+          "bothSides": "Each line is a debit or a credit, not both.",
+          "zero": "Amounts must be more than 0.",
+          "unbalanced": "Debit and credit must be equal.",
+          "description": "Write what the entry is for.",
+          "closed": "{month} is closed. Pick a date in an open month.",
+          "date": "Pick the entry date"
+        },
+        "send": "Send for approval"
+      },
+      "export": {
+        "title": "Export ledger",
+        "sub": "{code} {name} · {n} entries",
+        "accounts": "Accounts",
+        "scope": {
+          "this": "This account",
+          "range": "A range",
+          "all": "All accounts"
+        },
+        "from": "From",
+        "to": "To",
+        "rangeErr": "The last account comes after the first.",
+        "periodField": "Period",
+        "periodKv": "Period",
+        "periodValue": "{month} · 1–{last} {gmonth}",
+        "hijri": "Hijri",
+        "page": "Page",
+        "landscape": "A4 landscape",
+        "format": "Format",
+        "formats": {
+          "pdf": "PDF · formal print",
+          "xlsx": "Excel · one sheet per account",
+          "csv": "CSV · for other systems"
+        },
+        "language": "Language",
+        "langs": {
+          "ar": "Arabic · both dates, Hijri first",
+          "en": "English · both dates, Hijri first",
+          "both": "Arabic and English · two files"
+        },
+        "note": {
+          "pdf": "Every page carries the balance brought forward, page totals carried forward, signatures, the CR and VAT numbers and a verification code.",
+          "xlsx": "Amounts are numbers and dates are real dates, with the Hijri date next to them. One sheet per account.",
+          "csv": "The same columns in UTF-8, so Arabic opens in Excel. No header block."
+        },
+        "export": "Export",
+        "cancel": "Cancel"
+      },
+      "verify": {
+        "title": "Verify a printed copy",
+        "sub": "Type the verification code printed at the top and bottom of every page.",
+        "code": "Verification code",
+        "check": "Check",
+        "ok": "Genuine copy · the entries still match.",
+        "changed": "Genuine copy, but entries changed after it was printed. Print a new copy.",
+        "none": "No ledger export has this code.",
+        "accounts": "Accounts",
+        "period": "Period",
+        "format": "Format",
+        "by": "Printed by",
+        "at": "When"
+      },
+      "close": {
+        "title": "Close {month}?",
+        "sub": "Accounting period · {span}",
+        "note": "Nothing posts into {month} after this. Documents that arrive late post to the next open month with a note.",
+        "confirm": "Close the month"
+      }
+    },
+    "toast": {
+      "exported": "Ledger exported",
+      "exportedPdf": "PDF · {count} {n, plural, one {page} other {pages}} · a copy is saved in Reports",
+      "exportedXlsx": "Excel · {count} {n, plural, one {sheet} other {sheets}} · a copy is saved in Reports",
+      "exportedCsv": "CSV · {count} rows · a copy is saved in Reports",
+      "sent": "Journal entry sent",
+      "sentSub": "{id} · waits for the finance manager",
+      "reversed": "Entry reversed",
+      "reversedSub": "{rid} reverses {id}",
+      "approved": "Entry posted",
+      "approvedSub": "{id} is on the ledger",
+      "rejected": "Entry rejected",
+      "rejectedSub": "{id} goes back to {name}",
+      "closed": "{month} closed",
+      "closedSub": "Late documents post to the next open month",
+      "printed": "Entry printed",
+      "printedSub": "{id} · PDF",
+      "retried": "Posted {n} waiting entries",
+      "retriedNone": "Still waiting: the problem isn't fixed yet"
+    },
+    "print": {
+      "title": "General ledger",
+      "subtitle": "Account statement from posted journal entries",
+      "page": "Page {x} of {y}",
+      "code": "Verification code {code}",
+      "branch": "{branch} branch · Riyadh",
+      "crVat": "CR {cr} · VAT {vat}",
+      "account": "Account",
+      "accountType": "Account type",
+      "period": "Period",
+      "currency": "Currency",
+      "currencyValue": "Saudi riyal (SAR)",
+      "col": {
+        "hijri": "Hijri date",
+        "greg": "Gregorian",
+        "entry": "Entry no.",
+        "ref": "Reference",
+        "desc": "Description",
+        "cc": "Cost centre",
+        "debit": "Debit",
+        "credit": "Credit",
+        "balance": "Balance",
+        "side": "Dr / Cr",
+        "code": "Account no.",
+        "account": "Account",
+        "memo": "Memo"
+      },
+      "bf": "Balance brought forward",
+      "pageTotal": "Page total",
+      "carried": "Carried forward to page {n}",
+      "closing": "Closing balance",
+      "periodTotals": "Period totals",
+      "note": "Taken from posted entries only. A change after printing is a new entry; posted entries are never edited.",
+      "prepared": "Prepared by",
+      "reviewed": "Reviewed by",
+      "approved": "Approved by",
+      "signLine": "Signature ________________     Date ____________",
+      "printed": "Printed {date}, {time} · {user}",
+      "footer": "Verification code {code} · Page {x} of {y}",
+      "ah": " AH",
+      "voucherTitle": "Journal entry",
+      "voucherSub": "{id} · journal voucher",
+      "entryNo": "Entry no.",
+      "entryDate": "Entry date",
+      "sourceDoc": "Source document",
+      "statusLabel": "Status",
+      "status": {
+        "posted": "Posted",
+        "pending": "Waiting for approval",
+        "reversed": "Reversed",
+        "rejected": "Rejected",
+        "draft": "Draft"
+      },
+      "manual": "Manual entry",
+      "total": "Total",
+      "postedBy": "Posted by"
+    },
+    "reports": {
+      "name": "General ledger",
+      "desc": "Each account's posted entries with a running balance, printable",
+      "copy": "General ledger · {accounts} · {month}",
+      "copyDesc": "{format} · {code} · {by}"
+    }
+  },
+  "flows": {
+    "openShift": {
+      "title": "Open a shift",
+      "summary": "Open a cashier's shift on a free counter with its opening float.",
+      "role": "Cashier",
+      "done": "The shift is open: the float left the main treasury and is in the drawer, and every cash payment at this counter now lands in this shift.",
+      "steps": {
+        "open": {
+          "title": "Open a shift",
+          "text": "Press Open a shift. It works while a counter has no open shift."
+        },
+        "treasury": {
+          "title": "Treasury",
+          "text": "Pick the counter. Press Next to keep the one shown."
+        },
+        "float": {
+          "title": "Opening float",
+          "text": "The cash you start the drawer with. Change it if needed, then press Next."
+        },
+        "cashier": {
+          "title": "Cashier",
+          "text": "Who works this drawer. Press Next to keep the one shown."
+        },
+        "witness": {
+          "title": "Counted together",
+          "text": "The float comes from the main treasury, and you both sign on the screen. Press Next."
+        },
+        "print": {
+          "title": "Float receipt",
+          "text": "Leave Print the float receipt on to keep a paper copy in the drawer. Press Next."
+        },
+        "save": {
+          "title": "Open it",
+          "text": "Press Open shift at the bottom."
+        },
+        "listed": {
+          "title": "Shift open",
+          "text": "The new shift is in Shifts today with its float."
+        }
+      }
+    },
+    "handOver": {
+      "title": "Hand over a drawer",
+      "summary": "Count the drawer at the end of the shift and hand it to the treasurer.",
+      "role": "Cashier",
+      "done": "The shift is handed over with your count. The treasurer reviews it and moves the cash to the main treasury; a difference over SAR 100 carries your note.",
+      "steps": {
+        "open": {
+          "title": "Open your shift",
+          "text": "Press Open on your open shift."
+        },
+        "adds": {
+          "title": "What should be in the drawer",
+          "text": "The float plus cash sales, cash invoices and receipts, minus anything paid out. Press Next."
+        },
+        "hand": {
+          "title": "Count it",
+          "text": "Press Count and hand over."
+        },
+        "expected": {
+          "title": "Expected cash",
+          "text": "What the system says should be in the drawer, and mada and cards against the terminals. Press Next."
+        },
+        "count": {
+          "title": "Count by note",
+          "text": "Type how many of each note and the coins. Press Next when you're done."
+        },
+        "counted": {
+          "title": "Counted cash",
+          "text": "Your count adds up here. If it's short or over, the difference shows under it. Press Next."
+        },
+        "note": {
+          "title": "Your note",
+          "text": "Say what happened. You need one when the difference is over SAR 100. Press Next."
+        },
+        "save": {
+          "title": "Hand it over",
+          "text": "Press Hand over at the bottom."
+        },
+        "result": {
+          "title": "Handed over",
+          "text": "Counted and Difference now show your count. The treasurer reviews it from here."
+        }
+      }
+    },
+    "approveDiscount": {
+      "title": "Approve a discount",
+      "summary": "Decide a discount a cashier asked for, within your limit.",
+      "role": "Treasurer · finance manager",
+      "done": "The discount is approved and the invoice's new total applies; the cashier sees it on the held sale or the invoice. Over your limit, it went to the finance manager instead.",
+      "steps": {
+        "kpis": {
+          "title": "What's waiting",
+          "text": "Discount requests, cancellations and reprints today. Press Next."
+        },
+        "discounts": {
+          "title": "Discounts",
+          "text": "Press Discounts to list the ones waiting for you."
+        },
+        "review": {
+          "title": "Review one",
+          "text": "Press Review on a discount request."
+        },
+        "summary": {
+          "title": "Check it",
+          "text": "The invoice, the discount, the new total and who asked. Press Next."
+        },
+        "limit": {
+          "title": "Your limit",
+          "text": "Up to 15% you decide here. Over that, the button sends it to the finance manager. Press Next."
+        },
+        "note": {
+          "title": "Your note",
+          "text": "Optional: a line for the cashier. Press Next."
+        },
+        "approve": {
+          "title": "Approve",
+          "text": "Press the button at the bottom. Reject is next to it if the discount isn't right."
+        },
+        "done": {
+          "title": "Decided",
+          "text": "Done today counts it, and the request left the waiting list."
+        }
+      }
+    },
+    "journalEntry": {
+      "title": "Post a journal entry",
+      "summary": "Make a manual journal entry and send it for approval.",
+      "role": "Accountant",
+      "done": "The entry is balanced and waits for the finance manager. It posts to the ledger once they approve it; you can't approve your own.",
+      "steps": {
+        "open": {
+          "title": "New entry",
+          "text": "Press New journal entry."
+        },
+        "when": {
+          "title": "Date and type",
+          "text": "The entry date and whether it's an adjustment, opening, accrual or correction. Press Next."
+        },
+        "desc": {
+          "title": "Description",
+          "text": "Say what the entry is for. It prints on the ledger. Press Next."
+        },
+        "lines": {
+          "title": "Lines",
+          "text": "Each line is an account with a debit or a credit. Add a line for more accounts. Press Next."
+        },
+        "balance": {
+          "title": "Balanced?",
+          "text": "Debits must equal credits. Only balanced entries go for approval. Press Next."
+        },
+        "send": {
+          "title": "Send for approval",
+          "text": "Press Send for approval."
+        },
+        "pending": {
+          "title": "Waiting for approval",
+          "text": "Your entry is in the list waiting for the finance manager."
+        }
+      }
+    },
+    "printLedger": {
+      "title": "Print the general ledger",
+      "summary": "Export an account's ledger as a formal A4 PDF, like the paper ledgers.",
+      "role": "Accountant",
+      "done": "The ledger is exported as a PDF to print. Every page carries a code, so anyone can check a printed copy against the system.",
+      "steps": {
+        "account": {
+          "title": "Pick the account",
+          "text": "Press an account, for example 1101 · Cash – Main."
+        },
+        "period": {
+          "title": "Period",
+          "text": "The month you're printing. Pick another one here if needed, then press Next."
+        },
+        "kpis": {
+          "title": "The totals",
+          "text": "Opening balance, debits, credits and closing balance for the period. Press Next."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export."
+        },
+        "scope": {
+          "title": "Accounts",
+          "text": "This account, a range, or all accounts. Press Next."
+        },
+        "periodKv": {
+          "title": "The period on paper",
+          "text": "The Gregorian month with its Hijri dates, as it prints. Press Next."
+        },
+        "format": {
+          "title": "Format",
+          "text": "PDF is the formal print. Press Next to keep it."
+        },
+        "lang": {
+          "title": "Language",
+          "text": "Arabic, English or both. Press Next to keep the one shown."
+        },
+        "run": {
+          "title": "Export it",
+          "text": "Press Export at the bottom. The PDF downloads, ready to print."
+        },
+        "verify": {
+          "title": "Check a printed copy",
+          "text": "Later, More › Verify a printed copy checks a page's code against the system."
+        }
+      }
+    }
+  }
+}

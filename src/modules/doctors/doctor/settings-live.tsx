@@ -122,6 +122,9 @@ const formOf = (p: ApiDoctorProfile): ProfileForm => ({
   role: "doctor",
   ext: p.ext ?? "",
   ePrescribing: p.e_prescribing,
+  birthDate: "",
+  birthHijri: "",
+  nabdi: false,
 })
 
 /** The body of the save. The SCFHS number, mobile, email and role are never sent: they are not changed here (D97, D18). */
@@ -212,7 +215,7 @@ function Editor({ id, profile, source }: { id: string; profile: ApiDoctorProfile
 
   const check = (): ProfileErrors => {
     // The SCFHS number and the account's email are not edited here, so they are not checked here.
-    const { scfhs: _scfhs, email: _email, ...errs } = validateProfile(form, tp)
+    const { scfhs: _scfhs, email: _email, ...errs } = validateProfile(form, tp, false)
     void _scfhs
     void _email
     if (form.years.trim() && !/^\d+$/.test(form.years.trim())) errs.years = tp("fieldInvalid")

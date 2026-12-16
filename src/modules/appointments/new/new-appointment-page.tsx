@@ -15,5 +15,5 @@ export function NewAppointmentPage() {
   const mode = useAuthMode()
   const date = sp.get("date")
   const initial = { patient: sp.get("patient") ?? undefined, doctor: sp.get("doctor") ?? undefined, date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined }
-  return mode === "api" ? <NewAppointmentLive initial={initial} /> : <NewAppointment initial={initial} />
+  return mode === "api" ? <NewAppointmentLive initial={initial} /> : <NewAppointment initial={{ ...initial, clinic: sp.get("clinic") ?? undefined }} />
 }

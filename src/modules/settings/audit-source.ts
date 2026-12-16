@@ -14,7 +14,7 @@ export const MORE = 20
 /** Debounce of the search box before it asks the API (the search budget is 150 ms). */
 const SEARCH_WAIT = 100
 
-export type AuditFilter = "all" | AuditKind
+export type AuditFilter = "all" | Exclude<AuditKind, "send">
 
 export type AuditSource = {
   rows: AuditEntry[]

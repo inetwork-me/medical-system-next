@@ -122,7 +122,11 @@ export function SaveReportDialog({
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("save")}</Button>}
+      primary={
+        <Button data-flow="rp-s-save" onClick={save}>
+          {t("save")}
+        </Button>
+      }
     >
       {tried && missing && (
         <Strip tone="destructive" icon="info-circle">
@@ -135,7 +139,7 @@ export function SaveReportDialog({
         </Strip>
       )}
       <Field label={t("name")} required error={nameError}>
-        {(fp) => <Input {...fp} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />}
+        {(fp) => <Input {...fp} data-flow="rp-s-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />}
       </Field>
       <Field label={t("purpose")}>
         {(fp) => <Textarea {...fp} value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder={t("purposePlaceholder")} className="min-h-[88px]" maxLength={300} />}
@@ -156,7 +160,7 @@ export function SaveReportDialog({
           </Select>
         )}
       </Field>
-      <div className="flex flex-col gap-1.5">
+      <div data-flow="rp-s-who" className="flex flex-col gap-1.5">
         <span id="save-who" className="text-sm font-medium text-foreground">
           {t("who")}
         </span>

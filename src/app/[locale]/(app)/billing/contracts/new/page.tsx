@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: (await getTranslations("billing.newContract"))("title") }
 }
 
-/** Billing · New contract (`?kind=staff|partner|insurer`); part of the Contracts tab (off with it). */
+/** Billing · New contract (`?type=partner|insurer`); part of the Contracts tab (off with it). */
 export default async function BillingNewContractPage({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
   return (

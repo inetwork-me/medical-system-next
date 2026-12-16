@@ -4,8 +4,9 @@ import * as React from "react"
 
 import { CLAIMS, CONTRACTS, CREDIT_NOTES, INSURERS, INVOICES, type Claim, type Contract, type CreditNote, type Insurer, type Invoice } from "./data"
 import { ARCHIVE_CONTRACTS, ARCHIVE_CREDIT_NOTES, ARCHIVE_INVOICES } from "./archive"
-import type { BillRole } from "./roles"
-import type { ManualInvoiceInput } from "./rules"
+import { BILL_ROLES, type BillRole } from "./roles"
+import { totals, type ManualInvoiceInput } from "./rules"
+import { postInvoice } from "@/modules/treasury/ledger/posting"
 
 /**
  * Billing session store: the design's records with this session's changes (payments, claims sent / fixed,
@@ -48,6 +49,8 @@ function load() {
     const raw = sessionStorage.getItem(KEY)
     if (raw) state = { ...state, ...(JSON.parse(raw) as Partial<State>) }
   } catch {}
+  // Sessions saved before v9.3 can hold a removed role or a contract type Billing no longer has.
+  if (!BILL_ROLES.includes(state.role)) state = { ...state, role: "lead" }
 }
 function commit(next: State) {
   state = next
@@ -119,6 +122,12 @@ export function saveManualInvoice(inv: Invoice, claim?: Claim) {
     addedClaims: claim ? [claim, ...(state.addedClaims ?? []).filter((x) => x.no !== claim.no)] : (state.addedClaims ?? []),
     invoiceDraft: null,
   })
+  postIssued(inv)
+}
+/** v15.1: an issued invoice posts to the general ledger (when Treasury's Ledger is on): patient + insurer shares, revenue, VAT. */
+function postIssued(inv: Invoice) {
+  const t = totals(inv)
+  postInvoice({ no: inv.no, patient: t.patientShare, insurer: t.insurerShare, vat: t.vat })
 }
 /** Save draft (New invoice): kept in this session only; nothing is reported. `null` clears it. */
 export function saveInvoiceDraft(d: ManualInvoiceInput | null) {
@@ -140,6 +149,12 @@ export const getContracts = () => contractsOf(read())
 export function saveInvoice(x: Invoice) {
   load()
   commit({ ...state, invoices: { ...state.invoices, [x.no]: x } })
+}
+/** An invoice raised outside Billing (home visits, Appointments v13.0): added to the register; a New invoice draft is kept. */
+export function addInvoice(inv: Invoice) {
+  load()
+  commit({ ...state, addedInvoices: [inv, ...(state.addedInvoices ?? []).filter((x) => x.no !== inv.no)] })
+  postIssued(inv)
 }
 export function saveClaims(xs: Claim[]) {
   load()

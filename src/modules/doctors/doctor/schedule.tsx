@@ -13,6 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch"
 import { SwitchCard } from "@/modules/clinics/parts"
 import { useClinics } from "@/modules/clinics/store"
+import { nabdiSwitched } from "@/modules/clinics/nabdi"
+import { showNabdiSwitch } from "@/lib/integrations/nabdi"
 import { WEEKDAYS, assignmentsOn, type Doctor, type DoctorBooking, type Shift, type Weekday } from "../data"
 import { EditHoursDialog } from "../edit-hours"
 import { updateDoctor } from "../store"
@@ -30,11 +32,12 @@ export function SampleSchedule() {
   return (
     <DoctorPage>
       <div className="@container/sc">
-        <div className="grid grid-cols-1 gap-4 @xl/sc:grid-cols-2 @5xl/sc:grid-cols-[minmax(0,1fr)_22.5rem] @5xl/sc:items-start @5xl/sc:gap-6">
+        {/* Equal-height rows: Weekly hours and the right column stretch to the taller one (the Leave card takes the slack). */}
+        <div className="grid grid-cols-1 gap-4 @xl/sc:grid-cols-2 @5xl/sc:grid-cols-[minmax(0,1fr)_22.5rem] @5xl/sc:gap-6">
           <WeekHours doctor={d} className="@xl/sc:col-span-2 @5xl/sc:col-span-1" />
           <div className="contents @5xl/sc:flex @5xl/sc:flex-col @5xl/sc:gap-6">
-            <BookingSettings doctor={d} className="@xl/sc:self-start @5xl/sc:self-stretch" />
-            <LeaveCard doctor={d} className="@xl/sc:self-start @5xl/sc:self-stretch" />
+            <BookingSettings doctor={d} />
+            <LeaveCard doctor={d} className="@5xl/sc:flex-1" />
           </div>
         </div>
       </div>
@@ -127,14 +130,14 @@ export function WeekHoursView({ week, booked: bookedBy, clinic, room, extra, has
       className={cn("gap-2 p-4 md:p-5", className)}
       action={
         readOnly ? null : (
-          <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={onEdit}>
+          <Button data-flow="dr-edit-hours" variant="outline" size="sm" className="shrink-0" onClick={onEdit}>
             <Icon name="edit-2" size={16} />
             {t("edit")}
           </Button>
         )
       }
     >
-      <ul className="flex flex-col divide-y">
+      <ul data-flow="dr-weekly" className="flex flex-col divide-y">
         {WEEKDAYS.map((day) => {
           const shifts = week[day]
           const open = shifts.length > 0
@@ -201,6 +204,7 @@ function BookingSettings({ doctor: d, className }: { doctor: Doctor; className?:
       rule={clinic?.rules.slotMin ?? 15}
       teleDays={WEEKDAYS.filter((w) => d.week[w].some((s) => s.telehealth))}
       onChange={set}
+      nabdi={{ clinicOn: clinic?.rules.nabdi ?? false, onChange: (v) => nabdiSwitched({ kind: "doctor", id: d.key }, d.name, v) }}
       className={className}
     />
   )
@@ -214,6 +218,8 @@ export type BookingSettingsViewProps = {
   rule: number
   teleDays: Weekday[]
   onChange: (patch: Partial<DoctorBooking>) => void
+  /** v13.6: Nabdi works clinic first. Left out on the real session: the row shows switched off, "Third-party service, not connected yet". */
+  nabdi?: { clinicOn: boolean; onChange: (on: boolean) => void }
   readOnly?: boolean
   /** A refusal to show under the cards (the clinic's booking rules, D91). */
   notice?: React.ReactNode
@@ -223,8 +229,9 @@ export type BookingSettingsViewProps = {
 }
 
 /** The booking settings card, shared by the sample build and the real session. */
-export function BookingSettingsView({ female, booking: bk, rule, teleDays, onChange: set, readOnly, notice, onlineOff, className }: BookingSettingsViewProps) {
+export function BookingSettingsView({ female, booking: bk, rule, teleDays, onChange: set, nabdi, readOnly, notice, onlineOff, className }: BookingSettingsViewProps) {
   const t = useTranslations("doctors.bookingSettings")
+  const ta = useTranslations("common.availability")
   const { dates, locale } = useDoctorText()
   const sun = (w: Weekday) => `2026-11-${String(15 + WEEKDAYS.indexOf(w)).padStart(2, "0")}`
   const teleLabel = teleDays.map((w) => dates.weekdayShort(sun(w))).join(locale === "ar" ? " و" : " and ")
@@ -257,6 +264,18 @@ export function BookingSettingsView({ female, booking: bk, rule, teleDays, onCha
         {select(t("max"), bk.maxPerDay === null ? "" : String(bk.maxPerDay), (v) => set({ maxPerDay: Number(v) }), withCurrent(MAX, bk.maxPerDay).map((n) => ({ value: String(n), label: t("patients", { n }) })))}
       </div>
       <SwitchCard label={t("online")} hint={t("onlineText")} checked={bk.online} onCheckedChange={(v) => set({ online: v })} disabled={readOnly || (onlineOff && !bk.online)} />
+      {showNabdiSwitch() && (
+        <SwitchCard
+          label={t("nabdi")}
+          hint={!nabdi ? ta("thirdParty") : nabdi.clinicOn ? t(female ? "nabdiTextF" : "nabdiText") : t("nabdiClinicOff")}
+          checked={!!nabdi && nabdi.clinicOn && bk.nabdi}
+          disabled={readOnly || !nabdi || !nabdi.clinicOn}
+          onCheckedChange={(v) => {
+            set({ nabdi: v })
+            nabdi?.onChange(v)
+          }}
+        />
+      )}
       <SwitchCard label={t(female ? "acceptsNewF" : "acceptsNew")} checked={bk.acceptsNew} onCheckedChange={(v) => set({ acceptsNew: v })} disabled={readOnly} />
       <SwitchCard
         label={t("telehealth")}

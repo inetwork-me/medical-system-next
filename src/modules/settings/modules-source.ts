@@ -3,16 +3,16 @@
 import * as React from "react"
 
 import { ApiError, cancelModuleSchedule, getBranchModules, getCurrentUser, putModule, putModuleTab, type ApiModuleKey, type ApiModuleRow, type ModuleStateInput } from "@/lib/api"
-import { MODULE_FALLBACKS, moduleById, type ModuleId } from "@/config/modules"
+import { API_OFF_MODULES, MODULE_FALLBACKS, moduleById, type ModuleId } from "@/config/modules"
 import { readSignedIn, setSignedInModules } from "@/lib/permissions"
 import { useAuthMode } from "@/components/shell/session"
 import type { Bi } from "@/lib/mock/bi"
 import { OPEN_ITEMS, TONIGHT, type BranchModules } from "./data"
-import { cancelScheduled, scheduleOff, setModuleNow, setTab, useBranches, useBranchModules, useScheduled, WORK_BRANCH } from "./store"
+import { cancelScheduled, scheduleOff, setIntegration, setModuleNow, setTab, useBranches, useBranchModules, useScheduled, WORK_BRANCH } from "./store"
 
 /** Rows in the design's order; Doctors (missing from the design) sits after Appointments. Eyes and dental is one row. */
 export type RowId = ModuleId | "eyesDental"
-export const ROWS: RowId[] = ["dashboard", "patients", "appointments", "doctors", "clinics", "lab", "billing", "records", "reports", "messages", "eyesDental"]
+export const ROWS: RowId[] = ["dashboard", "patients", "appointments", "doctors", "clinics", "lab", "imaging", "physiotherapy", "homeCare", "billing", "sales", "pharmacy", "treasury", "stock", "records", "reports", "messages", "eyesDental"]
 export const EYES_DENTAL_TABS = ["patients.eyes", "patients.dental"]
 
 const toApi = (id: RowId): ApiModuleKey => (id === "eyesDental" ? "eyes_dental" : (id as ApiModuleKey))
@@ -34,6 +34,8 @@ export type ModuleRow = {
   scheduledAt: string | null
   /** Eyes and dental: where its patients are referred while it is off. */
   referTo: Bi | null
+  /** D99: the module is not built on the API yet; it shows as off and cannot be switched on. */
+  notYet?: boolean
 }
 
 export type BranchOption = { key: string; name: Bi; status: "open" | "draft" | "closed" }
@@ -50,6 +52,8 @@ export type ModulesSource = {
   branch: string
   rows: ModuleRow[]
   reload: () => void
+  /** Nabdi booking switch of the branch (v13.6). On the real session it is off and switched off (D107); the sample build keeps the switch. */
+  nabdi: { on: boolean; locked: boolean; set: (on: boolean) => void }
   /** True on the real session: the API writes the audit entry, the sample build writes its own. */
   live: boolean
   turnOn: (id: RowId) => Promise<ChangeResult>
@@ -80,6 +84,14 @@ function failure(e: unknown): ChangeResult {
     if (e.code === "off_by_platform") return { ok: false, kind: "platform" }
   }
   return { ok: false, kind: "failed" }
+}
+
+/** D99: the modules not built on the API yet show in the design's order as off rows that cannot be switched on. */
+function withNotBuilt(rows: ModuleRow[]): ModuleRow[] {
+  const have = new Set(rows.map((r) => r.id))
+  const extra: ModuleRow[] = API_OFF_MODULES.filter((id) => !have.has(id)).map((id) => ({ id, locked: false, on: false, platformOff: true, openItems: 0, tabs: [], scheduledAt: null, referTo: null, notYet: true }))
+  const at = (r: ModuleRow) => ROWS.indexOf(r.id)
+  return [...rows, ...extra].sort((a, b) => at(a) - at(b))
 }
 
 type Loaded = { branchId: number; branch: string; branches: BranchOption[]; rows: ModuleRow[] }
@@ -114,7 +126,7 @@ export function useModulesSource(ref: string | null): ModulesSource {
           branchId: res.data.branch.id,
           branch: res.data.branch.key,
           branches: res.meta.branches.map((b) => ({ key: b.key, name: bi(b.name_en, b.name_ar), status: b.status })),
-          rows: res.data.modules.map(toRow),
+          rows: withNotBuilt(res.data.modules.map(toRow)),
         })
         setState("ready")
       },
@@ -188,6 +200,13 @@ export function useModulesSource(ref: string | null): ModulesSource {
   )
 
   const apiMode = mode === "api"
+  const nabdi = React.useMemo(
+    () =>
+      apiMode
+        ? { on: false, locked: true, set: () => {} }
+        : { on: mockModules[mockKey]?.integrations?.nabdi !== false, locked: false, set: (on: boolean) => setIntegration(mockKey, "nabdi", on) },
+    [apiMode, mockModules, mockKey]
+  )
   const turnOn = React.useCallback(
     async (id: RowId): Promise<ChangeResult> => {
       if (!apiMode) {
@@ -239,6 +258,7 @@ export function useModulesSource(ref: string | null): ModulesSource {
       branch: mockKey,
       rows: mockRows,
       reload,
+      nabdi,
       live: false,
       turnOn,
       turnOff,
@@ -246,5 +266,5 @@ export function useModulesSource(ref: string | null): ModulesSource {
       tab,
     }
   }
-  return { state, branches: api?.branches ?? [], branch: api?.branch ?? ref ?? "", rows: api?.rows ?? [], reload, live: true, turnOn, turnOff, cancel, tab }
+  return { state, branches: api?.branches ?? [], branch: api?.branch ?? ref ?? "", rows: api?.rows ?? [], reload, nabdi, live: true, turnOn, turnOff, cancel, tab }
 }

@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import { dateFormatter } from "@/i18n/dates"
 import type { ModuleId } from "@/config/modules"
 import type { RepRole } from "./roles"
 
@@ -11,6 +12,43 @@ import type { RepRole } from "./roles"
  */
 
 const bi = (en: string, ar: string): Bi => ({ en, ar })
+
+/*
+ * v13.5.1 · Periods are stored as ISO days or month keys and worded by the shared formatter when they're read (getters),
+ * so they follow the main calendar (Hijri by default) with the other calendar as a hint.
+ */
+const live = (f: (l: "en" | "ar") => string): Bi => ({
+  get en() {
+    return f("en")
+  },
+  get ar() {
+    return f("ar")
+  },
+})
+const fmt = (l: "en" | "ar") => dateFormatter(l)
+/** "Week 47 · 6–12 Jumada II 1448 · 16–22 Nov" / «الأسبوع 47 · 6–12 جمادى الآخرة 1448 · 16–22 نوفمبر». */
+const weekPeriod = (week: number, from: string, to: string) =>
+  live((l) => {
+    const f = fmt(l)
+    const hint = f.hasSecond() ? ` · ${f.otherDayRange(from, to)}` : ""
+    return `${l === "ar" ? `الأسبوع ${week}` : `Week ${week}`} · ${f.dayRange(from, to)}${hint}`
+  })
+/** "6–12 Jumada II 1448 · Riyadh main branch". */
+const rangeScope = (from: string, to: string, where: Bi) => live((l) => `${fmt(l).dayRange(from, to)} · ${where[l]}`)
+/** "21 Rabi II – 12 Jumada II 1448 so far · all branches", from the period start to today. */
+const soFarScope = (from: string, to: string, where: Bi) => live((l) => `${fmt(l).dayRange(from, to)} ${l === "ar" ? "لين الحين" : "so far"} · ${where[l]}`)
+/*
+ * Allowed exception: the MOH monthly statistics return is filed per Gregorian month (the Ministry's reporting period), so
+ * its official period name stays Gregorian ("November 2026" / «نوفمبر 2026») whatever the main calendar. The Hijri span
+ * it covers goes under it as a muted line, computed from the month's first and last day.
+ */
+const mohMonth = (ym: string) => live((l) => fmt(l).g.monthLong(`${ym}-15`))
+const lastDay = (ym: string) => new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0)).toISOString().slice(0, 10)
+/** "21 Jumada I – 20 Jumada II 1448" for "2026-11". */
+export const hijriSpanOf = (ym: string) => live((l) => fmt(l).h.dayRange(`${ym}-01`, lastDay(ym)))
+const mohTitle = (ym: string) => live((l) => `${l === "ar" ? "إحصائية الوزارة الشهرية" : "MOH monthly statistics"} · ${fmt(l).g.monthLong(`${ym}-15`)}`)
+const RIYADH_MAIN = bi("Riyadh main branch", "فرع الرياض الرئيسي")
+const ALL_BRANCHES = bi("all branches", "كل الفروع")
 
 export type Authority = "MOH" | "HESN" | "CCHI" | "ZATCA"
 export type ReturnStatus = "ready" | "draft" | "collecting" | "submitted"
@@ -51,6 +89,8 @@ export type OfficialReturn = {
   period: Bi
   /** Period as the dialog prints it ("November 2026"). */
   periodLong: Bi
+  /** MOH monthly: the Hijri span the Gregorian month covers, as a muted line under the official period. */
+  span?: Bi
   due: string
   status: ReturnStatus
   /** Status detail on the tab ("3 cases", "2 warnings"). */
@@ -84,7 +124,7 @@ export const RETURNS: OfficialReturn[] = [
     authority: "HESN",
     kind: bi("HESN · notifiable diseases", "حصن · الأمراض المبلّغ عنها"),
     period: bi("Week 47", "الأسبوع 47"),
-    periodLong: bi("Week 47 · 16–22 Nov 2026", "الأسبوع 47 · 16–22 نوفمبر 2026"),
+    periodLong: weekPeriod(47, "2026-11-16", "2026-11-22"),
     // Due the Monday after week 47 closes; with the shared 23 Nov clock it stays "due tomorrow" as drawn.
     due: "2026-11-24",
     status: "ready",
@@ -92,7 +132,7 @@ export const RETURNS: OfficialReturn[] = [
     collected: "2026-11-22T23:00",
     preparedBy: "fahad",
     signer: "ghamdi",
-    scope: bi("16–22 Nov 2026 · Riyadh main branch", "16–22 نوفمبر 2026 · فرع الرياض الرئيسي"),
+    scope: rangeScope("2026-11-16", "2026-11-22", RIYADH_MAIN),
     checks: [],
     sections: [
       { id: "flu", name: bi("Influenza, lab-confirmed", "إنفلونزا مؤكدة مخبرياً"), value: bi("2", "2") },
@@ -110,19 +150,20 @@ export const RETURNS: OfficialReturn[] = [
     id: "moh-monthly-2611",
     code: "2611",
     name: bi("Monthly statistics", "الإحصائية الشهرية"),
-    title: bi("MOH monthly statistics · November 2026", "إحصائية الوزارة الشهرية · نوفمبر 2026"),
+    title: mohTitle("2026-11"),
     short: bi("MOH return", "إقرار الوزارة"),
     authority: "MOH",
     kind: bi("MOH · monthly statistics", "الوزارة · الإحصائية الشهرية"),
     period: bi("November", "نوفمبر"),
-    periodLong: bi("November 2026", "نوفمبر 2026"),
+    periodLong: mohMonth("2026-11"),
+    span: hijriSpanOf("2026-11"),
     due: "2026-12-10",
     status: "draft",
     detail: bi("2 warnings", "تنبيهين"),
     collected: "2026-11-22T23:00",
     preparedBy: "fahad",
     signer: "ghamdi",
-    scope: bi("November 2026 · Riyadh main branch", "نوفمبر 2026 · فرع الرياض الرئيسي"),
+    scope: live((l) => `${mohMonth("2026-11")[l]} · ${RIYADH_MAIN[l]}`),
     month: "2026-11",
     branch: "riyadh-main",
     vs: bi("Oct", "أكتوبر"),
@@ -147,9 +188,9 @@ export const RETURNS: OfficialReturn[] = [
       { id: "hesn", name: bi("Notifiable diseases sent to HESN", "أمراض انبلّغ عنها لحصن"), value: bi("3", "3") },
     ],
     past: [
-      { period: bi("October 2026", "أكتوبر 2026"), submitted: "2026-11-08", ref: moh("10") },
-      { period: bi("September 2026", "سبتمبر 2026"), submitted: "2026-10-09", ref: moh("09") },
-      { period: bi("August 2026", "أغسطس 2026"), submitted: "2026-09-07", ref: moh("08") },
+      { period: mohMonth("2026-10"), submitted: "2026-11-08", ref: moh("10") },
+      { period: mohMonth("2026-09"), submitted: "2026-10-09", ref: moh("09") },
+      { period: mohMonth("2026-08"), submitted: "2026-09-07", ref: moh("08") },
     ],
   },
   {
@@ -166,7 +207,7 @@ export const RETURNS: OfficialReturn[] = [
     status: "collecting",
     preparedBy: "sulami",
     signer: "sulami",
-    scope: bi("1 Oct–22 Nov 2026 so far · all branches", "1 أكتوبر–22 نوفمبر 2026 لين الحين · كل الفروع"),
+    scope: soFarScope("2026-10-01", "2026-11-22", ALL_BRANCHES),
     checks: [],
     sections: [
       { id: "sales", name: bi("Standard-rated sales", "المبيعات الخاضعة للنسبة الأساسية"), value: bi("SAR 3.12M", "3.12 مليون ر.س") },
@@ -208,19 +249,20 @@ export const RETURNS: OfficialReturn[] = [
     id: "moh-monthly-2610",
     code: "2610",
     name: bi("Monthly statistics", "الإحصائية الشهرية"),
-    title: bi("MOH monthly statistics · October 2026", "إحصائية الوزارة الشهرية · أكتوبر 2026"),
+    title: mohTitle("2026-10"),
     short: bi("MOH return", "إقرار الوزارة"),
     authority: "MOH",
     kind: bi("MOH · monthly statistics", "الوزارة · الإحصائية الشهرية"),
     period: bi("October", "أكتوبر"),
-    periodLong: bi("October 2026", "أكتوبر 2026"),
+    periodLong: mohMonth("2026-10"),
+    span: hijriSpanOf("2026-10"),
     due: "2026-11-10",
     status: "submitted",
     submitted: { at: "2026-11-08T10:05", ref: moh("10"), by: "ghamdi" },
     collected: "2026-11-01T23:00",
     preparedBy: "fahad",
     signer: "ghamdi",
-    scope: bi("October 2026 · Riyadh main branch", "أكتوبر 2026 · فرع الرياض الرئيسي"),
+    scope: live((l) => `${mohMonth("2026-10")[l]} · ${RIYADH_MAIN[l]}`),
     checks: [],
     sections: [
       { id: "outpatient", name: bi("Outpatient visits", "زيارات العيادات الخارجية"), value: bi("7,936", "7,936") },
@@ -228,8 +270,8 @@ export const RETURNS: OfficialReturn[] = [
       { id: "dental", name: bi("Dental procedures", "إجراءات الأسنان"), value: bi("2,380", "2,380") },
     ],
     past: [
-      { period: bi("September 2026", "سبتمبر 2026"), submitted: "2026-10-09", ref: moh("09") },
-      { period: bi("August 2026", "أغسطس 2026"), submitted: "2026-09-07", ref: moh("08") },
+      { period: mohMonth("2026-09"), submitted: "2026-10-09", ref: moh("09") },
+      { period: mohMonth("2026-08"), submitted: "2026-09-07", ref: moh("08") },
     ],
   },
 ]

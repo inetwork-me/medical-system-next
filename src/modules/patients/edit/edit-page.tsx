@@ -9,13 +9,14 @@ import { Link, useRouter } from "@/i18n/navigation"
 import { useDates, parseDay } from "@/i18n/dates"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { DatePicker } from "@/components/ds/pickers"
-import { BirthDateField } from "./birth-date"
+import { BirthDateField } from "@/components/ds/birth-date"
 import { Segmented } from "@/components/ds/segmented"
 import { EmptyState } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { MobileActionBar, PageContainer } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Textarea } from "@/components/ui/textarea"
 import type { Bi } from "@/lib/mock/bi"
@@ -25,6 +26,7 @@ import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Skeleton } from "@/components/ui/skeleton"
 import { patientHref, usePatientId } from "@/modules/patients/href"
 import type { Tag } from "../data"
+import { useBirthToday } from "../today"
 import { usePatientLists } from "../new/source"
 import { usePatient, useText } from "../profile/use-patient"
 import { usePatientsStore } from "../store"
@@ -444,7 +446,7 @@ function Heading({ onCancel, onSave, canSave, saving, stale }: { onCancel: () =>
   const t = useTranslations("patients")
   return (
     <div className="hidden items-center justify-end gap-3 md:flex">
-      <div className="flex items-center gap-2">
+      <ButtonGroup>
         <Button variant="outline" onClick={onCancel}>
           <Icon name="close-circle" size={20} />
           {t("edit.cancel")}
@@ -455,7 +457,7 @@ function Heading({ onCancel, onSave, canSave, saving, stale }: { onCancel: () =>
             {saving ? t("edit.saving") : t("edit.save")}
           </Button>
         )}
-      </div>
+      </ButtonGroup>
     </div>
   )
 }
@@ -588,8 +590,9 @@ function Section({ sectionKey, icon, missing, children }: { sectionKey: SectionK
 
 function SectionFields({ sectionKey }: { sectionKey: SectionKey }) {
   const t = useTranslations("patients.edit.fields")
-  const tb = useTranslations("patients.birth")
+  const tb = useTranslations("common.birth")
   const { form, set } = useFormCtx()
+  const today = useBirthToday()
   const age = ageFrom(form.birthDate)
   switch (sectionKey) {
     case "personal":
@@ -621,6 +624,7 @@ function SectionFields({ sectionKey }: { sectionKey: SectionKey }) {
                   set("birthEstimated", v.birthEstimated)
                 }}
                 placeholder={t("birthPlaceholder")}
+                today={today}
               />
             )}
           </F>

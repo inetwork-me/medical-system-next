@@ -116,12 +116,13 @@ export function SickLeaveDialog({
         </Button>
       }
       primary={
-        <Button onClick={() => void issue()} disabled={busy || !allowed}>
+        <Button data-flow="rc-sl-issue" onClick={() => void issue()} disabled={busy || !allowed}>
           {busy ? t("issuing") : t("issue")}
         </Button>
       }
     >
       <KvBox
+        flow="rc-sl-summary"
         rows={[
           [
             t("patient"),
@@ -145,13 +146,17 @@ export function SickLeaveDialog({
       )}
       <div className="grid grid-cols-2 gap-4">
         <Field label={t("from")} required error={tried && !from ? t("fromError") : undefined}>
-          {(fp) => <DatePicker {...fp} value={from ? toDate(from) : undefined} onChange={(d) => setFrom(d ? isoDay(d) : "")} placeholder={t("fromPlaceholder")} />}
+          {(fp) => (
+            <div data-flow="rc-sl-from">
+              <DatePicker {...fp} value={from ? toDate(from) : undefined} onChange={(d) => setFrom(d ? isoDay(d) : "")} placeholder={t("fromPlaceholder")} />
+            </div>
+          )}
         </Field>
         <Field label={t("days")} required error={tried && !daysOk ? t("daysError") : undefined}>
-          <Input inputMode="numeric" dir="ltr" value={days} onChange={(ev) => setDays(ev.target.value.replace(/\D/g, "").slice(0, 2))} />
+          <Input data-flow="rc-sl-days" inputMode="numeric" dir="ltr" value={days} onChange={(ev) => setDays(ev.target.value.replace(/\D/g, "").slice(0, 2))} />
         </Field>
       </div>
-      <div className="flex flex-col gap-1.5">
+      <div data-flow="rc-sl-sector" className="flex flex-col gap-1.5">
         <span id={`${dxId}-sector`} className="text-xs font-medium text-foreground">
           {t("worksIn")}
           <span aria-hidden className="text-destructive">
@@ -160,7 +165,7 @@ export function SickLeaveDialog({
         </span>
         <Segmented value={sector} onValueChange={setSector} aria-labelledby={`${dxId}-sector`} options={SECTORS.map((s) => ({ value: s, label: t(`sector.${s}`) }))} />
       </div>
-      <label htmlFor={dxId} className="flex cursor-pointer items-center gap-2 text-sm">
+      <label htmlFor={dxId} data-flow="rc-sl-dx" className="flex cursor-pointer items-center gap-2 text-sm">
         <Checkbox id={dxId} checked={showDx} onCheckedChange={(v) => setShowDx(v === true)} />
         {t("showDiagnosis")}
       </label>

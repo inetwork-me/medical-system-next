@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import { clinicByKey } from "@/modules/clinics/data"
 import type { AreaId } from "./overview-data"
 import type { MeasureId, SourceId } from "./measures"
 import type { ReportFilters } from "./data"
@@ -28,7 +29,8 @@ export type SavedReport = {
   owner: string
   source: SourceId
   measure: MeasureId
-  groupBy: "clinic" | "insurer" | "doctor" | "hour" | "test" | "user"
+  /** `method` = payment method, `kind` = cancelled / reprinted (v12.1 finance reports). */
+  groupBy: "clinic" | "insurer" | "doctor" | "hour" | "test" | "user" | "method" | "kind"
   chart: "bars" | "line" | "table"
   folder: AreaId
   visibility: "me" | "team" | "everyone"
@@ -49,6 +51,8 @@ export type SavedReport = {
 }
 
 const clinic = (key: string, en: string, ar: string, now: number, before: number, base?: number, count?: number): ReportRow => ({ key, label: bi(en, ar), now, before, base, count })
+/** v13.2: a clinic row — key and name come from the Clinics module (the only place a clinic is defined). */
+const clinicRow = (key: string, now: number, before: number, base?: number, count?: number): ReportRow => ({ key, label: clinicByKey(key)?.name ?? bi(key, key), now, before, base, count })
 
 export const LIBRARY: SavedReport[] = [
   {
@@ -70,12 +74,12 @@ export const LIBRARY: SavedReport[] = [
       { kind: "role", id: "frontOffice", access: "view" },
     ],
     rows: [
-      clinic("dental", "Dental", "الأسنان", 13.6, 10.1, 1712, 233),
-      clinic("dermatology", "Dermatology", "الجلدية", 10.9, 11.4, 1100, 120),
-      clinic("eyes", "Eyes", "العيون", 9.4, 9.9, 1148, 108),
-      clinic("family", "Family medicine", "طب الأسرة", 8.8, 9.6, 1954, 172),
-      clinic("cardiology", "Cardiology", "القلب", 8.1, 8.7, 1317, 107),
-      clinic("pediatrics", "Pediatrics", "الأطفال", 7.2, 8.0, 2069, 149),
+      clinicRow("dental", 13.6, 10.1, 1712, 233),
+      clinicRow("derma", 10.9, 11.4, 1100, 120),
+      clinicRow("eyes", 9.4, 9.9, 1148, 108),
+      clinicRow("internal", 8.8, 9.6, 1954, 172),
+      clinicRow("cardio", 8.1, 8.7, 1317, 107),
+      clinicRow("peds", 7.2, 8.0, 2069, 149),
     ],
     cause: bi("The reminder SMS moved from 24 h to 2 h before the visit on 3 Nov.", "رسالة التذكير صارت قبل الموعد بساعتين بدل 24 ساعة من 3 نوفمبر."),
     drill: "appointmentsNoShows",
@@ -208,6 +212,157 @@ export const LIBRARY: SavedReport[] = [
     drill: "none",
     refresh: bi("Yesterday 23:00 · every day", "أمس 23:00 · كل يوم"),
   },
+  // v12.1 · six ready-made finance reports, owned by the finance manager. Their rows are the day's / week's figures from
+  // Billing, Sales and Treasury; the Library adds this session's payments and requests on top (store.ts · useFinanceLive).
+  {
+    id: "refunds",
+    name: bi("Refunds", "المرتجعات النقدية"),
+    desc: bi("Credit notes and cash given back", "الإشعارات الدائنة والمبالغ المرجّعة"),
+    area: "finance",
+    owner: "sulami",
+    source: "invoices",
+    measure: "refunds",
+    groupBy: "method",
+    chart: "table",
+    folder: "finance",
+    visibility: "team",
+    lastRun: "2026-11-22T07:00",
+    schedule: { freq: "weekly", day: 0, time: "07:00", format: "xlsx", recipients: ["sulami"] },
+    shares: [{ kind: "role", id: "financeTeam", access: "view" }],
+    rows: [
+      clinic("creditNote", "Credit notes", "إشعارات دائنة", 4_860, 4_120, undefined, 23),
+      clinic("mada", "Back to the card", "رجعت على البطاقة", 1_840, 1_520, undefined, 11),
+      clinic("cash", "Cash given back", "رجعت كاش", 600, 450, undefined, 6),
+    ],
+    drill: "none",
+    refresh: bi("Yesterday · every Sunday", "أمس · كل أحد"),
+  },
+  {
+    id: "clinic-finances",
+    name: bi("Clinic finances", "مالية العيادات"),
+    desc: bi("Revenue, invoices and collections per clinic", "الإيرادات والفواتير والتحصيل لكل عيادة"),
+    area: "finance",
+    owner: "sulami",
+    source: "invoices",
+    measure: "revenue",
+    groupBy: "clinic",
+    chart: "bars",
+    folder: "finance",
+    visibility: "team",
+    lastRun: "2026-11-23T08:00",
+    schedule: { freq: "monthly", day: 1, time: "08:00", format: "xlsx", recipients: ["sulami", "qahtani"] },
+    shares: [{ kind: "role", id: "financeTeam", access: "view" }],
+    rows: [
+      clinicRow("cardio", 128_400, 119_700, undefined, 412),
+      clinicRow("dental", 96_250, 101_300, undefined, 538),
+      clinicRow("eyes", 74_900, 70_200, undefined, 351),
+      clinicRow("derma", 51_600, 48_900, undefined, 296),
+      clinicRow("internal", 42_350, 44_800, undefined, 611),
+      clinicRow("peds", 38_700, 36_100, undefined, 584),
+    ],
+    drill: "none",
+    refresh: bi("Today 08:00 · every month", "اليوم 08:00 · كل شهر"),
+  },
+  {
+    id: "sales-by-staff",
+    name: bi("Sales by staff", "المبيعات حسب الموظف"),
+    desc: bi("Who took the money: reception and cashiers", "مين استلم الفلوس: الاستقبال والكاشير"),
+    area: "finance",
+    owner: "sulami",
+    source: "invoices",
+    measure: "collectedByStaff",
+    groupBy: "user",
+    chart: "table",
+    folder: "finance",
+    visibility: "team",
+    lastRun: "2026-11-22T23:00",
+    schedule: { freq: "daily", day: 0, time: "23:00", format: "xlsx", recipients: ["sulami"] },
+    shares: [{ kind: "role", id: "financeTeam", access: "view" }],
+    // Today's shifts in Treasury: cash on sales and invoices plus mada and cards, per cashier.
+    rows: [
+      clinic("lama", "Lama Al-Otaibi", "لمى العتيبي", 14_820, 13_960, undefined, 427),
+      clinic("noura", "Noura Al-Harbi", "نورة الحربي", 13_220, 12_480, undefined, 134),
+      clinic("faisal", "Faisal Al-Shehri", "فيصل الشهري", 10_985, 11_300, undefined, 93),
+      clinic("reem", "Reem Al-Mutairi", "ريم المطيري", 3_950, 3_610, undefined, 42),
+      clinic("majed", "Majed Al-Shammari", "ماجد الشمري", 3_020, 2_870, undefined, 58),
+      clinic("nasser", "Nasser Al-Dossary", "ناصر الدوسري", 2_740, 2_960, undefined, 30),
+    ],
+    drill: "none",
+    refresh: bi("Yesterday 23:00 · every day", "أمس 23:00 · كل يوم"),
+  },
+  {
+    id: "branch-collections",
+    name: bi("Branch collections", "تحصيل الفروع"),
+    desc: bi("By date, payment method and treasury", "حسب التاريخ وطريقة الدفع والخزينة"),
+    area: "finance",
+    owner: "sulami",
+    source: "invoices",
+    measure: "collections",
+    groupBy: "method",
+    chart: "bars",
+    folder: "finance",
+    visibility: "team",
+    lastRun: "2026-11-22T23:00",
+    schedule: { freq: "daily", day: 0, time: "23:00", format: "xlsx", recipients: ["sulami", "qahtani"] },
+    shares: [{ kind: "role", id: "financeTeam", access: "view" }],
+    // Collected today at Olaya, by method (Treasury · Collected by method), against last Wednesday.
+    rows: [
+      clinic("mada", "mada", "مدى", 31_580, 29_240, undefined, 655),
+      clinic("cash", "Cash", "كاش", 18_420, 17_050, undefined, 412),
+      clinic("cards", "Cards and Apple Pay", "البطاقات وأبل باي", 10_590, 9_810, undefined, 201),
+      clinic("transfer", "Bank transfer", "تحويل بنكي", 1_150, 1_060, undefined, 3),
+    ],
+    drill: "none",
+    refresh: bi("Yesterday 23:00 · every day", "أمس 23:00 · كل يوم"),
+  },
+  {
+    id: "discounts-given",
+    name: bi("Discounts given", "الخصومات"),
+    desc: bi("Who asked, who approved, how much", "مين طلب، مين وافق، وكم"),
+    area: "finance",
+    owner: "sulami",
+    source: "invoices",
+    measure: "discountsGiven",
+    groupBy: "user",
+    chart: "table",
+    folder: "finance",
+    visibility: "team",
+    lastRun: "2026-12-01T07:00",
+    schedule: { freq: "weekly", day: 0, time: "07:00", format: "xlsx", recipients: ["sulami"] },
+    shares: [{ kind: "role", id: "financeTeam", access: "view" }],
+    // Today's SAR 3,480 over 12 invoices (Treasury · Discounts given), by who asked.
+    rows: [
+      clinic("noura", "Noura Al-Harbi", "نورة الحربي", 1_620, 1_380, undefined, 6),
+      clinic("faisal", "Faisal Al-Shehri", "فيصل الشهري", 980, 1_120, undefined, 3),
+      clinic("lama", "Lama Al-Otaibi", "لمى العتيبي", 880, 760, undefined, 3),
+    ],
+    drill: "none",
+    refresh: bi("1 Dec · every Sunday", "1 ديسمبر · كل أحد"),
+  },
+  {
+    id: "cancelled-reprinted",
+    name: bi("Cancelled and reprinted receipts", "الإيصالات الملغاة والمعاد طباعتها"),
+    desc: bi("Every cancellation and copy, with the reason", "كل إلغاء ونسخة، مع السبب"),
+    area: "finance",
+    owner: "sulami",
+    source: "invoices",
+    measure: "receiptChanges",
+    groupBy: "kind",
+    chart: "table",
+    folder: "finance",
+    visibility: "team",
+    lastRun: "2026-12-01T07:00",
+    schedule: { freq: "weekly", day: 0, time: "07:00", format: "xlsx", recipients: ["sulami"] },
+    shares: [{ kind: "role", id: "financeTeam", access: "view" }],
+    // This week: cancellations asked (waiting or decided) and copies printed after the first.
+    rows: [
+      clinic("cancelled", "Receipts cancelled", "إيصالات ملغاة", 5, 3),
+      clinic("cancelAsked", "Cancellations waiting", "إلغاء ينتظر الموافقة", 2, 1),
+      clinic("reprinted", "Copies printed", "نسخ مطبوعة", 17, 14),
+    ],
+    drill: "none",
+    refresh: bi("1 Dec · every Sunday", "1 ديسمبر · كل أحد"),
+  },
   {
     id: "lab-turnaround-by-test",
     name: bi("Lab turnaround by test", "وقت نتائج المختبر حسب التحليل"),
@@ -271,9 +426,9 @@ export const LIBRARY: SavedReport[] = [
       sharedWithMe: i >= 16 && i < 24,
       shares: [],
       rows: [
-        clinic("pediatrics", "Pediatrics", "الأطفال", 40 + (i % 7), 38 + (i % 5)),
-        clinic("dental", "Dental", "الأسنان", 31 + (i % 4), 33),
-        clinic("cardiology", "Cardiology", "القلب", 27, 25 + (i % 3)),
+        clinicRow("peds", 40 + (i % 7), 38 + (i % 5)),
+        clinicRow("dental", 31 + (i % 4), 33),
+        clinicRow("cardio", 27, 25 + (i % 3)),
       ],
       drill: "none",
       refresh: bi("When opened", "لما ينفتح"),

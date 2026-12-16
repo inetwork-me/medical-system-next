@@ -9,6 +9,7 @@ import { signOut } from "@/lib/api"
 import type { AuthMode } from "@/lib/auth-mode"
 import { clearSignedIn } from "@/lib/permissions"
 import { SESSION_COOKIE } from "@/lib/session"
+import { resetTours } from "@/components/tour/tour"
 import { hasSessionCookie } from "@/lib/static"
 import { BranchForm } from "./branch-form"
 import { LoginForm } from "./login-form"
@@ -49,6 +50,7 @@ export function Logout({ mode }: { mode: AuthMode }) {
   const locale = useLocale()
   React.useEffect(() => {
     if (mode === "api") {
+      resetTours()
       signOut()
         .catch(() => undefined)
         .finally(() => {
@@ -58,6 +60,7 @@ export function Logout({ mode }: { mode: AuthMode }) {
       return
     }
     document.cookie = `${SESSION_COOKIE}=; path=/; max-age=0; samesite=lax`
+    resetTours()
     router.replace("/login")
   }, [router, mode, locale])
   return null

@@ -428,7 +428,7 @@ function NoteStories() {
         </div>
         <div className="flex flex-wrap gap-2">
           {toasts.map(([k, fn]) => (
-            <Button key={k} size="sm" variant="ghost" onClick={fn}>
+            <Button key={k} size="sm" variant="outline" onClick={fn}>
               toast · {k}
             </Button>
           ))}
@@ -489,7 +489,7 @@ function RxStories() {
         </div>
         <div className="flex flex-wrap gap-2">
           {toasts.map(([k, fn]) => (
-            <Button key={k} size="sm" variant="ghost" onClick={fn}>
+            <Button key={k} size="sm" variant="outline" onClick={fn}>
               toast · {k}
             </Button>
           ))}
@@ -557,7 +557,7 @@ function DocStories() {
         </div>
         <div className="flex flex-wrap gap-2">
           {toasts.map(([k, fn]) => (
-            <Button key={k} size="sm" variant="ghost" onClick={fn}>
+            <Button key={k} size="sm" variant="outline" onClick={fn}>
               toast · {k}
             </Button>
           ))}
@@ -633,7 +633,7 @@ function ReqStories() {
         </div>
         <div className="flex flex-wrap gap-2">
           {toasts.map(([k, fn]) => (
-            <Button key={k} size="sm" variant="ghost" onClick={fn}>
+            <Button key={k} size="sm" variant="outline" onClick={fn}>
               toast · {k}
             </Button>
           ))}
@@ -667,10 +667,10 @@ function CompletionStories() {
         <CompletionList />
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" variant="ghost" onClick={() => toast.success(t("toast"), { description: t("toastText") })}>
+        <Button size="sm" variant="outline" onClick={() => toast.success(t("toast"), { description: t("toastText") })}>
           toast · reminder-sent
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => toast.success(t("toast"), { description: t("toastAll", { n: 3 }) })}>
+        <Button size="sm" variant="outline" onClick={() => toast.success(t("toast"), { description: t("toastAll", { n: 3 }) })}>
           toast · reminder-sent (Remind all)
         </Button>
       </div>
@@ -719,7 +719,7 @@ function AccessStories() {
         </div>
         <div className="flex flex-wrap gap-2">
           {toasts.map(([k, fn]) => (
-            <Button key={k} size="sm" variant="ghost" onClick={fn}>
+            <Button key={k} size="sm" variant="outline" onClick={fn}>
               toast · {k}
             </Button>
           ))}

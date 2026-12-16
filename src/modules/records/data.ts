@@ -1,6 +1,13 @@
 import { org } from "@/lib/org"
 import { bi as pick, type Bi } from "@/lib/mock/bi"
 import { DEMO_NOW, DEMO_TODAY } from "@/lib/mock/clock"
+import { clinicName } from "@/modules/clinics/data"
+
+/** "Heart & blood vessels clinic" / «عيادة القلب والأوعية الدموية» (v15.2: from the Clinics seed). */
+const clinicLabel = (key: string): Bi => {
+  const c = clinicName(key)
+  return { en: `${c.en} clinic`, ar: `عيادة ${c.ar}` }
+}
 
 /*
  * Medical records (design v6.0): the clinical record (encounters, visit notes + addenda, diagnoses, orders,
@@ -64,7 +71,10 @@ export const CENTER = {
   get short() {
     return org().short
   },
-  clinic: bi("Cardiology clinic", "عيادة القلب"),
+  // v15.2: the clinic's name comes from the Clinics seed.
+  get clinic() {
+    return clinicLabel("cardio")
+  },
   get cr() {
     return org().cr
   },
@@ -104,17 +114,19 @@ const u = (id: string, initials: string, en: string, ar: string, kind: RecRole, 
   ...extra,
 })
 
+// v15.2: doctors' clinics read the Clinics seed's names.
+const CARDIO = clinicName("cardio")
 export const USERS = {
-  khaled: u("u-khaled", "KM", "Dr. Khaled Mansour", "د. خالد منصور", "doctor", bi("Cardiology", "القلب"), {
+  khaled: u("u-khaled", "KM", "Dr. Khaled Mansour", "د. خالد منصور", "doctor", CARDIO, {
     email: "khaled.m@clinic.sa",
-    clinic: bi("Cardiology", "القلب"),
+    clinic: CARDIO,
     title: bi("Consultant cardiologist", "استشاري قلب"),
     scfhs: "09R0021455",
   }),
-  sami: u("u-sami", "SO", "Dr. Sami Al-Otaibi", "د. سامي العتيبي", "doctor", bi("Cardiology", "القلب"), { clinic: bi("Cardiology", "القلب") }),
-  zaki: u("u-zaki", "AZ", "Dr. Ahmed Zaki", "د. أحمد زكي", "doctor", bi("Pediatrics", "الأطفال"), { clinic: bi("Pediatrics", "الأطفال") }),
-  hala: u("u-hala", "HN", "Dr. Hala Nasser", "د. هالة ناصر", "doctor", bi("Dermatology", "الجلدية"), { female: true, clinic: bi("Dermatology", "الجلدية") }),
-  rayan: u("u-rayan", "RH", "Dr. Rayan Al-Harbi", "د. ريان الحربي", "doctor", bi("ER · on call", "الطوارئ · مناوب"), { clinic: bi("Emergency", "الطوارئ") }),
+  sami: u("u-sami", "SO", "Dr. Sami Al-Otaibi", "د. سامي العتيبي", "doctor", CARDIO, { clinic: CARDIO }),
+  zaki: u("u-zaki", "AZ", "Dr. Ahmed Zaki", "د. أحمد زكي", "doctor", clinicName("peds"), { clinic: clinicName("peds") }),
+  hala: u("u-hala", "HN", "Dr. Hala Nasser", "د. هالة ناصر", "doctor", clinicName("derma"), { female: true, clinic: clinicName("derma") }),
+  rayan: u("u-rayan", "RH", "Dr. Rayan Al-Harbi", "د. ريان الحربي", "doctor", bi("ER · on call", "الطوارئ · مناوب"), { clinic: clinicName("er") }),
   amal: u("u-amal", "AM", "Amal Al-Ghamdi", "أمل الغامدي", "nurse", bi("Nurse", "تمريض"), { female: true }),
   nora: u("u-nora", "NF", "Nora Al-Fahad", "نورة الفهد", "reception", bi("Reception", "الاستقبال"), { female: true }),
   majed: u("u-majed", "MS", "Majed Al-Sahli", "ماجد السهلي", "pharmacy", bi("Pharmacy", "الصيدلية")),
@@ -221,7 +233,6 @@ export type Encounter = {
   at: string
 }
 
-const CARDIO = bi("Cardiology", "القلب")
 const enc = (id: string, patient: PatientKey, doctor: UserKey, kind: Bi, reason: Bi, at: string, clinic: Bi = CARDIO): Encounter => ({ id, patient, doctor, clinic, kind, reason, at })
 const FOLLOW = bi("Follow-up", "متابعة")
 
@@ -233,9 +244,9 @@ export const ENCOUNTERS: Encounter[] = [
   enc("V-2611-08377", "qahtani", "khaled", bi("Echo review", "مراجعة إيكو"), bi("echo review", "مراجعة إيكو"), "2026-11-22T16:10"),
   enc("V-2611-08256", "ahmed", "khaled", FOLLOW, bi("palpitations", "خفقان"), "2026-11-22T11:30"),
   enc("V-2611-08105", "harbi", "sami", bi("Cardiac cath", "قسطرة قلبية"), bi("cardiac cath", "قسطرة قلبية"), "2026-11-20T09:00"),
-  enc("V-2611-07950", "amri", "zaki", FOLLOW, bi("follow-up", "متابعة"), "2026-11-19T10:30", bi("Pediatrics", "الأطفال")),
-  enc("V-2611-08364", "saud", "rayan", bi("ER visit", "زيارة طوارئ"), bi("chest pain", "ألم بالصدر"), "2026-11-23T02:05", bi("Emergency", "الطوارئ")),
-  enc("V-2611-07041", "mutairi", "hala", bi("Dermatology", "الجلدية"), bi("skin biopsy", "خزعة جلد"), "2026-11-17T12:00", bi("Dermatology", "الجلدية")),
+  enc("V-2611-07950", "amri", "zaki", FOLLOW, bi("follow-up", "متابعة"), "2026-11-19T10:30", clinicName("peds")),
+  enc("V-2611-08364", "saud", "rayan", bi("ER visit", "زيارة طوارئ"), bi("chest pain", "ألم بالصدر"), "2026-11-23T02:05", clinicName("er")),
+  enc("V-2611-07041", "mutairi", "hala", bi("Procedure", "إجراء"), bi("skin biopsy", "خزعة جلد"), "2026-11-17T12:00", clinicName("derma")),
 ]
 
 /* ------------------------------------------------------------------ ICD-10 */
@@ -580,7 +591,7 @@ export const DOCUMENTS: RecDocument[] = [
         key: "fitness",
         text: bi("Fit for office work. Avoid heavy lifting over 20 kg and night shifts for 3 months.", "لائق للعمل المكتبي. يتجنب رفع أكثر من 20 كيلو والمناوبات الليلية لمدة 3 شهور."),
       },
-      { key: "followUp", text: bi("Cardiology clinic every 3 months.", "عيادة القلب كل 3 شهور.") },
+      { key: "followUp", text: bi(`${clinicLabel("cardio").en} every 3 months.`, `${clinicLabel("cardio").ar} كل 3 شهور.`) },
     ],
     signedAt: "2026-11-23T09:15",
     verifyCode: "7Q4-KM2",
@@ -666,7 +677,7 @@ export const DOCUMENTS: RecDocument[] = [
           "قسطرة قلبية يوم واحد من الرسغ اليمين. دعامة وحدة في الشريان الأمامي. روّح نفس اليوم بالليل."
         ),
       },
-      { key: "followUp", text: bi("Cardiology clinic in 2 weeks. Aspirin and clopidogrel for 12 months.", "عيادة القلب بعد أسبوعين. أسبرين وكلوبيدوقريل لمدة 12 شهر.") },
+      { key: "followUp", text: bi(`${clinicLabel("cardio").en} in 2 weeks. Aspirin and clopidogrel for 12 months.`, `${clinicLabel("cardio").ar} بعد أسبوعين. أسبرين وكلوبيدوقريل لمدة 12 شهر.`) },
     ],
     signedAt: "2026-11-20T15:30",
     verifyCode: "DS7-012",
@@ -689,9 +700,10 @@ export const DOCUMENTS: RecDocument[] = [
 /** Inside Al Noor: clinics that take referrals and their doctors (`short` is how the referral-sent toast names it). */
 export const REFERRAL_CLINICS: { id: string; name: Bi; short: Bi; doctors: UserKey[] }[] = [
   { id: "echo", name: bi("Echocardiography lab", "معمل الإيكو"), short: bi("Echo lab", "معمل الإيكو"), doctors: ["sami", "khaled"] },
-  { id: "cardiology", name: bi("Cardiology clinic", "عيادة القلب"), short: bi("The cardiology clinic", "عيادة القلب"), doctors: ["sami", "khaled"] },
-  { id: "dermatology", name: bi("Dermatology clinic", "عيادة الجلدية"), short: bi("The dermatology clinic", "عيادة الجلدية"), doctors: ["hala"] },
-  { id: "pediatrics", name: bi("Pediatrics clinic", "عيادة الأطفال"), short: bi("The pediatrics clinic", "عيادة الأطفال"), doctors: ["zaki"] },
+  // v15.2: clinic names from the Clinics seed.
+  { id: "cardiology", name: clinicLabel("cardio"), short: clinicLabel("cardio"), doctors: ["sami", "khaled"] },
+  { id: "dermatology", name: clinicLabel("derma"), short: clinicLabel("derma"), doctors: ["hala"] },
+  { id: "pediatrics", name: clinicLabel("peds"), short: clinicLabel("peds"), doctors: ["zaki"] },
 ]
 /** Another hospital: the ones Al Noor sends to. */
 export const HOSPITALS: { id: string; name: Bi }[] = [

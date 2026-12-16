@@ -3,7 +3,7 @@ import { OwnerSignIn } from "@/components/owner/owner-sign-in"
 
 export default function OwnerLoginPage() {
   return (
-    <AuthFrame>
+    <AuthFrame owner>
       <OwnerSignIn />
     </AuthFrame>
   )

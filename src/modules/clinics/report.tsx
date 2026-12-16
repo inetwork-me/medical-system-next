@@ -57,7 +57,7 @@ export function ClinicsReportPage() {
   const pct = (n: number) => `\u2066${n}%\u2069`
   const range = dates.dayRange(MONTH_FROM, CLINICS_TODAY).replace(" – ", "–")
   const exportBtn = (
-    <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={exportReport}>
+    <Button variant="outline" size="sm" className="shrink-0" onClick={exportReport}>
       <Icon name="export" size={16} />
       {t("export")}
     </Button>

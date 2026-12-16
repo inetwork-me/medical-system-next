@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation"
 import { IfModule } from "@/lib/modules"
 import { Icon } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { PageContainer } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { DashboardGreeting } from "@/modules/dashboard/greeting"
@@ -35,7 +36,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
       <PageTitle title="" />
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-3">
         <DashboardGreeting />
-        <div className="flex gap-2 *:data-[slot=button]:h-10 *:data-[slot=button]:flex-1 *:data-[slot=button]:px-6 md:*:data-[slot=button]:h-9 md:*:data-[slot=button]:flex-none md:*:data-[slot=button]:px-4">
+        <ButtonGroup className="*:data-[slot=button]:h-10 *:data-[slot=button]:flex-1 *:data-[slot=button]:px-6 md:*:data-[slot=button]:h-9 md:*:data-[slot=button]:flex-none md:*:data-[slot=button]:px-4">
           <DashboardExport />
           <IfModule id="appointments">
             <Button asChild>
@@ -45,7 +46,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
               </Link>
             </Button>
           </IfModule>
-        </div>
+        </ButtonGroup>
       </div>
       <KpiRow />
       <div className="grid gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3">

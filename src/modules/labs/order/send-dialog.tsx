@@ -7,18 +7,22 @@ import { cn } from "@/lib/utils"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
+import { SendToPatient, useDeliver, useSendToPatient, useSendWords } from "@/components/ds/send-to-patient"
+import { reachOf } from "@/lib/patient-reach"
+import { sendEvent, sendNote } from "@/lib/patient-send"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { LAB_NOW } from "../data"
+import { LAB_NOW, type LabOrder } from "../data"
 import { releasedCount, send } from "../machine"
 import { ltrRun } from "../parts"
 import { labCan } from "../roles"
 import { applyStep, useLabOrder, useLabRole } from "../store"
 import { useLabText } from "../text"
 
-type Channel = "app" | "sms" | "email" | "doctor"
+/** The row that stays a switch next to the patient block: the ordering doctor's inbox. */
+type Channel = "doctor"
 type Lang = "both" | "ar" | "en"
 
 function ChannelRow({ label, hint, checked, onCheckedChange, disabled }: { label: string; hint: React.ReactNode; checked: boolean; onCheckedChange: (v: boolean) => void; disabled?: boolean }) {
@@ -35,35 +39,40 @@ function ChannelRow({ label, hint, checked, onCheckedChange, disabled }: { label
 }
 
 /**
- * Overlay · Send results (Report → Send results): channels as switches — patient app, SMS with a secure link to the
- * guardian / patient, email the PDF (off when there's no email), the ordering doctor's inbox — and the report
- * language. Only released results go out. Send swaps to the "results-sent" toast ("App, SMS and the doctor's inbox").
+ * Overlay · Send results (Report → Send results): the "Send to the patient" block (v15.4: SMS · WhatsApp · Email ·
+ * Printed + the Nabdi app; a child's go to the guardian), the ordering doctor's inbox, and the report language. Only
+ * released results go out. Send swaps to the "results-sent" toast built from what was used.
  */
 export function SendDialog({ orderNo, onOpenChange }: { orderNo: string; onOpenChange: (open: boolean) => void }) {
-  const t = useTranslations("labs.send")
-  const { b, ar, doctorName } = useLabText()
-  const role = useLabRole()
   const o = useLabOrder(orderNo)
-  const child = (o?.patient.ageMonths ?? 0) < 18 * 12
-  const [on, setOn] = React.useState<Record<Channel, boolean>>({ app: true, sms: !!o?.patient.contact, email: false, doctor: true })
+  return o ? <SendForm o={o} onOpenChange={onOpenChange} /> : null
+}
+
+function SendForm({ o, onOpenChange }: { o: LabOrder; onOpenChange: (open: boolean) => void }) {
+  const t = useTranslations("labs.send")
+  const { b, doctorName } = useLabText()
+  const role = useLabRole()
+  const [on, setOn] = React.useState<Record<Channel, boolean>>({ doctor: true })
   const [lang, setLang] = React.useState<Lang>("both")
-  if (!o) return null
+  const reach = React.useMemo(() => reachOf(o.patient), [o.patient])
+  const patient = useSendToPatient(reach)
+  const words = useSendWords(reach)
+  const deliverIt = useDeliver()
 
   const released = releasedCount(o) > 0
-  const first = b(o.patient.name).split(" ")[0]
-  const picked = (["app", "sms", "email", "doctor"] as Channel[]).filter((c) => on[c])
-  const canSend = released && picked.length > 0 && labCan(role, "send")
+  const canSend = released && patient.valid && labCan(role, "send")
   const set = (c: Channel) => (v: boolean) => setOn((s) => ({ ...s, [c]: v }))
 
   const confirm = () => {
+    patient.setTried(true)
     if (!canSend) return
-    const step = applyStep(o.no, (x) => send(x, "salma", LAB_NOW))
+    const c = patient.choice
+    const step = applyStep(o.no, (x) => send(x, "salma", LAB_NOW, { event: sendEvent(c, LAB_NOW, "salma"), note: sendNote(c, reach) }))
     if (!step.ok) return
+    deliverIt(c, reach, { no: o.no, where: "lab" })
     onOpenChange(false)
-    const names = picked.filter((c) => c !== "email").map((c) => t(`via.${c as "app"}`))
-    // "App, SMS and the doctor's inbox" — "التطبيق والرسالة وبريد الطبيب".
-    const joined = ar ? names.join(" و") : names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} ${t("via.and")} ${names.at(-1)}`
-    toast.success(t("toast"), { description: joined.charAt(0).toUpperCase() + joined.slice(1) })
+    // "Dr. Ahmed Zaki, SMS and the Nabdi app" — «د. أحمد زكي والرسالة النصية وتطبيق نبضي».
+    toast.success(t("toast"), { description: <bdi>{words.cap(words.join([...(on.doctor ? [doctorName(o.doctorId)] : []), ...words.parts(c)]))}</bdi> })
   }
 
   return (
@@ -91,15 +100,7 @@ export function SendDialog({ orderNo, onOpenChange }: { orderNo: string; onOpenC
           {t("notReleased")}
         </p>
       )}
-      <ChannelRow label={t("app")} hint={child ? t("appGuardian", { name: first }) : t("appPatient", { name: first })} checked={on.app} onCheckedChange={set("app")} />
-      <ChannelRow
-        label={t("sms")}
-        hint={o.patient.contact ? <bdi>{t("smsTo", { phone: ltrRun(o.patient.contact.phone), rel: b(o.patient.contact.relation) })}</bdi> : t("noMobile")}
-        checked={on.sms}
-        onCheckedChange={set("sms")}
-        disabled={!o.patient.contact}
-      />
-      <ChannelRow label={t("email")} hint={o.patient.email ?? t("noEmail")} checked={on.email} onCheckedChange={set("email")} disabled={!o.patient.email} />
+      <SendToPatient state={patient} />
       <ChannelRow label={t("doctor")} hint={doctorName(o.doctorId)} checked={on.doctor} onCheckedChange={set("doctor")} />
       <Field label={t("language")}>
         {(p) => (

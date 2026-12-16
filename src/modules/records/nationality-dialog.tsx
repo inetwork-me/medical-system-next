@@ -73,7 +73,7 @@ export function AddNationalityDialog({
   const [busy, setBusy] = React.useState(false)
 
   const visits = React.useMemo(() => allVisits().filter((v) => v.patient === patient && inPeriod(v, period, branch)), [patient, period, branch])
-  const month = dates.monthName(`${period}-01`)
+  const month = dates.g.monthName(`${period}-01`)
   const last = visits.at(-1)
   const onFile = !!before.idNumber && idNumber === before.idNumber && idType === before.idType
   const yakeenable = idType !== "passport" && idType !== ""
@@ -258,7 +258,7 @@ export function AddIdDialog({
   const [busy, setBusy] = React.useState(false)
   const types = mobile ? ID_TYPES_ADD.filter((x) => x !== "border") : ID_TYPES_ADD
   const visits = React.useMemo(() => allVisits().filter((v) => v.patient === patient && inPeriod(v, period, branch)), [patient, period, branch])
-  const month = dates.monthName(`${period}-01`)
+  const month = dates.g.monthName(`${period}-01`)
   const last = visits.at(-1)
   const clinic = last ? b(CLINICS[last.clinic]).toLocaleLowerCase(locale === "ar" ? "ar" : "en") : ""
   const onlyToday = visits.length === 1 && isToday(visits[0])

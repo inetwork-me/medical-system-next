@@ -4,10 +4,10 @@ import { can, type PermAction } from "@/lib/permissions"
 /**
  * Billing permissions (brief §4):
  * - reception records payments and sends invoices;
- * - billing staff manage claims (submit, fix, ask for pre-auth);
+ * - the billing team manages claims (submit, fix, ask for pre-auth);
  * - the finance manager manages insurers and their agreements (papers, partner and insurer contracts);
- * - HR drafts staff contracts;
- * - only the authorized signatory (CEO / medical director) signs for the center;
+ * - HR drafts staff contracts and publishes the staff templates (v13.4);
+ * - only the authorized signatory (CEO / medical director) signs for the center — every contract;
  * - doctors see nothing here except their own contract.
  * "lead" is the demo role: every permission. Signing also needs the signed-in user to be an authorized signatory and
  * the next signer (session.ts) — the role alone never signs for someone else.
@@ -33,7 +33,7 @@ export type BillAction =
   | "creditNote"
   /** Approve refunds over the limit (finance manager). */
   | "approveRefund"
-  /** New invoice by hand (billing staff and the finance manager). */
+  /** New invoice by hand (the billing team and the finance manager). */
   | "newInvoice"
 
 const MATRIX: Record<Exclude<BillRole, "lead">, BillAction[]> = {
@@ -70,15 +70,17 @@ export function billCan(role: BillRole, action: BillAction): boolean {
   return MATRIX[role].includes(action)
 }
 
+const BILL_TABS = ["overview", "invoices", "claims", "insurers", "contracts"]
+
 /** Which module tabs a role sees. Doctors only reach Contracts (their own); HR works in Contracts only. */
 export function roleTabs(role: BillRole): string[] {
   if (role === "doctor" || role === "hr") return ["contracts"]
-  return ["overview", "invoices", "claims", "insurers", "contracts"]
+  return BILL_ROLES.includes(role) ? BILL_TABS : []
 }
 
-/** Can this role draft a contract of that kind? (HR → staff, finance → partners and insurers) */
+/** Can this role draft a contract of that kind? (HR → staff, the finance manager → partners and insurers) */
 export const canDraft = (role: BillRole, kind: ContractKind) =>
   billCan(role, kind === "staff" ? "draftStaff" : kind === "partner" ? "draftPartner" : "draftInsurer")
 
-/** The doctor's own contract is the one whose party points at their Doctors key. Demo doctor: Dr. Lama Al-Saud. */
+/** The doctor's own contract is the one whose party points at their roster key. Demo doctor: Dr. Lama Al-Saud. */
 export const DEMO_DOCTOR_KEY = "saud"

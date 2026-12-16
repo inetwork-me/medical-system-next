@@ -11,7 +11,10 @@ import { isTabEnabled } from "@/lib/modules"
 import { ActionMenu } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
+import { SendToPatientDialog, useSendWords } from "@/components/ds/send-to-patient"
 import { toast } from "@/components/ds/toast"
+import { reachOf } from "@/lib/patient-reach"
+import { sendEvent, sendNote, type SendChoice } from "@/lib/patient-send"
 import { PageContainer, PageHeader } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
@@ -27,6 +30,8 @@ import { billCan } from "./roles"
 import { canCollect, creditedLines, invoiceStatus, lineTotal, lineVat, lineNet, sendInvoice, totals } from "./rules"
 import { getInvoice, saveInvoice, useBillRole, useClaim, useInvoice } from "./store"
 import { useBillText } from "./text"
+import { AskDiscountDialog, CancelPaymentDialog, ReprintDialog, useInvoiceRequests } from "./requests"
+import { statementHref } from "./statement"
 
 const timeOf = (iso: string) => iso.slice(11, 16)
 /** "15%" as a Latin run, so it never reads "%15" inside Arabic. */
@@ -64,7 +69,7 @@ function SumRow({ label, value, tone, last }: { label: string; value: string; to
 export function InvoicePaper({ inv, className }: { inv: Invoice; className?: string }) {
   const t = useTranslations("billing.invoice")
   const tm = useTranslations("billing")
-  const { b, patient, payerName, insurerShort, doctorName, date } = useBillText()
+  const { b, patient, payerName, insurerShort, doctorName, date, docDate } = useBillText()
   const dates = useDates()
   const money = useMoney()
   const p = patient(inv.patient)
@@ -121,7 +126,8 @@ export function InvoicePaper({ inv, className }: { inv: Invoice; className?: str
               <bdi>
                 {t("issued", {
                   no: ltrRun(inv.no),
-                  date: date(inv.issuedAt),
+                  // A tax invoice is a document: the main date (Hijri by default) and the Gregorian date after it (v13.5).
+                  date: docDate(inv.issuedAt),
                   time: timeOf(inv.issuedAt),
                 })}
               </bdi>
@@ -234,7 +240,8 @@ export function InvoicePaper({ inv, className }: { inv: Invoice; className?: str
             <bdi>
               {z.status === "reported" || z.status === "cleared"
                 ? t(`footer.${z.status}`, {
-                    date: date(z.reportedAt ?? inv.issuedAt),
+                    // ZATCA reporting stays Gregorian whatever the main calendar.
+                    date: `${dates.g.dayMonth(z.reportedAt ?? inv.issuedAt)} ${dates.g.year(z.reportedAt ?? inv.issuedAt)}`,
                     time: timeOf(z.reportedAt ?? inv.issuedAt),
                     uuid: ltrRun(uuid),
                   })
@@ -259,9 +266,9 @@ export function InvoicePaper({ inv, className }: { inv: Invoice; className?: str
 
 /* ------------------------------------------------------------------ side column */
 
-function Card({ title, description, children }: { title: string; description?: React.ReactNode; children: React.ReactNode }) {
+function Card({ title, description, children, flow }: { title: string; description?: React.ReactNode; children: React.ReactNode; flow?: string }) {
   return (
-    <section className="flex flex-col gap-4 rounded-xl border bg-card p-5">
+    <section data-flow={flow} className="flex flex-col gap-4 rounded-xl border bg-card p-5">
       <header className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold text-foreground">{title}</h2>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
@@ -286,6 +293,7 @@ function useEventText() {
         method: tm(`methodIn.${e.paid.method}`),
         name: b(e.paid.byName),
       })
+    if (e.sent?.note) return t("sentVia", { line: b(e.sent.note) })
     if (e.sent) return t("sent", { who: tw(e.sent.to) })
     if (e.credited) return t("credited", { cn: ltrRun(e.credited.cn), amount: money(e.credited.total), name: b(e.credited.byName) })
     return ""
@@ -296,7 +304,8 @@ function useEventText() {
  * Widget / Bill Invoice Side: Patient payment (co-pay rule, patient pays / paid / balance, Record payment),
  * Insurance claim (no., amount + sent time, status, Open claims — off with the Claims tab), History.
  */
-export function InvoiceSide({ inv, onRecord }: { inv: Invoice; onRecord?: () => void }) {
+export type InvoiceRequestKind = "discount" | "reprint" | "cancel"
+export function InvoiceSide({ inv, onRecord, onRequest }: { inv: Invoice; onRecord?: () => void; onRequest?: (k: InvoiceRequestKind) => void }) {
   const t = useTranslations("billing.invoice")
   const { insurerShort } = useBillText()
   const dates = useDates()
@@ -305,6 +314,9 @@ export function InvoiceSide({ inv, onRecord }: { inv: Invoice; onRecord?: () => 
   const claim = useClaim(inv.claimNo ?? "")
   const eventText = useEventText()
   const tt = totals(inv)
+  const tr = useTranslations("billing.req")
+  // v12.1: approved discounts and cancelled payments change what's shown; waiting ones only show as a note.
+  const rq = useInvoiceRequests(inv)
   const events = [...inv.events].sort((a, z) => a.at.localeCompare(z.at))
   const sameDay = (iso: string) => iso.slice(0, 10) === inv.issuedAt.slice(0, 10)
   const claimsOn = isTabEnabled("billing", "claims")
@@ -312,6 +324,7 @@ export function InvoiceSide({ inv, onRecord }: { inv: Invoice; onRecord?: () => 
   return (
     <div className="flex flex-col gap-4">
       <Card
+        flow="bl-inv-pay"
         title={t("pay.title")}
         description={
           inv.payer === "cash"
@@ -321,12 +334,23 @@ export function InvoiceSide({ inv, onRecord }: { inv: Invoice; onRecord?: () => 
               : t("pay.copay", { pct: pctRun(inv.copay.pct), insurer: insurerShort(inv.payer), cls: ltrRun(inv.class ?? "—") })
         }
       >
-        <div className="flex flex-col">
+        <div data-flow="bl-inv-paid" className="flex flex-col">
           <SumRow label={t("pay.patientPays")} value={money(tt.net.patient)} />
-          <SumRow label={t("pay.paid")} value={money(tt.paid)} tone="success" />
+          {rq.discountApproved > 0 && <SumRow label={tr("discountRow")} value={`−${money(rq.discountApproved)}`} tone="success" />}
+          <SumRow label={t("pay.paid")} value={money(rq.paid)} tone="success" />
           {tt.refunded > 0 && <SumRow label={t("pay.refunded")} value={money(tt.refunded)} />}
-          <SumRow label={t("pay.balance")} value={money(tt.balance)} tone={tt.balance > 0 ? "destructive" : undefined} last />
+          <SumRow label={t("pay.balance")} value={money(rq.balance)} tone={rq.balance > 0 ? "destructive" : undefined} last />
         </div>
+        {rq.discountWaiting && (
+          <p className="rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning-soft-foreground">
+            <bdi>{tr("discountWaiting", { id: ltrRun(rq.discountWaiting.id), amount: money(Math.abs(rq.discountWaiting.amount ?? 0)) })}</bdi>
+          </p>
+        )}
+        {rq.cancelWaiting.size > 0 && (
+          <p className="rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning-soft-foreground">
+            <bdi>{tr("cancelWaiting", { id: ltrRun([...rq.cancelWaiting][0]) })}</bdi>
+          </p>
+        )}
         {(inv.credits ?? []).map((c) => (
           <Button key={c.cn} variant="outline" size="sm" className="w-full" asChild>
             <Link href={creditNoteHref(c.cn)}>
@@ -336,10 +360,36 @@ export function InvoiceSide({ inv, onRecord }: { inv: Invoice; onRecord?: () => 
           </Button>
         ))}
         {onRecord && canCollect(inv) && billCan(role, "collect") && (
-          <Button className="w-full" onClick={onRecord}>
+          <Button data-flow="bl-inv-record" className="w-full" onClick={onRecord}>
             <Icon name="wallet-money" size={24} />
             {t("record")}
           </Button>
+        )}
+        {onRequest && (
+          <div className="flex flex-col gap-2">
+            {billCan(role, "collect") && (
+              <>
+                <Button variant="outline" className="w-full" onClick={() => onRequest("discount")} disabled={!!rq.discountWaiting || rq.patientPays <= 0}>
+                  <Icon name="receipt-discount" size={18} />
+                  {tr("askDiscount")}
+                </Button>
+                <Button variant="outline" className="w-full" onClick={() => onRequest("reprint")} disabled={!inv.payments.length}>
+                  <Icon name="printer" size={18} />
+                  {tr("reprintReceipt")}
+                </Button>
+                <Button variant="outline" className="w-full" onClick={() => onRequest("cancel")} disabled={!inv.payments.some((_, i) => !rq.cancelledReceipts.has(rq.receipts[i]) && !rq.cancelWaiting.has(rq.receipts[i]))}>
+                  <Icon name="receipt-minus" size={18} />
+                  {tr("cancelPayment")}
+                </Button>
+              </>
+            )}
+            <Button variant="outline" className="w-full" asChild>
+              <Link href={statementHref(inv.patient)}>
+                <Icon name="receipt-text" size={18} />
+                {tr("statement")}
+              </Link>
+            </Button>
+          </div>
         )}
       </Card>
 
@@ -372,7 +422,7 @@ export function InvoiceSide({ inv, onRecord }: { inv: Invoice; onRecord?: () => 
       )}
 
       {events.length > 0 && (
-        <Card title={t("history.title")}>
+        <Card title={t("history.title")} flow="bl-inv-history">
           <ol className="flex flex-col gap-4">
             {events.map((e, i) => (
               <li key={i} className="flex gap-2.5 text-xs">
@@ -389,19 +439,36 @@ export function InvoiceSide({ inv, onRecord }: { inv: Invoice; onRecord?: () => 
 
 /* ------------------------------------------------------------------ page */
 
-/** Send to patient (toast-only): SMS + email to the guardian for children, else the patient; logged in History. */
-function useSendInvoice() {
-  const t = useTranslations("billing.invoice")
-  const { patient } = useBillText()
-  return (no: string) => {
-    const inv = getInvoice(no)
-    if (!inv) return
-    const to = patient(inv.patient).guardian ? "guardian" : "patient"
-    saveInvoice(sendInvoice(inv, to, BILL_NOW))
-    toast.success(t("sentToast"), {
-      description: t(to === "guardian" ? "sentGuardian" : "sentPatient"),
-    })
+/**
+ * Overlay · Send invoice (v15.4): the Summary (Patient pays / Paid / Balance) and the Send to the patient block —
+ * Email first when there's one on file, else WhatsApp → SMS → Printed; a child's go to the guardian. Logged in History
+ * with the channel used; the toast says what went where ("Email to the father · password by SMS · Nabdi app").
+ */
+function SendInvoiceDialog({ inv, onOpenChange }: { inv: Invoice; onOpenChange: (open: boolean) => void }) {
+  const t = useTranslations("send.invoice")
+  const tp = useTranslations("billing.invoice.pay")
+  const { b, patient } = useBillText()
+  const money = useMoney()
+  const pt = patient(inv.patient)
+  const reach = React.useMemo(() => reachOf(pt), [pt])
+  const words = useSendWords(reach)
+  const tt = totals(inv)
+  const rq = useInvoiceRequests(inv)
+  const sent = (c: SendChoice) => {
+    const cur = getInvoice(inv.no)
+    if (!cur) return
+    saveInvoice(sendInvoice(cur, reach.child ? "guardian" : "patient", BILL_NOW, { event: sendEvent(c, BILL_NOW, "reception"), note: sendNote(c, reach) }))
+    toast.success(t("toast"), { description: <bdi>{words.line(c)}</bdi> })
   }
+  return (
+    <SendToPatientDialog title={t("title")} description={<bdi>{`${ltrRun(inv.no)} · ${b(pt.name)}`}</bdi>} reach={reach} doc="invoice" no={inv.no} where="billing" prefer="email" width="sm:max-w-140" onSent={sent} onOpenChange={onOpenChange} flow="bl-send">
+      <div data-flow="bl-send-summary" className="flex flex-col rounded-lg border px-3">
+        <SumRow label={tp("patientPays")} value={money(tt.net.patient)} />
+        <SumRow label={tp("paid")} value={money(rq.paid)} tone="success" />
+        <SumRow label={tp("balance")} value={money(rq.balance)} tone={rq.balance > 0 ? "destructive" : undefined} last />
+      </div>
+    </SendToPatientDialog>
+  )
 }
 
 function MobileBar({ inv, onCredit }: { inv: Invoice; onCredit?: () => void }) {
@@ -449,9 +516,10 @@ export function InvoicePage() {
   const { b, patient } = useBillText()
   const role = useBillRole()
   const inv = useInvoice(useSearchParams().get("no") ?? "")
-  const send = useSendInvoice()
+  const [sending, setSending] = React.useState(false)
   const [paying, setPaying] = React.useState(false)
   const [crediting, setCrediting] = React.useState(false)
+  const [request, setRequest] = React.useState<InvoiceRequestKind | null>(null)
 
   if (!inv) {
     return (
@@ -494,20 +562,21 @@ export function InvoicePage() {
         <PageHeader
           actions={
             <>
+              {/* Phones: Credit note sits in the ⋯ menu (MobileBar), so the three actions never run off the screen in Arabic. */}
               {credit && (
-                <Button variant="outline" onClick={() => setCrediting(true)}>
+                <Button variant="outline" className="max-md:hidden" onClick={() => setCrediting(true)}>
                   <Icon name="receipt-minus" size={24} />
                   {t("creditNote")}
                 </Button>
               )}
               {billCan(role, "sendInvoice") && (
-                <Button variant="outline" onClick={() => send(inv.no)}>
+                <Button data-flow="bl-inv-send" variant="outline" onClick={() => setSending(true)}>
                   <Icon name="send-2" size={24} />
                   {t("send")}
                 </Button>
               )}
               {collect && (
-                <Button onClick={() => setPaying(true)}>
+                <Button data-flow="bl-inv-record" onClick={() => setPaying(true)}>
                   <Icon name="wallet-money" size={24} />
                   {t("record")}
                 </Button>
@@ -517,11 +586,15 @@ export function InvoicePage() {
         />
         <div className="grid gap-4 @[68rem]/ip:grid-cols-[minmax(0,1fr)_360px] @[68rem]/ip:items-start @[68rem]/ip:gap-6">
           <InvoicePaper inv={inv} />
-          <InvoiceSide inv={inv} onRecord={() => setPaying(true)} />
+          <InvoiceSide inv={inv} onRecord={() => setPaying(true)} onRequest={setRequest} />
         </div>
       </PageContainer>
+      {sending && <SendInvoiceDialog inv={inv} onOpenChange={setSending} />}
       {paying && <RecordPaymentDialog invoiceNo={inv.no} onOpenChange={setPaying} />}
       {crediting && <CreditNoteDialog invoiceNo={inv.no} onOpenChange={setCrediting} />}
+      {request === "discount" && <AskDiscountDialog inv={inv} onOpenChange={() => setRequest(null)} />}
+      {request === "reprint" && <ReprintDialog inv={inv} onOpenChange={() => setRequest(null)} />}
+      {request === "cancel" && <CancelPaymentDialog inv={inv} onOpenChange={() => setRequest(null)} />}
     </>
   )
 }

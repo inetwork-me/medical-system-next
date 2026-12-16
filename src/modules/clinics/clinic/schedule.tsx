@@ -20,6 +20,8 @@ import { RadioGroup } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { shiftRange } from "../booking"
+import { showNabdiSwitch } from "@/lib/integrations/nabdi"
+import { nabdiSwitched } from "../nabdi"
 import { WEEKDAYS, type BookingRules, type Closure, type Weekday } from "../data"
 import { SwitchCard } from "../parts"
 import { useClinicText } from "../text"
@@ -59,12 +61,11 @@ export function ClinicSchedule() {
         </div>
       ) : (
         <div className="@container/sc">
-          <div className="grid grid-cols-1 gap-4 @xl/sc:grid-cols-2 @5xl/sc:grid-cols-[minmax(0,1fr)_22.5rem] @5xl/sc:items-start @5xl/sc:gap-6">
+          {/* Wide: Opening hours and Booking rules share the first row (equal height), Closures sits under Booking rules. */}
+          <div className="grid grid-cols-1 gap-4 @xl/sc:grid-cols-2 @5xl/sc:grid-cols-[minmax(0,1fr)_22.5rem] @5xl/sc:gap-6">
             <Hours src={src} className="@xl/sc:col-span-2 @5xl/sc:col-span-1" />
-            <div className="contents @5xl/sc:flex @5xl/sc:flex-col @5xl/sc:gap-6">
-              <Rules src={src} className="@xl/sc:self-start @5xl/sc:self-stretch" />
-              <Closures src={src} className="@xl/sc:self-start @5xl/sc:self-stretch" />
-            </div>
+            <Rules src={src} />
+            <Closures src={src} className="@5xl/sc:col-start-2 @5xl/sc:self-start" />
           </div>
         </div>
       )}
@@ -102,7 +103,7 @@ function Hours({ src, className }: { src: ScheduleSource; className?: string }) 
       description={t("text")}
       className={cn("gap-2 p-4 md:p-5", className)}
       action={
-        <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => void copyAll()} disabled={!edit}>
+        <Button variant="outline" size="sm" className="shrink-0" onClick={() => void copyAll()} disabled={!edit}>
           <Icon name="copy" size={16} />
           {t("copy")}
         </Button>
@@ -204,7 +205,7 @@ function AddShift({ shifts, onAdd }: { shifts: string[]; onAdd: (s: string) => v
       }}
     >
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="sm">
+        <Button variant="outline" size="sm">
           <Icon name="add" size={16} />
           {t("addShift")}
         </Button>
@@ -236,6 +237,7 @@ function Rules({ src, className }: { src: ScheduleSource; className?: string }) 
   const set = async (patch: Partial<BookingRules>) => {
     if (!(await src.setRules(patch))) failed(() => void set(patch))
   }
+  const c = useCurrentClinic()
   const r = src.rules
   const pick = (label: string, value: number, options: number[], text: (n: number) => string, key: keyof BookingRules) => (
     <Field label={label}>
@@ -263,6 +265,20 @@ function Rules({ src, className }: { src: ScheduleSource; className?: string }) 
       </div>
       {pick(t("ahead"), r.maxDaysAhead, AHEAD, (n) => t("aheadValue", { n }), "maxDaysAhead")}
       <SwitchCard label={t("online")} hint={src.live ? `${t("onlineText")} · ${ta("thirdParty")}` : t("onlineText")} checked={r.online} onCheckedChange={(v) => void set({ online: v })} disabled={!src.canEdit} />
+      {showNabdiSwitch() && (
+        // v15.2: only a clinic with a Nabdi specialty can be listed on Nabdi (Orthopedics: off and disabled, with the hint).
+        // On the real session the switch stays visible and switched off: Nabdi is a third-party service, not connected yet (D107).
+        <SwitchCard
+          label={t("nabdi")}
+          hint={src.live ? `${t("nabdiText")} · ${ta("thirdParty")}` : c.specialtyCode ? t("nabdiText") : t("nabdiNeedsSpecialty")}
+          checked={!src.live && r.nabdi && !!c.specialtyCode}
+          disabled={src.live || !c.specialtyCode || !src.canEdit}
+          onCheckedChange={(v) => {
+            void set({ nabdi: v })
+            nabdiSwitched({ kind: "clinic", id: c.key }, c.name, v, c.specialtyCode)
+          }}
+        />
+      )}
       <SwitchCard
         label={t("walkIns")}
         hint={r.walkIns ? t("walkInsText", { n: r.walkInsPerHour }) : t("walkInsOff")}

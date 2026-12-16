@@ -43,7 +43,7 @@ function useListPdf() {
   const locale = ar ? "ar" : "en"
   const ts = useTranslations("billing.status.invoice")
   return async (rows: Invoice[]) => {
-    const month = dates.monthLong(BILL_TODAY)
+    const month = dates.g.monthLong(BILL_TODAY)
     const name = `Invoices-${BILL_TODAY.slice(0, 7)}.pdf`
     const blocks: PdfBlock[] = [
       { kind: "brand", title: b(CENTER.name), subtitle: t("invoice.seller", { vat: CENTER.vatNo, cr: CENTER.cr, city: b(CENTER.city) }) },
@@ -101,7 +101,7 @@ export function InvoicesList({ onCollect }: { onCollect: (no: string) => void })
   // Without a search the totals include the rest of the month; a search only looks through the loaded invoices.
   const total = q ? rows.length : c[filter]
   const pending = invoices.filter((x) => !zatcaConfirmed(x)).length
-  const month = dates.monthLong(BILL_TODAY).replace(/\s*\d{4}$/, "")
+  const month = dates.g.monthLong(BILL_TODAY).replace(/\s*\d{4}$/, "")
   const label = (f: InvoiceFilter) => t(`filter.${f}`, { n: c[f] })
 
   return (
@@ -113,7 +113,7 @@ export function InvoicesList({ onCollect }: { onCollect: (no: string) => void })
           </h2>
           <p className="text-xs text-muted-foreground">{pending ? t("subtitlePending", { month, n: pending }) : t("subtitle", { month })}</p>
         </div>
-        <Button variant="ghost" size="sm" onClick={() => void pdf(rows)}>
+        <Button variant="outline" size="sm" onClick={() => void pdf(rows)}>
           <Icon name="document-download" size={24} />
           {t("downloadAll")}
         </Button>
@@ -232,7 +232,7 @@ function RowAction({ inv, onCollect, size = "sm" }: { inv: Invoice; onCollect: (
 
 function InvoicesTable({ rows, onCollect }: { rows: Invoice[]; onCollect: (no: string) => void }) {
   const t = useTranslations("billing.invoices")
-  const { payerName } = useBillText()
+  const { payerName, visitOf } = useBillText()
   const money = useMoney()
   const dates = useDates()
   const th = "h-10 px-1.5 text-start text-xs font-normal text-muted-foreground first:ps-4 last:pe-4"
@@ -241,20 +241,20 @@ function InvoicesTable({ rows, onCollect }: { rows: Invoice[]; onCollect: (no: s
     <div className="hidden overflow-hidden rounded-lg border @4xl/inv:block">
       <table className="w-full table-fixed border-collapse text-sm">
         <colgroup>
-          <col className="w-[160px]" />
+          <col className="w-[148px]" />
           <col />
-          <col className="w-[162px]" />
-          <col className="w-[116px]" />
-          <col className="w-[116px]" />
-          <col className="w-[152px]" />
-          <col className="w-[112px]" />
+          <col className="w-[22%]" />
+          <col className="w-[124px]" />
+          <col className="w-[128px]" />
+          <col className="w-[140px]" />
+          <col className="w-[100px]" />
         </colgroup>
         <thead className="bg-muted">
           <tr>
             <th className={th}>{t("col.invoice")}</th>
             <th className={th}>{t("col.patient")}</th>
+            <th className={th}>{t("col.doctor")}</th>
             <th className={th}>{t("col.payer")}</th>
-            <th className={th}>{t("col.total")}</th>
             <th className={th}>{t("col.patientPays")}</th>
             <th className={th}>{t("col.status")}</th>
             <th className={th}>
@@ -265,10 +265,12 @@ function InvoicesTable({ rows, onCollect }: { rows: Invoice[]; onCollect: (no: s
         <tbody>
           {rows.map((x) => {
             const tt = totals(x)
+            const v = visitOf(x)
             return (
               <tr key={x.no} className="border-t">
                 <td className={td}>
                   <Link
+                    data-flow="bl-inv-open"
                     href={invoiceHref(x.no)}
                     className="flex flex-col gap-0.5 rounded-sm text-xs outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   >
@@ -279,9 +281,19 @@ function InvoicesTable({ rows, onCollect }: { rows: Invoice[]; onCollect: (no: s
                 <td className={td}>
                   <PatientCell inv={x} />
                 </td>
+                <td className={td}>
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <span className="truncate text-sm text-foreground">{v.doctor}</span>
+                    <span className="truncate text-xs text-muted-foreground">{v.service}</span>
+                  </div>
+                </td>
                 <td className={cn(td, "truncate text-muted-foreground")}>{payerName(x)}</td>
-                <td className={cn(td, "whitespace-nowrap tabular-nums")}>{money(tt.total)}</td>
-                <td className={cn(td, "whitespace-nowrap tabular-nums")}>{money(tt.patientShare)}</td>
+                <td className={td}>
+                  <div className="flex min-w-0 flex-col gap-0.5 tabular-nums">
+                    <span className="truncate text-sm text-foreground">{money(tt.patientShare)}</span>
+                    <span className="truncate text-xs text-muted-foreground">{t("ofTotal", { amount: money(tt.total) })}</span>
+                  </div>
+                </td>
                 <td className={td}>
                   <div className="flex flex-col items-start gap-[3px]">
                     <InvoiceStatusBadge status={invoiceStatus(x)} />
@@ -304,7 +316,7 @@ function InvoicesTable({ rows, onCollect }: { rows: Invoice[]; onCollect: (no: s
 
 function InvoiceCards({ rows }: { rows: Invoice[] }) {
   const t = useTranslations("billing.invoices")
-  const { b, patient, payerName } = useBillText()
+  const { b, patient, payerName, visitOf } = useBillText()
   const money = useMoney()
   return (
     <ul className="flex flex-col @4xl/inv:hidden">
@@ -313,6 +325,7 @@ function InvoiceCards({ rows }: { rows: Invoice[] }) {
         return (
           <li key={x.no} className="border-b last:border-b-0">
             <Link
+              data-flow="bl-inv-open"
               href={invoiceHref(x.no)}
               aria-label={t("open", { no: x.no })}
               className="flex items-center gap-2.5 rounded-sm py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -320,7 +333,7 @@ function InvoiceCards({ rows }: { rows: Invoice[] }) {
               <InitialsAvatar initials={p.initials} className="self-start" />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="truncate text-sm text-foreground">{b(p.name)}</span>
-                <span className="truncate text-xs text-muted-foreground">{t("sub", { no: `⁦${x.no}⁩`, payer: payerName(x) })}</span>
+                <span className="truncate text-xs text-muted-foreground">{t("subDoctor", { no: `⁦${x.no}⁩`, payer: payerName(x), doctor: visitOf(x).doctor })}</span>
                 <span className="flex flex-wrap items-center gap-1.5">
                   <InvoiceStatusBadge status={invoiceStatus(x)} />
                   <span className="text-xs text-muted-foreground tabular-nums">{t("patientPays", { amount: money(totals(x).patientShare) })}</span>

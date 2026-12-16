@@ -45,7 +45,7 @@ function NewReportButton() {
   const t = useTranslations("reports.actions")
   if (!repCan(useRepRole(), "build")) return null
   return (
-    <Button asChild>
+    <Button asChild data-flow="rp-new-report">
       <Link href={builderHref()}>
         <Icon name="add" size={18} />
         {t("newReport")}
@@ -156,7 +156,7 @@ export function SchedulesTab() {
       tab="schedules"
       actions={
         repCan(useRepRole(), "schedule") && (
-          <Button onClick={() => setOpen(true)}>
+          <Button data-flow="rp-new-schedule" onClick={() => setOpen(true)}>
             <Icon name="add" size={18} />
             {t("newSchedule")}
           </Button>

@@ -1,0 +1,87 @@
+{
+  "label": "Send to the patient by",
+  "channel": {
+    "sms": "SMS",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "printed": "Printed"
+  },
+  "expires": "Link expires",
+  "after": {
+    "1": "After 24 hours",
+    "3": "After 3 days",
+    "7": "After 7 days",
+    "30": "After 30 days"
+  },
+  "sendTo": "Send to",
+  "copies": "Copies",
+  "copiesN": "{n, plural, one {1 copy} other {# copies}}",
+  "handOver": "Hand over to",
+  "handOverOpt": {
+    "either": "Patient or guardian · with ID",
+    "guardian": "Guardian only · with ID",
+    "patient": "Patient only · with ID"
+  },
+  "passwordSms": "Send the password by SMS on its own",
+  "app": "Also show it in the Nabdi app",
+  "appGuardian": "{name}'s file · guardian account",
+  "appPatient": "{name}'s account",
+  "noApp": "Not on the Nabdi app yet",
+  "unavailable": {
+    "noMobile": "No mobile on file",
+    "noWhatsapp": "No WhatsApp on this number",
+    "noConsent": "No consent for WhatsApp messages",
+    "noEmail": "No email on file"
+  },
+  "phoneError": "Enter a Saudi mobile, e.g. +966 55 218 4410",
+  "emailError": "Enter a valid email",
+  "notice": {
+    "sms": "The SMS only has a secure link that opens with {name}'s date of birth. Results never go in the text. Opening the link is logged.",
+    "whatsapp": "Goes as an approved WhatsApp template with a secure link · results never go in the chat. If WhatsApp fails, it goes by SMS.",
+    "email": "The PDF is behind a secure link with a password. Every page carries the {doc} number. Opening the link is logged.",
+    "printed": "Prints with a watermark and the {doc} number. Whoever collects it signs at the desk."
+  },
+  "doc": {
+    "request": "request",
+    "invoice": "invoice"
+  },
+  "via": {
+    "sms": "SMS",
+    "whatsapp": "WhatsApp",
+    "email": "email",
+    "printed": "a printed copy",
+    "app": "the Nabdi app",
+    "and": "and"
+  },
+  "line": {
+    "sms": "SMS to the {rel}",
+    "whatsapp": "WhatsApp to the {rel}",
+    "email": "Email to the {rel}",
+    "printed": "Printed · handed over at the desk",
+    "password": "password by SMS",
+    "app": "Nabdi app"
+  },
+  "fallback": "WhatsApp didn't go through",
+  "fallbackText": "Sent by SMS to {phone} instead",
+  "failed": "The message didn't go through",
+  "failedText": "{phone} can't be reached. Print it or call the patient.",
+  "cancel": "Cancel",
+  "confirm": "Send",
+  "invoice": {
+    "title": "Send invoice",
+    "pays": "Patient pays",
+    "paid": "Paid",
+    "balance": "Balance",
+    "toast": "Invoice sent"
+  },
+  "program": {
+    "title": "Send the home program",
+    "toast": "Home program sent"
+  },
+  "food": {
+    "title": "Send the food plan",
+    "toast": "Food plan sent"
+  },
+  "sentBy": "sent by {list}",
+  "sentByPrinted": "{app, select, true {printed and sent to the Nabdi app} other {printed and handed over}}"
+}

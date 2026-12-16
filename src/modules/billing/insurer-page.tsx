@@ -219,7 +219,7 @@ export function InsurerTerms({ ins, onUpload }: { ins: Insurer; onUpload?: () =>
         description={t("papers.text", { n: ins.documents.length })}
         action={
           onUpload && billCan(role, "upload") ? (
-            <Button variant="ghost" size="sm" onClick={onUpload}>
+            <Button variant="outline" size="sm" onClick={onUpload}>
               <Icon name="document-upload" size={24} />
               {t("papers.upload")}
             </Button>

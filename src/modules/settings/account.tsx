@@ -301,7 +301,7 @@ function AccountBody({ source, lang }: { source: AccountSource; lang: "en" | "ar
           ))}
         </ul>
         {devices.length > 1 && (
-          <Button variant="ghost" className="w-fit" onClick={signOutOthers}>
+          <Button variant="outline" className="w-fit" onClick={signOutOthers}>
             {t("account.signOutOthers")}
           </Button>
         )}

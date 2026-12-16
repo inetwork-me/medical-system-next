@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils"
 import { pdfDocument } from "@/lib/export/pdf"
 import { saveBlob } from "@/lib/export/files"
 import { org } from "@/lib/org"
+import { tenant, tenantName } from "@/lib/tenant"
+import { NabdiLogo } from "@/components/brand/nabdi-logo"
 import { Field } from "@/components/ds/field"
 import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { Icon } from "@/components/ds/icon"
@@ -246,7 +248,44 @@ function PlanBody({
           </ul>
         )}
       </SetCard>
+      <AboutNabdi live={live} branches={branches.used} notYet={notYet.unavailable} />
     </>
+  )
+}
+
+/** "15.3.0" → "15.3": the version as the product names it. */
+const VERSION = (process.env.NEXT_PUBLIC_APP_VERSION ?? "").split(".").slice(0, 2).join(".")
+
+/**
+ * v15.3 · About Nabdi (under Payment and invoices, same card and rows): Nabdi owns and runs the system, the tenant holds a
+ * licence. Product, version (package.json), licensed to, licence id, support (nabdiapp.com opens in a new tab); muted footer.
+ */
+function AboutNabdi({ live, branches, notYet }: { live: boolean; branches: number; notYet: string }) {
+  const { t, l, locale } = useUserText()
+  const ten = tenant()
+  const name = tenantName(ten, locale)
+  return (
+    <SetCard title={t("plan.about")} sub={t("plan.aboutSub", { tenant: name })} end={<NabdiLogo height={24} locale={locale} className="mt-0.5" />}>
+      <KvRows
+        rows={[
+          [t("plan.product"), t("plan.productValue")],
+          [t("plan.version"), t("plan.versionValue", { v: l(VERSION) })],
+          [t("plan.licensed"), t("plan.licensedValue", { tenant: name, n: live ? branches : ten.branches })],
+          // D98: the licence id is not on the API yet; a real session says so instead of showing the sample id.
+          [t("plan.licenceId"), live ? notYet : l(ten.licenceId)],
+          [
+            t("plan.support"),
+            <>
+              {t("plan.supportValue")} ·{" "}
+              <a href="https://nabdiapp.com" target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-4 hover:underline">
+                nabdiapp.com
+              </a>
+            </>,
+          ],
+        ]}
+      />
+      <p className="text-xs text-muted-foreground">{t("plan.copyright", { tenant: name })}</p>
+    </SetCard>
   )
 }
 

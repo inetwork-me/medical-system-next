@@ -4,7 +4,8 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
-import { isModuleEnabled } from "@/lib/modules"
+import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
+import { contractHref } from "@/modules/billing/href"
 import { pdfDocument } from "@/lib/export/pdf"
 import { saveBlob } from "@/lib/export/files"
 import { Icon, type IconName } from "@/components/ds/icon"
@@ -43,13 +44,14 @@ export function useMailText() {
 export const patientLinkOf = (t: Pick<Thread, "links">) => t.links.find((l) => l.kind === "patient" && l.patient)
 export const recordsPatient = (key?: string) => (key ? (PATIENTS as unknown as Record<string, { patientId?: string; name: { en: string; ar: string }; mrn: string; sex: "m" | "f" }>)[key] : undefined)
 
-/** Where a linked record opens (patient page, Records visit) — only when its module is on. */
+/** Where a linked record opens (patient page, Records visit, Billing contract) — only when its module (and tab) is on. */
 export function linkHref(l: RecordLink): string | undefined {
   if (l.kind === "patient") {
     const p = recordsPatient(l.patient)
     return p?.patientId && isModuleEnabled("patients") ? patientHref(p.patientId) : undefined
   }
   if (l.kind === "visit") return isModuleEnabled("records") ? visitHref(l.ref) : undefined
+  if (l.kind === "contract") return isModuleEnabled("billing") && isTabEnabled("billing", "contracts") ? contractHref(l.ref) : undefined
   return undefined
 }
 

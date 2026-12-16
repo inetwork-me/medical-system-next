@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { dateFormatter } from "@/i18n/dates"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { DatePicker } from "@/components/ds/pickers"
@@ -417,7 +418,7 @@ export function NewSharedDialog({ onOpenChange }: { onOpenChange: (open: boolean
         </Button>
       }
       primary={
-        <Button onClick={create} disabled={busy}>
+        <Button data-flow="ms-ns-create" onClick={create} disabled={busy}>
           {busy ? t("newShared.creating") : t("actions.create")}
         </Button>
       }
@@ -425,15 +426,15 @@ export function NewSharedDialog({ onOpenChange }: { onOpenChange: (open: boolean
       {tried && invalid && <Note tone="destructive">{t("newShared.errors.strip")}</Note>}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("newShared.address")} required helper={l(`@${ORG_DOMAIN}`)} error={tried ? errors.address : undefined}>
-          <Input dir="ltr" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="claims.jeddah" />
+          <Input data-flow="ms-ns-address" dir="ltr" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="claims.jeddah" />
         </Field>
         <Field label={t("newShared.displayName")} required error={tried ? errors.display : undefined}>
-          <Input value={display} onChange={(e) => setDisplay(e.target.value)} />
+          <Input data-flow="ms-ns-display" value={display} onChange={(e) => setDisplay(e.target.value)} />
         </Field>
         <Field label={t("newShared.branch")}>
           {(c) => (
             <Select value={branch} onValueChange={(v) => setBranch(v as "olaya" | "jeddah")}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="ms-ns-branch" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -463,16 +464,18 @@ export function NewSharedDialog({ onOpenChange }: { onOpenChange: (open: boolean
       </div>
       <Field label={t("newShared.who")} required>
         {(c) => (
-          <Segmented
-            {...c}
-            value={who}
-            onValueChange={setWho}
-            options={[
-              { value: "role", label: t("newShared.byRole") },
-              { value: "branch", label: t("newShared.byBranch") },
-              { value: "named", label: t("newShared.named") },
-            ]}
-          />
+          <div data-flow="ms-ns-who">
+            <Segmented
+              {...c}
+              value={who}
+              onValueChange={setWho}
+              options={[
+                { value: "role", label: t("newShared.byRole") },
+                { value: "branch", label: t("newShared.byBranch") },
+                { value: "named", label: t("newShared.named") },
+              ]}
+            />
+          </div>
         )}
       </Field>
       {who !== "named" && (
@@ -481,7 +484,7 @@ export function NewSharedDialog({ onOpenChange }: { onOpenChange: (open: boolean
             <Field label={t("newShared.role")} required error={tried ? errors.group : undefined}>
               {(c) => (
                 <Select value={group} onValueChange={setGroup}>
-                  <SelectTrigger {...c} className="w-full">
+                  <SelectTrigger {...c} data-flow="ms-ns-role" className="w-full">
                     <SelectValue placeholder={t("newShared.role")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -498,7 +501,7 @@ export function NewSharedDialog({ onOpenChange }: { onOpenChange: (open: boolean
           <Field label={t("newShared.access")} className={who === "branch" ? "sm:col-span-2" : undefined}>
             {(c) => (
               <Select value={level} onValueChange={(v) => setLevel(v as AccessLevel)}>
-                <SelectTrigger {...c} className="w-full">
+                <SelectTrigger {...c} data-flow="ms-ns-access" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -577,8 +580,8 @@ export function EditAccessDialog({ mailbox, staff, onOpenChange }: { mailbox: Ma
     const name = firstName(p.key)
     const en = { name: p.name.en.replace(/^(Dr\.|Nurse)\s+/, "").split(" ")[0], level: { read: "read only", reply: "reply", sendAs: "send as", manage: "manage" }[level] }
     const ar = { name: p.name.ar.replace(/^(د\.|الممرضة)\s+/, "").split(" ")[0], level: { read: "قراءة بس", reply: "رد", sendAs: "إرسال باسمه", manage: "إدارة" }[level] }
-    const enDate = iso ? `${Number(iso.slice(8, 10))} ${new Date(`${iso}T12:00`).toLocaleString("en-GB", { month: "short" })}` : ""
-    const arDate = iso ? `${Number(iso.slice(8, 10))} ${new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { month: "long" }).format(new Date(`${iso}T12:00`))}` : ""
+    const enDate = iso ? dateFormatter("en").dayMonth(iso) : ""
+    const arDate = iso ? dateFormatter("ar").dayMonth(iso) : ""
     saveAccess(row, iso ? { en: `You gave ${en.name} ${en.level} until ${enDate}`, ar: `أعطيت ${ar.name} ${ar.level} لين ${arDate}` } : { en: `You gave ${en.name} ${en.level}`, ar: `أعطيت ${ar.name} ${ar.level}` })
     toast.success(t("toasts.accessSaved"), {
       description: iso ? t("toasts.accessSavedUntil", { name, level: lvl(level), date: until(iso) }) : t("toasts.accessSavedText", { name, level: lvl(level) }),
@@ -648,7 +651,7 @@ export function EditAccessDialog({ mailbox, staff, onOpenChange }: { mailbox: Ma
       <CheckRow label={p ? t("editAccess.tell", { name: firstName(p.key) }) : t("editAccess.tellAnyone")} checked={tell} onChange={setTell} />
       {current && p && (
         <div className="flex flex-col gap-1.5 border-t pt-3">
-          <Button variant="ghost" className="w-fit text-destructive hover:text-destructive" onClick={remove} disabled={lastManager}>
+          <Button variant="outline" className="w-fit text-destructive hover:text-destructive" onClick={remove} disabled={lastManager}>
             <Icon name="trash" size={18} />
             {t("editAccess.remove")}
           </Button>

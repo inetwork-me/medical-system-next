@@ -63,6 +63,7 @@ const rulesOf = (r: ApiSchedule["rules"]): BookingRules => ({
   gapMin: r.gap_minutes,
   maxDaysAhead: r.max_days_ahead,
   online: r.online_booking,
+  nabdi: false,
   walkIns: r.walk_ins,
   walkInsPerHour: r.walk_ins_per_hour,
 })
@@ -74,6 +75,7 @@ const WIRE: Record<keyof BookingRules, keyof ApiBookingRulesChange | null> = {
   gapMin: "gap_minutes",
   maxDaysAhead: "max_days_ahead",
   online: "online_booking",
+  nabdi: null,
   walkIns: "walk_ins",
   walkInsPerHour: null,
 }

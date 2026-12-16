@@ -5,37 +5,44 @@ import { useLocale, useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import { useDates } from "@/i18n/dates"
-import { HIJRI_MONTHS, fromHijri, hijriMonthLength, isoOf, monthLength, toHijri, weekdayOf, ymdOf, type Ymd } from "@/lib/hijri"
+import { DEMO_TODAY } from "@/lib/mock/clock"
+import { mainCalendar } from "@/lib/calendar"
+import { HIJRI_MONTHS, HIJRI_RANGE, cmpYmd as cmp, fromHijri, hijriMonthLength, isoOf, monthLength, toHijri, weekdayOf, ymdOf, type Ymd } from "@/lib/hijri"
 import { Icon } from "@/components/ds/icon"
+import { FieldLines, dateOfYmd, fieldInput, fieldShell, useTypedDate, useTypedErrorText } from "@/components/ds/date-field"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { Segmented } from "@/components/ds/segmented"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
-import { TODAY } from "../data"
 
 /**
- * Birth date picker (Patients · design v9.1 · "Patients · Birth date picker"): year first → month → day, instead of paging a
- * month calendar back 40 years. Gregorian / Hijri switch (both values are stored), an "Or type it" box (DD/MM/YYYY; a full
- * date jumps to the result), steps that go back when clicked, a 12-year grid around a sensible default, "Only the year is
- * known" (saved as 1 July of that year, flagged estimated), and a summary with age, age group and the other calendar's date.
- * Desktop: 380 dialog; mobile: bottom sheet. No future dates; warns over 120 years. Grids read right to left in Arabic;
- * arrows move, Enter selects, Esc closes.
+ * The one birth date picker for every person in the app (design v9.1 "Patients · Birth date picker", v9.2 "Doctors · Birth
+ * date picker"). Never use a plain month calendar for a birth date.
+ *
+ * Year first → month → day. Gregorian / Hijri switch (Umm al-Qura; both values are stored), an "Or type it" box
+ * (DD/MM/YYYY; a full date jumps to the result), steps that go back when clicked, a 12-year grid around `defaultYear`
+ * (else 30 years ago). Desktop: 380 dialog; mobile: bottom sheet. No future dates; warns over 120 years. Grids read right
+ * to left in Arabic; arrows move, Enter selects, Esc closes.
+ *
+ * personType "patient": "Only the year is known" (saved as 1 July, flagged estimated) and the age group + guardian line.
+ * personType "staff": staff have an ID card, so no estimated option ("Must match the ID card" instead) and age only.
  */
 export type BirthValue = { birthDate: string; birthHijri: string; birthEstimated: boolean }
+export type PersonType = "patient" | "staff"
 
 type Cal = "g" | "h"
 type Step = "year" | "month" | "day"
 
-const TODAY_G = ymdOf(TODAY)
-const TODAY_H = toHijri(TODAY_G)
-const cmp = (a: Ymd, b: Ymd) => a.y - b.y || a.m - b.m || a.d - b.d
-const today = (cal: Cal) => (cal === "g" ? TODAY_G : TODAY_H)
-const toG = (cal: Cal, v: Ymd) => (cal === "g" ? v : fromHijri(v))
 const daysIn = (cal: Cal, y: number, m: number) => (cal === "g" ? monthLength(y, m) : hijriMonthLength(y, m))
+const toG = (cal: Cal, v: Ymd) => (cal === "g" ? v : fromHijri(v))
+/** First year the Umm al-Qura table covers, per calendar. */
+const MIN_YEAR: Record<Cal, number> = { g: HIJRI_RANGE.g.from.y, h: HIJRI_RANGE.h.from.y }
 
-export function ageOn(g: Ymd) {
-  return TODAY_G.y - g.y - (TODAY_G.m < g.m || (TODAY_G.m === g.m && TODAY_G.d < g.d) ? 1 : 0)
+/** Whole years from `g` to `today` (ISO). */
+export function ageOn(g: Ymd, today = DEMO_TODAY) {
+  const t = ymdOf(today)
+  return t.y - g.y - (t.m < g.m || (t.m === g.m && t.d < g.d) ? 1 : 0)
 }
 export const ageGroup = (age: number) => (age < 18 ? "child" : age < 60 ? "adult" : "senior")
 
@@ -43,7 +50,8 @@ export const ageGroup = (age: number) => (age < 18 ? "child" : age < 60 ? "adult
 function useCalText() {
   const locale = useLocale()
   const lang = locale === "ar" ? "ar" : "en"
-  const tag = lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB"
+  // Plain "ar" is Gregorian in ICU (ar-SA would default to Hijri); the Hijri names come from the Umm al-Qura table below.
+  const tag = lang === "ar" ? "ar" : "en-GB"
   return React.useMemo(() => {
     const month = new Intl.DateTimeFormat(tag, { month: "short", timeZone: "UTC" })
     const monthLong = new Intl.DateTimeFormat(tag, { month: "long", timeZone: "UTC" })
@@ -82,25 +90,42 @@ export function BirthDatePicker({
   value,
   onApply,
   onOpenChange,
+  personType = "patient",
+  defaultYear,
+  today = DEMO_TODAY,
 }: {
   value: BirthValue
   onApply: (v: BirthValue) => void
   onOpenChange: (o: boolean) => void
+  personType?: PersonType
+  /** Gregorian year the year grid opens on when there's no value yet (e.g. from the national ID); else 30 years ago. */
+  defaultYear?: number
+  /** The app's "today" (ISO) for age and the no-future rule. */
+  today?: string
 }) {
-  const t = useTranslations("patients.birth")
+  const t = useTranslations("common.birth")
   const c = useCalText()
   const rtl = c.lang === "ar"
+  const staff = personType === "staff"
+  const todayG = React.useMemo(() => ymdOf(today), [today])
+  const todayH = React.useMemo(() => toHijri(todayG) ?? todayG, [todayG])
   const initial = value.birthDate ? ymdOf(value.birthDate) : null
-  const [cal, setCal] = React.useState<Cal>("g")
-  // Opens on the year step, on the saved year's page, or 30 years ago.
-  const [sel, setSel] = React.useState<Partial<Ymd>>(initial && !value.birthEstimated ? initial : initial ? { y: initial.y } : {})
-  const [page, setPage] = React.useState(Math.floor((initial?.y ?? TODAY_G.y - 30) / 12) * 12)
-  const [view, setView] = React.useState<{ y: number; m: number }>({ y: initial?.y ?? TODAY_G.y - 30, m: initial?.m ?? 1 })
+  const startYear = initial?.y ?? defaultYear ?? todayG.y - 30
+  // v13.5: opens on the main calendar from Settings (Hijri by default).
+  const firstCal: Cal = mainCalendar() === "hijri" ? "h" : "g"
+  const [cal, setCal] = React.useState<Cal>(firstCal)
+  // Opens on the year step, on the saved year's page, or the default year's — in the calendar it opens on.
+  const initialIn = initial && firstCal === "h" ? toHijri(initial) ?? initial : initial
+  const startIn = initialIn?.y ?? (firstCal === "h" ? toHijri({ y: startYear, m: 7, d: 1 })?.y ?? todayH.y - 31 : startYear)
+  const [sel, setSel] = React.useState<Partial<Ymd>>(initialIn && !value.birthEstimated ? initialIn : initialIn ? { y: initialIn.y } : {})
+  const [page, setPage] = React.useState(Math.floor(startIn / 12) * 12)
+  const [view, setView] = React.useState<{ y: number; m: number }>({ y: startIn, m: initialIn?.m ?? 1 })
   const [step, setStep] = React.useState<Step>("year")
-  const [estimated, setEstimated] = React.useState(value.birthEstimated)
+  const [estimated, setEstimated] = React.useState(!staff && value.birthEstimated)
   const [typed, setTyped] = React.useState("")
   const [typedError, setTypedError] = React.useState<string | null>(null)
-  const now = today(cal)
+  const now = cal === "g" ? todayG : todayH
+  const age = (g: Ymd) => ageOn(g, today)
 
   /* ---------- calendar switch: carry the selection over */
   const switchCal = (next: Cal) => {
@@ -109,7 +134,8 @@ export function BirthDatePicker({
     const conv = g ? (next === "h" ? toHijri(g) : g) : null
     setCal(next)
     setSel(conv ? (sel.d ? conv : sel.m ? { y: conv.y, m: conv.m } : { y: conv.y }) : {})
-    const y = conv?.y ?? today(next).y - (next === "h" ? 31 : 30)
+    const base = next === "h" ? toHijri({ y: startYear, m: 7, d: 1 })?.y ?? todayH.y - 31 : startYear
+    const y = conv?.y ?? base
     setPage(Math.floor(y / 12) * 12)
     setView({ y, m: conv?.m ?? 1 })
     setTyped("")
@@ -117,13 +143,15 @@ export function BirthDatePicker({
   }
 
   /* ---------- picks */
+  // Picking the same year / month again keeps the rest of the saved date (reopen → 1979 → Mar still shows the 15th).
   const pickYear = (y: number) => {
-    setSel({ y })
-    setView({ y, m: 1 })
+    const same = sel.y === y && !estimated
+    setSel(same ? sel : { y })
+    setView({ y, m: same && sel.m ? sel.m : 1 })
     if (!estimated) setStep("month")
   }
   const pickMonth = (m: number) => {
-    setSel({ y: view.y, m })
+    setSel(sel.y === view.y && sel.m === m ? sel : { y: view.y, m })
     setView({ y: view.y, m })
     setStep("day")
   }
@@ -138,8 +166,10 @@ export function BirthDatePicker({
       return
     }
     const ymd = { y: Number(m[3]), m: Number(m[2]), d: Number(m[1]) }
-    if (ymd.m < 1 || ymd.m > 12 || ymd.d < 1 || ymd.d > daysIn(cal, ymd.y, ymd.m) || !toG(cal, ymd)) return setTypedError(t("typedInvalid"))
+    if (ymd.m < 1 || ymd.m > 12 || ymd.d < 1 || ymd.d > daysIn(cal, ymd.y, ymd.m)) return setTypedError(t("typedInvalid"))
     if (cmp(ymd, now) > 0) return setTypedError(t("future"))
+    const g = toG(cal, ymd)
+    if (!g || !toHijri(g)) return setTypedError(t("outOfRange"))
     setTypedError(null)
     setEstimated(false)
     setSel(ymd)
@@ -148,20 +178,14 @@ export function BirthDatePicker({
     setStep("day")
   }
 
-  /* ---------- result */
+  /* ---------- result: both calendars, or null when the day is outside the Umm al-Qura table */
   const full = sel.y && sel.m && sel.d ? (sel as Ymd) : null
-  const result: { g: Ymd; h: Ymd } | null = estimated && sel.y
-    ? (() => {
-        const g = cal === "g" ? { y: sel.y!, m: 7, d: 1 } : fromHijri({ y: sel.y!, m: 7, d: 1 })!
-        return { g, h: toHijri(g) }
-      })()
-    : full
-      ? (() => {
-          const g = toG(cal, full)!
-          return { g, h: cal === "h" ? full : toHijri(g) }
-        })()
-      : null
-  const age = result ? ageOn(result.g) : null
+  const both = (g: Ymd | null) => {
+    const h = g ? toHijri(g) : null
+    return g && h ? { g, h } : null
+  }
+  const result: { g: Ymd; h: Ymd } | null = estimated && sel.y ? both(cal === "g" ? { y: sel.y, m: 7, d: 1 } : fromHijri({ y: sel.y, m: 7, d: 1 })) : full ? both(toG(cal, full)) : null
+  const years = result ? age(result.g) : null
   const apply = () => {
     if (!result) return
     onApply({ birthDate: isoOf(result.g), birthHijri: isoOf(result.h), birthEstimated: estimated })
@@ -169,7 +193,6 @@ export function BirthDatePicker({
   }
 
   /* ---------- texts */
-  const yearLabel = (y: number) => String(y)
   const subtitle =
     step === "year"
       ? t(cal === "h" ? "subYearHijri" : "subYear")
@@ -178,6 +201,9 @@ export function BirthDatePicker({
         : t("subDay", { month: c.monthName(cal, view.m, true), year: view.y })
   const gText = (g: Ymd) => `${c.weekdayName(g)} ${g.d} ${c.monthName("g", g.m)} ${g.y}`
   const hText = (h: Ymd) => `${h.d} ${c.monthName("h", h.m)} ${h.y}`
+  // v13.5: the summary leads with the main calendar (Hijri by default); the other calendar is the muted line under it.
+  const mainText = (r: { g: Ymd; h: Ymd }) => (firstCal === "h" ? `${c.weekdayName(r.g)} ${hText(r.h)}` : gText(r.g))
+  const otherLine = (r: { g: Ymd; h: Ymd }) => (firstCal === "h" ? t("gregorianLine", { date: `${r.g.d} ${c.monthName("g", r.g.m)} ${r.g.y}` }) : t("hijriLine", { date: hText(r.h) }))
 
   const stepPill = (s: Step, label: string, done: string | null) => {
     const active = step === s
@@ -198,7 +224,7 @@ export function BirthDatePicker({
       </button>
     )
   }
-  const nav = (onPrev: () => void, onNext: () => void, nextDisabled: boolean, title: React.ReactNode, onTitle?: () => void) => (
+  const nav = (onPrev: () => void, onNext: () => void, prevDisabled: boolean, nextDisabled: boolean, title: React.ReactNode, onTitle?: () => void) => (
     <div className="flex items-center gap-2">
       {onTitle ? (
         <button type="button" onClick={onTitle} className="flex cursor-pointer items-center gap-1 rounded-sm text-sm font-medium text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
@@ -209,7 +235,7 @@ export function BirthDatePicker({
         <span className="text-sm font-medium text-foreground tabular-nums">{title}</span>
       )}
       <span className="flex-1" />
-      <Button variant="outline" size="icon-sm" onClick={onPrev} aria-label={t("prev")}>
+      <Button variant="outline" size="icon-sm" onClick={onPrev} disabled={prevDisabled} aria-label={t("prev")}>
         <Icon name="arrow-left-1" size={18} />
       </Button>
       <Button variant="outline" size="icon-sm" onClick={onNext} disabled={nextDisabled} aria-label={t("next")}>
@@ -221,8 +247,8 @@ export function BirthDatePicker({
   /* ---------- day grid */
   const dayCells = () => {
     const len = daysIn(cal, view.y, view.m)
-    const firstG = toG(cal, { y: view.y, m: view.m, d: 1 })!
-    const lead = weekdayOf(firstG)
+    const firstG = toG(cal, { y: view.y, m: view.m, d: 1 })
+    const lead = firstG ? weekdayOf(firstG) : 0
     const prevLen = view.m === 1 ? daysIn(cal, view.y - 1, 12) : daysIn(cal, view.y, view.m - 1)
     const total = Math.ceil((lead + len) / 7) * 7
     return Array.from({ length: total }, (_, i) => {
@@ -232,8 +258,7 @@ export function BirthDatePicker({
       return { d, out: false }
     })
   }
-  const monthStepNext = view.y >= now.y
-  const dayStepNext = view.y > now.y || (view.y === now.y && view.m >= now.m)
+  const minYear = MIN_YEAR[cal]
   const moveMonth = (delta: number) => {
     let m = view.m + delta
     let y = view.y
@@ -270,8 +295,8 @@ export function BirthDatePicker({
             value={cal}
             onValueChange={switchCal}
             options={[
-              { value: "g", label: t("gregorian") },
               { value: "h", label: t("hijri") },
+              { value: "g", label: t("gregorian") },
             ]}
             aria-label={t("calendar")}
           />
@@ -298,7 +323,7 @@ export function BirthDatePicker({
       )}
 
       <div className="flex gap-2">
-        {stepPill("year", t("year"), sel.y ? yearLabel(sel.y) : null)}
+        {stepPill("year", t("year"), sel.y ? String(sel.y) : null)}
         {stepPill("month", t("month"), sel.m && !estimated ? (cal === "h" ? String(sel.m) : c.monthName(cal, sel.m)) : null)}
         {stepPill("day", t("day"), sel.d && !estimated ? String(sel.d) : null)}
       </div>
@@ -308,28 +333,37 @@ export function BirthDatePicker({
           {nav(
             () => setPage((p) => p - 12),
             () => setPage((p) => p + 12),
+            page <= minYear,
             page + 12 > now.y,
             <bdi dir="ltr">{`${page} – ${page + 11}`}</bdi>
           )}
           <div role="grid" aria-label={t("year")} className="grid grid-cols-4 gap-2" onKeyDown={gridKeys(4, rtl)}>
             {Array.from({ length: 12 }, (_, i) => page + i).map((y) => (
-              <button key={y} type="button" className={cn(cell, "tabular-nums")} aria-pressed={sel.y === y} disabled={y > now.y} onClick={() => pickYear(y)}>
+              <button key={y} type="button" className={cn(cell, "tabular-nums")} aria-pressed={sel.y === y} disabled={y > now.y || y < minYear} onClick={() => pickYear(y)}>
                 {y}
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2.5">
-            <Checkbox id="birth-estimated" checked={estimated} onCheckedChange={(v) => {
-                setEstimated(v === true)
-                setTyped("")
-                setTypedError(null)
-              }} />
-            <label htmlFor="birth-estimated" className="cursor-pointer text-sm text-foreground">
-              {t("onlyYear")}
-            </label>
-          </div>
+          {staff ? (
+            <p className="text-xs text-muted-foreground">{t("idCard")}</p>
+          ) : (
+            <div className="flex items-center gap-2.5">
+              <Checkbox
+                id="birth-estimated"
+                checked={estimated}
+                onCheckedChange={(v) => {
+                  setEstimated(v === true)
+                  setTyped("")
+                  setTypedError(null)
+                }}
+              />
+              <label htmlFor="birth-estimated" className="cursor-pointer text-sm text-foreground">
+                {t("onlyYear")}
+              </label>
+            </div>
+          )}
           {estimated && result && (
-            <Summary text={t("estimatedSummary", { year: sel.y!, age: age! })} sub={cal === "g" ? t("hijriLine", { date: hText(result.h) }) : t("gregorianLine", { date: gText(result.g) })} warn={age! > 120 ? t("over120") : undefined} />
+            <Summary text={t("estimatedSummary", { year: sel.y!, age: years! })} sub={otherLine(result)} warn={years! > 120 ? t("over120") : undefined} />
           )}
         </>
       )}
@@ -339,7 +373,8 @@ export function BirthDatePicker({
           {nav(
             () => setView((v) => ({ ...v, y: v.y - 1 })),
             () => setView((v) => ({ ...v, y: v.y + 1 })),
-            monthStepNext,
+            view.y <= minYear,
+            view.y >= now.y,
             view.y,
             () => {
               setPage(Math.floor(view.y / 12) * 12)
@@ -365,7 +400,14 @@ export function BirthDatePicker({
 
       {step === "day" && (
         <>
-          {nav(() => moveMonth(-1), () => moveMonth(1), dayStepNext, `${c.monthName(cal, view.m, true)} ${view.y}`, () => setStep("month"))}
+          {nav(
+            () => moveMonth(-1),
+            () => moveMonth(1),
+            view.y < minYear || (view.y === minYear && view.m <= 1),
+            view.y > now.y || (view.y === now.y && view.m >= now.m),
+            `${c.monthName(cal, view.m, true)} ${view.y}`,
+            () => setStep("month")
+          )}
           <div className="grid grid-cols-7 text-center text-xs text-muted-foreground">
             {c.weekdays.map((w, i) => (
               <span key={i} className="py-1">
@@ -384,7 +426,7 @@ export function BirthDatePicker({
                   key={i}
                   type="button"
                   aria-pressed={sel.y === view.y && sel.m === view.m && sel.d === x.d}
-                  disabled={cmp({ y: view.y, m: view.m, d: x.d }, now) > 0}
+                  disabled={cmp({ y: view.y, m: view.m, d: x.d }, now) > 0 || !both(toG(cal, { y: view.y, m: view.m, d: x.d }))}
                   onClick={() => pickDay(x.d)}
                   className="mx-auto flex h-9 w-11 cursor-pointer items-center justify-center rounded-lg text-sm text-foreground tabular-nums outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                 >
@@ -395,10 +437,10 @@ export function BirthDatePicker({
           </div>
           {result && (
             <Summary
-              text={t("summary", { date: gText(result.g), age: age!, group: t(`groups.${ageGroup(age!)}`) })}
-              sub={cal === "g" ? t("hijriLine", { date: hText(result.h) }) : t("gregorianLine", { date: gText(result.g) })}
-              warn={age! > 120 ? t("over120") : age! < 18 ? t("guardian") : undefined}
-              tone={age! > 120 ? "warning" : "info"}
+              text={staff ? t("summaryStaff", { date: mainText(result), age: years! }) : t("summary", { date: mainText(result), age: years!, group: t(`groups.${ageGroup(years!)}`) })}
+              sub={otherLine(result)}
+              warn={years! > 120 ? t("over120") : !staff && years! < 18 ? t("guardian") : undefined}
+              tone={years! > 120 ? "warning" : "info"}
             />
           )}
         </>
@@ -417,37 +459,117 @@ function Summary({ text, sub, warn, tone = "warning" }: { text: string; sub: str
   )
 }
 
-/** The Date of birth input: shows the date (or "1988 · estimated"), opens the picker. */
+/** The Date of birth input for every form: shows the date (or "1988 · estimated"), opens the picker. */
 export function BirthDateField({
   value,
   onChange,
   placeholder,
+  personType = "patient",
+  defaultYear,
+  today,
   ...aria
 }: {
   value: BirthValue
   onChange: (v: BirthValue) => void
   placeholder: string
+  personType?: PersonType
+  defaultYear?: number
+  today?: string
   id?: string
   "aria-invalid"?: boolean
   "aria-describedby"?: string
+  "aria-required"?: boolean
 }) {
-  const t = useTranslations("patients.birth")
+  const t = useTranslations("common.birth")
+  const tf = useTranslations("common.dateField")
   const dates = useDates()
   const [open, setOpen] = React.useState(false)
-  const label = value.birthDate ? (value.birthEstimated ? t("estimatedValue", { year: value.birthDate.slice(0, 4) }) : dates.numeric(value.birthDate)) : placeholder
+  const [focus, setFocus] = React.useState(false)
+  const ids = { hint: React.useId(), error: React.useId() }
+  const todayIso = today ?? DEMO_TODAY
+  // v13.5.1: the trigger is typeable too — dd/mm/yyyy in the main calendar, no future days, inside the Umm al-Qura table.
+  const typed = useTypedDate({
+    value: value.birthDate && !value.birthEstimated ? dateOfYmd(ymdOf(value.birthDate)) : undefined,
+    onCommit: (d) => {
+      if (!d) return onChange({ birthDate: "", birthHijri: "", birthEstimated: false })
+      const g = { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() }
+      const h = toHijri(g)
+      if (h) onChange({ birthDate: isoOf(g), birthHijri: isoOf(h), birthEstimated: false })
+    },
+    min: dateOfYmd(HIJRI_RANGE.g.from),
+    max: dateOfYmd(ymdOf(todayIso)),
+  })
+  const errorText = useTypedErrorText()(typed.error, dateOfYmd(HIJRI_RANGE.g.from), dateOfYmd(ymdOf(todayIso)))
+  const hint = typed.current && !value.birthEstimated && dates.hasSecond() ? dates.otherDate(typed.current) : null
+  const describedBy = [aria["aria-describedby"], hint && ids.hint, errorText && ids.error].filter(Boolean).join(" ") || undefined
+  const picker = open && (
+    <BirthDatePicker
+      value={value}
+      onApply={(v) => {
+        typed.show(v.birthDate && !v.birthEstimated ? dateOfYmd(ymdOf(v.birthDate)) : undefined)
+        onChange(v)
+      }}
+      onOpenChange={setOpen}
+      personType={personType}
+      defaultYear={defaultYear}
+      today={today}
+    />
+  )
+  // An estimated date ("Year 1979 · estimated") isn't a day to type over: the field opens the picker, as before.
+  if (value.birthDate && value.birthEstimated)
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border border-input bg-card px-3 text-start text-sm text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive"
+          {...aria}
+        >
+          <Icon name="calendar-2" size={16} className="text-muted-foreground" />
+          <span className="flex-1 truncate tabular-nums">{t("estimatedValue", { year: dates.year(value.birthDate) })}</span>
+        </button>
+        {picker}
+      </>
+    )
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        data-placeholder={!value.birthDate || undefined}
-        className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border border-input bg-card px-3 text-start text-sm text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive data-[placeholder]:text-muted-foreground"
-        {...aria}
-      >
-        <Icon name="calendar-2" size={16} className="text-muted-foreground" />
-        <span className="flex-1 truncate tabular-nums">{label}</span>
-      </button>
-      {open && <BirthDatePicker value={value} onApply={onChange} onOpenChange={setOpen} />}
-    </>
+    <div className="flex w-full flex-col gap-1.5">
+      <div className={fieldShell}>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={tf("choose")}
+          className="-ms-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <Icon name="calendar-2" size={16} />
+        </button>
+        <input
+          {...typed.inputProps}
+          id={aria.id}
+          aria-invalid={aria["aria-invalid"] || !!typed.error || undefined}
+          aria-required={aria["aria-required"]}
+          aria-describedby={describedBy}
+          placeholder={focus ? tf("mask") : placeholder}
+          className={fieldInput}
+          onFocus={() => {
+            typed.inputProps.onFocus()
+            setFocus(true)
+          }}
+          onBlur={() => {
+            typed.inputProps.onBlur()
+            setFocus(false)
+          }}
+          onClick={() => !typed.text && setOpen(true)}
+          onKeyDown={(e) => {
+            if (e.altKey && e.key === "ArrowDown") {
+              e.preventDefault()
+              setOpen(true)
+            }
+            typed.inputProps.onKeyDown(e)
+          }}
+        />
+      </div>
+      <FieldLines hint={hint} hintId={ids.hint} error={errorText} errorId={ids.error} />
+      {picker}
+    </div>
   )
 }

@@ -1,4 +1,5 @@
 import type { Bi } from "@/lib/mock/bi"
+import { clinicName } from "@/modules/clinics/data"
 import { ARCHIVE_ENCOUNTERS, ARCHIVE_PATIENTS } from "./archive"
 import { ENCOUNTERS, PATIENTS, REC_NOW, REC_TODAY, type Encounter, type PatientKey, type RecPatient, type UserKey, type VisitNote } from "./data"
 
@@ -17,15 +18,16 @@ const bi = (en: string, ar: string): Bi => ({ en, ar })
 /* ------------------------------------------------------------------ vocabularies */
 
 export type ClinicId = "cardiology" | "dermatology" | "pediatrics" | "urgent" | "dental" | "family" | "lab" | "emergency"
+/** v15.2: clinic names from the Clinics seed (walk-in "urgent" visits are seen in General internal medicine). */
 export const CLINICS: Record<ClinicId, Bi> = {
-  cardiology: bi("Cardiology", "القلب"),
-  dermatology: bi("Dermatology", "الجلدية"),
-  pediatrics: bi("Pediatrics", "الأطفال"),
-  urgent: bi("Urgent care", "الرعاية العاجلة"),
-  dental: bi("Dental", "الأسنان"),
-  family: bi("Family medicine", "طب الأسرة"),
+  cardiology: clinicName("cardio"),
+  dermatology: clinicName("derma"),
+  pediatrics: clinicName("peds"),
+  urgent: clinicName("internal"),
+  dental: clinicName("dental"),
+  family: clinicName("fm"),
   lab: bi("Lab", "المختبر"),
-  emergency: bi("Emergency", "الطوارئ"),
+  emergency: clinicName("er"),
 }
 export const CLINIC_IDS = Object.keys(CLINICS) as ClinicId[]
 
@@ -533,7 +535,7 @@ export const UNCODED = new Set(["V-2611-08377", "V-2611-08105", "V-2611-07950"])
 /** A visit for an encounter that already has a visit note (timestamps around the note's time). */
 function fromEncounter(e: Encounter, id: string): Visit {
   const p = (PATIENTS as Record<string, RecPatient>)[e.patient] ?? ARCHIVE_PATIENTS[e.patient]
-  const clinic: ClinicId = e.clinic.en === "Pediatrics" ? "pediatrics" : e.clinic.en === "Dermatology" ? "dermatology" : e.clinic.en === "Emergency" ? "emergency" : "cardiology"
+  const clinic = (CLINIC_IDS.find((k) => CLINICS[k].en === e.clinic.en) ?? "cardiology") as ClinicId
   const insurer = p?.insurer?.en ?? ""
   const payer: Payer = insurer.startsWith("Bupa") ? "bupa" : insurer.startsWith("Tawuniya") ? "tawuniya" : insurer.startsWith("MedGulf") ? "medgulf" : "self"
   const type: VisitType = e.kind.en === "New patient" ? "new" : e.kind.en === "Cardiac cath" ? "procedure" : e.kind.en === "ER visit" ? "urgent" : "followUp"

@@ -9,31 +9,40 @@ import { NAV_GROUPS, type ModuleDef } from "@/config/modules"
 import { activeTab, visibleModules, moduleHome, moduleTabs } from "@/lib/modules"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { CustomerLogo } from "@/components/brand/customer-logo"
+import { NabdiLogo } from "@/components/brand/nabdi-logo"
+import { tenant, tenantName } from "@/lib/tenant"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { useNavBadges, useSessionUser } from "./session"
+import { useNavBadges, useSampleData, useSessionUser } from "./session"
 import { useNav } from "./use-shell"
 
 /**
  * DS sheet 08 · Sidebar Rail (64px): brand mark · groups of 40px Rail Items separated by 32px dividers ·
- * spacer · Settings / Log out · avatar. Active = sidebar-accent + Bold icon; dot badge for unread.
+ * spacer · Help & support / Settings / Log out · avatar (v11.2: Help joins the footer, active on /help…). Active = sidebar-accent + Bold icon; dot badge for unread.
  * Labels show as tooltips on the inline-end side; modules with tabs open the Rail Flyout (tree) instead
  * (prototype: rail "Patients" → "collapsed + tree flyout").
  */
 export function Rail() {
   const user = useSessionUser()
-  const { current, t, inSettings } = useNav()
+  const { current, t, inSettings, inHelp } = useNav()
+  const sample = useSampleData()
   const mods = visibleModules()
+  const locale = useLocale()
+  const tc = useTranslations("common")
+  const ten = tenant()
   const groups = NAV_GROUPS.map((g) => mods.filter((m) => m.group === g)).filter((g) => g.length)
 
   return (
     <div className="flex h-full flex-col items-center gap-4 px-3 pt-5 pb-4">
+      {/* v15.3: Nabdi (40 wide) stacked over the customer logo (32), gap 8. */}
       <Link
         href="/dashboard"
-        className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="flex shrink-0 flex-col items-center gap-2 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
-        <Icon name="hospital" size={20} />
-        <span className="sr-only">{useTranslations("common")("app.name")}</span>
+        <NabdiLogo height={13} alt="" />
+        <CustomerLogo src={ten.logoUrl} size={32} />
+        <span className="sr-only">{`${tc("app.name")} · ${tenantName(ten, locale)}`}</span>
       </Link>
       <nav aria-label={t("header.mainNav")} className="flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto [scrollbar-width:none]">
         {groups.map((items, i) => (
@@ -48,6 +57,7 @@ export function Rail() {
         ))}
       </nav>
       <div className="flex flex-col gap-1">
+        {sample && <RailLink href="/help" icon="message-question" label={t("nav.help")} active={inHelp} />}
         <RailLink href="/settings" icon="setting-2" label={t("nav.settings")} active={inSettings} />
         <RailLink href="/logout" icon="logout" label={t("nav.logout")} destructive />
       </div>

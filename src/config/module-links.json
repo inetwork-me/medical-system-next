@@ -1,21 +1,29 @@
 {
   "nav": 4,
   "modules": {
-    "patients": 15,
-    "appointments": 14,
-    "clinics": 2,
-    "records": 4,
-    "billing": 9,
-    "reports": 2,
+    "stock": 7,
+    "billing": 25,
+    "treasury": 7,
+    "records": 6,
+    "patients": 21,
+    "appointments": 16,
+    "physiotherapy": 1,
+    "clinics": 3,
+    "messages": 9,
+    "lab": 1,
+    "reports": 3,
     "doctors": 1
   },
   "tabs": {
     "patients.eyes": 2,
     "patients.dental": 2,
-    "billing.claims": 3,
+    "billing.claims": 4,
+    "billing.contracts": 2,
     "reports.returns": 1,
-    "billing.invoices": 1,
+    "billing.invoices": 3,
     "records.completion": 1,
-    "records.visits": 1
+    "records.visits": 1,
+    "stock.products": 2,
+    "messages.accounts": 1
   }
 }

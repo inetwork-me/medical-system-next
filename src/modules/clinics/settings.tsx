@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { getClinic, getClinicPlanRun, resumeClinic, type ApiClinicWriteResult } from "@/lib/api"
 import { Link, useRouter } from "@/i18n/navigation"
 import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
+import { isNabdiEnabled, showNabdiSwitch, syncNabdi } from "@/lib/integrations/nabdi"
 import type { Bi } from "@/lib/mock/bi"
 import { Icon } from "@/components/ds/icon"
 import { Field } from "@/components/ds/field"
@@ -20,17 +21,18 @@ import { PageTitle } from "@/components/shell/page-title"
 import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Alert, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { HomeVisitsCard } from "@/modules/settings/home-visits"
 import { ClinicPage, useApplyClinic, useCurrentClinic } from "./clinic/frame"
 import {
   ALL_DOCTORS,
   BRANCHES,
   CHECKLIST,
   CLINICS_TODAY,
-  SPECIALTIES,
   WEEKDAYS,
   blankClinic,
   checklistOf,
@@ -40,6 +42,9 @@ import {
 import { addToWaitlist } from "@/modules/appointments/waitlist"
 import { ltr } from "@/modules/doctors/text"
 import { clinicHref, type ClinicTab } from "./href"
+import { nabdiSwitched } from "./nabdi"
+import { NOT_ON_NABDI, NabdiSpecialtySelect } from "./nabdi-specialty-select"
+import { nabdiSpecialty } from "@/lib/data/nabdi-specialties"
 import { nextOpenDays, siteCandidates, type SiteCover } from "./reassign"
 import { SwitchCard } from "./parts"
 import { saveClinic, saveSettings, useClinicFormLists, type ClinicFormLists, type FieldProblem } from "./new-source"
@@ -57,6 +62,7 @@ const agesKey = (a: [number, number] | null): Ages => (!a ? "all" : a[0] === 0 ?
 type Form = {
   nameEn: string
   nameAr: string
+  /** v15.2 · Nabdi specialty code, NOT_ON_NABDI, or "" (not chosen yet). */
   specialty: string
   head: string
   ages: Ages
@@ -65,7 +71,11 @@ type Form = {
   ext: string
   whatsapp: string
   online: boolean
+  /** v13.6 · Book through Nabdi. */
+  nabdi: boolean
   walkIns: boolean
+  /** v13.2: "Offers home visits" (visit type Home visit; Physiotherapy has it on). */
+  home: boolean
   eyes: boolean
   dental: boolean
 }
@@ -77,7 +87,7 @@ function formOf(c: Clinic, placeText: string): Form {
   return {
     nameEn: c.name.en,
     nameAr: c.name.ar,
-    specialty: c.specialty.en,
+    specialty: c.specialtyCode ?? (c.specialty.en ? NOT_ON_NABDI : ""),
     head: c.head.en,
     ages: agesKey(c.ages),
     branch: BRANCHES.find((b) => b.name.en === c.branch.en)?.key ?? BRANCHES[0].key,
@@ -85,7 +95,9 @@ function formOf(c: Clinic, placeText: string): Form {
     ext: c.ext,
     whatsapp: c.whatsapp,
     online: c.rules.online,
+    nabdi: c.rules.nabdi,
     walkIns: c.rules.walkIns,
+    home: c.visitTypes.includes("home"),
     eyes: c.specialtyTools.eyes,
     dental: c.specialtyTools.dental,
   }
@@ -109,13 +121,16 @@ function validate(f: Form, t: (k: "required" | "extInvalid") => string): Errors 
 
 /** The clinic fields a saved form writes. */
 function fieldsOf(f: Form, list: Clinic[], base: Clinic): Partial<Clinic> {
-  const spec = SPECIALTIES.find((s) => s.en === f.specialty)
+  const spec = nabdiSpecialty(f.specialty)
   const head = ALL_DOCTORS(list).find((d) => d.name.en === f.head)
+  const name = { en: f.nameEn.trim(), ar: f.nameAr.trim() }
   const { floor, wing } = parsePlace(f.place)
   return {
     name: { en: f.nameEn.trim(), ar: f.nameAr.trim() },
     short: base.short.en ? base.short : { en: f.nameEn.trim(), ar: f.nameAr.trim() },
-    specialty: spec ?? base.specialty,
+    // Not on Nabdi: the clinic keeps its own specialty text (Orthopedics), or its name when it's new.
+    specialty: spec ? { en: spec.nameEn, ar: spec.nameAr } : !base.specialtyCode && base.specialty.en ? base.specialty : name,
+    specialtyCode: spec?.code ?? null,
     ...(head ? { head: head.name, headInitials: head.initials } : {}),
     ages: AGES[f.ages],
     branch: BRANCHES.find((b) => b.key === f.branch)?.name ?? base.branch,
@@ -123,7 +138,9 @@ function fieldsOf(f: Form, list: Clinic[], base: Clinic): Partial<Clinic> {
     wing,
     ext: f.ext,
     whatsapp: f.whatsapp,
-    rules: { ...base.rules, online: f.online, walkIns: f.walkIns },
+    // Only a clinic with a Nabdi specialty can be listed on Nabdi.
+    rules: { ...base.rules, online: f.online, nabdi: f.nabdi && !!spec, walkIns: f.walkIns },
+    visitTypes: [...base.visitTypes.filter((v) => v !== "home"), ...(f.home ? (["home"] as const) : [])],
     specialtyTools: { eyes: f.eyes, dental: f.dental },
   }
 }
@@ -143,6 +160,7 @@ function ClinicForm({
   failure,
   lockBranch,
   danger,
+  prefill,
 }: {
   form: Form
   set: <K extends keyof Form>(k: K, v: Form[K]) => void
@@ -155,10 +173,26 @@ function ClinicForm({
   /** Settings of a clinic on the real session: the branch of a clinic is fixed. */
   lockBranch?: boolean
   danger?: React.ReactNode
+  /** New clinic: picking a Nabdi specialty fills both names (still editable). */
+  prefill?: boolean
 }) {
   const t = useTranslations("clinics.settings")
   const tn = useTranslations("clinics.newClinic")
   const tc = useTranslations("common")
+  const nabdiOn = isNabdiEnabled()
+  // On the real session the specialty is one of the API's own (a list in `lists`); the Nabdi catalogue picker is the sample build's (D107).
+  const api = !!lists
+  const onNabdi = !!nabdiSpecialty(form.specialty)
+  const pickSpecialty = (code: string) => {
+    set("specialty", code)
+    const s = nabdiSpecialty(code)
+    if (prefill && s) {
+      set("nameEn", s.nameEn)
+      set("nameAr", s.nameAr)
+    }
+    // Not on Nabdi turns "Book through Nabdi" off (and the switch is disabled until a Nabdi specialty is picked).
+    if (!s) set("nabdi", false)
+  }
   const { b } = useClinicText()
   const eyesOn = isTabEnabled("patients", "eyes")
   const dentalOn = isTabEnabled("patients", "dental")
@@ -166,7 +200,7 @@ function ClinicForm({
     <Field label={label} required={opts.required} error={errors[k]} className={cn(opts.wide && "@xl/form:col-span-2")}>
       {(p) => (
         <Select value={form[k] || undefined} onValueChange={(v) => set(k, v as never)} disabled={opts.disabled}>
-          <SelectTrigger {...p} className="w-full">
+          <SelectTrigger {...p} data-flow={`cl-f-${k}`} className="w-full">
             <SelectValue placeholder={opts.ph} />
           </SelectTrigger>
           <SelectContent>
@@ -183,6 +217,7 @@ function ClinicForm({
   const text = (k: "nameEn" | "nameAr" | "place" | "ext" | "whatsapp", label: string, opts: { required?: boolean; ph?: string; dir?: "ltr" | "rtl"; icon?: React.ReactNode; inputMode?: "numeric" | "tel" } = {}) => (
     <Field label={label} required={opts.required} error={errors[k]}>
       <Input
+        data-flow={`cl-f-${k}`}
         value={form[k]}
         onChange={(e) => set(k, e.target.value)}
         placeholder={opts.ph}
@@ -218,11 +253,35 @@ function ClinicForm({
       )}
       {section(
         t("basics"),
-        t("basicsText"),
+        nabdiOn && !api ? t("basicsTextNabdi") : t("basicsText"),
         <>
           {text("nameEn", t("nameEn"), { required: true, ph: t("nameEnPh"), dir: "ltr" })}
           {text("nameAr", t("nameAr"), { required: true, ph: t("nameArPh"), dir: "rtl" })}
-          {select("specialty", t("specialty"), lists ? lists.specialties.map((s) => ({ value: s.value, label: b(s.label) })) : SPECIALTIES.map((s) => ({ value: s.en, label: b(s) })), { required: true, ph: t("specialtyPh") })}
+          {lists ? (
+            select("specialty", t("specialty"), lists.specialties.map((sp) => ({ value: sp.value, label: b(sp.label) })), { required: true, ph: t("specialtyPh") })
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              <Field label={nabdiOn ? t("nabdiSpecialty") : t("specialty")} required error={errors.specialty}>
+                {(p) => (
+                  <div data-flow="cl-f-specialty">
+                    <NabdiSpecialtySelect
+                      value={form.specialty}
+                      onChange={pickSpecialty}
+                      placeholder={nabdiOn ? t("nabdiSpecialtyPh") : t("specialtyPh")}
+                      label={nabdiOn ? t("nabdiSpecialty") : t("specialty")}
+                      control={p}
+                    />
+                  </div>
+                )}
+              </Field>
+              {nabdiOn && (
+                <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                  <Icon name="info-circle" size={16} className="shrink-0" />
+                  {t("nabdiNote")}
+                </p>
+              )}
+            </div>
+          )}
           {select("head", t("head"), lists ? lists.doctors.map((d) => ({ value: d.value, label: b(d.label) })) : heads.map((d) => ({ value: d.name.en, label: b(d.name) })), { ph: t("headPh") })}
           {select("ages", t("ages"), (["all", "kids", "teens", "adults"] as const).map((a) => ({ value: a, label: t(`ageOptions.${a}`) })), { wide: true })}
         </>
@@ -237,10 +296,30 @@ function ClinicForm({
           {text("whatsapp", t("whatsapp"), { ph: "+966…", dir: "ltr", inputMode: "tel", icon: <Icon name="message" size={16} /> })}
         </>
       )}
-      <Widget title={t("booking")} description={t("bookingText")} className="gap-4 p-4 md:p-6">
-        <SwitchCard label={t("online")} hint={t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
-        <SwitchCard label={t("walkIns")} checked={form.walkIns} onCheckedChange={(v) => set("walkIns", v)} />
-      </Widget>
+      <div data-flow="cl-f-booking">
+        <Widget title={t("booking")} description={t("bookingText")} className="gap-4 p-4 md:p-6">
+          <SwitchCard label={t("online")} hint={t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
+          {showNabdiSwitch() && (
+            // D107: on the real session Nabdi is a third-party service that is not connected yet: the switch stays, switched off.
+            <SwitchCard
+              label={t("nabdi")}
+              hint={api ? `${t("nabdiText")} · ${tc("availability.thirdParty")}` : onNabdi ? t("nabdiText") : t("nabdiNeedsSpecialty")}
+              checked={!api && form.nabdi && onNabdi}
+              disabled={api || !onNabdi}
+              onCheckedChange={(v) => set("nabdi", v)}
+            />
+          )}
+          <SwitchCard label={t("walkIns")} checked={form.walkIns} onCheckedChange={(v) => set("walkIns", v)} />
+          {/* D98: home visits are not on the API yet: the switch stays, switched off. */}
+          <SwitchCard
+            label={t("home")}
+            hint={api ? `${t("homeText")} · ${tc("availability.notAvailable")}` : t("homeText")}
+            checked={!api && form.home}
+            disabled={api}
+            onCheckedChange={(v) => set("home", v)}
+          />
+        </Widget>
+      </div>
       {isModuleEnabled("patients") && (eyesOn || dentalOn) && (
         <Widget title={t("tools")} description={t("toolsText")} className="gap-4 p-4 md:p-6">
           {eyesOn && <SwitchCard label={t("eyes")} hint={t("eyesText")} checked={form.eyes} onCheckedChange={(v) => set("eyes", v)} />}
@@ -317,6 +396,8 @@ export function ClinicSettingsPage() {
     if (Object.keys(validate(form, t)).length) return focusInvalid()
     if (!live) {
       updateClinic(c.key, fieldsOf(form, clinics, c))
+      const nabdi = form.nabdi && !!nabdiSpecialty(form.specialty)
+      if (nabdi !== c.rules.nabdi) nabdiSwitched({ kind: "clinic", id: c.key }, c.name, nabdi, nabdiSpecialty(form.specialty)?.code)
       toast.success(t("saved"), { description: t("savedText") })
       return
     }
@@ -367,6 +448,9 @@ export function ClinicSettingsPage() {
       }
     } else {
       updateClinic(c.key, { status: "open", pausedFrom: undefined, pausedUntil: undefined, pauseNote: undefined })
+      const listing = nabdiSpecialty(c.specialtyCode)
+      if (c.rules.nabdi && listing && isNabdiEnabled())
+        void syncNabdi({ kind: "clinic", id: c.key }, true, { id: c.key, name: c.name, specialtyCode: listing.code, categorySlug: listing.categorySlug })
     }
     toast.success(t("resumed"), { description: t("resumedText", { clinic: b(c.name) }) })
   }
@@ -403,6 +487,46 @@ export function ClinicSettingsPage() {
       </Button>
     </>
   )
+  const danger =
+    showPause || showArchive ? (
+      <div data-flow="cl-danger">
+        <Widget title={t("danger")} description={t("dangerText")} className="gap-4 p-4 md:p-6">
+          {live && <p className="-mt-2 text-xs text-muted-foreground">{tc("thirdParty")}</p>}
+          <ButtonGroup stack="md">
+            {showPause &&
+              (paused ? (
+                <Button variant="outline" onClick={() => void resume()}>
+                  <Icon name="refresh" size={24} />
+                  {t("resume")}
+                </Button>
+              ) : (
+                <Button data-flow="cl-pause" variant="outline" onClick={() => setDialog("pause")}>
+                  <Icon name="pause-circle" size={24} />
+                  {t("pause")}
+                </Button>
+              ))}
+            {showArchive && (
+              <Button variant="destructive" onClick={() => setDialog("archive")}>
+                <Icon name="archive" size={24} />
+                {t("archive")}
+              </Button>
+            )}
+          </ButtonGroup>
+        </Widget>
+      </div>
+    ) : undefined
+  // v13.2: Home care's settings are the branch's Home visits settings (area, fee bands, buffer, staff and services).
+  if (c.kind === "homecare")
+    return (
+      <ClinicPage>
+        <div className="flex flex-col gap-6">
+          <HomeVisitsCard />
+          {danger}
+        </div>
+        {dialog === "pause" && <PauseDialog clinic={c} onOpenChange={(o) => !o && setDialog(null)} />}
+        {dialog === "archive" && <ArchiveDialog clinic={c} onOpenChange={(o) => !o && setDialog(null)} />}
+      </ClinicPage>
+    )
   return (
     <ClinicPage
       actions={
@@ -426,33 +550,7 @@ export function ClinicSettingsPage() {
         lists={live ? lists : undefined}
         failure={failure}
         lockBranch={live}
-        danger={
-          showPause || showArchive ? (
-            <Widget title={t("danger")} description={t("dangerText")} className="gap-4 p-4 md:p-6">
-              {live && <p className="-mt-2 text-xs text-muted-foreground">{tc("thirdParty")}</p>}
-              <div className="flex flex-col gap-2 md:flex-row">
-                {showPause &&
-                  (paused ? (
-                    <Button variant="outline" onClick={() => void resume()}>
-                      <Icon name="refresh" size={24} />
-                      {t("resume")}
-                    </Button>
-                  ) : (
-                    <Button variant="outline" onClick={() => setDialog("pause")}>
-                      <Icon name="pause-circle" size={24} />
-                      {t("pause")}
-                    </Button>
-                  ))}
-                {showArchive && (
-                  <Button variant="destructive" onClick={() => setDialog("archive")}>
-                    <Icon name="archive" size={24} />
-                    {t("archive")}
-                  </Button>
-                )}
-              </div>
-            </Widget>
-          ) : undefined
-        }
+        danger={danger}
       />
       <MobileActionBar>{actions}</MobileActionBar>
       {dialog === "pause" && (live ? <LivePauseDialog clinic={c} moves={holds.moves} onOpenChange={(o) => !o && setDialog(null)} onDone={onPaused} /> : <PauseDialog clinic={c} onOpenChange={(o) => !o && setDialog(null)} />)}
@@ -542,6 +640,8 @@ function PauseDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChange
         ar: `موقفة ${enRange} · ${REASON_TEXT[reason].ar}`,
       },
     })
+    // A paused clinic keeps its Nabdi switch but isn't listed on Nabdi while paused (v13.6).
+    if (c.rules.nabdi && isNabdiEnabled()) void syncNabdi({ kind: "clinic", id: c.key }, false)
     let description: string
     if (choice === "cancel") description = t("toastCancelled", { n, notified: sms ? t("notified") : t("notNotified") })
     else {
@@ -572,7 +672,7 @@ function PauseDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChange
         </Button>
       }
       primary={
-        <Button onClick={confirm} disabled={bad}>
+        <Button data-flow="cl-p-confirm" onClick={confirm} disabled={bad}>
           {t("confirm")}
         </Button>
       }
@@ -582,15 +682,25 @@ function PauseDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChange
         <span>{t("warning", { n })}</span>
       </div>
       <div className="grid gap-4 md:grid-cols-2 md:gap-3">
-        <Field label={t("from")}>{(p) => <DatePicker {...p} value={from} onChange={setFrom} placeholder="dd/mm/yyyy" />}</Field>
+        <Field label={t("from")}>
+          {(p) => (
+            <div data-flow="cl-p-from">
+              <DatePicker {...p} value={from} onChange={setFrom} placeholder="dd/mm/yyyy" />
+            </div>
+          )}
+        </Field>
         <Field label={t("until")} error={f && u && u < f ? t("untilError") : undefined}>
-          {(p) => <DatePicker {...p} value={until} onChange={setUntil} placeholder="dd/mm/yyyy" />}
+          {(p) => (
+            <div data-flow="cl-p-until">
+              <DatePicker {...p} value={until} onChange={setUntil} placeholder="dd/mm/yyyy" />
+            </div>
+          )}
         </Field>
       </div>
       <Field label={t("reason")}>
         {(p) => (
           <Select value={reason} onValueChange={(v) => setReason(v as typeof reason)}>
-            <SelectTrigger {...p} className="w-full">
+            <SelectTrigger {...p} data-flow="cl-p-reason" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -604,22 +714,24 @@ function PauseDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChange
         )}
       </Field>
       {!bad && (
-        <ReassignBookings
-          target="clinic"
-          count={n}
-          department={{ name, short: b(c.short) }}
-          value={choice}
-          onValueChange={setChoice}
-          picked={pick}
-          onPick={setPicked}
-          candidates={sites.map((s) => ({
-            key: s.site.key,
-            name: b(s.site.name),
-            sub: siteSub(s),
-            coverage: s.state === "unavailable" ? { state: "unavailable" } : { state: s.state, covered: s.covered, total: s.total },
-          }))}
-          preview={next ? { days: next.days.map((d) => ({ key: d.date, label: dayLabel(d.date), n: d.n })), waiting: next.waiting } : undefined}
-        />
+        <div data-flow="cl-p-move">
+          <ReassignBookings
+            target="clinic"
+            count={n}
+            department={{ name, short: b(c.short) }}
+            value={choice}
+            onValueChange={setChoice}
+            picked={pick}
+            onPick={setPicked}
+            candidates={sites.map((s) => ({
+              key: s.site.key,
+              name: b(s.site.name),
+              sub: siteSub(s),
+              coverage: s.state === "unavailable" ? { state: "unavailable" } : { state: s.state, covered: s.covered, total: s.total },
+            }))}
+            preview={next ? { days: next.days.map((d) => ({ key: d.date, label: dayLabel(d.date), n: d.n })), waiting: next.waiting } : undefined}
+          />
+        </div>
       )}
       <label className="flex cursor-pointer items-center gap-2 text-sm">
         <Checkbox checked={sms} onCheckedChange={(v) => setSms(v === true)} />
@@ -678,7 +790,7 @@ export function Checklist({ done, clinicKey, unavailable, className }: { done: R
   return (
     <Widget title={t("title")} description={t("done", { n, total: CHECKLIST.length })} className={cn("gap-4 p-5", className)}>
       <Progress value={(n / CHECKLIST.length) * 100} className="h-1.5" aria-label={t("done", { n, total: CHECKLIST.length })} />
-      <ul className="flex flex-col gap-3">
+      <ul data-flow="cl-checklist" className="flex flex-col gap-3">
         {CHECKLIST.map((k) => {
           const ok = done[k]
           const label = <span className={cn("text-sm", ok ? "text-foreground" : "text-muted-foreground")}>{t(k)}</span>
@@ -731,7 +843,7 @@ export function NewClinicPage() {
   const router = useRouter()
   const lists = useClinicFormLists()
   const empty = blankClinic("", {})
-  const { form, setForm, set: setValue, tried, setTried } = useForm(() => ({ ...formOf(empty, ""), online: true, walkIns: true, ages: "all" as Ages, head: "" }))
+  const { form, setForm, set: setValue, tried, setTried } = useForm(() => ({ ...formOf(empty, ""), online: true, nabdi: true, walkIns: true, ages: "all" as Ages, head: "" }))
   const [saving, setSaving] = React.useState(false)
   const [failure, setFailure] = React.useState<string>()
   // What the server refused (a name used twice in the branch, a value it does not accept); it clears when the field changes.
@@ -816,6 +928,7 @@ export function NewClinicPage() {
         ]
       : []
     addClinic(blankClinic(key, { ...fieldsOf(form, clinics, empty), doctors, doctorCount: doctors.length }))
+    if (form.nabdi && nabdiSpecialty(form.specialty) && isNabdiEnabled()) nabdiSwitched({ kind: "clinic", id: key }, { en: form.nameEn.trim(), ar: form.nameAr.trim() }, true, form.specialty)
     toast.success(t("toast"), { description: t("toastText") })
     router.push(clinicHref(key))
   }
@@ -825,7 +938,7 @@ export function NewClinicPage() {
     </Button>
   )
   const submit = (
-    <Button onClick={create} disabled={saving} aria-busy={saving || undefined}>
+    <Button data-flow="cl-create" onClick={create} disabled={saving} aria-busy={saving || undefined}>
       <Icon name="tick-circle" size={24} />
       {t("create")}
     </Button>
@@ -856,7 +969,7 @@ export function NewClinicPage() {
           <div className="flex flex-col gap-4 md:gap-6 @5xl/new:flex-row @5xl/new:items-start">
             <Checklist done={done} className="@5xl/new:order-2 @5xl/new:w-70 @5xl/new:shrink-0" />
             <div className="min-w-0 flex-1 @5xl/new:order-1">
-              <ClinicForm form={form} set={set} errors={errors} heads={heads} lists={lists} failure={failure} />
+              <ClinicForm form={form} set={set} errors={errors} heads={heads} lists={lists} failure={failure} prefill />
             </div>
           </div>
         </div>

@@ -13,6 +13,7 @@ import { Widget } from "@/components/ds/widget"
 import { useAuthMode } from "@/components/shell/session"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { Textarea } from "@/components/ui/textarea"
 import { ANNUAL_LEAVE, AWAY_WEEK, DOCTORS_TODAY, awayKind, countsAgainstBalance, leaveDays, type Doctor, type Leave } from "./data"
 import { shortName } from "./doctor/patients"
@@ -20,7 +21,7 @@ import { DoctorsFrame } from "./frame"
 import { RequestLeaveDialog } from "./leave-dialog"
 import { LiveLeaveBoard } from "./leave-live"
 import { DoctorName } from "./link"
-import { updateDoctor, updateLeave, useDoctors, useLeaves } from "./store"
+import { updateDoctor, updateLeave, useDoctors, useLastLeave, useLeaves } from "./store"
 import { ltr, useDoctorText } from "./text"
 
 const KIND = {
@@ -54,6 +55,7 @@ function MockLeaveBoard() {
   const range = useRange()
   const doctors = useDoctors()
   const leaves = useLeaves()
+  const fresh = useLastLeave()
   const [reviewing, setReviewing] = React.useState<string | null>(null)
   const [adding, setAdding] = React.useState(false)
   const pending = leaves.filter((l) => l.status === "pending").sort((a, z) => a.from.localeCompare(z.from))
@@ -105,7 +107,7 @@ function MockLeaveBoard() {
               if (!d) return null
               const cover = coverName(l)
               return (
-                <li key={l.id} className="@container/req rounded-xl border p-4">
+                <li key={l.id} data-flow={l.id === fresh ? "dr-leave-new" : undefined} className={cn("@container/req rounded-xl border p-4", l.id === fresh && "border-primary bg-accent/40")}>
                   <div className="flex flex-col gap-3 @2xl/req:flex-row @2xl/req:items-center">
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <Avatar>
@@ -124,12 +126,14 @@ function MockLeaveBoard() {
                       <span className="font-medium">{cover && !l.cancelBookings ? t("cover", { name: cover }) : t("noCover")}</span>
                       <span className="text-warning-soft-foreground tabular-nums">{cover && !l.cancelBookings ? t("toMove", { n: l.bookings }) : t("toCancel", { n: l.bookings })}</span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 @2xl/req:flex">
+                    <ButtonGroup className="*:flex-1 @2xl/req:*:flex-none">
                       <Button variant="outline" onClick={() => decline(l)}>
                         {t("decline")}
                       </Button>
-                      <Button onClick={() => setReviewing(l.id)}>{t("review")}</Button>
-                    </div>
+                      <Button data-flow={l.id === fresh ? "dr-review-new" : "dr-review"} onClick={() => setReviewing(l.id)}>
+                        {t("review")}
+                      </Button>
+                    </ButtonGroup>
                   </div>
                 </li>
               )
@@ -143,7 +147,7 @@ function MockLeaveBoard() {
         description={ltr(dates.dayRange(away, end).replace(" – ", "–"))}
         className="gap-4 p-4 md:p-5"
         action={
-          <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => setAdding(true)}>
+          <Button data-flow="dr-add-leave" variant="outline" size="sm" className="shrink-0" onClick={() => setAdding(true)}>
             <Icon name="add" size={16} />
             {t("addLeave")}
           </Button>
@@ -160,7 +164,7 @@ function MockLeaveBoard() {
         {rows.length === 0 ? (
           <p className="py-4 text-sm text-muted-foreground">{t("noneAway")}</p>
         ) : (
-          <table className="w-full table-fixed border-separate border-spacing-x-1.5 border-spacing-y-1.5 text-sm @lg/widget:border-spacing-x-1.5">
+          <table data-flow="dr-away" className="w-full table-fixed border-separate border-spacing-x-1.5 border-spacing-y-1.5 text-sm @lg/widget:border-spacing-x-1.5">
             <thead>
               <tr>
                 <th scope="col" className="w-26 @xl/widget:w-56">
@@ -286,9 +290,13 @@ function ReviewLeaveDialog({ leaveId, onOpenChange }: { leaveId: string; onOpenC
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={approve}>{t("approve")}</Button>}
+      primary={
+        <Button data-flow="dr-approve" onClick={approve}>
+          {t("approve")}
+        </Button>
+      }
     >
-      <dl className="flex flex-col divide-y">
+      <dl data-flow="dr-review-facts" className="flex flex-col divide-y">
         {rows.map(([k, v]) => (
           <div key={k} className="flex gap-3 py-3 first:pt-0">
             <dt className="w-28 shrink-0 text-xs text-muted-foreground">{k}</dt>

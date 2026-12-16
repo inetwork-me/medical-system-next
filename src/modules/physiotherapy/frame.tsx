@@ -1,0 +1,24 @@
+"use client"
+
+import * as React from "react"
+
+import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
+import { THERAPISTS } from "./data"
+import { dayCounts, planStatus } from "./machine"
+import { usePlans, useSessions } from "./store"
+import { OTHER_PLANS } from "./data"
+
+/**
+ * Physiotherapy module frame (every module tab): tabs Today · 18, Therapists · 6, Plans of care · 46, Exercises,
+ * Food plans, Reports, with the tab's actions at the end of the row. Mobile: the tabs (scrolling), then the actions.
+ */
+export function PhysioFrame({ actions, children }: { actions?: React.ReactNode; children?: React.ReactNode }) {
+  const c = dayCounts(useSessions())
+  const plans = usePlans().filter((p) => !["completed", "discharged"].includes(planStatus(p)))
+  return (
+    <PageContainer>
+      <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="physiotherapy" counts={{ today: c.all, therapists: THERAPISTS.length, plans: plans.length + OTHER_PLANS.active }} />} actions={actions} />
+      {children}
+    </PageContainer>
+  )
+}

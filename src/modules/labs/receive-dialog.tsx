@@ -10,6 +10,7 @@ import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { useIsMobile } from "@/hooks/use-media-query"
@@ -197,7 +198,11 @@ export function ReceiveDialog({
             {t("close")}
           </Button>
         }
-        primary={<Button onClick={done}>{t("done", { n: received.length })}</Button>}
+        primary={
+          <Button data-flow="lb-rc-done" onClick={done}>
+            {t("done", { n: received.length })}
+          </Button>
+        }
       >
         <input
           ref={scanner}
@@ -218,6 +223,7 @@ export function ReceiveDialog({
         <div className="flex flex-col gap-1.5">
           <div className="flex gap-2">
             <Input
+              data-flow="lb-rc-code"
               value={typed}
               onChange={(e) => {
                 setTyped(e.target.value)
@@ -236,7 +242,7 @@ export function ReceiveDialog({
               autoComplete="off"
               className="flex-1 tabular-nums rtl:text-right"
             />
-            <Button variant="outline" onClick={addTyped}>
+            <Button data-flow="lb-rc-add" variant="outline" onClick={addTyped}>
               {t("add")}
             </Button>
           </div>
@@ -416,7 +422,7 @@ function CheckCard({
   const row = "grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-baseline gap-3 border-b py-3 first:pt-0 last:border-b-0 last:pb-0"
 
   return (
-    <section role="alert" className="flex flex-col gap-3 rounded-xl border border-warning bg-warning-soft p-4">
+    <section role="alert" data-flow="lb-rc-check" className="flex flex-col gap-3 rounded-xl border border-warning bg-warning-soft p-4">
       <div className="flex items-start gap-2 text-warning-soft-foreground">
         <Icon name="warning-2" size={20} className="shrink-0" />
         <div className="flex min-w-0 flex-col gap-0.5">
@@ -452,6 +458,7 @@ function CheckCard({
             {(p) => (
               <Textarea
                 {...p}
+                data-flow="lb-rc-note"
                 autoFocus
                 rows={2}
                 value={note}
@@ -464,11 +471,12 @@ function CheckCard({
               />
             )}
           </Field>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <ButtonGroup stack="sm" end>
             <Button variant="outline" className="bg-card" onClick={() => setNoting(false)}>
               {t("cancelNote")}
             </Button>
             <Button
+              data-flow="lb-rc-noted"
               onClick={() => {
                 if (!note.trim()) return setNoteErr(true)
                 onReceive(note.trim())
@@ -476,20 +484,20 @@ function CheckCard({
             >
               {t("receiveWithNote")}
             </Button>
-          </div>
+          </ButtonGroup>
         </div>
       ) : (
-        <div className="flex flex-col gap-2 sm:flex-row-reverse sm:justify-start">
+        <ButtonGroup stack="sm" end>
+          <Button data-flow="lb-rc-anyway" variant="outline" className="bg-card" onClick={() => setNoting(true)}>
+            {t("receiveAnyway")}
+          </Button>
           {canReject && (
             <Button variant="destructive" onClick={onReject}>
               <Icon name="close-circle" size={24} />
               {t("reject")}
             </Button>
           )}
-          <Button variant="outline" className="bg-card" onClick={() => setNoting(true)}>
-            {t("receiveAnyway")}
-          </Button>
-        </div>
+        </ButtonGroup>
       )}
     </section>
   )
@@ -531,7 +539,7 @@ function ScannedList({ rows, orders }: { rows: ScanRow[]; orders: LabOrder[] }) 
               ? t("rejected")
               : t("rejectedNoRecollect")
   return (
-    <section className="flex flex-col gap-2" aria-live="polite">
+    <section data-flow="lb-rc-list" className="flex flex-col gap-2" aria-live="polite">
       <div className="flex items-center gap-2">
         <h3 className="flex-1 text-sm font-medium text-foreground">{t("scanned")}</h3>
         <span className="text-xs text-muted-foreground">{t("count", { n: rows.length })}</span>

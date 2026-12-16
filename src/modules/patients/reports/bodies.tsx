@@ -64,15 +64,20 @@ function useWhen() {
   return (day: number, time: string) => `${dates.dayMonth(nov(day))} · ${time}`
 }
 
+/** The demo's report window (1–15 Nov 2026), stored as ISO and shown in the main calendar (v13.5.1). */
+const REPORT_FROM = "2026-11-01"
+const REPORT_TO = "2026-11-15"
+
 function usePeriodSelect(value: Period, onChange: (p: Period) => void): SelectSpec {
   const t = useTranslations("patients.reports")
+  const dates = useDates()
   return {
     value,
     onChange: (v) => onChange(v as Period),
     label: t("period.label"),
     width: "md:w-45",
     options: [
-      { value: "all", label: t("period.all") },
+      { value: "all", label: t("period.all", { range: dates.dayRange(REPORT_FROM, REPORT_TO) }) },
       { value: "last7", label: t("period.last7") },
     ],
   }
@@ -325,9 +330,8 @@ function RegistrationsReport() {
   const incomplete = rows.filter((r) => !r.complete).length
   const sources: Source[] = ["walkin", "online", "referral", "insurance"]
   const periodSel = usePeriodSelect(period, setPeriod)
-  const busiestLabel = new Intl.DateTimeFormat(b({ en: "en-GB", ar: "ar" }), { weekday: "short", day: "numeric", month: "short", numberingSystem: "latn", timeZone: "UTC" })
-    .format(new Date(`${nov(busiest)}T12:00:00Z`))
-    .replace(/[,،]/, "")
+  // Main calendar (Hijri by default): "27 Jumada I" / «27 جمادى الأولى» (no weekday, so the KPI stays on one line).
+  const busiestLabel = dates.dayMonth(nov(busiest))
     .replace(/\bSept\b/, "Sep")
 
   return (
@@ -359,7 +363,7 @@ function RegistrationsReport() {
         />
       }
     >
-      <ReportCard title={t("registrations.chart")} description={t("registrations.chartDesc", { period: t(`period.${period}`), branch: branch === "all" ? t("allBranches") : b(BRANCH[branch]) })}>
+      <ReportCard title={t("registrations.chart")} description={t("registrations.chartDesc", { period: t(`period.${period}`, { range: dates.dayRange(REPORT_FROM, REPORT_TO) }), branch: branch === "all" ? t("allBranches") : b(BRANCH[branch]) })}>
         <VBars values={perDay} labels={days.map(String)} vmax={Math.max(40, Math.ceil(max / 10) * 10)} highlight={perDay.indexOf(max)} ariaLabel={days.map((d, i) => `${dates.dayMonth(nov(d))}: ${perDay[i]}`).join(", ")} />
       </ReportCard>
       <ReportCard title={t("registrations.table")} description={t("registrations.tableDesc", { count: rows.length })}>
@@ -417,6 +421,7 @@ function StayReport() {
   const t = useTranslations("patients.reports")
   const { b, n } = useText()
   const dur = useDuration()
+  const dates = useDates()
   const [dept, setDept] = React.useState("all")
   const [chip, setChip] = React.useState<"all" | "emergency" | "outpatient" | "over">("all")
   const all = stayRows()
@@ -439,7 +444,7 @@ function StayReport() {
       filters={
         <ReportFilters
           selects={[
-            { value: "today", onChange: () => {}, label: t("period.label"), width: "md:w-50", options: [{ value: "today", label: t("period.today") }] },
+            { value: "today", onChange: () => {}, label: t("period.label"), width: "md:w-50", options: [{ value: "today", label: t("period.today", { date: dates.short(REPORT_TO) }) }] },
             { value: dept, onChange: setDept, label: t("allDepartments"), width: "md:w-42", options: [{ value: "all", label: t("allDepartments") }, ...STAY_DEPT.map(([k]) => ({ value: k, label: b(DEPT[k]) }))] },
           ]}
           chips={
@@ -537,6 +542,7 @@ const SOURCE_COLOR: Record<Booking, string> = { online: "var(--chart-1)", walkin
 function VisitsReport() {
   const t = useTranslations("patients.reports")
   const { b, n } = useText()
+  const dates = useDates()
   const when = useWhen()
   const [period, setPeriod] = React.useState<Period>("all")
   const [doctor, setDoctor] = React.useState("all")
@@ -594,7 +600,7 @@ function VisitsReport() {
       }
     >
       <div className="grid gap-4 md:gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <ReportCard title={t("visits.byClinic")} description={t("visits.byClinicDesc", { period: t(`period.${period}`), count: n(rows.length) })}>
+        <ReportCard title={t("visits.byClinic")} description={t("visits.byClinicDesc", { period: t(`period.${period}`, { range: dates.dayRange(REPORT_FROM, REPORT_TO) }), count: n(rows.length) })}>
           <div className="hidden @min-[40rem]/rpt:block">
             <VBars
               height={250}

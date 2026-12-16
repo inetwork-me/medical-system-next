@@ -418,7 +418,13 @@
       "pendingAmount": "Amount",
       "reasonOnly": "Reason",
       "loadFailed": "Could not load the visits.",
-      "types": { "follow_up": "Follow-up visit", "new": "New visit", "urgent": "Urgent visit", "procedure": "Procedure", "lab_only": "Lab only" }
+      "types": {
+        "follow_up": "Follow-up visit",
+        "new": "New visit",
+        "urgent": "Urgent visit",
+        "procedure": "Procedure",
+        "lab_only": "Lab only"
+      }
     },
     "payments": {
       "billed": "Total billed",
@@ -495,15 +501,15 @@
       "uploadedText": "Saved to {name}'s file.",
       "downloaded": "{size} MB · Downloaded",
       "downloading": "Downloading {name}",
-    "live": {
-      "loadFailed": "Couldn't load the files.",
-      "downloadFailed": "Couldn't download the file",
-      "downloadFailedText": "Nothing was downloaded. Try again.",
-      "uploadFailed": "Couldn't save some files",
-      "uploadFailedText": "The files marked with an error were not saved. Try again.",
-      "viewFailed": "Couldn't open the file",
-      "viewFailedText": "Try again, or download it to open it."
-    }
+      "live": {
+        "loadFailed": "Couldn't load the files.",
+        "downloadFailed": "Couldn't download the file",
+        "downloadFailedText": "Nothing was downloaded. Try again.",
+        "uploadFailed": "Couldn't save some files",
+        "uploadFailedText": "The files marked with an error were not saved. Try again.",
+        "viewFailed": "Couldn't open the file",
+        "viewFailedText": "Try again, or download it to open it."
+      }
     },
     "activity": {
       "title": "File activity",
@@ -534,7 +540,7 @@
       }
     },
     "pdf": {
-      "clinic": "Medical System · Main branch",
+      "clinic": "Al Noor Hospital · Main branch",
       "generated": "Patient summary · {date}",
       "meta": "MRN {mrn} · {gender} · {age} yrs",
       "gender": {
@@ -952,9 +958,9 @@
     "noRows": "No rows match these filters",
     "noRowsText": "Try another filter or period.",
     "period": {
-      "all": "1 – 15 Nov 2026",
+      "all": "{range}",
       "last7": "Last 7 days",
-      "today": "Today · 15 Nov 2026",
+      "today": "Today · {date}",
       "label": "Period"
     },
     "allStaff": "All staff",
@@ -1300,7 +1306,7 @@
       "text": "{status} {date} · {method}",
       "paidOn": "Paid",
       "issuedOn": "Issued",
-      "clinic": "Medical System · Main branch",
+      "clinic": "Al Noor Hospital · Main branch",
       "vat": "VAT 300 123 456 700 003 · Riyadh",
       "patient": "Patient",
       "service": "Service",
@@ -1497,50 +1503,276 @@
       "sentText": "Sent to {phone}.",
       "bodies": {
         "reminder": "Reminder: {name} has a {clinic} visit with {doctor} on {when}. Reply 1 to confirm.",
-        "reminderNone": "Hello from Medical System. Reply 1 to book your next visit.",
-        "results": "{name}'s results are ready. Open the app or call us to review them with the doctor.",
+        "reminderNone": "Hello from Al Noor Hospital. Reply 1 to book your next visit.",
+        "results": "{name}'s results are ready. Open the secure link we sent or call us to go over them with the doctor.",
         "payment": "A balance of SAR {amount} is due on {name}'s file. Pay at the desk or in the app."
       },
       "noPhone": "No mobile number on this file.",
       "dayAt": "{day} at {time}"
     }
   },
-  "birth": {
-    "title": "Date of birth",
-    "subYear": "Pick the year first",
-    "subYearHijri": "Pick the Hijri year",
-    "subMonth": "{year} · now the month",
-    "subDay": "{month} {year} · now the day",
-    "calendar": "Calendar",
-    "gregorian": "Gregorian",
-    "hijri": "Hijri",
-    "typeIt": "Or type it",
-    "typePh": "DD/MM/YYYY",
-    "typePhHijri": "DD/MM/YYYY · Hijri",
-    "typedInvalid": "That's not a date · use DD/MM/YYYY",
-    "future": "That's in the future",
-    "year": "Year",
-    "month": "Month",
-    "day": "Day",
-    "prev": "Previous",
-    "next": "Next",
-    "onlyYear": "Only the year is known · saved as estimated",
-    "summary": "{date} · {age} years old · {group}",
-    "estimatedSummary": "Around 1 Jul {year} · ≈ {age} years old · estimated",
-    "hijriLine": "Hijri: {date}",
-    "gregorianLine": "Gregorian: {date}",
-    "groups": {
-      "child": "child",
-      "adult": "adult",
-      "senior": "senior"
-    },
-    "guardian": "Under 18 · the guardian section appears",
-    "over120": "Over 120 years · check the year",
-    "cancel": "Cancel",
-    "apply": "Apply",
-    "estimatedValue": "{year} · estimated",
-    "estimatedTag": "estimated"
-  },
   "actionFailed": "Could not save the change",
-  "actionFailedText": "Nothing was changed. Try again in a moment."
+  "actionFailedText": "Nothing was changed. Try again in a moment.",
+  "bulk": {
+    "selected": "{n, plural, one {# patient selected} other {# patients selected}}",
+    "hint": "Tap patients to add or remove them",
+    "sendMessage": "Send message",
+    "message": "Message",
+    "export": "Export",
+    "more": "More actions",
+    "menu": {
+      "vip": "Mark as VIP",
+      "print": "Print patient cards",
+      "merge": "Merge files",
+      "mergeHint": "Merge files · pick exactly 2",
+      "archive": "{n, plural, one {Archive # file} other {Archive # files}}",
+      "ban": "{n, plural, one {Ban # patient} other {Ban # patients}}"
+    },
+    "msg": {
+      "title": "{n, plural, one {Message # patient} other {Message # patients}}",
+      "description": "Each patient gets their own copy. Replies land in Messages › Patient messages.",
+      "to": "To",
+      "noMobile": "No mobile · skipped",
+      "warnOne": "{name} has no mobile number, so {g, select, female {she} other {he}} won't get this message.",
+      "warnMany": "{n} patients have no mobile number, so they won't get this message.",
+      "noneReachable": "None of them has a mobile number.",
+      "sendBy": "Send by",
+      "sms": "SMS",
+      "whatsapp": "WhatsApp",
+      "template": "Template",
+      "tplFlu": "Flu vaccine reminder",
+      "tplFollow": "Follow-up reminder",
+      "tplNone": "No template",
+      "body": "Message",
+      "bodyError": "Write the message",
+      "helperSms": "{ph} is filled in for each patient · 1 SMS each",
+      "helperWa": "{ph} is filled in for each patient · 1 WhatsApp message each",
+      "send": "Send to {n}",
+      "sent": "{n, plural, one {Message sent to # patient} other {Message sent to # patients}}",
+      "skippedOne": "{name} was skipped · no mobile number.",
+      "skippedMany": "{n} were skipped · no mobile number.",
+      "allGot": "Everyone on the list got it."
+    },
+    "exp": {
+      "title": "Export selected",
+      "description": "{n, plural, one {# patient} other {# patients}} · only the rows you selected",
+      "logged": "The export is saved in the activity log with your name.",
+      "confirm": "{n, plural, one {Export # row} other {Export # rows}}",
+      "ready": "Export ready",
+      "readyText": "{file} was downloaded."
+    },
+    "vip": {
+      "done": "{n, plural, one {# patient marked VIP} other {# patients marked VIP}}",
+      "textOne": "{name} already was · {changed} changed.",
+      "textMany": "{already} already were · {changed} changed.",
+      "textNone": "All {changed} changed.",
+      "textAll": "They all were already."
+    },
+    "print": {
+      "done": "{n, plural, one {Printing # patient card} other {Printing # patient cards}}",
+      "text": "Sent to Reception printer."
+    },
+    "archive": {
+      "title": "{n, plural, one {Archive # file?} other {Archive # files?}}",
+      "description": "They're hidden from lists and search. Records are kept as required by MOH.",
+      "patients": "Patients",
+      "upcoming": "Upcoming visits",
+      "upcomingValue": "{n, plural, =0 {None} other {# · will be cancelled}}",
+      "balance": "Balance due",
+      "understand": "I understand upcoming visits will be cancelled",
+      "done": "{n, plural, one {# file archived} other {# files archived}}",
+      "doneText": "{n, plural, =0 {No upcoming visits to cancel.} one {# upcoming visit was cancelled.} other {# upcoming visits were cancelled.}}"
+    },
+    "ban": {
+      "title": "{n, plural, one {Ban # patient?} other {Ban # patients?}}",
+      "description": "They won't be able to book online. Staff can still see their files.",
+      "reason": "Reason (same for all)",
+      "notify": "Notify the patients by SMS",
+      "done": "{n, plural, one {# patient banned} other {# patients banned}}",
+      "doneText": "They were told by SMS.",
+      "doneTextQuiet": "They weren't told."
+    },
+    "undo": "Undo",
+    "view": "View",
+    "undone": "Undone",
+    "undoneText": "Everything is back as it was."
+  },
+  "flows": {
+    "register": {
+      "title": "Register a new patient",
+      "summary": "Open a file for a new patient, with their ID and mobile checked against existing files.",
+      "role": "Reception",
+      "done": "The patient has a file and an MRN. If you left the welcome SMS ticked, they got a text with their file number, and you can book their first visit from here.",
+      "steps": {
+        "open": {
+          "title": "Add a patient",
+          "text": "Press Add patient at the top of the list."
+        },
+        "nameEn": {
+          "title": "Name in English",
+          "text": "Type the full name in Full name (English), as on the ID."
+        },
+        "nameAr": {
+          "title": "Name in Arabic",
+          "text": "Type the same name in Full name (Arabic)."
+        },
+        "gender": {
+          "title": "Gender",
+          "text": "Pick Male or Female."
+        },
+        "birth": {
+          "title": "Date of birth",
+          "text": "Type it as dd/mm/yyyy in the main calendar (Hijri unless you changed it), or open the calendar. The other calendar's date shows under the field."
+        },
+        "id": {
+          "title": "ID number",
+          "text": "Nationality and ID type start as Saudi and National ID. Type the 10-digit ID number: we check it against every file, and a match shows before you go on."
+        },
+        "next1": {
+          "title": "Next step",
+          "text": "Press Next to go to Contact & address."
+        },
+        "mobile": {
+          "title": "Mobile",
+          "text": "Type the mobile number. WhatsApp uses the same number unless you untick it, and a mobile that's already on a file shows a match."
+        },
+        "district": {
+          "title": "District",
+          "text": "City starts as Riyadh; change it if needed, then type the District."
+        },
+        "street": {
+          "title": "Street & building",
+          "text": "Type the street and the building number."
+        },
+        "next2": {
+          "title": "Next step",
+          "text": "Press Next to go to Insurance & medical."
+        },
+        "payment": {
+          "title": "Payment",
+          "text": "Pick Self-pay, or keep Insurance and fill in the insurer, class, policy and expiry."
+        },
+        "next3": {
+          "title": "Review",
+          "text": "Press Next to check everything before you save."
+        },
+        "review": {
+          "title": "Check the details",
+          "text": "Each card has Edit to go back to its step. Press Next when it looks right."
+        },
+        "consent": {
+          "title": "Patient's consent",
+          "text": "Tick that the patient agreed to the privacy and data-sharing policy. You can't save without it."
+        },
+        "create": {
+          "title": "Create the file",
+          "text": "Press Create patient."
+        },
+        "done": {
+          "title": "File number",
+          "text": "The new file number shows here. Book their first visit, or add another patient."
+        }
+      }
+    },
+    "bulk": {
+      "title": "Message or export several patients",
+      "summary": "Tick patients in the list, send them one message, then export the page to a file.",
+      "role": "Reception",
+      "done": "The patients you picked got the message, and it's logged on each file. The export downloaded, and it's logged on every file in it too.",
+      "steps": {
+        "tick1": {
+          "title": "Pick a patient",
+          "text": "Tick the box next to the first patient (on a phone, press and hold their card). A bar opens with what you can do with them."
+        },
+        "tick2": {
+          "title": "Pick another",
+          "text": "Tick a second patient (on a phone, tap their card)."
+        },
+        "tick3": {
+          "title": "And one more",
+          "text": "Tick a third. The bar counts how many you picked."
+        },
+        "message": {
+          "title": "Send a message",
+          "text": "Press Send message in the bar."
+        },
+        "via": {
+          "title": "Send by",
+          "text": "SMS is picked. Switch to WhatsApp if you like, or press Next."
+        },
+        "template": {
+          "title": "Template",
+          "text": "Pick Follow-up reminder. The message fills in for you."
+        },
+        "body": {
+          "title": "Check the message",
+          "text": "The first-name tag becomes each patient's own name. Patients with no mobile are skipped, and the list above says who."
+        },
+        "send": {
+          "title": "Send it",
+          "text": "Press the button at the bottom (Send to …)."
+        },
+        "all": {
+          "title": "Select the page",
+          "text": "Now tick the box in the table header to pick every patient on this page. On a phone, press and hold a card to pick again."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export in the bar."
+        },
+        "format": {
+          "title": "Format",
+          "text": "Pick Excel, PDF or CSV."
+        },
+        "columns": {
+          "title": "Columns",
+          "text": "Name, contact and last visit are ticked. Add Tags if you need them, then press Next."
+        },
+        "confirm": {
+          "title": "Download",
+          "text": "Press the button at the bottom (Export … rows)."
+        }
+      }
+    },
+    "merge": {
+      "title": "Merge duplicate files",
+      "summary": "Find a patient registered twice, pick what each field keeps and close the extra file.",
+      "role": "Admin",
+      "done": "One file is left, with the visits, invoices and files of both, and the closed file's number points to it. You can undo from the toast for a few seconds.",
+      "steps": {
+        "chip": {
+          "title": "Possible duplicates",
+          "text": "Press Possible duplicates to list files that look like the same person."
+        },
+        "view": {
+          "title": "Open the patient",
+          "text": "Press the eye on a patient to open their summary. On a phone, tap their card to open the file."
+        },
+        "review": {
+          "title": "Review & merge",
+          "text": "The Possible duplicate note names the other file. Press Review & merge under it."
+        },
+        "heads": {
+          "title": "Two files",
+          "text": "The Main file stays and the other Will be closed. Values that match show Same."
+        },
+        "pick": {
+          "title": "Choose what stays",
+          "text": "Where the files differ, press the value you want to keep."
+        },
+        "after": {
+          "title": "After merge",
+          "text": "This is what the kept file will hold: visits, invoices, files and how complete it is."
+        },
+        "merge": {
+          "title": "Merge",
+          "text": "Press Merge files."
+        },
+        "confirm": {
+          "title": "Confirm",
+          "text": "Check what moves over, then press Merge files."
+        }
+      }
+    }
+  }
 }

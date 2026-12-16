@@ -204,7 +204,7 @@ export function LabStories() {
           <WidgetStory name="Widget / Lab Result Entry (Lipid panel)" wide={736} compact={358} render={() => <ResultEntryWidget order={live142} test="lipid" />} />
           <WidgetStory name="Widget / Lab Sample Detail" wide={736} compact={358} render={() => <SampleDetail order={live142} onPrint={() => {}} />} />
           <WidgetStory name="Widget / Lab Patient Report (staff)" wide={816} compact={358} render={() => <PatientReport order={live142} />} />
-          <WidgetStory name="Widget / Lab Patient Report (patient app: released only)" wide={816} compact={358} render={() => <PatientReport order={live142} audience="patient" />} />
+          <WidgetStory name="Widget / Lab Patient Report (Nabdi app: released only)" wide={816} compact={358} render={() => <PatientReport order={live142} audience="patient" />} />
           <Box title="Widget / Lab Order Side · 360">
             <div className="w-90">
               <OrderSide order={live142} />

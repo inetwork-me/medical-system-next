@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Medical System"
+    "name": "Nabdi"
   },
   "language": {
     "switchLabel": "Switch language",
@@ -155,5 +155,85 @@
     },
     "cancel": "Cancel",
     "confirm": "Save the change"
+  },
+  "dateField": {
+    "choose": "Choose date",
+    "mask": "dd/mm/yyyy",
+    "invalid": "Enter a valid date (dd/mm/yyyy)",
+    "outOfRange": "Enter a date from {min} to {max}",
+    "tooEarly": "Enter a date on or after {min}",
+    "tooLate": "Enter a date on or before {max}",
+    "order": "The end date can't be before the start date",
+    "from": "From",
+    "to": "To"
+  },
+  "birth": {
+    "title": "Date of birth",
+    "subYear": "Pick the year first",
+    "subYearHijri": "Pick the Hijri year",
+    "subMonth": "{year} · now the month",
+    "subDay": "{month} {year} · now the day",
+    "calendar": "Calendar",
+    "gregorian": "Gregorian",
+    "hijri": "Hijri",
+    "typeIt": "Or type it",
+    "typePh": "DD/MM/YYYY",
+    "typePhHijri": "DD/MM/YYYY · Hijri",
+    "typedInvalid": "That's not a date · use DD/MM/YYYY",
+    "future": "That's in the future",
+    "year": "Year",
+    "month": "Month",
+    "day": "Day",
+    "prev": "Previous",
+    "next": "Next",
+    "onlyYear": "Only the year is known · saved as estimated",
+    "summary": "{date} · {age} years old · {group}",
+    "estimatedSummary": "Around 1 Jul {year} · ≈ {age} years old · estimated",
+    "hijriLine": "Hijri: {date}",
+    "gregorianLine": "Gregorian: {date}",
+    "groups": {
+      "child": "child",
+      "adult": "adult",
+      "senior": "senior"
+    },
+    "guardian": "Under 18 · the guardian section appears",
+    "over120": "Over 120 years · check the year",
+    "cancel": "Cancel",
+    "apply": "Apply",
+    "estimatedValue": "{year} · estimated",
+    "estimatedTag": "estimated",
+    "idCard": "Must match the ID card",
+    "summaryStaff": "{date} · {age} years old",
+    "age": "{age} years old",
+    "outOfRange": "Before 1900 · check the year"
+  },
+  "nafath": {
+    "approveTitle": "Approve it in Nafath",
+    "approveText": "We sent a request to your phone",
+    "check": "Check again",
+    "pick": "Pick this number in Nafath",
+    "expires": "Expires in {time}",
+    "step1": "Open the Nafath app on your phone",
+    "step2": "Tap the request from {center}",
+    "step3": "Pick {n} and confirm with your face or fingerprint",
+    "waiting": "Waiting for your approval… this updates by itself.",
+    "again": "Send a new request",
+    "expired": "The request expired",
+    "expiredText": "Nothing was signed. Send a new request to Nafath.",
+    "rejected": "The request was declined in Nafath",
+    "rejectedText": "Nothing was signed. Send a new request if that was a mistake.",
+    "failed": "Nafath isn't answering",
+    "failedText": "Nothing was signed. Try again in a minute.",
+    "sending": "Sending…",
+    "send": "Send to Nafath"
+  },
+  "selection": {
+    "label": "Selected rows",
+    "clear": "Clear selection",
+    "selected": "{n, plural, one {# selected} other {# selected}}",
+    "selectAll": "Select all {total}",
+    "selectAllShort": "Select all",
+    "allSelected": "All {total} selected",
+    "clearLink": "Clear"
   }
 }

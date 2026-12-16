@@ -184,7 +184,7 @@ function Licences({ view, src, canEdit }: { view: TabView; src: CredentialTabSou
       className="gap-4 p-4 md:p-5"
       action={
         canEdit && (
-          <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => setRenewing("add")}>
+          <Button variant="outline" size="sm" className="shrink-0" onClick={() => setRenewing("add")}>
             <Icon name="add" size={16} />
             {t("add")}
           </Button>

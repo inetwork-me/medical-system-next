@@ -2,6 +2,8 @@
 
 import * as React from "react"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
+
+import { dateFormatter } from "@/i18n/dates"
 import { toast } from "@/components/ds/toast"
 import type { DateRange } from "react-day-picker"
 
@@ -30,6 +32,8 @@ const toIso = (d?: Date) => (d ? `${d.getFullYear()}-${String(d.getMonth() + 1).
  * Overlay · Export (centred dialog; mobile bottom sheet): format (Excel / PDF / CSV), period, columns.
  * The file (Excel workbook / PDF / CSV) is generated in the browser from the current (filtered) list, then a DS
  * success toast confirms it (server-side exports later).
+ * `selected` (bulk actions, design v9.5): "Export selected" — only the selected rows, no period, the activity-log note,
+ * "Export 3 rows", file patients-selected-3.xlsx; `onExported` gets the file name (the caller logs and clears).
  */
 export function ExportDialog({
   open,
@@ -37,17 +41,24 @@ export function ExportDialog({
   rows,
   count,
   query,
+  selected,
+  onExported,
 }: {
   open: boolean
   onOpenChange: (o: boolean) => void
   /** Sample build: the rows of the list; the file is made from them. */
   rows: Patient[]
   /** Files the list's filters match (the number in the description). */
-  count: number
+  count?: number
   /** The list's filters, sent to the API with the export. */
-  query: PatientQuery
+  query?: PatientQuery
+  /** Bulk actions: export only the selected rows (sample build). */
+  selected?: boolean
+  /** Gets the file name when the export of selected rows is done. */
+  onExported?: (file: string) => void
 }) {
   const t = useTranslations("patients.exportDialog")
+  const tb = useTranslations("patients.bulk.exp")
   const tTags = useTranslations("patients.tags")
   const tc = useTranslations("common.actions")
   const format = useFormatter()
@@ -68,7 +79,7 @@ export function ExportDialog({
     if (cols.tags) head.push(t("colTags"))
     let lines: string[][]
     let made = rows.length
-    if (live) {
+    if (live && query) {
       const ticked = (Object.keys(cols) as Col[]).filter((k) => cols[k]) as ExportColumn[]
       setBusy(true)
       try {
@@ -99,7 +110,7 @@ export function ExportDialog({
         return r
       })
     }
-    const base = `patients-${stamp()}`
+    const base = selected ? `patients-selected-${rows.length}` : `patients-${stamp()}`
     const label = { excel: "Excel", pdf: "PDF", csv: "CSV" }[fmt]
     setBusy(true)
     try {
@@ -112,7 +123,7 @@ export function ExportDialog({
               { kind: "title", text: t("pdfTitle") },
               {
                 kind: "meta",
-                text: t("pdfMeta", { count: format.number(made, "integer"), date: format.dateTime(new Date(), { dateStyle: "medium" }) }),
+                text: t("pdfMeta", { count: format.number(made, "integer"), date: dateFormatter(locale).doc(new Date()) }),
               },
               { kind: "table", head, rows: lines },
             ],
@@ -121,7 +132,10 @@ export function ExportDialog({
           `${base}.pdf`,
         )
       onOpenChange(false)
-      toast.success(t("downloaded"), { description: t("downloadedText", { count: format.number(made, "integer"), format: label }) })
+      const file = `${base}.${{ excel: "xlsx", pdf: "pdf", csv: "csv" }[fmt]}`
+      if (selected) toast.success(tb("ready"), { description: tb("readyText", { file }) })
+      else toast.success(t("downloaded"), { description: t("downloadedText", { count: format.number(made, "integer"), format: label }) })
+      onExported?.(file)
     } catch {
       toast.error(t("failed"), { description: t("failedText"), retry: () => void run() })
     } finally {
@@ -134,8 +148,8 @@ export function ExportDialog({
       open={open}
       onOpenChange={onOpenChange}
       icon="export"
-      title={t("title")}
-      description={t("description", { count: format.number(count, "integer") })}
+      title={selected ? tb("title") : t("title")}
+      description={selected ? tb("description", { n: rows.length }) : t("description", { count: format.number(count ?? rows.length, "integer") })}
       width="sm:max-w-125"
       secondary={
         <Button variant="outline" onClick={() => onOpenChange(false)}>
@@ -143,22 +157,22 @@ export function ExportDialog({
         </Button>
       }
       primary={
-        <Button onClick={run} loading={busy} disabled={!Object.values(cols).some(Boolean)}>
+        <Button data-flow="pt-x-confirm" onClick={run} loading={busy} disabled={!Object.values(cols).some(Boolean)}>
           {!busy && <Icon name="export" size={20} />}
-          {t("confirm")}
+          {selected ? tb("confirm", { n: rows.length }) : t("confirm")}
         </Button>
       }
     >
       <div className="flex flex-col gap-2">
         <p className="text-xs font-medium">{t("format")}</p>
-        <RadioGroup value={fmt} onValueChange={(v) => setFmt(v as typeof fmt)} className="gap-2">
+        <RadioGroup data-flow="pt-x-format" value={fmt} onValueChange={(v) => setFmt(v as typeof fmt)} className="gap-2">
           <RadioOption value="excel" title={t("excel")} description={t("excelHint")} />
           <RadioOption value="pdf" title={t("pdf")} description={t("pdfHint")} />
           <RadioOption value="csv" title={t("csv")} />
         </RadioGroup>
       </div>
-      <Field label={t("period")}>{(c) => <DateRangePicker {...c} value={period} onChange={setPeriod} placeholder="—" daysLabel={(n) => String(n)} />}</Field>
-      <fieldset className="flex flex-col gap-3">
+      {!selected && <Field label={t("period")}>{(c) => <DateRangePicker {...c} value={period} onChange={setPeriod} placeholder="—" daysLabel={(n) => String(n)} />}</Field>}
+      <fieldset data-flow="pt-x-cols" className="flex flex-col gap-3">
         <legend className="mb-2 text-xs font-medium">{t("columns")}</legend>
         {(
           [
@@ -174,6 +188,12 @@ export function ExportDialog({
           </label>
         ))}
       </fieldset>
+      {selected && (
+        <p className="flex items-start gap-2 rounded-lg bg-info-soft p-3 text-xs text-info-soft-foreground">
+          <Icon name="shield-tick" size={18} className="shrink-0" />
+          <span>{tb("logged")}</span>
+        </p>
+      )}
     </ResponsiveDialog>
   )
 }

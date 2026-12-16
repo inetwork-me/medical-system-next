@@ -57,6 +57,12 @@ export function PriceList({ clinic, onFilters }: { clinic?: Clinic; onFilters?: 
   const [only, setOnly] = React.useState<string>("all")
   const [payer, setPayer] = React.useState<PayerView>("all")
   const [editing, setEditing] = React.useState<Row | null>(null)
+  // The row edited last: the guided flow points at its new prices / "From â€¦" badge.
+  const [edited, setEdited] = React.useState<string>()
+  const edit = (r: Row) => {
+    setEditing(r)
+    setEdited(r.clinic.key + r.s.id)
+  }
   const [adding, setAdding] = React.useState(false)
   // On the real session the rows come from the API, the search is made there and the controls follow clinics.service.edit.
   // One clinic's tab reads that clinic (CLN-08); the module tab reads every clinic (CLN-09).
@@ -118,7 +124,7 @@ export function PriceList({ clinic, onFilters }: { clinic?: Clinic; onFilters?: 
       className="gap-4 p-4 md:p-5"
       action={
         canEdit && (
-          <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={() => setAdding(true)}>
+          <Button variant="outline" size="sm" className="shrink-0" onClick={() => setAdding(true)}>
             <Icon name="add" size={16} />
             {t("add")}
           </Button>
@@ -200,7 +206,7 @@ export function PriceList({ clinic, onFilters }: { clinic?: Clinic; onFilters?: 
                   {rows.map((r) => {
                     const p = pricesNow(r.s, live)
                     return (
-                      <tr key={r.clinic.key + r.s.id} className={cn(!r.s.active && "text-muted-foreground")}>
+                      <tr key={r.clinic.key + r.s.id} data-flow={edited === r.clinic.key + r.s.id ? "cl-price-row" : undefined} className={cn(!r.s.active && "text-muted-foreground")}>
                         <td className="py-3 ps-4">
                           <div className="flex flex-col items-start gap-1">
                             <span>{b(r.s.name)}</span>
@@ -220,7 +226,7 @@ export function PriceList({ clinic, onFilters }: { clinic?: Clinic; onFilters?: 
                         </td>
                         <td className="pe-4 text-end">
                           {canEdit && (
-                            <Button variant="ghost" size="icon-sm" aria-label={t("edit")} onClick={() => setEditing(r)}>
+                            <Button data-flow="cl-price-edit" variant="ghost" size="icon-sm" aria-label={t("edit")} onClick={() => setEditing(r)}>
                               <Icon name="edit-2" size={20} />
                             </Button>
                           )}
@@ -236,7 +242,7 @@ export function PriceList({ clinic, onFilters }: { clinic?: Clinic; onFilters?: 
                 const p = pricesNow(r.s, live)
                 const second: Payer = compactPayer === "cash" ? "bupa" : "cash"
                 return (
-                  <li key={r.clinic.key + r.s.id} className={cn("flex items-center gap-2.5 py-3", !r.s.active && "opacity-60")}>
+                  <li key={r.clinic.key + r.s.id} data-flow={edited === r.clinic.key + r.s.id ? "cl-price-row" : undefined} className={cn("flex items-center gap-2.5 py-3", !r.s.active && "opacity-60")}>
                     <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
                       <span className="text-sm font-medium">{b(r.s.name)}</span>
                       <span className="text-xs text-muted-foreground tabular-nums">
@@ -250,7 +256,7 @@ export function PriceList({ clinic, onFilters }: { clinic?: Clinic; onFilters?: 
                       <span className="text-xs text-muted-foreground tabular-nums">{t("other", { payer: t(`payers.${second}`), n: n(p[second]) })}</span>
                     </div>
                     {canEdit && (
-                      <Button variant="ghost" size="icon-sm" aria-label={t("edit")} onClick={() => setEditing(r)}>
+                      <Button data-flow="cl-price-edit" variant="ghost" size="icon-sm" aria-label={t("edit")} onClick={() => setEditing(r)}>
                         <Icon name="edit-2" size={20} />
                       </Button>
                     )}
@@ -348,7 +354,7 @@ function EditPricesDialog({ row, live, save, onOpenChange }: { row: Row; live: b
         </Button>
       }
       primary={
-        <Button onClick={() => void confirm()} disabled={saving}>
+        <Button data-flow="cl-e-save" onClick={() => void confirm()} disabled={saving}>
           {t("confirm")}
         </Button>
       }
@@ -359,14 +365,20 @@ function EditPricesDialog({ row, live, save, onOpenChange }: { row: Row; live: b
           {b(row.s.name)} · <span className="tabular-nums">{row.s.code}</span>
         </dd>
       </dl>
-      <div className="grid gap-4 md:grid-cols-2 md:gap-3">
+      <div data-flow="cl-e-prices" className="grid gap-4 md:grid-cols-2 md:gap-3">
         {PAYERS.map((p) => (
           <Field key={p} label={t("field", { payer: tp(`payers.${p}`) })} error={tried && bad(p) ? t("invalid") : undefined}>
-            <Input inputMode="numeric" dir="ltr" value={vals[p]} onChange={(e) => setVals((v) => ({ ...v, [p]: e.target.value.replace(/[^\d]/g, "") }))} />
+            <Input data-flow={`cl-e-${p}`} inputMode="numeric" dir="ltr" value={vals[p]} onChange={(e) => setVals((v) => ({ ...v, [p]: e.target.value.replace(/[^\d]/g, "") }))} />
           </Field>
         ))}
       </div>
-      <Field label={t("from")}>{(a) => <DatePicker {...a} value={from} onChange={setFrom} placeholder="dd/mm/yyyy" />}</Field>
+      <Field label={t("from")}>
+        {(a) => (
+          <div data-flow="cl-e-from">
+            <DatePicker {...a} value={from} onChange={setFrom} placeholder="dd/mm/yyyy" />
+          </div>
+        )}
+      </Field>
     </ResponsiveDialog>
   )
 }

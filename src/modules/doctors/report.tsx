@@ -72,7 +72,7 @@ export function DoctorsReportPage() {
     toast.success(t("exported"), { description: t("exportedText", { file }) })
   }
   const exportBtn = (
-    <Button variant="ghost" size="sm" className="-me-2 shrink-0" onClick={exportReport}>
+    <Button variant="outline" size="sm" className="shrink-0" onClick={exportReport}>
       <Icon name="export" size={16} />
       {t("export")}
     </Button>
@@ -179,7 +179,7 @@ export function DoctorsReportPage() {
             ))}
           </ul>
           {rows.length > FIRST && (
-            <Button variant="ghost" size="sm" className="self-center" onClick={() => setAll((v) => !v)}>
+            <Button variant="outline" size="sm" className="self-center" onClick={() => setAll((v) => !v)}>
               {all ? t("showLess") : t("showMore", { n: rows.length - FIRST })}
               <Icon name={all ? "arrow-up-1" : "arrow-down"} size={16} />
             </Button>

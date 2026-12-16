@@ -19,7 +19,7 @@ import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
 import { saveBlob, stamp } from "@/lib/export/files"
 import type { Bi } from "@/lib/mock/bi"
 import { useClinics } from "@/modules/clinics/store"
-import { cardAlert, credStatus, daysUntil, dueCredentials, doctorKpis, isAway, isBlocked, isInClinic, type CredentialType, type Doctor, type DoctorStatus } from "../data"
+import { cardAlert, credStatus, daysUntil, dueCredentials, doctorKpis, isAway, isBlocked, isInClinic, staffIn, staffRoleOf, type CredentialType, type Doctor, type StaffRole, type DoctorStatus } from "../data"
 import { bookHref, doctorHref } from "../href"
 import { useDoctors } from "../store"
 
@@ -254,7 +254,8 @@ const useHolds = (name: string) => React.useSyncExternalStore(subscribeSignedIn,
  * cards; a new search or clinic is one more GET (search waits 100 ms and the request before it is dropped); Show more asks the
  * next page and a phone's "Show n more" asks for the rest. In the sample build everything comes from the Doctors store.
  */
-export function useDoctorsSource(query: string, chip: Chip, clinic: string): DoctorsSource {
+/** `role` filters the sample roster only (v13.2); the real session does not have it yet. */
+export function useDoctorsSource(query: string, chip: Chip, clinic: string, role: "all" | StaffRole = "all"): DoctorsSource {
   const live = useAuthMode() === "api"
   const mockDoctors = useDoctors()
   const mockClinics = useClinics()
@@ -266,11 +267,13 @@ export function useDoctorsSource(query: string, chip: Chip, clinic: string): Doc
   const [mockAll, setMockAll] = React.useState(false)
   const mock = React.useMemo(() => {
     const active = mockDoctors.filter((d) => d.active)
+    const inClinic = new Set(clinic === "all" ? [] : staffIn(clinic, mockDoctors).map((d) => d.key))
     const clinicName = (key: string): Bi => mockClinics.find((c) => c.key === key)?.name ?? { en: "", ar: "" }
     const q = query.trim().toLowerCase()
     const searched = active.filter(
       (d) =>
-        (clinic === "all" || d.clinic === clinic) &&
+        (clinic === "all" || inClinic.has(d.key)) &&
+        (role === "all" || staffRoleOf(d) === role) &&
         (!q || [d.name, d.title].some((v) => v.en.toLowerCase().includes(q) || v.ar.includes(query.trim())) || clinicName(d.clinic).en.toLowerCase().includes(q))
     )
     const match = (d: Doctor, c: Chip) => c === "all" || (c === "in" ? isInClinic(d) : c === "later" ? d.status === "later" : isAway(d))
@@ -282,9 +285,9 @@ export function useDoctorsSource(query: string, chip: Chip, clinic: string): Doc
       away: searched.filter((d) => match(d, "away")).length,
     }
     return { rows, counts, kpi: doctorKpis(mockDoctors), clinicName }
-  }, [mockDoctors, mockClinics, query, chip, clinic])
+  }, [mockDoctors, mockClinics, query, chip, clinic, role])
   // A new search, clinic or chip starts again at the first page.
-  const mockKey = `${query}|${chip}|${clinic}`
+  const mockKey = `${query}|${chip}|${clinic}|${role}`
   const [seenMockKey, setSeenMockKey] = React.useState(mockKey)
   if (seenMockKey !== mockKey) {
     setSeenMockKey(mockKey)

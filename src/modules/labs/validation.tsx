@@ -79,6 +79,8 @@ export function ValidationQueue({ onLogCall }: { onLogCall: (no: string) => void
   const flags = useFlags()
   const crit = orders.flatMap((o) => uncalledCriticals(o).map((c) => ({ o, c }))).sort((a, z) => a.c.deadline.localeCompare(z.c.deadline))
   const first = crit[0]
+  // The first order with nothing left to call in (the guided workflow reviews and releases it).
+  const reviewNo = rows.find((o) => !uncalledCriticals(o).length)?.no
   const th = "h-10 px-1.5 text-start text-xs font-medium text-muted-foreground first:ps-4 last:pe-4"
   const td = "px-1.5 py-2.5 align-middle first:ps-4 last:pe-4"
 
@@ -86,7 +88,7 @@ export function ValidationQueue({ onLogCall }: { onLogCall: (no: string) => void
     <div className="@container/vq flex min-w-0 flex-col gap-4">
       {first && (
         <div className="flex flex-col gap-3">
-          <div role="alert" className="flex items-start gap-2.5 rounded-lg bg-destructive-soft px-4 py-3 text-destructive-soft-foreground @4xl/vq:items-center">
+          <div role="alert" data-flow="lb-crit-alert" className="flex items-start gap-2.5 rounded-lg bg-destructive-soft px-4 py-3 text-destructive-soft-foreground @4xl/vq:items-center">
             <Icon name="danger" size={20} className="shrink-0" />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-sm font-medium">{t("alert", { n: crit.length })}</span>
@@ -103,14 +105,14 @@ export function ValidationQueue({ onLogCall }: { onLogCall: (no: string) => void
               </span>
             </div>
             {labCan(role, "logCall") && (
-              <Button variant="destructive" size="sm" className="hidden @4xl/vq:inline-flex" onClick={() => onLogCall(first.o.no)}>
+              <Button data-flow="lb-log-call" variant="destructive" size="sm" className="hidden @4xl/vq:inline-flex" onClick={() => onLogCall(first.o.no)}>
                 <Icon name="call-calling" size={24} />
                 {t("logCall")}
               </Button>
             )}
           </div>
           {labCan(role, "logCall") && (
-            <Button variant="destructive" className="w-full @4xl/vq:hidden" onClick={() => onLogCall(first.o.no)}>
+            <Button data-flow="lb-log-call" variant="destructive" className="w-full @4xl/vq:hidden" onClick={() => onLogCall(first.o.no)}>
               <Icon name="call-calling" size={24} />
               {t("logCall")}
             </Button>
@@ -118,7 +120,7 @@ export function ValidationQueue({ onLogCall }: { onLogCall: (no: string) => void
         </div>
       )}
 
-      <LabCard title={t("title")} text={t("text", { n: total })}>
+      <LabCard title={t("title")} text={t("text", { n: total })} flow="lb-queue">
         {rows.length === 0 ? (
           <p className="flex flex-col items-center gap-1 py-6 text-center">
             <span className="text-sm font-medium">{t("empty")}</span>
@@ -176,7 +178,7 @@ export function ValidationQueue({ onLogCall }: { onLogCall: (no: string) => void
                         <td className={cn(td, "tabular-nums")}>{timeOf(resultedOf(o))}</td>
                         <td className={cn(td, "tabular-nums", w > LATE_MIN ? "text-destructive" : "text-foreground")}>{wait(w)}</td>
                         <td className={cn(td, "text-end")}>
-                          <Button size="sm" variant={i === 0 ? "default" : "outline"} asChild>
+                          <Button data-flow={o.no === reviewNo ? "lb-review" : undefined} size="sm" variant={i === 0 ? "default" : "outline"} asChild>
                             <Link href={orderHref(o.no)}>{t("review")}</Link>
                           </Button>
                         </td>
@@ -201,7 +203,7 @@ export function ValidationQueue({ onLogCall }: { onLogCall: (no: string) => void
                       </span>
                       <StatusBadge tone={f.tone}>{f.text}</StatusBadge>
                     </div>
-                    <Button variant="ghost" size="icon-sm" asChild>
+                    <Button data-flow={o.no === reviewNo ? "lb-review" : undefined} variant="ghost" size="icon-sm" asChild>
                       <Link href={orderHref(o.no)} aria-label={t("openOrder", { no: o.no })}>
                         <Icon name="arrow-right-1" size={24} />
                       </Link>

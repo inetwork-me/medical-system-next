@@ -11,13 +11,15 @@ import { IfModule } from "@/lib/modules"
 import { parseDay, useDates } from "@/i18n/dates"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { DatePicker } from "@/components/ds/pickers"
-import { BirthDateField } from "../edit/birth-date"
+import { BirthDateField } from "@/components/ds/birth-date"
 import { Segmented } from "@/components/ds/segmented"
 import { DropZone, UploadItem, toMb } from "@/components/ds/upload"
 import { MobileActionBar, PageContainer } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
+import { useBirthToday } from "../today"
 import { TODAY, findByNationalId, type Patient, type Tag } from "../data"
 import { CheckRow, ChipsField, F, FormCtx, SelectField, SwitchRow, TextField, useFormCtx, type FormCtxValue } from "../edit/fields"
 import {
@@ -400,7 +402,7 @@ export function NewPatientWizard() {
         <div ref={top} className="hidden scroll-mt-24 items-center justify-end gap-3 md:flex">
           {!done && (
             <div className="flex items-center gap-2">
-              <Button variant="ghost" onClick={saveDraft}>
+              <Button variant="outline" onClick={saveDraft}>
                 <Icon name="document-download" size={20} />
                 {t("saveDraft")}
               </Button>
@@ -444,7 +446,7 @@ export function NewPatientWizard() {
                       setCardFile(f)
                       setCardError(false)
                     }} cardError={cardError} />}
-                <div className="hidden items-center gap-2 md:flex">
+                <ButtonGroup className="max-md:hidden">
                   {step > 1 && (
                     <Button variant="outline" onClick={() => goTo((step - 1) as Step)}>
                       <Icon name="arrow-left" size={20} />
@@ -453,17 +455,17 @@ export function NewPatientWizard() {
                   )}
                   <span className="flex-1" />
                   {step < 4 ? (
-                    <Button onClick={next}>
+                    <Button data-flow="pt-next" onClick={next}>
                       {t("next")}
                       <Icon name="arrow-right" size={20} />
                     </Button>
                   ) : (
-                    <Button onClick={() => void create()} disabled={saving}>
+                    <Button data-flow="pt-create" onClick={() => void create()} disabled={saving}>
                       <Icon name="tick-circle" size={20} />
                       {saving ? t("saving") : t("create")}
                     </Button>
                   )}
-                </div>
+                </ButtonGroup>
               </div>
               <Summary dupShown={!!shownDup} checked={idDigits.length === 10 && !byId} count={live ? lists.total : patients.length} />
             </div>
@@ -475,12 +477,12 @@ export function NewPatientWizard() {
                 </Button>
               )}
               {step < 4 ? (
-                <Button size="lg" onClick={next}>
+                <Button data-flow="pt-next" size="lg" onClick={next}>
                   {t("next")}
                   <Icon name="arrow-right" size={20} />
                 </Button>
               ) : (
-                <Button size="lg" onClick={() => void create()} disabled={saving}>
+                <Button data-flow="pt-create" size="lg" onClick={() => void create()} disabled={saving}>
                   <Icon name="tick-circle" size={20} />
                   {saving ? t("saving") : t("create")}
                 </Button>
@@ -650,8 +652,9 @@ function StepCard({
   const t = useTranslations("patients.new")
   const tf = useTranslations("patients.edit.fields")
   const te = useTranslations("patients.edit")
-  const tb = useTranslations("patients.birth")
+  const tb = useTranslations("common.birth")
   const { form, set } = useFormCtx()
+  const today = useBirthToday()
   const age = ageFrom(form.birthDate ?? "")
   const insurance = form.payment !== "selfPay"
   return (
@@ -725,6 +728,7 @@ function StepCard({
                     set("birthEstimated", v.birthEstimated)
                   }}
                   placeholder={tf("birthPlaceholder")}
+                  today={today}
                 />
               )}
             </F>
@@ -838,6 +842,7 @@ function IdInput({ c, placeholder }: { c: React.ComponentProps<"input">; placeho
 function Review({ onEdit, live }: { onEdit: (s: Step) => void; live: boolean }) {
   const t = useTranslations("patients")
   const tc = useTranslations("common.availability")
+  const tb = useTranslations("common.birth")
   const { form } = useFormCtx()
   const { b } = useText()
   const dates = useDates()
@@ -856,7 +861,7 @@ function Review({ onEdit, live }: { onEdit: (s: Step) => void; live: boolean }) 
       rows: [
         [t("new.review.name"), b({ en: f.nameEn || "—", ar: f.nameAr || f.nameEn || "—" })],
         [t("new.review.genderAge"), `${f.gender === "unset" ? "—" : t(`gender.single.${f.gender}`)} · ${age !== null ? t("new.summary.years", { n: age }) : "—"}`],
-        [t("new.review.birth"), f.birthDate ? (f.birthEstimated ? t("birth.estimatedValue", { year: f.birthDate.slice(0, 4) }) : dates.numeric(f.birthDate)) : "—"],
+        [t("new.review.birth"), f.birthDate ? (f.birthEstimated ? tb("estimatedValue", { year: f.birthDate.slice(0, 4) }) : dates.numeric(f.birthDate)) : "—"],
         [t("new.review.nationality"), L("nationality", f.nationality)],
         [L("idType", f.idType), ltr(f.idNumber)],
       ],
@@ -890,7 +895,7 @@ function Review({ onEdit, live }: { onEdit: (s: Step) => void; live: boolean }) 
   return (
     <div className="flex flex-col gap-4">
       {cards.map((c) => (
-        <section key={c.n} className="@container/sec flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-6" aria-labelledby={`review-${c.n}`}>
+        <section key={c.n} data-flow={c.n === 1 ? "pt-review" : undefined} className="@container/sec flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-6" aria-labelledby={`review-${c.n}`}>
           <header className="flex items-start gap-3">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <h2 id={`review-${c.n}`} className="text-lg font-semibold">
@@ -898,7 +903,7 @@ function Review({ onEdit, live }: { onEdit: (s: Step) => void; live: boolean }) 
               </h2>
               <p className="text-xs text-muted-foreground">{t("new.step", { n: c.n })}</p>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => onEdit(c.n)}>
+            <Button variant="outline" size="sm" onClick={() => onEdit(c.n)}>
               <Icon name="edit-2" size={16} />
               {t("new.review.edit")}
             </Button>
@@ -982,7 +987,7 @@ function Success({ mrn, fileId, name, sms, live, onAnother }: { mrn: string; fil
   const tc = useTranslations("common.availability")
   return (
     <div className="flex justify-center md:py-8 xl:py-12">
-      <section className="flex w-full max-w-140 flex-col items-center gap-4 rounded-2xl border bg-card p-8 text-center" role="status">
+      <section data-flow="pt-done" className="flex w-full max-w-140 flex-col items-center gap-4 rounded-2xl border bg-card p-8 text-center" role="status">
         <span className="flex size-16 items-center justify-center rounded-full bg-success-soft text-success">
           <Icon name="tick-circle" size={32} />
         </span>
@@ -1028,7 +1033,7 @@ function Success({ mrn, fileId, name, sms, live, onAnother }: { mrn: string; fil
             <Icon name="user-add" size={20} />
             {t("done.another")}
           </Button>
-          <Button size="lg" variant="ghost" asChild>
+          <Button size="lg" variant="outline" asChild>
             <Link href="/patients">
               <Icon name="arrow-left" size={20} />
               {t("done.list")}

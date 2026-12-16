@@ -13,6 +13,7 @@ import { EmptyState } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { useRouter } from "@/i18n/navigation"
@@ -259,7 +260,7 @@ export function ConsentCard({ id, rec, readOnly, className }: { id: string; rec:
         <StatusBadge tone={tone}>{t(`status.${c.status}`)}</StatusBadge>
       </div>
       {!readOnly && c.status !== "signed" && (
-        <div className="flex flex-wrap gap-2 *:min-w-0 *:flex-1 *:basis-40">
+        <ButtonGroup className="flex-wrap *:min-w-0 *:flex-1 *:basis-40">
           <Button
             variant="outline"
             onClick={() => {
@@ -274,7 +275,7 @@ export function ConsentCard({ id, rec, readOnly, className }: { id: string; rec:
             <Icon name="edit-2" size={20} />
             <span className="truncate">{t("sign")}</span>
           </Button>
-        </div>
+        </ButtonGroup>
       )}
       <SignDialog
         open={sign}

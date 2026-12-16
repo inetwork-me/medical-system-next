@@ -328,6 +328,8 @@ export type Partner = {
   mainContact: Bi
   /** Linked agreement / contract / referral line (Billing owns the records). */
   linked: Bi
+  /** Their contract in Billing (from the shared partner record); the Partner page links to it when Billing's Contracts tab is on. */
+  contract?: string
   /** Billing insurer key, when the partner is an insurer Billing knows. */
   billingInsurer?: string
   /** Conversations still open with them across every mailbox (Partners list badge, Partner card). */

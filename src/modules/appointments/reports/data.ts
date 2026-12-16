@@ -1,5 +1,6 @@
 import type { Bi } from "@/lib/mock/bi"
 import type { IconName } from "@/components/ds/icon"
+import { CLINICS as CLINIC_LIST } from "@/modules/clinics/data"
 
 /**
  * Appointments reports (FigCraft · Appointments · Reports tab + 6 reports). The design's figures are the
@@ -26,21 +27,17 @@ export const PERIODS: { key: Period; from: string; to: string; factor: number }[
   { key: "oct2", from: "2026-10-16", to: "2026-10-31", factor: 1.04 },
   { key: "oct1", from: "2026-10-01", to: "2026-10-15", factor: 0.95 },
 ]
-export type ClinicKey = "cardiology" | "pediatrics" | "orthopedics" | "dental"
-export const CLINICS: { key: ClinicKey; name: Bi }[] = [
-  { key: "cardiology", name: { en: "Cardiology", ar: "القلب" } },
-  { key: "pediatrics", name: { en: "Pediatrics", ar: "الأطفال" } },
-  { key: "orthopedics", name: { en: "Orthopedics", ar: "العظام" } },
-  { key: "dental", name: { en: "Dental", ar: "الأسنان" } },
-]
+/** v13.2: a Clinics module key (one clinic list: the filter shows the Clinics page's clinics, in its order). */
+export type ClinicKey = string
+export const CLINICS: { key: ClinicKey; name: Bi }[] = CLINIC_LIST.filter((c) => !c.archived).map((c) => ({ key: c.key, name: c.name }))
 
 export type ReportDoctor = { key: string; name: Bi; clinic: ClinicKey }
 export const RDOCTORS: ReportDoctor[] = [
-  { key: "km", name: { en: "Dr. Khaled Mansour", ar: "د. خالد منصور" }, clinic: "cardiology" },
-  { key: "az", name: { en: "Dr. Ahmed Zaki", ar: "د. أحمد زكي" }, clinic: "pediatrics" },
+  { key: "km", name: { en: "Dr. Khaled Mansour", ar: "د. خالد منصور" }, clinic: "cardio" },
+  { key: "az", name: { en: "Dr. Ahmed Zaki", ar: "د. أحمد زكي" }, clinic: "peds" },
   { key: "so", name: { en: "Dr. Sami Odeh", ar: "د. سامي عودة" }, clinic: "dental" },
-  { key: "hf", name: { en: "Dr. Huda Fares", ar: "د. هدى فارس" }, clinic: "orthopedics" },
-  { key: "ra", name: { en: "Dr. Reem Alotaibi", ar: "د. ريم العتيبي" }, clinic: "cardiology" },
+  { key: "hf", name: { en: "Dr. Huda Fares", ar: "د. هدى فارس" }, clinic: "ortho" },
+  { key: "ra", name: { en: "Dr. Reem Alotaibi", ar: "د. ريم العتيبي" }, clinic: "cardio" },
 ]
 
 export type Filters = { period: Period; clinic: "all" | ClinicKey; doctor: string }
@@ -128,9 +125,11 @@ export const LONGEST_WAITS: { name: Bi; doctor: string; checkIn: string; calledI
 
 /* ---------------------------------------------------------------- channels */
 
-export type ChannelKey = "online" | "phone" | "walkIn" | "referral"
+export type ChannelKey = "online" | "nabdi" | "phone" | "walkIn" | "referral"
+/** v13.6: Nabdi (outside booking system) split out of Online; the total stays 1,946. */
 export const CHANNELS: { key: ChannelKey; share: number; bookings: number; noShow: number; cancelled: number; lead: number; color: string }[] = [
-  { key: "online", share: 46, bookings: 895, noShow: 4.1, cancelled: 5.2, lead: 4.8, color: "var(--chart-1)" },
+  { key: "online", share: 38, bookings: 740, noShow: 4.1, cancelled: 5.2, lead: 4.8, color: "var(--chart-1)" },
+  { key: "nabdi", share: 8, bookings: 155, noShow: 2.6, cancelled: 3.9, lead: 3.1, color: "var(--chart-5)" },
   { key: "phone", share: 31, bookings: 603, noShow: 6.8, cancelled: 7.9, lead: 3.1, color: "var(--chart-2)" },
   { key: "walkIn", share: 15, bookings: 292, noShow: 0, cancelled: 1.2, lead: 0, color: "var(--chart-3)" },
   { key: "referral", share: 8, bookings: 156, noShow: 9, cancelled: 6.4, lead: 6.2, color: "var(--chart-4)" },

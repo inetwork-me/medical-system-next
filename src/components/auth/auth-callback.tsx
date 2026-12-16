@@ -7,6 +7,7 @@ import { ApiError, exchangeCrossToken } from "@/lib/api"
 import { readCrossToken } from "@/lib/cross-token"
 import { Spinner } from "@/components/ds/spinner"
 import { AuthTitle, BackLink } from "@/components/auth/parts"
+import { resetTours } from "@/components/tour/tour"
 
 type State = "working" | "expired" | "suspended" | "network"
 
@@ -32,7 +33,10 @@ export function AuthCallback() {
 
     // No usable code in the address is the same as a used one: nothing to exchange.
     ;(code ? exchangeCrossToken(code) : Promise.reject(new ApiError(401, "unauthenticated"))).then(
-      () => window.location.replace(`/${locale}/dashboard`),
+      () => {
+        resetTours()
+        window.location.replace(`/${locale}/dashboard`)
+      },
       (e: unknown) => {
         if (e instanceof ApiError && e.status === 403) setState("suspended")
         else if (e instanceof ApiError && e.status >= 400 && e.status < 500) setState("expired")

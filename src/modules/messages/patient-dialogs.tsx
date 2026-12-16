@@ -96,7 +96,7 @@ export function MessagePatientDialog({ initial, onOpenChange }: { initial?: stri
         </Button>
       }
       primary={
-        <Button onClick={() => void go()} disabled={busy}>
+        <Button data-flow="ms-pm-send" onClick={() => void go()} disabled={busy}>
           {busy ? t("pm.sending") : t("actions.send")}
         </Button>
       }
@@ -106,6 +106,7 @@ export function MessagePatientDialog({ initial, onOpenChange }: { initial?: stri
         <div className="relative">
           <Icon name="search-normal-1" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
+            data-flow="ms-pm-patient"
             value={p && !q ? `${b(p.name)} · ${p.mrn}` : q}
             onChange={(e) => {
               setQ(e.target.value)
@@ -115,7 +116,7 @@ export function MessagePatientDialog({ initial, onOpenChange }: { initial?: stri
             className="ps-9"
           />
           {hits.length > 0 && (
-            <ul className="absolute inset-x-0 top-full z-20 mt-1 rounded-lg border bg-popover p-1 shadow-md">
+            <ul data-flow="ms-pm-hits" className="absolute inset-x-0 top-full z-20 mt-1 rounded-lg border bg-popover p-1 shadow-md">
               {hits.map(([key, x]) => (
                 <li key={key}>
                   <button type="button" onClick={() => pick(key)} className="flex w-full flex-col items-start rounded-md px-2.5 py-1.5 text-start hover:bg-muted">
@@ -132,21 +133,23 @@ export function MessagePatientDialog({ initial, onOpenChange }: { initial?: stri
       </Field>
       <Field label={t("patMsg.sendBy")} required>
         {(c) => (
-          <Segmented
-            {...c}
-            value={channel}
-            onValueChange={setChannel}
-            options={[
-              { value: "whatsapp", label: t("channel.whatsapp") },
-              { value: "sms", label: t("channel.sms") },
-            ]}
-          />
+          <div data-flow="ms-pm-channel">
+            <Segmented
+              {...c}
+              value={channel}
+              onValueChange={setChannel}
+              options={[
+                { value: "whatsapp", label: t("channel.whatsapp") },
+                { value: "sms", label: t("channel.sms") },
+              ]}
+            />
+          </div>
         )}
       </Field>
       <Field label={t("patMsg.template")}>
         {(c) => (
           <Select value={tpl} onValueChange={pickTemplate}>
-            <SelectTrigger {...c} className="w-full">
+            <SelectTrigger {...c} data-flow="ms-pm-template" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -161,7 +164,7 @@ export function MessagePatientDialog({ initial, onOpenChange }: { initial?: stri
         )}
       </Field>
       <Field label={t("patMsg.message")} error={tried ? errors.message : undefined}>
-        <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} />
+        <Textarea data-flow="ms-pm-message" value={text} onChange={(e) => setText(e.target.value)} rows={3} />
       </Field>
       <p className="-mt-2 text-xs text-muted-foreground">
         {t("pm.length", smsParts(text))}

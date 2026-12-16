@@ -118,7 +118,7 @@ export function ZatcaPage() {
       </div>
 
       <SetCard title={t("zatca.units")} sub={t("zatca.unitsSub")}>
-        <div className="hidden overflow-hidden rounded-lg border xl:block">
+        <div data-flow="se-zatca-units" className="hidden overflow-hidden rounded-lg border xl:block">
           <table className="w-full table-fixed text-sm">
             <thead className="bg-muted/60 text-xs text-muted-foreground">
               <tr>
@@ -145,7 +145,7 @@ export function ZatcaPage() {
             </tbody>
           </table>
         </div>
-        <ul className="flex flex-col divide-y xl:hidden">
+        <ul data-flow="se-zatca-units" className="flex flex-col divide-y xl:hidden">
           {units.map((u) => {
             const warn = expiring.includes(u)
             return (
@@ -163,7 +163,7 @@ export function ZatcaPage() {
           })}
         </ul>
         {edit && soonest && (
-          <Button className="w-full md:w-fit" onClick={() => setRenewing(soonest)}>
+          <Button className="w-full md:w-fit" data-flow="se-zatca-renew" onClick={() => setRenewing(soonest)}>
             {t("zatca.renewBranch", { branch: branchName(soonest.branch) })}
           </Button>
         )}
@@ -243,7 +243,7 @@ function RenewDialog({ unit, branch, onOpenChange }: { unit: ZatcaUnit; branch: 
         </Button>
       }
       primary={
-        <Button onClick={() => void renew()} disabled={busy}>
+        <Button data-flow="se-zatca-renew-btn" onClick={() => void renew()} disabled={busy}>
           {busy ? t("zatca.renewing") : t("zatca.renewBtn")}
         </Button>
       }
@@ -258,6 +258,7 @@ function RenewDialog({ unit, branch, onOpenChange }: { unit: ZatcaUnit; branch: 
       />
       <Field label={t("zatca.otp")} required helper={t("zatca.otpHint")} error={tried ? error : undefined}>
         <Input
+          data-flow="se-zatca-otp"
           dir="ltr"
           inputMode="numeric"
           autoComplete="one-time-code"

@@ -66,7 +66,7 @@ export function ReportShell({
           { label: t("back"), href: "/patients/reports" },
         ]}
       />
-      <Button variant="ghost" size="sm" className="-ms-2 -mb-2 w-fit md:hidden" asChild>
+      <Button variant="outline" size="sm" className="w-fit md:hidden" asChild>
         <Link href="/patients/reports">
           <Icon name="arrow-left" size={20} />
           {t("back")}

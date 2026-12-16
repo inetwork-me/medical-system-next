@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useIsMobile } from "@/hooks/use-media-query"
-import { DOCTORS_TODAY } from "../data"
+import { DOCTORS_TODAY, STAFF_ROLES, type StaffRole } from "../data"
 import { DoctorsFrame } from "../frame"
 import { useDoctorText } from "../text"
 import { DoctorCard } from "./doctor-card"
@@ -42,9 +42,11 @@ export function DoctorsList() {
   const [query, setQuery] = React.useState("")
   const [chip, setChip] = React.useState<Chip>("all")
   const [clinic, setClinic] = React.useState("all")
+  // v13.2: nurses and therapists share the roster; filter by role (sample build only: the API has no staff roles yet).
+  const [role, setRole] = React.useState<"all" | StaffRole>("all")
   const [expanded, setExpanded] = React.useState(false)
 
-  const src = useDoctorsSource(query, chip, clinic)
+  const src = useDoctorsSource(query, chip, clinic, role)
   const act = useDoctorActions(query, clinic)
   const clinics = useClinicOptions()
   const live = src.live
@@ -64,6 +66,7 @@ export function DoctorsList() {
     setQuery("")
     setChip("all")
     setClinic("all")
+    setRole("all")
   }
 
   const exportList = async () => {
@@ -184,6 +187,19 @@ export function DoctorsList() {
             {clinics.map((c) => (
               <SelectItem key={c.key} value={c.key}>
                 {b(c.name)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={role} onValueChange={(v) => setRole(v as "all" | StaffRole)} disabled={live}>
+          <SelectTrigger className="hidden w-40 md:flex" aria-label={t("filters.role")} title={live ? na : undefined}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t("filters.allRoles")}</SelectItem>
+            {STAFF_ROLES.map((r) => (
+              <SelectItem key={r} value={r}>
+                {t(`filters.roles.${r}`)}
               </SelectItem>
             ))}
           </SelectContent>

@@ -11,7 +11,8 @@ export const SESSION_COOKIE = "ms_session"
 export { API_SESSION_COOKIE } from "./api/session-cookie"
 
 /** Paths (without locale) reachable without a session. */
-export const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/logout", "/auth/callback", "/dev"]
+/** `/t` (v16.0): the public ambulance tracking page patients open from the SMS / WhatsApp link. */
+export const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/logout", "/dev", "/t", "/auth/callback"]
 
 export const isPublicPath = (path: string) =>
   path === "/" || PUBLIC_PATHS.some((p) => path === p || path.startsWith(p + "/"))

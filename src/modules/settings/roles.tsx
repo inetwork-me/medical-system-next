@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { canEditSection } from "./access"
 import { SettingsFrame } from "./frame"
+import { ApprovalLimits } from "./limits"
 import { ActionChip, Note, useUserText } from "./parts"
 import { ROW_MODULES, SETTINGS_PERMS, type RoleDef, type RoleKey, type SettingsPerm } from "./roles-data"
 import { useRoleSource, type RoleSource } from "./roles-source"
@@ -125,7 +126,7 @@ export function RolesPage() {
         <Icon name="add" size={20} />
         {t("roles.new")}
       </Button>
-      <Button onClick={save} disabled={!!role?.locked || saving}>
+      <Button data-flow="se-roles-save" onClick={save} disabled={!!role?.locked || saving}>
         {t("roles.save")}
       </Button>
     </>
@@ -161,6 +162,7 @@ export function RolesPage() {
               <button
                 key={r.id}
                 type="button"
+                data-flow={`se-role-${r.id}`}
                 onClick={() => pick(r.id)}
                 aria-current={on ? "true" : undefined}
                 className={cn(
@@ -210,7 +212,7 @@ export function RolesPage() {
           )}
         </header>
         <Select value={role.id} onValueChange={pick}>
-          <SelectTrigger className="w-full" aria-label={t("roles.list")}>
+          <SelectTrigger className="w-full" data-flow={`se-role-${role.id}`} aria-label={t("roles.list")}>
             <span className="flex min-w-0 items-center gap-2">
               <Icon name="security-user" size={18} className="shrink-0 text-muted-foreground" />
               <span className="truncate">
@@ -250,11 +252,11 @@ export function RolesPage() {
               </>
             )
             return (
-              <li key={m}>
+              <li key={m} data-flow={`se-perm-${m}`}>
                 {locked ? (
                   <div className="flex flex-col gap-1.5 py-3">{body}</div>
                 ) : (
-                  <button type="button" onClick={() => setSheet(m)} className="flex w-full cursor-pointer items-center gap-3 py-3 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                  <button type="button" data-flow={`se-mrow-${m}`} onClick={() => setSheet(m)} className="flex w-full cursor-pointer items-center gap-3 py-3 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                     <span className="flex min-w-0 flex-1 flex-col gap-1.5">{body}</span>
                     <Icon name="edit-2" size={18} className="shrink-0 text-muted-foreground" />
                   </button>
@@ -265,6 +267,8 @@ export function RolesPage() {
         </ul>
         {role.locked ? <Note tone="warning">{t("roles.lockedNote")}</Note> : <Note>{t("roles.note")}</Note>}
       </section>
+
+      <ApprovalLimits live={source.live} />
 
       {sheet && <RowSheet row={sheet} role={role} access={access} onChange={update} onOpenChange={(o) => !o && setSheet(null)} />}
       {newRole && (
@@ -303,11 +307,12 @@ function Matrix({ access, locked, onChange }: { access: Access; locked: boolean;
         </thead>
         <tbody>
           {ROW_MODULES.map((m) => (
-            <tr key={m} className="border-t">
+            <tr key={m} data-flow={`se-perm-${m}`} className="border-t">
               <td className="px-4 py-2.5 text-foreground">{t(`modules.${m}`)}</td>
               {PERM_ACTIONS.map((a) => (
                 <td key={a} className="px-2 py-1.5 text-center">
                   <Cell
+                    flow={`se-cell-${m}-${a}`}
                     scope={access.modules[m]?.[a]}
                     disabled={locked}
                     label={`${t(`modules.${m}`)} · ${t(`actionsMatrix.${a}`)}`}
@@ -369,7 +374,7 @@ function Matrix({ access, locked, onChange }: { access: Access; locked: boolean;
 }
 
 /** Matrix cell: green tick (all branches), amber "Own branch", dash (none). Click to change. */
-function Cell({ scope, disabled, label, onClick }: { scope?: Scope; disabled?: boolean; label: string; onClick: () => void }) {
+function Cell({ scope, disabled, label, onClick, flow }: { scope?: Scope; disabled?: boolean; label: string; onClick: () => void; flow?: string }) {
   const { t } = useUserText()
   const state = scope === "all" ? t("roles.allBranches") : scope === "own" ? t("roles.ownBranch") : t("roles.none")
   const inner =
@@ -384,6 +389,7 @@ function Cell({ scope, disabled, label, onClick }: { scope?: Scope; disabled?: b
   return (
     <button
       type="button"
+      data-flow={flow}
       onClick={onClick}
       aria-label={`${label}: ${state}`}
       className="inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-md px-1 outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -413,6 +419,7 @@ function RowSheet({ row, role, access, onChange, onOpenChange }: { row: Row; rol
       }
       primary={
         <Button
+          data-flow="se-sheet-done"
           onClick={() => {
             onChange(draft)
             onOpenChange(false)
@@ -441,7 +448,7 @@ function RowSheet({ row, role, access, onChange, onOpenChange }: { row: Row; rol
               </div>
             ))
           : PERM_ACTIONS.map((a) => (
-              <div key={a} className="flex flex-col gap-2 py-3">
+              <div key={a} data-flow={`se-cell-${row}-${a}`} className="flex flex-col gap-2 py-3">
                 <span className="text-sm text-foreground">{t(`actionsMatrix.${a}`)}</span>
                 <Segmented<"off" | Scope>
                   size="sm"

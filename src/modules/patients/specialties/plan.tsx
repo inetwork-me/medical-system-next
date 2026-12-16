@@ -45,7 +45,7 @@ export function PlanTable({
       className={className}
       action={
         onAdd && (
-          <Button variant="ghost" size="sm" onClick={onAdd}>
+          <Button variant="outline" size="sm" onClick={onAdd}>
             <Icon name="add" size={16} />
             {t("add")}
           </Button>

@@ -11,8 +11,9 @@ import { addBranch, updateBranch, useBranches, useBranchModules, useUsers } from
 /** One line of the table: the screen's Branch plus the two counts. */
 export type BranchRow = Branch & { id?: number; staff: number; modulesOn: number }
 
-/** The 11 rows of Modules per branch (Eyes and dental counts as one). */
-const MODULE_ROWS = ["dashboard", "patients", "appointments", "doctors", "clinics", "lab", "billing", "records", "reports", "messages"]
+/** The rows of Modules per branch (Eyes and dental counts as one more). The API counts the 10 it runs (D99); the sample build counts all. */
+const MODULE_ROWS = ["dashboard", "patients", "appointments", "doctors", "clinics", "lab", "imaging", "physiotherapy", "homeCare", "billing", "sales", "pharmacy", "treasury", "stock", "records", "reports", "messages"]
+export const MODULE_ROWS_ALL = MODULE_ROWS.length
 export function modulesOn(cfg?: BranchModules) {
   if (!cfg) return 0
   const eyes = !cfg.hiddenTabs.includes("patients.eyes") || !cfg.hiddenTabs.includes("patients.dental")

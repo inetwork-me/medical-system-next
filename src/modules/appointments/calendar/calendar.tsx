@@ -89,7 +89,7 @@ export function CalendarScreen({
               doctor: bi(weekDoctor.name, locale),
             })
           : dates.dayRange(sunday, addDays(sunday, 4))
-        : dates.monthLong(date)
+        : dates.g.monthLong(date)
 
   // Export covers what's on screen.
   const month = monthCells(date).filter((d) => d.startsWith(date.slice(0, 7)))
@@ -120,7 +120,7 @@ export function CalendarScreen({
       ? dates.full(date)
       : shown === "week"
         ? dates.dayRange(sunday, addDays(sunday, 4))
-        : dates.monthLong(date)
+        : dates.g.monthLong(date)
   const stem =
     shown === "month"
       ? date.slice(0, 7)

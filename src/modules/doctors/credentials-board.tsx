@@ -110,13 +110,13 @@ export function CredentialsBoard() {
   )
   const renewBtn = (r: BoardRow) =>
     canRenew && (
-      <Button variant="outline" size="sm" onClick={() => setRenewing(r)}>
+      <Button data-flow={`dr-renew-${r.type}`} variant="outline" size="sm" onClick={() => setRenewing(r)}>
         {t("renew")}
       </Button>
     )
   const remindBtn = (r: BoardRow) =>
     canRenew && (
-      <Button variant="ghost" size="sm" onClick={() => void remind(r)}>
+      <Button variant="outline" size="sm" onClick={() => void remind(r)}>
         <Icon name="sms" size={16} />
         {t("remind")}
       </Button>
@@ -134,7 +134,7 @@ export function CredentialsBoard() {
       }
     >
       <div className="@container/tiles">
-        <div className="grid grid-cols-2 gap-3 @3xl/tiles:grid-cols-4 @3xl/tiles:gap-4">
+        <div data-flow="dr-cred-tiles" className="grid grid-cols-2 gap-3 @3xl/tiles:grid-cols-4 @3xl/tiles:gap-4">
           {TILES.map((x) => (
             <div key={x.k} title={captionNote(x.k)} className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 @5xl/tiles:flex-row @5xl/tiles:items-center @5xl/tiles:gap-3">
               <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", x.tile)}>
@@ -157,7 +157,7 @@ export function CredentialsBoard() {
         action={
           canRenew &&
           due.length > 0 && (
-            <Button variant="ghost" size="sm" className="-me-2 shrink-0" disabled={busy} onClick={() => void remindAll()}>
+            <Button variant="outline" size="sm" className="shrink-0" disabled={busy} onClick={() => void remindAll()}>
               <Icon name="sms" size={16} />
               {t("remindAll")}
             </Button>

@@ -85,12 +85,12 @@ export function CriticalCallDialog({ orderNo, onOpenChange }: { orderNo: string;
         </Button>
       }
       primary={
-        <Button variant="destructive" onClick={save} disabled={!ok}>
+        <Button data-flow="lb-cc-save" variant="destructive" onClick={save} disabled={!ok}>
           {t("confirm")}
         </Button>
       }
     >
-      <dl className="flex flex-col">
+      <dl data-flow="lb-cc-details" className="flex flex-col">
         <KvRow label={t("patient")}>
           {b(o.patient.name)} · <Latin>{o.patient.mrn}</Latin>
         </KvRow>
@@ -107,7 +107,7 @@ export function CriticalCallDialog({ orderNo, onOpenChange }: { orderNo: string;
         <Field label={t("spokeTo")} required>
           {(p) => (
             <Select value={spokeTo} onValueChange={setSpokeTo}>
-              <SelectTrigger {...p} className="w-full">
+              <SelectTrigger {...p} data-flow="lb-cc-spoke" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -123,7 +123,7 @@ export function CriticalCallDialog({ orderNo, onOpenChange }: { orderNo: string;
         <Field label={t("how")}>
           {(p) => (
             <Select value={how} onValueChange={(v) => setHow(v as CriticalCall["how"])}>
-              <SelectTrigger {...p} className="w-full">
+              <SelectTrigger {...p} data-flow="lb-cc-how" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -140,6 +140,7 @@ export function CriticalCallDialog({ orderNo, onOpenChange }: { orderNo: string;
           {(p) => (
             <Input
               {...p}
+              data-flow="lb-cc-time"
               inputMode="numeric"
               maxLength={5}
               placeholder="HH:MM"
@@ -154,12 +155,12 @@ export function CriticalCallDialog({ orderNo, onOpenChange }: { orderNo: string;
         </Field>
       </div>
 
-      <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+      <label data-flow="lb-cc-readback" className="flex cursor-pointer items-center gap-2.5 text-sm">
         <Checkbox checked={readBack} onCheckedChange={(v) => setReadBack(v === true)} />
         {t("readBack")}
       </label>
 
-      <Field label={t("instruction")}>{(p) => <Textarea {...p} rows={3} value={instruction} onChange={(e) => setInstruction(e.target.value)} />}</Field>
+      <Field label={t("instruction")}>{(p) => <Textarea {...p} data-flow="lb-cc-instruction" rows={3} value={instruction} onChange={(e) => setInstruction(e.target.value)} />}</Field>
     </ResponsiveDialog>
   )
 }

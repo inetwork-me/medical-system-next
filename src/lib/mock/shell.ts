@@ -1,6 +1,11 @@
 import type { IconName } from "@/components/ds/icon"
 import type { ModuleId } from "@/config/modules"
 import type { Bi } from "./bi"
+import { clinicName } from "@/modules/clinics/data"
+
+/** v15.2: clinic names in notifications come from the Clinics seed. */
+const DERMA = clinicName("derma")
+const CARDIO = clinicName("cardio")
 
 /** Signed-in user (design sample: Dr. Khaled Mansour). Replaced by the session once auth is wired. */
 export const SESSION_USER = {
@@ -18,6 +23,8 @@ export const SESSION_USER = {
 export const NAV_BADGES: Partial<Record<ModuleId, number>> = {
   appointments: 12,
   messages: 12,
+  // v16.0: home-care requests waiting to be assigned.
+  homeCare: 3,
 }
 
 export type NotificationItem = {
@@ -54,7 +61,7 @@ export const NOTIFICATIONS: NotificationItem[] = [
     icon: "close-circle",
     tone: "destructive",
     title: { en: "Appointment cancelled", ar: "انلغى موعد" },
-    meta: { en: "Maha Saleh · Dermatology · 14:00", ar: "مها صالح · الجلدية · 14:00" },
+    meta: { en: `Maha Saleh · ${DERMA.en} · 14:00`, ar: `مها صالح · ${DERMA.ar} · 14:00` },
     time: { en: "1 h ago", ar: "قبل ساعة" },
     unread: true,
   },
@@ -72,7 +79,7 @@ export const NOTIFICATIONS: NotificationItem[] = [
     icon: "calendar-tick",
     tone: "accent",
     title: { en: "Booking confirmed", ar: "تأكد الحجز" },
-    meta: { en: "Omar Al-Harbi · Cardiology · tomorrow", ar: "عمر الحربي · القلب · بكرة" },
+    meta: { en: `Omar Al-Harbi · ${CARDIO.en} · tomorrow`, ar: `عمر الحربي · ${CARDIO.ar} · بكرة` },
     time: { en: "Yesterday", ar: "أمس" },
     unread: false,
   },

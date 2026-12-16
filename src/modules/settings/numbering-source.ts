@@ -41,8 +41,9 @@ function toRow(d: ApiNumberingDoc): DocRow {
   }
 }
 
-const toPrefs = (p: ApiPreferences): Prefs => ({ date: p.date_format, hijri: p.hijri, time: p.time_format, week: p.week_start, digits: p.digits, currency: p.currency, language: p.language, zone: p.time_zone })
-const toApiPrefs = (p: Prefs): ApiPreferences => ({ date_format: p.date, hijri: p.hijri, time_format: p.time, week_start: p.week, digits: p.digits, currency: p.currency, language: p.language, time_zone: p.zone })
+// D102: Hijri is the main calendar for every hospital until the choice is saved on the server; the API's `hijri` is the second date.
+const toPrefs = (p: ApiPreferences): Prefs => ({ calendar: "hijri", second: p.hijri, date: p.date_format, time: p.time_format, week: p.week_start, digits: p.digits, currency: p.currency, language: p.language, zone: p.time_zone })
+const toApiPrefs = (p: Prefs): ApiPreferences => ({ date_format: p.date, hijri: p.second, time_format: p.time, week_start: p.week, digits: p.digits, currency: p.currency, language: p.language, time_zone: p.zone })
 
 function failure(e: unknown): SaveResult {
   return { ok: false, fields: e instanceof ApiError && e.fieldErrors ? e.fieldErrors : {} }

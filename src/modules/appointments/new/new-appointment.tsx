@@ -23,7 +23,15 @@ import { Textarea } from "@/components/ui/textarea"
 import { allPatients, filterPatients, patientById, patientDetails, type Patient } from "@/modules/patients/data"
 import { UnsavedDialog, useLeaveGuard } from "@/modules/patients/edit/leave-guard"
 import { useBookingLimits } from "@/modules/doctors/booking"
-import { addMonths, DOCTORS, doctorById, hhmm, isClosed, monthCells, SERVICES, slotsFor, TODAY, type DoctorId } from "../data"
+import { useHomeVisits } from "@/lib/home-visits"
+import { useClinics } from "@/modules/clinics/store"
+import { isSettingUp, type Clinic, type VisitType } from "@/modules/clinics/data"
+import { useClinicText } from "@/modules/clinics/text"
+import { staffIn, staffRoleOf } from "@/modules/doctors/data"
+import { useDoctors } from "@/modules/doctors/store"
+import { addMonths, apptDoctorOf, doctorById, hhmm, isClosed, monthCells, rosterKeyOf, servicesFor, slotsFor, TODAY, VACCINE_SERVICES, type DoctorId } from "../data"
+import { areaCheck, homeSlotsFor, useAddresses } from "../home"
+import { AddAddressDialog, AreaNote, roleOf, useAddressText } from "../home-ui"
 import { useAppointmentActions, useAppointmentsOn, useTimeOff } from "../store"
 
 /** Design sample: Fahad Al-Dosari (MRN 004891) — guardian Abdullah, balance SAR 180. */
@@ -31,7 +39,8 @@ const GUARDIAN: Record<string, { en: string; ar: string }> = { "004891": { en: "
 const BALANCE: Record<string, number> = { "004891": 180 }
 const COPAY = 50
 
-export type NewAppointmentInitial = { patient?: string; doctor?: string; date?: string }
+export type NewAppointmentInitial = { patient?: string; doctor?: string; clinic?: string; date?: string }
+type Visit = VisitType
 
 /**
  * Appointments · New appointment (+ Conflict) · 1440 / 768 / 390: four numbered cards — Patient (search, picked
@@ -41,6 +50,7 @@ export type NewAppointmentInitial = { patient?: string; doctor?: string; date?: 
  */
 export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) {
   const t = useTranslations("appointments.new")
+  const th = useTranslations("appointments.home")
   const tn = useTranslations("shell.nav")
   const locale = useLocale()
   const dates = useDates()
@@ -49,11 +59,42 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
   const timeOff = useTimeOff()
   const { book } = useAppointmentActions()
 
-  const startDoctor = (DOCTORS.find((d) => d.id === initial.doctor)?.id ?? "az") as DoctorId
+  /*
+   * v13.2 · One clinic list: Clinic = the Clinics module's clinics (this session's edits included), in Clinics-page
+   * order. Paused clinics show disabled with their pause note; archived ones and new clinics still setting up don't show.
+   * Doctor / staff = the clinic's staff from the shared roster; Visit type = the types the clinic offers, with Home visit
+   * only while Home visits is on for the branch (v13.0 settings: allowed staff and services).
+   */
+  const hv = useHomeVisits()
+  const clinics = useClinics()
+  const roster = useDoctors()
+  const ct = useClinicText()
+  const homeOk = (key: string) => hv.enabled && hv.staff.includes(key)
+  const staffOf = (c: Clinic, v: Visit) => staffIn(c.key, roster).filter((d) => d.active && (v !== "home" || (!!d.doesHomeVisits && homeOk(d.key))))
+  const typesOf = (c: Clinic): Visit[] => c.visitTypes.filter((v) => staffOf(c, v).length > 0)
+  const bookable = clinics.filter((c) => !isSettingUp(c) && typesOf(c).length > 0)
+  const isOpen = (c: Clinic) => c.status !== "paused"
+  const servicesOf = (id: DoctorId, v: Visit, c: Clinic | undefined) => {
+    if (v !== "home") return servicesFor(id, c)
+    const all = servicesFor(id)
+    const ok = all.filter((s) => hv.services.includes(s.key))
+    return ok.length ? ok : all
+  }
+  const fromDoctor = initial.doctor ? roster.find((d) => d.key === rosterKeyOf(initial.doctor ?? ""))?.clinic : undefined
+  const startClinic = (bookable.find((c) => isOpen(c) && c.key === (initial.clinic ?? fromDoctor)) ?? bookable.find(isOpen) ?? bookable[0])?.key ?? ""
   const [patient, setPatient] = React.useState<Patient | null>(() => (initial.patient ? patientById(initial.patient) ?? null : null))
-  const [doctor, setDoctor] = React.useState<DoctorId>(startDoctor)
-  const [service, setService] = React.useState(SERVICES[startDoctor][0].key)
-  const [visit, setVisit] = React.useState<"inPerson" | "telehealth">("inPerson")
+  const [clinicKey, setClinicKey] = React.useState(startClinic)
+  const [doctorPick, setDoctor] = React.useState<DoctorId | undefined>(initial.doctor)
+  const [servicePick, setService] = React.useState<string | undefined>(undefined)
+  const [visitPick, setVisit] = React.useState<Visit>("inPerson")
+  const clinic = bookable.find((c) => c.key === clinicKey) ?? bookable.find(isOpen) ?? bookable[0]
+  const types: Visit[] = clinic ? typesOf(clinic) : ["inPerson"]
+  // The clinic decides the visit types (Home care: Home visit only). Home visits off for the branch → no Home visit.
+  const visit: Visit = types.includes(visitPick) ? visitPick : types[0]
+  const home = visit === "home"
+  const staff = (clinic ? staffOf(clinic, visit) : []).map(apptDoctorOf)
+  const doctor: DoctorId = staff.find((d) => d.id === doctorPick)?.id ?? staff[0]?.id ?? "az"
+  const doctorsOnly = (clinic ? staffIn(clinic.key, roster) : []).every((d) => staffRoleOf(d) === "doctor")
   const [date, setDate] = React.useState(initial.date && initial.date >= TODAY ? initial.date : TODAY)
   const [time, setTime] = React.useState<number | null>(null)
   const [urgent, setUrgent] = React.useState(false)
@@ -64,11 +105,29 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
   const [tried, setTried] = React.useState(false)
 
   const doc = doctorById(doctor)
-  const svc = SERVICES[doctor].find((s) => s.key === service) ?? SERVICES[doctor][0]
+  const services = servicesOf(doctor, visit, clinic)
+  const svc = services.find((s) => s.key === servicePick) ?? services[0] ?? { key: "consultation", name: { en: "Consultation", ar: "استشارة" }, minutes: 30, fee: 0 }
+  const service = svc.key
   const docName = bi(doc.name, locale)
   const leave = timeOff.find((o) => o.doctor === doctor && o.from <= date && o.to >= date)
   const clinicLimits = useBookingLimits()
-  const slots = leave || isClosed(date) ? [] : slotsFor(doctor, date, clinicLimits(doctor, date))
+  const slots =
+    leave || isClosed(date) ? [] : home ? homeSlotsFor(doctor, date, svc.minutes, on(date), hv.bufferMin) : slotsFor(doctor, date, clinicLimits(doctor, date))
+
+  // Home visit card: the patient's saved addresses, the area check, phone on the day and how to get in.
+  const addresses = useAddresses(patient?.id)
+  const addr = useAddressText()
+  const [addressId, setAddressId] = React.useState<string | undefined>(undefined)
+  const address = addresses.find((a) => a.id === addressId) ?? addresses.find((a) => a.isDefault) ?? addresses[0]
+  const [phoneEdit, setPhoneEdit] = React.useState<{ id?: string; v: string } | null>(null)
+  const phone = phoneEdit && phoneEdit.id === patient?.id ? phoneEdit.v : (patient?.mobile ?? "")
+  const [accessEdit, setAccessEdit] = React.useState<{ id?: string; v: string } | null>(null)
+  const access = accessEdit && accessEdit.id === address?.id ? accessEdit.v : address ? bi(address.access, locale) : ""
+  const [adding, setAdding] = React.useState(false)
+  const check = home && address ? areaCheck(address, hv) : null
+  const outside = !!check && !check.inside
+  const role = roleOf(doctor)
+  const forStaff = locale === "ar" ? `ل${docName.startsWith("ال") ? docName.slice(1) : docName}` : docName
   const clash =
     time === null ? undefined : on(date).find((a) => a.doctor === doctor && a.status !== "cancelled" && a.start < time + svc.minutes && a.start + a.duration > time)
   const dirty = !!patient || time !== null || !!note.trim()
@@ -76,7 +135,18 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
 
   const pickDoctor = (id: DoctorId) => {
     setDoctor(id)
-    setService(SERVICES[id][0].key)
+    setService(undefined)
+    setTime(null)
+    setUrgent(false)
+  }
+  const pickClinic = (key: string) => {
+    setClinicKey(key)
+    pickDoctor("")
+  }
+  /** v13.2: Visit type stays inside the clinic (a Physiotherapy home session stays under Physiotherapy). */
+  const pickVisit = (v: Visit) => {
+    setVisit(v)
+    setService(undefined)
     setTime(null)
     setUrgent(false)
   }
@@ -90,12 +160,14 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
     patient: !patient ? t("patient.required") : undefined,
     time: time === null ? t("when.required") : undefined,
     reason: clash && urgent && !urgentReason.trim() ? t("when.reasonRequired") : undefined,
+    address: home && !address ? th("addressRequired") : undefined,
+    phone: home && !phone.trim() ? th("phoneRequired") : undefined,
   }
   const blocked = !!clash && !urgent
 
   const submit = () => {
     setTried(true)
-    if (errors.patient || errors.time || errors.reason || blocked || !patient || time === null) return
+    if (errors.patient || errors.time || errors.reason || errors.address || errors.phone || blocked || outside || !patient || time === null) return
     book({
       id: `new-${date}-${doctor}-${time}-${patient.id}`,
       date,
@@ -106,6 +178,22 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
       reason: svc.name,
       status: "booked",
       telehealth: visit === "telehealth",
+      home:
+        home && address && check?.fee != null
+          ? {
+              addressId: address.id,
+              km: check.km,
+              fee: check.fee,
+              phone: phone.trim(),
+              access: accessEdit && accessEdit.id === address.id ? { en: access.trim(), ar: access.trim() } : address.access,
+              kind: VACCINE_SERVICES.includes(svc.key) ? "vaccine" : "physio",
+              service: svc.key,
+              bookedBy: { en: "Khaled", ar: "خالد" },
+              bookedOn: TODAY,
+              bookedVia: "desk",
+              status: "booked",
+            }
+          : undefined,
     })
     guard.allow()
     toast.success(t("booked"), {
@@ -122,16 +210,31 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
 
   const summary = (
     <Summary
-      rows={[
-        [t("summary.patient"), patient ? bi(patient.name, locale) : "—"],
-        [t("summary.doctor"), docName],
-        [t("summary.date"), `${dates.weekdayShort(date)} ${dates.short(date)}`],
-        [t("summary.time"), time === null ? "—" : `${hhmm(time)}–${hhmm(time + svc.minutes)}`],
-        [t("summary.service"), t("summary.serviceValue", { name: bi(svc.name, locale), n: svc.minutes })],
-        [t("summary.fee"), t("summary.feeValue", { n: svc.fee })],
-        [t("summary.insurance"), insuranceText(patient)],
-      ]}
+      rows={
+        home
+          ? [
+              [t("summary.patient"), patient ? bi(patient.name, locale) : "—"],
+              [th("summary.staff"), docName],
+              [t("summary.date"), `${dates.weekdayShort(date)} ${dates.short(date)}`],
+              [t("summary.time"), time === null ? "—" : `${hhmm(time)}–${hhmm(time + svc.minutes)}`],
+              [t("summary.service"), bi(svc.name, locale)],
+              [th("summary.where"), address ? addr.short(address) : "—"],
+              [t("summary.fee"), t("summary.feeValue", { n: svc.fee })],
+              [th("summary.homeFee"), check?.fee != null ? t("summary.feeValue", { n: check.fee }) : outside ? th("summary.outside") : "—"],
+              [t("summary.insurance"), homeInsuranceText(patient)],
+            ]
+          : [
+              [t("summary.patient"), patient ? bi(patient.name, locale) : "—"],
+              [t("summary.doctor"), docName],
+              [t("summary.date"), `${dates.weekdayShort(date)} ${dates.short(date)}`],
+              [t("summary.time"), time === null ? "—" : `${hhmm(time)}–${hhmm(time + svc.minutes)}`],
+              [t("summary.service"), t("summary.serviceValue", { name: bi(svc.name, locale), n: svc.minutes })],
+              [t("summary.fee"), t("summary.feeValue", { n: svc.fee })],
+              [t("summary.insurance"), insuranceText(patient)],
+            ]
+      }
       conflict={blocked}
+      outside={outside ? th("outside", { max: hv.radiusKm }) : undefined}
       onBook={submit}
     />
   )
@@ -141,6 +244,14 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
     const plan = patientDetails(p).insurance
     if (!plan) return t("summary.selfPay")
     return t("summary.insured", { plan: bi(plan, locale).replace(/ · (Class|فئة) /, " "), n: COPAY })
+  }
+  /** Home visit: insurance may cover the service (the vaccine) but not the home visit fee, by default. */
+  function homeInsuranceText(p: Patient | null) {
+    if (!p) return "—"
+    const plan = patientDetails(p).insurance
+    const fee = check?.fee ?? 0
+    if (!plan) return th("summary.selfPay", { fee })
+    return th("summary.covers", { plan: bi(plan, locale).replace(/ · (Class|فئة) /, " "), kind: VACCINE_SERVICES.includes(svc.key) ? "vaccine" : "physio", fee })
   }
 
   return (
@@ -188,28 +299,32 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
                 <div className="grid gap-4 @min-[30rem]/svc:grid-cols-2">
                   <Field label={t("service.clinic")} required>
                     {(p) => (
-                      <Select value={doctor} onValueChange={(v) => pickDoctor(v as DoctorId)}>
-                        <SelectTrigger {...p} className="w-full">
+                      <Select value={clinic?.key} onValueChange={pickClinic}>
+                        <SelectTrigger {...p} data-flow="ap-n-clinic" className="w-full">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {DOCTORS.map((d) => (
-                            <SelectItem key={d.id} value={d.id}>
-                              {bi(d.clinic, locale)}
-                            </SelectItem>
-                          ))}
+                          {bookable.map((c) => {
+                            const ty = typesOf(c)
+                            const meta = !isOpen(c) ? ct.status(c) : ty.includes("home") ? (ty.length === 1 ? t("service.homeOnly") : t("service.homeToo")) : undefined
+                            return (
+                              <SelectItem key={c.key} value={c.key} disabled={!isOpen(c)} meta={meta}>
+                                {bi(c.name, locale)}
+                              </SelectItem>
+                            )
+                          })}
                         </SelectContent>
                       </Select>
                     )}
                   </Field>
-                  <Field label={t("service.doctor")} required>
+                  <Field label={home || !doctorsOnly ? th("staff") : t("service.doctor")} required>
                     {(p) => (
                       <Select value={doctor} onValueChange={(v) => pickDoctor(v as DoctorId)}>
-                        <SelectTrigger {...p} className="w-full">
+                        <SelectTrigger {...p} data-flow="ap-n-doctor" className="w-full">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {DOCTORS.map((d) => (
+                          {staff.map((d) => (
                             <SelectItem key={d.id} value={d.id}>
                               {bi(d.name, locale)}
                             </SelectItem>
@@ -227,11 +342,11 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
                           setUrgent(false)
                         }}
                       >
-                        <SelectTrigger {...p} className="w-full">
+                        <SelectTrigger {...p} data-flow="ap-n-service" className="w-full">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {SERVICES[doctor].map((s) => (
+                          {services.map((s) => (
                             <SelectItem key={s.key} value={s.key}>
                               {t("service.serviceOption", { name: bi(s.name, locale), n: s.minutes, fee: s.fee })}
                             </SelectItem>
@@ -240,26 +355,66 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
                       </Select>
                     )}
                   </Field>
-                  <div className="flex flex-col gap-1.5">
+                  <div data-flow="ap-n-visit" className="flex flex-col gap-1.5">
                     <span className="text-xs font-medium" id="visit-type">
                       {t("service.visitType")}
                     </span>
                     <Segmented
                       aria-labelledby="visit-type"
                       value={visit}
-                      onValueChange={setVisit}
-                      options={[
-                        { value: "inPerson", label: t("service.inPerson") },
-                        { value: "telehealth", label: t("service.telehealth") },
-                      ]}
+                      onValueChange={pickVisit}
+                      options={types.map((v) => ({ value: v, label: v === "home" ? th("visit") : t(`service.${v}`) }))}
                     />
                   </div>
                 </div>
               </div>
             </Step>
 
-            {/* 3 · Date & time */}
-            <Step n={3} title={t("when.title")} text={t("when.text", { doctor: docName })}>
+            {/* 3 · Home visit (v13.0): where we go and how to reach them */}
+            {home && (
+              <Step n={3} title={th("step.title")} text={th("step.text")}>
+                <div className="@container/hv flex flex-col gap-4">
+                  {addresses.length ? (
+                    <Field label={th("address")} required error={tried ? errors.address : undefined}>
+                      {(p) => (
+                        <Select value={address?.id} onValueChange={setAddressId}>
+                          <SelectTrigger {...p} data-flow="ap-n-address" className="w-full">
+                            <SelectValue placeholder={th("addressPlaceholder")} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {addresses.map((a) => (
+                              <SelectItem key={a.id} value={a.id}>
+                                {addr.full(a)}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </Field>
+                  ) : (
+                    <p className={cn("rounded-lg bg-muted p-3 text-sm text-muted-foreground", tried && errors.address && "text-destructive")}>{patient ? th("noAddress") : t("patient.required")}</p>
+                  )}
+                  {patient && (
+                    <button type="button" onClick={() => setAdding(true)} className="flex w-fit cursor-pointer items-center gap-2 text-sm text-primary hover:underline">
+                      <Icon name="location" size={24} className="text-foreground" />
+                      {addresses.length ? th("addAnother") : th("addFirst")}
+                    </button>
+                  )}
+                  {address && <AreaNote pin={address} />}
+                  <div className="grid gap-4 @min-[30rem]/hv:grid-cols-2">
+                    <Field label={th("phone")} required error={tried ? errors.phone : undefined}>
+                      <Input data-flow="ap-n-phone" value={phone} onChange={(e) => setPhoneEdit({ id: patient?.id, v: e.target.value })} inputMode="tel" autoComplete="off" dir="ltr" className="rtl:text-right" />
+                    </Field>
+                    <Field label={th("access")}>
+                      <Input data-flow="ap-n-access" value={access} onChange={(e) => setAccessEdit({ id: address?.id, v: e.target.value })} placeholder={th("accessPlaceholder")} />
+                    </Field>
+                  </div>
+                </div>
+              </Step>
+            )}
+
+            {/* 3 / 4 · Date & time */}
+            <Step n={home ? 4 : 3} title={t("when.title")} text={home ? th("slots", { staff: forStaff }) : t("when.text", { doctor: docName })}>
               <div className="@container/when flex flex-col gap-4">
                 <div className="grid gap-5 @min-[36rem]/when:grid-cols-[17.5rem_minmax(0,1fr)]">
                   <MonthPicker date={date} onPick={pickDate} />
@@ -267,6 +422,7 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
                     label={`${dates.weekdayShort(date)} ${dates.dayMonth(date)}`}
                     slots={slots}
                     value={time}
+                    heldLabel={home ? th("buffer") : undefined}
                     empty={leave ? t("when.onLeave", { doctor: docName }) : isClosed(date) ? t("when.closed") : t("when.noSlots", { doctor: docName })}
                     onPick={(m) => {
                       setTime(m)
@@ -304,14 +460,14 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
             </Step>
 
             {/* 4 · Reminders & notes */}
-            <Step n={4} title={t("reminders.title")} text={t("reminders.text")}>
-              <div className="@container/rem flex flex-col gap-4">
+            <Step n={home ? 5 : 4} title={t("reminders.title")} text={t("reminders.text")}>
+              <div data-flow="ap-n-reminders" className="@container/rem flex flex-col gap-4">
                 <div className="grid gap-4 @min-[30rem]/rem:grid-cols-2">
                   <SwitchCard label={t("reminders.sms")} hint={t("reminders.smsText")} checked={sms} onChange={setSms} />
                   <SwitchCard label={t("reminders.whatsapp")} hint={t("reminders.whatsappText")} checked={whatsapp} onChange={setWhatsapp} />
                 </div>
-                <Field label={t("reminders.note")}>
-                  <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("reminders.notePlaceholder")} className="min-h-16" />
+                <Field label={home ? th("noteFor", { role }) : t("reminders.note")}>
+                  <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={home ? th("notePlaceholder", { role }) : t("reminders.notePlaceholder")} className="min-h-16" />
                 </Field>
               </div>
             </Step>
@@ -320,6 +476,7 @@ export function NewAppointment({ initial }: { initial: NewAppointmentInitial }) 
         </div>
       </PageContainer>
       <UnsavedDialog guard={guard} count={[patient, time !== null, note.trim()].filter(Boolean).length} />
+      {patient && adding && <AddAddressDialog patient={patient} open onOpenChange={setAdding} onSaved={setAddressId} />}
     </>
   )
 }
@@ -370,6 +527,7 @@ function PatientPicker({ value, onChange, error }: { value: Patient | null; onCh
             <Icon name="search-normal-1" size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
               {...p}
+              data-flow="ap-n-search"
               value={value ? bi(value.name, locale) : q}
               onChange={(e) => {
                 if (value) onChange(null)
@@ -387,7 +545,7 @@ function PatientPicker({ value, onChange, error }: { value: Patient | null; onCh
       ) : (
         q.trim().length >= 2 &&
         (results.length ? (
-          <ul aria-label={t("results")} className="flex flex-col gap-2">
+          <ul data-flow="ap-n-results" aria-label={t("results")} className="flex flex-col gap-2">
             {results.map((p) => (
               <li key={p.id}>
                 <PatientCard
@@ -454,7 +612,7 @@ export function MonthPicker({ date, onPick }: { date: string; onPick: (d: string
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-1">
         <span className="flex-1 text-sm font-medium" aria-live="polite">
-          {dates.monthLong(`${month}-01`)}
+          {dates.g.monthLong(`${month}-01`)}
         </span>
         <Button variant="ghost" size="icon-sm" aria-label={t("prevMonth")} disabled={month <= TODAY.slice(0, 7)} onClick={() => setMonth(addMonths(`${month}-01`, -1).slice(0, 7))}>
           <Icon name="arrow-left-1" size={20} />
@@ -463,7 +621,7 @@ export function MonthPicker({ date, onPick }: { date: string; onPick: (d: string
           <Icon name="arrow-right-1" size={20} />
         </Button>
       </div>
-      <div role="grid" className="grid grid-cols-7 gap-1 text-center text-xs">
+      <div data-flow="ap-month" role="grid" className="grid grid-cols-7 gap-1 text-center text-xs">
         {weekdays.map((w, i) => (
           <span key={i} role="columnheader" className="pb-1 text-muted-foreground">
             {w}
@@ -504,6 +662,7 @@ export function Slots({
   empty,
   onPick,
   error,
+  heldLabel,
 }: {
   label: string
   slots: ReturnType<typeof slotsFor>
@@ -511,6 +670,8 @@ export function Slots({
   empty: string
   onPick: (m: number) => void
   error?: string
+  /** Why a held time is greyed (home visits: kept for travel). */
+  heldLabel?: string
 }) {
   const t = useTranslations("appointments.new.when")
   if (!slots.length) return <p className="rounded-lg bg-muted p-4 text-sm text-muted-foreground">{empty}</p>
@@ -519,7 +680,7 @@ export function Slots({
     { title: t("afternoon"), list: slots.filter((s) => s.start >= 12 * 60) },
   ].filter((g) => g.list.length)
   return (
-    <div className="flex flex-col gap-2" role="radiogroup" aria-label={label} aria-invalid={!!error || undefined}>
+    <div data-flow="ap-slots" className="flex flex-col gap-2" role="radiogroup" aria-label={label} aria-invalid={!!error || undefined}>
       {groups.map((g) => (
         <React.Fragment key={g.title}>
           <span className="text-sm font-medium">{g.title}</span>
@@ -534,7 +695,7 @@ export function Slots({
                   role="radio"
                   aria-checked={on}
                   disabled={off}
-                  title={s.held ? t("held") : s.past ? t("past") : undefined}
+                  title={s.held ? (heldLabel ?? t("held")) : s.past ? t("past") : undefined}
                   onClick={() => onPick(s.start)}
                   className={cn(
                     "h-8 min-w-14 rounded-md border px-3 text-xs font-medium tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
@@ -554,7 +715,7 @@ export function Slots({
   )
 }
 
-function Summary({ rows, conflict, onBook }: { rows: [string, string][]; conflict: boolean; onBook: () => void }) {
+function Summary({ rows, conflict, outside, onBook }: { rows: [string, string][]; conflict: boolean; outside?: string; onBook: () => void }) {
   const t = useTranslations("appointments.new.summary")
   return (
     <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-6" aria-labelledby="summary-title">
@@ -578,7 +739,13 @@ function Summary({ rows, conflict, onBook }: { rows: [string, string][]; conflic
           {t("conflict")}
         </p>
       )}
-      <Button className="h-10 w-full" onClick={onBook} disabled={conflict}>
+      {outside && (
+        <p role="alert" className="flex items-start gap-2.5 rounded-lg bg-warning-soft p-3 text-xs text-warning-soft-foreground">
+          <Icon name="warning-2" size={18} className="shrink-0" />
+          {outside}
+        </p>
+      )}
+      <Button data-flow="ap-n-book" className="h-10 w-full" onClick={onBook} disabled={conflict || !!outside}>
         <Icon name="tick-circle" size={20} />
         {t("book")}
       </Button>

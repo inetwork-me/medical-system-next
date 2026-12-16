@@ -10,6 +10,7 @@ export type ApiErrorCode =
   | "invalid_credentials"
   | "export_too_large"
   | "stale_file"
+  | "doctor_required"
   | "locked"
   | "inactive"
   | "no_branch"
@@ -67,6 +68,7 @@ const KNOWN: readonly string[] = [
   "invalid_credentials",
   "export_too_large",
   "stale_file",
+  "doctor_required",
   "locked",
   "inactive",
   "no_branch",

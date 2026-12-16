@@ -387,7 +387,7 @@ export function Summary({
   )
 }
 
-function SwitchCard({ label, checked, onCheckedChange }: { label: string; checked: boolean; onCheckedChange: (v: boolean) => void }) {
+export function SwitchCard({ label, checked, onCheckedChange }: { label: string; checked: boolean; onCheckedChange: (v: boolean) => void }) {
   const id = React.useId()
   return (
     <div className="flex items-center gap-3 rounded-lg border p-3">
@@ -399,7 +399,7 @@ function SwitchCard({ label, checked, onCheckedChange }: { label: string; checke
   )
 }
 
-function MobileBar({ title }: { title: string }) {
+export function MobileBar({ title }: { title: string }) {
   const t = useTranslations("labs.order")
   return (
     <div data-mobile-page-bar className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-card px-3 md:hidden">

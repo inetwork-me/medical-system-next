@@ -17,7 +17,7 @@ export const FORMATS_DEFAULT: Record<DocKey, NumberFormat> = {
   invoice: { prefix: "INV", date: "YYMM", digits: 4, reset: "monthly" },
   credit: { prefix: "CN", date: "YYMM", digits: 4, reset: "monthly" },
   rx: { prefix: "RX", date: "YYMM", digits: 4, reset: "monthly" },
-  lab: { prefix: "LAB", date: "none", digits: 4, reset: "daily" },
+  lab: { prefix: "LAB", date: "YYMMDD", digits: 4, reset: "daily" },
   request: { prefix: "REQ", date: "YYMM", digits: 3, reset: "monthly" },
   contract: { prefix: "CTR", date: "YY", digits: 3, reset: "yearly" },
 }

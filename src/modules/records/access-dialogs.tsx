@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { ApiError, grantBreakGlass } from "@/lib/api"
 import { BREAK_GLASS_HOURS, MERGE_UNDO_DAYS, REC_NOW, USERS, addHours, type BreakGlassReason, type ReviewOutcome } from "./data"
 import { patientOf } from "./lookup"
 import { KvBox, Latin, Strip, useB, useDidLabel } from "./parts"
@@ -25,6 +26,11 @@ import { grantAccess, logAccess, saveMerge, saveReview, useAccess, useDuplicates
 const REASONS: BreakGlassReason[] = ["emergency", "consult", "covering", "other"]
 const OUTCOMES: ReviewOutcome[] = ["justified", "askWhy", "breach"]
 
+/** A unique id part for a sample log row; called from the click handler, never while rendering. */
+function stampNow() {
+  return Date.now()
+}
+
 /* ------------------------------------------------------------------ restricted file */
 
 /**
@@ -34,11 +40,14 @@ const OUTCOMES: ReviewOutcome[] = ["justified", "askWhy", "breach"]
  */
 export function RestrictedFileDialog({
   patient,
+  live,
   onOpenChange,
   onGranted,
   initial,
 }: {
   patient: string
+  /** On the API: the patient's id and name, and whether the file is a VIP file. The grant is saved by the server (4 hours) and the privacy officers are told in staff chat. */
+  live?: { patientId: number; name: string; vip: boolean }
   onOpenChange: (open: boolean) => void
   onGranted?: () => void
   initial?: { reason?: BreakGlassReason; details?: string; tried?: boolean }
@@ -49,16 +58,33 @@ export function RestrictedFileDialog({
   const [reason, setReason] = React.useState<BreakGlassReason | "">(initial?.reason ?? "")
   const [details, setDetails] = React.useState(initial?.details ?? "")
   const [tried, setTried] = React.useState(initial?.tried ?? false)
-  const p = patientOf(patient)
-  const name = b(p.name)
+  const [busy, setBusy] = React.useState(false)
+  const p = live ? null : patientOf(patient)
+  const name = live ? live.name : b(p!.name)
+  const restricted = live ? (live.vip ? "vip" : undefined) : p!.restricted
 
-  const open = () => {
+  const open = async () => {
     setTried(true)
-    if (!reason || !details.trim()) return
+    if (!reason || !details.trim() || busy) return
+    if (live) {
+      setBusy(true)
+      try {
+        const res = await grantBreakGlass({ patient_id: live.patientId, reason, details: details.trim() })
+        onOpenChange(false)
+        onGranted?.()
+        toast.warning(t("toast", { h: BREAK_GLASS_HOURS }), { description: res.meta.notified > 0 ? t("toastText") : t("live.nobodyTold") })
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) return
+        toast.error(t("live.failed"), { description: e instanceof ApiError && e.status === 403 ? t("live.notAllowed") : t("live.failedText"), retry: () => void open() })
+      } finally {
+        setBusy(false)
+      }
+      return
+    }
     const until = addHours(REC_NOW, BREAK_GLASS_HOURS)
     const why = { en: `${t(`reasons.${reason}`)} · ${details.trim()}`, ar: `${t(`reasons.${reason}`)} · ${details.trim()}` }
     // Logged and flagged at once; the privacy officer is told (stub: the flagged row is their notification).
-    logAccess({ id: `ax-bg-${patient}-${Date.now()}`, at: REC_NOW, user: ME, patient, action: "breakGlass", why, flag: "breakGlass", until })
+    logAccess({ id: `ax-bg-${patient}-${stampNow()}`, at: REC_NOW, user: ME, patient, action: "breakGlass", why, flag: "breakGlass", until })
     grantAccess(patient, until)
     onOpenChange(false)
     onGranted?.()
@@ -73,18 +99,22 @@ export function RestrictedFileDialog({
       description={
         <>
           {name}
-          {p.restricted && <> · {tr(p.restricted)}</>}
+          {restricted && <> · {tr(restricted)}</>}
         </>
       }
       icon="lock"
       tone="destructive"
       width="sm:max-w-140"
       secondary={
-        <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={open}>{t("open")}</Button>}
+      primary={
+        <Button onClick={() => void open()} disabled={busy}>
+          {t("open")}
+        </Button>
+      }
     >
       <Strip tone="destructive" icon="lock">
         {t("note", { name })}

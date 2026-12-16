@@ -60,6 +60,8 @@ export type ApiErrorCode =
   | "colleague_not_available"
   | "nothing_to_undo"
   | "allergy_clash"
+  | "invoice_closed"
+  | "over_balance"
   | "network"
   | "server"
   | "unknown"
@@ -114,6 +116,8 @@ const KNOWN: readonly string[] = [
   "colleague_not_available",
   "nothing_to_undo",
   "allergy_clash",
+  "invoice_closed",
+  "over_balance",
 ]
 
 export class ApiError extends Error {

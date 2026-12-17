@@ -165,7 +165,7 @@ export function NumberingPage() {
           {(Object.keys(PREF_OPTIONS) as (keyof Prefs)[]).map((k) => (
             <Field key={k} label={label(k)} className={k === "date" ? "md:col-span-2" : undefined}>
               {(c) => (
-                <Select value={prefs[k]} onValueChange={(v) => setDraft((p) => ({ ...p, [k]: v }))} disabled={!edit || state !== "ready" || (source.live && k === "calendar")}>
+                <Select value={prefs[k]} onValueChange={(v) => setDraft((p) => ({ ...p, [k]: v }))} disabled={!edit || state !== "ready"}>
                   <SelectTrigger {...c} className="w-full">
                     <SelectValue />
                   </SelectTrigger>

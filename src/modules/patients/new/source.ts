@@ -159,7 +159,6 @@ export function toInput(f: FullForm, overridden: boolean): NewPatientInput {
     name_ar: f.nameAr.trim(),
     gender: f.gender === "female" ? "female" : "male",
     birth_date: f.birthDate,
-    birth_hijri: text(f.birthHijri),
     birth_estimated: f.birthEstimated,
     nationality: f.nationality,
     classification: f.classification,

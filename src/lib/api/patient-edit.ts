@@ -47,7 +47,6 @@ export type UpdatePatientInput = {
   name_ar: string
   gender: "male" | "female"
   birth_date: string
-  birth_hijri?: string
   birth_estimated: boolean
   nationality: string
   classification: string

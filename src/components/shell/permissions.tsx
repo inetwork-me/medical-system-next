@@ -54,7 +54,13 @@ export function PermissionsGate({ children }: { children: React.ReactNode }) {
   const orgSaved = React.useSyncExternalStore(subscribeSettings, readOrg, () => null)
   const formats = React.useSyncExternalStore(subscribeSettings, readFormats, () => null)
   // v13.5: the main calendar (Hijri by default) and where the second calendar shows, as saved.
-  const calendar = React.useSyncExternalStore(subscribeSettings, readCalendarPrefs, () => null)
+  const mockCalendar = React.useSyncExternalStore(subscribeSettings, readCalendarPrefs, () => null)
+  // On a real session the calendar is the hospital's setting from the API (D102); the sample build keeps it in the Settings store.
+  const calendar = signed?.held
+    ? signed.calendar
+      ? { calendar: signed.calendar.main === "gregorian" ? ("gregory" as const) : ("hijri" as const), second: signed.calendar.second }
+      : null
+    : mockCalendar
   const sig = JSON.stringify([access, config, orgSaved, formats, calendar?.calendar, calendar?.second])
   setGate(access)
   setBranchGate(config)

@@ -257,16 +257,16 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
 
   const go = React.useCallback((by: number) => set(advanceRun(live.current.run, flow, by)), [flow, set])
 
-  // Take the user to the step's page (once per step).
+  // Take the user to the step's page, checked once when the step starts. Later page changes are the user doing the step
+  // (the click that opens the next page): on the static demo that page shows before the click advances the guide, and
+  // re-checking then would send the user straight back.
   React.useEffect(() => {
     if (run.status !== "active" || !step?.route) return
     const id = `${run.i}`
     if (routed.current === id) return
-    if (!matchRoute(pathname, window.location.search, step.route)) {
-      routed.current = id
-      router.push(step.route)
-    }
-  }, [run.i, run.status, step?.route, pathname, router])
+    routed.current = id
+    if (!matchRoute(live.current.pathname, window.location.search, step.route)) router.push(step.route)
+  }, [run.i, run.status, step?.route, router])
 
   // Follow the target: find it, track its box, and watch for the step being done.
   React.useEffect(() => {

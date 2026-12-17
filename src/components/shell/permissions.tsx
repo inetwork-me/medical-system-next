@@ -7,7 +7,7 @@ import { setBranchGate } from "@/config/branches"
 import { API_OFF_MODULES, MODULES, moduleById, type ModuleId } from "@/config/modules"
 import { can, readSignedIn, setGate, subscribeSignedIn, type Access, type PermAction, type PermModule } from "@/lib/permissions"
 import { setFormatsGate } from "@/lib/numbering"
-import { setOrgGate } from "@/lib/org"
+import { readOrgBranding, setOrgGate, subscribeOrgBranding } from "@/lib/org"
 import { setCalendarGate } from "@/lib/calendar"
 import { fallbackHref, isModuleEnabled, isTabEnabled, moduleHome, tabForPath } from "@/lib/modules"
 import { Link, usePathname } from "@/i18n/navigation"
@@ -61,7 +61,9 @@ export function PermissionsGate({ children }: { children: React.ReactNode }) {
       ? { calendar: signed.calendar.main === "gregorian" ? ("gregory" as const) : ("hijri" as const), second: signed.calendar.second }
       : null
     : mockCalendar
-  const sig = JSON.stringify([access, config, orgSaved, formats, calendar?.calendar, calendar?.second])
+  // D103: the hospital's name and logo from the server; a change remounts the app subtree like the other settings do.
+  const branding = React.useSyncExternalStore(subscribeOrgBranding, readOrgBranding, () => null)
+  const sig = JSON.stringify([access, config, orgSaved, formats, calendar?.calendar, calendar?.second, branding])
   setGate(access)
   setBranchGate(config)
   setOrgGate(orgSaved)

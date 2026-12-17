@@ -69,10 +69,10 @@ Keep it to one import and one spread per module. Parallel agents then only touch
 |---|---|
 | `key` | Copy key: `flows.<flow key>.steps.<key>.title` and `.text`. |
 | `target` | A `data-flow` name (`"ph-search"`), or a raw CSS selector if it starts with `[`, `.` or `#`, or contains a space, e.g. `'[data-flow="ph-view"] [value="expired"]'`. The first **visible** match is used. |
-| `route` | The page the step happens on. If the user is elsewhere, the guide takes them there, once per step. **The first step must have one**, so a flow can start from anywhere. |
+| `route` | The page the step happens on. If the user is elsewhere, the guide takes them there, once per step (it tries again every 2 s, 3 times at most, while the user is still on the page they started from: a busy phone or the static demo's first load can stall the first trip). **The first step must have one**, so a flow can start from anywhere. |
 | `advance` | How the step is finished (see below). |
 | `optional` | If the target is missing, the step is skipped instead of showing "not available". On input steps, Next works while the field is still empty. |
-| `waitMs` | How long to wait for the target to mount. Default 6000. |
+| `waitMs` | How long to wait for the target to mount, counted from the last page change. Default 6000. While the guide is still on its way to the step's `route`, the clock doesn't run (up to 20 s). A step that said "not available" picks up again by itself if its target shows later. |
 | `avoid` | Something the card must not sit on, e.g. the result list the step talks about (a `data-flow` name or selector). The next step's target and any toast are always kept clear. |
 
 ### Advance types

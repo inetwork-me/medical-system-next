@@ -254,6 +254,8 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
     live.current = { run, filled, pathname }
   })
   const routed = React.useRef<string | null>(null)
+  const retry = React.useRef<number | undefined>(undefined)
+  React.useEffect(() => () => window.clearInterval(retry.current), [])
 
   const go = React.useCallback((by: number) => set(advanceRun(live.current.run, flow, by)), [flow, set])
 
@@ -265,14 +267,39 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
     const id = `${run.i}`
     if (routed.current === id) return
     routed.current = id
-    if (!matchRoute(live.current.pathname, window.location.search, step.route)) router.push(step.route)
+    window.clearInterval(retry.current)
+    const route = step.route
+    if (matchRoute(live.current.pathname, window.location.search, route)) return
+    const from = live.current.pathname
+    router.push(route)
+    // A busy phone or a first visit to the static demo can drop or stall that first trip while the app is still starting
+    // up. Try again every 2 s (3 times at most) while the user is still on the page they started from, on the same step:
+    // once they've moved anywhere, it's theirs, and they're never sent back.
+    let tries = 0
+    retry.current = window.setInterval(() => {
+      const here = live.current.pathname
+      if (live.current.run.i !== run.i || here !== from || matchRoute(here, window.location.search, route) || ++tries > 3) return window.clearInterval(retry.current)
+      router.push(route)
+    }, 2000)
   }, [run.i, run.status, step?.route, router])
+
+  // A step that said "not available" picks up again when its target shows after all (a slow page that finished loading).
+  React.useEffect(() => {
+    if (run.status !== "missing" || !step?.target) return
+    const sel = targetSelector(step.target)
+    const id = window.setInterval(() => {
+      if (find(sel)) set({ ...live.current.run, status: "active" })
+    }, 400)
+    return () => window.clearInterval(id)
+  }, [run.status, step, set])
 
   // Follow the target: find it, track its box, and watch for the step being done.
   React.useEffect(() => {
     if (run.status !== "active" || !step) return
     const sel = step.target ? targetSelector(step.target) : null
-    const started = Date.now()
+    const began = Date.now()
+    let started = began
+    let at = live.current.pathname
     const wait = step.waitMs ?? 6000
     let seen = false
     let goneTicks = 0
@@ -328,8 +355,16 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
           last = null
           setRect(null)
         }
-        // A step that's waiting for its page to load gets the time from when the page changed.
-        if (!seen && Date.now() - started > wait) set(onMissing(live.current.run, flow))
+        // A step that's waiting for its page to load gets the time from when the page changed, and while the guide is
+        // still taking the user to the step's page (a slow device, a page's first load on the static demo) the clock
+        // doesn't run, up to 20 s.
+        const here = live.current.pathname
+        if (here !== at) {
+          at = here
+          started = Date.now()
+        }
+        const onTheWay = !!step.route && !matchRoute(here, window.location.search, step.route) && Date.now() - began < 20000
+        if (!seen && !onTheWay && Date.now() - started > wait) set(onMissing(live.current.run, flow))
         return
       }
       seen = true

@@ -22,12 +22,27 @@ export function useTabCounts() {
  * tab's actions at the end of the row (md–lg: under the tabs). Mobile: the tabs (scrolling, no counts), then the
  * actions as equal full-width buttons. Tabs the signed-in role can't open are hidden and show a "no access" state.
  */
-export function BillingFrame({ tab, actions, children }: { tab: string; actions?: React.ReactNode; children?: React.ReactNode }) {
+export function BillingFrame({
+  tab,
+  actions,
+  children,
+  invoicesCount,
+  denied,
+}: {
+  tab: string
+  actions?: React.ReactNode
+  children?: React.ReactNode
+  /** The real unpaid-invoice count from the API; replaces the sample count on the Invoices tab. */
+  invoicesCount?: number
+  /** The session lacks the permission for this tab (API sessions): show the "no access" state. */
+  denied?: boolean
+}) {
   const t = useTranslations("billing.frame")
-  const counts = useTabCounts()
+  const sample = useTabCounts()
+  const counts = invoicesCount === undefined ? sample : { ...sample, invoices: invoicesCount }
   const role = useBillRole()
   const allowed = roleTabs(role)
-  const ok = allowed.includes(tab)
+  const ok = allowed.includes(tab) && !denied
   return (
     <PageContainer>
       <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="billing" only={allowed} counts={counts} />} actions={ok ? actions : undefined} />

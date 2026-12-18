@@ -57,7 +57,7 @@ const n2 = (n: number) => new Intl.NumberFormat("en-US", { minimumFractionDigits
 /* ------------------------------------------------------------------ small parts */
 
 /** Bordered label / value rows (dialog summaries): 12 muted label (140) · 14 value. */
-function Rows({ rows }: { rows: [string, string, ("success" | "destructive" | "muted")?][] }) {
+export function Rows({ rows }: { rows: [string, string, ("success" | "destructive" | "muted")?][] }) {
   return (
     <div className="rounded-lg border px-3">
       {rows.map(([k, v, tone]) => (
@@ -70,7 +70,7 @@ function Rows({ rows }: { rows: [string, string, ("success" | "destructive" | "m
   )
 }
 
-function Note({ tone, icon, children }: { tone: "info" | "success" | "warning" | "destructive"; icon: IconName; children: React.ReactNode }) {
+export function Note({ tone, icon, children }: { tone: "info" | "success" | "warning" | "destructive"; icon: IconName; children: React.ReactNode }) {
   return (
     <p
       role={tone === "destructive" ? "alert" : undefined}
@@ -88,7 +88,7 @@ function Note({ tone, icon, children }: { tone: "info" | "success" | "warning" |
   )
 }
 
-function SumRow({ label, value, tone, last }: { label: string; value: string; tone?: "success" | "destructive"; last?: boolean }) {
+export function SumRow({ label, value, tone, last }: { label: string; value: string; tone?: "success" | "destructive"; last?: boolean }) {
   return (
     <div className={cn("flex items-center gap-3 py-2.5", !last && "border-b")}>
       <span className="w-[140px] shrink-0 text-xs text-muted-foreground">{label}</span>
@@ -97,7 +97,7 @@ function SumRow({ label, value, tone, last }: { label: string; value: string; to
   )
 }
 
-function Info({ label, children }: { label: string; children: React.ReactNode }) {
+export function Info({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <span className="text-xs text-muted-foreground">{label}</span>
@@ -106,7 +106,7 @@ function Info({ label, children }: { label: string; children: React.ReactNode })
   )
 }
 
-function Card({ title, description, children }: { title: string; description?: React.ReactNode; children: React.ReactNode }) {
+export function Card({ title, description, children }: { title: string; description?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-4 rounded-xl border bg-card p-5">
       <header className="flex flex-col gap-1">

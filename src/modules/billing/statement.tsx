@@ -10,6 +10,7 @@ import { useDates } from "@/i18n/dates"
 import { Link } from "@/i18n/navigation"
 import { pdfDocument, type PdfBlock } from "@/lib/export/pdf"
 import { saveBlob } from "@/lib/export/files"
+import { Unavailable } from "@/components/auth/parts"
 import { Icon } from "@/components/ds/icon"
 import { Segmented } from "@/components/ds/segmented"
 import { StatCard } from "@/components/ds/stat-card"
@@ -32,9 +33,35 @@ import { useBillText } from "./text"
 export const statementHref = (patient: string) => `/billing/invoices/statement?${new URLSearchParams({ id: patient })}`
 
 type Kind = StatementEntry["kind"]
-type Row = { key: string; at: string; doc: string; link?: string; kind: Kind; what: string; charged?: number; credited?: number; balance: number; detail: string; cancelled?: boolean }
-type Filter = "all" | "invoices" | "payments" | "insurer"
-const KIND_TONE: Record<Kind, StatusTone> = { invoice: "neutral", insurer: "info", payment: "success" }
+export type Row = { key: string; at: string; doc: string; link?: string; kind: Kind; what: string; charged?: number; credited?: number; balance: number; detail: string; hint?: string; noDoc?: boolean; cancelled?: boolean }
+export type Filter = "all" | "invoices" | "payments" | "insurer"
+export const KIND_TONE: Record<Kind, StatusTone> = { invoice: "neutral", insurer: "info", payment: "success" }
+
+/** What the statement screen draws: the mock page and the API page each build one. `onSms` is the sample build's send; the API page leaves it out and the button stays off. */
+export type StatementModel = {
+  name: string
+  mrn: string
+  hasMobile: boolean
+  since?: string
+  /** The real current date (ISO) on the API page; the sample page keeps its design date. */
+  today?: string
+  rows: Row[]
+  /** Entries on the account when the server sent only the latest ones. */
+  totalRows?: number
+  billed: number
+  invoices: number
+  paid: number
+  payments: number
+  methods: string[]
+  insurer: number
+  insurerName?: string
+  cover?: string
+  balance: number
+  openCount: number
+  firstOpenNo?: string
+  onSms?: () => void
+  onPdf: () => Promise<void>
+}
 
 /**
  * The patient's account in date order: each invoice (charged), the insurer's share and the patient's payments (credited),
@@ -112,9 +139,9 @@ function useStatement(key: PatientKey) {
 }
 
 /** "14 Sep 2025" / "2 Nov" in the main calendar (v13.5: "8 Jumada II"); the year only when it isn't this year. */
-function useDates2() {
+function useDates2(today: string = BILL_TODAY) {
   const dates = useDates()
-  const thisYear = dates.year(BILL_TODAY)
+  const thisYear = dates.year(today)
   return (iso: string) => `${dates.dayMonth(iso)}${dates.year(iso) !== thisYear ? ` ${dates.year(iso)}` : ""}`
 }
 
@@ -126,39 +153,12 @@ function useDates2() {
 export function StatementPage() {
   const t = useTranslations("billing.statement")
   const tb = useTranslations("billing")
-  const tn = useTranslations("shell.nav")
-  const tt = useTranslations("shell.tabs.billing")
   const { b, ar } = useBillText()
-  const money = useMoney()
-  const dates = useDates2()
   const fmt = useDates()
   const key = (useSearchParams().get("id") ?? "") as PatientKey
   const p = PATIENTS[key]
   const s = useStatement(key)
-  const [q, setQ] = React.useState("")
-  const [filter, setFilter] = React.useState<Filter>("all")
-  const crumbs = [
-    { label: tn("billing"), href: "/billing" },
-    { label: tt("invoices"), href: INVOICES_HREF },
-  ]
-  if (!p) {
-    return (
-      <>
-        <PageTitle title={t("title")} crumbs={crumbs} back={INVOICES_HREF} />
-        <PageContainer>
-          <div className="rounded-xl border bg-card">
-            <EmptyState icon="receipt-2" title={t("notFound")} description={t("notFoundText")} className="py-16" />
-          </div>
-        </PageContainer>
-      </>
-    )
-  }
-  const query = q.trim().toLowerCase()
-  const rows = s.rows.filter(
-    (r) =>
-      (filter === "all" || (filter === "invoices" && r.kind === "invoice") || (filter === "payments" && r.kind === "payment") || (filter === "insurer" && r.kind === "insurer")) &&
-      (!query || [r.doc, r.what, r.detail].some((x) => x.toLowerCase().includes(query)))
-  )
+  if (!p) return <StatementView model={null} />
   const sms = () => toast.success(t("smsDone"), { description: t("smsDoneText", { mobile: ltrRun(p.mobile ?? "—") }) })
   const pdf = async () => {
     const name = `Statement-${p.mrn}.pdf`
@@ -182,8 +182,67 @@ export function StatementPage() {
     }
   }
   const ins = s.insurerId ? insurerOf(s.insurerId) : undefined
-  const sinceText = s.since ? t("since", { date: ar ? fmt.monthLong(s.since) : fmt.monthYear(s.since) }) : ""
   const firstOpen = s.open[0]
+  const since = s.since
+  const model: StatementModel = {
+    name: b(p.name),
+    mrn: p.mrn,
+    hasMobile: Boolean(p.mobile),
+    since,
+    rows: s.rows,
+    billed: s.billed,
+    invoices: s.invoices,
+    paid: s.paid,
+    payments: s.payments,
+    methods: s.methods,
+    insurer: s.insurer,
+    insurerName: ins ? b(ins.name) : undefined,
+    cover: ins && firstOpen ? t("cover", { pct: ltrRun(`${100 - firstOpen.copay.pct}%`) }) : undefined,
+    balance: s.balance,
+    openCount: s.open.length,
+    firstOpenNo: firstOpen?.no,
+    onSms: sms,
+    onPdf: pdf,
+  }
+  return <StatementView model={model} />
+}
+
+/** The statement screen, drawn from a model (the sample page and the API page share it). */
+export function StatementView({ model }: { model: StatementModel | null }) {
+  const t = useTranslations("billing.statement")
+  const tn = useTranslations("shell.nav")
+  const tt = useTranslations("shell.tabs.billing")
+  const { ar } = useBillText()
+  const money = useMoney()
+  const dates = useDates2(model?.today)
+  const fmt = useDates()
+  const ta = useTranslations("common.availability")
+  const [q, setQ] = React.useState("")
+  const [filter, setFilter] = React.useState<Filter>("all")
+  const crumbs = [
+    { label: tn("billing"), href: "/billing" },
+    { label: tt("invoices"), href: INVOICES_HREF },
+  ]
+  if (!model) {
+    return (
+      <>
+        <PageTitle title={t("title")} crumbs={crumbs} back={INVOICES_HREF} />
+        <PageContainer>
+          <div className="rounded-xl border bg-card">
+            <EmptyState icon="receipt-2" title={t("notFound")} description={t("notFoundText")} className="py-16" />
+          </div>
+        </PageContainer>
+      </>
+    )
+  }
+  const s = model
+  const query = q.trim().toLowerCase()
+  const rows = s.rows.filter(
+    (r) =>
+      (filter === "all" || (filter === "invoices" && r.kind === "invoice") || (filter === "payments" && r.kind === "payment") || (filter === "insurer" && r.kind === "insurer")) &&
+      (!query || [r.doc, r.what, r.detail].some((x) => x.toLowerCase().includes(query)))
+  )
+  const sinceText = s.since ? t("since", { date: ar ? fmt.monthLong(s.since) : fmt.monthYear(s.since) }) : ""
   const typeBadge = (r: Row) => <StatusBadge tone={KIND_TONE[r.kind]}>{t(`kind.${r.kind}`)}</StatusBadge>
   const amount = (n?: number) => (n ? money(n) : "—")
   const th = "h-10 px-1.5 text-start text-xs font-normal text-muted-foreground first:ps-4 last:pe-4"
@@ -203,11 +262,20 @@ export function StatementPage() {
         <PageHeader
           actions={
             <>
-              <Button variant="outline" onClick={sms} disabled={!p.mobile}>
-                <Icon name="export" size={18} />
-                {t("sms")}
-              </Button>
-              <Button onClick={() => void pdf()}>
+              {s.onSms ? (
+                <Button variant="outline" onClick={s.onSms} disabled={!s.hasMobile}>
+                  <Icon name="export" size={18} />
+                  {t("sms")}
+                </Button>
+              ) : (
+                <Unavailable reason="thirdParty" align="start">
+                  <Button variant="outline" disabled>
+                    <Icon name="export" size={18} />
+                    {t("sms")}
+                  </Button>
+                </Unavailable>
+              )}
+              <Button onClick={() => void s.onPdf()}>
                 <Icon name="receipt-text" size={18} />
                 {t("pdf")}
               </Button>
@@ -217,24 +285,24 @@ export function StatementPage() {
         <div className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
           <StatCard icon="wallet-money" tile="accent" label={t("kBilled")} value={money(s.billed)} delta={t("kInvoices", { n: s.invoices })} deltaTone="neutral" caption={sinceText} />
           <StatCard icon="receipt-2" tile="success" label={t("kPaid")} value={money(s.paid)} delta={t("kPayments", { n: s.payments })} deltaTone="success" caption={s.methods.join(t("and"))} />
-          <StatCard icon="shield-tick" tile="accent" label={t("kInsurer")} value={money(s.insurer)} delta={ins ? b(ins.name) : t("noInsurer")} deltaTone="info" caption={ins && firstOpen ? t("cover", { pct: ltrRun(`${100 - firstOpen.copay.pct}%`) }) : undefined} />
+          <StatCard icon="shield-tick" tile="accent" label={t("kInsurer")} value={money(s.insurer)} delta={s.insurerName ?? t("noInsurer")} deltaTone="info" caption={s.cover} />
           <StatCard
             icon="document-text"
             tile={s.balance > 0 ? "warning" : "success"}
             label={t("kBalance")}
             value={money(s.balance)}
-            delta={t("kOpen", { n: s.open.length })}
-            deltaTone={s.open.length ? "warning" : "success"}
-            caption={firstOpen ? <Latin>{firstOpen.no}</Latin> : undefined}
+            delta={t("kOpen", { n: s.openCount })}
+            deltaTone={s.openCount ? "warning" : "success"}
+            caption={s.firstOpenNo ? <Latin>{s.firstOpenNo}</Latin> : undefined}
           />
         </div>
         <section className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 md:p-5">
           <header className="flex flex-col gap-1">
             <h2 className="text-lg font-semibold text-foreground">
-              <bdi>{t("account", { name: b(p.name) })}</bdi>
+              <bdi>{t("account", { name: s.name })}</bdi>
             </h2>
             <p className="text-xs text-muted-foreground">
-              <bdi>{`${p.mrn} · ${sinceText}`}</bdi>
+              <bdi>{`${s.mrn} · ${sinceText}`}</bdi>
             </p>
           </header>
           <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
@@ -290,6 +358,8 @@ export function StatementPage() {
                               <Link href={r.link} className="w-fit rounded-sm text-sm text-foreground outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
                                 <Latin>{r.doc}</Latin>
                               </Link>
+                            ) : r.noDoc ? (
+                              <span className="self-start text-sm text-muted-foreground">{ta("notAvailable")}</span>
                             ) : (
                               <Latin className={cn("self-start text-sm text-foreground", r.cancelled && "line-through")}>{r.doc}</Latin>
                             )}
@@ -302,7 +372,7 @@ export function StatementPage() {
                         <td className={td}>
                           <div className="flex min-w-0 flex-col items-start gap-0.5">
                             {typeBadge(r)}
-                            <span className="max-w-full truncate text-xs text-muted-foreground">{r.detail}</span>
+                            <span className="max-w-full truncate text-xs text-muted-foreground" title={r.hint}>{r.detail}</span>
                           </div>
                         </td>
                       </tr>
@@ -315,7 +385,7 @@ export function StatementPage() {
                   <li key={r.key} className="flex items-start gap-2.5 border-b py-3 last:border-b-0">
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="truncate text-sm text-foreground">
-                        <bdi>{ar ? `${r.what} · ${ltrRun(r.doc)}` : `${r.doc} · ${r.what}`}</bdi>
+                        <bdi>{r.noDoc ? r.what : ar ? `${r.what} · ${ltrRun(r.doc)}` : `${r.doc} · ${r.what}`}</bdi>
                       </span>
                       <span className="truncate text-xs text-muted-foreground tabular-nums">
                         <bdi>
@@ -334,7 +404,7 @@ export function StatementPage() {
             </>
           )}
           <footer className="text-xs text-muted-foreground">
-            <bdi>{t("footer", { n: s.rows.length, since: sinceText, balance: money(s.balance) })}</bdi>
+            <bdi>{t("footer", { n: s.totalRows ?? s.rows.length, since: sinceText, balance: money(s.balance) })}</bdi>
           </footer>
         </section>
       </PageContainer>

@@ -65,6 +65,13 @@ export type ApiErrorCode =
   | "visit_billed"
   | "not_priced"
   | "unknown_service"
+  | "line_credited"
+  | "unknown_line"
+  | "method_required"
+  | "card_not_paid"
+  | "not_pending"
+  | "own_request"
+  | "note_required"
   | "network"
   | "server"
   | "unknown"
@@ -124,6 +131,13 @@ const KNOWN: readonly string[] = [
   "visit_billed",
   "not_priced",
   "unknown_service",
+  "line_credited",
+  "unknown_line",
+  "method_required",
+  "card_not_paid",
+  "not_pending",
+  "own_request",
+  "note_required",
 ]
 
 export class ApiError extends Error {

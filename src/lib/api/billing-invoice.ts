@@ -34,7 +34,7 @@ export type ApiInvoicePayment = {
   by_name: string | null
 }
 
-export type ApiInvoiceCredit = { cn_no: string; lines: number[] | null; total: number; refund: boolean; pending: boolean }
+export type ApiInvoiceCredit = { cn_no: string; lines: number[] | null; total: number; refund: number; pending: number }
 
 export type ApiInvoiceEvent = {
   id: number
@@ -66,7 +66,7 @@ export type ApiInvoice = {
   issued_at: string
   status: ApiInvoiceStatus
   center: { name_en: string; name_ar: string; vat_no: string; cr: string; billing_email: string; city_en: string | null; city_ar: string | null; refund_days: number }
-  patient: { id: number; mrn: string; name_en: string; name_ar: string; mobile: string | null; email: string | null }
+  patient: { id: number; mrn: string; name_en: string; name_ar: string; mobile: string | null; email: string | null; gender: string | null }
   visit: { id: number; number: string; at: string | null } | null
   clinic: { name_en: string; name_ar: string } | null
   doctor: { name_en: string; name_ar: string } | null

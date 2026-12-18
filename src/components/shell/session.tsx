@@ -3,10 +3,12 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { getCurrentUser, onSessionEnded, setForbiddenHandler, type CurrentUser } from "@/lib/api"
+import { getCurrentUser, getPublicHospital, onSessionEnded, setForbiddenHandler, type CurrentUser } from "@/lib/api"
 import type { AuthMode } from "@/lib/auth-mode"
 import type { ModuleId } from "@/config/modules"
 import { NAV_BADGES, SESSION_USER } from "@/lib/mock/shell"
+import { brandingFromApi, NO_BRANDING } from "@/lib/hospital-branding"
+import { setOrgBranding } from "@/lib/org"
 import { clearSignedIn, PERM_ACTIONS, writeSignedIn, type ModuleGrants } from "@/lib/permissions"
 import { toSessionUser, type SessionUser } from "@/lib/session-user"
 import { accessFor } from "@/modules/settings/access"
@@ -55,7 +57,12 @@ export function SessionProvider({ mode, children }: { mode: AuthMode; children: 
 
 /** GET /api/user, and take the permission snapshot the app enforces (the role matrix by role name). */
 async function fetchSession(): Promise<SessionUser> {
-  const cur: CurrentUser = await getCurrentUser()
+  // D103: the hospital's name and logo come from the server, with the user. A failed answer leaves them blank, never the sample hospital.
+  const [cur, hospital]: [CurrentUser, Awaited<ReturnType<typeof getPublicHospital>> | null] = await Promise.all([
+    getCurrentUser(),
+    getPublicHospital().catch(() => null),
+  ])
+  setOrgBranding(hospital ? brandingFromApi(hospital.data) : NO_BRANDING)
   const access = accessFor(cur.user.roles)
   // Roles and access (SET-06), Users (SET-04, SET-05) and Modules (SET-07) are the sections already on the API's permissions: the grant is what the session holds
   // (settings.roles.*, settings.users.* and settings.modules.*), not the role name. Other sections keep the role matrix (D52).

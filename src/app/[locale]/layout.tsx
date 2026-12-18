@@ -8,7 +8,8 @@ import { Providers } from "@/components/providers";
 import { dirOf, routing } from "@/i18n/routing";
 import { inter, plexArabic } from "@/lib/fonts";
 import { STATIC_EXPORT } from "@/lib/static";
-import { TENANT_DEFAULT, tenantShort } from "@/lib/tenant";
+import { getServerTenant } from "@/lib/hospital-server";
+import { tenantShort } from "@/lib/tenant";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -24,7 +25,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   const loc = hasLocale(routing.locales, locale) ? locale : "en";
   const t = await getTranslations({ locale: loc, namespace: "common" });
   // v15.3: "{page} · Nabdi · {tenant short name}", e.g. "Billing · Nabdi · Al Noor".
-  const brand = `${t("app.name")} · ${tenantShort(TENANT_DEFAULT, loc)}`;
+  const short = tenantShort(await getServerTenant(), loc);
+  const brand = short ? `${t("app.name")} · ${short}` : t("app.name");
   return { title: { default: brand, template: `%s · ${brand}` } };
 }
 

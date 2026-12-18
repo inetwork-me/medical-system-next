@@ -44,8 +44,37 @@ let live: OrgIdentity | null = null
 export function setOrgGate(o: OrgIdentity | null) {
   live = o
 }
-/** The center as saved (defaults on the server and before any change). */
-export const org = (): OrgIdentity => live ?? ORG_DEFAULT
+/**
+ * The hospital's name, short name and logo from the server (D103, HIS-51): set once the signed-in shell has loaded them, so the
+ * sidebar, rail and printed headers carry the hospital's own identity and not the sample one.
+ */
+export type OrgBranding = { name: Bi; short: Bi; logo?: string }
+
+let branding: OrgBranding | null = null
+let merged: { base: OrgIdentity; branding: OrgBranding; value: OrgIdentity } | null = null
+const brandingListeners = new Set<() => void>()
+
+export function setOrgBranding(b: OrgBranding | null) {
+  branding = b
+  for (const fn of brandingListeners) fn()
+}
+export const subscribeOrgBranding = (fn: () => void) => {
+  brandingListeners.add(fn)
+  return () => {
+    brandingListeners.delete(fn)
+  }
+}
+export const readOrgBranding = () => branding
+
+/** The center as saved (defaults on the server and before any change), with the name and logo from the server when loaded. */
+export const org = (): OrgIdentity => {
+  const base = live ?? ORG_DEFAULT
+  if (!branding) return base
+  if (merged?.base !== base || merged.branding !== branding) {
+    merged = { base, branding, value: { ...base, name: branding.name, short: branding.short, logo: branding.logo } }
+  }
+  return merged.value
+}
 
 /* ------------------------------------------------------------------ validation (brief §4 · Organisation) */
 

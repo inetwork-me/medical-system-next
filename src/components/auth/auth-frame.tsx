@@ -2,7 +2,8 @@ import { getLocale, getTranslations } from "next-intl/server"
 
 import { CustomerLogo } from "@/components/brand/customer-logo"
 import { NabdiLogo } from "@/components/brand/nabdi-logo"
-import { TENANT_DEFAULT, tenantName } from "@/lib/tenant"
+import { getServerTenant } from "@/lib/hospital-server"
+import { tenantName } from "@/lib/tenant"
 
 import { Icon } from "@/components/ds/icon"
 import { StatusBadge } from "@/components/ds/status-badge"
@@ -40,14 +41,15 @@ export async function AuthFrame({ children, owner }: { children: React.ReactNode
 /** `owner`: the platform owner area belongs to Nabdi, not to a hospital: the Nabdi logo alone. */
 async function SmallBrand({ owner }: { owner?: boolean }) {
   const locale = await getLocale()
+  const tenant = owner ? null : await getServerTenant()
   return (
     <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
       <NabdiLogo height={22} locale={locale} />
-      {!owner && (
+      {tenant && (
         <>
           <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
-          <CustomerLogo src={TENANT_DEFAULT.logoUrl} size={32} />
-          <span className="truncate text-[15px] leading-[18px] font-semibold text-foreground">{tenantName(TENANT_DEFAULT, locale)}</span>
+          <CustomerLogo src={tenant.logoUrl} size={32} />
+          <span className="truncate text-[15px] leading-[18px] font-semibold text-foreground">{tenantName(tenant, locale)}</span>
         </>
       )}
     </div>
@@ -60,6 +62,7 @@ const BARS = [18, 26, 22, 34, 30, 40, 46]
 async function BrandPanel({ owner }: { owner?: boolean }) {
   const t = await getTranslations("auth.brand")
   const locale = await getLocale()
+  const tenant = owner ? null : await getServerTenant()
   const features = [
     ["profile-2user", t("feature1")],
     ["calendar-tick", t("feature2")],
@@ -70,11 +73,11 @@ async function BrandPanel({ owner }: { owner?: boolean }) {
       {/* v15.3 · Nabdi logo on its deep-purple tile · divider (white 35%) · hospital logo 32 · name 15 SemiBold. */}
       <div className="flex items-center gap-2.5">
         <NabdiLogo height={22} locale={locale} />
-        {!owner && (
+        {tenant && (
           <>
             <span aria-hidden className="h-6 w-px shrink-0 bg-white/35" />
-            <CustomerLogo src={TENANT_DEFAULT.logoUrl} size={32} />
-            <span className="truncate text-[15px] leading-[18px] font-semibold">{tenantName(TENANT_DEFAULT, locale)}</span>
+            <CustomerLogo src={tenant.logoUrl} size={32} />
+            <span className="truncate text-[15px] leading-[18px] font-semibold">{tenantName(tenant, locale)}</span>
           </>
         )}
       </div>

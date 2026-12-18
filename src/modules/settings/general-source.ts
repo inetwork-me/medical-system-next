@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { ApiError, getOrganisation, putOrganisation, uploadOrganisationLogo, type ApiOrganisation, type OrganisationInput } from "@/lib/api"
 import { useAuthMode } from "@/components/shell/session"
-import type { OrgIdentity } from "@/lib/org"
+import { setOrgBranding, type OrgIdentity } from "@/lib/org"
 import type { Bi } from "@/lib/mock/bi"
 import { saveOrg, useBranches, useOrg, writeAudit } from "./store"
 
@@ -137,6 +137,8 @@ export function useGeneralSource(): GeneralSource {
         const res = await putOrganisation(toInput(next, current?.branches ?? []))
         setPage(res.data)
         saveOrg({ ...toIdentity(res.data), logo: undefined })
+        // The sidebar and rail show the saved name and logo straight away (D103).
+        setOrgBranding({ name: { en: res.data.name_en, ar: res.data.name_ar || res.data.name_en }, short: { en: res.data.short_en || res.data.name_en, ar: res.data.short_ar || res.data.name_ar || res.data.name_en }, logo: res.data.logo_url ?? undefined })
         return { ok: true }
       } catch (e) {
         if (current && current !== page) setPage(current)

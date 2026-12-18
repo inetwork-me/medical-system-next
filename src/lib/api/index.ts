@@ -50,6 +50,8 @@ export { getNotificationRules, putNotificationRule, putQuietHours } from "./noti
 export type { ApiChannel, ApiEventKey, ApiNotificationRule, ApiQuietHours, ApiRecipient, NotificationRuleInput, NotificationRuleOne, NotificationRulesPage, QuietHoursOne } from "./notifications.ts"
 export { buyAddon, changePlan, getPlan, invoicesPdf } from "./plan.ts"
 export type { ApiAddonId, ApiBilling, ApiPlanCurrent, ApiPlanDef, ApiPlanId, ApiPlanUsage, ApiSubInvoice, PlanData, PlanMeta, PlanPage } from "./plan.ts"
+export { getPublicHospital } from "./hospital.ts"
+export type { ApiPublicHospital, PublicHospitalAnswer } from "./hospital.ts"
 export { getOrganisation, putOrganisation, uploadOrganisationLogo } from "./organisation.ts"
 export type { ApiOrganisation, ApiOrganisationBranch, OrganisationAnswer, OrganisationInput } from "./organisation.ts"
 export { changeMyPassword, endMySession, getAccount, putAccount, uploadMyPhoto } from "./account.ts"

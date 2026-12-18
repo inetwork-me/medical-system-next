@@ -10,8 +10,10 @@ export type ApiStatementInsurer = { key: string; name_en: string; name_ar: strin
 
 export type ApiStatementRow = {
   at: string
-  /** The document: invoice number, claim number (null when not claimed), receipt or credit note number. */
+  /** The document: invoice number, claim number (null when not claimed), credit note number; null on a payment. */
   doc: string | null
+  /** Always null until receipt numbers are allocated by the server (D9). */
+  receipt_no: string | null
   /** The invoice number to open, or null. */
   link: string | null
   kind: ApiStatementKind

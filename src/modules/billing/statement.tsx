@@ -33,7 +33,7 @@ import { useBillText } from "./text"
 export const statementHref = (patient: string) => `/billing/invoices/statement?${new URLSearchParams({ id: patient })}`
 
 type Kind = StatementEntry["kind"]
-export type Row = { key: string; at: string; doc: string; link?: string; kind: Kind; what: string; charged?: number; credited?: number; balance: number; detail: string; hint?: string; cancelled?: boolean }
+export type Row = { key: string; at: string; doc: string; link?: string; kind: Kind; what: string; charged?: number; credited?: number; balance: number; detail: string; hint?: string; noDoc?: boolean; cancelled?: boolean }
 export type Filter = "all" | "invoices" | "payments" | "insurer"
 export const KIND_TONE: Record<Kind, StatusTone> = { invoice: "neutral", insurer: "info", payment: "success" }
 
@@ -43,6 +43,8 @@ export type StatementModel = {
   mrn: string
   hasMobile: boolean
   since?: string
+  /** The real current date (ISO) on the API page; the sample page keeps its design date. */
+  today?: string
   rows: Row[]
   /** Entries on the account when the server sent only the latest ones. */
   totalRows?: number
@@ -137,9 +139,9 @@ function useStatement(key: PatientKey) {
 }
 
 /** "14 Sep 2025" / "2 Nov" in the main calendar (v13.5: "8 Jumada II"); the year only when it isn't this year. */
-function useDates2() {
+function useDates2(today: string = BILL_TODAY) {
   const dates = useDates()
-  const thisYear = dates.year(BILL_TODAY)
+  const thisYear = dates.year(today)
   return (iso: string) => `${dates.dayMonth(iso)}${dates.year(iso) !== thisYear ? ` ${dates.year(iso)}` : ""}`
 }
 
@@ -212,8 +214,9 @@ export function StatementView({ model }: { model: StatementModel | null }) {
   const tt = useTranslations("shell.tabs.billing")
   const { ar } = useBillText()
   const money = useMoney()
-  const dates = useDates2()
+  const dates = useDates2(model?.today)
   const fmt = useDates()
+  const ta = useTranslations("common.availability")
   const [q, setQ] = React.useState("")
   const [filter, setFilter] = React.useState<Filter>("all")
   const crumbs = [
@@ -355,6 +358,8 @@ export function StatementView({ model }: { model: StatementModel | null }) {
                               <Link href={r.link} className="w-fit rounded-sm text-sm text-foreground outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
                                 <Latin>{r.doc}</Latin>
                               </Link>
+                            ) : r.noDoc ? (
+                              <span className="self-start text-sm text-muted-foreground">{ta("notAvailable")}</span>
                             ) : (
                               <Latin className={cn("self-start text-sm text-foreground", r.cancelled && "line-through")}>{r.doc}</Latin>
                             )}
@@ -380,7 +385,7 @@ export function StatementView({ model }: { model: StatementModel | null }) {
                   <li key={r.key} className="flex items-start gap-2.5 border-b py-3 last:border-b-0">
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="truncate text-sm text-foreground">
-                        <bdi>{ar ? `${r.what} · ${ltrRun(r.doc)}` : `${r.doc} · ${r.what}`}</bdi>
+                        <bdi>{r.noDoc ? r.what : ar ? `${r.what} · ${ltrRun(r.doc)}` : `${r.doc} · ${r.what}`}</bdi>
                       </span>
                       <span className="truncate text-xs text-muted-foreground tabular-nums">
                         <bdi>

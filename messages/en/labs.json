@@ -128,7 +128,14 @@
     "showMoreMobile": "Show {n} more orders",
     "empty": "No orders match",
     "emptyText": "Try another name, MRN or order number.",
-    "clear": "Clear search"
+    "clear": "Clear search",
+    "loading": "Loading orders",
+    "loadFailed": "The orders didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "summaryFailed": "The counts didn't load",
+    "retry": "Try again",
+    "exportFailed": "The worklist didn't export",
+    "exportFailedText": "Nothing was downloaded. Try again."
   },
   "collect": {
     "title": "Collect sample · {name}",
@@ -148,7 +155,13 @@
     "toast": "{n, plural, one {# sample collected} other {# samples collected}}",
     "toastAll": "Labels printed",
     "toastOne": "Labels printed · {tube} still to collect",
-    "toastMany": "Labels printed · {n} tubes still to collect"
+    "toastMany": "Labels printed · {n} tubes still to collect",
+    "failed": "The sample wasn't saved",
+    "failedText": "Nothing was saved. Try again.",
+    "timeFuture": "The time is after now.",
+    "timeBefore": "The time is before the order was made.",
+    "notCollectable": "This order isn't waiting for a sample any more.",
+    "tubeGone": "One of these tubes was already collected."
   },
   "labels": {
     "toast": "Labels printed",

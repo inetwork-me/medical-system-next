@@ -137,7 +137,7 @@ export function CollectDialog({ orderNo, onOpenChange }: { orderNo: string; onOp
               maxLength={5}
               placeholder="HH:MM"
               value={time}
-              onChange={(e) => setTime(e.target.value.replace(/[^d:]/g, ""))}
+              onChange={(e) => setTime(e.target.value.replace(/[^\d:]/g, ""))}
               aria-invalid={!validTime(time) || undefined}
               dir="ltr"
               startIcon={<Icon name="clock" size={20} />}

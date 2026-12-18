@@ -1,7 +1,7 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 import { getTranslations } from "next-intl/server"
 
-import { Worklist } from "@/modules/labs/worklist"
+import { WorklistPage } from "@/modules/labs/worklist-page"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
@@ -11,5 +11,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 /** Lab · Worklist (module home). */
 export default async function LabPage({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
-  return <Worklist />
+  return <WorklistPage />
 }

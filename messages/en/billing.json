@@ -1592,6 +1592,14 @@
   },
   "statement": {
     "title": "Patient statement",
+    "live": {
+      "loading": "Loading the statement",
+      "errorTitle": "Could not load this statement",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "noAccessTitle": "Not open to your role",
+      "noAccessText": "Ask the finance manager if you need this."
+    },
     "back": "Back to invoices",
     "notFound": "Patient not found",
     "notFoundText": "Open the statement from an invoice.",

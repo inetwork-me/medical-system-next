@@ -302,7 +302,6 @@ function Side({ inv, onRecord }: { inv: ApiInvoice; onRecord: () => void }) {
               ["receipt-discount", tr("askDiscount")],
               ["printer", tr("reprintReceipt")],
               ["receipt-minus", tr("cancelPayment")],
-              ["receipt-text", tr("statement")],
             ] as const
           ).map(([icon, label]) => (
             <Unavailable key={label} reason="notAvailable">
@@ -312,6 +311,12 @@ function Side({ inv, onRecord }: { inv: ApiInvoice; onRecord: () => void }) {
               </Button>
             </Unavailable>
           ))}
+          <Button variant="outline" className="w-full" asChild>
+            <Link href={`/billing/invoices/statement?${new URLSearchParams({ id: String(inv.patient.id) })}`}>
+              <Icon name="receipt-text" size={18} />
+              {tr("statement")}
+            </Link>
+          </Button>
         </div>
       </Card>
 

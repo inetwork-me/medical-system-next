@@ -210,7 +210,9 @@
       "paid": "انتدفع {amount} {method} · {name}",
       "sent": "انرسلت الفاتورة {who} برسالة",
       "sentVia": "انرسلت الفاتورة · {line}",
-      "credited": "صدر إشعار دائن {cn} · {amount} · {name}"
+      "credited": "صدر إشعار دائن {cn} · {amount} · {name}",
+      "issued": "صدرت الفاتورة · {name}",
+      "other": "حُدّثت الفاتورة · {name}"
     },
     "sentToast": "انرسلت الفاتورة",
     "sentGuardian": "برسالة وإيميل لولي الأمر",
@@ -220,7 +222,16 @@
       "patient": "للمريض"
     },
     "creditNote": "إشعار دائن",
-    "openCredit": "افتح الإشعار {cn}"
+    "openCredit": "افتح الإشعار {cn}",
+    "live": {
+      "loading": "جارٍ تحميل الفاتورة",
+      "errorTitle": "تعذّر تحميل هذه الفاتورة",
+      "errorText": "تحقّق من اتصالك وحاول مرة أخرى.",
+      "retry": "حاول مرة أخرى",
+      "payErrorTitle": "لم تُحفظ الدفعة",
+      "payErrorText": "لم يُسجَّل شيء. تحقّق من اتصالك وحاول مرة أخرى.",
+      "noTerminals": "لا يوجد جهاز بطاقات مُعدّ لهذا الفرع بعد."
+    }
   },
   "payment": {
     "title": "تسجيل دفعة",

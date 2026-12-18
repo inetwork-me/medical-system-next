@@ -115,3 +115,5 @@ export { addChatMembers, createChatRoom, downloadChatFile, getChatRoom, listChat
 export type { ApiChatKind, ApiChatMember, ApiChatMeInput, ApiChatMembersPage, ApiChatMyChoices, ApiChatRoomPage, ApiChatPerson, ApiChatPost, ApiChatPostKind, ApiChatPostQuery, ApiChatPosts, ApiChatRoom, ApiChatRooms, ApiPresence, NewChatInput } from "./messages-chat.ts"
 export { createSharedMailbox, getMailAccounts, savePolicies } from "./messages-accounts.ts"
 export type { ApiMailAccounts, ApiMailConnection, ApiMailGrant, ApiMailLevel, ApiMailPolicies, ApiPersonalRole, ApiPolicyPatch, ApiSharedMailbox, NewSharedMailboxInput } from "./messages-accounts.ts"
+export { getBillingInvoice, listBillingTerminals, recordBillingPayment } from "./billing-invoice.ts"
+export type { ApiClaimStatus, ApiInvoice, ApiInvoiceCredit, ApiInvoiceEvent, ApiInvoiceLine, ApiInvoicePayment, ApiInvoiceStatus, ApiInvoiceTotals, ApiPayMethod, ApiTerminal, ApiZatcaStatus, RecordPaymentInput } from "./billing-invoice.ts"

@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl"
 
 import { EmptyState } from "@/components/ds/states"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
+import { useSampleData } from "@/components/shell/session"
+import { can, holdsPermission } from "@/lib/permissions"
 import { invoiceCounts, claimCounts, contractCounts } from "./counts"
 import { roleTabs } from "./roles"
 import { useBatchSent, useBillRole, useClaims, useContracts, useInvoices } from "./store"
@@ -17,20 +19,31 @@ export function useTabCounts() {
   return { invoices: inv.unpaid, claims: cl.toFix, contracts: ct.toSign }
 }
 
+/** The tabs the signed-in session may open: the money tabs need the invoice permission, Contracts needs Billing access. */
+function sessionTabs(): string[] {
+  const tabs: string[] = []
+  if (holdsPermission("billing.invoices.view")) tabs.push("overview", "invoices", "claims", "insurers")
+  if (can("billing", "view")) tabs.push("contracts")
+  return tabs
+}
+
 /**
  * Billing module frame (every module tab): tabs Overview · Invoices 9 · Claims 8 · Insurers · Contracts 4 with the
  * tab's actions at the end of the row (md–lg: under the tabs). Mobile: the tabs (scrolling, no counts), then the
  * actions as equal full-width buttons. Tabs the signed-in role can't open are hidden and show a "no access" state.
+ * The tab counts are sample numbers: shown in `mock` mode only, none in `api` mode until those tabs run on the API (D49).
+ * In `api` mode the tabs follow the session's permissions, not the demo role.
  */
 export function BillingFrame({ tab, actions, children }: { tab: string; actions?: React.ReactNode; children?: React.ReactNode }) {
   const t = useTranslations("billing.frame")
+  const sample = useSampleData()
   const counts = useTabCounts()
   const role = useBillRole()
-  const allowed = roleTabs(role)
+  const allowed = sample ? roleTabs(role) : sessionTabs()
   const ok = allowed.includes(tab)
   return (
     <PageContainer>
-      <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="billing" only={allowed} counts={counts} />} actions={ok ? actions : undefined} />
+      <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="billing" only={allowed} counts={sample ? counts : undefined} />} actions={ok ? actions : undefined} />
       {ok ? (
         children
       ) : (

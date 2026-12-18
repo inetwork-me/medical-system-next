@@ -12,7 +12,6 @@ import { pdfDocument, type PdfBlock } from "@/lib/export/pdf"
 import { saveBlob } from "@/lib/export/files"
 import { ApiError, getBillingInvoice, listBillingInvoices, type ApiInvoice, type ApiInvoiceCounts, type ApiInvoiceFilter, type ApiInvoiceRow } from "@/lib/api"
 import { useIsMobile } from "@/hooks/use-media-query"
-import { Unavailable } from "@/components/auth/parts"
 import { Icon } from "@/components/ds/icon"
 import { Segmented } from "@/components/ds/segmented"
 import { EmptyState } from "@/components/ds/states"
@@ -23,7 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { patientHref } from "@/modules/patients/href"
 import { ExportInvoicesDialog } from "./export-live"
 import { BillingFrame } from "./frame"
-import { invoiceHref } from "./href"
+import { NEW_INVOICE_HREF, invoiceHref } from "./href"
 import { usePublishListView } from "./list-view"
 import { formatMoney, useMoney } from "./money"
 import { InitialsAvatar, InvoiceStatusBadge, Latin, ZatcaLine } from "./parts"
@@ -443,7 +442,7 @@ export function InvoicesListLive({ onCollect, onCounts, refresh }: { onCollect: 
 /**
  * Billing > Invoices on the real API: the frame (its Invoices tab count is the server's unpaid count), the list, Export, New invoice and the
  * Record payment dialog. Export needs `billing.invoices.export`; Collect needs `billing.payments.create`; a user without
- * `billing.invoices.view` sees the no-access state. New invoice waits for its own page and stays on screen, switched off.
+ * `billing.invoices.view` sees the no-access state. New invoice opens its page for who holds `billing.invoices.create`.
  */
 export function InvoicesTabLive() {
   const t = useTranslations("billing.actions")
@@ -485,12 +484,12 @@ export function InvoicesTabLive() {
               </Button>
             )}
             {holdsPermission("billing.invoices.create") && (
-              <Unavailable reason="notAvailable">
-                <Button data-flow="bl-new-invoice" disabled>
+              <Button data-flow="bl-new-invoice" asChild>
+                <Link href={NEW_INVOICE_HREF}>
                   <Icon name="add" size={18} />
                   {t("newInvoice")}
-                </Button>
-              </Unavailable>
+                </Link>
+              </Button>
             )}
           </>
         ) : undefined

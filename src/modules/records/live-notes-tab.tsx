@@ -35,7 +35,7 @@ export function LiveNotesTab() {
       }
     >
       {creating && <LiveNewNoteDialog onOpenChange={setCreating} onCreated={(row) => setChange({ id: row.id })} />}
-      <LiveNotesList change={change} canSign={canCreate} />
+      <LiveNotesList change={change} />
     </RecordsFrame>
   )
 }

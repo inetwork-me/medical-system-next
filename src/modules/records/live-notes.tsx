@@ -115,7 +115,7 @@ function useNames() {
   return { patient: ar, clinic: (r: ApiNoteRow) => (r.clinic ? b({ en: r.clinic.name_en, ar: r.clinic.name_ar }) : "") }
 }
 
-export function LiveNotesList({ change, canSign }: { change: NoteChange | null; canSign: boolean }) {
+export function LiveNotesList({ change }: { change: NoteChange | null }) {
   const t = useTranslations("records.notes")
   const tl = useTranslations("records.notes.live")
   const tc = useTranslations("common.actions")
@@ -227,7 +227,7 @@ export function LiveNotesList({ change, canSign }: { change: NoteChange | null; 
         />
       ) : (
         <>
-          <LiveNotesTable rows={data.rows} canSign={canSign} />
+          <LiveNotesTable rows={data.rows} />
           <LiveNoteCards rows={data.rows} />
           <footer className="hidden items-center gap-3 @4xl/notes:flex">
             <span className="flex-1 text-xs text-muted-foreground" aria-live="polite">
@@ -276,10 +276,10 @@ function PatientCell({ r }: { r: ApiNoteRow }) {
  * A row's one button. Sign (overdue, mine) and Addendum (signed, mine) open the dialogs of the note page (REC-07) and Open goes to that page:
  * none of them is built, so each is visible, switched off, and says "Not available yet". A restricted file keeps its mark.
  */
-function RowAction({ r, canSign }: { r: ApiNoteRow; canSign: boolean }) {
+function RowAction({ r }: { r: ApiNoteRow }) {
   const t = useTranslations("records.notes")
   const names = useNames()
-  const kind = r.mine && canSign ? (r.status === "overdue" ? "sign" : r.status === "signed" || r.status === "addendum" ? "addendum" : "open") : "open"
+  const kind = r.mine ? (r.status === "overdue" ? "sign" : r.status === "signed" || r.status === "addendum" ? "addendum" : "open") : "open"
   return (
     <Unavailable reason="notAvailable" align="start" className="items-end">
       <Button size="sm" variant={kind === "sign" ? "default" : "outline"} disabled aria-label={kind === "open" ? t("openLabel", { name: names.patient(r) }) : t(kind)}>
@@ -289,7 +289,7 @@ function RowAction({ r, canSign }: { r: ApiNoteRow; canSign: boolean }) {
   )
 }
 
-function LiveNotesTable({ rows, canSign }: { rows: ApiNoteRow[]; canSign: boolean }) {
+function LiveNotesTable({ rows }: { rows: ApiNoteRow[] }) {
   const t = useTranslations("records.notes")
   const tk = useTranslations("records.newNote.kinds")
   const when = useWhen()
@@ -334,7 +334,7 @@ function LiveNotesTable({ rows, canSign }: { rows: ApiNoteRow[]; canSign: boolea
                 <NoteStatusBadge status={r.status} className={r.status === "overdue" ? "bg-transparent px-0.5" : undefined} />
               </td>
               <td className={cn(td, "text-end")}>
-                <RowAction r={r} canSign={canSign} />
+                <RowAction r={r} />
               </td>
             </tr>
           ))}

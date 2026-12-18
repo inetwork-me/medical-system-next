@@ -128,7 +128,16 @@
     "clear": "امسح البحث والفلتر",
     "pdfTitle": "الفواتير · {month}",
     "ofTotal": "من {amount}",
-    "subDoctor": "{payer} · {doctor} · {no}"
+    "subDoctor": "{payer} · {doctor} · {no}",
+    "live": {
+      "errorTitle": "تعذر تحميل الفواتير",
+      "errorText": "تحقق من الاتصال ثم حاول مرة أخرى.",
+      "retry": "حاول مرة أخرى",
+      "moreFailed": "تعذر تحميل المزيد من الفواتير.",
+      "collectFailed": "تعذر فتح الدفعة",
+      "collectFailedText": "حاول مرة أخرى بعد قليل.",
+      "collectGone": "هذه الفاتورة لم تعد متاحة."
+    }
   },
   "invoice": {
     "title": "{no} · {name}",
@@ -1511,6 +1520,11 @@
       "claimsPaid": "مطالبات انصرفت هالشهر",
       "contracts": "العقود",
       "toSign": "عقود للتوقيع"
+    },
+    "live": {
+      "tooBig": "عدد الفواتير أكبر من أن يُصدَّر",
+      "tooBigText": "قلّص الفترة أو التصفية وحاول مرة أخرى.",
+      "csvOnly": "CSV فقط حالياً"
     }
   },
   "visitOf": "زيارة {clinic}",

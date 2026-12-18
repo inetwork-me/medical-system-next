@@ -128,7 +128,16 @@
     "clear": "Clear search and filter",
     "pdfTitle": "Invoices · {month}",
     "ofTotal": "of {amount}",
-    "subDoctor": "{no} · {payer} · {doctor}"
+    "subDoctor": "{no} · {payer} · {doctor}",
+    "live": {
+      "errorTitle": "Could not load the invoices",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more invoices.",
+      "collectFailed": "Could not open the payment",
+      "collectFailedText": "Try again in a moment.",
+      "collectGone": "This invoice is no longer available."
+    }
   },
   "invoice": {
     "title": "{no} · {name}",
@@ -1511,6 +1520,11 @@
       "claimsPaid": "Claims paid this month",
       "contracts": "Contracts",
       "toSign": "Contracts to sign"
+    },
+    "live": {
+      "tooBig": "Too many invoices to export",
+      "tooBigText": "Narrow the period or the filter and try again.",
+      "csvOnly": "CSV only for now"
     }
   },
   "visitOf": "{clinic} visit",

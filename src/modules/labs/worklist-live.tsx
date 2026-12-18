@@ -14,6 +14,7 @@ import { Segmented } from "@/components/ds/segmented"
 import { StatCard } from "@/components/ds/stat-card"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
+import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -57,7 +58,7 @@ function useWide(ref: React.RefObject<HTMLElement | null>) {
  */
 export function WorklistLive() {
   const t = useTranslations("labs.worklist")
-  const tl = useTranslations("labs.labels")
+  const tav = useTranslations("common.availability")
   const dates = useDates()
   const canOrder = useHolds("lab.orders.create")
   const actions = useWorklistActions()
@@ -149,8 +150,8 @@ export function WorklistLive() {
               icon="danger"
               tile="destructive"
               label={t("kpi.critical")}
-              value={critical?.count ?? 0}
-              delta={critical?.count ? t("kpi.notCalled") : t("kpi.allCalled")}
+              value={critical ? critical.count : <span className="text-base font-medium text-muted-foreground">{tav("notAvailable")}</span>}
+              delta={critical ? (critical.count ? t("kpi.notCalled") : t("kpi.allCalled")) : undefined}
               deltaTone={critical?.count ? "destructive" : "success"}
               caption={critical?.count && critical.call_by ? <bdi>{t("kpi.callBy", { time: riyadhTime(critical.call_by) })}</bdi> : undefined}
               className="max-md:p-4"
@@ -168,18 +169,12 @@ export function WorklistLive() {
             <p className="text-xs text-muted-foreground">{t("subtitle", { date: `${dates.weekdayShort(day)} ${dates.dayMonth(day)}` })}</p>
           </div>
           {actions.canPrint && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={async () => {
-                const done = await actions.printLabels()
-                if (done) toast.success(tl("toast"), { description: tl("toastText", { n: done.labels, printer: done.printer }) })
-                else toast.error(t("labelsFailed"), { description: t("labelsFailedText") })
-              }}
-            >
-              <Icon name="printer" size={24} />
-              {t("printLabels")}
-            </Button>
+            <UnavailableTip>
+              <Button variant="outline" size="sm" disabled>
+                <Icon name="printer" size={24} />
+                {t("printLabels")}
+              </Button>
+            </UnavailableTip>
           )}
         </header>
 

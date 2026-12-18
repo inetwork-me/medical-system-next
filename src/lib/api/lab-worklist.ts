@@ -11,7 +11,7 @@ export type ApiWorklistSummary = {
   counts: Record<ApiWorklistFilter, number>
   collect: { stat: number; longest_wait_min: number | null }
   in_lab: { avg_min: number | null }
-  critical: { count: number; call_by: string | null }
+  critical: { count: number; call_by: string | null } | null
 }
 
 /** The instant the status line counts from; `reason` is the rejection reason of a Recollect row. */
@@ -47,7 +47,7 @@ export type WorklistQuery = { date?: string; status: ApiWorklistFilter; search: 
 
 export type CollectInput = { id_checked: true; tube_nos: number[]; time: string; fasting_confirmed: boolean | null }
 
-export type ApiCollected = { data: ApiWorklistOrder; collected: number; tubes_left: number; labels: number; printer: string }
+export type ApiCollected = { data: ApiWorklistOrder; collected: number; tubes_left: number }
 
 export const getWorklistSummary = (date: string | undefined, signal?: AbortSignal) =>
   api.get<{ data: ApiWorklistSummary }>("/api/lab/worklist/summary", { query: { date }, signal })
@@ -62,4 +62,3 @@ export const collectSample = (no: string, body: CollectInput) => api.post<ApiCol
 
 export const exportWorklist = (locale: "en" | "ar", date?: string) => api.blob("/api/lab/orders/export", { query: { locale, date } })
 
-export const printWorklistLabels = (date?: string) => api.post<{ data: { labels: number; printer: string } }>("/api/lab/labels/print", date ? { date } : {})

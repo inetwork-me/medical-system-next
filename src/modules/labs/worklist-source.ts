@@ -7,7 +7,6 @@ import {
   exportWorklist,
   getWorklistSummary,
   listWorklist,
-  printWorklistLabels,
   type ApiWorklistFilter,
   type ApiWorklistOrder,
   type ApiWorklistSummary,
@@ -217,7 +216,7 @@ export function useWorklist(filter: ApiWorklistFilter, query: string, perPage: n
   }
 }
 
-/** Export (all orders of the day, made by the server) and Print labels (one per tube still to collect). */
+/** Export (all orders of the day, made by the server). Print labels waits for the label printer: the button is shown switched off. */
 export function useWorklistActions() {
   const locale = useLocale()
   const exportHeld = useHolds("lab.orders.export")
@@ -234,13 +233,5 @@ export function useWorklistActions() {
     }
   }, [locale])
 
-  const printLabels = React.useCallback(async (): Promise<{ labels: number; printer: string } | null> => {
-    try {
-      return (await printWorklistLabels()).data
-    } catch {
-      return null
-    }
-  }, [])
-
-  return { canExport: exportHeld, canPrint: printHeld, exportXlsx, printLabels }
+  return { canExport: exportHeld, canPrint: printHeld, exportXlsx }
 }

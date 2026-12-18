@@ -135,9 +135,7 @@
     "summaryFailed": "ما انحملت الأرقام",
     "retry": "حاول مرة ثانية",
     "exportFailed": "ما انصدرت القائمة",
-    "exportFailedText": "ما نزل أي شي. حاول مرة ثانية.",
-    "labelsFailed": "ما انطبعت الملصقات",
-    "labelsFailedText": "ما انحط شي بالطابور. حاول مرة ثانية."
+    "exportFailedText": "ما نزل أي شي. حاول مرة ثانية."
   },
   "collect": {
     "title": "سحب العينة · {name}",

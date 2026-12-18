@@ -135,9 +135,7 @@
     "summaryFailed": "The counts didn't load",
     "retry": "Try again",
     "exportFailed": "The worklist didn't export",
-    "exportFailedText": "Nothing was downloaded. Try again.",
-    "labelsFailed": "Labels weren't printed",
-    "labelsFailedText": "Nothing was queued. Try again."
+    "exportFailedText": "Nothing was downloaded. Try again."
   },
   "collect": {
     "title": "Collect sample · {name}",

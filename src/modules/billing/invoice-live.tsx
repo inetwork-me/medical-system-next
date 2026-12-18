@@ -79,6 +79,7 @@ const n2 = (n: number) => new Intl.NumberFormat("en-US", { minimumFractionDigits
 function Paper({ inv }: { inv: ApiInvoice }) {
   const t = useTranslations("billing.invoice")
   const tm = useTranslations("billing")
+  const tc = useTranslations("common.availability")
   const locale = useLocale()
   const dates = useDates()
   const money = useMoney()
@@ -203,7 +204,8 @@ function Paper({ inv }: { inv: ApiInvoice }) {
         {inv.note && <p className="rounded-lg bg-muted p-3 text-sm text-foreground">{inv.note}</p>}
 
         <footer className="flex flex-col gap-0.5 text-xs text-muted-foreground">
-          <p>
+          {/* Reporting is not connected, so a waiting or failed report says so on hover (D49, D119), as on the list. */}
+          <p title={z.status === "reported" || z.status === "cleared" ? undefined : tc("thirdParty")}>
             <bdi>
               {(z.status === "reported" || z.status === "cleared") && z.reported_at
                 ? t(`footer.${z.status}`, { date: `${dates.g.dayMonth(z.reported_at)} ${dates.g.year(z.reported_at)}`, time: timeOf(z.reported_at), uuid: ltrRun(uuid) })

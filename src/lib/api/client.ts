@@ -174,6 +174,7 @@ function make(isPublic: boolean) {
     patch: <T>(path: string, body?: unknown, opts: Omit<RequestOptions, "body"> = {}) => send<T>("PATCH", path, { ...opts, body }, isPublic),
     delete: <T>(path: string, opts: Omit<RequestOptions, "body"> = {}) => send<T>("DELETE", path, opts, isPublic),
     /** A GET whose answer is a file (a CSV export). Errors are typed like any other call. */
+    postBlob: (path: string, body?: unknown, opts: Omit<RequestOptions, "body"> = {}) => send<Blob>("POST", path, { ...opts, body }, isPublic, true),
     blob: (path: string, opts: Omit<RequestOptions, "body"> = {}) => send<Blob>("GET", path, opts, isPublic, true),
     /** A form upload with progress (0 to 100). Signed-in calls only. */
     upload: <T>(path: string, body: FormData, opts: { signal?: AbortSignal; onProgress?: (percent: number) => void } = {}) => upload<T>(path, body, opts),

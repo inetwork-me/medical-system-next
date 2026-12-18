@@ -117,3 +117,5 @@ export { createSharedMailbox, getMailAccounts, savePolicies } from "./messages-a
 export type { ApiMailAccounts, ApiMailConnection, ApiMailGrant, ApiMailLevel, ApiMailPolicies, ApiPersonalRole, ApiPolicyPatch, ApiSharedMailbox, NewSharedMailboxInput } from "./messages-accounts.ts"
 export { getBillingInvoice, listBillingTerminals, recordBillingPayment } from "./billing-invoice.ts"
 export type { ApiClaimStatus, ApiInvoice, ApiInvoiceCredit, ApiInvoiceEvent, ApiInvoiceLine, ApiInvoicePayment, ApiInvoiceStatus, ApiInvoiceTotals, ApiPayMethod, ApiTerminal, ApiZatcaStatus, RecordPaymentInput } from "./billing-invoice.ts"
+export { INVOICE_FILTERS, listBillingInvoices, exportBillingInvoices } from "./billing-invoices.ts"
+export type { ApiExportPeriod, ApiInvoiceCounts, ApiInvoiceFilter, ApiInvoiceList, ApiInvoiceQuery, ApiInvoiceRow, ExportInvoicesInput } from "./billing-invoices.ts"

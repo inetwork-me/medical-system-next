@@ -34,16 +34,31 @@ function sessionTabs(): string[] {
  * The tab counts are sample numbers: shown in `mock` mode only, none in `api` mode until those tabs run on the API (D49).
  * In `api` mode the tabs follow the session's permissions, not the demo role.
  */
-export function BillingFrame({ tab, actions, children }: { tab: string; actions?: React.ReactNode; children?: React.ReactNode }) {
+export function BillingFrame({
+  tab,
+  actions,
+  children,
+  invoicesCount,
+  denied,
+}: {
+  tab: string
+  actions?: React.ReactNode
+  children?: React.ReactNode
+  /** The real unpaid-invoice count from the API: the only count shown on an API session; replaces the sample count in the sample build. */
+  invoicesCount?: number
+  /** The session lacks the permission for this tab (API sessions): show the "no access" state. */
+  denied?: boolean
+}) {
   const t = useTranslations("billing.frame")
-  const sample = useSampleData()
-  const counts = useTabCounts()
+  const sampleMode = useSampleData()
+  const sample = useTabCounts()
+  const counts = sampleMode ? (invoicesCount === undefined ? sample : { ...sample, invoices: invoicesCount }) : invoicesCount === undefined ? undefined : { invoices: invoicesCount }
   const role = useBillRole()
-  const allowed = sample ? roleTabs(role) : sessionTabs()
-  const ok = allowed.includes(tab)
+  const allowed = sampleMode ? roleTabs(role) : sessionTabs()
+  const ok = allowed.includes(tab) && !denied
   return (
     <PageContainer>
-      <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="billing" only={allowed} counts={sample ? counts : undefined} />} actions={ok ? actions : undefined} />
+      <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="billing" only={allowed} counts={counts} />} actions={ok ? actions : undefined} />
       {ok ? (
         children
       ) : (

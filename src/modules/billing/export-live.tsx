@@ -66,7 +66,7 @@ export function ExportInvoicesDialog({ onOpenChange }: { onOpenChange: (open: bo
       toast.success(t("readyToast"), { description: <bdi>{t("readyToastText", { file: name })}</bdi> })
     } catch (e) {
       const big = e instanceof ApiError && e.code === "export_too_large"
-      toast.error(big ? t("live.tooBig") : t("failed"), { description: big ? t("live.tooBigText") : t("failedText"), retry: big ? undefined : () => void download() })
+      toast.error(big ? t("live.tooBig") : t("failed"), { description: big ? t("live.tooBigText") : t("failedText"), retry: () => void download() })
     } finally {
       setBusy(false)
     }

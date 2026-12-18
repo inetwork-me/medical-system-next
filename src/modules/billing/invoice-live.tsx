@@ -25,6 +25,7 @@ import { RecordPaymentLive } from "./payment-live"
 const timeOf = (iso: string) => iso.slice(11, 16)
 const pctRun = (n: number) => ltrRun(`${n}%`)
 const named = (o: { name_en: string; name_ar: string }, locale: string) => (locale === "ar" ? o.name_ar || o.name_en : o.name_en || o.name_ar)
+const KNOWN_METHODS = ["cash", "mada", "card", "applepay", "transfer"] as const
 
 type Loaded = { state: "loading" } | { state: "ready"; inv: ApiInvoice } | { state: "missing" } | { state: "error" }
 
@@ -245,8 +246,8 @@ function useEventText() {
     if (e.kind === "paid") {
       const amount = Number(e.meta?.amount ?? 0)
       const method = String(e.meta?.method ?? "")
-      const known = ["cash", "mada", "card", "applepay", "transfer"].includes(method)
-      return t("paid", { amount: money(amount, { whole: true }), method: known ? tm(`methodIn.${method}`) : "", name })
+      const known = KNOWN_METHODS.find((m) => m === method)
+      return t("paid", { amount: money(amount, { whole: true }), method: known ? tm(`methodIn.${known}`) : "", name })
     }
     return t("other", { name })
   }

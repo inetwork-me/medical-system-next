@@ -2,7 +2,7 @@ import { Suspense } from "react"
 import { getTranslations } from "next-intl/server"
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { CreditNotePage } from "@/modules/billing/credit-note"
+import { CreditNoteRoute } from "@/modules/billing/credit-note-route"
 import { TabGuard } from "../../tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -16,7 +16,7 @@ export default async function BillingCreditNotePage({ params }: { params: Promis
   return (
     <TabGuard tab="invoices">
       <Suspense>
-        <CreditNotePage />
+        <CreditNoteRoute />
       </Suspense>
     </TabGuard>
   )

@@ -9,4 +9,7 @@ export type ApiUser = { id: number; name: string; email: string | null; roles: s
 /** What the session branch has switched off (Settings > Modules): modules off here or by the platform, and hidden tabs as `module.tab`. */
 export type ApiHiddenModules = { hidden_modules: string[]; hidden_tabs: string[] }
 
-export type CurrentUser = { user: ApiUser; tenant: ApiTenant; branch: ApiBranch | null; modules?: ApiHiddenModules }
+/** The hospital's calendar setting (Settings > Numbering and formats, D102): the main calendar, and where the other one shows as the second date. */
+export type ApiCalendar = { main: "hijri" | "gregorian"; second: "documents" | "everywhere" | "off" }
+
+export type CurrentUser = { user: ApiUser; tenant: ApiTenant; branch: ApiBranch | null; modules?: ApiHiddenModules; calendar?: ApiCalendar }

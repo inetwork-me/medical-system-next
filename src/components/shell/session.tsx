@@ -84,7 +84,7 @@ async function fetchSession(): Promise<SessionUser> {
     if (Object.keys(grants).length > 0) access.modules[mod] = grants
     else delete access.modules[mod]
   }
-  writeSignedIn({ user: String(cur.user.id), roles: cur.user.roles, access, at: new Date().toISOString(), held: cur.user.permissions, modules: cur.modules ? { hiddenModules: cur.modules.hidden_modules, hiddenTabs: cur.modules.hidden_tabs } : undefined })
+  writeSignedIn({ user: String(cur.user.id), roles: cur.user.roles, access, at: new Date().toISOString(), held: cur.user.permissions, modules: cur.modules ? { hiddenModules: cur.modules.hidden_modules, hiddenTabs: cur.modules.hidden_tabs } : undefined, calendar: cur.calendar })
   return toSessionUser(cur)
 }
 

@@ -17,6 +17,7 @@ export type ApiNumberingDoc = {
 }
 
 export type ApiPreferences = {
+  calendar: "hijri" | "gregorian"
   date_format: "dMonY" | "dmy" | "iso"
   hijri: "documents" | "everywhere" | "off"
   time_format: "24" | "12"

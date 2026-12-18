@@ -88,7 +88,10 @@ export function sectionGrant(section: string): SettingsGrant | null {
 /** The session branch's switched-off modules and tabs, from the API (the menu and the module guards read it). */
 export type SignedInModules = { hiddenModules: string[]; hiddenTabs: string[] }
 
-export type SignedIn = { user: string; roles: string[]; access: Access; at: string; branch?: string; held?: string[]; modules?: SignedInModules }
+/** The hospital's calendar setting from the API (D102): `main` is the main calendar, `second` where the other one shows. */
+export type SignedInCalendar = { main: "hijri" | "gregorian"; second: "documents" | "everywhere" | "off" }
+
+export type SignedIn = { user: string; roles: string[]; access: Access; at: string; branch?: string; held?: string[]; modules?: SignedInModules; calendar?: SignedInCalendar }
 
 const KEY = "ms.session.access"
 let cache: SignedIn | null | undefined
@@ -120,6 +123,12 @@ export function writeSignedIn(s: SignedIn) {
 export function setSignedInModules(modules: SignedInModules) {
   const cur = readSignedIn()
   if (cur) writeSignedIn({ ...cur, modules })
+}
+
+/** Replace only the calendar setting of the current snapshot (after a save on Settings > Numbering and formats). */
+export function setSignedInCalendar(calendar: SignedInCalendar) {
+  const cur = readSignedIn()
+  if (cur) writeSignedIn({ ...cur, calendar })
 }
 
 /** Sign out: forget the snapshot (the session ended or the user logged out). */

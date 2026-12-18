@@ -5,6 +5,7 @@ import * as React from "react"
 import { ApiError, getNumbering, putNumberFormat, putPreferences, type ApiNumberingDoc, type ApiPreferences } from "@/lib/api"
 import { useAuthMode } from "@/components/shell/session"
 import { DOC_KEYS, FORMATS_DEFAULT, formatNumber, pattern, type DocKey, type NumberFormat, type SavedFormat } from "@/lib/numbering"
+import { setSignedInCalendar } from "@/lib/permissions"
 import { SET_TODAY } from "./data"
 import { saveFormat as saveMockFormat, savePrefs as saveMockPrefs, useFormats, usePrefs, writeAudit, type Prefs } from "./store"
 
@@ -41,9 +42,9 @@ function toRow(d: ApiNumberingDoc): DocRow {
   }
 }
 
-// D102: Hijri is the main calendar for every hospital until the choice is saved on the server; the API's `hijri` is the second date.
-const toPrefs = (p: ApiPreferences): Prefs => ({ calendar: "hijri", second: p.hijri, date: p.date_format, time: p.time_format, week: p.week_start, digits: p.digits, currency: p.currency, language: p.language, zone: p.time_zone })
-const toApiPrefs = (p: Prefs): ApiPreferences => ({ date_format: p.date, hijri: p.second, time_format: p.time, week_start: p.week, digits: p.digits, currency: p.currency, language: p.language, time_zone: p.zone })
+// D102: the main calendar is the hospital's setting on the server (Hijri until changed); the API's `hijri` is the second date.
+const toPrefs = (p: ApiPreferences): Prefs => ({ calendar: p.calendar === "gregorian" ? "gregory" : "hijri", second: p.hijri, date: p.date_format, time: p.time_format, week: p.week_start, digits: p.digits, currency: p.currency, language: p.language, zone: p.time_zone })
+const toApiPrefs = (p: Prefs): ApiPreferences => ({ calendar: p.calendar === "gregory" ? "gregorian" : "hijri", date_format: p.date, hijri: p.second, time_format: p.time, week_start: p.week, digits: p.digits, currency: p.currency, language: p.language, time_zone: p.zone })
 
 function failure(e: unknown): SaveResult {
   return { ok: false, fields: e instanceof ApiError && e.fieldErrors ? e.fieldErrors : {} }
@@ -126,6 +127,8 @@ export function useNumberingSource(): NumberingSource {
       try {
         const res = await putPreferences(toApiPrefs(next))
         setApi((s) => ({ ...s, prefs: toPrefs(res.data) }))
+        // The whole app follows the saved calendar straight away (the session snapshot feeds the calendar gate).
+        setSignedInCalendar({ main: res.data.calendar, second: res.data.hijri })
         return { ok: true }
       } catch (e) {
         return failure(e)

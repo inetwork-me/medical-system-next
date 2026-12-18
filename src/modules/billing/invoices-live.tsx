@@ -442,7 +442,7 @@ export function InvoicesListLive({ onCollect, onCounts, refresh }: { onCollect: 
 /**
  * Billing > Invoices on the real API: the frame (its Invoices tab count is the server's unpaid count), the list, Export, New invoice and the
  * Record payment dialog. Export needs `billing.invoices.export`; Collect needs `billing.payments.create`; a user without
- * `billing.invoices.view` sees the no-access state. New invoice opens its page for who holds `billing.invoices.create`.
+ * `billing.invoices.view` sees the no-access state. New invoice opens its page for who holds `billing.invoices.create` or `billing.invoices.draft`.
  */
 export function InvoicesTabLive() {
   const t = useTranslations("billing.actions")
@@ -483,7 +483,7 @@ export function InvoicesTabLive() {
                 {t("export")}
               </Button>
             )}
-            {holdsPermission("billing.invoices.create") && (
+            {(holdsPermission("billing.invoices.create") || holdsPermission("billing.invoices.draft")) && (
               <Button data-flow="bl-new-invoice" asChild>
                 <Link href={NEW_INVOICE_HREF}>
                   <Icon name="add" size={18} />

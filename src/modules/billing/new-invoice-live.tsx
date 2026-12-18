@@ -511,7 +511,7 @@ type Loaded = { state: "loading" } | { state: "ready"; payers: ApiNiPayers } | {
 /**
  * New invoice (`/billing/invoices/new`) on the real API: the payers load once, the saved draft comes back from the server, patients,
  * visits and services are searched as you type. The server prices, numbers and totals the invoice; the summary here is a preview with
- * the same rules. Issue needs `billing.invoices.create`; ZATCA is not connected, so an issued invoice stays "pending" and says so.
+ * the same rules. Issue needs `billing.invoices.create`, Save draft `billing.invoices.draft` or create; ZATCA is not connected, so an issued invoice stays "pending" and says so.
  */
 export function NewInvoicePageLive() {
   const t = useTranslations("billing.newInvoice")
@@ -520,7 +520,8 @@ export function NewInvoicePageLive() {
   const tc = useTranslations("common.availability")
   const locale = useLocale()
   const router = useRouter()
-  const allowed = holdsPermission("billing.invoices.create")
+  const canIssue = holdsPermission("billing.invoices.create")
+  const allowed = canIssue || holdsPermission("billing.invoices.draft")
   const [loaded, setLoaded] = React.useState<Loaded>({ state: allowed ? "loading" : "error" })
   const [tick, setTick] = React.useState(0)
   const [f, setF] = React.useState<Form>(blank)
@@ -620,7 +621,7 @@ export function NewInvoicePageLive() {
   const issue = () => {
     setTried(true)
     const body = toBody(f)
-    if (!body || !allowed || Object.keys(validate(f, priced)).length) {
+    if (!body || !canIssue || Object.keys(validate(f, priced)).length) {
       // Form errors stay on the form (field errors + this alert), never in a toast.
       scrollToAlert()
       return
@@ -672,16 +673,10 @@ export function NewInvoicePageLive() {
 
   const actions = (
     <>
-      {allowed ? (
-        <Button variant="outline" onClick={saveDraft} disabled={busy !== null || loaded.state !== "ready"} className="max-md:flex-1">
-          {t("saveDraft")}
-        </Button>
-      ) : (
-        <Button variant="outline" disabled className="max-md:flex-1">
-          {t("saveDraft")}
-        </Button>
-      )}
-      <Button data-flow="bl-ni-issue" onClick={issue} disabled={!allowed || busy !== null || loaded.state !== "ready"} className="max-md:flex-1">
+      <Button variant="outline" onClick={saveDraft} disabled={!allowed || busy !== null || loaded.state !== "ready"} className="max-md:flex-1">
+        {t("saveDraft")}
+      </Button>
+      <Button data-flow="bl-ni-issue" onClick={issue} disabled={!canIssue || busy !== null || loaded.state !== "ready"} className="max-md:flex-1">
         {t("issue")}
       </Button>
     </>
@@ -710,7 +705,7 @@ export function NewInvoicePageLive() {
         <div className="grid gap-4 md:gap-6 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start">
           <Summary f={f} payers={payers} className="xl:sticky xl:top-20 xl:order-2" />
           <div className="flex flex-col gap-4 xl:order-1">
-            {!allowed && (
+            {!canIssue && (
               <Strip tone="info" icon="info-circle">
                 {t("onlyBilling")}
               </Strip>

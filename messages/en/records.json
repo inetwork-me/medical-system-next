@@ -139,7 +139,11 @@
     "showMoreN": "Show {n} more",
     "empty": "No notes match",
     "emptyText": "Try another name or MRN, or another filter.",
-    "clear": "Clear search"
+    "clear": "Clear search",
+    "live": {
+      "loadFailed": "Couldn't load the visit notes",
+      "loadFailedText": "Check your connection and try again. Nothing was changed."
+    }
   },
   "banner": {
     "label": "Patient",
@@ -1092,7 +1096,16 @@
       "echo": "Echo review"
     },
     "cancel": "Cancel",
-    "create": "Start the note"
+    "create": "Start the note",
+    "patientHint": "Type at least 2 letters of the name or the MRN",
+    "patientSearching": "Searching…",
+    "patientFailed": "Couldn't search. Try again.",
+    "saveFailed": "Couldn't start the note",
+    "saveFailedText": "Check your connection and try again. Nothing was saved.",
+    "notAllowed": "Only a doctor with a clinic in this branch can start a visit note.",
+    "toast": "Visit note started",
+    "toastText": "The draft is on today's visit of {name}.",
+    "toastWalkIn": "A visit was opened for {name} and the draft is on it."
   },
   "visits": {
     "title": "Visits",

@@ -111,6 +111,8 @@ export { exportMissing, getNationalities, listMissing, savePatientIds, sendToRec
 export type { ApiMissingList, ApiMissingPatient, ApiMissingQuery, ApiMissingRow, ApiMissingRule, ApiNationality, ApiReceptionTask, ApiSavedIds, SaveIdsInput } from "./records-missing.ts"
 export { ACCESS_FILTERS, exportAccessEvents, grantBreakGlass, listAccessEvents, reviewAccessEvent } from "./records-access.ts"
 export type { ApiAccessAction, ApiAccessCounts, ApiAccessEvent, ApiAccessFilter, ApiAccessFlag, ApiAccessList, ApiAccessOutcome, ApiAccessQuery, ApiAccessReviewInput, ApiBreakGlassInput, ApiBreakGlassReason } from "./records-access.ts"
+export { NOTE_FILTERS, createVisitNote, listVisitNotes, searchNotePatients } from "./records-notes.ts"
+export type { ApiNoteCounts, ApiNoteFilter, ApiNoteKind, ApiNoteList, ApiNoteQuery, ApiNoteRow, ApiNoteStatus } from "./records-notes.ts"
 export { REQUEST_FILTERS, createRecordsRequest, listRecordsRequests, releaseRecordsRequest, searchRequestPatients } from "./records-requests.ts"
 export type { ApiReleaseVia, ApiRequestCounts, ApiRequestFilter, ApiRequestFrom, ApiRequestList, ApiRequestPart, ApiRequestPatient, ApiRequestPeriod, ApiRequestPurpose, ApiRequestQuery, ApiRequestRow, ApiRequestStatus, NewRequestInput, ReleaseInput } from "./records-requests.ts"
 export { addChatMembers, createChatRoom, downloadChatFile, getChatRoom, listChatAddable, listChatMembers, listChatPosts, listChatRooms, markChatRead, openChatPatientCard, postChatFile, postChatText, searchChatPeople, updateChatMe } from "./messages-chat.ts"

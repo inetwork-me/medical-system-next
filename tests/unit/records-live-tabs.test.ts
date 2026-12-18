@@ -18,7 +18,7 @@ test("overview and visits follow their own named permissions, whatever the role"
 })
 
 test("a doctor sees no Requests and no Access log, even holding every records grant", () => {
-  const tabs = recordsTabsFor(FULL, ["doctor"])
+  const tabs = recordsTabsFor([...FULL, "records.note.view"], ["doctor"])
   assert.deepEqual(tabs, ["overview", "visits", "notes", "documents", "completion"])
   assert.ok(!tabs.includes("requests") && !tabs.includes("access"))
 })
@@ -29,7 +29,7 @@ test("the records officer sees Requests, and no Visit notes or Access log", () =
 })
 
 test("admin and director see every tab", () => {
-  const held = [...FULL, "records.request.view", "records.access.view"]
+  const held = [...FULL, "records.note.view", "records.request.view", "records.access.view"]
   assert.deepEqual(recordsTabsFor(held, ["admin"]), ALL)
   assert.deepEqual(recordsTabsFor(held, ["director"]), ALL)
 })
@@ -40,8 +40,14 @@ test("Requests follows records.request.view, not the records edit grant", () => 
   assert.ok(!recordsTabsFor(["records.edit", "records.view"], ["records"]).includes("requests"))
 })
 
-test("a nurse keeps only Visit notes among the unbuilt tabs", () => {
-  const held = ["records.overview.view", "records.visit.view", "records.view.own", "records.create.own", "records.edit.own"]
+test("Visit notes follows records.note.view, not the records create grant", () => {
+  assert.deepEqual(recordsTabsFor(["records.note.view"], []), ["notes"])
+  assert.deepEqual(recordsTabsFor(["records.note.view"], ["nurse"]), ["notes"])
+  assert.ok(!recordsTabsFor(["records.create", "records.view"], ["doctor"]).includes("notes"))
+})
+
+test("a nurse reads the Visit notes tab with the nurse grants", () => {
+  const held = ["records.overview.view", "records.visit.view", "records.note.view", "records.view.own"]
   assert.deepEqual(recordsTabsFor(held, ["nurse"]), ["overview", "visits", "notes"])
 })
 
@@ -61,7 +67,7 @@ test("a role the design does not know gets none of the unbuilt tabs", () => {
 })
 
 test("no role is shown an unbuilt tab the design hides from it", () => {
-  const unbuilt = ["notes", "documents", "completion", "access"]
+  const unbuilt = ["documents", "completion", "access"]
   const roles = { doctor: "doctor", nurse: "nurse", records: "records", privacy: "privacy", reception: "reception", admin: "lead", director: "lead" } as const
   for (const [name, design] of Object.entries(roles)) {
     for (const tab of recordsTabsFor(FULL, [name]).filter((t) => unbuilt.includes(t))) assert.ok(tabsOfRole(design).includes(tab), `${name} ${tab}`)

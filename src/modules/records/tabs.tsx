@@ -16,6 +16,7 @@ import { RequestsList } from "./requests"
 import { useAuthMode } from "@/components/shell/session"
 import { LiveOverviewTab } from "./live-overview"
 import { LiveAccessTab } from "./live-access-tab"
+import { LiveNotesTab } from "./live-notes-tab"
 import { LiveRequestsTab } from "./live-requests-tab"
 import { LiveVisitsList, useExportLiveVisits, type VisitsView } from "./live-visits"
 import { VisitsList, useExportVisits } from "./visits"
@@ -174,6 +175,11 @@ function RestrictedForNote({ noteId, onOpenChange }: { noteId: string; onOpenCha
  * Addendum opens Add to a signed note, Open on a restricted file outside the care team goes through Restricted file.
  */
 export function NotesTab() {
+  return useAuthMode() === "api" ? <LiveNotesTab /> : <MockNotesTab />
+}
+
+/** Visit notes: the sample build (mock notes); on the API the live page above (REC-06). */
+function MockNotesTab() {
   const t = useTranslations("records.actions")
   const router = useRouter()
   const [action, setAction] = React.useState<NoteRowAction | null>(null)

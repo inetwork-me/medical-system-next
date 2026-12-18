@@ -79,7 +79,7 @@ export function CollectLive({ order, onOpenChange, onCollected }: { order: ApiWo
       }
       if (fields?.order || fields?.tube_nos) {
         // Somebody else collected it first: the list is read again and the dialog closes.
-        toast.error(t(fields.order ? "notCollectable" : "tubeGone"))
+        toast.warning(t(fields.order ? "notCollectable" : "tubeGone"))
         onOpenChange(false)
         onCollected(order)
         return

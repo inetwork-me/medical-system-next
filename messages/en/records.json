@@ -157,7 +157,8 @@
     "lastVisit": "Last visit {date}",
     "newPatient": "New patient",
     "noId": "No ID on file",
-    "noAllergies": "No allergies recorded"
+    "noAllergies": "No allergies recorded",
+    "riskyMedicine": "Risky current medicine"
   },
   "vitals": {
     "title": "Vitals",
@@ -318,7 +319,8 @@
     "searchFailed": "Search failed. Try again.",
     "searching": "Searching…",
     "failed": "Couldn't add the diagnosis",
-    "failedText": "Try again."
+    "failedText": "Try again.",
+    "needsTest": "Some diagnoses need a test to confirm"
   },
   "addendum": {
     "title": "Add to a signed note",

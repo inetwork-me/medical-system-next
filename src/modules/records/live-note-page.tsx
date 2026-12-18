@@ -144,6 +144,9 @@ function Banner({ n }: { n: ApiNoteOpen }) {
               {t("allergy", { name: a })}
             </span>
           ))}
+          <Unavailable reason="notAvailable" align="start">
+            <span className={cn(chip, "bg-warning-soft text-warning-soft-foreground")}>{t("riskyMedicine")}</span>
+          </Unavailable>
           {p.last_visit_on && <span className={cn(chip, "border bg-card text-foreground")}>{t("lastVisit", { date: dates.dayMonth(p.last_visit_on) })}</span>}
         </div>
       </div>

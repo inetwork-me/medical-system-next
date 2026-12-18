@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { Unavailable } from "@/components/auth/parts"
 import {
   ADDENDUM_REASONS,
   ApiError,
@@ -280,6 +281,9 @@ export function LiveAddDiagnosisDialog({ note, onOpenChange, onDone }: Props) {
           })}
         </RadioGroupPrimitive.Root>
       )}
+      <Unavailable reason="notAvailable" align="start">
+        <p className="text-xs text-muted-foreground">{t("needsTest")}</p>
+      </Unavailable>
       <div data-flow="rc-dx-type" className="flex flex-col gap-1.5">
         <span id={`${problemId}-type`} className="text-xs font-medium text-foreground">
           {t("type")}

@@ -44,6 +44,8 @@ import { sigOf } from "./rules"
 import { recCan } from "./roles"
 import { canAddendum, canEditNote, needsBreakGlass, noteStatus, removeDiagnosis, vitalTone, type VitalKey } from "./rules"
 import { RestrictedFileDialog } from "./access-dialogs"
+import { LiveVisitNotePage } from "./live-note-page"
+import { useAuthMode } from "@/components/shell/session"
 import { ME } from "./session"
 import { getNote, logAccessOnce, saveNote, useAddedProblems, useEncounter, useHomeVisitsDone, useGrants, useNote, usePrescriptions, useRecRole } from "./store"
 
@@ -146,7 +148,7 @@ export function PatientBanner({ patientKey, flags }: { patientKey: string; flags
 
 /* ------------------------------------------------------------------ cards */
 
-function Card({
+export function Card({
   title,
   subtitle,
   end,
@@ -497,7 +499,7 @@ function AddendaCard({ n }: { n: VisitNote }) {
 
 /* ------------------------------------------------------------------ side */
 
-function KvList({ rows }: { rows: [React.ReactNode, React.ReactNode, string?][] }) {
+export function KvList({ rows }: { rows: [React.ReactNode, React.ReactNode, string?][] }) {
   return (
     <dl className="flex flex-col">
       {rows.map(([k, v, cls], i) => (
@@ -634,7 +636,7 @@ function MobileBar({ onAdd, canAdd }: { onAdd: () => void; canAdd: boolean }) {
  * Before this visit, Past visits (stacked below the main column under 1120 px of content). Mobile: Back · "Visit
  * note" · ⋯ replaces the app bar, and Save draft · Sign note sit in a fixed bar. Opening the note is logged.
  */
-export function VisitNotePage() {
+function MockVisitNotePage() {
   const t = useTranslations("records.note")
   const tn = useTranslations("shell.nav")
   const tt = useTranslations("shell.tabs.records")
@@ -846,4 +848,9 @@ export function VisitNotePage() {
       {doc === "referral" && <ReferralDialog encounter={n.encounter} onOpenChange={(o) => !o && setDoc(null)} />}
     </>
   )
+}
+
+/** The visit note page: the API when signed in to a server, the sample otherwise. */
+export function VisitNotePage() {
+  return useAuthMode() === "api" ? <LiveVisitNotePage /> : <MockVisitNotePage />
 }

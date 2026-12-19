@@ -94,7 +94,7 @@ export function LiveDoctorsReport() {
   if (!canView || failed === 403) {
     return (
       <DoctorsFrame>
-        <Widget className="p-4 md:p-5">
+        <Widget title={t("compare")} className="p-4 md:p-5">
           <EmptyState icon="lock" title={t("noAccess")} description={t("noAccessText")} className="py-16" />
         </Widget>
       </DoctorsFrame>

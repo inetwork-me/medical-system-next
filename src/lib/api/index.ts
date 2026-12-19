@@ -30,6 +30,8 @@ export { addClinicRoom, createClinic, exportClinics, getClinic, getClinicFormLis
 export type { ApiBoardRoom, ApiRoom, ApiRoomList, ApiRoomType, NewRoomInput, ApiClinicChecklist, ApiClinicCounts, ApiClinicFormLists, ApiClinicOverview, ApiClinicPage, ApiDutyDoctor, ApiClinicRow, NewClinicInput, ApiClinicStatus, ClinicList, ClinicQuery, ClinicsSummary } from "./clinics.ts"
 export { addClinicService, exportPriceList, listClinicServices, listPriceList, saveClinicServicePrices, setClinicServiceActive } from "./clinics.ts"
 export type { ApiClinicService, ApiPriceList, ApiPriceListRow, PriceListQuery, ApiPayer, ApiPrices, ClinicServiceList, NewClinicServiceInput } from "./clinics.ts"
+export { exportClinicReport, getClinicReport } from "./clinics.ts"
+export type { ApiClinicReport, ApiClinicReportRow } from "./clinics.ts"
 export { addClinicDoctor, listClinicDoctorCandidates, listClinicDoctors, removeClinicDoctor, restoreClinicDoctor } from "./clinics.ts"
 export type { ApiClinicDoctor, ApiClinicDoctorCandidate, ApiClinicDoctorDays, ApiClinicDoctorHours, ApiClinicDoctorRole, NewClinicDoctorInput } from "./clinics.ts"
 export { createDoctor, deactivateDoctor, exportDoctors, getDoctorFormLists, getDoctorFormListsWithRooms, getDoctorProfile, getDoctorsSummary, listDoctors, previewDeactivation, saveDoctorProfile } from "./doctors.ts"

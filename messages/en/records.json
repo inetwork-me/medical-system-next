@@ -442,8 +442,21 @@
       "info": "Any pharmacy can scan the code. Once it's dispensed, it shows here.",
       "waiting": "Sent · waiting for a pharmacy to dispense it.",
       "dispensed": "Dispensed · the patient picked it up.",
-      "dispensedAt": "Dispensed · {pharmacy}"
-    }
+      "dispensedAt": "Dispensed · {pharmacy}",
+      "expired": "Expired — the validity period has passed.",
+      "validUntil": "Valid until"
+    },
+    "signFirst": "Sign the visit note first",
+    "signFirstText": "A prescription is sent after the note is signed. It stays a draft until then.",
+    "issuedToast": "Prescription issued",
+    "issuedToastText": "The code is on this page. Sending it to the patient by SMS is not connected yet.",
+    "pinTitle": "Send this prescription",
+    "pinText": "Enter your signing PIN to send the prescription to the pharmacy.",
+    "saveFailed": "Couldn't save the draft",
+    "saveFailedText": "Your changes are still on the screen. Try again.",
+    "searchFailed": "Couldn't search medicines. Try again.",
+    "searching": "Searching…",
+    "notSaved": "Unsaved changes"
   },
   "docs": {
     "title": "Documents",

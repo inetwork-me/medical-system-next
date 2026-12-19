@@ -22,8 +22,8 @@ import { labCan } from "./roles"
 import { applyStep, getLabOrder, useLabOrders, useLabRole } from "./store"
 import { useLabText } from "./text"
 
-/** S + yymmdd + 4-digit order seq + "-" + 2-digit tube no (S2611190142-01). */
-export const BARCODE_RE = /^S\d{10}-\d{2}$/
+/** S + the digits of the order number (day and sequence, at least 10) + "-" + 2-digit tube no (S2611190142-01). */
+export const BARCODE_RE = /^S\d{10,18}-\d{2}$/
 
 export type ScanRow = {
   id: number

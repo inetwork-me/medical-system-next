@@ -77,6 +77,7 @@ function CardState({ read, onRetry, rows = 3, children }: { read: Read<unknown>;
 function QueueCard({ src, onCollect }: { src: SamplesSource; onCollect: (o: ApiQueueOrder) => void }) {
   const t = useTranslations("labs.samples.queue")
   const tw = useTranslations("labs.worklist.line")
+  const tav = useTranslations("common.availability")
   const { ar, list, t: tl } = useLabText()
   const name = useName()
   const now = useNow()
@@ -84,15 +85,15 @@ function QueueCard({ src, onCollect }: { src: SamplesSource; onCollect: (o: ApiQ
   const [calling, setCalling] = React.useState(false)
   const data = src.queue.data
   const queue = data?.data ?? []
-  const rooms = data?.meta.rooms ?? []
-  const roomsText = ar ? rooms.join(" و ") : rooms.length > 1 ? `${rooms.slice(0, -1).join(", ")} and ${rooms.at(-1)}` : rooms.join("")
+  // No screen says which rooms are collection rooms yet: the room part reads "Not available yet" and Call next names no room.
+  const roomsText = tav("notAvailable")
 
   const callNext = async () => {
     if (calling) return
     setCalling(true)
     try {
       const { data: c } = await callNextPatient()
-      if (c) toast.success(t("called", { name: name(c.patient) }), { description: t("calledText", { ticket: c.ticket ?? "—", room: c.room }) })
+      if (c) toast.success(t("called", { name: name(c.patient) }), { description: t("calledText", { ticket: c.ticket ?? "—", room: tav("notAvailable") }) })
       else toast.warning(t("nobodyToCall"))
       src.refresh()
     } catch {

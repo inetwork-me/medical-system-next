@@ -4,13 +4,12 @@ import type { ApiWorklistOrder } from "./lab-worklist.ts"
 
 /** Lab > Samples (LAB-04): shapes and calls of /api/lab/samples/*, /api/lab/queue/call-next and the reject call (docs/api/lab-samples.md in the API repo). */
 export type ApiQueueOrder = ApiWorklistOrder & {
-  /** Every test of the order, not only the first three. */
   queued_at: string
   called: boolean
   recollect_reason: string | null
 }
 
-export type ApiQueue = { data: ApiQueueOrder[]; meta: { total: number; rooms: number[]; called: number } }
+export type ApiQueue = { data: ApiQueueOrder[]; meta: { total: number; called: number } }
 
 export type ApiTubeState = "pending" | "collected" | "received" | "analyzer" | "resulted" | "rejected"
 
@@ -42,7 +41,7 @@ export type ApiRejection = {
 
 export type ApiRejections = { data: ApiRejection[]; share_pct: number | null; meta: ApiPageMeta & { collected: number } }
 
-export type ApiCalled = { no: string; ticket: string | null; room: number; patient: { name_en: string; name_ar: string } }
+export type ApiCalled = { no: string; ticket: string | null; patient: { name_en: string; name_ar: string } }
 
 export type ApiScanResult = "received" | "check" | "already" | "rejected" | "unknown"
 

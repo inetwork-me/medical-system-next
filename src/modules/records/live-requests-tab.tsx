@@ -16,8 +16,8 @@ import { LiveRequestsList, type RequestChange } from "./live-requests"
 const useHolds = (name: string) => React.useSyncExternalStore(subscribeSignedIn, () => holdsPermission(name), () => false)
 
 /**
- * New request on the API (Overview, Requests): opens the dialog for the records office. The page of one request (REC-12) is not built,
- * so after saving the user stays where they are; the Requests list shows the new request at its top.
+ * New request on the API (Overview, Requests): opens the dialog for the records office. After saving the user stays where they are;
+ * the Requests list shows the new request at its top.
  */
 export function LiveNewRequestButton({ primary, onSaved }: { primary?: boolean; onSaved?: (row: ApiRequestRow, counts: ApiRequestCounts) => void }) {
   const t = useTranslations("records.actions")

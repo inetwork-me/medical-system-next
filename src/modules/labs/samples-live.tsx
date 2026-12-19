@@ -156,7 +156,7 @@ function QueueCard({ src, onCollect }: { src: SamplesSource; onCollect: (o: ApiQ
                         <TubeLabel key={x.no} tube={x.type} gap="gap-1" />
                       ))}
                     </span>
-                    <span className={cn("text-xs @lg/q:hidden", stat ? "text-destructive" : "text-muted-foreground")}>{tw("collect", { n: wait })}</span>
+                    <span className={cn("text-xs @lg/q:hidden", stat ? "text-destructive" : "text-muted-foreground")}>{tw("collect", { n: wait, sex: o.patient.sex })}</span>
                   </div>
                   <div className="hidden w-20 shrink-0 flex-col @lg/q:flex">
                     <span className="text-xs text-muted-foreground">{t("waiting")}</span>

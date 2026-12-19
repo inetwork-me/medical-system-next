@@ -123,6 +123,8 @@ export { createSharedMailbox, getMailAccounts, savePolicies } from "./messages-a
 export type { ApiMailAccounts, ApiMailConnection, ApiMailGrant, ApiMailLevel, ApiMailPolicies, ApiPersonalRole, ApiPolicyPatch, ApiSharedMailbox, NewSharedMailboxInput } from "./messages-accounts.ts"
 export { getBillingInvoice, listBillingTerminals, recordBillingPayment } from "./billing-invoice.ts"
 export type { ApiClaimStatus, ApiInvoice, ApiInvoiceCredit, ApiInvoiceEvent, ApiInvoiceLine, ApiInvoicePayment, ApiInvoiceStatus, ApiInvoiceTotals, ApiPayMethod, ApiTerminal, ApiZatcaStatus, RecordPaymentInput } from "./billing-invoice.ts"
+export { decideBillingRefund, getBillingCreditNote, getBillingRefundLimit, issueBillingCreditNote } from "./billing-credit-note.ts"
+export type { ApiApprovalStatus, ApiCreditEventKind, ApiCreditNote, ApiCreditReason, ApiCreditSplit, ApiCreditStatus, ApiRefundLimit, ApiRefundMethod, IssueCreditNoteInput } from "./billing-credit-note.ts"
 export { INVOICE_FILTERS, listBillingInvoices, exportBillingInvoices } from "./billing-invoices.ts"
 export type { ApiExportPeriod, ApiInvoiceCounts, ApiInvoiceFilter, ApiInvoiceList, ApiInvoiceQuery, ApiInvoiceRow, ExportInvoicesInput } from "./billing-invoices.ts"
 export { ADDENDUM_REASONS, NOTE_FOLLOW_UPS, NOTE_OUTCOMES, addNoteAddendum, addNoteDiagnosis, getVisitNote, removeNoteDiagnosis, saveNoteDraft, searchIcd10, signVisitNote } from "./records-note.ts"

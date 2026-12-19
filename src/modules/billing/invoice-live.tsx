@@ -21,6 +21,8 @@ import { INVOICES_HREF } from "./href"
 import { useMoney } from "./money"
 import { ClaimStatusBadge, InvoiceStatusBadge, Latin, ltrRun } from "./parts"
 import { RecordPaymentLive } from "./payment-live"
+import { CreditNoteDialogLive } from "./credit-dialog-live"
+import { creditedPositions } from "./credit-preview"
 
 const timeOf = (iso: string) => iso.slice(11, 16)
 const pctRun = (n: number) => ltrRun(`${n}%`)
@@ -393,6 +395,7 @@ export function InvoicePageLive() {
   const no = useSearchParams().get("no") ?? ""
   const { data, retry, set } = useInvoiceData(no)
   const [paying, setPaying] = React.useState(false)
+  const [crediting, setCrediting] = React.useState(false)
 
   if (data.state === "loading") {
     return (
@@ -430,6 +433,8 @@ export function InvoicePageLive() {
 
   const inv = data.inv
   const collect = holdsPermission("billing.payments.create") && (inv.status === "unpaid" || inv.status === "part") && inv.totals.balance > 0
+  // Credit note: for the roles that hold billing.creditnotes.create, while some line is not credited yet.
+  const credit = holdsPermission("billing.creditnotes.create") && creditedPositions(inv).size < inv.lines.length
   return (
     <>
       <PageTitle
@@ -445,12 +450,12 @@ export function InvoicePageLive() {
         <PageHeader
           actions={
             <>
-              <Unavailable reason="notAvailable" className="max-md:hidden">
-                <Button variant="outline" disabled>
+              {credit && (
+                <Button variant="outline" className="max-md:hidden" onClick={() => setCrediting(true)}>
                   <Icon name="receipt-minus" size={24} />
                   {t("creditNote")}
                 </Button>
-              </Unavailable>
+              )}
               <Unavailable reason="thirdParty">
                 <Button data-flow="bl-inv-send" variant="outline" disabled>
                   <Icon name="send-2" size={24} />
@@ -472,6 +477,7 @@ export function InvoicePageLive() {
         </div>
       </PageContainer>
       {paying && <RecordPaymentLive inv={inv} onOpenChange={setPaying} onSaved={set} />}
+      {crediting && <CreditNoteDialogLive inv={inv} onOpenChange={setCrediting} onStale={retry} />}
     </>
   )
 }

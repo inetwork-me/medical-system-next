@@ -133,3 +133,7 @@ export { INVOICE_FILTERS, listBillingInvoices, exportBillingInvoices } from "./b
 export type { ApiExportPeriod, ApiInvoiceCounts, ApiInvoiceFilter, ApiInvoiceList, ApiInvoiceQuery, ApiInvoiceRow, ExportInvoicesInput } from "./billing-invoices.ts"
 export { ADDENDUM_REASONS, NOTE_FOLLOW_UPS, NOTE_OUTCOMES, addNoteAddendum, addNoteDiagnosis, getVisitNote, removeNoteDiagnosis, saveNoteDraft, searchIcd10, signVisitNote } from "./records-note.ts"
 export type { ApiAddendumReason, ApiDiagnosisType, ApiIcd10, ApiNote, ApiNoteAddendum, ApiNoteDiagnosis, ApiNoteFollowUp, ApiNoteMedicine, ApiNoteOpen, ApiNoteOrder, ApiNoteOutcome, ApiNotePastVisit, ApiNotePatient, ApiNotePrescription, ApiNoteProblem, ApiNoteRestricted, ApiNoteRxStatus, ApiNoteVitals, NoteDraftInput } from "./records-note.ts"
+
+// Records > Prescription (REC-08)
+export { RX_DAYS, RX_DOSES, RX_FREQUENCIES, checkPrescription, getPrescription, getPrescriptionStatus, savePrescription, searchDrugs, sendPrescription } from "./records-prescription.ts"
+export type { ApiRx, ApiRxAllergyHit, ApiRxChecks, ApiRxDose, ApiRxFrequency, ApiRxInteraction, ApiRxItem, ApiRxLineInput, ApiRxMedicine, ApiRxOpen, ApiRxRestricted, ApiRxSaveBody, ApiRxSeverity, ApiRxStatus, ApiRxStatusAnswer } from "./records-prescription.ts"

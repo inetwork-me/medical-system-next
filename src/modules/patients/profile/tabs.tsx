@@ -49,7 +49,7 @@ const VISIT_TONE: Record<VisitStatus, StatusTone> = {
   completed: "success",
   cancelled: "destructive",
 }
-const INVOICE_TONE: Record<InvoiceStatus, StatusTone> = {
+export const INVOICE_TONE: Record<InvoiceStatus, StatusTone> = {
   pending: "warning",
   paid: "success",
   void: "neutral",
@@ -73,7 +73,7 @@ function useWhen() {
           : dates.monthYear(w.date)
 }
 
-function Sar({ amount, className }: { amount: number; className?: string }) {
+export function Sar({ amount, className }: { amount: number; className?: string }) {
   const t = useTranslations("patients.page")
   const { n } = useText()
   return <span className={cn("tabular-nums whitespace-nowrap", className)}>{t("sar", { amount: n(amount) })}</span>

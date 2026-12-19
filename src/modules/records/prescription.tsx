@@ -11,6 +11,7 @@ import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
+import { useAuthMode } from "@/components/shell/session"
 import { PageTitle } from "@/components/shell/page-title"
 import { MobileActionBar, PageContainer, PageHeader } from "@/components/shell/page"
 import { Button } from "@/components/ui/button"
@@ -36,6 +37,7 @@ import { checkMedicines, medicineChecks, type CheckResult, type Interaction } fr
 import { NOTES_HREF, noteHref } from "./href"
 import { patientOf } from "./lookup"
 import { PatientBanner } from "./note-page"
+import { LivePrescriptionPage } from "./live-prescription"
 import { pharmacyLink, type RxDispensing } from "./pharmacy"
 import { Latin, Strip, useB } from "./parts"
 import { recCan } from "./roles"
@@ -464,7 +466,7 @@ function MobileBar({ back }: { back: string }) {
  * Send → checks again → pharmacy link (stub: SMS code) → prescription-sent; the visit note's medicines and advice
  * follow; the dispensing status comes back on the summary.
  */
-export function PrescriptionPage() {
+function MockPrescriptionPage() {
   const t = useTranslations("records.rx")
   const tn = useTranslations("shell.nav")
   const tt = useTranslations("shell.tabs.records")
@@ -733,6 +735,11 @@ export function PrescriptionPage() {
       {actions && <MobileActionBar>{actions}</MobileActionBar>}
     </>
   )
+}
+
+/** The prescription page: the API when signed in to a server, the sample otherwise. */
+export function PrescriptionPage() {
+  return useAuthMode() === "api" ? <LivePrescriptionPage /> : <MockPrescriptionPage />
 }
 
 /** The Documents row for a prescription ("3 medicines · SMS to the patient", status follows the prescription). */

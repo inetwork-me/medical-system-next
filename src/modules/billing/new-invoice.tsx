@@ -84,7 +84,7 @@ function usePreview(f: NewInvoiceForm) {
 
 /* ------------------------------------------------------------------ building blocks */
 
-function Card({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
+export function Card({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 @xl/ni:p-6">
       <header className="flex flex-col gap-1">
@@ -96,9 +96,9 @@ function Card({ title, description, children }: { title: string; description?: s
   )
 }
 
-const Row = ({ children }: { children: React.ReactNode }) => <div className="grid gap-4 @xl/ni:grid-cols-2 @xl/ni:gap-3">{children}</div>
+export const Row = ({ children }: { children: React.ReactNode }) => <div className="grid gap-4 @xl/ni:grid-cols-2 @xl/ni:gap-3">{children}</div>
 
-function Note({ icon = "info-circle", tone = "info", children }: { icon?: "info-circle" | "warning-2"; tone?: "info" | "warning"; children: React.ReactNode }) {
+export function Note({ icon = "info-circle", tone = "info", children }: { icon?: "info-circle" | "warning-2"; tone?: "info" | "warning"; children: React.ReactNode }) {
   return (
     <p className={cn("flex items-start gap-2 rounded-lg p-3 text-xs", tone === "info" ? "bg-info-soft text-info-soft-foreground" : "bg-warning-soft text-warning-soft-foreground")}>
       <Icon name={icon} size={18} className="shrink-0" />

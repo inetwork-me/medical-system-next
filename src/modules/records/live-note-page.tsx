@@ -16,6 +16,7 @@ import {
   type ApiNote,
   type ApiNoteFollowUp,
   type ApiNoteOpen,
+  type ApiNotePatient,
   type ApiNoteOutcome,
   type NoteDraftInput,
 } from "@/lib/api"
@@ -35,7 +36,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { patientHref } from "@/modules/patients/href"
 import { RestrictedFileDialog } from "./access-dialogs"
-import { NOTES_HREF } from "./href"
+import { NOTES_HREF, prescriptionHref } from "./href"
 import { LiveAddDiagnosisDialog, LiveAddendumDialog, LiveSignDialog } from "./live-note-page-dialogs"
 import { Card, KvList } from "./note-page"
 import { InitialsAvatar, Latin, OrderStatusBadge, RxStatusBadge, Strip } from "./parts"
@@ -45,8 +46,8 @@ import { vitalTone, type VitalKey } from "./rules"
  * Records > Visit note on the API (REC-07). The same screen as the sample page in note-page.tsx: one request reads the note with its banner,
  * vitals, diagnoses, orders, prescription, addenda, problem list, current medicines and past visits. The author edits text, follow-up,
  * outcome and advice (Save draft sends only what changed), adds and removes diagnoses, signs, and adds addenda to a signed note. What the
- * user may do comes from the server (`can`). Prescription, sick leave, referral and medical report belong to pages that are not built yet
- * (REC-08, REC-10), so their controls are visible, switched off, and say "Not available yet".
+ * user may do comes from the server (`can`). The prescription opens its own page (REC-08). Sick leave, referral and medical report belong to pages that are not built yet
+ * (REC-10), so their controls are visible, switched off, and say "Not available yet".
  */
 
 const ZONE = "Asia/Riyadh"
@@ -103,11 +104,12 @@ function useNotePage(id: number | null) {
 
 /* ------------------------------------------------------------------ cards */
 
-function Banner({ n }: { n: ApiNoteOpen }) {
+/** The patient banner (also on the prescription page). */
+export function Banner({ patient }: { patient: ApiNotePatient }) {
   const t = useTranslations("records.banner")
   const locale = useLocale()
   const dates = useDates()
-  const p = n.patient
+  const p = patient
   const pick = (en: string, ar: string | null) => (locale === "ar" && ar ? ar : en)
   const chip = "inline-flex h-[22px] items-center rounded-full px-2.5 text-xs whitespace-nowrap"
   const name = pick(p.name_en, p.name_ar)
@@ -344,13 +346,13 @@ function Plan({ n, form, set, editable }: { n: ApiNoteOpen; form: Form; set: (p:
         ) : (
           <p className="text-sm text-muted-foreground">{t("noMedicines")}</p>
         )}
-        {(editable || n.can.addendum) && (
-          <Unavailable reason="notAvailable" align="start">
-            <Button data-flow="rc-n-rx" variant="outline" disabled>
+        {(editable || n.can.addendum) && n.visit && (
+          <Button data-flow="rc-n-rx" variant="outline" asChild className="self-start">
+            <Link href={prescriptionHref(n.visit.number, rx?.no ?? undefined)}>
               <Icon name="health" size={20} />
               {t(!rx ? "addPrescription" : rx.status === "draft" ? "editPrescription" : "openPrescription")}
-            </Button>
-          </Unavailable>
+            </Link>
+          </Button>
         )}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -435,35 +437,42 @@ function Addenda({ n }: { n: ApiNoteOpen }) {
   )
 }
 
-/** Side: Create for this visit. Every item waits for a page that is not built (prescription REC-08, documents REC-10). */
-function CreateCard() {
+/** Side: Create for this visit. The prescription opens its page (REC-08); the documents wait for REC-10 and say "Not available yet". */
+function CreateCard({ n }: { n: ApiNoteOpen }) {
   const t = useTranslations("records.note")
+  const visit = n.visit?.number
   const items: ["prescription" | "sickLeave" | "referral" | "report", IconName][] = [
-    ["prescription", "health"],
+    ...(visit ? [] : ([["prescription", "health"]] as ["prescription", IconName][])),
     ["sickLeave", "calendar-edit"],
     ["referral", "arrow-swap-horizontal"],
     ["report", "document-text"],
   ]
+  const row = "flex h-12 items-center gap-3 rounded-lg border bg-card px-3 text-start text-sm text-foreground outline-none"
+  const chip = (icon: IconName) => (
+    <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-accent text-primary">
+      <Icon name={icon} size={18} />
+    </span>
+  )
   return (
     <Card title={t("create")} labelledBy="rec-create">
-      <Unavailable reason="notAvailable" align="start">
-        <div className="flex flex-col gap-2">
-          {items.map(([k, icon]) => (
-            <button
-              key={k}
-              type="button"
-              disabled
-              data-flow={`rc-create-${k}`}
-              className="flex h-12 items-center gap-3 rounded-lg border bg-card px-3 text-start text-sm text-foreground opacity-60 outline-none"
-            >
-              <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-accent text-primary">
-                <Icon name={icon} size={18} />
-              </span>
-              {t(`createItems.${k}`)}
-            </button>
-          ))}
-        </div>
-      </Unavailable>
+      <div className="flex flex-col gap-2">
+        {visit && (
+          <Link href={prescriptionHref(visit, n.prescription?.no ?? undefined)} data-flow="rc-create-prescription" className={cn(row, "hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50")}>
+            {chip("health")}
+            {t("createItems.prescription")}
+          </Link>
+        )}
+        <Unavailable reason="notAvailable" align="start">
+          <div className="flex flex-col gap-2">
+            {items.map(([k, icon]) => (
+              <button key={k} type="button" disabled data-flow={`rc-create-${k}`} className={cn(row, "opacity-60")}>
+                {chip(icon)}
+                {t(`createItems.${k}`)}
+              </button>
+            ))}
+          </div>
+        </Unavailable>
+      </div>
     </Card>
   )
 }
@@ -708,7 +717,7 @@ function NoteBody({ note: n, replace }: { note: Open; replace: (n: ApiNote) => v
       <MobileBar onAdd={() => setAdding(true)} canAdd={editable} />
       <PageContainer className={cn("@container/np", hasActions && "pb-28 md:pb-6")}>
         <PageHeader actions={<div className="hidden gap-2 md:flex">{actions}</div>} />
-        <Banner n={n} />
+        <Banner patient={n.patient} />
         {n.signed_at && (
           <Strip tone="success" icon="lock" flow="rc-n-signed">
             {t("signedStrip", { name: signer, date: dates.dayMonth(n.signed_at), time: hm(n.signed_at) })}
@@ -730,7 +739,7 @@ function NoteBody({ note: n, replace }: { note: Open; replace: (n: ApiNote) => v
             <Addenda n={n} />
           </div>
           <div className="flex min-w-0 flex-col gap-4">
-            {(editable || n.can.addendum) && <CreateCard />}
+            {(editable || n.can.addendum) && <CreateCard n={n} />}
             <Side n={n} />
           </div>
         </div>

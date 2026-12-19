@@ -11,7 +11,7 @@ import { tabsOfRole, type RecViewRole } from "./tabs-by-role.ts"
  */
 export const LIVE_TAB_ORDER = ["overview", "visits", "notes", "documents", "requests", "completion", "access"] as const
 
-const BUILT = ["overview", "visits", "notes", "requests", "access"]
+const BUILT = ["overview", "visits", "notes", "requests", "completion", "access"]
 
 /** The design role a session role name stands for (admin and director are the demo "lead": every tab). */
 const DESIGN_ROLE: Record<string, RecViewRole> = { doctor: "doctor", nurse: "nurse", records: "records", privacy: "privacy", reception: "reception", admin: "lead", director: "lead" }
@@ -26,7 +26,7 @@ export function recordsTabsFor(held: readonly string[], roles: readonly string[]
     notes: has("records.note.view"),
     documents: cell("create") || cell("edit"),
     requests: has("records.request.view"),
-    completion: cell("create") || cell("edit"),
+    completion: has("records.completion.view"),
     access: has("records.access.view"),
   }
   return LIVE_TAB_ORDER.filter((k) => ok[k] && (BUILT.includes(k) || byDesign.has(k)))

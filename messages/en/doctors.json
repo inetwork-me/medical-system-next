@@ -741,7 +741,13 @@
     "sheet": "Doctors report",
     "showMore": "Show {n} more doctors",
     "showLess": "Show fewer",
-    "empty": "No visits yet this month"
+    "empty": "No visits yet this month",
+    "loadFailed": "The doctors report could not be loaded",
+    "loadFailedText": "Check your connection and try again.",
+    "exportFailed": "The doctors report could not be exported",
+    "exportFailedText": "Nothing was downloaded. Try again.",
+    "noAccess": "You can't see the doctors report",
+    "noAccessText": "Ask an admin for the doctors report permission."
   },
   "editHours": {
     "title": "Edit weekly hours · {name}",

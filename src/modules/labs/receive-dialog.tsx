@@ -292,7 +292,7 @@ export function ReceiveDialog({
 /* ------------------------------------------------------------------ scan area */
 
 /** Desktop / tablet: dashed muted box "Scanner ready"; one row while a check card is open. */
-function ScannerBox({ compact, paused }: { compact: boolean; paused: boolean }) {
+export function ScannerBox({ compact, paused }: { compact: boolean; paused: boolean }) {
   const t = useTranslations("labs.receive")
   return (
     <div
@@ -320,7 +320,7 @@ type Detector = { detect: (src: CanvasImageSource) => Promise<{ rawValue: string
  * browser's BarcodeDetector; if there's no camera, no permission or no detector, it reports unavailable and the dialog
  * keeps only the typed input.
  */
-function CameraScanner({ preview, paused, onCode, onUnavailable }: { preview?: boolean; paused: boolean; onCode: (code: string) => void; onUnavailable: () => void }) {
+export function CameraScanner({ preview, paused, onCode, onUnavailable }: { preview?: boolean; paused: boolean; onCode: (code: string) => void; onUnavailable: () => void }) {
   const t = useTranslations("labs.receive")
   const video = React.useRef<HTMLVideoElement>(null)
   const last = React.useRef<{ code: string; at: number }>({ code: "", at: 0 })

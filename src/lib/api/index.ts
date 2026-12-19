@@ -76,6 +76,8 @@ export type { ApiDiagnosisStatus, ApiFrequency, ApiMedicalAllergy, ApiMedicalDia
 
 export { getPatientBilling, getPatientReceipt } from "./patient-billing.ts"
 export type { ApiPatientBilling, ApiPatientCollect, ApiPatientInvoiceRow, ApiPatientInvoiceStatus, ApiPatientReceipt } from "./patient-billing.ts"
+export { PAYMENT_CHIPS, PAYMENT_PERIODS, listPayments } from "./patient-payments.ts"
+export type { ApiPaymentChip, ApiPaymentKpis, ApiPaymentPeriod, ApiPaymentRow, ApiPaymentStatus, ApiPaymentsPage, ApiPaymentsQuery } from "./patient-payments.ts"
 export { PATIENT_VISIT_STATUSES, listPatientVisits } from "./patient-visits.ts"
 export type { ApiPatientVisitCounts, ApiPatientVisitRow, ApiPatientVisitStatus, ApiPatientVisits, ApiPatientVisitsQuery } from "./patient-visits.ts"
 

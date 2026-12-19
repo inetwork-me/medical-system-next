@@ -1246,6 +1246,8 @@
   "pay": {
     "kpi": {
       "collected": "Collected this month",
+      "collected_week": "Collected in the last 7 days",
+      "collected_today": "Collected today",
       "collectedDelta": "+8.2%",
       "collectedCap": "vs last month",
       "outstanding": "Outstanding",

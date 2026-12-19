@@ -406,7 +406,7 @@ function useLoaded<T>(load: (signal: AbortSignal) => Promise<T>, deps: React.Dep
 }
 
 /** Overlay · Receipt of one invoice from the server: clinic header, patient, service, doctor, subtotal, insurance, VAT, paid, due. */
-function ReceiptLive({ patientId, invoiceNo, onClose }: { patientId: string; invoiceNo: string; onClose: () => void }) {
+export function ReceiptLive({ patientId, invoiceNo, onClose }: { patientId: string; invoiceNo: string; onClose: () => void }) {
   const t = useTranslations("patients.pay")
   const tl = useTranslations("patients.page.payments.live")
   const tryAgain = useTranslations("common.actions")("tryAgain")

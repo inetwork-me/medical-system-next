@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl"
 import { Link } from "@/i18n/navigation"
 import { Icon } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
-import { can } from "@/lib/permissions"
+import { can, holdsPermission } from "@/lib/permissions"
 import { IfCan } from "@/components/shell/permissions"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
 import { allPatients, filterPatients } from "@/modules/patients/data"
@@ -26,11 +26,15 @@ export function PatientsFrame({ children }: { tab: "list" | "reports" | "payment
   const [exportOpen, setExportOpen] = React.useState(false)
   const stats = usePatientStats()
   const total = stats.live ? (stats.data?.total ?? 0) : patients.length || allPatients().length
+  // The Payments tab is Billing's data: on the API session it needs the billing view permission.
+  const showPayments = useAuthMode() !== "api" || holdsPermission("billing.invoices.view")
+  const showReports = can("reports", "view")
+  const only = showPayments && showReports ? undefined : ["list", ...(showReports ? ["reports"] : []), ...(showPayments ? ["payments"] : [])]
 
   return (
     <PageContainer>
       <PageHeader
-        tabs={<ModuleTabsNav module="patients" only={can("reports", "view") ? undefined : ["list", "payments"]} counts={stats.live && !stats.data ? undefined : { list: total.toLocaleString("en-US") }} />}
+        tabs={<ModuleTabsNav module="patients" only={only} counts={stats.live && !stats.data ? undefined : { list: total.toLocaleString("en-US") }} />}
         actions={
           <>
             <IfCan module="patients" action="export">

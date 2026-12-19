@@ -14,6 +14,7 @@ import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { requestHref } from "./href"
+import { requestActions } from "./request-actions"
 import { FromChip, Latin, RequestStatusBadge, useB } from "./parts"
 
 /*
@@ -336,7 +337,11 @@ function LiveRequestsTable({ rows, onRelease, canRelease }: { rows: ApiRequestRo
               <td className={td}>
                 <RequestStatusBadge status={r.status} />
               </td>
-              <td className={cn(td, "text-end")}>{r.status === "ready" && canRelease ? <ReleaseControl row={r} canRelease={canRelease} onRelease={onRelease} /> : <OpenLink no={r.number} />}</td>
+              <td className={cn(td, "text-end")}><div className="flex items-start justify-end gap-2">
+                  {requestActions(r.status, canRelease).release && <ReleaseControl row={r} canRelease={canRelease} onRelease={onRelease} />}
+                  <OpenLink no={r.number} />
+                </div>
+              </td>
             </tr>
           ))}
         </tbody>

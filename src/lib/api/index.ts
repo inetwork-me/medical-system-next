@@ -115,6 +115,8 @@ export { exportMissing, getNationalities, listMissing, savePatientIds, sendToRec
 export type { ApiMissingList, ApiMissingPatient, ApiMissingQuery, ApiMissingRow, ApiMissingRule, ApiNationality, ApiReceptionTask, ApiSavedIds, SaveIdsInput } from "./records-missing.ts"
 export { ACCESS_FILTERS, exportAccessEvents, grantBreakGlass, listAccessEvents, reviewAccessEvent } from "./records-access.ts"
 export type { ApiAccessAction, ApiAccessCounts, ApiAccessEvent, ApiAccessFilter, ApiAccessFlag, ApiAccessList, ApiAccessOutcome, ApiAccessQuery, ApiAccessReviewInput, ApiBreakGlassInput, ApiBreakGlassReason } from "./records-access.ts"
+export { listCompletion, remindCompletion } from "./records-completion.ts"
+export type { ApiCompletionKind, ApiCompletionList, ApiCompletionReminded, ApiCompletionRow, ApiCompletionTiles } from "./records-completion.ts"
 export { NOTE_FILTERS, createVisitNote, listVisitNotes, searchNotePatients } from "./records-notes.ts"
 export type { ApiNoteCounts, ApiNoteFilter, ApiNoteKind, ApiNoteList, ApiNoteQuery, ApiNoteRow, ApiNoteStatus } from "./records-notes.ts"
 export { REQUEST_FILTERS, createRecordsRequest, listRecordsRequests, releaseRecordsRequest, searchRequestPatients } from "./records-requests.ts"
@@ -125,6 +127,8 @@ export { createSharedMailbox, getMailAccounts, savePolicies } from "./messages-a
 export type { ApiMailAccounts, ApiMailConnection, ApiMailGrant, ApiMailLevel, ApiMailPolicies, ApiPersonalRole, ApiPolicyPatch, ApiSharedMailbox, NewSharedMailboxInput } from "./messages-accounts.ts"
 export { getBillingInvoice, listBillingTerminals, recordBillingPayment } from "./billing-invoice.ts"
 export type { ApiClaimStatus, ApiInvoice, ApiInvoiceCredit, ApiInvoiceEvent, ApiInvoiceLine, ApiInvoicePayment, ApiInvoiceStatus, ApiInvoiceTotals, ApiPayMethod, ApiTerminal, ApiZatcaStatus, RecordPaymentInput } from "./billing-invoice.ts"
+export { getBillingPayers, getInvoiceDraft, issueBillingInvoice, listOpenVisits, saveInvoiceDraftLive, searchBillingPatients, searchBillingServices } from "./billing-new-invoice.ts"
+export type { ApiIssuedInvoice, ApiNiCompany, ApiNiDraft, ApiNiLine, ApiNiPatient, ApiNiPayerKey, ApiNiPayers, ApiNiService, ApiNiVatRule, ApiNiVisit, NewInvoiceInput, SaveDraftInput } from "./billing-new-invoice.ts"
 export { getBillingStatement, recordBillingStatementExport } from "./billing-statement.ts"
 export type { ApiStatement, ApiStatementFilter, ApiStatementInsurer, ApiStatementKind, ApiStatementRow, ApiStatementWhat } from "./billing-statement.ts"
 export { decideBillingRefund, getBillingCreditNote, getBillingRefundLimit, issueBillingCreditNote } from "./billing-credit-note.ts"
@@ -133,3 +137,7 @@ export { INVOICE_FILTERS, listBillingInvoices, exportBillingInvoices } from "./b
 export type { ApiExportPeriod, ApiInvoiceCounts, ApiInvoiceFilter, ApiInvoiceList, ApiInvoiceQuery, ApiInvoiceRow, ExportInvoicesInput } from "./billing-invoices.ts"
 export { ADDENDUM_REASONS, NOTE_FOLLOW_UPS, NOTE_OUTCOMES, addNoteAddendum, addNoteDiagnosis, getVisitNote, removeNoteDiagnosis, saveNoteDraft, searchIcd10, signVisitNote } from "./records-note.ts"
 export type { ApiAddendumReason, ApiDiagnosisType, ApiIcd10, ApiNote, ApiNoteAddendum, ApiNoteDiagnosis, ApiNoteFollowUp, ApiNoteMedicine, ApiNoteOpen, ApiNoteOrder, ApiNoteOutcome, ApiNotePastVisit, ApiNotePatient, ApiNotePrescription, ApiNoteProblem, ApiNoteRestricted, ApiNoteRxStatus, ApiNoteVitals, NoteDraftInput } from "./records-note.ts"
+
+// Records > Prescription (REC-08)
+export { RX_DAYS, RX_DOSES, RX_FREQUENCIES, checkPrescription, getPrescription, getPrescriptionStatus, savePrescription, searchDrugs, sendPrescription } from "./records-prescription.ts"
+export type { ApiRx, ApiRxAllergyHit, ApiRxChecks, ApiRxDose, ApiRxFrequency, ApiRxInteraction, ApiRxItem, ApiRxLineInput, ApiRxMedicine, ApiRxOpen, ApiRxRestricted, ApiRxSaveBody, ApiRxSeverity, ApiRxStatus, ApiRxStatusAnswer } from "./records-prescription.ts"

@@ -62,6 +62,9 @@ export type ApiErrorCode =
   | "allergy_clash"
   | "invoice_closed"
   | "over_balance"
+  | "visit_billed"
+  | "not_priced"
+  | "unknown_service"
   | "line_credited"
   | "unknown_line"
   | "method_required"
@@ -125,6 +128,9 @@ const KNOWN: readonly string[] = [
   "allergy_clash",
   "invoice_closed",
   "over_balance",
+  "visit_billed",
+  "not_priced",
+  "unknown_service",
   "line_credited",
   "unknown_line",
   "method_required",

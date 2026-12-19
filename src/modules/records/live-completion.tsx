@@ -13,7 +13,6 @@ import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { riyadhParts } from "./live-access"
 import { noteHref } from "./href"
 import { InitialsAvatar, useB, useWaitLabel } from "./parts"
@@ -117,17 +116,6 @@ export function useLiveCompletion(): LiveCompletion {
   return { rows: loaded?.rows ?? null, tiles: loaded?.meta.tiles ?? null, total: loaded ? Math.max(loaded.meta.total, loaded.rows.length) : 0, failed, loadingMore, busy, more, reload, remind }
 }
 
-/** Remind and Remind all record the time and send nothing yet: both say so on hover and focus. */
-export function RemindHint({ children }: { children: React.ReactElement }) {
-  const ta = useTranslations("common.availability")
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent>{ta("thirdParty")}</TooltipContent>
-    </Tooltip>
-  )
-}
-
 function Tile({ icon, label, value, sub, tone }: { icon: IconName; label: string; value: string; sub: string; tone?: "destructive" }) {
   return (
     <div className="flex flex-col gap-2 rounded-xl border bg-card p-4">
@@ -197,11 +185,9 @@ function RowAction({ r, canRemind, busy, onRemind }: { r: ApiCompletionRow; canR
       </Button>
     )
   return (
-    <RemindHint>
-      <Button size="sm" variant="outline" disabled={busy} onClick={() => onRemind(r)}>
-        {t("remind")}
-      </Button>
-    </RemindHint>
+    <Button size="sm" variant="outline" disabled={busy} onClick={() => onRemind(r)}>
+      {t("remind")}
+    </Button>
   )
 }
 

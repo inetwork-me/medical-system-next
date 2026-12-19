@@ -7,7 +7,7 @@ import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
 import { Icon } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
 import { RecordsFrame } from "./frame"
-import { LiveCompletionList, RemindHint, useLiveCompletion } from "./live-completion"
+import { LiveCompletionList, useLiveCompletion } from "./live-completion"
 
 const useHolds = (name: string) => React.useSyncExternalStore(subscribeSignedIn, () => holdsPermission(name), () => false)
 
@@ -25,12 +25,10 @@ export function LiveCompletionTab() {
       tab="completion"
       actions={
         canRemind && (
-          <RemindHint>
-            <Button variant="outline" disabled={none || data.busy} onClick={() => void data.remind()}>
-              <Icon name="notification" size={18} />
-              {t("remindAll")}
-            </Button>
-          </RemindHint>
+          <Button variant="outline" disabled={none || data.busy} onClick={() => void data.remind()}>
+            <Icon name="notification" size={18} />
+            {t("remindAll")}
+          </Button>
         )
       }
     >

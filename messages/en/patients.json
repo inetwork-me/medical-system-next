@@ -443,7 +443,24 @@
       "share": "Patient share",
       "status": "Status",
       "receipt": "View receipt",
-      "insuranceLine": "{invoice} · insurance SAR {amount}"
+      "insuranceLine": "{invoice} · insurance SAR {amount}",
+      "live": {
+        "loading": "Loading the payments",
+        "loadFailed": "Couldn't load the payments. Check your connection and try again.",
+        "noAccess": "Payments are not open to your role.",
+        "payFailed": "The payment wasn't saved. Try again.",
+        "closed": "This invoice is already settled.",
+        "receiptFailed": "Couldn't load the receipt.",
+        "statementFailed": "Couldn't load the statement.",
+        "statementEmpty": "No invoices in this branch yet, so the statement is empty.",
+        "firstOnly": "Showing the first {shown} of {total} invoices. A pager is coming.",
+        "vat": "VAT",
+        "vatLine": "VAT {vat} · {city}",
+        "linePayment": "Payment",
+        "lineRefund": "Refund",
+        "lineInsurance": "Insurance share",
+        "lineEarlier": "Balance brought forward"
+      }
     },
     "medical": {
       "allergies": "Allergies",

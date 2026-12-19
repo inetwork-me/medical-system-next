@@ -443,7 +443,24 @@
       "share": "حصة المريض",
       "status": "الحالة",
       "receipt": "افتح الإيصال",
-      "insuranceLine": "التأمين {amount} ر.س · {invoice}"
+      "insuranceLine": "التأمين {amount} ر.س · {invoice}",
+      "live": {
+        "loading": "جارٍ تحميل المدفوعات",
+        "loadFailed": "تعذّر تحميل المدفوعات. تأكد من الاتصال وحاول مرة أخرى.",
+        "noAccess": "المدفوعات مو متاحة لدورك.",
+        "payFailed": "ما انحفظت الدفعة. حاول مرة ثانية.",
+        "closed": "هالفاتورة مسدّدة من قبل.",
+        "receiptFailed": "تعذّر تحميل الإيصال.",
+        "statementFailed": "تعذّر تحميل كشف الحساب.",
+        "statementEmpty": "ما فيه فواتير في هالفرع للحين، فكشف الحساب فاضي.",
+        "firstOnly": "نعرض أول {shown} من {total} فاتورة. التنقل بين الصفحات جاي.",
+        "vat": "الضريبة",
+        "vatLine": "الرقم الضريبي {vat} · {city}",
+        "linePayment": "دفعة",
+        "lineRefund": "استرداد",
+        "lineInsurance": "حصة التأمين",
+        "lineEarlier": "رصيد مرحّل"
+      }
     },
     "medical": {
       "allergies": "الحساسية",

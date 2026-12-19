@@ -8,8 +8,9 @@ import { LiveActivityTab, LiveTabLayout } from "./activity-live"
 import { LiveFilesTab } from "./files-live"
 import { LiveFrame, LiveOverviewLayout } from "./live"
 import { LiveMedicalTab } from "./medical-live"
+import { LivePaymentsTab } from "./payments-live"
 import { OverviewLayout } from "./overview"
-import { ActivityTab, FilesTab, MedicalTab, TabLayout, VisitsTab } from "./tabs"
+import { ActivityTab, FilesTab, MedicalTab, PaymentsTab, TabLayout, VisitsTab } from "./tabs"
 import { LiveVisitsTab } from "./visits-live"
 
 /** The patient file runs on the API when the app is signed in for real, and on the sample data in the sample build. */
@@ -69,6 +70,19 @@ export function MedicalRoute() {
   ) : (
     <TabLayout>
       <MedicalTab />
+    </TabLayout>
+  )
+}
+
+/** The Payments tab: the patient's invoices and balance of the session branch, collect, receipt and statement on the real session, the sample record in the sample build. */
+export function PaymentsRoute() {
+  return useAuthMode() === "api" ? (
+    <LiveTabLayout>
+      <LivePaymentsTab />
+    </LiveTabLayout>
+  ) : (
+    <TabLayout>
+      <PaymentsTab />
     </TabLayout>
   )
 }

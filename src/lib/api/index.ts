@@ -123,6 +123,8 @@ export { createSharedMailbox, getMailAccounts, savePolicies } from "./messages-a
 export type { ApiMailAccounts, ApiMailConnection, ApiMailGrant, ApiMailLevel, ApiMailPolicies, ApiPersonalRole, ApiPolicyPatch, ApiSharedMailbox, NewSharedMailboxInput } from "./messages-accounts.ts"
 export { getBillingInvoice, listBillingTerminals, recordBillingPayment } from "./billing-invoice.ts"
 export type { ApiClaimStatus, ApiInvoice, ApiInvoiceCredit, ApiInvoiceEvent, ApiInvoiceLine, ApiInvoicePayment, ApiInvoiceStatus, ApiInvoiceTotals, ApiPayMethod, ApiTerminal, ApiZatcaStatus, RecordPaymentInput } from "./billing-invoice.ts"
+export { getBillingStatement, recordBillingStatementExport } from "./billing-statement.ts"
+export type { ApiStatement, ApiStatementFilter, ApiStatementInsurer, ApiStatementKind, ApiStatementRow, ApiStatementWhat } from "./billing-statement.ts"
 export { decideBillingRefund, getBillingCreditNote, getBillingRefundLimit, issueBillingCreditNote } from "./billing-credit-note.ts"
 export type { ApiApprovalStatus, ApiCreditEventKind, ApiCreditNote, ApiCreditReason, ApiCreditSplit, ApiCreditStatus, ApiRefundLimit, ApiRefundMethod, IssueCreditNoteInput } from "./billing-credit-note.ts"
 export { INVOICE_FILTERS, listBillingInvoices, exportBillingInvoices } from "./billing-invoices.ts"

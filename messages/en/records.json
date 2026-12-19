@@ -912,7 +912,15 @@
     "toastText": "By app notification and SMS",
     "toastAll": "{n, plural, one {1 doctor} other {# doctors}} · by app notification and SMS",
     "failed": "Couldn't send the reminder",
-    "failedText": "Nothing was sent. Try again."
+    "failedText": "Nothing was sent. Try again.",
+    "live": {
+      "loadFailed": "Couldn't load chart completion",
+      "loadFailedText": "Check your connection and try again. Nothing was changed.",
+      "changed": "This item changed",
+      "changedText": "Someone already reminded this doctor or finished it. The list was refreshed.",
+      "showing": "Showing {shown} of {total}",
+      "showMore": "Show more"
+    }
   },
   "access": {
     "title": "Access log",

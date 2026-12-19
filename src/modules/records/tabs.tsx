@@ -16,6 +16,7 @@ import { RequestsList } from "./requests"
 import { useAuthMode } from "@/components/shell/session"
 import { LiveOverviewTab } from "./live-overview"
 import { LiveAccessTab } from "./live-access-tab"
+import { LiveCompletionTab } from "./live-completion-tab"
 import { LiveNotesTab } from "./live-notes-tab"
 import { LiveRequestsTab } from "./live-requests-tab"
 import { LiveVisitsList, useExportLiveVisits, type VisitsView } from "./live-visits"
@@ -271,8 +272,13 @@ function MockRequestsTab() {
   )
 }
 
-/** Chart completion: header "Medical records / Chart completion"; Remind all (records office); the list. */
+/** Chart completion: on the API the live page (REC-13), otherwise the mock. */
 export function CompletionTab() {
+  return useAuthMode() === "api" ? <LiveCompletionTab /> : <MockCompletionTab />
+}
+
+/** Chart completion: header "Medical records / Chart completion"; Remind all (records office); the list. */
+function MockCompletionTab() {
   const t = useTranslations("records.actions")
   const items = useCompletion()
   const notes = useNotes()

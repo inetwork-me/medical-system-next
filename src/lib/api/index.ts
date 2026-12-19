@@ -113,6 +113,8 @@ export { exportMissing, getNationalities, listMissing, savePatientIds, sendToRec
 export type { ApiMissingList, ApiMissingPatient, ApiMissingQuery, ApiMissingRow, ApiMissingRule, ApiNationality, ApiReceptionTask, ApiSavedIds, SaveIdsInput } from "./records-missing.ts"
 export { ACCESS_FILTERS, exportAccessEvents, grantBreakGlass, listAccessEvents, reviewAccessEvent } from "./records-access.ts"
 export type { ApiAccessAction, ApiAccessCounts, ApiAccessEvent, ApiAccessFilter, ApiAccessFlag, ApiAccessList, ApiAccessOutcome, ApiAccessQuery, ApiAccessReviewInput, ApiBreakGlassInput, ApiBreakGlassReason } from "./records-access.ts"
+export { listCompletion, remindCompletion } from "./records-completion.ts"
+export type { ApiCompletionKind, ApiCompletionList, ApiCompletionReminded, ApiCompletionRow, ApiCompletionTiles } from "./records-completion.ts"
 export { NOTE_FILTERS, createVisitNote, listVisitNotes, searchNotePatients } from "./records-notes.ts"
 export type { ApiNoteCounts, ApiNoteFilter, ApiNoteKind, ApiNoteList, ApiNoteQuery, ApiNoteRow, ApiNoteStatus } from "./records-notes.ts"
 export { REQUEST_FILTERS, createRecordsRequest, listRecordsRequests, releaseRecordsRequest, searchRequestPatients } from "./records-requests.ts"

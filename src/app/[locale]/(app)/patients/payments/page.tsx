@@ -2,7 +2,7 @@ import { setLocaleFrom } from "@/i18n/set-locale"
 import { Suspense } from "react"
 import { getTranslations } from "next-intl/server"
 
-import { PaymentsKpis, TransactionsCard } from "@/modules/patients/payments/payments-tab"
+import { PaymentsRoute } from "@/modules/patients/payments/payments-route"
 import { PatientsFrame } from "../patients-page"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -16,8 +16,7 @@ export default async function PaymentsPage({ params }: { params: Promise<{ local
   return (
     <Suspense>
       <PatientsFrame tab="payments">
-        <PaymentsKpis />
-        <TransactionsCard />
+        <PaymentsRoute />
       </PatientsFrame>
     </Suspense>
   )

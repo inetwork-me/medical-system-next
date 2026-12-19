@@ -35,7 +35,7 @@ export function printArea() {
 }
 
 /** "Download PDF" for receipt / statement: builds the PDF in the browser, saves it, confirms with a DS toast. */
-function usePdfDownload() {
+export function usePdfDownload() {
   const t = useTranslations("patients.pay.pdf")
   const rtl = useLocale() === "ar"
   const [busy, setBusy] = React.useState(false)
@@ -53,14 +53,14 @@ function usePdfDownload() {
   return { busy, run }
 }
 
-function useSar() {
+export function useSar() {
   const t = useTranslations("patients.pay")
   const fmt = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
   return (v: number, decimals = true) => t("sar", { amount: decimals ? fmt.format(v) : new Intl.NumberFormat("en-US").format(v) })
 }
 
 /** Label / value box (muted rows, design `kv`). */
-function KV({ rows, className }: { rows: [string, React.ReactNode][]; className?: string }) {
+export function KV({ rows, className }: { rows: [string, React.ReactNode][]; className?: string }) {
   return (
     <dl className={cn("overflow-hidden rounded-lg bg-muted", className)}>
       {rows.map(([k, v]) => (

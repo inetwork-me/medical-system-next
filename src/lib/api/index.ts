@@ -74,6 +74,8 @@ export type { ApiFileCategory, ApiFileGroup, ApiPatientFileRow, ApiPatientFiles 
 export { API_DURATIONS, API_FREQUENCIES, getPatientMedical, prescribeMedicine, searchMedicines } from "./patient-medical.ts"
 export type { ApiDiagnosisStatus, ApiFrequency, ApiMedicalAllergy, ApiMedicalDiagnosis, ApiMedicalVitals, ApiMedication, ApiMedicine, ApiPatientMedical, ApiPrescribeBody } from "./patient-medical.ts"
 
+export { getPatientBilling, getPatientReceipt } from "./patient-billing.ts"
+export type { ApiPatientBilling, ApiPatientCollect, ApiPatientInvoiceRow, ApiPatientInvoiceStatus, ApiPatientReceipt } from "./patient-billing.ts"
 export { PATIENT_VISIT_STATUSES, listPatientVisits } from "./patient-visits.ts"
 export type { ApiPatientVisitCounts, ApiPatientVisitRow, ApiPatientVisitStatus, ApiPatientVisits, ApiPatientVisitsQuery } from "./patient-visits.ts"
 

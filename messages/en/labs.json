@@ -40,7 +40,12 @@
     "toast": "Sample rejected",
     "toastBoth": "New sample requested · {doctor} told",
     "toastNew": "New sample requested",
-    "toastTold": "{doctor} told"
+    "toastTold": "{doctor} told",
+    "theDoctor": "the doctor",
+    "failed": "The sample wasn't rejected",
+    "failedText": "Nothing was saved. Try again.",
+    "notRejectable": "This sample can't be rejected any more.",
+    "notReached": "{doctor} couldn't be reached by chat"
   },
   "step": {
     "ordered": "Ordered",
@@ -182,7 +187,10 @@
       "empty": "Nobody is waiting",
       "emptyText": "New orders join the queue when the patient arrives.",
       "called": "{name} called",
-      "calledText": "Ticket {ticket} · collection room {room}"
+      "calledText": "Ticket {ticket} · collection room {room}",
+      "nobodyToCall": "Nobody is left to call",
+      "callFailed": "The patient wasn't called",
+      "callFailedText": "Nothing was changed. Try again."
     },
     "tracker": {
       "title": "Samples today",
@@ -202,7 +210,8 @@
         "analyzer": "On analyzer",
         "resulted": "Resulted",
         "rejected": "Rejected"
-      }
+      },
+      "empty": "No samples collected today"
     },
     "rejected": {
       "title": "Rejected today",
@@ -217,7 +226,10 @@
     "guide": {
       "title": "Tube guide",
       "text": "Draw in this order"
-    }
+    },
+    "loading": "Loading samples",
+    "loadFailed": "Samples couldn't be loaded",
+    "loadFailedText": "Check your connection and try again."
   },
   "order": {
     "title": "{no} · {name}",
@@ -800,7 +812,12 @@
     "done": "Done · {n} received",
     "toast": "Samples received in lab",
     "toastStat": "{name}'s STAT sample goes to the analyzer first",
-    "toastText": "{n, plural, one {1 tube is} other {# tubes are}} ready for the analyzers"
+    "toastText": "{n, plural, one {1 tube is} other {# tubes are}} ready for the analyzers",
+    "scanFailed": "The scan didn't go through",
+    "scanFailedText": "{code} wasn't received. Scan it again.",
+    "receiveFailed": "The sample wasn't received",
+    "receiveFailedText": "Nothing was saved. Try again.",
+    "noLongerCheck": "This sample was already handled by someone else."
   },
   "flows": {
     "receive": {

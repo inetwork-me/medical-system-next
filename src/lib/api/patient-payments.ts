@@ -34,10 +34,6 @@ export type ApiPaymentKpis = {
   outstanding_count: number
   refunds: number
   refunds_count: number
-  /** Insurance invoices of the period. */
-  claims: number
-  /** The insurer's share of those not sent yet. */
-  claims_waiting: number
 }
 
 export type ApiPaymentsPage = {

@@ -127,6 +127,7 @@ function PaymentsBody() {
   const tryAgain = useTranslations("common.actions")("tryAgain")
   const tr = useTranslations("common.report")
   const tp = useTranslations("common.pagination")
+  const na = useTranslations("common.availability")("notAvailable")
 
   const time = (iso: string) => new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hour12: false, numberingSystem: "latn", timeZone: "Asia/Riyadh" }).format(new Date(iso))
   const when = (iso: string) => `${dates.dayMonth(iso)} · ${time(iso)}`
@@ -163,10 +164,10 @@ function PaymentsBody() {
       {phase === "ready" && kpis ? (
         <Kpis
           items={[
-            { icon: "wallet-money", label: collectedLabel, value: sar(kpis.collected) },
+            { icon: "wallet-money", label: collectedLabel, value: sar(kpis.collected), delta: na, tone: "neutral" },
             { icon: "clock", tile: "warning", label: t("kpi.outstanding"), value: sar(kpis.outstanding), delta: n(kpis.outstanding_count), tone: "warning", caption: t("kpi.outstandingCap") },
             { icon: "refresh", tile: "info", label: t("kpi.refunds"), value: sar(kpis.refunds), delta: n(kpis.refunds_count), tone: "neutral", caption: t("kpi.refundsCap") },
-            { icon: "shield-tick", label: t("kpi.claims"), value: n(kpis.claims), delta: sar(kpis.claims_waiting), tone: "info", caption: t("kpi.claimsCap") },
+            { icon: "shield-tick", label: t("kpi.claims"), value: na, delta: na, tone: "neutral", caption: t("kpi.claimsCap") },
           ]}
         />
       ) : phase === "loading" ? (

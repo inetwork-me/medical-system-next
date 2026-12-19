@@ -17,7 +17,6 @@ import {
   searchBillingPatients,
   searchBillingServices,
   type ApiNiDraft,
-  type ApiNiInsurer,
   type ApiNiPatient,
   type ApiNiPayerKey,
   type ApiNiPayers,
@@ -41,7 +40,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Strip } from "./claim-dialogs"
 import { INVOICES_HREF, invoiceHref } from "./href"
 import { Card, Note, Row } from "./new-invoice"
-import { addLine, clampQty, copayOf, previewOf, type CalcLine } from "./new-invoice-calc"
+import { addLine, clampQty, previewOf, type CalcLine } from "./new-invoice-calc"
 import { useMoney } from "./money"
 import { Latin, ltrRun } from "./parts"
 
@@ -51,28 +50,21 @@ const n2 = (n: number) => new Intl.NumberFormat("en-US", { minimumFractionDigits
 type Form = {
   patient: ApiNiPatient | null
   visitId: number | null
-  payer: ApiNiPayerKey
-  insurer: string | null
-  cls: string | null
-  policyNo: string
+  payer: Exclude<ApiNiPayerKey, "insurance">
   companyId: number | null
   lines: CalcLine[]
   note: string
 }
 
-const blank = (): Form => ({ patient: null, visitId: null, payer: "cash", insurer: null, cls: null, policyNo: "", companyId: null, lines: [], note: "" })
+const blank = (): Form => ({ patient: null, visitId: null, payer: "cash", companyId: null, lines: [], note: "" })
 
-type ErrorKey = "patient" | "insurer" | "policyNo" | "company" | "lines" | "visit" | "priced" | "unknown"
+type ErrorKey = "patient" | "company" | "lines" | "visit" | "priced" | "unknown"
 type Errors = Partial<Record<ErrorKey, string>>
 
 /** Issue needs a patient, the payer's details and at least one priced service; Save draft only needs the patient. */
 function validate(f: Form, priced: boolean): Errors {
   const e: Errors = {}
   if (!f.patient) e.patient = "patient"
-  if (f.payer === "insurance") {
-    if (!f.insurer || !f.cls) e.insurer = "insurer"
-    if (!f.policyNo.trim()) e.policyNo = "policyNo"
-  }
   if (f.payer === "company" && !f.companyId) e.company = "company"
   if (!f.lines.length) e.lines = "lines"
   else if (!priced) e.priced = "priced"
@@ -85,7 +77,6 @@ const toBody = (f: Form): NewInvoiceInput | null =>
         patient_id: f.patient.id,
         visit_id: f.visitId,
         payer: f.payer,
-        ...(f.payer === "insurance" && f.insurer && f.cls ? { insurer: f.insurer, class: f.cls, policy_no: f.policyNo.trim() } : {}),
         ...(f.payer === "company" && f.companyId ? { company_id: f.companyId } : {}),
         lines: f.lines.map((l) => ({ code: l.service.code, qty: l.qty })),
         note: f.note.trim() || null,
@@ -284,10 +275,8 @@ function FormCards({
   const te = useTranslations("billing.newInvoice.error")
   const locale = useLocale()
   const dates = useDates()
-  const insurer = payers.insurers.find((i) => i.key === f.insurer)
-  const rule = copayOf(insurer, f.cls)
-  const preview = previewOf({ lines: f.lines, payer: f.payer, insurer, cls: f.cls, vatRule: f.patient?.vat_rule })
-  const short = (i: ApiNiInsurer) => (locale === "ar" ? i.short_ar : i.short_en)
+  const tc = useTranslations("common.availability")
+  const preview = previewOf({ lines: f.lines, payer: f.payer, vatRule: f.patient?.vat_rule })
   const remove = (i: number) => {
     patch({ lines: f.lines.filter((_, j) => j !== i) })
     toast.info(t("removedToast"), { description: t("removedToastText") })
@@ -329,57 +318,28 @@ function FormCards({
               <Segmented
                 {...fp}
                 value={f.payer}
-                onValueChange={(v) => patch({ payer: v as ApiNiPayerKey })}
+                onValueChange={(v) => v !== "insurance" && patch({ payer: v })}
                 aria-label={t("payer")}
                 className="w-full *:flex-1"
-                options={(["insurance", "cash", "company"] as ApiNiPayerKey[]).map((p) => ({ value: p, label: t(`payerValue.${p}`) }))}
+                options={(["insurance", "cash", "company"] as ApiNiPayerKey[]).map((p) =>
+                  p === "insurance"
+                    ? {
+                        value: p,
+                        disabled: true,
+                        title: tc("notAvailable"),
+                        label: (
+                          <span className="flex flex-col items-center leading-tight">
+                            {t(`payerValue.${p}`)}
+                            <span className="text-[10px] font-normal text-muted-foreground">{tc("notAvailable")}</span>
+                          </span>
+                        ),
+                      }
+                    : { value: p, label: t(`payerValue.${p}`) }
+                )}
               />
             </div>
           )}
         </Field>
-        {f.payer === "insurance" && (
-          <>
-            <Row>
-              <Field label={t("insurer")} required error={errors.insurer ? te("insurer") : undefined}>
-                {(fp) => (
-                  <Select
-                    value={f.insurer && f.cls ? `${f.insurer}:${f.cls}` : undefined}
-                    onValueChange={(v) => {
-                      const [key, cls] = v.split(":")
-                      patch({ insurer: key, cls })
-                    }}
-                    disabled={locked}
-                  >
-                    <SelectTrigger {...fp} className="w-full">
-                      <SelectValue placeholder={t("insurerPick")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {payers.insurers.flatMap((i) =>
-                        i.classes.map((c) => (
-                          <SelectItem key={`${i.key}:${c}`} value={`${i.key}:${c}`}>
-                            {t("insurerValue", { name: named(i, locale), cls: ltrRun(c) })}
-                          </SelectItem>
-                        ))
-                      )}
-                    </SelectContent>
-                  </Select>
-                )}
-              </Field>
-              <Field label={t("policyNo")} required error={errors.policyNo ? te("policyNo") : undefined}>
-                <Input dir="ltr" value={f.policyNo} maxLength={40} disabled={locked} onChange={(e) => patch({ policyNo: e.target.value })} className="rtl:text-end" />
-              </Field>
-            </Row>
-            {insurer && rule && (
-              <Note>
-                <bdi>
-                  {rule.cap != null
-                    ? t("copayCapped", { pct: ltrRun(`${rule.pct}%`), cap: ltrRun(String(rule.cap)), insurer: short(insurer) })
-                    : t("copay", { pct: ltrRun(`${rule.pct}%`), insurer: short(insurer) })}
-                </bdi>
-              </Note>
-            )}
-          </>
-        )}
         {f.payer === "cash" && <Note>{t("cashNote")}</Note>}
         {f.payer === "company" && (
           <>
@@ -464,23 +424,20 @@ function FormCards({
 
 /* ------------------------------------------------------------------ summary */
 
-/** Subtotal, VAT, total, who pays the rest (insurer / company), what the patient pays (co-pay with the visit cap) and the ZATCA note. Live. */
+/** Subtotal, VAT, total, who pays the rest (insurer / company), what the patient pays and the ZATCA note. Live. */
 function Summary({ f, payers, className }: { f: Form; payers: ApiNiPayers | null; className?: string }) {
   const t = useTranslations("billing.newInvoice.summary")
   const tc = useTranslations("common.availability")
   const locale = useLocale()
   const money = useMoney()
-  const insurer = payers?.insurers.find((i) => i.key === f.insurer)
-  const p = previewOf({ lines: f.lines, payer: f.payer, insurer, cls: f.cls, vatRule: f.patient?.vat_rule })
+  const p = previewOf({ lines: f.lines, payer: f.payer, vatRule: f.patient?.vat_rule })
   const company = f.payer === "company" ? payers?.companies.find((c) => c.id === f.companyId) : undefined
-  const insured = f.payer === "insurance" && insurer
   const rows: [string, string][] = [
     [t("subtotal"), money(p.subtotal)],
     [t("vat", { rate: ltrRun(`${Math.round(p.rate * 100)}%`) }), money(p.vat)],
     [t("total"), money(p.total)],
-    ...(insured ? ([[t("insurerPays", { insurer: locale === "ar" ? insurer.short_ar : insurer.short_en }), money(p.insurerShare)]] as [string, string][]) : []),
     ...(company ? ([[t("companyPays", { company: named(company, locale) }), money(p.total)]] as [string, string][]) : []),
-    [insured ? (p.capped ? t("patientCap") : t("patientPct", { pct: ltrRun(`${p.pct}%`) })) : t("patient"), money(p.patientShare)],
+    [t("patient"), money(p.patientShare)],
   ]
   return (
     <section data-flow="bl-ni-summary" className={cn("flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
@@ -518,7 +475,6 @@ export function NewInvoicePageLive() {
   const tn = useTranslations("shell.nav")
   const tt = useTranslations("shell.tabs.billing")
   const tc = useTranslations("common.availability")
-  const locale = useLocale()
   const router = useRouter()
   const canIssue = holdsPermission("billing.invoices.create")
   const allowed = canIssue || holdsPermission("billing.invoices.draft")
@@ -572,26 +528,15 @@ export function NewInvoicePageLive() {
     return () => ctl.abort()
   }, [allowed, tick, loadVisits])
 
-  /** Picking the patient fills who pays, the insurer, class, policy no. and the VAT rule from the file, then picks the latest open visit. */
+  /** Picking the patient starts a cash invoice (the Insurance payer is off until BIL-06) and picks the latest open visit. */
   const pick = (p: ApiNiPatient) => {
-    const insured = p.file.payer === "insurance" && p.file.insurer
     setServer({ errors: {} })
-    setF((x) => ({
-      ...x,
-      patient: p,
-      visitId: null,
-      payer: insured ? "insurance" : "cash",
-      insurer: insured ? p.file.insurer : null,
-      cls: insured ? p.file.class : null,
-      policyNo: insured ? (p.file.policy_no ?? "") : "",
-      companyId: null,
-    }))
+    setF((x) => ({ ...x, patient: p, visitId: null, payer: "cash", companyId: null }))
     loadVisits(p.id, null, true)
   }
 
   const payers = loaded.state === "ready" ? loaded.payers : null
-  const insurer = payers?.insurers.find((i) => i.key === f.insurer)
-  const preview = previewOf({ lines: f.lines, payer: f.payer, insurer, cls: f.cls, vatRule: f.patient?.vat_rule })
+  const preview = previewOf({ lines: f.lines, payer: f.payer, vatRule: f.patient?.vat_rule })
   const priced = preview.lines.every((l) => l.price != null)
   const errors: Errors = tried ? { ...validate(f, priced), ...server.errors } : server.errors
   const shown = Object.keys(errors).length > 0
@@ -630,14 +575,11 @@ export function NewInvoicePageLive() {
     issueBillingInvoice(body).then(
       (res) => {
         const inv = res.data
-        const who = insurer ? (locale === "ar" ? insurer.short_ar : insurer.short_en) : ""
-        const claim = inv.claim ? (inv.claim.status === "needsPreauth" ? t("issuedPreauthLive", { insurer: who }) : t("issuedClaimLive", { insurer: who })) : null
         // ZATCA is not connected: the invoice is saved as pending, so this is a notice, never "reported".
         toast.warning(t("issuedToast"), {
           description: (
             <bdi>
               {t("issuedPendingText", { no: ltrRun(inv.no) })}
-              {claim ? ` · ${claim}` : ""}
               {` · ${tc("thirdParty")}`}
             </bdi>
           ),
@@ -656,9 +598,7 @@ export function NewInvoicePageLive() {
               ...(e.reason === "not_priced" ? { priced: "priced" } : {}),
               ...(e.reason === "unknown_service" ? { unknown: "unknown" } : {}),
               ...(fe.patient_id ? { patient: "patient" } : {}),
-              ...(fe.policy_no ? { policyNo: "policyNo" } : {}),
               ...(fe.company_id ? { company: "company" } : {}),
-              ...(fe.insurer || fe.class ? { insurer: "insurer" } : {}),
               ...(fe.lines ? { lines: "lines" } : {}),
             },
             code: at >= 0 ? f.lines[at]?.service.code : undefined,
@@ -751,9 +691,6 @@ function fromDraft(d: ApiNiDraft): Form {
     patient: d.patient,
     visitId: d.visit?.id ?? null,
     payer: d.payer,
-    insurer: d.insurer,
-    cls: d.class,
-    policyNo: d.policy_no ?? "",
     companyId: d.company_id,
     lines: d.lines.map((l) => ({ service: l.service, qty: l.qty })),
     note: d.note,

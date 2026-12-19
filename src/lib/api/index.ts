@@ -124,7 +124,7 @@ export type { ApiMailAccounts, ApiMailConnection, ApiMailGrant, ApiMailLevel, Ap
 export { getBillingInvoice, listBillingTerminals, recordBillingPayment } from "./billing-invoice.ts"
 export type { ApiClaimStatus, ApiInvoice, ApiInvoiceCredit, ApiInvoiceEvent, ApiInvoiceLine, ApiInvoicePayment, ApiInvoiceStatus, ApiInvoiceTotals, ApiPayMethod, ApiTerminal, ApiZatcaStatus, RecordPaymentInput } from "./billing-invoice.ts"
 export { getBillingPayers, getInvoiceDraft, issueBillingInvoice, listOpenVisits, saveInvoiceDraftLive, searchBillingPatients, searchBillingServices } from "./billing-new-invoice.ts"
-export type { ApiIssuedInvoice, ApiNiCompany, ApiNiDraft, ApiNiInsurer, ApiNiLine, ApiNiPatient, ApiNiPayerKey, ApiNiPayers, ApiNiService, ApiNiVatRule, ApiNiVisit, NewInvoiceInput, SaveDraftInput } from "./billing-new-invoice.ts"
+export type { ApiIssuedInvoice, ApiNiCompany, ApiNiDraft, ApiNiLine, ApiNiPatient, ApiNiPayerKey, ApiNiPayers, ApiNiService, ApiNiVatRule, ApiNiVisit, NewInvoiceInput, SaveDraftInput } from "./billing-new-invoice.ts"
 export { getBillingStatement, recordBillingStatementExport } from "./billing-statement.ts"
 export type { ApiStatement, ApiStatementFilter, ApiStatementInsurer, ApiStatementKind, ApiStatementRow, ApiStatementWhat } from "./billing-statement.ts"
 export { decideBillingRefund, getBillingCreditNote, getBillingRefundLimit, issueBillingCreditNote } from "./billing-credit-note.ts"

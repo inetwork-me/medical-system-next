@@ -11,8 +11,6 @@ export type ApiNiPatient = {
   name_en: string
   name_ar: string
   vat_rule: ApiNiVatRule
-  /** Who pays according to the patient's file (insurance only while the policy is valid). */
-  file: { payer: "insurance" | "cash"; insurer: string | null; class: string | null; policy_no: string | null }
 }
 
 export type ApiNiVisit = {
@@ -31,28 +29,16 @@ export type ApiNiService = {
   prices: Record<string, number>
 }
 
-export type ApiNiInsurer = {
-  key: string
-  name_en: string
-  name_ar: string
-  short_en: string
-  short_ar: string
-  classes: string[]
-  copay: { pct: number; cap: number | null; cap_classes: string[] }
-}
-
 export type ApiNiCompany = { id: number; name_en: string; name_ar: string }
-export type ApiNiPayers = { insurers: ApiNiInsurer[]; companies: ApiNiCompany[] }
+/** The Insurance payer is off until the insurers page (BIL-06): the API serves the company accounts only. */
+export type ApiNiPayers = { companies: ApiNiCompany[] }
 
 export type ApiNiLine = { code: string; qty: number }
 
 export type ApiNiDraft = {
   patient: ApiNiPatient
   visit: ApiNiVisit | null
-  payer: ApiNiPayerKey
-  insurer: string | null
-  class: string | null
-  policy_no: string | null
+  payer: "cash" | "company"
   company_id: number | null
   lines: { service: ApiNiService; qty: number }[]
   note: string
@@ -62,10 +48,7 @@ export type ApiNiDraft = {
 export type NewInvoiceInput = {
   patient_id: number
   visit_id: number | null
-  payer: ApiNiPayerKey
-  insurer?: string
-  class?: string
-  policy_no?: string
+  payer: "cash" | "company"
   company_id?: number
   lines: ApiNiLine[]
   note: string | null
@@ -79,7 +62,6 @@ export type ApiIssuedInvoice = {
   status: "unpaid" | "part" | "paid" | "refunded"
   totals: { subtotal: number; vat: number; total: number; insurer_share: number; patient_share: number }
   zatca: { status: "pending" | "reported" | "cleared" | "failed"; type: string; uuid: string }
-  claim: { no: string; status: "ready" | "needsPreauth"; amount: number } | null
 }
 
 export const searchBillingPatients = (q: string, signal?: AbortSignal) => api.get<{ data: ApiNiPatient[] }>("/api/billing/lookups/patients", { query: { q }, signal })

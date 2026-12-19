@@ -14,6 +14,7 @@ import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
 import { PageTitle } from "@/components/shell/page-title"
+import { useAuthMode } from "@/components/shell/session"
 import { PageContainer, PageHeader } from "@/components/shell/page"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -22,6 +23,7 @@ import { REQUESTS_HREF } from "./href"
 import { patientOf } from "./lookup"
 import { Latin, Strip, useB } from "./parts"
 import { ReleaseDialog } from "./req-dialogs"
+import { LiveRequestPage } from "./live-request-page"
 import { useDueText } from "./requests"
 import { recCan } from "./roles"
 import { canInclude, canRelease, consentBy, copyPages, currentStep, dueIn, dueSoon, isOpenRequest, requestStatus } from "./rules"
@@ -62,7 +64,7 @@ function useRequestPdf() {
   }
 }
 
-function Card({ id, title, subtitle, children, className, flow }: { id: string; title: string; subtitle?: React.ReactNode; children: React.ReactNode; className?: string; flow?: string }) {
+export function Card({ id, title, subtitle, children, className, flow }: { id: string; title: string; subtitle?: React.ReactNode; children: React.ReactNode; className?: string; flow?: string }) {
   return (
     <section aria-labelledby={id} data-flow={flow} className={cn("flex flex-col gap-4 rounded-xl border bg-card p-5 md:p-6", className)}>
       <header className="flex flex-col gap-1">
@@ -325,7 +327,7 @@ export function RequestSide({ r }: { r: RecordsRequest }) {
  * Lina Haddad"; Download PDF · Release records. Main: Progress, What goes in the copy, Papers; side: Request,
  * Activity (first on tablet and mobile). Mobile: Back · "Request" · ⋯, the two actions above the cards.
  */
-export function RequestPage() {
+function MockRequestPage() {
   const t = useTranslations("records.request")
   const tn = useTranslations("shell.nav")
   const tt = useTranslations("shell.tabs.records")
@@ -425,4 +427,9 @@ export function RequestPage() {
       {releasing && <ReleaseDialog requestNo={r.no} onOpenChange={setReleasing} />}
     </>
   )
+}
+
+/** The request page: the API when signed in to a server, the sample otherwise. */
+export function RequestPage() {
+  return useAuthMode() === "api" ? <LiveRequestPage /> : <MockRequestPage />
 }

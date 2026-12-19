@@ -42,7 +42,7 @@ import { INVOICE_TONE, Sar, Table, TRow } from "./tabs"
  * with Collect, the invoice table, and the Collect, Payment received, Receipt and Statement dialogs. One request fills the tiles and
  * the page of invoices (GET /api/patients/{id}/billing); a payment is the Billing route and refreshes the tab. What waits for an
  * outside service stays on the screen, switched off and labelled (D49): the receipt SMS. No receipt number is made up: until the
- * server numbers receipts (D9) the screen says "Not available yet". The list shows the first page only: the screen has no pager.
+ * server numbers receipts (D9) the screen says "Not available yet". The screen has no pager: it shows the newest 500 invoices (D164).
  */
 
 const PCOLS = "grid-cols-[7.5rem_minmax(0,1fr)_5.25rem_6rem_5.5rem_2rem]"
@@ -212,7 +212,6 @@ export function LivePaymentsTab() {
                 </li>
               ))}
             </ul>
-            {total > rows.length && <p className="text-xs text-muted-foreground">{tl("firstOnly", { shown: rows.length, total })}</p>}
           </>
         )}
       </PCard>

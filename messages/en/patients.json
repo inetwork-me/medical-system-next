@@ -453,7 +453,6 @@
         "receiptFailed": "Couldn't load the receipt.",
         "statementFailed": "Couldn't load the statement.",
         "statementEmpty": "No invoices in this branch yet, so the statement is empty.",
-        "firstOnly": "Showing the first {shown} of {total} invoices. A pager is coming.",
         "vat": "VAT",
         "vatLine": "VAT {vat} · {city}",
         "linePayment": "Payment",

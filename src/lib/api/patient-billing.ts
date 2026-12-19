@@ -55,8 +55,11 @@ export type ApiPatientReceipt = {
   patient: { id: number; mrn: string; name_en: string; name_ar: string }
 }
 
+/** The screen has no pager: it asks for the newest invoices up to the server's cap in one response (D164). */
+export const PATIENT_INVOICES_CAP = 500
+
 export const getPatientBilling = (patient: string, page: number, signal?: AbortSignal) =>
-  api.get<ApiPatientBilling>(`/api/patients/${encodeURIComponent(patient)}/billing`, { query: { page }, signal })
+  api.get<ApiPatientBilling>(`/api/patients/${encodeURIComponent(patient)}/billing`, { query: { page, per_page: PATIENT_INVOICES_CAP }, signal })
 
 export const getPatientReceipt = (patient: string, invoiceNo: string, signal?: AbortSignal) =>
   api.get<{ data: ApiPatientReceipt }>(`/api/patients/${encodeURIComponent(patient)}/billing/invoices/${encodeURIComponent(invoiceNo)}/receipt`, { signal })

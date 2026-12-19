@@ -453,7 +453,6 @@
         "receiptFailed": "تعذّر تحميل الإيصال.",
         "statementFailed": "تعذّر تحميل كشف الحساب.",
         "statementEmpty": "ما فيه فواتير في هالفرع للحين، فكشف الحساب فاضي.",
-        "firstOnly": "نعرض أول {shown} من {total} فاتورة. التنقل بين الصفحات جاي.",
         "vat": "الضريبة",
         "vatLine": "الرقم الضريبي {vat} · {city}",
         "linePayment": "دفعة",

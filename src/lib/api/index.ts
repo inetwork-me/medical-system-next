@@ -151,3 +151,5 @@ export { callNextPatient, getSamplesQueue, getSamplesRejected, getSamplesTracker
 export type { ApiCalled, ApiPageMeta, ApiQueue, ApiQueueOrder, ApiRejectedTube, ApiRejection, ApiRejections, ApiRejectReason, ApiScan, ApiScanProblem, ApiScanResult, ApiTracker, ApiTrackedTube, ApiTubeState, RejectTubeInput, SamplesQuery } from "./lab-samples.ts"
 export { exportDoctorReport, getDoctorReport } from "./doctor-report.ts"
 export type { ApiDoctorReport, ApiDoctorReportClinic, ApiDoctorReportRow } from "./doctor-report.ts"
+export { getReportsOverview, getReportsTabCounts } from "./reports.ts"
+export type { ApiReportArea, ApiReportAreaId, ApiReportFigure, ApiReportFigureKind, ApiReportMeasure, ApiReportSeries, ApiReportsOverview, ApiReportTabCounts } from "./reports.ts"

@@ -892,7 +892,8 @@
       "done": "Done this week",
       "doneText": "Signed and coded",
       "onTime": "On time",
-      "goal": "Goal {n}%"
+      "goal": "Goal {n}%",
+      "goalTbc": "Figure to be confirmed"
     },
     "col": {
       "patient": "Patient",

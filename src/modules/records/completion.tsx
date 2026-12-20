@@ -128,7 +128,7 @@ export function CompletionList() {
         <Tile icon="note-2" label={t("tiles.open")} value={String(c.open)} sub={t("tiles.doctors", { n: c.doctors })} />
         <Tile icon="timer-1" label={t("tiles.over")} value={String(c.over48)} sub={c.over48 ? t("tiles.remindToday") : t("tiles.noneOver")} tone={c.over48 ? "destructive" : undefined} />
         <Tile icon="tick-circle" label={t("tiles.done")} value={String(c.done)} sub={t("tiles.doneText")} />
-        <Tile icon="chart-2" label={t("tiles.onTime")} value={`${c.onTimePct}%`} sub={t("tiles.goal", { n: c.goalPct })} />
+        <Tile icon="chart-2" label={t("tiles.onTime")} value={`${c.onTimePct}%`} sub={`${t("tiles.goal", { n: c.goalPct })} · ${t("tiles.goalTbc")}`} />
       </div>
       {rows.length === 0 ? (
         <EmptyState icon="tick-circle" title={t("empty")} description={t("emptyText")} className="py-12" />

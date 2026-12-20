@@ -2,10 +2,7 @@
 
 import * as React from "react"
 
-import { dateFormatter } from "@/i18n/dates"
 import { Field } from "@/components/ds/field"
-import { Icon } from "@/components/ds/icon"
-import { DatePicker } from "@/components/ds/pickers"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { Segmented } from "@/components/ds/segmented"
 import { toast } from "@/components/ds/toast"
@@ -13,21 +10,17 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { BRANCHES, ME, MSG_NOW, MSG_TODAY, ORG_DOMAIN, POLICIES, ROLE_GROUPS, STAFF } from "./data"
+import { BRANCHES, ME, MSG_NOW, ORG_DOMAIN, POLICIES, ROLE_GROUPS, STAFF } from "./data"
 import { useAccessText } from "./access-text"
-import { BrandMark, ChoiceCard, ChoiceGroup, IconTile, KvRows, Note } from "./parts"
+import { BrandMark, ChoiceCard, ChoiceGroup, KvRows, Note } from "./parts"
 import { msgCan } from "./roles"
-import { membersOf } from "./rules"
 import { mailProvider, type Discovery } from "./services/mail"
 import {
   addPersonalMailbox,
   createSharedMailbox,
-  removeAccess,
-  saveAccess,
   saveConnection,
   setPolicies,
   useMailboxes,
-  useMemberships,
   useMsgRole,
   usePolicies,
 } from "./store"
@@ -523,141 +516,6 @@ export function NewSharedDialog({ onOpenChange }: { onOpenChange: (open: boolean
             ? t("newShared.noteBranch", { branch: b(br.name) })
             : t("newShared.noteNamed")}
       </Note>
-    </ResponsiveDialog>
-  )
-}
-
-/* ------------------------------------------------------------------ Edit access */
-
-const LEVEL_ICON = { read: "eye", reply: "message-text", sendAs: "send-2", manage: "security-user" } as const
-
-/**
- * Overlay · Edit access (Edit on a person; Add people opens it with a person picker): person + mailbox; radio cards Read
- * only / Reply / Send as / Manage with their one-line meaning; Until (ends on its own); "Tell {name} by email". → `access-saved`.
- */
-export function EditAccessDialog({ mailbox, staff, onOpenChange }: { mailbox: Mailbox; staff?: string; onOpenChange: (open: boolean) => void }) {
-  const { t, b, l, until, level: lvl, firstName } = useAccessText()
-  const memberships = useMemberships()
-  const current = staff ? memberships.find((m) => m.mailbox === mailbox.id && m.staff === staff) : undefined
-  const members = new Set(membersOf(mailbox.id, memberships).map((m) => m.staff))
-  const candidates = Object.values(STAFF).filter((s) => !members.has(s.key) && s.key !== "it")
-  const [person, setPerson] = React.useState(staff ?? "")
-  const [level, setLevel] = React.useState<AccessLevel>(current?.level ?? "read")
-  const [date, setDate] = React.useState<Date | undefined>(current?.until ? new Date(`${current.until}T12:00`) : undefined)
-  const [tell, setTell] = React.useState(true)
-  const [tried, setTried] = React.useState(false)
-  const iso = date ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}` : undefined
-  const errors = {
-    person: !person ? t("editAccess.errors.person") : undefined,
-    until: iso && iso <= MSG_TODAY ? t("editAccess.errors.until") : undefined,
-  }
-  const invalid = Object.values(errors).some(Boolean)
-  const p = person ? STAFF[person] : undefined
-  const shortName = mailbox.kind === "shared" ? b({ en: mailbox.short, ar: mailbox.name.ar }) : l(mailbox.short)
-
-  // A mailbox always keeps one person who can manage it.
-  const lastManager = current?.level === "manage" && membersOf(mailbox.id, memberships).filter((m) => m.level === "manage").length === 1
-  const remove = () => {
-    if (!current || !p || lastManager) return
-    const en = p.name.en.replace(/^(Dr\.|Nurse)\s+/, "").split(" ")[0]
-    const ar = p.name.ar.replace(/^(د\.|الممرضة)\s+/, "").split(" ")[0]
-    removeAccess(mailbox.id, p.key, { en: `You removed ${en}'s access`, ar: `شلت صلاحية ${ar}` })
-    toast.success(t("toasts.removed"), { description: t("toasts.removedText", { name: firstName(p.key) }) })
-    onOpenChange(false)
-  }
-
-  const save = () => {
-    setTried(true)
-    if (invalid || !p) return
-    const changed = !current || current.level !== level || current.until !== iso
-    const row: Membership = {
-      mailbox: mailbox.id,
-      staff: p.key,
-      level,
-      via: current && !changed ? current.via : current?.via.kind === "person" ? current.via : { kind: "person", by: ME },
-      ...(iso ? { until: iso } : {}),
-    }
-    const name = firstName(p.key)
-    const en = { name: p.name.en.replace(/^(Dr\.|Nurse)\s+/, "").split(" ")[0], level: { read: "read only", reply: "reply", sendAs: "send as", manage: "manage" }[level] }
-    const ar = { name: p.name.ar.replace(/^(د\.|الممرضة)\s+/, "").split(" ")[0], level: { read: "قراءة بس", reply: "رد", sendAs: "إرسال باسمه", manage: "إدارة" }[level] }
-    const enDate = iso ? dateFormatter("en").dayMonth(iso) : ""
-    const arDate = iso ? dateFormatter("ar").dayMonth(iso) : ""
-    saveAccess(row, iso ? { en: `You gave ${en.name} ${en.level} until ${enDate}`, ar: `أعطيت ${ar.name} ${ar.level} لين ${arDate}` } : { en: `You gave ${en.name} ${en.level}`, ar: `أعطيت ${ar.name} ${ar.level}` })
-    toast.success(t("toasts.accessSaved"), {
-      description: iso ? t("toasts.accessSavedUntil", { name, level: lvl(level), date: until(iso) }) : t("toasts.accessSavedText", { name, level: lvl(level) }),
-    })
-    onOpenChange(false)
-  }
-
-  return (
-    <ResponsiveDialog
-      open
-      onOpenChange={onOpenChange}
-      title={staff ? t("editAccess.title") : t("editAccess.addTitle")}
-      description={l(mailbox.address)}
-      icon="security-user"
-      width="sm:max-w-140"
-      secondary={
-        <Button variant="outline" onClick={() => onOpenChange(false)}>
-          {t("actions.cancel")}
-        </Button>
-      }
-      primary={<Button onClick={save}>{t("actions.save")}</Button>}
-    >
-      {tried && invalid && <Note tone="destructive">{t("editAccess.errors.strip")}</Note>}
-      {staff && p ? (
-        <KvRows
-          boxed
-          rows={[
-            [t("editAccess.person"), `${b(p.name).replace(/^(Nurse|الممرضة)\s+/, "")} · ${b(p.title).toLowerCase()}`],
-            [t("editAccess.mailbox"), l(mailbox.address)],
-          ]}
-        />
-      ) : (
-        <>
-          <Field label={t("editAccess.person")} required error={tried ? errors.person : undefined}>
-            {(c) => (
-              <Select value={person} onValueChange={setPerson}>
-                <SelectTrigger {...c} className="w-full">
-                  <SelectValue placeholder={t("editAccess.pickPerson")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {candidates.map((s) => (
-                    <SelectItem key={s.key} value={s.key}>
-                      {b(s.name)} · {b(s.title)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </Field>
-          <KvRows boxed rows={[[t("editAccess.mailbox"), l(mailbox.address)]]} />
-        </>
-      )}
-      <ChoiceGroup value={level} onValueChange={(v) => setLevel(v as AccessLevel)} aria-label={t("mailbox.colAccess")}>
-        {ACCESS_ORDER.map((x) => (
-          <ChoiceCard
-            key={x}
-            value={x}
-            lead={<IconTile icon={LEVEL_ICON[x]} className="bg-muted group-data-[state=checked]/choice:bg-card" />}
-            title={t(`access.${x}`)}
-            sub={x === "reply" ? t("accessMeaning.reply", { mailbox: shortName }) : t(`accessMeaning.${x}`)}
-          />
-        ))}
-      </ChoiceGroup>
-      <Field label={t("editAccess.until")} helper={t("editAccess.untilHint")} error={tried ? errors.until : undefined}>
-        {(c) => <DatePicker {...c} value={date} onChange={setDate} placeholder={t("editAccess.untilPlaceholder")} />}
-      </Field>
-      <CheckRow label={p ? t("editAccess.tell", { name: firstName(p.key) }) : t("editAccess.tellAnyone")} checked={tell} onChange={setTell} />
-      {current && p && (
-        <div className="flex flex-col gap-1.5 border-t pt-3">
-          <Button variant="outline" className="w-fit text-destructive hover:text-destructive" onClick={remove} disabled={lastManager}>
-            <Icon name="trash" size={18} />
-            {t("editAccess.remove")}
-          </Button>
-          {lastManager && <p className="text-xs text-muted-foreground">{t("editAccess.lastManager")}</p>}
-        </div>
-      )}
     </ResponsiveDialog>
   )
 }

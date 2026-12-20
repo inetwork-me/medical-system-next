@@ -16,7 +16,7 @@ import { useAccessText } from "./access-text"
 import { LiveNewSharedDialog, LivePersonalDialog } from "./accounts-live-dialogs"
 import { useAccountsData, type AccountsData } from "./accounts-live-data"
 import { MessagesFrame } from "./frame"
-import { templatesHref } from "./href"
+import { mailboxHref, templatesHref } from "./href"
 import { GrantChip, IconTile, MsgCard, Note, SwitchRow } from "./parts"
 import { useMsgText } from "./parts"
 import type { Provider } from "./types"
@@ -25,7 +25,7 @@ import type { Provider } from "./types"
  * Messages > Mail accounts on the API (MSG-01), the system's own part. The connection cards show what is stored (status, domain,
  * mailbox count, last sync). Everything that would reach a mail provider (Connect, Sign in and allow, Sync now, the IMAP fields, the
  * mailbox in Microsoft 365) is not built: the control stays on the screen, switched off, with "Third-party service, not connected yet"
- * under it (D49). The Manage link waits for the mailbox access page (MSG-02) and says "Not available yet".
+ * under it (D49). Manage opens the mailbox access page (MSG-02).
  */
 
 type Dialog = null | { kind: "personal" } | { kind: "newShared" }
@@ -231,10 +231,8 @@ function useBoxText() {
 
 function SharedBoxes({ accounts, onNew }: { accounts: AccountsData; onNew: () => void }) {
   const t = useTranslations("messages")
-  const tc = useTranslations("common")
   const text = useBoxText()
   const boxes = accounts.data!.mailboxes
-  const off = tc("availability.notAvailable")
   return (
     <MsgCard
       title={t("accounts.shared")}
@@ -281,11 +279,9 @@ function SharedBoxes({ accounts, onNew }: { accounts: AccountsData; onNew: () =>
                       <GrantChip grant={m.grant} managed={m.managed} />
                     </td>
                     <td className="px-4 py-3 text-end">
-                      <Off label={off} className="items-end">
-                        <Button variant="outline" size="sm" disabled title={off}>
-                          {t("actions.manage")}
-                        </Button>
-                      </Off>
+                      <Button variant="outline" size="sm" asChild>
+                        <Link href={mailboxHref(String(m.id))}>{t("actions.manage")}</Link>
+                      </Button>
                     </td>
                   </tr>
                 ))}
@@ -294,13 +290,15 @@ function SharedBoxes({ accounts, onNew }: { accounts: AccountsData; onNew: () =>
           </div>
           <ul className="flex flex-col md:hidden">
             {boxes.map((m) => (
-              <li key={m.id} className="flex items-center gap-3 border-b py-3 last:border-b-0">
-                <IconTile icon="direct-inbox" size={36} />
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate text-sm font-medium text-foreground">{text.address(m)}</span>
-                  <span className="text-xs text-muted-foreground">{t("accounts.peopleLine", { purpose: text.purpose(m), n: m.people })}</span>
-                  <span className="text-xs text-muted-foreground">{off}</span>
-                </span>
+              <li key={m.id} className="border-b last:border-b-0">
+                <Link href={mailboxHref(String(m.id))} className="flex items-center gap-3 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                  <IconTile icon="direct-inbox" size={36} />
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="truncate text-sm font-medium text-foreground">{text.address(m)}</span>
+                    <span className="text-xs text-muted-foreground">{t("accounts.peopleLine", { purpose: text.purpose(m), n: m.people })}</span>
+                  </span>
+                  <Icon name="arrow-right-1" size={20} className="shrink-0 text-foreground rtl:-scale-x-100" />
+                </Link>
               </li>
             ))}
           </ul>

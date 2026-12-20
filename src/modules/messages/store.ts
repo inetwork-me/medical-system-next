@@ -325,24 +325,6 @@ export function createSharedMailbox(box: Mailbox, members: Membership[], rule: R
   )
 }
 
-/** Take one person's access away (role-rule members leave the rule for this mailbox only). */
-export function removeAccess(mailbox: string, staff: string, text: AuditEvent["text"]) {
-  commit((s) =>
-    withAudit(
-      { ...s, memberships: (s.memberships ?? MEMBERSHIPS).filter((m) => !(m.mailbox === mailbox && m.staff === staff)) },
-      { kind: "accessChanged", actor: ME, mailbox, text }
-    )
-  )
-}
-
-/** Add or change one person's access to a shared mailbox. */
-export function saveAccess(row: Membership, text: AuditEvent["text"]) {
-  commit((s) => {
-    const list = (s.memberships ?? MEMBERSHIPS).filter((m) => !(m.mailbox === row.mailbox && m.staff === row.staff))
-    return withAudit({ ...s, memberships: [...list, row] }, { kind: "accessChanged", actor: ME, mailbox: row.mailbox, text })
-  })
-}
-
 /* ------------------------------------------------------------------ staff chat (step 5) */
 
 /** A room's posts, oldest first (seed + this session). */

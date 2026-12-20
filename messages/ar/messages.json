@@ -231,7 +231,20 @@
     "notFoundText": "يمكن انشال، أو الرابط غلط.",
     "backToAccounts": "ارجع لحسابات البريد",
     "logFile": "access-log",
-    "logHead": "التاريخ,مين,التغيير"
+    "logHead": "التاريخ,مين,التغيير",
+    "line": {
+      "gaveYou": "أعطيت {name} {level}",
+      "gaveYouUntil": "أعطيت {name} {level} لين {date}",
+      "gaveBy": "{actor} أعطى {name} {level}",
+      "gaveByUntil": "{actor} أعطى {name} {level} لين {date}",
+      "removedYou": "شلت صلاحية {name}",
+      "removedBy": "{actor} شال صلاحية {name}",
+      "exportedYou": "صدّرت سجل الصلاحيات",
+      "exportedBy": "{actor} صدّر سجل الصلاحيات"
+    },
+    "loadFailed": "ما قدرنا نحمّل الصندوق",
+    "exportFailed": "ما قدرنا نصدّر السجل",
+    "shownOf": "يظهر {shown} من {total} شخص"
   },
   "connect": {
     "title": "اربط صندوق بريد",
@@ -335,7 +348,11 @@
     "errors": {
       "person": "اختر شخص",
       "until": "اختر تاريخ بعد اليوم",
-      "strip": "راجع الحقول اللي باللون الأحمر."
+      "strip": "راجع الحقول اللي باللون الأحمر.",
+      "self": "ما تقدر تغيّر صلاحيتك أنت. اطلب من مدير ثاني.",
+      "notInBranch": "هذا الشخص ما يشتغل في فرع هالصندوق.",
+      "failed": "ما قدرنا نحفظ. ما تغيّر شي. جرّب بعد شوي.",
+      "candidatesFailed": "ما قدرنا نحمّل الأشخاص"
     },
     "audit": "أعطيت {name} {level}",
     "auditUntil": "أعطيت {name} {level} لين {date}",

@@ -1246,6 +1246,8 @@
   "pay": {
     "kpi": {
       "collected": "المحصّل هالشهر",
+      "collected_week": "المحصّل في آخر 7 أيام",
+      "collected_today": "المحصّل اليوم",
       "collectedDelta": "+8.2%",
       "collectedCap": "عن الشهر اللي فات",
       "outstanding": "مبالغ معلّقة",

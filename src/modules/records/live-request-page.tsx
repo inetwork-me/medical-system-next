@@ -141,7 +141,7 @@ function Progress({ page, canWork, busy, onMark, onRelease, canRelease }: { page
   const cur = currentOf(page)
   const done = page.steps.length
   const due = useDueText()
-  const subtitle = page.status === "rejected" ? (page.rejected_reason ? t("rejectedLine", { why: page.rejected_reason }) : tl("rejectedNoReason")) : page.open ? t("progressText", { n: done, due: due(page).toLocaleLowerCase() }) : t("doneLine")
+  const subtitle = page.status === "rejected" ? (page.rejected_reason ? t("rejectedLine", { why: page.rejected_reason }) : tl("rejectedNoReason")) : page.open ? t("progressText", { n: done, due: due(page) }) : t("doneLine")
   return (
     <Card id="req-progress" flow="rc-req-progress" title={t("progress")} subtitle={subtitle}>
       <ol className="flex flex-col gap-3">

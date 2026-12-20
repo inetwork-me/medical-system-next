@@ -5,20 +5,22 @@ import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import { ApiError, REQUEST_FILTERS, listRecordsRequests, type ApiRequestCounts, type ApiRequestFilter, type ApiRequestList, type ApiRequestQuery, type ApiRequestRow } from "@/lib/api"
+import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
-import { Unavailable } from "@/components/auth/parts"
 import { Icon } from "@/components/ds/icon"
 import { Segmented } from "@/components/ds/segmented"
 import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { requestHref } from "./href"
+import { requestActions } from "./request-actions"
 import { FromChip, Latin, RequestStatusBadge, useB } from "./parts"
 
 /*
  * Records > Requests for records on the API (REC-11). The same screen as the sample list in requests.tsx: the server filters,
  * searches, counts and pages (6 a page). Search waits 150 ms after the last key. "Show more" reads the next server page and adds
- * it below. The page of one request (REC-12) is not built, so its open control is visible and switched off.
+ * it below. Open goes to the page of one request (REC-12).
  */
 
 const FILTERS_COMPACT: ApiRequestFilter[] = ["open", "week", "released"]
@@ -276,15 +278,15 @@ function ReleaseControl({ row, canRelease, onRelease }: { row: ApiRequestRow; ca
   )
 }
 
-/** The page of one request is REC-12's: Open is visible and switched off, with the label "Not available yet". */
-function OpenOff({ no }: { no: string }) {
+/** Open: the page of one request (REC-12). */
+function OpenLink({ no }: { no: string }) {
   const t = useTranslations("records.requests")
   return (
-    <Unavailable reason="notAvailable" align="start" className="items-end">
-      <Button size="sm" variant="outline" disabled aria-label={t("openLabel", { no })}>
+    <Button size="sm" variant="outline" asChild>
+      <Link href={requestHref(no)} aria-label={t("openLabel", { no })}>
         {t("open")}
-      </Button>
-    </Unavailable>
+      </Link>
+    </Button>
   )
 }
 
@@ -335,7 +337,11 @@ function LiveRequestsTable({ rows, onRelease, canRelease }: { rows: ApiRequestRo
               <td className={td}>
                 <RequestStatusBadge status={r.status} />
               </td>
-              <td className={cn(td, "text-end")}>{r.status === "ready" ? <ReleaseControl row={r} canRelease={canRelease} onRelease={onRelease} /> : <OpenOff no={r.number} />}</td>
+              <td className={cn(td, "text-end")}><div className="flex items-start justify-end gap-2">
+                  {requestActions(r.status, canRelease).release && <ReleaseControl row={r} canRelease={canRelease} onRelease={onRelease} />}
+                  <OpenLink no={r.number} />
+                </div>
+              </td>
             </tr>
           ))}
         </tbody>
@@ -347,7 +353,6 @@ function LiveRequestsTable({ rows, onRelease, canRelease }: { rows: ApiRequestRo
 function LiveRequestCards({ rows }: { rows: ApiRequestRow[] }) {
   const t = useTranslations("records.requests")
   const tf = useTranslations("records.from")
-  const ta = useTranslations("common.availability")
   const due = useDueText()
   const what = useWhat()
   const name = usePatientName()
@@ -355,7 +360,7 @@ function LiveRequestCards({ rows }: { rows: ApiRequestRow[] }) {
     <ul className="flex flex-col @4xl/reqs:hidden">
       {rows.map((r) => (
         <li key={r.number} className="border-b last:border-b-0">
-          <div className="flex items-center gap-2.5 py-3" aria-label={t("openLabel", { no: r.number })}>
+          <Link href={requestHref(r.number)} className="flex items-center gap-2.5 py-3" aria-label={t("openLabel", { no: r.number })}>
             <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center self-start rounded-lg bg-muted text-foreground">
               <Icon name="folder-open" size={20} />
             </span>
@@ -366,9 +371,8 @@ function LiveRequestCards({ rows }: { rows: ApiRequestRow[] }) {
                 <span className={cn(r.due_soon && "text-warning-soft-foreground")}>{r.open ? t("dueLine", { due: due(r).toLocaleLowerCase() }) : t("dueLine", { due: due(r) })}</span>
               </span>
               <RequestStatusBadge status={r.status} />
-              <span className="text-xs text-muted-foreground">{ta("notAvailable")}</span>
             </div>
-          </div>
+          </Link>
         </li>
       ))}
     </ul>

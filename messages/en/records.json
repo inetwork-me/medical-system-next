@@ -758,7 +758,65 @@
     "pdfToast": "PDF downloaded",
     "pdfToastText": "The download is logged",
     "pdfFailed": "Couldn't make the PDF",
-    "pdfFailedText": "Nothing was downloaded. Try again."
+    "pdfFailedText": "Nothing was downloaded. Try again.",
+    "live": {
+      "loadFailed": "Couldn't load this request",
+      "loadFailedText": "Check your connection and try again. Nothing was changed.",
+      "retry": "Try again",
+      "noAccess": "You can't open this request",
+      "noAccessText": "Your role doesn't include records requests.",
+      "received": "Received {date}",
+      "identityDone": "Checked {date} · {name}",
+      "consentDone": {
+        "patient": "The patient's consent recorded {date}",
+        "guardian": "The guardian's consent recorded {date}",
+        "court": "Court order on file {date}"
+      },
+      "preparedDone": "{n, plural, one {1 page} other {# pages}} · {name}",
+      "reviewDone": "{name} · nothing removed",
+      "releasedDone": "Released {date}",
+      "paperKind": {
+        "id": "ID",
+        "guardian": "Guardian's papers",
+        "letter": "Letter",
+        "court": "Court order",
+        "copy": "Prepared copy · watermarked",
+        "consent": "Consent"
+      },
+      "paperMeta": "{type} · {size}",
+      "pagesNone": "no records in this period",
+      "marking": "Saving…",
+      "markFailed": "Couldn't save this step",
+      "markFailedText": "Nothing was changed. Try again.",
+      "stepRefused": "This step can't be marked now",
+      "stepRefusedText": "The request changed. The page now shows what it looks like.",
+      "copyFailed": "Couldn't change the copy",
+      "copyFailedText": "Nothing was changed. Try again.",
+      "paperFailed": "Couldn't download the paper",
+      "paperFailedText": "Nothing was downloaded. Try again.",
+      "exportNotLogged": "The download wasn't logged",
+      "exportNotLoggedText": "The PDF was not made. Try again.",
+      "releaseNone": "Tick at least one part to release.",
+      "loggedByYou": "You logged this request. Someone else releases it.",
+      "rejectedNoReason": "Turned down",
+      "act": {
+        "received": "Received from {who}",
+        "identity": "Identity checked · {name}",
+        "consent": {
+          "patient": "The patient's consent recorded",
+          "guardian": "The guardian's consent recorded",
+          "court": "Court order recorded"
+        },
+        "prepared": "{n, plural, one {1 page} other {# pages}} prepared · {name}",
+        "review": "Reviewed by {name}",
+        "copy": "Copy changed · {n, plural, one {1 page} other {# pages}} · {name}",
+        "released": {
+          "link": "Released by secure link",
+          "printed": "Released, printed",
+          "email": "Released by encrypted email"
+        }
+      }
+    }
   },
   "newRequest": {
     "title": "New request for records",

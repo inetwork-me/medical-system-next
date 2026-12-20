@@ -758,7 +758,65 @@
     "pdfToast": "تحمّل الملف",
     "pdfToastText": "التحميل ينسجل",
     "pdfFailed": "ما قدرنا نسوي الملف",
-    "pdfFailedText": "ما تحمّل شي. جرّب مرة ثانية."
+    "pdfFailedText": "ما تحمّل شي. جرّب مرة ثانية.",
+    "live": {
+      "loadFailed": "ما قدرنا نحمّل هالطلب",
+      "loadFailedText": "تأكد من الاتصال وحاول مرة ثانية. ما تغيّر شي.",
+      "retry": "حاول مرة ثانية",
+      "noAccess": "ما تقدر تفتح هالطلب",
+      "noAccessText": "صلاحياتك ما تشمل طلبات السجلات.",
+      "received": "انستلم {date}",
+      "identityDone": "انتحقق منها {date} · {name}",
+      "consentDone": {
+        "patient": "انسجّلت موافقة المريض {date}",
+        "guardian": "انسجّلت موافقة ولي الأمر {date}",
+        "court": "أمر المحكمة موجود {date}"
+      },
+      "preparedDone": "{n, plural, one {صفحة} two {صفحتين} few {# صفحات} other {# صفحة}} · {name}",
+      "reviewDone": "{name} · ما انشال شي",
+      "releasedDone": "انسلّمت {date}",
+      "paperKind": {
+        "id": "الهوية",
+        "guardian": "أوراق ولي الأمر",
+        "letter": "خطاب",
+        "court": "أمر المحكمة",
+        "copy": "النسخة الجاهزة · فيها علامة مائية",
+        "consent": "الموافقة"
+      },
+      "paperMeta": "{type} · {size}",
+      "pagesNone": "ما فيه سجلات في هالفترة",
+      "marking": "جاري الحفظ…",
+      "markFailed": "ما قدرنا نحفظ هالخطوة",
+      "markFailedText": "ما تغيّر شي. حاول مرة ثانية.",
+      "stepRefused": "ما ينفع تعلّم هالخطوة الحين",
+      "stepRefusedText": "الطلب تغيّر. الصفحة تعرض حالته الحالية.",
+      "copyFailed": "ما قدرنا نغيّر النسخة",
+      "copyFailedText": "ما تغيّر شي. حاول مرة ثانية.",
+      "paperFailed": "ما قدرنا ننزّل الورقة",
+      "paperFailedText": "ما انحمّل شي. حاول مرة ثانية.",
+      "exportNotLogged": "التنزيل ما انسجّل",
+      "exportNotLoggedText": "ما انعمل الملف. حاول مرة ثانية.",
+      "releaseNone": "علّم جزء واحد على الأقل عشان تسلّم.",
+      "loggedByYou": "أنت سجّلت هالطلب. غيرك يسلّمه.",
+      "rejectedNoReason": "انرفض",
+      "act": {
+        "received": "استلمنا من {who}",
+        "identity": "انتحقق من الهوية · {name}",
+        "consent": {
+          "patient": "انسجّلت موافقة المريض",
+          "guardian": "انسجّلت موافقة ولي الأمر",
+          "court": "انسجّل أمر المحكمة"
+        },
+        "prepared": "تجهّزت {n, plural, one {صفحة} two {صفحتين} few {# صفحات} other {# صفحة}} · {name}",
+        "review": "راجعه {name}",
+        "copy": "تغيّرت النسخة · {n, plural, one {صفحة} two {صفحتين} few {# صفحات} other {# صفحة}} · {name}",
+        "released": {
+          "link": "انسلّمت برابط آمن",
+          "printed": "انسلّمت مطبوعة",
+          "email": "انسلّمت بإيميل مشفّر"
+        }
+      }
+    }
   },
   "newRequest": {
     "title": "طلب ملف جديد",

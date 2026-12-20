@@ -329,3 +329,24 @@ const priceQuery = (q: PriceListQuery) => ({ clinic_id: q.clinic ?? undefined, q
 export const listPriceList = (q: PriceListQuery, perPage: number, signal?: AbortSignal) =>
   api.get<ApiPriceList>("/api/clinics/services", { query: { ...priceQuery(q), per_page: perPage }, signal })
 export const exportPriceList = (q: PriceListQuery, locale: "en" | "ar") => api.blob("/api/clinics/services/export", { query: { ...priceQuery(q), locale } })
+
+/* ---- Clinics report (CLN-11): GET /api/clinics/report and /api/clinics/report/export ---- */
+
+/** One clinic of the report. A figure with no data is null; `revenue_k` is also null without a Reports grant (D16). */
+export type ApiClinicReportRow = {
+  id: number
+  name_en: string
+  name_ar: string
+  short_en: string
+  short_ar: string
+  status: ApiClinicStatus
+  visits: number
+  utilisation_pct: number | null
+  avg_wait_min: number | null
+  no_show_pct: number | null
+  revenue_k: number | null
+}
+export type ApiClinicReport = { data: ApiClinicReportRow[]; meta: { from: string; to: string; total: number; revenue: boolean } }
+
+export const getClinicReport = (signal?: AbortSignal) => api.get<ApiClinicReport>("/api/clinics/report", { signal })
+export const exportClinicReport = (locale: "en" | "ar") => api.blob("/api/clinics/report/export", { query: { locale } })

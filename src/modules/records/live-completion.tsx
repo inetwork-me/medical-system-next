@@ -220,7 +220,7 @@ export function LiveCompletionList({ data }: { data: LiveCompletion }) {
           tone={tiles && tiles.over_48 ? "destructive" : undefined}
         />
         <Tile icon="tick-circle" label={t("tiles.done")} value={tiles ? String(tiles.done_week) : "…"} sub={t("tiles.doneText")} />
-        <Tile icon="chart-2" label={t("tiles.onTime")} value={tiles ? (tiles.on_time_pct === null ? "—" : `${tiles.on_time_pct}%`) : "…"} sub={tiles ? t("tiles.goal", { n: tiles.goal_pct }) : ""} />
+        <Tile icon="chart-2" label={t("tiles.onTime")} value={tiles ? (tiles.on_time_pct === null ? "—" : `${tiles.on_time_pct}%`) : "…"} sub={tiles ? `${t("tiles.goal", { n: tiles.goal_pct })} · ${t("tiles.goalTbc")}` : ""} />
       </div>
 
       {data.failed ? (

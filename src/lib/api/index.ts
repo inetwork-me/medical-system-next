@@ -145,3 +145,5 @@ export { RX_DAYS, RX_DOSES, RX_FREQUENCIES, checkPrescription, getPrescription, 
 export type { ApiRx, ApiRxAllergyHit, ApiRxChecks, ApiRxDose, ApiRxFrequency, ApiRxInteraction, ApiRxItem, ApiRxLineInput, ApiRxMedicine, ApiRxOpen, ApiRxRestricted, ApiRxSaveBody, ApiRxSeverity, ApiRxStatus, ApiRxStatusAnswer } from "./records-prescription.ts"
 export { callNextPatient, getSamplesQueue, getSamplesRejected, getSamplesTracker, receiveSampleAnyway, rejectTube, scanSample } from "./lab-samples.ts"
 export type { ApiCalled, ApiPageMeta, ApiQueue, ApiQueueOrder, ApiRejectedTube, ApiRejection, ApiRejections, ApiRejectReason, ApiScan, ApiScanProblem, ApiScanResult, ApiTracker, ApiTrackedTube, ApiTubeState, RejectTubeInput, SamplesQuery } from "./lab-samples.ts"
+export { exportDoctorReport, getDoctorReport } from "./doctor-report.ts"
+export type { ApiDoctorReport, ApiDoctorReportClinic, ApiDoctorReportRow } from "./doctor-report.ts"

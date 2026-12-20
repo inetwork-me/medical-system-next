@@ -574,7 +574,22 @@
     "sentAgainReport": "Report sent again",
     "sentAgainToast": "Sent again",
     "sentToast": "Signed and sent",
-    "sentToastText": "To {to}"
+    "sentToastText": "To {to}",
+    "live": {
+      "loadFailed": "Couldn't load this document",
+      "loadFailedText": "Check your connection and try again. Nothing was changed.",
+      "retry": "Try again",
+      "noAccess": "You can't open this document",
+      "noAccessText": "Your role doesn't include this document.",
+      "exportNotLogged": "The download wasn't logged",
+      "exportNotLoggedText": "Nothing was downloaded. Try again.",
+      "signed": "Signed",
+      "signedText": "The document is signed. Sending it isn't connected yet.",
+      "alreadySigned": "This document was already signed.",
+      "pinNeeded": "Signing with a PIN isn't available yet.",
+      "signFailed": "Couldn't sign the document",
+      "signFailedText": "Nothing was changed. Try again."
+    }
   },
   "sickLeave": {
     "title": "Sick leave",

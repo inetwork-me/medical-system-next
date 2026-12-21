@@ -172,7 +172,7 @@ function OpenButton({ row, off }: { row: LibRow; off: boolean }) {
 function LibraryView(p: LibraryViewProps) {
   const t = useTranslations("reports.library")
   const tt = useTranslations("shell.tabs.reports")
-  const tc = useTranslations("common")
+  const tc = useTranslations("common.actions")
   const tu = useTranslations("common.availability")
   const { rows, filter, state } = p
   const label = (f: LibFilter) => t(`filter.${f}`, { n: p.counts[f] ?? "–" })

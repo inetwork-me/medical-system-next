@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl"
 import { Link } from "@/i18n/navigation"
 import { Icon } from "@/components/ds/icon"
 import { usePageTitle } from "@/components/shell/page-title"
+import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Button } from "@/components/ui/button"
 import { BuildingCard, ReportsFrame } from "./frame"
 import { FiltersBar } from "./filters"
@@ -16,6 +17,8 @@ import { ScheduleDialog } from "./schedule-dialog"
 import { LibraryList } from "./library-list"
 import { SchedulesList } from "./schedules"
 import { ReturnsList } from "./returns"
+import { useRepAccess } from "./access"
+import { OverviewProvider } from "./overview-source"
 import { repCan } from "./roles"
 import { useRepRole } from "./store"
 import { builderHref } from "./href"
@@ -29,7 +32,19 @@ import { builderHref } from "./href"
 function ExportButton({ content, primary }: { content: ExportContent; primary?: boolean }) {
   const t = useTranslations("reports.actions")
   const [open, setOpen] = React.useState(false)
-  if (!repCan(useRepRole(), "export")) return null
+  const access = useRepAccess()
+  if (!access.can("export")) return null
+  // The Overview's export dialog (REP-02) is not on the API yet: on the real session the button stays and is switched off.
+  if (access.live) {
+    return (
+      <UnavailableTip>
+        <Button variant={primary ? "default" : "outline"} disabled>
+          <Icon name="export" size={18} />
+          {t("export")}
+        </Button>
+      </UnavailableTip>
+    )
+  }
   return (
     <>
       <Button variant={primary ? "default" : "outline"} onClick={() => setOpen(true)}>
@@ -43,7 +58,19 @@ function ExportButton({ content, primary }: { content: ExportContent; primary?: 
 
 function NewReportButton() {
   const t = useTranslations("reports.actions")
-  if (!repCan(useRepRole(), "build")) return null
+  const access = useRepAccess()
+  if (!access.can("build")) return null
+  // The report builder (REP-04) is not on the API yet: on the real session the button stays and is switched off.
+  if (access.live) {
+    return (
+      <UnavailableTip>
+        <Button data-flow="rp-new-report" disabled>
+          <Icon name="add" size={18} />
+          {t("newReport")}
+        </Button>
+      </UnavailableTip>
+    )
+  }
   return (
     <Button asChild data-flow="rp-new-report">
       <Link href={builderHref()}>
@@ -92,19 +119,21 @@ export function OverviewTab() {
         </>
       }
     >
-      <OverviewKpis />
-      {/* Desktop: areas beside Your favourites + Coming up; tablet / mobile: areas, then Coming up, then favourites. */}
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:gap-6">
-        <AreaCards />
-        <div className="flex flex-col gap-4 xl:gap-6">
-          <div className="order-2 xl:order-1">
-            <Favourites />
-          </div>
-          <div className="order-1 xl:order-2">
-            <ComingUp />
+      <OverviewProvider>
+        <OverviewKpis />
+        {/* Desktop: areas beside Your favourites + Coming up; tablet / mobile: areas, then Coming up, then favourites. */}
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:gap-6">
+          <AreaCards />
+          <div className="flex flex-col gap-4 xl:gap-6">
+            <div className="order-2 xl:order-1">
+              <Favourites />
+            </div>
+            <div className="order-1 xl:order-2">
+              <ComingUp />
+            </div>
           </div>
         </div>
-      </div>
+      </OverviewProvider>
     </ReportsFrame>
   )
 }

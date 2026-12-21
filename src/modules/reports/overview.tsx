@@ -11,14 +11,17 @@ import { Icon, type IconName } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { StatCard } from "@/components/ds/stat-card"
 import { StatusBadge } from "@/components/ds/status-badge"
+import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { REP_TODAY, daysBetween } from "./data"
 import { CLINICAL_HREF, DOCTORS_HREF, FINANCE_HREF, LIBRARY_HREF, OPERATIONS_HREF, SCHEDULES_HREF, reportHref, returnHref } from "./href"
 import { MEASURES } from "./measures"
-import { AREAS, FAVOURITES, NEXT_SEND, OVERVIEW, RETURNS_DUE, type AreaId, type Figure } from "./overview-data"
+import { FAVOURITES, NEXT_SEND, RETURNS_DUE, type AreaId } from "./overview-data"
+import { useCompareMonth, useOverview, type OvFigure } from "./overview-source"
 import { useB, useChange, useNumbers } from "./parts"
-import { repTabs } from "./roles"
-import { useFavourites, useRepRole, useLibrary, useSubmitted } from "./store"
+import { useRepAccess } from "./access"
+import { useFavourites, useLibrary, useSubmitted } from "./store"
 import { useLastRun, useScheduleText } from "./library-list"
 
 const KPI = "max-md:gap-3 max-md:p-4 [&>div:nth-child(2)]:whitespace-nowrap max-md:[&>div:nth-child(2)]:text-xl"
@@ -28,7 +31,7 @@ const AREA_HREF: Record<AreaId, string> = { operations: OPERATIONS_HREF, finance
 export function useFigure() {
   const n = useNumbers()
   const t = useTranslations("reports.units")
-  return (f: Pick<Figure, "measure" | "now">, opts?: { unit?: boolean }) => {
+  return (f: { measure: OvFigure["measure"]; now: number }, opts?: { unit?: boolean }) => {
     const u = MEASURES[f.measure].unit
     if (u === "percent") return `${Number.isInteger(f.now) ? f.now : f.now.toFixed(1)}%`
     if (u === "sar") return n.money(f.now, opts)
@@ -40,40 +43,84 @@ export function useFigure() {
 
 /** The area tabs this role and branch can open (a card or KPI for a hidden area isn't shown). */
 function useAreaOn() {
-  const allowed = repTabs(useRepRole())
+  const allowed = useRepAccess().tabs
   return (a: AreaId) => allowed.includes(a) && isTabEnabled("reports", a)
+}
+
+/** A card that failed to load: what happened and a retry link (one request feeds every card, so one retry reloads them all). */
+function LoadFailed({ className }: { className?: string }) {
+  const t = useTranslations("reports.overview")
+  const tc = useTranslations("common.actions")
+  const { reload } = useOverview()
+  return (
+    <div role="alert" className={cn("flex flex-col items-start gap-2 rounded-xl border bg-card p-5", className)}>
+      <p className="text-sm font-medium text-foreground">{t("loadFailed")}</p>
+      <p className="text-xs text-muted-foreground">{t("loadFailedText")}</p>
+      <Button variant="link" size="sm" className="h-auto p-0" onClick={reload}>
+        {tc("tryAgain")}
+      </Button>
+    </div>
+  )
 }
 
 /** Overview KPIs: visits, revenue, no-show rate, claim rejections, each with its change vs last period. */
 export function OverviewKpis() {
   const t = useTranslations("reports.overview.kpi")
+  const tu = useTranslations("common.availability")
   const n = useNumbers()
   const fig = useFigure()
   const change = useChange()
   const on = useAreaOn()
-  const card = (f: Figure, label: string, icon: IconName, tile: "accent" | "success" | "warning" | "destructive", caption: string) => {
-    const c = change(f.measure, f.now, f.before, f.kind)
+  const o = useOverview()
+  const month = useCompareMonth(o.compareFrom)
+  if (o.state === "loading") {
     return (
-      <StatCard className={KPI} icon={icon} tile={tile} label={label} value={fig(f, { unit: true })} delta={<span dir="ltr">{c.text}</span>} deltaTone={c.tone} caption={caption} />
+      <div className="grid grid-cols-2 gap-4 xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none xl:gap-6" aria-busy="true">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-36 rounded-xl" />
+        ))}
+      </div>
     )
   }
+  if (o.state === "error") return <LoadFailed />
+  const card = (f: OvFigure | null, label: string, icon: IconName, tile: "accent" | "success" | "warning" | "destructive", caption: string | null) => {
+    if (!f) return null
+    // No source or no data yet: say so, never a zero.
+    if (f.now === null) return <StatCard className={KPI} icon={icon} tile={tile} label={label} value="—" caption={tu("notAvailable")} />
+    const c = f.before === null ? null : change(f.measure, f.now, f.before, f.kind)
+    return (
+      <StatCard
+        className={KPI}
+        icon={icon}
+        tile={tile}
+        label={label}
+        value={fig({ measure: f.measure, now: f.now }, { unit: true })}
+        delta={c && <span dir="ltr">{c.text}</span>}
+        deltaTone={c?.tone}
+        caption={caption ?? undefined}
+      />
+    )
+  }
+  const visitsCaption = o.live ? (month ? t("visitsCaptionMonth", { month }) : null) : t("visitsCaption")
   return (
     <div className="grid grid-cols-2 gap-4 xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none xl:gap-6">
-      {on("operations") && card(OVERVIEW.visits, t("visits"), "trend-up", "accent", t("visitsCaption"))}
-      {on("finance") && card(OVERVIEW.revenue, t("revenue"), "money-recive", "success", t("revenueCaption", { n: OVERVIEW.collectedPct }))}
-      {on("operations") && card(OVERVIEW.noShow, t("noShow"), "calendar-remove", "warning", t("noShowCaption", { n: n.count(OVERVIEW.missedVisits) }))}
-      {on("finance") && card(OVERVIEW.claimRejections, t("claims"), "danger", "destructive", n.money(OVERVIEW.rejectedAmount))}
+      {on("operations") && card(o.visits, t("visits"), "trend-up", "accent", visitsCaption)}
+      {on("finance") && card(o.revenue, t("revenue"), "money-recive", "success", o.collectedPct === null ? null : t("revenueCaption", { n: o.collectedPct }))}
+      {on("operations") && card(o.noShow, t("noShow"), "calendar-remove", "warning", o.missedVisits === null ? null : t("noShowCaption", { n: n.count(o.missedVisits) }))}
+      {on("finance") && card(o.claims, t("claims"), "danger", "destructive", o.rejectedAmount === null ? null : n.money(o.rejectedAmount))}
     </div>
   )
 }
 
-/** 10-day mini bars, today the dark one. */
-function MiniBars({ values, label }: { values: number[]; label: string }) {
-  const max = Math.max(...values)
+/** 10-day mini bars, today the dark one. A day with no data is the shortest bar; a card with no series says so. */
+function MiniBars({ values, label }: { values: (number | null)[] | null; label: string }) {
+  const tu = useTranslations("common.availability")
+  if (!values) return <p className="flex h-10 items-end text-xs text-muted-foreground">{tu("notAvailable")}</p>
+  const max = Math.max(1, ...values.map((v) => v ?? 0))
   return (
     <div role="img" aria-label={label} className="flex h-10 items-end gap-1">
       {values.map((v, i) => (
-        <span key={i} className={cn("flex-1 rounded-t-[3px]", i === values.length - 1 ? "bg-primary" : "bg-primary/25")} style={{ height: `${Math.max(14, (v / max) * 100)}%` }} />
+        <span key={i} className={cn("flex-1 rounded-t-[3px]", i === values.length - 1 ? "bg-primary" : "bg-primary/25")} style={{ height: `${Math.max(14, ((v ?? 0) / max) * 100)}%` }} />
       ))}
     </div>
   )
@@ -81,52 +128,79 @@ function MiniBars({ values, label }: { values: number[]; label: string }) {
 
 /**
  * Widget / Rep Areas: Operations, Finance, Clinical, Doctors — each with 2 headline figures + change badges (a bad
- * move shows amber here: something to watch, not an alarm) and a 10-day mini bar chart; the card opens its tab.
+ * move shows amber here: something to watch, not an alarm) and a 10-day mini bar chart; the card opens its tab. On the real
+ * session the four dashboards are not on the API yet, so the card is not a link and says so.
  */
 export function AreaCards() {
   const t = useTranslations("reports.overview")
   const tt = useTranslations("shell.tabs.reports")
+  const tu = useTranslations("common.availability")
   const fig = useFigure()
   const change = useChange()
   const on = useAreaOn()
-  const areas = AREAS.filter((a) => on(a.id))
+  const o = useOverview()
+  if (o.state === "loading") {
+    return (
+      <div className="grid gap-4 md:grid-cols-2 xl:gap-6" aria-busy="true">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-48 rounded-xl" />
+        ))}
+      </div>
+    )
+  }
+  if (o.state === "error") return <LoadFailed />
+  const areas = o.areas.filter((a) => on(a.id))
   if (!areas.length) return null
+  const CARD = "group flex flex-col gap-4 rounded-xl border bg-card p-5"
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:gap-6">
-      {areas.map((a) => (
-        <Link
-          key={a.id}
-          href={AREA_HREF[a.id]}
-          className="group flex flex-col gap-4 rounded-xl border bg-card p-5 outline-none transition-colors hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        >
-          <span className="flex items-center gap-3">
-            <span aria-hidden className="inline-flex size-9 items-center justify-center rounded-lg bg-accent text-primary">
-              <Icon name={a.icon} size={20} />
+      {areas.map((a) => {
+        const body = (
+          <>
+            <span className="flex items-center gap-3">
+              <span aria-hidden className="inline-flex size-9 items-center justify-center rounded-lg bg-accent text-primary">
+                <Icon name={a.icon} size={20} />
+              </span>
+              <span className="flex-1 text-lg font-semibold text-foreground">{tt(a.id)}</span>
+              {o.live ? <span className="text-xs text-muted-foreground">{tu("notAvailable")}</span> : <Icon name="arrow-right-1" size={20} className="text-muted-foreground group-hover:text-foreground" />}
             </span>
-            <span className="flex-1 text-lg font-semibold text-foreground">{tt(a.id)}</span>
-            <Icon name="arrow-right-1" size={20} className="text-muted-foreground group-hover:text-foreground" />
-          </span>
-          <span className="grid grid-cols-2 gap-3">
-            {a.figures.map((f) => {
-              const c = change(f.measure, f.now, f.before, f.kind, { unit: f.unit, bad: "warning" })
-              return (
-                <span key={f.measure} className="flex min-w-0 flex-col gap-1">
-                  <span className="truncate text-xs text-muted-foreground">{t(`figure.${f.measure}` as "figure.visits")}</span>
-                  <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                    <bdi dir="ltr" className="text-lg font-semibold whitespace-nowrap text-foreground tabular-nums">
-                      {fig(f)}
-                    </bdi>
-                    <StatusBadge tone={c.tone}>
-                      <span dir="ltr">{c.text}</span>
-                    </StatusBadge>
+            <span className="grid grid-cols-2 gap-3">
+              {a.figures.map((f) => {
+                const c = f.now === null || f.before === null ? null : change(f.measure, f.now, f.before, f.kind, { unit: f.unit, bad: "warning" })
+                return (
+                  <span key={f.measure} className="flex min-w-0 flex-col gap-1">
+                    <span className="truncate text-xs text-muted-foreground">{t(`figure.${f.measure}` as "figure.visits")}</span>
+                    {f.now === null ? (
+                      <span className="text-sm text-muted-foreground">{tu("notAvailable")}</span>
+                    ) : (
+                      <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                        <bdi dir="ltr" className="text-lg font-semibold whitespace-nowrap text-foreground tabular-nums">
+                          {fig({ measure: f.measure, now: f.now })}
+                        </bdi>
+                        {c && (
+                          <StatusBadge tone={c.tone}>
+                            <span dir="ltr">{c.text}</span>
+                          </StatusBadge>
+                        )}
+                      </span>
+                    )}
                   </span>
-                </span>
-              )
-            })}
-          </span>
-          <MiniBars values={a.days} label={t("bars", { area: tt(a.id) })} />
-        </Link>
-      ))}
+                )
+              })}
+            </span>
+            <MiniBars values={a.days} label={t("bars", { area: tt(a.id) })} />
+          </>
+        )
+        return o.live ? (
+          <div key={a.id} data-unavailable className={CARD}>
+            {body}
+          </div>
+        ) : (
+          <Link key={a.id} href={AREA_HREF[a.id]} className={cn(CARD, "outline-none transition-colors hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/50")}>
+            {body}
+          </Link>
+        )
+      })}
     </div>
   )
 }
@@ -163,6 +237,20 @@ function Row({ href, lead, title, sub }: { href: string; lead: React.ReactNode; 
   )
 }
 
+/** A row whose page is not on the API yet: shown, not a link, and says "Not available yet" (D49). */
+function OffRow({ lead, title }: { lead: React.ReactNode; title: React.ReactNode }) {
+  const tu = useTranslations("common.availability")
+  return (
+    <li data-unavailable className="flex items-center gap-3 border-b py-3 last:border-b-0">
+      {lead}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-sm text-foreground">{title}</span>
+        <span className="text-xs text-muted-foreground">{tu("notAvailable")}</span>
+      </span>
+    </li>
+  )
+}
+
 /** Widget / Rep Favourites: the starred reports (→ report page), Library link. */
 export function Favourites() {
   const t = useTranslations("reports.overview")
@@ -173,15 +261,19 @@ export function Favourites() {
   const sched = useScheduleText()
   const lastRun = useLastRun()
   const t2 = useTranslations("reports.library.when")
+  const live = useOverview().live
   // The design's four keep their drawn line; anything starred later shows its schedule, else when it last ran.
-  const rows = ids
-    .map((id) => {
-      const fav = FAVOURITES.find((f) => f.id === id)
-      if (fav) return fav
-      const r = library.find((x) => x.id === id)
-      return r && { id: r.id, name: r.name, area: r.area, when: { en: sched(r) ?? t2("ran", { when: lastRun(r.lastRun) }), ar: sched(r) ?? t2("ran", { when: lastRun(r.lastRun) }) } }
-    })
-    .filter((x): x is (typeof FAVOURITES)[number] => !!x)
+  // On the real session the saved reports are not on the API yet (REP-06), so there are none to list.
+  const rows = live
+    ? []
+    : ids
+        .map((id) => {
+          const fav = FAVOURITES.find((f) => f.id === id)
+          if (fav) return fav
+          const r = library.find((x) => x.id === id)
+          return r && { id: r.id, name: r.name, area: r.area, when: { en: sched(r) ?? t2("ran", { when: lastRun(r.lastRun) }), ar: sched(r) ?? t2("ran", { when: lastRun(r.lastRun) }) } }
+        })
+        .filter((x): x is (typeof FAVOURITES)[number] => !!x)
   const lib = isTabEnabled("reports", "library")
   return (
     <SideCard
@@ -189,11 +281,18 @@ export function Favourites() {
       title={t("favTitle")}
       text={t("favText")}
       end={
-        lib && (
+        lib &&
+        (live ? (
+          <UnavailableTip>
+            <Button variant="outline" size="sm" disabled>
+              {tt("library")}
+            </Button>
+          </UnavailableTip>
+        ) : (
           <Button variant="outline" size="sm" asChild>
             <Link href={LIBRARY_HREF}>{tt("library")}</Link>
           </Button>
-        )
+        ))
       }
     >
       {rows.length === 0 ? (
@@ -218,11 +317,13 @@ export function Favourites() {
 /** Widget / Rep Deadlines (Coming up): official returns by due date (→ Return) and the next scheduled send (→ Schedules). */
 export function ComingUp() {
   const t = useTranslations("reports.overview")
+  const tt = useTranslations("shell.tabs.reports")
   const b = useB()
   const dates = useDates()
   const locale = useLocale()
-  const role = useRepRole()
-  const returns = isTabEnabled("reports", "returns") && repTabs(role).includes("returns")
+  const access = useRepAccess()
+  const live = useOverview().live
+  const returns = isTabEnabled("reports", "returns") && access.tabs.includes("returns")
   const schedules = isTabEnabled("reports", "schedules")
   const tile = { destructive: "bg-destructive-soft text-destructive-soft-foreground", warning: "bg-warning-soft text-warning-soft-foreground", info: "bg-info-soft text-info-soft-foreground", muted: "bg-muted text-foreground" }
   const lead = (icon: IconName, tone: keyof typeof tile) => (
@@ -233,6 +334,17 @@ export function ComingUp() {
   const send = NEXT_SEND.at
   const weekday = new Intl.DateTimeFormat(locale === "ar" ? "ar" : "en-GB", { weekday: "long", timeZone: "UTC" }).format(new Date(`${send.slice(0, 10)}T12:00:00Z`))
   const submitted = useSubmitted()
+  // The official returns and the schedules are not on the API yet (REP-09, REP-10): their rows stay, switched off, with no sample figures.
+  if (live) {
+    return (
+      <SideCard id="rep-coming" title={t("comingTitle")} text={t("comingText")}>
+        <ul className="flex flex-col">
+          {returns && <OffRow lead={lead("calendar-2", "info")} title={tt("returns")} />}
+          {schedules && <OffRow lead={lead("send-2", "muted")} title={t("nextSend")} />}
+        </ul>
+      </SideCard>
+    )
+  }
   return (
     <SideCard id="rep-coming" title={t("comingTitle")} text={t("comingText")}>
       <ul className="flex flex-col">

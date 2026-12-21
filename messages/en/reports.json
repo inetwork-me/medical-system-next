@@ -68,6 +68,7 @@
     "kpi": {
       "visits": "Visits",
       "visitsCaption": "vs October so far",
+      "visitsCaptionMonth": "vs {month}",
       "revenue": "Revenue",
       "revenueCaption": "{n}% collected",
       "noShow": "No-show rate",
@@ -89,6 +90,8 @@
     "favText": "Reports you open most",
     "favEmpty": "No favourites yet",
     "favEmptyText": "Star a report in the library and it shows here.",
+    "loadFailed": "We couldn't load the overview",
+    "loadFailedText": "Check your connection and try again.",
     "comingTitle": "Coming up",
     "comingText": "Official returns and scheduled sends",
     "dueToday": "due today",

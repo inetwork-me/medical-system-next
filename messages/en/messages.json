@@ -231,7 +231,20 @@
     "notFoundText": "It may have been removed, or the link is wrong.",
     "backToAccounts": "Back to Mail accounts",
     "logFile": "access-log",
-    "logHead": "Date,Who,Change"
+    "logHead": "Date,Who,Change",
+    "line": {
+      "gaveYou": "You gave {name} {level}",
+      "gaveYouUntil": "You gave {name} {level} until {date}",
+      "gaveBy": "{actor} gave {name} {level}",
+      "gaveByUntil": "{actor} gave {name} {level} until {date}",
+      "removedYou": "You removed {name}'s access",
+      "removedBy": "{actor} removed {name}'s access",
+      "exportedYou": "You exported the access log",
+      "exportedBy": "{actor} exported the access log"
+    },
+    "loadFailed": "Couldn't load the mailbox",
+    "exportFailed": "Couldn't export the log",
+    "shownOf": "Showing {shown} of {total} people"
   },
   "connect": {
     "title": "Connect a mailbox",
@@ -335,7 +348,11 @@
     "errors": {
       "person": "Pick a person",
       "until": "Pick a date after today",
-      "strip": "Check the fields marked in red."
+      "strip": "Check the fields marked in red.",
+      "self": "You can't change your own access. Ask another manager.",
+      "notInBranch": "This person doesn't work in the branch of this mailbox.",
+      "failed": "Couldn't save. Nothing changed. Try again in a moment.",
+      "candidatesFailed": "Couldn't load the people"
     },
     "audit": "You gave {name} {level}",
     "auditUntil": "You gave {name} {level} until {date}",

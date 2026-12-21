@@ -33,12 +33,15 @@ export function ReportShell({
   filters,
   kpis,
   csv,
+  live,
   children,
 }: {
   report: ReportKey
   filters?: React.ReactNode
   kpis?: React.ReactNode
   csv: () => Csv
+  /** On the API: no demo file count on the tab, and Export (the export endpoint) only for who may export. */
+  live?: { exportAllowed: boolean; exporting: boolean; onExport: () => void }
   children: React.ReactNode
 }) {
   const t = useTranslations("patients.reports")
@@ -73,17 +76,19 @@ export function ReportShell({
         </Link>
       </Button>
       <PageHeader
-        tabs={<ModuleTabsNav module="patients" counts={{ list: total.toLocaleString("en-US") }} />}
+        tabs={live ? <ModuleTabsNav module="patients" /> : <ModuleTabsNav module="patients" counts={{ list: total.toLocaleString("en-US") }} />}
         actions={
           <>
             <Button variant="outline" onClick={() => window.print()}>
               <Icon name="printer" size={20} />
               {t("print")}
             </Button>
-            <Button onClick={exportCsv}>
-              <Icon name="export" size={20} />
-              {t("export")}
-            </Button>
+            {(!live || live.exportAllowed) && (
+              <Button onClick={live ? live.onExport : exportCsv} disabled={live?.exporting}>
+                <Icon name="export" size={20} />
+                {t("export")}
+              </Button>
+            )}
           </>
         }
       />

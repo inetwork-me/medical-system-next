@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ds/states"
 import { StatCard } from "@/components/ds/stat-card"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { doctorHref } from "@/modules/doctors/href"
 import { CLINICS, type ReportFilters } from "./data"
 import { BarList, ColumnChart, InlineBar } from "./charts"
@@ -33,6 +34,8 @@ import {
   lastWorkingDays,
 } from "./dashboards-data"
 import { reportHref } from "./href"
+import { chartScale } from "./operations-range"
+import { useOperations, type OperationsData } from "./operations-source"
 import { toneOf } from "./measures"
 import { Latin, useB, useChange, useNumbers, usePeriodText } from "./parts"
 import { useFilters } from "./store"
@@ -45,7 +48,7 @@ function KpiRow({ items }: { items: Kpi[] }) {
   return (
     <div className="grid grid-cols-2 gap-4 xl:grid-cols-4 xl:gap-6">
       {items.map((k) => (
-        <StatCard key={k.label} className={KPI} icon={k.icon} tile={k.tile} label={k.label} value={k.value} delta={<span dir="ltr">{k.badge}</span>} deltaTone={k.tone} caption={k.caption} />
+        <StatCard key={k.label} className={KPI} icon={k.icon} tile={k.tile} label={k.label} value={k.value} delta={k.badge ? <span dir="ltr">{k.badge}</span> : undefined} deltaTone={k.tone} caption={k.caption} />
       ))}
     </div>
   )
@@ -96,6 +99,244 @@ function useWeekdays() {
 
 /** Widget / Rep Ops Charts + Rep Ops Table: visits a day, visits by clinic; clinics table with the thresholds. */
 export function OperationsDashboard({ scope = "operations" }: { scope?: string }) {
+  const f = useFilters(scope)
+  const op = useOperations(f)
+  return op.live ? <LiveOperations f={f} op={op} /> : <SampleOperations scope={scope} />
+}
+
+/** A table cell the API has no figure for (no appointments due, no one called in, or a payer filter): a dash that says why. */
+function NoFigure({ label }: { label: string }) {
+  return (
+    <span title={label}>
+      <span aria-hidden>—</span>
+      <span className="sr-only">{label}</span>
+    </span>
+  )
+}
+
+/** The Operations dashboard on the real session (REP-02): the API's figures, the Filters bar's values, loading and error states. */
+function LiveOperations({ f, op }: { f: ReportFilters; op: OperationsData }) {
+  const t = useTranslations("reports.dash.ops")
+  const tu = useTranslations("common.availability")
+  const tc = useTranslations("common.actions")
+  const locale = useLocale()
+  const n = useNumbers()
+  const change = useChange()
+  const p = usePeriodText()
+  const wd = useWeekdays()
+  const d = op.data
+  if (op.state === "error") {
+    return (
+      <div role="alert" className="flex flex-col items-start gap-2 rounded-xl border bg-card p-5">
+        <p className="text-sm font-medium text-foreground">{t("loadFailed")}</p>
+        <p className="text-xs text-muted-foreground">{t("loadFailedText")}</p>
+        <Button variant="link" size="sm" className="h-auto p-0" onClick={op.reload}>
+          {tc("tryAgain")}
+        </Button>
+      </div>
+    )
+  }
+  if (!d) {
+    return (
+      <div className="flex flex-col gap-4 xl:gap-6" aria-busy="true">
+        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4 xl:gap-6">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} className="h-36 rounded-xl" />
+          ))}
+        </div>
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-6">
+          <Skeleton className="h-72 rounded-xl" />
+          <Skeleton className="h-72 rounded-xl" />
+        </div>
+        <Skeleton className="h-64 rounded-xl" />
+      </div>
+    )
+  }
+
+  const name = (c: { name_en: string; name_ar: string }) => (locale === "ar" ? c.name_ar : c.name_en)
+  const k = d.kpis
+  const dash = "—"
+  const na = tu("notAvailable")
+  const rows = d.clinics
+  const byVisits = rows.slice(0, 5)
+  const vMax = Math.max(1, ...byVisits.map((r) => r.visits))
+  const days = d.visits_per_day
+  const scale = chartScale(days.map((x) => x.value))
+  const comparing = d.period.compare
+  const vsCaption = comparing || !f.compare ? p.compare(f) : na
+  const badge = (now: number | null, before: number | null, run: (a: number, b: number) => { text: string; tone: StatusTone }) =>
+    now !== null && before !== null && comparing ? run(now, before) : null
+  const visits = badge(k.visits.now, k.visits.before, (a, b) => change("visits", a, b))
+  const np = badge(k.new_patients.now, k.new_patients.before, (a, b) => change("newPatients", a, b))
+  const ns = badge(k.no_show.now, k.no_show.before, (a, b) => change("noShowRate", a, b, "points"))
+  const goal = OPS_KPIS.avgWait.goal
+  const worst = k.no_show.worst_clinic_id === null ? null : rows.find((r) => r.id === k.no_show.worst_clinic_id)
+  const items: Kpi[] = [
+    {
+      icon: "trend-up",
+      tile: "accent",
+      label: t("kpi.visits"),
+      value: n.count(k.visits.now ?? 0),
+      badge: visits?.text ?? "",
+      tone: visits?.tone ?? "neutral",
+      caption: vsCaption,
+    },
+    {
+      icon: "people",
+      tile: "accent",
+      label: t("kpi.newPatients"),
+      value: n.count(k.new_patients.now ?? 0),
+      badge: np?.text ?? "",
+      tone: np?.tone ?? "neutral",
+      caption: k.new_patients.share_pct === null ? na : t("kpi.ofVisits", { n: k.new_patients.share_pct }),
+    },
+    {
+      icon: "timer-1",
+      tile: "warning",
+      label: t("kpi.wait"),
+      value: k.avg_wait.now === null ? dash : t("min", { n: k.avg_wait.now }),
+      badge: k.avg_wait.now === null ? "" : t("kpi.goal", { n: goal }),
+      tone: k.avg_wait.now !== null && k.avg_wait.now > goal ? "warning" : "success",
+      caption: k.avg_wait.now === null ? na : t("kpi.waitCaption"),
+    },
+    {
+      icon: "calendar-remove",
+      tile: "destructive",
+      label: t("kpi.noShows"),
+      value: k.no_show.now === null ? dash : n.percent(k.no_show.now),
+      badge: ns?.text ?? "",
+      tone: ns?.tone ?? "neutral",
+      caption:
+        k.no_show.now === null
+          ? na
+          : worst && k.no_show.worst_pct !== null
+            ? t("kpi.worst", {
+                clinic: name(worst),
+                n: n.percent(k.no_show.worst_pct),
+              })
+            : vsCaption,
+    },
+  ]
+
+  return (
+    <div className={cn("flex flex-col gap-4 xl:gap-6", op.state === "loading" && "opacity-60 transition-opacity")} aria-busy={op.state === "loading"}>
+      <KpiRow items={items} />
+      <ChartsRow
+        main={
+          <Card id="ops-day" title={t("day")} text={t("dayText")}>
+            <ColumnChart
+              values={days.map((x) => x.value)}
+              labels={days.map((x) => wd(x.day))}
+              max={scale.max}
+              ticks={scale.ticks}
+              label={t("dayAlt", { list: days.map((x) => x.value).join(", ") })}
+            />
+          </Card>
+        }
+        side={
+          <Card id="ops-clinic" title={t("byClinic")} text={p.range(f)}>
+            {byVisits.length === 0 ? (
+              <EmptyState icon="hospital" title={t("empty")} className="py-8" />
+            ) : (
+              <BarList
+                label={t("byClinic")}
+                rows={byVisits.map((r) => ({
+                  key: String(r.id),
+                  label: name(r),
+                  value: n.count(r.visits),
+                  ratio: r.visits / vMax,
+                }))}
+              />
+            )}
+          </Card>
+        }
+      />
+      <Card id="ops-table" title={t("table")} text={t("tableText")} end={<FullReport id="no-shows-by-clinic" />}>
+        {rows.length === 0 ? (
+          <EmptyState icon="hospital" title={t("empty")} className="py-8" />
+        ) : (
+          <>
+            <div className="hidden overflow-hidden rounded-lg border @3xl/card:block">
+              <table className="w-full table-fixed border-collapse text-sm">
+                <colgroup>
+                  <col />
+                  <col className="w-[13%]" />
+                  <col className="w-[13%]" />
+                  <col className="w-[14%]" />
+                  <col className="w-[22%]" />
+                </colgroup>
+                <thead className="bg-muted">
+                  <tr>
+                    <th className={th}>{t("col.clinic")}</th>
+                    <th className={th}>{t("col.visits")}</th>
+                    <th className={th}>{t("col.noShows")}</th>
+                    <th className={th}>{t("col.wait")}</th>
+                    <th className={th}>{t("col.rooms")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => {
+                    const nsT = r.no_show_pct === null ? undefined : toneOf("noShowRate", r.no_show_pct)
+                    const wT = r.avg_wait_min === null ? undefined : toneOf("avgWait", r.avg_wait_min)
+                    return (
+                      <tr key={r.id} className="border-t">
+                        <td className={cn(td, "text-foreground")}>{name(r)}</td>
+                        <td className={cn(td, "tabular-nums")}>{n.count(r.visits)}</td>
+                        <td className={cn(td, "tabular-nums", nsT && TEXT_TONE[nsT])}>
+                          {r.no_show_pct === null ? <NoFigure label={na} /> : <Latin>{n.percent(r.no_show_pct)}</Latin>}
+                        </td>
+                        <td className={cn(td, wT && TEXT_TONE[wT])}>{r.avg_wait_min === null ? <NoFigure label={na} /> : t("min", { n: r.avg_wait_min })}</td>
+                        <td className={td}>
+                          {r.rooms_pct === null ? (
+                            <NoFigure label={na} />
+                          ) : (
+                            <span className="flex items-center gap-3">
+                              <InlineBar ratio={r.rooms_pct / 100} className="flex-1" />
+                              <Latin className="w-9 text-end text-xs tabular-nums">{`${r.rooms_pct}%`}</Latin>
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <ul className="flex flex-col @3xl/card:hidden">
+              {rows.map((r) => {
+                const nsT = r.no_show_pct === null ? undefined : toneOf("noShowRate", r.no_show_pct)
+                const wT = r.avg_wait_min === null ? undefined : toneOf("avgWait", r.avg_wait_min)
+                return (
+                  <li key={r.id} className="flex items-center gap-3 border-b py-3 last:border-b-0">
+                    <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center self-start rounded-lg bg-muted text-foreground">
+                      <Icon name="hospital" size={20} />
+                    </span>
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="text-sm text-foreground">{name(r)}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {t("line.visits", { n: n.count(r.visits) })} ·{" "}
+                        <span className={cn(nsT && TEXT_TONE[nsT])}>
+                          {r.no_show_pct === null
+                            ? na
+                            : t("line.noShows", {
+                                n: n.percent(r.no_show_pct),
+                              })}
+                        </span>{" "}
+                        · <span className={cn(wT && TEXT_TONE[wT])}>{r.avg_wait_min === null ? na : t("line.wait", { n: r.avg_wait_min })}</span>
+                      </span>
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </>
+        )}
+      </Card>
+    </div>
+  )
+}
+
+function SampleOperations({ scope }: { scope: string }) {
   const t = useTranslations("reports.dash.ops")
   const b = useB()
   const n = useNumbers()

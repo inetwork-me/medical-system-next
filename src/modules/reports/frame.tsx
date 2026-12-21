@@ -5,15 +5,20 @@ import { useTranslations } from "next-intl"
 
 import { EmptyState } from "@/components/ds/states"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
+import { useRepAccess } from "./access"
+import { useLiveTabCounts } from "./overview-source"
 import { useOpenReturns } from "./returns"
-import { repTabs } from "./roles"
-import { useLibrary, useRepRole, useSchedules } from "./store"
+import { useLibrary, useSchedules } from "./store"
 
 /** Tab counts (design): saved reports · schedules · official returns still to submit. */
 export function useTabCounts() {
   const library = useLibrary()
   const schedules = useSchedules()
   const returns = useOpenReturns()
+  const access = useRepAccess()
+  // On the real session the counts come from the API (null while a page is not on it, so no badge, never a sample number).
+  const live = useLiveTabCounts(access.live && access.tabs.includes("overview"))
+  if (access.live) return { library: live?.library || undefined, schedules: live?.schedules || undefined, returns: live?.returns || undefined }
   return { library: library.length || undefined, schedules: schedules.length || undefined, returns: returns || undefined }
 }
 
@@ -24,7 +29,7 @@ export function useTabCounts() {
  */
 export function ReportsFrame({ tab, actions, children }: { tab: string; actions?: React.ReactNode; children?: React.ReactNode }) {
   const t = useTranslations("reports.frame")
-  const allowed = repTabs(useRepRole())
+  const allowed = useRepAccess().tabs
   const ok = allowed.includes(tab)
   return (
     <PageContainer>

@@ -18,18 +18,18 @@ test("overview and visits follow their own named permissions, whatever the role"
 })
 
 test("a doctor sees no Requests and no Access log, even holding every records grant", () => {
-  const tabs = recordsTabsFor([...FULL, "records.note.view", "records.completion.view"], ["doctor"])
+  const tabs = recordsTabsFor([...FULL, "records.note.view", "records.completion.view", "records.document.view", "records.prescription.view"], ["doctor"])
   assert.deepEqual(tabs, ["overview", "visits", "notes", "documents", "completion"])
   assert.ok(!tabs.includes("requests") && !tabs.includes("access"))
 })
 
 test("the records officer sees Requests, and no Visit notes or Access log", () => {
-  const held = ["records.overview.view", "records.visit.view", "records.request.view", "records.completion.view", "records.view", "records.edit", "records.approve"]
+  const held = ["records.overview.view", "records.visit.view", "records.request.view", "records.completion.view", "records.document.view", "records.view", "records.edit", "records.approve"]
   assert.deepEqual(recordsTabsFor(held, ["records"]), ["overview", "visits", "documents", "requests", "completion"])
 })
 
 test("admin and director see every tab", () => {
-  const held = [...FULL, "records.note.view", "records.request.view", "records.access.view", "records.completion.view"]
+  const held = [...FULL, "records.note.view", "records.request.view", "records.access.view", "records.completion.view", "records.document.view", "records.prescription.view"]
   assert.deepEqual(recordsTabsFor(held, ["admin"]), ALL)
   assert.deepEqual(recordsTabsFor(held, ["director"]), ALL)
 })
@@ -67,7 +67,7 @@ test("a role the design does not know gets none of the unbuilt tabs", () => {
 })
 
 test("no role is shown an unbuilt tab the design hides from it", () => {
-  const unbuilt = ["documents", "completion", "access"]
+  const unbuilt = ["completion", "access"]
   const roles = { doctor: "doctor", nurse: "nurse", records: "records", privacy: "privacy", reception: "reception", admin: "lead", director: "lead" } as const
   for (const [name, design] of Object.entries(roles)) {
     for (const tab of recordsTabsFor(FULL, [name]).filter((t) => unbuilt.includes(t))) assert.ok(tabsOfRole(design).includes(tab), `${name} ${tab}`)
@@ -78,4 +78,12 @@ test("Chart completion follows records.completion.view, not the records create o
   assert.deepEqual(recordsTabsFor(["records.completion.view"], []), ["completion"])
   assert.deepEqual(recordsTabsFor(["records.completion.view"], ["records"]), ["completion"])
   assert.ok(!recordsTabsFor(["records.create", "records.edit", "records.view"], ["doctor"]).includes("completion"))
+})
+
+test("Documents follows the document and prescription grants, not the records create or edit grant", () => {
+  assert.deepEqual(recordsTabsFor(["records.document.view", "records.note.view"], []), ["notes", "documents"])
+  assert.deepEqual(recordsTabsFor(["records.document.view", "records.request.view"], ["records"]), ["documents", "requests"])
+  assert.deepEqual(recordsTabsFor(["records.prescription.view"], ["pharmacy"]), ["documents"])
+  assert.ok(!recordsTabsFor(["records.document.view"], ["records"]).includes("documents"))
+  assert.ok(!recordsTabsFor(["records.create", "records.edit", "records.view"], ["doctor"]).includes("documents"))
 })

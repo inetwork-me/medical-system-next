@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import { VBars } from "@/components/reports/parts"
+import { useAuthMode } from "@/components/shell/session"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { Widget } from "@/components/ds/widget"
 import { useClinics } from "@/modules/clinics/store"
@@ -13,15 +14,21 @@ import { useDoctors } from "../store"
 import { ltr, useDoctorText } from "../text"
 import { DoctorPage, useCurrentDoctor } from "./frame"
 import { shortName } from "./patients"
+import { LivePerformance } from "./performance-live"
 
 const MONTH_FROM = "2026-11-01"
 
 /**
  * Doctor page · Performance: Widget / Doctor Performance — Visits per month (Jun → Nov, this month highlighted) beside
  * Patient reviews (360) when wide, then "Compared with <clinic>": the doctor against the average of the clinic's
- * doctors (table when wide; rows with the doctor's figure in the result colour otherwise).
+ * doctors (table when wide; rows with the doctor's figure in the result colour otherwise). On the real session the tab reads the API
+ * (performance-live.tsx); the sample build keeps the Doctors store.
  */
 export function DoctorPerformance() {
+  return useAuthMode() === "api" ? <LivePerformance /> : <SamplePerformance />
+}
+
+function SamplePerformance() {
   const d = useCurrentDoctor()
   return (
     <DoctorPage>

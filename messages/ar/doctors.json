@@ -371,6 +371,10 @@
     "same": "نفسه",
     "clinicValue": "العيادة {v}",
     "revenueValue": "{n} ألف ر.س",
+    "loadFailed": "ما قدرنا نحمّل الأداء",
+    "loadFailedText": "تأكد من الاتصال وحاول مرة ثانية.",
+    "noAccess": "ما تقدر تشوف أداء هالدكتور",
+    "noAccessText": "اطلب من المدير صلاحية الأطباء.",
     "stars": "{n} من 5 نجوم"
   },
   "credTab": {

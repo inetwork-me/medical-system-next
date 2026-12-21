@@ -21,6 +21,8 @@ import { CENTER, PRESCRIPTIONS, REC_NOW, USERS, drugLabel, drugOf, type RecDocum
 import { DOCUMENTS_HREF } from "./href"
 import { patientOf } from "./lookup"
 import { DocStatusBadge, Latin, Strip, useB } from "./parts"
+import { useAuthMode } from "@/components/shell/session"
+import { LiveDocumentPage } from "./live-document-page"
 import { recCan } from "./roles"
 import { ME } from "./session"
 import { logAccess, saveDocument, useDocument, useEncounter, usePrescriptions, useRecRole } from "./store"
@@ -352,7 +354,7 @@ export function DocumentSide({ d, onDownload }: { d: RecDocument; onDownload: (w
  * "MR-2611-0057 · Abdulaziz Al-Khaldi"; Download PDF · Send again (a draft: Sign and send). The paper beside the side
  * cards (stacked below 1056 px of content). Mobile: Back · "Medical report" · ⋯, and the two actions above the paper.
  */
-export function DocumentPage() {
+function MockDocumentPage() {
   const t = useTranslations("records.doc")
   const tk = useTranslations("records.kind")
   const tn = useTranslations("shell.nav")
@@ -464,4 +466,9 @@ export function DocumentPage() {
       </PageContainer>
     </>
   )
+}
+
+/** Signed in against the API: the page reads the real document; otherwise the sample page above. */
+export function DocumentPage() {
+  return useAuthMode() === "api" ? <LiveDocumentPage /> : <MockDocumentPage />
 }

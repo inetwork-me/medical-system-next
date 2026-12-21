@@ -574,7 +574,22 @@
     "sentAgainReport": "انرسل التقرير مرة ثانية",
     "sentAgainToast": "انرسل مرة ثانية",
     "sentToast": "انوقّع وانرسل",
-    "sentToastText": "لـ{to}"
+    "sentToastText": "لـ{to}",
+    "live": {
+      "loadFailed": "ما قدرنا نفتح هذا المستند",
+      "loadFailedText": "تأكد من الاتصال وحاول مرة ثانية. ما تغيّر شي.",
+      "retry": "حاول مرة ثانية",
+      "noAccess": "ما تقدر تفتح هذا المستند",
+      "noAccessText": "صلاحيتك ما تشمل هذا المستند.",
+      "exportNotLogged": "ما انسجّل التنزيل",
+      "exportNotLoggedText": "ما نزل شي. حاول مرة ثانية.",
+      "signed": "تم التوقيع",
+      "signedText": "المستند موقّع. الإرسال غير متصل بعد.",
+      "alreadySigned": "هذا المستند موقّع من قبل.",
+      "pinNeeded": "التوقيع بالرمز السري غير متاح بعد.",
+      "signFailed": "ما قدرنا نوقّع المستند",
+      "signFailedText": "ما تغيّر شي. حاول مرة ثانية."
+    }
   },
   "sickLeave": {
     "title": "إجازة مرضية",

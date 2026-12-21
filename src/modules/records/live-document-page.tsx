@@ -105,8 +105,8 @@ function useDownload() {
   }
 }
 
-function sectionLabel(t: ReturnType<typeof useTranslations>, key: string): string {
-  return t.has(`section.${key}`) ? t(`section.${key}`) : key
+function sectionLabel(t: ReturnType<typeof useTranslations<"records.doc">>, key: string): string {
+  return t.has(`section.${key}` as never) ? t(`section.${key}` as never) : key
 }
 
 /* ------------------------------------------------------------------ paper */
@@ -366,7 +366,7 @@ export function LiveDocumentPage() {
       toast.success(tl("signed"), { description: tl("signedText") })
     } catch (e) {
       const text = e instanceof ApiError && e.status === 409 ? tl("alreadySigned") : e instanceof ApiError && e.status === 422 ? tl("pinNeeded") : tl("signFailedText")
-      toast.error(tl("signFailed"), { description: text })
+      toast.error(tl("signFailed"), { description: text, retry: () => void sign() })
       if (e instanceof ApiError && e.status === 409) reload()
     } finally {
       setBusy(false)
@@ -380,7 +380,7 @@ export function LiveDocumentPage() {
       saveBlob(await getDocumentConsent(d.no), `${d.no}-consent.pdf`)
       toast.success(t("pdfToast"), { description: t("pdfToastText") })
     } catch {
-      toast.error(t("pdfFailed"), { description: t("pdfFailedText") })
+      toast.error(t("pdfFailed"), { description: t("pdfFailedText"), retry: () => void consent() })
     } finally {
       setConsentBusy(false)
     }

@@ -36,6 +36,8 @@ import { DocKindChip, DocStatusBadge, InitialsAvatar, Latin, useB } from "./part
 
 const FILTERS_COMPACT: ApiDocKindFilter[] = ["all", "prescription", "sick_leave"]
 const PAGE = 7
+/** The compact layout opens with 6 rows, as the design shows; its "Show more" reveals the rest of what is loaded and reads the next page. */
+const PAGE_COMPACT = 6
 const SEARCH_WAIT_MS = 150
 
 /** The API's kind keys are snake_case; the labels and chips of the design use camelCase. */
@@ -156,6 +158,14 @@ export function LiveDocumentsList() {
   }
   const shown = data.rows?.length ?? 0
   const total = data.rows && data.meta ? Math.max(data.meta.total, shown) : 0
+  const viewKey = `${filter}|${q}`
+  const [compactOpen, setCompactOpen] = React.useState<string | null>(null)
+  const compactRows = data.rows && compactOpen !== viewKey ? data.rows.slice(0, PAGE_COMPACT) : (data.rows ?? [])
+  const compactShown = compactRows.length
+  const compactMore = () => {
+    setCompactOpen(viewKey)
+    if (shown < total) data.more()
+  }
 
   return (
     <section aria-labelledby="rec-docs" className="@container/docs flex flex-col gap-4 rounded-xl border bg-card p-4 @4xl/docs:p-5">
@@ -234,7 +244,7 @@ export function LiveDocumentsList() {
       ) : (
         <>
           <LiveDocsTable rows={data.rows} />
-          <LiveDocCards rows={data.rows} />
+          <LiveDocCards rows={compactRows} />
           <footer className="hidden items-center gap-3 @4xl/docs:flex">
             <span className="flex-1 text-xs text-muted-foreground" aria-live="polite">
               {t("showing", { shown, total })}
@@ -245,9 +255,9 @@ export function LiveDocumentsList() {
               </Button>
             )}
           </footer>
-          {shown < total && (
-            <Button variant="outline" size="sm" className="w-full @4xl/docs:hidden" onClick={data.more} disabled={data.loadingMore}>
-              {t("showMoreN", { n: total - shown })}
+          {compactShown < total && (
+            <Button variant="outline" size="sm" className="w-full @4xl/docs:hidden" onClick={compactMore} disabled={data.loadingMore}>
+              {t("showMoreN", { n: total - compactShown })}
             </Button>
           )}
         </>

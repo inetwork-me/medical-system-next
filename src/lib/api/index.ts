@@ -156,5 +156,5 @@ export type { ApiDoctorPerformance, ApiDoctorPerformanceKey, ApiDoctorPerformanc
 export { exportDoctorReport, getDoctorReport } from "./doctor-report.ts"
 export type { ApiDoctorReport, ApiDoctorReportClinic, ApiDoctorReportRow } from "./doctor-report.ts"
 export * from "./records-document.ts"
-export { getReportsOverview, getReportsTabCounts } from "./reports.ts"
-export type { ApiReportArea, ApiReportAreaId, ApiReportFigure, ApiReportFigureKind, ApiReportMeasure, ApiReportSeries, ApiReportsOverview, ApiReportTabCounts } from "./reports.ts"
+export { createReportExport, downloadReportExport, getReportExport, getReportsLookups, getReportsOperations, getReportsOverview, getReportsTabCounts } from "./reports.ts"
+export type { ApiOpsClinic, ApiOpsFigure, ApiReportExport, ApiReportExportFormat, ApiReportExportInput, ApiReportsFilters, ApiReportsLookups, ApiReportsOperations, ApiReportArea, ApiReportAreaId, ApiReportFigure, ApiReportFigureKind, ApiReportMeasure, ApiReportSeries, ApiReportsOverview, ApiReportTabCounts } from "./reports.ts"

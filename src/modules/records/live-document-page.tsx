@@ -310,6 +310,7 @@ function LiveSide({ d, onConsent, consentBusy }: { d: ApiDocument; onConsent: ()
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="text-sm text-foreground">{t("consentSigned")}</span>
               <span className="text-xs text-muted-foreground">{t(d.consent.via === "nafath" ? "consentNafath" : "consentForm", { date: dates.dayMonth(d.consent.signed_at) })}</span>
+              {d.consent.via === "nafath" && <span className="text-xs text-muted-foreground">{tc("thirdParty")}</span>}
             </span>
             {d.consent.has_file ? (
               <Button variant="ghost" size="icon" onClick={onConsent} disabled={consentBusy} aria-label={t("downloadConsent")}>

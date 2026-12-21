@@ -281,7 +281,10 @@ function LiveSide({ d, onConsent, consentBusy }: { d: ApiDocument; onConsent: ()
   const dates = useDates()
   const rows: [React.ReactNode, React.ReactNode, string?][] = d.shares.map((s) => [
     s.to === "patient" ? t("thePatientCap") : bi(s.name_en, s.name_ar),
-    s.channel === "sms" ? (s.opened_at ? t("smsOpened", { time: clock(s.opened_at) }) : t("smsSent")) : s.expires_at ? t("linkExpires", { date: dates.dayMonth(s.expires_at) }) : t("link"),
+    <span key="v" className="flex flex-col">
+      <span>{s.channel === "sms" ? (s.opened_at ? t("smsOpened", { time: clock(s.opened_at) }) : t("smsSent")) : s.expires_at ? t("linkExpires", { date: dates.dayMonth(s.expires_at) }) : t("link")}</span>
+      <span className="text-xs text-muted-foreground">{tc("thirdParty")}</span>
+    </span>,
     s.channel === "sms" && s.opened_at ? "text-success" : undefined,
   ])
   if (d.status !== "draft") rows.push([t("verified"), tc("notAvailable")])

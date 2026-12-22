@@ -20,7 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import type { ReportFilters } from "./data"
 import { ExportDialog, type ExportContent } from "./export-dialog"
 import { FiltersBar } from "./filters"
-import { LIBRARY_HREF } from "./href"
+import { LIBRARY_HREF, builderHref } from "./href"
 import { SHARE_ROLES } from "./library"
 import { useLiveSchedule } from "./library-list"
 import { lastRunOf } from "./library-live"
@@ -29,23 +29,29 @@ import { useChange, useNumbers, usePeriodText } from "./parts"
 import { Kv, SideCard, Tile, drillHrefOf } from "./report-page"
 import { groupOfRole, reportIdOf } from "./saved-report-live"
 import { LiveShareDialog } from "./share-live"
-import { useFilters } from "./store"
+import { openFilters, useFilters, useFiltersPicked } from "./store"
 
 /* ------------------------------------------------------------------ data */
 
 type Live = { state: "loading" | "error" | "missing" | "ready"; data: ApiSavedReportPage | null; reload: () => void }
 
-/** One GET per filter change fills the whole page; the last answer stays on screen while the next one loads. */
-function useSavedReport(id: number | null, f: ReportFilters): Live {
+/**
+ * One GET per filter change fills the whole page; the last answer stays on screen while the next one loads. Until the user picks
+ * filters none are sent (`f` null): the report opens with the ones it was saved with, and the Filters bar shows what the API answered.
+ */
+function useSavedReport(id: number | null, scope: string, f: ReportFilters | null): Live {
   const [attempt, setAttempt] = React.useState(0)
-  const key = JSON.stringify([id, f.from, f.to, f.period, f.compare, f.branch, f.clinic, f.doctor, f.payer, attempt])
+  const key = JSON.stringify([id, f && [f.from, f.to, f.period, f.compare, f.branch, f.clinic, f.doctor, f.payer], attempt])
   const [got, setGot] = React.useState<{ key: string; data: ApiSavedReportPage } | { key: string; failed: "error" | "missing" } | null>(null)
 
   React.useEffect(() => {
     if (id === null) return
     const ctl = new AbortController()
     getSavedReport(id, f, ctl.signal).then(
-      (res) => setGot({ key, data: res.data }),
+      (res) => {
+        if (!f) openFilters(scope, res.data.filters)
+        setGot({ key, data: res.data })
+      },
       (e) => {
         if (e instanceof DOMException && e.name === "AbortError") return
         setGot({ key, failed: e instanceof ApiError && e.status === 404 ? "missing" : "error" })
@@ -161,7 +167,8 @@ function LiveViewer({ d, f }: { d: ApiSavedReportPage; f: ReportFilters }) {
     tiles.push(<Tile key="r" icon="money-recive" label={t("revenueMissed")} value={d.extra.revenue_missed != null ? n.money(d.extra.revenue_missed) : tu("notAvailable")} sub={t("estimated")} />)
   }
 
-  const changeOf = (x: ApiSavedRow) => (x.before === null ? null : change(m.id, x.now, x.before, kind))
+  const count = (m.unit ?? "count") === "count"
+  const changeOf = (x: ApiSavedRow) => (x.before === null ? null : change(m.id, x.now, x.before, kind, count ? { format: n.count } : undefined))
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -412,8 +419,8 @@ function Loading() {
 }
 
 /**
- * Report on the real session (REP-07): the saved report from the API for the Filters bar's values. Edit waits for the builder
- * (REP-08) and Schedule for the Schedules page (REP-09), so both stay on screen switched off; Share and Export follow the API's `can`.
+ * Report on the real session (REP-07): the saved report from the API for the Filters bar's values. Edit opens the builder (REP-08);
+ * Schedule waits for the Schedules page (REP-09), so it stays on screen switched off. Edit, Share and Export follow the API's `can`.
  */
 export function LiveReportPage() {
   const t = useTranslations("reports.viewer")
@@ -427,7 +434,8 @@ export function LiveReportPage() {
   const id = reportIdOf(useSearchParams().get("id"))
   const scope = `report:${id ?? "none"}`
   const f = useFilters(scope)
-  const live = useSavedReport(id, f)
+  const picked = useFiltersPicked(scope)
+  const live = useSavedReport(id, scope, picked ? f : null)
   const [dlg, setDlg] = React.useState<"export" | "share" | null>(null)
   const close = (o: boolean) => !o && setDlg(null)
   const d = live.data
@@ -457,13 +465,12 @@ export function LiveReportPage() {
   const actions = d && (
     <>
       {d.can.edit && (
-        // The builder (REP-08) is not built yet.
-        <UnavailableTip>
-          <Button variant="outline" disabled>
+        <Button variant="outline" asChild>
+          <Link href={builderHref(String(id))}>
             <Icon name="edit-2" size={20} />
             {t("edit")}
-          </Button>
-        </UnavailableTip>
+          </Link>
+        </Button>
       )}
       {d.can.share && (
         <Button variant="outline" onClick={() => setDlg("share")}>
@@ -519,7 +526,7 @@ export function LiveReportPage() {
       </div>
       <PageContainer className="@container/rp">
         <PageHeader actions={actions ?? undefined} />
-        <FiltersBar scope={scope} />
+        {d || picked || live.state === "error" ? <FiltersBar scope={scope} /> : <Skeleton className="h-14 rounded-xl" />}
         {live.state === "error" ? (
           <div role="alert" className="flex flex-col items-start gap-2 rounded-xl border bg-card p-5">
             <p className="text-sm font-medium text-foreground">{tl("loadFailed")}</p>

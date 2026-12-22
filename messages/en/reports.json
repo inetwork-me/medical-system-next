@@ -571,7 +571,11 @@
     "save": "Save",
     "toast": "Report saved",
     "toastText": "In the library under {folder}",
-    "nameBy": "{measure} by {group}"
+    "nameBy": "{measure} by {group}",
+    "live": {
+      "failed": "The report wasn't saved",
+      "failedText": "Check your connection and try again. What you typed is still here."
+    }
   },
   "schedules": {
     "title": "Scheduled reports",

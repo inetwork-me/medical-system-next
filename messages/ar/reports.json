@@ -571,7 +571,11 @@
     "save": "احفظ",
     "toast": "انحفظ التقرير",
     "toastText": "في المكتبة تحت {folder}",
-    "nameBy": "{measure} حسب {group}"
+    "nameBy": "{measure} حسب {group}",
+    "live": {
+      "failed": "ما انحفظ التقرير",
+      "failedText": "تأكد من الاتصال وحاول مرة ثانية. اللي كتبته باقي."
+    }
   },
   "schedules": {
     "title": "التقارير المجدولة",

@@ -11,8 +11,10 @@ import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useAuthMode } from "@/components/shell/session"
 import { ConnectDialog } from "./accounts-dialogs"
 import { composeHref, threadHref } from "./href"
+import { LiveInboxActions, LiveInboxBody } from "./inbox-live"
 import { AssignDialog, LinkDialog } from "./mail-dialogs"
 import { FileRow, FromLine, MailRow, PatientLock, ThreadChips, useMailText } from "./mail-parts"
 import { MicrosoftMark } from "./parts"
@@ -60,6 +62,10 @@ function useInbox() {
 
 /** Header actions on Inbox: Connect a mailbox · New message. */
 export function InboxActions() {
+  return useAuthMode() === "api" ? <LiveInboxActions /> : <MockInboxActions />
+}
+
+function MockInboxActions() {
   const { t } = useMailText()
   const [connect, setConnect] = React.useState(false)
   return (
@@ -87,6 +93,10 @@ export function InboxActions() {
  * the Message page.
  */
 export function InboxBody() {
+  return useAuthMode() === "api" ? <LiveInboxBody /> : <MockInboxBody />
+}
+
+function MockInboxBody() {
   const s = useInbox()
   return (
     <>

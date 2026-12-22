@@ -1041,6 +1041,33 @@
     "addFailed": "Couldn't add people",
     "addFailedText": "Nobody was added. Try again."
   },
+  "inboxLive": {
+    "loadFailed": "Couldn't load your mail",
+    "openFailed": "Couldn't open this email",
+    "countsFailed": "Couldn't load your mailboxes",
+    "moreFailed": "Couldn't load more mail",
+    "peopleFailed": "Couldn't load the people of this mailbox",
+    "searchFailed": "Couldn't search the records",
+    "failedText": "Check your connection and try again.",
+    "archiveFailed": "Couldn't archive this email",
+    "assignFailed": "Couldn't assign this email",
+    "linkFailed": "Couldn't link this email",
+    "saveFailedText": "Nothing was changed. Try again.",
+    "readFailed": "Couldn't mark this email as read",
+    "openLater": "Opening an email on a small screen: {label}",
+    "reminder": "Reminder: {label}",
+    "people": "{n, plural, one {# assigned} other {# assigned}}",
+    "patientSub": "Patient · {mrn}",
+    "visit": "Visit {no}",
+    "invoice": "Invoice {no}",
+    "claim": "Claim {no}",
+    "claimWith": "Claim with {payer}",
+    "claimDraft": "Not submitted · no number yet",
+    "claimOf": "Claim · {no}",
+    "request": "Request {no}",
+    "cash": "Cash",
+    "size": "{kind} · {n} KB"
+  },
   "flows": {
     "reply": {
       "title": "Reply to a patient",

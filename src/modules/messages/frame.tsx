@@ -8,6 +8,7 @@ import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/pag
 import { useAuthMode } from "@/components/shell/session"
 import { holdsPermission } from "@/lib/permissions"
 import { useChatRooms } from "./chat-live-store"
+import { useInboxCounts } from "./inbox-live-store"
 import { msgTabs, type MsgTab } from "./roles"
 import { useMsgCounts, useMsgRole } from "./store"
 
@@ -17,7 +18,10 @@ export function useTabCounts() {
   // On the API the Chat badge is the server count of unread posts (the room list polls while the frame is open).
   const live = useAuthMode() === "api"
   const liveUnread = useChatRooms(live && holdsPermission("messages.chat.read")).unread
-  return { inbox: c.inbox.unread || undefined, chat: (live ? liveUnread : c.chat) || undefined, patients: c.patients.replies || undefined }
+  // So is the Inbox badge (read once a minute). Patient messages are not on the API yet, so their tab shows no number.
+  const mail = useInboxCounts(live && holdsPermission("messages.mail.read")).counts
+  if (live) return { inbox: mail?.unread || undefined, chat: liveUnread || undefined, patients: undefined }
+  return { inbox: c.inbox.unread || undefined, chat: c.chat || undefined, patients: c.patients.replies || undefined }
 }
 
 /**
@@ -37,13 +41,15 @@ export function MessagesFrame({ tab, actions, children }: { tab: MsgTab; actions
 }
 
 /**
- * The tabs this user may open. On the API the Mail accounts tab follows the named permission `messages.account.manage` (the admin job);
+ * The tabs this user may open. On the API the Mail accounts tab follows the named permission `messages.account.manage` (the admin job)
+ * and the Inbox tab follows `messages.mail.read`;
  * the demo role of the sample data decides it otherwise.
  */
 function useAllowedTabs() {
   const tabs = msgTabs(useMsgRole())
   const live = useAuthMode() === "api"
-  return live && !holdsPermission("messages.account.manage") ? tabs.filter((x) => x !== "accounts") : tabs
+  if (!live) return tabs
+  return tabs.filter((x) => (x === "accounts" ? holdsPermission("messages.account.manage") : x === "inbox" ? holdsPermission("messages.mail.read") : true))
 }
 
 /** Inner page frame (Message, New message, Conversation …): no tabs; the role check still applies. */

@@ -158,5 +158,7 @@ export type { ApiDoctorReport, ApiDoctorReportClinic, ApiDoctorReportRow } from 
 export * from "./records-document.ts"
 export { DOC_KIND_FILTERS, listDocuments } from "./records-documents-list.ts"
 export type { ApiDocKind, ApiDocKindFilter, ApiDocStatus, ApiDocumentCounts, ApiDocumentList, ApiDocumentQuery, ApiDocumentRow } from "./records-documents-list.ts"
+export { getReportsClinical } from "./reports-clinical.ts"
+export type { ApiClinicalDiagnosis, ApiClinicalQualityId, ApiClinicalQualityIndicator, ApiReportsClinical } from "./reports-clinical.ts"
 export { createReportExport, downloadReportExport, getReportExport, getReportLibrary, getReportsFinance, getReportsLookups, getReportsOperations, getReportsOverview, getReportsTabCounts, starReport, unstarReport } from "./reports.ts"
 export type { ApiLibraryCounts, ApiLibraryFilter, ApiLibraryPage, ApiLibraryQuery, ApiLibraryReport, ApiLibraryStar, ApiFinPayer, ApiFinRevenue, ApiOpsClinic, ApiOpsFigure, ApiReportArea, ApiReportAreaId, ApiReportExport, ApiReportExportDashboard, ApiReportExportFormat, ApiReportExportInput, ApiReportFavourite, ApiReportFigure, ApiReportFigureKind, ApiReportMeasure, ApiReportSchedule, ApiReportSeries, ApiReportsFilters, ApiReportsFinance, ApiReportsLookups, ApiReportsOperations, ApiReportsOverview, ApiReportTabCounts } from "./reports.ts"

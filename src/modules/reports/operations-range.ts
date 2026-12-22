@@ -15,8 +15,8 @@ function addDays(iso: string, n: number): string {
 /** The filters scope that runs on the API; the other dashboards keep the sample filters until their pages are built. */
 export const LIVE_SCOPE = "operations"
 
-/** Every dashboard whose filters run on the API (REP-02 Operations, REP-03 Finance). */
-export const LIVE_SCOPES: readonly string[] = [LIVE_SCOPE, "finance"]
+/** Every dashboard whose filters run on the API (REP-02 Operations, REP-03 Finance, REP-04 Clinical). */
+export const LIVE_SCOPES: readonly string[] = [LIVE_SCOPE, "finance", "clinical"]
 
 /** Whether a page's filters run on the API on the real session. */
 export const isLiveScope = (scope: string): boolean => LIVE_SCOPES.includes(scope)

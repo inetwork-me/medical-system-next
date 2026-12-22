@@ -182,8 +182,8 @@ export type ApiReportsFinance = {
 }
 
 export type ApiReportExportFormat = "pdf" | "xlsx" | "csv"
-/** The dashboards the API exports. */
-export type ApiReportExportDashboard = "operations" | "finance"
+/** The dashboards the API exports: Operations (REP-02), Finance (REP-03) and Clinical (REP-04). */
+export type ApiReportExportDashboard = "operations" | "finance" | "clinical"
 export type ApiReportExportInput = ApiReportsFilters & {
   dashboard: ApiReportExportDashboard
   format: ApiReportExportFormat
@@ -200,7 +200,7 @@ export type ApiReportExport = {
   file_name: string | null
 }
 
-const filterQuery = (f: ApiReportsFilters) => ({
+export const filterQuery = (f: ApiReportsFilters) => ({
   from: f.from,
   to: f.to,
   period: f.period,

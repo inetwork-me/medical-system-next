@@ -35,7 +35,7 @@ function ExportButton({ content, primary }: { content: ExportContent; primary?: 
   const [open, setOpen] = React.useState(false)
   const access = useRepAccess()
   if (!access.can("export")) return null
-  // Only the dashboards on the API export through it (REP-02 Operations, REP-03 Finance): the other pages keep the button switched off on the real session.
+  // Only the dashboards on the API export through it (REP-02 Operations, REP-03 Finance, REP-04 Clinical): the other pages keep the button switched off on the real session.
   if (access.live && !isLiveScope(content.scope)) {
     return (
       <UnavailableTip>

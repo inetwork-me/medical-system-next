@@ -7,7 +7,7 @@ import { getReportsLookups, getReportsOperations, onSessionEnded, type ApiReport
 import { useAuthMode } from "@/components/shell/session"
 import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
 import type { ReportFilters } from "./data"
-import { isLiveScope, LIVE_SCOPE } from "./operations-range"
+import { LIVE_SCOPE, isLiveScope } from "./operations-range"
 
 /**
  * The Operations dashboard on the real session (REP-02): the page reads the API with the Filters bar's values and the Filters

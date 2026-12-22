@@ -144,6 +144,43 @@ export type ApiReportsLookups = {
   payers: { id: string; name_en: string; name_ar: string }[]
 }
 
+/* ------------------------------------------------------------------ Finance dashboard (REP-03) */
+
+/** Revenue (before VAT, credit notes taken off) in SAR; `before` is null when the comparison is off or starts before the covered months. */
+export type ApiFinRevenue = { now: number; before: number | null }
+
+export type ApiFinPayer = {
+  /** "self" (patients: cash and cards) or the insurer key. */
+  id: string
+  /** Null for "self": the page names that row. */
+  name_en: string | null
+  name_ar: string | null
+  revenue: number
+  share_pct: number
+}
+
+export type ApiReportsFinance = {
+  period: ApiReportsOperations["period"]
+  /** The filters the server ran with (a branch the user may not read is replaced by their own). */
+  filters: ApiReportsFilters
+  kpis: {
+    revenue: ApiFinRevenue
+    /** Payments taken less refunds paid in the period; `billed_pct` is over the invoice totals with VAT (null when nothing was billed). */
+    collected: { now: number; billed_pct: number | null }
+    /** Claims are not on the API yet (claims module): always null, the page says "Not available yet". */
+    claims_waiting: null
+    rejected: null
+  }
+  /** The five whole months before this one and this month so far, oldest first ("YYYY-MM", SAR). */
+  revenue_by_month: { month: string; value: number }[]
+  /** Each payer's share of the period's revenue, largest first; empty when there is no revenue. */
+  who_paid: ApiFinPayer[]
+  /** Claim rejection reasons: not on the API yet (claims module), always null. */
+  rejections: null
+  as_of: string | null
+  can: { export: boolean; schedule: boolean }
+}
+
 /* ------------------------------------------------------------------ Doctors dashboard (REP-05) */
 
 /** One doctor of the covered branches (docs/api/reports-doctors.md). A figure with nothing behind it in the period is null. */
@@ -176,10 +213,12 @@ export type ApiReportsDoctors = {
   can: { export: boolean; schedule: boolean }
 }
 
-export type ApiReportDashboard = "operations" | "doctors"
 export type ApiReportExportFormat = "pdf" | "xlsx" | "csv"
+/** The dashboards the API exports: Operations (REP-02), Finance (REP-03), Clinical (REP-04) and Doctors (REP-05). */
+export type ApiReportExportDashboard = "operations" | "finance" | "clinical" | "doctors"
+export type ApiReportDashboard = ApiReportExportDashboard
 export type ApiReportExportInput = ApiReportsFilters & {
-  dashboard: ApiReportDashboard
+  dashboard: ApiReportExportDashboard
   format: ApiReportExportFormat
   charts: boolean
   tables: boolean
@@ -188,13 +227,13 @@ export type ApiReportExportInput = ApiReportsFilters & {
 }
 export type ApiReportExport = {
   id: number
-  dashboard: ApiReportDashboard
+  dashboard: ApiReportExportDashboard
   format: ApiReportExportFormat
   status: "queued" | "ready" | "failed"
   file_name: string | null
 }
 
-const filterQuery = (f: ApiReportsFilters) => ({
+export const filterQuery = (f: ApiReportsFilters) => ({
   from: f.from,
   to: f.to,
   period: f.period,
@@ -207,6 +246,8 @@ const filterQuery = (f: ApiReportsFilters) => ({
 
 export const getReportsOperations = (f: ApiReportsFilters, signal?: AbortSignal) =>
   api.get<{ data: ApiReportsOperations }>("/api/reports/dashboards/operations", { query: filterQuery(f), signal })
+export const getReportsFinance = (f: ApiReportsFilters, signal?: AbortSignal) =>
+  api.get<{ data: ApiReportsFinance }>("/api/reports/dashboards/finance", { query: filterQuery(f), signal })
 export const getReportsDoctors = (f: ApiReportsFilters, signal?: AbortSignal) =>
   api.get<{ data: ApiReportsDoctors }>("/api/reports/dashboards/doctors", { query: filterQuery(f), signal })
 export const getReportsLookups = (signal?: AbortSignal) => api.get<{ data: ApiReportsLookups }>("/api/reports/lookups", { signal })

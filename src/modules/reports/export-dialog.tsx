@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { createReportExport, downloadReportExport, getReportExport } from "@/lib/api"
+import { createReportExport, downloadReportExport, getReportExport, type ApiReportExportDashboard } from "@/lib/api"
 import { useAuthMode } from "@/components/shell/session"
 import { pdfDocument, type PdfBlock } from "@/lib/export/pdf"
 import { csvBlob, saveBlob, xlsxBook } from "@/lib/export/files"
@@ -136,7 +136,7 @@ export function ExportDialog({ content, onOpenChange, initial }: { content: Expo
   const downloadLive = async () => {
     setBusy(true)
     try {
-      const made = await createReportExport({ ...f, dashboard: content.scope === "doctors" ? "doctors" : "operations", format, charts: charts && format !== "csv", tables, cover: cover && format !== "csv", lang: locale === "ar" ? "ar" : "en" })
+      const made = await createReportExport({ ...f, dashboard: content.scope as ApiReportExportDashboard, format, charts: charts && format !== "csv", tables, cover: cover && format !== "csv", lang: locale === "ar" ? "ar" : "en" })
       let state = made.data
       for (let i = 0; i < 60 && state.status === "queued" && alive.current; i++) {
         await new Promise((r) => setTimeout(r, i < 5 ? 500 : 1500))

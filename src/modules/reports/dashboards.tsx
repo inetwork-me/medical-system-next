@@ -13,6 +13,7 @@ import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { doctorHref } from "@/modules/doctors/href"
+import type { ApiFinPayer } from "@/lib/api"
 import type { ApiDoctorsRow } from "@/lib/api"
 import { CLINICS, type ReportFilters } from "./data"
 import { BarList, ColumnChart, InlineBar } from "./charts"
@@ -36,7 +37,11 @@ import {
 } from "./dashboards-data"
 import { reportHref } from "./href"
 import { chartScale, isLiveScope } from "./operations-range"
+import { useClinical, type ClinicalData } from "./clinical-source"
+import type { ApiClinicalQualityId } from "@/lib/api"
 import { useOperations, type OperationsData } from "./operations-source"
+import { useFinance, type FinanceData } from "./finance-source"
+import { monthDay, revenueScale, shareRatios } from "./finance-range"
 import { useDoctorsReport, type DoctorsData } from "./doctors-source"
 import { initialsOf, topByVisits } from "./doctors-live"
 import { toneOf } from "./measures"
@@ -464,6 +469,126 @@ function SampleOperations({ scope }: { scope: string }) {
 
 /** Widget / Rep Fin Charts + Rep Fin Table: revenue by month, who paid; why claims were rejected. */
 export function FinanceDashboard({ scope = "finance" }: { scope?: string }) {
+  const f = useFilters(scope)
+  const fin = useFinance(f)
+  return fin.live ? <LiveFinance f={f} fin={fin} /> : <SampleFinance scope={scope} />
+}
+
+/** The loading state of the Finance dashboard on the real session: the KPIs, the charts row and the table as skeletons. */
+function FinanceSkeleton() {
+  return (
+    <div className="flex flex-col gap-4 xl:gap-6" aria-busy="true">
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4 xl:gap-6">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} className="h-36 rounded-xl" />
+        ))}
+      </div>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-6">
+        <Skeleton className="h-72 rounded-xl" />
+        <Skeleton className="h-72 rounded-xl" />
+      </div>
+      <Skeleton className="h-64 rounded-xl" />
+    </div>
+  )
+}
+
+const PAYER_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]
+
+/**
+ * The Finance dashboard on the real session (REP-03): revenue and collected from the API for the Filters bar's values, the six-month
+ * chart and "who paid". Claims waiting, the rejection rate and the rejection reasons come from the claims module, which is not on
+ * the API yet: they stay on the screen and say "Not available yet" (D49), never a zero.
+ */
+function LiveFinance({ f, fin }: { f: ReportFilters; fin: FinanceData }) {
+  const t = useTranslations("reports.dash.fin")
+  const tu = useTranslations("common.availability")
+  const tc = useTranslations("common.actions")
+  const locale = useLocale()
+  const n = useNumbers()
+  const change = useChange()
+  const p = usePeriodText()
+  const d = fin.data
+  if (fin.state === "error") {
+    return (
+      <div role="alert" className="flex flex-col items-start gap-2 rounded-xl border bg-card p-5">
+        <p className="text-sm font-medium text-foreground">{t("loadFailed")}</p>
+        <p className="text-xs text-muted-foreground">{t("loadFailedText")}</p>
+        <Button variant="link" size="sm" className="h-auto p-0" onClick={fin.reload}>
+          {tc("tryAgain")}
+        </Button>
+      </div>
+    )
+  }
+  if (!d) return <FinanceSkeleton />
+
+  const k = d.kpis
+  const dash = "—"
+  const na = tu("notAvailable")
+  const comparing = d.period.compare
+  const vsCaption = comparing || !f.compare ? p.compare(f) : na
+  // No revenue before means no change to show (a percent of zero), so no badge rather than "same".
+  const rev = k.revenue.before !== null && k.revenue.before > 0 && comparing ? change("revenue", k.revenue.now, k.revenue.before) : null
+  const monthName = (ym: string, long = false) => new Intl.DateTimeFormat(locale === "ar" ? "ar" : "en-GB", { month: locale === "ar" || long ? "long" : "short", timeZone: "UTC" }).format(monthDay(ym))
+  const months = d.revenue_by_month
+  const millions = months.map((m) => Math.max(0, m.value) / 1_000_000)
+  const scale = revenueScale(millions)
+  const current = months.length > 0 ? months[months.length - 1].month : f.to.slice(0, 7)
+  const paid = d.who_paid
+  const ratios = shareRatios(paid.map((x) => x.share_pct))
+  const payerName = (x: ApiFinPayer) => (x.id === "self" ? t("patients") : ((locale === "ar" ? x.name_ar : x.name_en) ?? x.id))
+  const items: Kpi[] = [
+    { icon: "money-recive", tile: "success", label: t("kpi.revenue"), value: n.money(k.revenue.now, { unit: true }), badge: rev?.text ?? "", tone: rev?.tone ?? "neutral", caption: vsCaption },
+    {
+      icon: "wallet-money",
+      tile: "accent",
+      label: t("kpi.collected"),
+      value: n.money(k.collected.now, { unit: true }),
+      badge: k.collected.billed_pct === null ? "" : `${k.collected.billed_pct}%`,
+      tone: "success",
+      caption: k.collected.billed_pct === null ? na : t("kpi.ofBilled"),
+    },
+    // Claims wait for the claims module: the cards stay, with no figure and "Not available yet".
+    { icon: "receipt-2", tile: "accent", label: t("kpi.waiting"), value: dash, badge: "", tone: "neutral", caption: na },
+    { icon: "danger", tile: "destructive", label: t("kpi.rejected"), value: dash, badge: "", tone: "neutral", caption: na },
+  ]
+
+  return (
+    <div className={cn("flex flex-col gap-4 xl:gap-6", fin.state === "loading" && "opacity-60 transition-opacity")} aria-busy={fin.state === "loading"}>
+      <KpiRow items={items} />
+      <ChartsRow
+        main={
+          <Card id="fin-month" title={t("month")} text={t("monthTextLive", { month: monthName(current, true) })}>
+            <ColumnChart
+              values={millions}
+              labels={months.map((m) => monthName(m.month))}
+              max={scale.max}
+              ticks={scale.ticks}
+              label={t("monthAlt", { list: months.map((m, i) => `${monthName(m.month)} ${millions[i].toFixed(2)}`).join(", ") })}
+            />
+          </Card>
+        }
+        side={
+          <Card id="fin-paid" title={t("paid")} text={p.range(f)}>
+            {paid.length === 0 ? (
+              <EmptyState icon="wallet-money" title={t("paidEmpty")} className="py-8" />
+            ) : (
+              <BarList
+                label={t("paid")}
+                rows={paid.map((x, i) => ({ key: x.id, label: payerName(x), value: `${x.share_pct}%`, ratio: ratios[i], color: PAYER_COLORS[i % PAYER_COLORS.length] }))}
+              />
+            )}
+          </Card>
+        }
+      />
+      <Card id="fin-rej" title={t("rejections")} text={na} end={<FullReport id="claim-rejections-by-insurer" />}>
+        <EmptyState icon="receipt-2" title={na} className="py-8" />
+      </Card>
+    </div>
+  )
+}
+
+/** The design's sample figures (the sample build, and the real session before sign-in finishes). */
+function SampleFinance({ scope }: { scope: string }) {
   const t = useTranslations("reports.dash.fin")
   const b = useB()
   const n = useNumbers()
@@ -569,7 +694,172 @@ export function FinanceDashboard({ scope = "finance" }: { scope?: string }) {
 /* ------------------------------------------------------------------ clinical */
 
 /** Widget / Rep Clin Charts + Rep Clin Table: top ICD-10 diagnoses, lab turnaround (over goal red); quality indicators. */
-export function ClinicalDashboard() {
+export function ClinicalDashboard({ scope = "clinical" }: { scope?: string }) {
+  const f = useFilters(scope)
+  const cl = useClinical(f)
+  return cl.live ? <LiveClinical cl={cl} /> : <SampleClinical />
+}
+
+/** The quality rows in the design's order; the names are the design's. */
+const QUALITY_IDS: ApiClinicalQualityId[] = ["hba1c", "bp_control", "colds_antibiotics", "child_vaccines", "critical_calls"]
+
+/**
+ * The Clinical dashboard on the real session (REP-04): the API's figures, the Filters bar's values, loading and error states. Lab
+ * turnaround, the antibiotic share and the quality values have no source yet: the API sends null and the page says "Not available yet".
+ */
+function LiveClinical({ cl }: { cl: ClinicalData }) {
+  const t = useTranslations("reports.dash.clin")
+  const tu = useTranslations("common.availability")
+  const tc = useTranslations("common.actions")
+  const locale = useLocale()
+  const b = useB()
+  const n = useNumbers()
+  const change = useChange()
+  const d = cl.data
+  if (cl.state === "error") {
+    return (
+      <div role="alert" className="flex flex-col items-start gap-2 rounded-xl border bg-card p-5">
+        <p className="text-sm font-medium text-foreground">{t("loadFailed")}</p>
+        <p className="text-xs text-muted-foreground">{t("loadFailedText")}</p>
+        <Button variant="link" size="sm" className="h-auto p-0" onClick={cl.reload}>
+          {tc("tryAgain")}
+        </Button>
+      </div>
+    )
+  }
+  if (!d) {
+    return (
+      <div className="flex flex-col gap-4 xl:gap-6" aria-busy="true">
+        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4 xl:gap-6">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} className="h-36 rounded-xl" />
+          ))}
+        </div>
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-6">
+          <Skeleton className="h-72 rounded-xl" />
+          <Skeleton className="h-72 rounded-xl" />
+        </div>
+        <Skeleton className="h-64 rounded-xl" />
+      </div>
+    )
+  }
+
+  const dash = "—"
+  const na = tu("notAvailable")
+  const k = d.kpis
+  const dxName = (x: { name_en: string | null; name_ar: string | null }) => (locale === "ar" ? x.name_ar : x.name_en)
+  const top = k.top_diagnosis
+  const rows = d.top_diagnoses
+  const dMax = Math.max(1, ...rows.map((x) => x.visits))
+  const ret = k.returns_30.now !== null && k.returns_30.before !== null && d.period.compare ? change("returns30", k.returns_30.now, k.returns_30.before, "points") : null
+  const items: Kpi[] = [
+    {
+      icon: "activity",
+      tile: "accent",
+      label: t("kpi.top"),
+      value: top ? top.code : dash,
+      badge: top ? n.count(top.visits) : "",
+      tone: "info",
+      caption: top ? (dxName(top) ?? top.code) : na,
+    },
+    {
+      icon: "glass",
+      tile: "accent",
+      label: t("kpi.lab"),
+      value: k.lab_turnaround.hours === null ? dash : t("hours", { n: k.lab_turnaround.hours.toFixed(1) }),
+      badge: k.lab_turnaround.hours === null ? "" : t("kpi.goalHours", { n: k.lab_turnaround.goal_hours }),
+      tone: k.lab_turnaround.hours !== null && k.lab_turnaround.hours > k.lab_turnaround.goal_hours ? "warning" : "success",
+      caption: k.lab_turnaround.hours === null ? na : t("kpi.labCaption"),
+    },
+    {
+      icon: "refresh",
+      tile: "warning",
+      label: t("kpi.returns"),
+      value: k.returns_30.now === null ? dash : n.percent(k.returns_30.now),
+      badge: ret?.text ?? "",
+      tone: ret?.tone ?? "neutral",
+      caption: k.returns_30.now === null ? na : t("kpi.returnsCaption"),
+    },
+    {
+      icon: "health",
+      tile: "success",
+      label: t("kpi.rx"),
+      value: n.count(k.prescriptions.count),
+      badge: k.prescriptions.antibiotics_pct === null ? "" : t("kpi.antibiotics", { n: k.prescriptions.antibiotics_pct }),
+      tone: k.prescriptions.antibiotics_pct !== null && k.prescriptions.antibiotics_pct >= k.prescriptions.goal_pct ? "warning" : "success",
+      caption: k.prescriptions.antibiotics_pct === null ? na : t("kpi.goalUnder", { n: k.prescriptions.goal_pct }),
+    },
+  ]
+  const quality = QUALITY_IDS.flatMap((id, i) => {
+    const q = d.quality.indicators.find((x) => x.id === id)
+    return q ? [{ q, name: QUALITY[i].name }] : []
+  })
+
+  return (
+    <div className={cn("flex flex-col gap-4 xl:gap-6", cl.state === "loading" && "opacity-60 transition-opacity")} aria-busy={cl.state === "loading"}>
+      <KpiRow items={items} />
+      <ChartsRow
+        main={
+          <Card id="clin-dx" title={t("dx")} text={t("dxText")}>
+            {rows.length === 0 ? (
+              <EmptyState icon="activity" title={t("empty")} className="py-8" />
+            ) : (
+              <BarList
+                label={t("dx")}
+                rows={rows.map((x) => {
+                  const name = dxName(x)
+                  return {
+                    key: x.code,
+                    label: (
+                      <>
+                        <Latin>{x.code}</Latin>
+                        {name ? ` · ${name}` : ""}
+                      </>
+                    ),
+                    value: n.count(x.visits),
+                    ratio: (x.visits / dMax) * 0.9,
+                  }
+                })}
+              />
+            )}
+          </Card>
+        }
+        side={
+          <Card id="clin-lab" title={t("lab")} text={t("labText", { n: d.lab_turnaround.goal_hours })}>
+            <EmptyState icon="glass" title={na} className="py-8" />
+          </Card>
+        }
+      />
+      <Card id="clin-quality" title={t("quality")} text={t("qualityText")}>
+        <ul className="flex flex-col">
+          {quality.map(({ q, name }) => {
+            const met = q.value_pct === null ? null : q.ceiling ? q.value_pct < q.goal_pct : q.value_pct >= q.goal_pct
+            return (
+              <li key={q.id} className="flex flex-col gap-2 border-b py-3 last:border-b-0 @3xl/card:flex-row @3xl/card:items-center @3xl/card:gap-4">
+                <span className="min-w-0 flex-1 text-sm text-foreground">{b(name)}</span>
+                <span className="flex items-center gap-3 @3xl/card:w-[380px] @3xl/card:shrink-0">
+                  {q.value_pct === null ? (
+                    <span className="flex-1 text-xs text-muted-foreground">{na}</span>
+                  ) : (
+                    <>
+                      <InlineBar ratio={q.value_pct / 100} color={met ? "var(--success)" : "var(--warning)"} className="flex-1" />
+                      <Latin className="w-10 text-end text-sm tabular-nums">{`${q.value_pct}%`}</Latin>
+                    </>
+                  )}
+                  <StatusBadge tone={met === null ? "neutral" : met ? "success" : "warning"} className="min-w-[112px] justify-center">
+                    {q.ceiling ? t("goalUnder", { n: q.goal_pct }) : t("goal", { n: q.goal_pct })}
+                  </StatusBadge>
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      </Card>
+    </div>
+  )
+}
+
+function SampleClinical() {
   const t = useTranslations("reports.dash.clin")
   const b = useB()
   const n = useNumbers()

@@ -15,6 +15,14 @@ function addDays(iso: string, n: number): string {
 /** The filters scope that runs on the API; the other dashboards keep the sample filters until their pages are built. */
 export const LIVE_SCOPE = "operations"
 
+/** Every dashboard that runs on the API so far: Operations (REP-02) and Doctors (REP-05). */
+export const LIVE_SCOPES: readonly string[] = [LIVE_SCOPE, "doctors"]
+
+/** Whether a filters scope runs on the API (the page's filters, lookups and export). */
+export function isLiveScope(scope: string | undefined): boolean {
+  return scope !== undefined && LIVE_SCOPES.includes(scope)
+}
+
 /** Today in Riyadh, as YYYY-MM-DD (the server's day). */
 export function liveToday(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {

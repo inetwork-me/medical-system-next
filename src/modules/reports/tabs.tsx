@@ -18,6 +18,7 @@ import { LibraryList } from "./library-list"
 import { SchedulesList } from "./schedules"
 import { ReturnsList } from "./returns"
 import { useRepAccess } from "./access"
+import { LIVE_SCOPE } from "./operations-range"
 import { OverviewProvider } from "./overview-source"
 import { repCan } from "./roles"
 import { useRepRole } from "./store"
@@ -34,8 +35,8 @@ function ExportButton({ content, primary }: { content: ExportContent; primary?: 
   const [open, setOpen] = React.useState(false)
   const access = useRepAccess()
   if (!access.can("export")) return null
-  // The Overview's export dialog (REP-02) is not on the API yet: on the real session the button stays and is switched off.
-  if (access.live) {
+  // Only the Operations dashboard exports through the API so far (REP-02): the other pages keep the button switched off on the real session.
+  if (access.live && content.scope !== LIVE_SCOPE) {
     return (
       <UnavailableTip>
         <Button variant={primary ? "default" : "outline"} disabled>
@@ -91,7 +92,20 @@ const AREA_NAME: Record<string, { en: string; ar: string }> = {
 function ScheduleButton({ area }: { area: string }) {
   const t = useTranslations("reports.actions")
   const [open, setOpen] = React.useState(false)
-  if (!repCan(useRepRole(), "schedule")) return null
+  const access = useRepAccess()
+  const role = useRepRole()
+  // Scheduled sends wait for the schedules page (REP-09): on the real session the button stays and is switched off.
+  if (access.live) {
+    return (
+      <UnavailableTip>
+        <Button variant="outline" disabled>
+          <Icon name="calendar-2" size={18} />
+          {t("schedule")}
+        </Button>
+      </UnavailableTip>
+    )
+  }
+  if (!repCan(role, "schedule")) return null
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>

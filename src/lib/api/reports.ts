@@ -145,8 +145,10 @@ export type ApiReportsLookups = {
 }
 
 export type ApiReportExportFormat = "pdf" | "xlsx" | "csv"
+/** The dashboards that export through the API: Operations (REP-02) and Clinical (REP-04). */
+export type ApiReportExportDashboard = "operations" | "clinical"
 export type ApiReportExportInput = ApiReportsFilters & {
-  dashboard: "operations"
+  dashboard: ApiReportExportDashboard
   format: ApiReportExportFormat
   charts: boolean
   tables: boolean
@@ -155,13 +157,13 @@ export type ApiReportExportInput = ApiReportsFilters & {
 }
 export type ApiReportExport = {
   id: number
-  dashboard: "operations"
+  dashboard: ApiReportExportDashboard
   format: ApiReportExportFormat
   status: "queued" | "ready" | "failed"
   file_name: string | null
 }
 
-const filterQuery = (f: ApiReportsFilters) => ({
+export const filterQuery = (f: ApiReportsFilters) => ({
   from: f.from,
   to: f.to,
   period: f.period,

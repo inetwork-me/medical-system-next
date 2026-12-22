@@ -322,6 +322,12 @@
     "favToastText": "It shows on the Reports overview",
     "unfavToast": "Removed",
     "unfavToastText": "You can add it back any time",
+    "error": "We couldn't load the library",
+    "errorText": "Check your connection and try again.",
+    "loading": "Loading the reports",
+    "moreFailed": "Couldn't load more reports",
+    "starFailed": "Couldn't save the star",
+    "failedText": "Check your connection and try again.",
     "when": {
       "daily": "Every day",
       "monthly": "Every month",

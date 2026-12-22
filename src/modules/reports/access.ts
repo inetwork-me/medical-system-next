@@ -11,7 +11,7 @@ import { useRepRole } from "./store"
  * What the signed-in user may open and do in Reports. On the real session (REP-01) it follows the API's named permissions:
  * `reports.dashboard.view` opens the page, `reports.operations.view` the Operations, Clinical and Doctors areas,
  * `reports.finance.view` the Finance area, `reports.report.create` New report, `reports.report.export` Export and
- * `reports.return.view` the Official returns tab. The API is the control; this only hides what would be refused. In the sample build
+ * `reports.return.view` the Official returns tab and `reports.report.view` the Library tab. The API is the control; this only hides what would be refused. In the sample build
  * the demo role and the permission matrix decide, as before.
  */
 const useHolds = (name: string) =>
@@ -32,6 +32,7 @@ export function useRepAccess(): RepAccess {
   const create = useHolds("reports.report.create")
   const exp = useHolds("reports.report.export")
   const returns = useHolds("reports.return.view")
+  const library = useHolds("reports.report.view")
 
   return React.useMemo<RepAccess>(() => {
     if (!live) return { live, tabs: repTabs(role), can: (a) => repCan(role, a) }
@@ -40,12 +41,13 @@ export function useRepAccess(): RepAccess {
     if (operations) tabs.push("operations")
     if (finance) tabs.push("finance")
     if (operations) tabs.push("clinical", "doctors")
-    if (dashboard) tabs.push("library", "schedules")
+    if (library) tabs.push("library")
+    if (dashboard) tabs.push("schedules")
     if (returns) tabs.push("returns")
     return {
       live,
       tabs,
       can: (a) => (a === "build" ? create : a === "export" ? exp : a === "returns" ? returns : repCan(role, a)),
     }
-  }, [live, role, dashboard, operations, finance, create, exp, returns])
+  }, [live, role, dashboard, operations, finance, create, exp, returns, library])
 }

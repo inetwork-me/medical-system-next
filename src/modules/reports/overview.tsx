@@ -11,7 +11,6 @@ import { Icon, type IconName } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { StatCard } from "@/components/ds/stat-card"
 import { StatusBadge } from "@/components/ds/status-badge"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { REP_TODAY, daysBetween } from "./data"
@@ -22,7 +21,8 @@ import { useCompareMonth, useOverview, type OvFigure } from "./overview-source"
 import { useB, useChange, useNumbers } from "./parts"
 import { useRepAccess } from "./access"
 import { useFavourites, useLibrary, useSubmitted } from "./store"
-import { useLastRun, useScheduleText } from "./library-list"
+import { useLastRun, useLiveSchedule, useScheduleText } from "./library-list"
+import { lastRunOf } from "./library-live"
 
 const KPI = "max-md:gap-3 max-md:p-4 [&>div:nth-child(2)]:whitespace-nowrap max-md:[&>div:nth-child(2)]:text-xl"
 const AREA_HREF: Record<AreaId, string> = { operations: OPERATIONS_HREF, finance: FINANCE_HREF, clinical: CLINICAL_HREF, doctors: DOCTORS_HREF }
@@ -238,13 +238,14 @@ function Row({ href, lead, title, sub }: { href: string; lead: React.ReactNode; 
 }
 
 /** A row whose page is not on the API yet: shown, not a link, and says "Not available yet" (D49). */
-function OffRow({ lead, title }: { lead: React.ReactNode; title: React.ReactNode }) {
+function OffRow({ lead, title, sub }: { lead: React.ReactNode; title: React.ReactNode; sub?: React.ReactNode }) {
   const tu = useTranslations("common.availability")
   return (
     <li data-unavailable className="flex items-center gap-3 border-b py-3 last:border-b-0">
       {lead}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-sm text-foreground">{title}</span>
+        {sub && <span className="text-xs text-muted-foreground">{sub}</span>}
         <span className="text-xs text-muted-foreground">{tu("notAvailable")}</span>
       </span>
     </li>
@@ -261,11 +262,25 @@ export function Favourites() {
   const sched = useScheduleText()
   const lastRun = useLastRun()
   const t2 = useTranslations("reports.library.when")
-  const live = useOverview().live
+  const overview = useOverview()
+  const live = overview.live
+  const liveSched = useLiveSchedule()
+  const dates = useDates()
+  const access = useRepAccess()
   // The design's four keep their drawn line; anything starred later shows its schedule, else when it last ran.
-  // On the real session the saved reports are not on the API yet (REP-06), so there are none to list.
+  // On the real session the rows are the user's own stars from the API.
+  const ranWhen = (iso: string | null) => {
+    if (!iso) return "—"
+    const w = lastRunOf(iso)
+    if (w.kind === "today") return t2("today", { time: w.time })
+    if (w.kind === "yesterday") return t2("yesterdayAt", { time: w.time })
+    return dates.dayMonth(iso)
+  }
   const rows = live
-    ? []
+    ? overview.favourites.map((f) => {
+        const when = liveSched(f.schedule) ?? t2("ran", { when: ranWhen(f.last_run_at) })
+        return { id: String(f.id), name: f.name, area: f.area, when: { en: when, ar: when } }
+      })
     : ids
         .map((id) => {
           const fav = FAVOURITES.find((f) => f.id === id)
@@ -274,40 +289,39 @@ export function Favourites() {
           return r && { id: r.id, name: r.name, area: r.area, when: { en: sched(r) ?? t2("ran", { when: lastRun(r.lastRun) }), ar: sched(r) ?? t2("ran", { when: lastRun(r.lastRun) }) } }
         })
         .filter((x): x is (typeof FAVOURITES)[number] => !!x)
-  const lib = isTabEnabled("reports", "library")
+  // The Library link needs the branch to have the tab and, on the real session, the user to hold reports.report.view.
+  const lib = isTabEnabled("reports", "library") && (!live || access.tabs.includes("library"))
   return (
     <SideCard
       id="rep-fav"
       title={t("favTitle")}
       text={t("favText")}
       end={
-        lib &&
-        (live ? (
-          <UnavailableTip>
-            <Button variant="outline" size="sm" disabled>
-              {tt("library")}
-            </Button>
-          </UnavailableTip>
-        ) : (
+        lib && (
           <Button variant="outline" size="sm" asChild>
             <Link href={LIBRARY_HREF}>{tt("library")}</Link>
           </Button>
-        ))
+        )
       }
     >
       {rows.length === 0 ? (
         <EmptyState icon="star-1" title={t("favEmpty")} description={t("favEmptyText")} className="py-8" />
       ) : (
         <ul className="flex flex-col">
-          {rows.map((r) => (
-            <Row
-              key={r.id}
-              href={lib ? reportHref(r.id) : LIBRARY_HREF}
-              lead={<Icon name="star-1" size={20} className="shrink-0 text-warning" />}
-              title={b(r.name)}
-              sub={`${tt(r.area)} · ${b(r.when)}`}
-            />
-          ))}
+          {rows.map((r) =>
+            live ? (
+              // Opening a report waits for its page (REP-07): the row shows and says so (D49).
+              <OffRow key={r.id} lead={<Icon name="star-1" size={20} className="shrink-0 text-warning" />} title={b(r.name)} sub={`${tt(r.area)} · ${b(r.when)}`} />
+            ) : (
+              <Row
+                key={r.id}
+                href={lib ? reportHref(r.id) : LIBRARY_HREF}
+                lead={<Icon name="star-1" size={20} className="shrink-0 text-warning" />}
+                title={b(r.name)}
+                sub={`${tt(r.area)} · ${b(r.when)}`}
+              />
+            )
+          )}
         </ul>
       )}
     </SideCard>

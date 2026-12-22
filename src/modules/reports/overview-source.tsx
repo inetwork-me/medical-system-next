@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useLocale } from "next-intl"
 
-import { getReportsOverview, getReportsTabCounts, type ApiReportArea, type ApiReportFigure, type ApiReportMeasure, type ApiReportsOverview, type ApiReportTabCounts } from "@/lib/api"
+import { getReportsOverview, getReportsTabCounts, type ApiReportArea, type ApiReportFavourite, type ApiReportFigure, type ApiReportMeasure, type ApiReportsOverview, type ApiReportTabCounts } from "@/lib/api"
 import { useAuthMode } from "@/components/shell/session"
 import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
 import type { IconName } from "@/components/ds/icon"
@@ -30,6 +30,8 @@ export type OverviewData = {
   /** SAR rejected; the claims have no source yet, so it is null on the real session. */
   rejectedAmount: number | null
   areas: OvArea[]
+  /** The user's own latest stars (live only; the sample build lists the design's four). */
+  favourites: ApiReportFavourite[]
   /** First day of the month the figures are compared with (live only). */
   compareFrom: string | null
   reload: () => void
@@ -55,6 +57,7 @@ const SAMPLE: OverviewData = {
   missedVisits: OVERVIEW.missedVisits,
   rejectedAmount: OVERVIEW.rejectedAmount,
   areas: AREAS,
+  favourites: [],
   compareFrom: null,
   reload: () => {},
 }
@@ -102,7 +105,7 @@ export function OverviewProvider({ children }: { children: React.ReactNode }) {
 
   const value = React.useMemo<OverviewData>(() => {
     if (!live) return SAMPLE
-    const base = { live, visits: null, revenue: null, noShow: null, claims: null, collectedPct: null, missedVisits: null, rejectedAmount: null, areas: [], compareFrom: null, reload }
+    const base = { live, visits: null, revenue: null, noShow: null, claims: null, collectedPct: null, missedVisits: null, rejectedAmount: null, areas: [], favourites: [], compareFrom: null, reload }
     if (got && "failed" in got) return { ...base, state: "error" }
     if (!got || !("data" in got)) return { ...base, state: "loading" }
     const d = got.data
@@ -116,6 +119,7 @@ export function OverviewProvider({ children }: { children: React.ReactNode }) {
       collectedPct: d.collected_pct,
       missedVisits: d.missed_visits,
       areas: d.areas.map((a) => areaOf(a, d.figures)),
+      favourites: d.favourites,
       compareFrom: d.period.compare_from,
     }
   }, [live, got, reload])

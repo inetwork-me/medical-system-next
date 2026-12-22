@@ -10,7 +10,7 @@ import { LIBRARY, type SavedReport, type ShareEntry } from "./library"
 import { defaultFiltersFor } from "./server"
 import { SCHEDULES } from "./schedules-data"
 import { useFinanceLive } from "./finance-live"
-import { LIVE_SCOPE, liveDefaults, liveFilters } from "./operations-range"
+import { isLiveScope, liveDefaults, liveFilters } from "./operations-range"
 
 /**
  * Reports session store (sessionStorage, like the other modules): the filters each page uses (dashboards and
@@ -81,9 +81,9 @@ const DEFAULTS = defaultFiltersFor(SESSION_USER.email)
 
 /** Filters for a page ("operations", "report:no-shows-by-clinic", …); the defaults until changed. */
 export function useFilters(scope: string): ReportFilters {
-  const live = useAuthMode() === "api" && scope === LIVE_SCOPE
+  const live = useAuthMode() === "api" && isLiveScope(scope)
   const stored = useSlice((s) => s.filters[scope])
-  // The Operations dashboard on the real session (REP-02): this month so far in the user's own branch, a preset range following today's date.
+  // The Operations dashboard (REP-02) and a saved report (REP-07) on the real session: this month so far in the user's own branch, a preset range following today's date.
   if (live) return stored ? liveFilters(stored) : liveDefaults()
   return stored ?? DEFAULTS
 }

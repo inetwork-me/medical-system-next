@@ -15,6 +15,11 @@ function addDays(iso: string, n: number): string {
 /** The filters scope that runs on the API; the other dashboards keep the sample filters until their pages are built. */
 export const LIVE_SCOPE = "operations"
 
+/** A filters scope that runs on the API: the Operations dashboard and every saved report ("report:12", REP-07). */
+export function isLiveScope(scope: string): boolean {
+  return scope === LIVE_SCOPE || scope.startsWith("report:")
+}
+
 /** Today in Riyadh, as YYYY-MM-DD (the server's day). */
 export function liveToday(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {

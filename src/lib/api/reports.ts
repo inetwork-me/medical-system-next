@@ -146,7 +146,9 @@ export type ApiReportsLookups = {
 
 export type ApiReportExportFormat = "pdf" | "xlsx" | "csv"
 export type ApiReportExportInput = ApiReportsFilters & {
-  dashboard: "operations"
+  /** "report" exports a saved report (REP-07) and needs its id. */
+  dashboard: "operations" | "report"
+  report?: number
   format: ApiReportExportFormat
   charts: boolean
   tables: boolean
@@ -155,7 +157,7 @@ export type ApiReportExportInput = ApiReportsFilters & {
 }
 export type ApiReportExport = {
   id: number
-  dashboard: "operations"
+  dashboard: "operations" | "report"
   format: ApiReportExportFormat
   status: "queued" | "ready" | "failed"
   file_name: string | null

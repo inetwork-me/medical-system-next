@@ -16,6 +16,8 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CLINICS, DOCTORS, PAYERS, BRANCHES, rangeOf, type Period, type ReportFilters } from "./data"
 import { useB, usePeriodText } from "./parts"
+import { liveRangeOf } from "./operations-range"
+import { useReportsLookups } from "./operations-source"
 import { branchOptions } from "./server"
 import { saveFilters, sessionEmail, useFilters } from "./store"
 
@@ -24,14 +26,19 @@ const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padSt
 const toDate = (iso: string) => new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10))
 
 /** Chip labels for a set of filters. */
-function useFilterText() {
+function useFilterText(scope: string) {
   const t = useTranslations("reports.filters")
   const b = useB()
   const p = usePeriodText()
+  const lk = useReportsLookups(scope)
+  const live = lk.live
+  const named = (x: { name_en: string; name_ar: string } | undefined) => (x ? b({ en: x.name_en, ar: x.name_ar }) : "…")
+  const branchOf = (f: ReportFilters) => lk.data?.branches.find((x) => String(x.id) === (f.branch === "session" ? String(lk.data?.session_branch) : f.branch))
   return {
-    branch: (f: ReportFilters) => (f.branch === "all" ? t("allBranches") : b(BRANCHES.find((x) => x.id === f.branch)?.name ?? { en: f.branch, ar: f.branch })),
-    branchShort: (f: ReportFilters) => (f.branch === "all" ? t("allBranches") : b(BRANCHES.find((x) => x.id === f.branch)?.short ?? { en: f.branch, ar: f.branch })),
-    clinic: (f: ReportFilters) => (f.clinic === "all" ? t("allClinics") : b(CLINICS.find((x) => x.id === f.clinic)?.name ?? { en: f.clinic, ar: f.clinic })),
+    branch: (f: ReportFilters) => (f.branch === "all" ? t("allBranches") : live ? named(branchOf(f)) : b(BRANCHES.find((x) => x.id === f.branch)?.name ?? { en: f.branch, ar: f.branch })),
+    branchShort: (f: ReportFilters) => (f.branch === "all" ? t("allBranches") : live ? named(branchOf(f)) : b(BRANCHES.find((x) => x.id === f.branch)?.short ?? { en: f.branch, ar: f.branch })),
+    clinic: (f: ReportFilters) =>
+      f.clinic === "all" ? t("allClinics") : live ? named(lk.data?.clinics.find((x) => String(x.id) === f.clinic)) : b(CLINICS.find((x) => x.id === f.clinic)?.name ?? { en: f.clinic, ar: f.clinic }),
     range: p.range,
     compare: p.compare,
   }
@@ -63,7 +70,7 @@ function Chip({ icon, children, onClick, active, label }: { icon: IconName; chil
 export function FiltersBar({ scope, className }: { scope: string; className?: string }) {
   const t = useTranslations("reports.filters")
   const f = useFilters(scope)
-  const x = useFilterText()
+  const x = useFilterText(scope)
   const [open, setOpen] = React.useState(false)
   const extra = (f.doctor !== "all" ? 1 : 0) + (f.payer !== "all" ? 1 : 0)
   const show = () => setOpen(true)
@@ -116,17 +123,21 @@ export function FiltersDialog({
 }) {
   const t = useTranslations("reports.filters")
   const b = useB()
-  const x = useFilterText()
+  const x = useFilterText(scope)
   const mobile = useIsMobile()
   const current = useFilters(scope)
   const [f, setF] = React.useState<ReportFilters>({ ...current, ...initial })
   const set = (p: Partial<ReportFilters>) => setF((v) => ({ ...v, ...p }))
+  const lk = useReportsLookups(scope)
+  const live = lk.live
   const branches = branchOptions(sessionEmail())
   const periods = mobile ? PERIODS.filter((p) => p !== "today") : PERIODS
   const bad = f.from > f.to
+  const branchId = f.branch === "session" ? String(lk.data?.session_branch ?? "") : f.branch
+  const inBranch = (x: { branch_id: number }) => f.branch === "all" || String(x.branch_id) === branchId
   const id = React.useId()
 
-  const pickPeriod = (p: Period) => set(p === "custom" ? { period: p } : { period: p, ...rangeOf(p) })
+  const pickPeriod = (p: Period) => set(p === "custom" ? { period: p } : { period: p, ...(live ? liveRangeOf(p, f) : rangeOf(p)) })
   const apply = () => {
     if (bad) return
     if (onApply) onApply(f)
@@ -137,7 +148,7 @@ export function FiltersDialog({
     toast.success(t("toast"), { description: parts.join(" · ") })
   }
 
-  const select = (label: string, value: string, onChange: (v: string) => void, all: string, options: { id: string; name: { en: string; ar: string } }[]) => (
+  const select = (label: string, value: string, onChange: (v: string) => void, all: string | null, options: { id: string; name: { en: string; ar: string } }[]) => (
     <Field label={label}>
       {(fp) => (
         <Select value={value} onValueChange={onChange}>
@@ -145,7 +156,7 @@ export function FiltersDialog({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">{all}</SelectItem>
+            {all !== null && <SelectItem value="all">{all}</SelectItem>}
             {options.map((o) => (
               <SelectItem key={o.id} value={o.id}>
                 {b(o.name)}
@@ -195,10 +206,41 @@ export function FiltersDialog({
         {t("compareLabel")}
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
-        {select(t("branch"), f.branch, (v) => set({ branch: v }), t("allMyBranches"), branches)}
-        {select(t("clinic"), f.clinic, (v) => set({ clinic: v }), t("allClinics"), CLINICS)}
-        {select(t("doctor"), f.doctor, (v) => set({ doctor: v }), t("allDoctors"), DOCTORS)}
-        {select(t("payer"), f.payer, (v) => set({ payer: v }), t("allPayers"), PAYERS)}
+        {live ? (
+          lk.data && (
+          <>
+            {select(
+              t("branch"),
+              branchId,
+              (v) => set({ branch: v, clinic: "all", doctor: "all" }),
+              lk.data.branches.length > 1 ? t("allMyBranches") : null,
+              lk.data.branches.map((x) => ({ id: String(x.id), name: { en: x.name_en, ar: x.name_ar } }))
+            )}
+            {select(
+              t("clinic"),
+              f.clinic,
+              (v) => set({ clinic: v }),
+              t("allClinics"),
+              lk.data.clinics.filter(inBranch).map((x) => ({ id: String(x.id), name: { en: x.name_en, ar: x.name_ar } }))
+            )}
+            {select(
+              t("doctor"),
+              f.doctor,
+              (v) => set({ doctor: v }),
+              t("allDoctors"),
+              lk.data.doctors.filter(inBranch).map((x) => ({ id: String(x.id), name: { en: x.name_en, ar: x.name_ar } }))
+            )}
+            {select(t("payer"), f.payer, (v) => set({ payer: v }), t("allPayers"), lk.data.payers.map((x) => ({ id: x.id, name: { en: x.name_en, ar: x.name_ar } })))}
+          </>
+          )
+        ) : (
+          <>
+            {select(t("branch"), f.branch, (v) => set({ branch: v }), t("allMyBranches"), branches)}
+            {select(t("clinic"), f.clinic, (v) => set({ clinic: v }), t("allClinics"), CLINICS)}
+            {select(t("doctor"), f.doctor, (v) => set({ doctor: v }), t("allDoctors"), DOCTORS)}
+            {select(t("payer"), f.payer, (v) => set({ payer: v }), t("allPayers"), PAYERS)}
+          </>
+        )}
       </div>
     </ResponsiveDialog>
   )

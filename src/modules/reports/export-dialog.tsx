@@ -3,6 +3,8 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
+import { createReportExport, downloadReportExport, getReportExport } from "@/lib/api"
+import { useAuthMode } from "@/components/shell/session"
 import { pdfDocument, type PdfBlock } from "@/lib/export/pdf"
 import { csvBlob, saveBlob, xlsxBook } from "@/lib/export/files"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
@@ -23,6 +25,7 @@ import {
   WHO_PAID,
   lastWorkingDays,
 } from "./dashboards-data"
+import { LIVE_SCOPE } from "./operations-range"
 import { Strip } from "./strip"
 import { ltrRun, useB, useNumbers, usePeriodText } from "./parts"
 import { logReport, useFilters } from "./store"
@@ -117,12 +120,43 @@ export function ExportDialog({ content, onOpenChange, initial }: { content: Expo
   const [cover, setCover] = React.useState(true)
   const [busy, setBusy] = React.useState(false)
   const id = React.useId()
+  const live = useAuthMode() === "api" && content.scope === LIVE_SCOPE
+  const alive = React.useRef(true)
+  React.useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+    }
+  }, [])
   const sections = content.sections.filter((s) => (s.kind === "chart" ? charts : tables))
-  const nothing = sections.length === 0
+  const nothing = live ? (format === "csv" ? !tables : !charts && !tables) : sections.length === 0
   const file = `${content.slug}-${f.to.slice(0, 7)}.${format}`
+
+  /** The real session: the API queues the file, the dialog waits for it and saves it. Every export is logged by the server. */
+  const downloadLive = async () => {
+    setBusy(true)
+    try {
+      const made = await createReportExport({ ...f, dashboard: "operations", format, charts: charts && format !== "csv", tables, cover: cover && format !== "csv", lang: locale === "ar" ? "ar" : "en" })
+      let state = made.data
+      for (let i = 0; i < 60 && state.status === "queued" && alive.current; i++) {
+        await new Promise((r) => setTimeout(r, i < 5 ? 500 : 1500))
+        state = (await getReportExport(state.id)).data
+      }
+      if (!alive.current) return
+      if (state.status !== "ready" || !state.file_name) throw new Error("export not ready")
+      saveBlob(await downloadReportExport(state.id), state.file_name)
+      onOpenChange(false)
+      toast.success(t("toast"), { description: t("toastText", { file: ltrRun(state.file_name) }) })
+    } catch {
+      if (alive.current) toast.error(t("failed"), { description: t("failedText"), retry: () => void downloadLive() })
+    } finally {
+      if (alive.current) setBusy(false)
+    }
+  }
 
   const download = async () => {
     if (nothing || busy) return
+    if (live) return downloadLive()
     setBusy(true)
     try {
       const filterLine = `${p.range(f)} · ${p.compare(f)}`

@@ -17,6 +17,7 @@ import { useAuthMode } from "@/components/shell/session"
 import { LiveOverviewTab } from "./live-overview"
 import { LiveAccessTab } from "./live-access-tab"
 import { LiveCompletionTab } from "./live-completion-tab"
+import { LiveDocumentsTab } from "./live-documents-tab"
 import { LiveNotesTab } from "./live-notes-tab"
 import { LiveRequestsTab } from "./live-requests-tab"
 import { LiveVisitsList, useExportLiveVisits, type VisitsView } from "./live-visits"
@@ -244,8 +245,13 @@ function NewPrescriptionButton() {
   )
 }
 
-/** Documents: header "Medical records / Documents"; New prescription; the documents list. */
+/** Documents: on the API the live page (REC-09), otherwise the mock. */
 export function DocumentsTab() {
+  return useAuthMode() === "api" ? <LiveDocumentsTab /> : <MockDocumentsTab />
+}
+
+/** Documents: header "Medical records / Documents"; New prescription; the documents list. */
+function MockDocumentsTab() {
   return (
     <RecordsFrame tab="documents" actions={<NewPrescriptionButton />}>
       <DocumentsList />

@@ -86,8 +86,9 @@ const filterQuery = (f: ApiReportsFilters) => ({
   payer: f.payer,
 })
 
-export const getSavedReport = (id: number, f: ApiReportsFilters, signal?: AbortSignal) =>
-  api.get<{ data: ApiSavedReportPage }>(`/api/reports/saved/${id}`, { query: filterQuery(f), signal })
+/** Without filters the report opens with the ones it was saved with (REP-08); the answer says which. */
+export const getSavedReport = (id: number, f: ApiReportsFilters | null, signal?: AbortSignal) =>
+  api.get<{ data: ApiSavedReportPage }>(`/api/reports/saved/${id}`, { query: f ? filterQuery(f) : undefined, signal })
 export const putSavedReportShares = (id: number, shares: ApiShareInput[]) =>
   api.put<{ data: { shares: ApiSavedShare[]; people: number } }>(`/api/reports/saved/${id}/shares`, { shares })
 export const searchShareTargets = (id: number, q: string, signal?: AbortSignal) =>

@@ -21,6 +21,8 @@ export type LogEntry = { at: string; kind: "export" | "share" | "send" | "submit
 
 type State = {
   filters: Record<string, ReportFilters>
+  /** What a saved report opened with (the filters it was saved with, REP-08) until the user picks others. Kept in memory only. */
+  opened: Record<string, ReportFilters>
   log: LogEntry[]
   /** Starred reports, in the order starred (null = the design's four). */
   favourites: string[] | null
@@ -37,7 +39,7 @@ type State = {
 }
 
 const KEY = "ms.reports.session"
-const EMPTY: State = { filters: {}, log: [], favourites: null, schedules: [], shares: {}, role: "lead", saved: [], submitted: {}, notes: {} }
+const EMPTY: State = { filters: {}, opened: {}, log: [], favourites: null, schedules: [], shares: {}, role: "lead", saved: [], submitted: {}, notes: {} }
 let state: State = EMPTY
 let loaded = false
 const listeners = new Set<() => void>()
@@ -53,7 +55,7 @@ function load() {
 function commit(next: State) {
   state = next
   try {
-    sessionStorage.setItem(KEY, JSON.stringify(state))
+    sessionStorage.setItem(KEY, JSON.stringify({ ...state, opened: {} }))
   } catch {}
   for (const l of listeners) l()
 }
@@ -82,7 +84,7 @@ const DEFAULTS = defaultFiltersFor(SESSION_USER.email)
 /** Filters for a page ("operations", "report:no-shows-by-clinic", …); the defaults until changed. */
 export function useFilters(scope: string): ReportFilters {
   const live = useAuthMode() === "api" && isLiveScope(scope)
-  const stored = useSlice((s) => s.filters[scope])
+  const stored = useSlice((s) => s.filters[scope] ?? (live ? s.opened[scope] : undefined))
   // The dashboards (REP-02 to REP-05) and a saved report (REP-07) on the real session: this month so far in the user's own branch, a preset range following today's date.
   if (live) return stored ? liveFilters(stored) : liveDefaults()
   return stored ?? DEFAULTS
@@ -90,6 +92,20 @@ export function useFilters(scope: string): ReportFilters {
 export function saveFilters(scope: string, f: ReportFilters) {
   load()
   commit({ ...state, filters: { ...state.filters, [scope]: f } })
+}
+
+/** Whether the user picked filters on this page in this session, or it still shows what it opened with. */
+export const useFiltersPicked = (scope: string) => useSlice((s) => scope in s.filters)
+/** The filters the server opened a saved report with: the Filters bar shows them until the user picks others. */
+export function openFilters(scope: string, f: ReportFilters) {
+  load()
+  commit({ ...state, opened: { ...state.opened, [scope]: f } })
+}
+/** A report that was saved again opens with its new filters, not the ones picked before. */
+export function forgetFilters(scope: string) {
+  load()
+  const drop = (all: Record<string, ReportFilters>) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== scope))
+  commit({ ...state, filters: drop(state.filters), opened: drop(state.opened) })
 }
 
 /** Every export, share and scheduled send is logged (brief §4). */

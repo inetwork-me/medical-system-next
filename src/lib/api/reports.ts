@@ -144,9 +144,42 @@ export type ApiReportsLookups = {
   payers: { id: string; name_en: string; name_ar: string }[]
 }
 
+/* ------------------------------------------------------------------ Doctors dashboard (REP-05) */
+
+/** One doctor of the covered branches (docs/api/reports-doctors.md). A figure with nothing behind it in the period is null. */
+export type ApiDoctorsRow = {
+  id: number
+  branch_id: number
+  name_en: string
+  name_ar: string
+  clinic: { id: number; name_en: string; name_ar: string; short_en: string; short_ar: string } | null
+  visits: number
+  avg_visit_min: number | null
+  notes_on_time_pct: number | null
+  /** The patient survey is not built yet: always null. */
+  rating: null
+}
+
+export type ApiReportsDoctors = {
+  period: ApiReportsOperations["period"]
+  filters: ApiReportsFilters
+  kpis: {
+    working: { now: number; on_leave: number; clinics: number }
+    /** Visits a doctor a day; `before` is null when the comparison is off or not covered. */
+    per_day: { now: number | null; before: number | null }
+    notes_on_time: { now: number | null }
+    rating: { now: null; answers: null }
+  }
+  /** Most visits first. */
+  doctors: ApiDoctorsRow[]
+  as_of: string | null
+  can: { export: boolean; schedule: boolean }
+}
+
+export type ApiReportDashboard = "operations" | "doctors"
 export type ApiReportExportFormat = "pdf" | "xlsx" | "csv"
 export type ApiReportExportInput = ApiReportsFilters & {
-  dashboard: "operations"
+  dashboard: ApiReportDashboard
   format: ApiReportExportFormat
   charts: boolean
   tables: boolean
@@ -155,7 +188,7 @@ export type ApiReportExportInput = ApiReportsFilters & {
 }
 export type ApiReportExport = {
   id: number
-  dashboard: "operations"
+  dashboard: ApiReportDashboard
   format: ApiReportExportFormat
   status: "queued" | "ready" | "failed"
   file_name: string | null
@@ -174,6 +207,8 @@ const filterQuery = (f: ApiReportsFilters) => ({
 
 export const getReportsOperations = (f: ApiReportsFilters, signal?: AbortSignal) =>
   api.get<{ data: ApiReportsOperations }>("/api/reports/dashboards/operations", { query: filterQuery(f), signal })
+export const getReportsDoctors = (f: ApiReportsFilters, signal?: AbortSignal) =>
+  api.get<{ data: ApiReportsDoctors }>("/api/reports/dashboards/doctors", { query: filterQuery(f), signal })
 export const getReportsLookups = (signal?: AbortSignal) => api.get<{ data: ApiReportsLookups }>("/api/reports/lookups", { signal })
 export const createReportExport = (input: ApiReportExportInput) =>
   api.post<{ data: ApiReportExport }>("/api/reports/exports", {

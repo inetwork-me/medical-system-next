@@ -57,10 +57,10 @@ describe("reports clinical api", () => {
 })
 
 describe("reports dashboards on the API", () => {
-  it("runs Operations and Clinical on the API and leaves the others on the sample", () => {
+  it("runs Clinical on the API and leaves the pages not built yet on the sample", () => {
     assert.equal(isLiveScope("operations"), true)
     assert.equal(isLiveScope("clinical"), true)
-    assert.equal(isLiveScope("finance"), false)
+    assert.equal(isLiveScope("returns"), false)
     assert.equal(isLiveScope("report:no-shows-by-clinic"), false)
   })
 })

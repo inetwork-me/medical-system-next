@@ -139,6 +139,11 @@ export function useCompareMonth(from: string | null): string | null {
 const COUNTS_SECONDS = 60
 let counts: { at: number; value: ApiReportTabCounts } | null = null
 
+/** A report was added: the Library badge is asked again on the next page. */
+export function forgetTabCounts() {
+  counts = null
+}
+
 /** The Library, Schedules and Official returns badges from the API; kept for a minute so changing tabs asks once. Null until it answers. */
 export function useLiveTabCounts(enabled: boolean): ApiReportTabCounts | null {
   const [value, setValue] = React.useState<ApiReportTabCounts | null>(() => (counts && Date.now() - counts.at < COUNTS_SECONDS * 1000 ? counts.value : null))

@@ -61,17 +61,6 @@ function NewReportButton() {
   const t = useTranslations("reports.actions")
   const access = useRepAccess()
   if (!access.can("build")) return null
-  // The report builder (REP-04) is not on the API yet: on the real session the button stays and is switched off.
-  if (access.live) {
-    return (
-      <UnavailableTip>
-        <Button data-flow="rp-new-report" disabled>
-          <Icon name="add" size={18} />
-          {t("newReport")}
-        </Button>
-      </UnavailableTip>
-    )
-  }
   return (
     <Button asChild data-flow="rp-new-report">
       <Link href={builderHref()}>

@@ -485,7 +485,16 @@
     "showMoreN": "Show {n} more",
     "empty": "No documents match",
     "emptyText": "Try another name or number, or another filter.",
-    "clear": "Clear search"
+    "clear": "Clear search",
+    "live": {
+      "loadFailed": "Couldn't load the documents",
+      "loadFailedText": "Check your connection and try again. Nothing was changed."
+    },
+    "pick": {
+      "loading": "Loading your visits",
+      "failed": "Couldn't load your visits",
+      "empty": "No visits today or notes to sign"
+    }
   },
   "doc": {
     "title": "{no} · {name}",

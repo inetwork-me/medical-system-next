@@ -1241,6 +1241,30 @@
         "birthDate": "الميلاد"
       },
       "lastVisitBy": "آخر زيارة {date} · بواسطة {name}"
+    },
+    "live": {
+      "change": {
+        "created": "تسجيل الملف",
+        "updated": "تعديل الملف",
+        "ids_changed": "تغيير أرقام الهوية",
+        "vip_changed": "تغيير وسم كبار الشخصيات",
+        "archived": "أرشفة الملف",
+        "merged": "دمج ملفين",
+        "banned": "حظر المريض"
+      },
+      "steps": {
+        "reception": "الاستقبال",
+        "waiting": "الانتظار",
+        "consultation": "الكشف",
+        "labImaging": "التحاليل والأشعة",
+        "billing": "المحاسبة والخروج"
+      },
+      "dismissFailed": "تعذّر الحفظ",
+      "dismissFailedText": "لم يتغير شيء. حاول مرة أخرى.",
+      "exportFailed": "تعذّر تصدير التقرير",
+      "exportTooLarge": "عدد الصفوف أكبر من أن يُصدَّر مرة واحدة. ضيّق المرشحات وحاول مرة أخرى.",
+      "loadingMore": "جارٍ التحميل",
+      "loadFailedMore": "تعذّر تحميل المزيد من الأزواج"
     }
   },
   "pay": {

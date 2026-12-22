@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { useAuthMode } from "@/components/shell/session"
 import { SESSION_USER } from "@/lib/mock/shell"
 import type { ReportFilters, Schedule } from "./data"
 import type { RepRole } from "./roles"
@@ -9,6 +10,7 @@ import { LIBRARY, type SavedReport, type ShareEntry } from "./library"
 import { defaultFiltersFor } from "./server"
 import { SCHEDULES } from "./schedules-data"
 import { useFinanceLive } from "./finance-live"
+import { LIVE_SCOPE, liveDefaults, liveFilters } from "./operations-range"
 
 /**
  * Reports session store (sessionStorage, like the other modules): the filters each page uses (dashboards and
@@ -78,7 +80,13 @@ export const sessionEmail = () => SESSION_USER.email
 const DEFAULTS = defaultFiltersFor(SESSION_USER.email)
 
 /** Filters for a page ("operations", "report:no-shows-by-clinic", …); the defaults until changed. */
-export const useFilters = (scope: string) => useSlice((s) => s.filters[scope] ?? DEFAULTS)
+export function useFilters(scope: string): ReportFilters {
+  const live = useAuthMode() === "api" && scope === LIVE_SCOPE
+  const stored = useSlice((s) => s.filters[scope])
+  // The Operations dashboard on the real session (REP-02): this month so far in the user's own branch, a preset range following today's date.
+  if (live) return stored ? liveFilters(stored) : liveDefaults()
+  return stored ?? DEFAULTS
+}
 export function saveFilters(scope: string, f: ReportFilters) {
   load()
   commit({ ...state, filters: { ...state.filters, [scope]: f } })

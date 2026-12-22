@@ -1241,6 +1241,30 @@
         "birthDate": "Birth date"
       },
       "lastVisitBy": "Last visit {date} · by {name}"
+    },
+    "live": {
+      "change": {
+        "created": "Registered the file",
+        "updated": "Edited the file",
+        "ids_changed": "Changed the ID numbers",
+        "vip_changed": "Changed the VIP tag",
+        "archived": "Archived the file",
+        "merged": "Merged two files",
+        "banned": "Banned the patient"
+      },
+      "steps": {
+        "reception": "Reception",
+        "waiting": "Waiting",
+        "consultation": "Consultation",
+        "labImaging": "Lab & imaging",
+        "billing": "Billing & exit"
+      },
+      "dismissFailed": "Couldn't save that",
+      "dismissFailedText": "Nothing was changed. Try again.",
+      "exportFailed": "Couldn't export the report",
+      "exportTooLarge": "Too many rows for one export. Narrow the filters and try again.",
+      "loadingMore": "Loading",
+      "loadFailedMore": "Couldn't load more pairs"
     }
   },
   "pay": {

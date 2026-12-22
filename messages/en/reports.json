@@ -122,6 +122,8 @@
       "table": "Clinics",
       "tableText": "Wait over 20 min is amber · no-shows over 12% red",
       "empty": "No clinics match the filters",
+      "loadFailed": "We couldn't load the Operations dashboard",
+      "loadFailedText": "Check your connection and try again.",
       "col": {
         "clinic": "Clinic",
         "visits": "Visits",

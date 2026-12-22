@@ -6,18 +6,36 @@ export type ApiReportMeasure = "visits" | "noShowRate" | "revenue" | "claimRejec
 export type ApiReportAreaId = "operations" | "finance" | "clinical" | "doctors"
 
 /** `now` and `before` are null where the figure has no source yet (claim rejections, lab turnaround) or no data in the period. */
-export type ApiReportFigure = { now: number | null; before: number | null; kind: ApiReportFigureKind; unit: "count" | "percent" | "sar" | "hours" }
+export type ApiReportFigure = {
+  now: number | null
+  before: number | null
+  kind: ApiReportFigureKind
+  unit: "count" | "percent" | "sar" | "hours"
+}
 
 /** The last ten open days, oldest first; a day with no data is null. */
-export type ApiReportSeries = { measure: ApiReportMeasure; unit: string; days: { day: string; value: number | null }[] }
+export type ApiReportSeries = {
+  measure: ApiReportMeasure
+  unit: string
+  days: { day: string; value: number | null }[]
+}
 
-export type ApiReportArea = { id: ApiReportAreaId; figures: ApiReportMeasure[]; series: ApiReportSeries | null }
+export type ApiReportArea = {
+  id: ApiReportAreaId
+  figures: ApiReportMeasure[]
+  series: ApiReportSeries | null
+}
 
 export type ApiReportSchedule = { frequency: "daily" | "weekly" | "monthly" | "quarterly"; day: number | null }
 export type ApiReportFavourite = { id: number; name: { en: string; ar: string }; area: ApiReportAreaId; last_run_at: string | null; schedule: ApiReportSchedule | null }
 
 export type ApiReportsOverview = {
-  period: { from: string; to: string; compare_from: string; compare_to: string }
+  period: {
+    from: string
+    to: string
+    compare_from: string
+    compare_to: string
+  }
   /** Only the figures the user's areas include. */
   figures: Partial<Record<ApiReportMeasure, ApiReportFigure>>
   collected_pct: number | null
@@ -29,14 +47,141 @@ export type ApiReportsOverview = {
   next_send: null
   /** When the figures were last computed (UTC); they are refreshed in the queue, so they can be a few minutes old. */
   as_of: string | null
-  can: { operations: boolean; finance: boolean; export: boolean; create: boolean; returns: boolean }
+  can: {
+    operations: boolean
+    finance: boolean
+    export: boolean
+    create: boolean
+    returns: boolean
+  }
 }
 
 /** The counts behind the Library, Schedules and Official returns badges; null while that page is not on the API. */
-export type ApiReportTabCounts = { library: number | null; schedules: number | null; returns: number | null }
+export type ApiReportTabCounts = {
+  library: number | null
+  schedules: number | null
+  returns: number | null
+}
 
 export const getReportsOverview = (signal?: AbortSignal) => api.get<{ data: ApiReportsOverview }>("/api/reports/overview", { signal })
 export const getReportsTabCounts = (signal?: AbortSignal) => api.get<{ data: ApiReportTabCounts }>("/api/reports/tab-counts", { signal })
+
+/* ------------------------------------------------------------------ Operations dashboard (REP-02) */
+
+/** The Filters bar's values as the API takes them (docs/api/reports-operations.md). `branch` is "session", "all" or a branch id. */
+export type ApiReportsFilters = {
+  from: string
+  to: string
+  period: "today" | "week" | "month" | "custom"
+  compare: boolean
+  branch: string
+  clinic: string
+  doctor: string
+  payer: string
+}
+
+/** `before` is null when the comparison is off or starts before the months the dashboard covers. */
+export type ApiOpsFigure = { now: number | null; before: number | null }
+
+export type ApiOpsClinic = {
+  id: number
+  branch_id: number
+  name_en: string
+  name_ar: string
+  short_en: string
+  short_ar: string
+  visits: number
+  /** Null when the clinic had no appointments due, or under a payer filter (an appointment has no payer). */
+  no_show_pct: number | null
+  avg_wait_min: number | null
+  rooms_pct: number | null
+}
+
+export type ApiReportsOperations = {
+  period: {
+    from: string
+    to: string
+    compare: boolean
+    compare_from: string | null
+    compare_to: string | null
+    whole_month: boolean
+  }
+  /** The filters the server ran with (a branch the user may not read is replaced by their own). */
+  filters: ApiReportsFilters
+  kpis: {
+    visits: ApiOpsFigure
+    new_patients: ApiOpsFigure & { share_pct: number | null }
+    avg_wait: ApiOpsFigure
+    no_show: ApiOpsFigure & {
+      worst_clinic_id: number | null
+      worst_pct: number | null
+    }
+  }
+  /** The last ten open days, oldest first. */
+  visits_per_day: { day: string; value: number }[]
+  clinics: ApiOpsClinic[]
+  /** When the figures were last computed (UTC); they are refreshed in the queue, so they can be a few minutes old. */
+  as_of: string | null
+  can: { export: boolean; schedule: boolean }
+}
+
+export type ApiReportsLookups = {
+  session_branch: number
+  branches: { id: number; name_en: string; name_ar: string }[]
+  clinics: {
+    id: number
+    branch_id: number
+    name_en: string
+    name_ar: string
+  }[]
+  doctors: {
+    id: number
+    branch_id: number
+    clinic_id: number | null
+    name_en: string
+    name_ar: string
+  }[]
+  payers: { id: string; name_en: string; name_ar: string }[]
+}
+
+export type ApiReportExportFormat = "pdf" | "xlsx" | "csv"
+export type ApiReportExportInput = ApiReportsFilters & {
+  dashboard: "operations"
+  format: ApiReportExportFormat
+  charts: boolean
+  tables: boolean
+  cover: boolean
+  lang: "en" | "ar"
+}
+export type ApiReportExport = {
+  id: number
+  dashboard: "operations"
+  format: ApiReportExportFormat
+  status: "queued" | "ready" | "failed"
+  file_name: string | null
+}
+
+const filterQuery = (f: ApiReportsFilters) => ({
+  from: f.from,
+  to: f.to,
+  period: f.period,
+  compare: f.compare ? 1 : 0,
+  branch: f.branch,
+  clinic: f.clinic,
+  doctor: f.doctor,
+  payer: f.payer,
+})
+
+export const getReportsOperations = (f: ApiReportsFilters, signal?: AbortSignal) =>
+  api.get<{ data: ApiReportsOperations }>("/api/reports/dashboards/operations", { query: filterQuery(f), signal })
+export const getReportsLookups = (signal?: AbortSignal) => api.get<{ data: ApiReportsLookups }>("/api/reports/lookups", { signal })
+export const createReportExport = (input: ApiReportExportInput) =>
+  api.post<{ data: ApiReportExport }>("/api/reports/exports", {
+    ...input,
+    compare: input.compare ? 1 : 0,
+  })
+export const getReportExport = (id: number, signal?: AbortSignal) => api.get<{ data: ApiReportExport }>(`/api/reports/exports/${id}`, { signal })
+export const downloadReportExport = (id: number) => api.blob(`/api/reports/exports/${id}/download`)
 
 /** Reports > Library (REP-06): shapes and calls of /api/reports/library (docs/api/reports-library.md in the API repo). */
 export type ApiLibraryFilter = "all" | "favourites" | "mine" | "shared" | "scheduled"

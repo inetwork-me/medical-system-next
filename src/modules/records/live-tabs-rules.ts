@@ -11,20 +11,19 @@ import { tabsOfRole, type RecViewRole } from "./tabs-by-role.ts"
  */
 export const LIVE_TAB_ORDER = ["overview", "visits", "notes", "documents", "requests", "completion", "access"] as const
 
-const BUILT = ["overview", "visits", "notes", "requests", "completion", "access"]
+const BUILT = ["overview", "visits", "notes", "documents", "requests", "completion", "access"]
 
 /** The design role a session role name stands for (admin and director are the demo "lead": every tab). */
 const DESIGN_ROLE: Record<string, RecViewRole> = { doctor: "doctor", nurse: "nurse", records: "records", privacy: "privacy", reception: "reception", admin: "lead", director: "lead" }
 
 export function recordsTabsFor(held: readonly string[], roles: readonly string[] = []): string[] {
   const has = (name: string) => held.includes(name)
-  const cell = (action: string) => has(`records.${action}`) || has(`records.${action}.own`)
   const byDesign = new Set(roles.flatMap((r) => (DESIGN_ROLE[r] ? tabsOfRole(DESIGN_ROLE[r]) : [])))
   const ok: Record<(typeof LIVE_TAB_ORDER)[number], boolean> = {
     overview: has("records.overview.view"),
     visits: has("records.visit.view"),
     notes: has("records.note.view"),
-    documents: cell("create") || cell("edit"),
+    documents: (has("records.document.view") && (has("records.note.view") || has("records.request.view"))) || has("records.prescription.view"),
     requests: has("records.request.view"),
     completion: has("records.completion.view"),
     access: has("records.access.view"),

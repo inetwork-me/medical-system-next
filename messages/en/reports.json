@@ -184,6 +184,9 @@
       "labText": "Hours from sample to result · goal {n} h",
       "quality": "Quality indicators",
       "qualityText": "CBAHI and MOH measures · this quarter",
+      "empty": "No diagnoses match the filters",
+      "loadFailed": "We couldn't load the Clinical dashboard",
+      "loadFailedText": "Check your connection and try again.",
       "goal": "Goal {n}%",
       "goalUnder": "Goal under {n}%",
       "col": {

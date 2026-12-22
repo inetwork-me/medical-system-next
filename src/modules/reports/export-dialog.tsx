@@ -25,7 +25,7 @@ import {
   WHO_PAID,
   lastWorkingDays,
 } from "./dashboards-data"
-import { LIVE_SCOPE } from "./operations-range"
+import { isLiveScope } from "./operations-range"
 import { Strip } from "./strip"
 import { ltrRun, useB, useNumbers, usePeriodText } from "./parts"
 import { logReport, useFilters } from "./store"
@@ -120,7 +120,7 @@ export function ExportDialog({ content, onOpenChange, initial }: { content: Expo
   const [cover, setCover] = React.useState(true)
   const [busy, setBusy] = React.useState(false)
   const id = React.useId()
-  const live = useAuthMode() === "api" && content.scope === LIVE_SCOPE
+  const live = useAuthMode() === "api" && isLiveScope(content.scope)
   const alive = React.useRef(true)
   React.useEffect(() => {
     alive.current = true
@@ -136,7 +136,7 @@ export function ExportDialog({ content, onOpenChange, initial }: { content: Expo
   const downloadLive = async () => {
     setBusy(true)
     try {
-      const made = await createReportExport({ ...f, dashboard: "operations", format, charts: charts && format !== "csv", tables, cover: cover && format !== "csv", lang: locale === "ar" ? "ar" : "en" })
+      const made = await createReportExport({ ...f, dashboard: content.scope === "clinical" ? "clinical" : "operations", format, charts: charts && format !== "csv", tables, cover: cover && format !== "csv", lang: locale === "ar" ? "ar" : "en" })
       let state = made.data
       for (let i = 0; i < 60 && state.status === "queued" && alive.current; i++) {
         await new Promise((r) => setTimeout(r, i < 5 ? 500 : 1500))

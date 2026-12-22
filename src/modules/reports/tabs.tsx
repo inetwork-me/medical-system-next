@@ -18,7 +18,7 @@ import { LibraryList } from "./library-list"
 import { SchedulesList } from "./schedules"
 import { ReturnsList } from "./returns"
 import { useRepAccess } from "./access"
-import { LIVE_SCOPE } from "./operations-range"
+import { isLiveScope } from "./operations-range"
 import { OverviewProvider } from "./overview-source"
 import { repCan } from "./roles"
 import { useRepRole } from "./store"
@@ -35,8 +35,8 @@ function ExportButton({ content, primary }: { content: ExportContent; primary?: 
   const [open, setOpen] = React.useState(false)
   const access = useRepAccess()
   if (!access.can("export")) return null
-  // Only the Operations dashboard exports through the API so far (REP-02): the other pages keep the button switched off on the real session.
-  if (access.live && content.scope !== LIVE_SCOPE) {
+  // Only the Operations and Clinical dashboards export through the API so far (REP-02, REP-04): the other pages keep the button switched off on the real session.
+  if (access.live && !isLiveScope(content.scope)) {
     return (
       <UnavailableTip>
         <Button variant={primary ? "default" : "outline"} disabled>

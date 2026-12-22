@@ -133,6 +133,8 @@ export { createSharedMailbox, getMailAccounts, savePolicies } from "./messages-a
 export type { ApiMailAccounts, ApiMailConnection, ApiMailGrant, ApiMailLevel, ApiMailPolicies, ApiPersonalRole, ApiPolicyPatch, ApiSharedMailbox, NewSharedMailboxInput } from "./messages-accounts.ts"
 export { exportMailboxLog, getMailboxAccess, getMailboxCandidates, removeMailboxMember, saveMailboxMember } from "./messages-mailbox.ts"
 export type { ApiAccessChange, ApiMailPerson, ApiMailboxAccess, ApiMailboxPerson, ApiMailboxRule, SaveAccessInput } from "./messages-mailbox.ts"
+export { assignMailThread, changeMailThread, getInboxCounts, linkMailThread, listMailAssignees, listMailThreads, openMailThread, searchMailLinkables } from "./messages-inbox.ts"
+export type { ApiInboxCounts, ApiInboxFilter, ApiInboxMailbox, ApiInboxView, ApiMailAssignee, ApiMailCandidate, ApiMailFile, ApiMailLink, ApiMailLinkable, ApiMailLinkKind, ApiMailMessage, ApiMailPage, ApiMailPatient, ApiMailQuery, ApiMailRow, ApiMailThread, MailChange } from "./messages-inbox.ts"
 export { getBillingInvoice, listBillingTerminals, recordBillingPayment } from "./billing-invoice.ts"
 export type { ApiClaimStatus, ApiInvoice, ApiInvoiceCredit, ApiInvoiceEvent, ApiInvoiceLine, ApiInvoicePayment, ApiInvoiceStatus, ApiInvoiceTotals, ApiPayMethod, ApiTerminal, ApiZatcaStatus, RecordPaymentInput } from "./billing-invoice.ts"
 export { getBillingPayers, getInvoiceDraft, issueBillingInvoice, listOpenVisits, saveInvoiceDraftLive, searchBillingPatients, searchBillingServices } from "./billing-new-invoice.ts"

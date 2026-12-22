@@ -53,6 +53,7 @@ import {
   type VClinic,
   type VStatus,
 } from "./data"
+import { LiveReportBody } from "./live"
 import { Chips, Donut, HBars, Kpis, PatientCell, ReportCard, ReportFilters, ReportShell, ReportTable, VBars, useDuration, type SelectSpec } from "./parts"
 
 const pad = (n: number) => String(n).padStart(2, "0")
@@ -112,11 +113,10 @@ function MockReportsIndex() {
   )
 }
 
-/** The cards the API lists for this user. The report pages are not built yet (PAT-15), so Open stays visible and switched off. */
+/** The cards the API lists for this user; Open goes to the report page. */
 function LiveReportsIndex() {
   const t = useTranslations("patients.reports")
   const ta = useTranslations("common.actions")
-  const tn = useTranslations("common.availability")
   const denied = !can("reports", "view")
   const [state, setState] = React.useState<{ keys: ReportKey[] | null; failed: boolean; forbidden: boolean }>({ keys: null, failed: false, forbidden: false })
   const [tick, setTick] = React.useState(0)
@@ -167,13 +167,12 @@ function LiveReportsIndex() {
     <div className={GRID}>
       {shown.map((r) => (
         <ReportTile key={r.key} report={r} meta={t("metaLive")}>
-          <div className="flex flex-col items-end gap-1">
-            <Button variant="outline" size="sm" disabled aria-label={`${t("open")} · ${tn("notAvailable")}`}>
+          <Button variant="outline" size="sm" asChild>
+            <Link href={`/patients/reports/${r.key}`}>
               {t("open")}
               <Icon name="arrow-right-1" size={16} />
-            </Button>
-            <span className="text-xs text-muted-foreground">{tn("notAvailable")}</span>
-          </div>
+            </Link>
+          </Button>
         </ReportTile>
       ))}
     </div>
@@ -203,6 +202,10 @@ function ReportTile({ report: r, meta, children }: { report: (typeof REPORTS)[nu
 }
 
 export function ReportBody({ report }: { report: ReportKey }) {
+  return useAuthMode() === "api" ? <LiveReportBody report={report} /> : <MockReportBody report={report} />
+}
+
+function MockReportBody({ report }: { report: ReportKey }) {
   switch (report) {
     case "activity":
       return <ActivityReport />

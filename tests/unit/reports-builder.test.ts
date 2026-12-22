@@ -10,6 +10,7 @@ import { isLiveScope, liveToday } from "../../src/modules/reports/operations-ran
 const CATALOG = [
   {
     id: "appointments",
+    allowed: true,
     available: true,
     measures: [
       { id: "noShowRate", available: true, groups: ["clinic", "doctor", "hour"] },
@@ -22,6 +23,7 @@ const CATALOG = [
   },
   {
     id: "visits",
+    allowed: true,
     available: true,
     measures: [
       { id: "newPatients", available: false, groups: [] },

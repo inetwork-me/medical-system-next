@@ -58,10 +58,10 @@ describe("reports doctors live helpers", () => {
     assert.deepEqual(topByVisits([{ id: 1, visits: 0 }]), [])
   })
 
-  it("runs the Operations and Doctors filters on the API, and no other page yet", () => {
+  it("runs the Doctors filters on the API, and no page not built yet", () => {
     assert.equal(isLiveScope("operations"), true)
     assert.equal(isLiveScope("doctors"), true)
-    assert.equal(isLiveScope("finance"), false)
+    assert.equal(isLiveScope("returns"), false)
     assert.equal(isLiveScope("stories-doc"), false)
     assert.equal(isLiveScope(undefined), false)
   })

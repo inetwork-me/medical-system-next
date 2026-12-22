@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { doctorHref } from "@/modules/doctors/href"
 import type { ApiFinPayer } from "@/lib/api"
+import type { ApiDoctorsRow } from "@/lib/api"
 import { CLINICS, type ReportFilters } from "./data"
 import { BarList, ColumnChart, InlineBar } from "./charts"
 import {
@@ -35,12 +36,14 @@ import {
   lastWorkingDays,
 } from "./dashboards-data"
 import { reportHref } from "./href"
-import { chartScale } from "./operations-range"
+import { chartScale, isLiveScope } from "./operations-range"
 import { useClinical, type ClinicalData } from "./clinical-source"
 import type { ApiClinicalQualityId } from "@/lib/api"
 import { useOperations, type OperationsData } from "./operations-source"
 import { useFinance, type FinanceData } from "./finance-source"
 import { monthDay, revenueScale, shareRatios } from "./finance-range"
+import { useDoctorsReport, type DoctorsData } from "./doctors-source"
+import { initialsOf, topByVisits } from "./doctors-live"
 import { toneOf } from "./measures"
 import { Latin, useB, useChange, useNumbers, usePeriodText } from "./parts"
 import { useFilters } from "./store"
@@ -951,6 +954,212 @@ function SampleClinical() {
 
 /** Widget / Rep Doc Charts + Rep Doc Table: visits per doctor, patient rating; doctors table (opens the Doctors module). */
 export function DoctorsDashboard({ scope = "doctors" }: { scope?: string }) {
+  const f = useFilters(scope)
+  const doc = useDoctorsReport(f, isLiveScope(scope))
+  return doc.live ? <LiveDoctors f={f} doc={doc} /> : <SampleDoctors scope={scope} />
+}
+
+/** The round badge with a doctor's initials. */
+function Initials({ text }: { text: string }) {
+  return (
+    <span aria-hidden dir="ltr" className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-xs text-accent-foreground">
+      {text}
+    </span>
+  )
+}
+
+/**
+ * The Doctors dashboard on the real session (REP-05): the API's figures, the Filters bar's values, loading and error states. The patient
+ * rating has no source yet (the survey after the visit is a third-party service): it says "Not available yet", never a zero.
+ */
+function LiveDoctors({ f, doc }: { f: ReportFilters; doc: DoctorsData }) {
+  const t = useTranslations("reports.dash.doc")
+  const tu = useTranslations("common.availability")
+  const tc = useTranslations("common.actions")
+  const locale = useLocale()
+  const n = useNumbers()
+  const change = useChange()
+  const p = usePeriodText()
+  const d = doc.data
+  if (doc.state === "error") {
+    return (
+      <div role="alert" className="flex flex-col items-start gap-2 rounded-xl border bg-card p-5">
+        <p className="text-sm font-medium text-foreground">{t("loadFailed")}</p>
+        <p className="text-xs text-muted-foreground">{t("loadFailedText")}</p>
+        <Button variant="link" size="sm" className="h-auto p-0" onClick={doc.reload}>
+          {tc("tryAgain")}
+        </Button>
+      </div>
+    )
+  }
+  if (!d) {
+    return (
+      <div className="flex flex-col gap-4 xl:gap-6" aria-busy="true">
+        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4 xl:gap-6">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} className="h-36 rounded-xl" />
+          ))}
+        </div>
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-6">
+          <Skeleton className="h-72 rounded-xl" />
+          <Skeleton className="h-72 rounded-xl" />
+        </div>
+        <Skeleton className="h-64 rounded-xl" />
+      </div>
+    )
+  }
+
+  const name = (x: { name_en: string; name_ar: string }) => (locale === "ar" ? x.name_ar : x.name_en)
+  const short = (c: ApiDoctorsRow["clinic"]) => (c === null ? "—" : locale === "ar" ? c.short_ar : c.short_en)
+  const k = d.kpis
+  const dash = "—"
+  const na = tu("notAvailable")
+  const rows = d.doctors
+  const byVisits = topByVisits(rows)
+  const vMax = Math.max(1, ...byVisits.map((r) => r.visits))
+  const comparing = d.period.compare
+  const vsCaption = comparing || !f.compare ? p.compare(f) : na
+  const perDay = k.per_day.now !== null && k.per_day.before !== null && comparing ? change("visitsPerDoctor", k.per_day.now, k.per_day.before, "abs") : null
+  const goal = DOC_KPIS.notesOnTime.goal
+  const linkOn = isModuleEnabled("doctors")
+  const doctor = (r: ApiDoctorsRow) =>
+    linkOn ? (
+      <Link href={doctorHref(String(r.id))} className="rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+        {name(r)}
+      </Link>
+    ) : (
+      name(r)
+    )
+  const notesTone = (v: number) => (toneOf("notesOnTime", v) ? "warning" : "success")
+  const items: Kpi[] = [
+    { icon: "people", tile: "accent", label: t("kpi.working"), value: n.count(k.working.now), badge: t("kpi.onLeave", { n: k.working.on_leave }), tone: "info", caption: t("kpi.clinics", { n: k.working.clinics }) },
+    {
+      icon: "trend-up",
+      tile: "accent",
+      label: t("kpi.perDay"),
+      value: k.per_day.now === null ? dash : k.per_day.now.toFixed(1),
+      badge: perDay?.text ?? "",
+      tone: perDay?.tone ?? "neutral",
+      caption: k.per_day.now === null ? na : vsCaption,
+    },
+    {
+      icon: "edit-2",
+      tile: "warning",
+      label: t("kpi.notes"),
+      value: k.notes_on_time.now === null ? dash : `${k.notes_on_time.now}%`,
+      badge: k.notes_on_time.now === null ? "" : t("kpi.goal", { n: goal }),
+      tone: k.notes_on_time.now !== null && k.notes_on_time.now < goal ? "warning" : "success",
+      caption: k.notes_on_time.now === null ? na : t("kpi.notesCaption"),
+    },
+    { icon: "star-1", tile: "success", label: t("kpi.rating"), value: dash, badge: "", tone: "neutral", caption: na },
+  ]
+
+  return (
+    <div className={cn("flex flex-col gap-4 xl:gap-6", doc.state === "loading" && "opacity-60 transition-opacity")} aria-busy={doc.state === "loading"}>
+      <KpiRow items={items} />
+      <ChartsRow
+        main={
+          <Card id="doc-visits" title={t("visits")} text={p.range(f)}>
+            {byVisits.length === 0 ? (
+              <EmptyState icon="people" title={t("empty")} className="py-8" />
+            ) : (
+              <BarList label={t("visits")} rows={byVisits.map((r) => ({ key: String(r.id), label: name(r), value: n.count(r.visits), ratio: (r.visits / vMax) * 0.9 }))} />
+            )}
+          </Card>
+        }
+        side={
+          <Card
+            id="doc-rating"
+            title={t("rating")}
+            text={
+              <>
+                {t("ratingText")}
+                <span className="block">{tu("thirdParty")}</span>
+              </>
+            }
+          >
+            <EmptyState icon="star-1" title={na} className="py-8" />
+          </Card>
+        }
+      />
+      <Card id="doc-table" title={t("table")} text={t("tableText")}>
+        {rows.length === 0 ? (
+          <EmptyState icon="people" title={t("empty")} className="py-8" />
+        ) : (
+          <>
+            <div className="hidden overflow-hidden rounded-lg border @3xl/card:block">
+              <table className="w-full table-fixed border-collapse text-sm">
+                <colgroup>
+                  <col />
+                  <col className="w-[14%]" />
+                  <col className="w-[10%]" />
+                  <col className="w-[12%]" />
+                  <col className="w-[13%]" />
+                  <col className="w-[10%]" />
+                </colgroup>
+                <thead className="bg-muted">
+                  <tr>
+                    <th className={th}>{t("col.doctor")}</th>
+                    <th className={th}>{t("col.clinic")}</th>
+                    <th className={th}>{t("col.visits")}</th>
+                    <th className={th}>{t("col.avg")}</th>
+                    <th className={th}>{t("col.notes")}</th>
+                    <th className={th}>{t("col.rating")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.id} className="border-t">
+                      <td className={td}>
+                        <span className="flex items-center gap-2.5">
+                          <Initials text={initialsOf(r.name_en)} />
+                          <span className="truncate text-foreground">{doctor(r)}</span>
+                        </span>
+                      </td>
+                      <td className={cn(td, "truncate text-muted-foreground")}>{short(r.clinic)}</td>
+                      <td className={cn(td, "tabular-nums")}>{n.count(r.visits)}</td>
+                      <td className={td}>{r.avg_visit_min === null ? <NoFigure label={na} /> : t("min", { n: r.avg_visit_min })}</td>
+                      <td className={td}>
+                        {r.notes_on_time_pct === null ? (
+                          <NoFigure label={na} />
+                        ) : (
+                          <StatusBadge tone={notesTone(r.notes_on_time_pct)}>
+                            <span dir="ltr">{`${r.notes_on_time_pct}%`}</span>
+                          </StatusBadge>
+                        )}
+                      </td>
+                      <td className={td}>
+                        <NoFigure label={na} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ul className="flex flex-col @3xl/card:hidden">
+              {rows.map((r) => (
+                <li key={r.id} className="flex items-start gap-3 border-b py-3 last:border-b-0">
+                  <Initials text={initialsOf(r.name_en)} />
+                  <span className="flex min-w-0 flex-col gap-1">
+                    <span className="text-sm text-foreground">{doctor(r)}</span>
+                    <span className="text-xs text-muted-foreground">{t("line", { clinic: short(r.clinic), n: n.count(r.visits), rating: na })}</span>
+                    {r.notes_on_time_pct === null ? (
+                      <span className="text-xs text-muted-foreground">{`${t("col.notes")} · ${na}`}</span>
+                    ) : (
+                      <StatusBadge tone={notesTone(r.notes_on_time_pct)}>{t("notesBadge", { n: r.notes_on_time_pct })}</StatusBadge>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </Card>
+    </div>
+  )
+}
+
+function SampleDoctors({ scope }: { scope: string }) {
   const t = useTranslations("reports.dash.doc")
   const b = useB()
   const n = useNumbers()

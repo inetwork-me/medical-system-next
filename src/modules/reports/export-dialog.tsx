@@ -36,7 +36,8 @@ import { logReport, useFilters } from "./store"
  */
 
 export type ExportSection = { title: string; kind: "chart" | "table"; head: string[]; rows: string[][] }
-export type ExportContent = { name: string; slug: string; scope: string; sections: ExportSection[] }
+/** `report` is a saved report's id on the real session (REP-07): the API builds that report's file. */
+export type ExportContent = { name: string; slug: string; scope: string; sections: ExportSection[]; report?: number }
 
 /** A dashboard's export: its charts (as their figures) and its table, in the page's language. */
 export function useDashboardExport(area: "operations" | "finance" | "clinical" | "doctors"): ExportContent {
@@ -136,7 +137,7 @@ export function ExportDialog({ content, onOpenChange, initial }: { content: Expo
   const downloadLive = async () => {
     setBusy(true)
     try {
-      const made = await createReportExport({ ...f, dashboard: content.scope as ApiReportExportDashboard, format, charts: charts && format !== "csv", tables, cover: cover && format !== "csv", lang: locale === "ar" ? "ar" : "en" })
+      const made = await createReportExport({ ...f, ...(content.report ? { dashboard: "report" as const, report: content.report } : { dashboard: content.scope as ApiReportExportDashboard }), format, charts: charts && format !== "csv", tables, cover: cover && format !== "csv", lang: locale === "ar" ? "ar" : "en" })
       let state = made.data
       for (let i = 0; i < 60 && state.status === "queued" && alive.current; i++) {
         await new Promise((r) => setTimeout(r, i < 5 ? 500 : 1500))

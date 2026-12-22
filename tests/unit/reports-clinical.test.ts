@@ -61,6 +61,6 @@ describe("reports dashboards on the API", () => {
     assert.equal(isLiveScope("operations"), true)
     assert.equal(isLiveScope("clinical"), true)
     assert.equal(isLiveScope("returns"), false)
-    assert.equal(isLiveScope("report:no-shows-by-clinic"), false)
+    assert.equal(isLiveScope("schedules"), false)
   })
 })

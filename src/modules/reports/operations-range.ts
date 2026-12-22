@@ -18,9 +18,9 @@ export const LIVE_SCOPE = "operations"
 /** Every dashboard whose filters run on the API (REP-02 Operations, REP-03 Finance, REP-04 Clinical, REP-05 Doctors). */
 export const LIVE_SCOPES: readonly string[] = [LIVE_SCOPE, "finance", "clinical", "doctors"]
 
-/** Whether a filters scope runs on the API (the page's filters, lookups and export). */
+/** Whether a filters scope runs on the API: those dashboards and every saved report ("report:12", REP-07). */
 export function isLiveScope(scope: string | undefined): boolean {
-  return scope !== undefined && LIVE_SCOPES.includes(scope)
+  return scope !== undefined && (LIVE_SCOPES.includes(scope) || scope.startsWith("report:"))
 }
 
 /** Today in Riyadh, as YYYY-MM-DD (the server's day). */

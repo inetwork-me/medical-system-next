@@ -164,3 +164,5 @@ export { createReportExport, downloadReportExport, getReportExport, getReportLib
 export type { ApiLibraryCounts, ApiLibraryFilter, ApiLibraryPage, ApiLibraryQuery, ApiLibraryReport, ApiLibraryStar, ApiFinPayer, ApiFinRevenue, ApiOpsClinic, ApiOpsFigure, ApiReportArea, ApiReportAreaId, ApiReportExport, ApiReportExportDashboard, ApiReportExportFormat, ApiReportExportInput, ApiReportFavourite, ApiReportFigure, ApiReportFigureKind, ApiReportMeasure, ApiReportSchedule, ApiReportSeries, ApiReportsFilters, ApiReportsFinance, ApiReportsLookups, ApiReportsOperations, ApiReportsOverview, ApiReportTabCounts } from "./reports.ts"
 export { getReportsDoctors } from "./reports.ts"
 export type { ApiDoctorsRow, ApiReportDashboard, ApiReportsDoctors } from "./reports.ts"
+export { getSavedReport, putSavedReportShares, searchShareTargets } from "./reports-saved.ts"
+export type { ApiSavedDrill, ApiSavedGroupBy, ApiSavedReportPage, ApiSavedRow, ApiSavedShare, ApiSavedText, ApiShareAccess, ApiShareInput, ApiShareRole, ApiShareTarget } from "./reports-saved.ts"

@@ -83,7 +83,7 @@ const DEFAULTS = defaultFiltersFor(SESSION_USER.email)
 export function useFilters(scope: string): ReportFilters {
   const live = useAuthMode() === "api" && isLiveScope(scope)
   const stored = useSlice((s) => s.filters[scope])
-  // The dashboards on the real session (REP-02, REP-03, REP-04): this month so far in the user's own branch, a preset range following today's date.
+  // The dashboards (REP-02 to REP-05) and a saved report (REP-07) on the real session: this month so far in the user's own branch, a preset range following today's date.
   if (live) return stored ? liveFilters(stored) : liveDefaults()
   return stored ?? DEFAULTS
 }

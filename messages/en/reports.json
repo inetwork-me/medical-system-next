@@ -421,7 +421,18 @@
     "shared": "Shared with",
     "sharedText": "They see only their own branch",
     "notShared": "Only you can open it.",
-    "scheduleShort": "Schedule"
+    "scheduleShort": "Schedule",
+    "live": {
+      "loadFailed": "We couldn't run the report",
+      "loadFailedText": "Check your connection and try again.",
+      "empty": "No figures match the filters",
+      "emptyText": "Try another period, clinic or doctor.",
+      "notReadyText": "Its data isn't connected to the system yet.",
+      "chartText": "{range} · the grey number is {before}",
+      "daysBefore": "the {n} days before",
+      "opened": "when the report is opened",
+      "noBefore": "No figure for the period before"
+    }
   },
   "share": {
     "title": "Share the report",
@@ -441,7 +452,13 @@
     "cancel": "Cancel",
     "share": "Share",
     "toast": "Report shared",
-    "toastText": "{n, plural, one {1 person can} other {# people can}} open it now"
+    "toastText": "{n, plural, one {1 person can} other {# people can}} open it now",
+    "live": {
+      "searchFailed": "We couldn't search for people",
+      "failed": "We couldn't share the report",
+      "failedText": "Check your connection and try again.",
+      "noMatch": "No one matches"
+    }
   },
   "builder": {
     "newTitle": "New report",

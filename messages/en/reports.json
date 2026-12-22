@@ -226,7 +226,9 @@
         "rating": "Rating"
       },
       "line": "{clinic} · {n} visits · rating {rating}",
-      "notesBadge": "Notes on time {n}%"
+      "notesBadge": "Notes on time {n}%",
+      "loadFailed": "We couldn't load the Doctors dashboard",
+      "loadFailedText": "Check your connection and try again."
     }
   },
   "export": {

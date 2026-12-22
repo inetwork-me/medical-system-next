@@ -40,10 +40,10 @@ describe("reports finance api", () => {
     assert.equal(res.data.dashboard, "finance")
   })
 
-  it("runs the finance and operations tabs on the API and keeps the others on samples", () => {
+  it("runs the finance tab on the API and keeps the pages not built yet on samples", () => {
     assert.equal(isLiveScope("finance"), true)
     assert.equal(isLiveScope("operations"), true)
-    assert.equal(isLiveScope("clinical"), false)
+    assert.equal(isLiveScope("returns"), false)
   })
 })
 

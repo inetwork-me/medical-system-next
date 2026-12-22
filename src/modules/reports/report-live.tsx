@@ -133,7 +133,7 @@ function LiveViewer({ d, f }: { d: ApiSavedReportPage; f: ReportFilters }) {
   const before = useBeforeLabel()(d, f)
   const r = d.report
   const m = measureOf(r.measure)
-  const group = t.has(`group.${r.group_by}`) ? t(`group.${r.group_by}` as never) : r.group_by
+  const group = t.has(`group.${r.group_by}` as never) ? t(`group.${r.group_by}` as never) : r.group_by
   const name = m ? label(m.name, locale) : r.measure
 
   if (!d.available || !m) {
@@ -333,7 +333,7 @@ function LiveSide({ d, onShare }: { d: ApiSavedReportPage; onShare?: () => void 
   const r = d.report
   const m = measureOf(r.measure)
   const source = SOURCES.find((x) => x.id === r.source)
-  const all = t.has(`all.${r.group_by}`) ? t(`all.${r.group_by}` as never) : r.group_by
+  const all = t.has(`all.${r.group_by}` as never) ? t(`all.${r.group_by}` as never) : r.group_by
   const refreshed = d.about.refreshed_at ? `${when(d.about.refreshed_at)}${d.about.rhythm === "opened" ? ` · ${tl("opened")}` : ""}` : "—"
   const sending = sched(d.schedule)
 

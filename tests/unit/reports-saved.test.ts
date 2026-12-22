@@ -44,10 +44,10 @@ describe("saved report: share groups", () => {
 })
 
 describe("saved report: filters scope", () => {
-  it("runs the Operations dashboard and saved reports on the API, the other dashboards not yet", () => {
+  it("runs saved reports on the API, the pages not built yet not", () => {
     assert.equal(isLiveScope("operations"), true)
     assert.equal(isLiveScope("report:12"), true)
-    assert.equal(isLiveScope("finance"), false)
-    assert.equal(isLiveScope("clinical"), false)
+    assert.equal(isLiveScope("returns"), false)
+    assert.equal(isLiveScope("schedules"), false)
   })
 })

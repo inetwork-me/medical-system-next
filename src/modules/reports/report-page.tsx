@@ -46,12 +46,13 @@ export function useValue() {
 }
 
 /** Where Open on a row goes: the module list, where the normal permissions apply. */
-function drillHref(r: SavedReport, row: ReportRow): string | undefined {
-  if (r.drill === "appointmentsNoShows" && isModuleEnabled("appointments")) return "/appointments/list?status=noShow"
-  if (r.drill === "claims" && isModuleEnabled("billing") && isTabEnabled("billing", "claims")) return claimsHref({ q: row.label.en.split(" ")[0] })
-  if (r.drill === "completion" && isModuleEnabled("records") && isTabEnabled("records", "completion")) return "/records/completion"
+export function drillHrefOf(drill: string, label: { en: string }): string | undefined {
+  if (drill === "appointmentsNoShows" && isModuleEnabled("appointments")) return "/appointments/list?status=noShow"
+  if (drill === "claims" && isModuleEnabled("billing") && isTabEnabled("billing", "claims")) return claimsHref({ q: label.en.split(" ")[0] })
+  if (drill === "completion" && isModuleEnabled("records") && isTabEnabled("records", "completion")) return "/records/completion"
   return undefined
 }
+const drillHref = (r: SavedReport, row: ReportRow) => drillHrefOf(r.drill, row.label)
 
 /** The row that moved the most in the wrong direction (or the most, when none got worse). */
 function biggestChange(r: SavedReport) {
@@ -91,7 +92,7 @@ function useReportExport(r: SavedReport): ExportContent {
 
 /* ------------------------------------------------------------------ main column */
 
-function Tile({ icon, label, value, sub, tone }: { icon: IconName; label: string; value: React.ReactNode; sub: string; tone?: "destructive" }) {
+export function Tile({ icon, label, value, sub, tone }: { icon: IconName; label: string; value: React.ReactNode; sub: string; tone?: "destructive" }) {
   return (
     <div className="flex flex-col gap-1.5 rounded-xl border bg-card p-4">
       <span className="flex items-center gap-2 text-xs text-muted-foreground">

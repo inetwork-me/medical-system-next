@@ -7,7 +7,7 @@ import { getReportsLookups, getReportsOperations, onSessionEnded, type ApiReport
 import { useAuthMode } from "@/components/shell/session"
 import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
 import type { ReportFilters } from "./data"
-import { LIVE_SCOPE } from "./operations-range"
+import { LIVE_SCOPE, isLiveScope } from "./operations-range"
 
 /**
  * The Operations dashboard on the real session (REP-02): the page reads the API with the Filters bar's values and the Filters
@@ -49,7 +49,7 @@ function loadLookups() {
 
 /** The Filters dialog's lists (branches, clinics, doctors, payers), asked once and kept until the session ends. */
 export function useReportsLookups(scope: string = LIVE_SCOPE): LookupsSnap & { live: boolean } {
-  const live = useAuthMode() === "api" && scope === LIVE_SCOPE
+  const live = useAuthMode() === "api" && isLiveScope(scope)
   const allowed = useHolds("reports.dashboard.view")
   const snap = React.useSyncExternalStore(
     (l) => {

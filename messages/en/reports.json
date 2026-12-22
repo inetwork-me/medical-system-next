@@ -150,7 +150,12 @@
       "month": "Revenue by month",
       "monthText": "SAR millions · November so far",
       "monthAlt": "Revenue by month in SAR millions: {list}",
+      "monthTextLive": "SAR millions · {month} so far",
       "paid": "Who paid",
+      "paidEmpty": "No revenue in this period",
+      "patients": "Patients · cash and cards",
+      "loadFailed": "We couldn't load the Finance dashboard",
+      "loadFailedText": "Check your connection and try again.",
       "rejections": "Why claims were rejected",
       "rejectionsText": "{n} claims · {amount} · {pct} of all claims",
       "col": {

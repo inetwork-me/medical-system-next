@@ -13,6 +13,7 @@ import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { doctorHref } from "@/modules/doctors/href"
+import type { ApiFinPayer } from "@/lib/api"
 import { CLINICS, type ReportFilters } from "./data"
 import { BarList, ColumnChart, InlineBar } from "./charts"
 import {
@@ -36,6 +37,8 @@ import {
 import { reportHref } from "./href"
 import { chartScale } from "./operations-range"
 import { useOperations, type OperationsData } from "./operations-source"
+import { useFinance, type FinanceData } from "./finance-source"
+import { monthDay, revenueScale, shareRatios } from "./finance-range"
 import { toneOf } from "./measures"
 import { Latin, useB, useChange, useNumbers, usePeriodText } from "./parts"
 import { useFilters } from "./store"
@@ -461,6 +464,126 @@ function SampleOperations({ scope }: { scope: string }) {
 
 /** Widget / Rep Fin Charts + Rep Fin Table: revenue by month, who paid; why claims were rejected. */
 export function FinanceDashboard({ scope = "finance" }: { scope?: string }) {
+  const f = useFilters(scope)
+  const fin = useFinance(f)
+  return fin.live ? <LiveFinance f={f} fin={fin} /> : <SampleFinance scope={scope} />
+}
+
+/** The loading state of the Finance dashboard on the real session: the KPIs, the charts row and the table as skeletons. */
+function FinanceSkeleton() {
+  return (
+    <div className="flex flex-col gap-4 xl:gap-6" aria-busy="true">
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4 xl:gap-6">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} className="h-36 rounded-xl" />
+        ))}
+      </div>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-6">
+        <Skeleton className="h-72 rounded-xl" />
+        <Skeleton className="h-72 rounded-xl" />
+      </div>
+      <Skeleton className="h-64 rounded-xl" />
+    </div>
+  )
+}
+
+const PAYER_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]
+
+/**
+ * The Finance dashboard on the real session (REP-03): revenue and collected from the API for the Filters bar's values, the six-month
+ * chart and "who paid". Claims waiting, the rejection rate and the rejection reasons come from the claims module, which is not on
+ * the API yet: they stay on the screen and say "Not available yet" (D49), never a zero.
+ */
+function LiveFinance({ f, fin }: { f: ReportFilters; fin: FinanceData }) {
+  const t = useTranslations("reports.dash.fin")
+  const tu = useTranslations("common.availability")
+  const tc = useTranslations("common.actions")
+  const locale = useLocale()
+  const n = useNumbers()
+  const change = useChange()
+  const p = usePeriodText()
+  const d = fin.data
+  if (fin.state === "error") {
+    return (
+      <div role="alert" className="flex flex-col items-start gap-2 rounded-xl border bg-card p-5">
+        <p className="text-sm font-medium text-foreground">{t("loadFailed")}</p>
+        <p className="text-xs text-muted-foreground">{t("loadFailedText")}</p>
+        <Button variant="link" size="sm" className="h-auto p-0" onClick={fin.reload}>
+          {tc("tryAgain")}
+        </Button>
+      </div>
+    )
+  }
+  if (!d) return <FinanceSkeleton />
+
+  const k = d.kpis
+  const dash = "—"
+  const na = tu("notAvailable")
+  const comparing = d.period.compare
+  const vsCaption = comparing || !f.compare ? p.compare(f) : na
+  // No revenue before means no change to show (a percent of zero), so no badge rather than "same".
+  const rev = k.revenue.before !== null && k.revenue.before > 0 && comparing ? change("revenue", k.revenue.now, k.revenue.before) : null
+  const monthName = (ym: string, long = false) => new Intl.DateTimeFormat(locale === "ar" ? "ar" : "en-GB", { month: locale === "ar" || long ? "long" : "short", timeZone: "UTC" }).format(monthDay(ym))
+  const months = d.revenue_by_month
+  const millions = months.map((m) => Math.max(0, m.value) / 1_000_000)
+  const scale = revenueScale(millions)
+  const current = months.length > 0 ? months[months.length - 1].month : f.to.slice(0, 7)
+  const paid = d.who_paid
+  const ratios = shareRatios(paid.map((x) => x.share_pct))
+  const payerName = (x: ApiFinPayer) => (x.id === "self" ? t("patients") : ((locale === "ar" ? x.name_ar : x.name_en) ?? x.id))
+  const items: Kpi[] = [
+    { icon: "money-recive", tile: "success", label: t("kpi.revenue"), value: n.money(k.revenue.now, { unit: true }), badge: rev?.text ?? "", tone: rev?.tone ?? "neutral", caption: vsCaption },
+    {
+      icon: "wallet-money",
+      tile: "accent",
+      label: t("kpi.collected"),
+      value: n.money(k.collected.now, { unit: true }),
+      badge: k.collected.billed_pct === null ? "" : `${k.collected.billed_pct}%`,
+      tone: "success",
+      caption: k.collected.billed_pct === null ? na : t("kpi.ofBilled"),
+    },
+    // Claims wait for the claims module: the cards stay, with no figure and "Not available yet".
+    { icon: "receipt-2", tile: "accent", label: t("kpi.waiting"), value: dash, badge: "", tone: "neutral", caption: na },
+    { icon: "danger", tile: "destructive", label: t("kpi.rejected"), value: dash, badge: "", tone: "neutral", caption: na },
+  ]
+
+  return (
+    <div className={cn("flex flex-col gap-4 xl:gap-6", fin.state === "loading" && "opacity-60 transition-opacity")} aria-busy={fin.state === "loading"}>
+      <KpiRow items={items} />
+      <ChartsRow
+        main={
+          <Card id="fin-month" title={t("month")} text={t("monthTextLive", { month: monthName(current, true) })}>
+            <ColumnChart
+              values={millions}
+              labels={months.map((m) => monthName(m.month))}
+              max={scale.max}
+              ticks={scale.ticks}
+              label={t("monthAlt", { list: months.map((m, i) => `${monthName(m.month)} ${millions[i].toFixed(2)}`).join(", ") })}
+            />
+          </Card>
+        }
+        side={
+          <Card id="fin-paid" title={t("paid")} text={p.range(f)}>
+            {paid.length === 0 ? (
+              <EmptyState icon="wallet-money" title={t("paidEmpty")} className="py-8" />
+            ) : (
+              <BarList
+                label={t("paid")}
+                rows={paid.map((x, i) => ({ key: x.id, label: payerName(x), value: `${x.share_pct}%`, ratio: ratios[i], color: PAYER_COLORS[i % PAYER_COLORS.length] }))}
+              />
+            )}
+          </Card>
+        }
+      />
+      <Card id="fin-rej" title={t("rejections")} text={na} end={<FullReport id="claim-rejections-by-insurer" />}>
+        <EmptyState icon="receipt-2" title={na} className="py-8" />
+      </Card>
+    </div>
+  )
+}
+
+/** The design's sample figures (the sample build, and the real session before sign-in finishes). */
+function SampleFinance({ scope }: { scope: string }) {
   const t = useTranslations("reports.dash.fin")
   const b = useB()
   const n = useNumbers()

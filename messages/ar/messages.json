@@ -1041,6 +1041,33 @@
     "addFailed": "ما قدرنا نضيف الأشخاص",
     "addFailedText": "ما انضاف أحد. حاول مرة ثانية."
   },
+  "inboxLive": {
+    "loadFailed": "ما قدرنا نحمّل بريدك",
+    "openFailed": "ما قدرنا نفتح هالإيميل",
+    "countsFailed": "ما قدرنا نحمّل صناديقك",
+    "moreFailed": "ما قدرنا نحمّل باقي البريد",
+    "peopleFailed": "ما قدرنا نحمّل أشخاص هالصندوق",
+    "searchFailed": "ما قدرنا ندوّر في السجلات",
+    "failedText": "تأكد من اتصالك وجرّب مرة ثانية.",
+    "archiveFailed": "ما قدرنا نأرشف هالإيميل",
+    "assignFailed": "ما قدرنا نعيّن هالإيميل",
+    "linkFailed": "ما قدرنا نربط هالإيميل",
+    "saveFailedText": "ما تغيّر شي. جرّب مرة ثانية.",
+    "readFailed": "ما قدرنا نعلّم هالإيميل كمقروء",
+    "openLater": "فتح الإيميل على شاشة صغيرة: {label}",
+    "reminder": "التذكير: {label}",
+    "people": "{n, plural, one {⁦#⁩ معيّنة له} other {⁦#⁩ معيّنة له}}",
+    "patientSub": "مريض · ⁦{mrn}⁩",
+    "visit": "الزيارة ⁦{no}⁩",
+    "invoice": "الفاتورة ⁦{no}⁩",
+    "claim": "المطالبة ⁦{no}⁩",
+    "claimWith": "مطالبة {payer}",
+    "claimDraft": "ما انرفعت · ما لها رقم للحين",
+    "claimOf": "مطالبة · ⁦{no}⁩",
+    "request": "الطلب ⁦{no}⁩",
+    "cash": "كاش",
+    "size": "⁦{kind} · {n} KB⁩"
+  },
   "flows": {
     "reply": {
       "title": "رد على مريض",

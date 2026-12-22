@@ -13,6 +13,8 @@ export type ApiBuilderMeasure = {
 
 export type ApiBuilderSource = {
   id: string
+  /** False when the user's role may not see this source's figures (Invoices needs the finance area): nothing of it is available then. */
+  allowed: boolean
   available: boolean
   measures: ApiBuilderMeasure[]
   groups: string[]

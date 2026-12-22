@@ -133,6 +133,8 @@ export function BuilderSteps({
   const x = useBuilderText()
   const filterRows = useFilterRows(!!catalog)(cfg)
   const sourceOn = (s: BuilderCfg["source"]) => !catalog || !!catalog.find((x) => x.id === s)?.available
+  // A source the role may not see says so; one without data yet says "Not available yet".
+  const sourceNote = (s: BuilderCfg["source"]) => (catalog?.find((x) => x.id === s)?.allowed === false ? t("notForRole") : na)
   const measures: Offer<MeasureId>[] = catalog ? measuresOf(catalog, cfg.source) : SOURCE_MEASURES[cfg.source].map((id) => ({ id, available: true }))
   const groups: Offer<GroupBy>[] = catalog ? groupingsOf(catalog, cfg.source, cfg.measure) : SOURCE_GROUPS[cfg.source].map((id) => ({ id, available: true }))
   const off = (o: Offer<string>) => ({ disabled: !o.available, meta: o.available ? undefined : na })
@@ -153,7 +155,7 @@ export function BuilderSteps({
                 <RadioGroupPrimitive.Indicator className="size-2 rounded-full bg-primary" />
               </span>
               {t(`source.${s}`)}
-              {!sourceOn(s) && <span className="ms-auto shrink-0 text-xs text-muted-foreground">{na}</span>}
+              {!sourceOn(s) && <span className="ms-auto shrink-0 text-xs text-muted-foreground">{sourceNote(s)}</span>}
             </RadioGroupPrimitive.Item>
           ))}
         </RadioGroupPrimitive.Root>
@@ -292,15 +294,16 @@ function PreviewBars({ rows, cfg, label }: { rows: ShownRow[]; cfg: BuilderCfg; 
   const b = useB()
   const max = Math.max(...rows.map((r) => r.now), 0) * 1.15 || 1
   const r0 = { measure: cfg.measure } as SavedReport
+  const money = MEASURES[cfg.measure].unit === "sar"
   return (
     <ul className="flex flex-col gap-2.5" aria-label={label}>
       {rows.map((r) => (
-        <li key={r.key} className="grid grid-cols-[minmax(0,104px)_minmax(0,1fr)_auto] items-center gap-2.5 text-xs @lg/pv:grid-cols-[120px_minmax(0,1fr)_48px]">
+        <li key={r.key} className={cn("grid grid-cols-[minmax(0,104px)_minmax(0,1fr)_auto] items-center gap-2.5 text-xs", money ? "@lg/pv:grid-cols-[120px_minmax(0,1fr)_80px]" : "@lg/pv:grid-cols-[120px_minmax(0,1fr)_48px]")}>
           <span className="truncate text-foreground">{b(r.label)}</span>
           <span className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
             <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(2, (r.now / max) * 100)}%` }} />
           </span>
-          <bdi dir="ltr" className="text-end text-foreground tabular-nums">
+          <bdi dir="ltr" className="text-end whitespace-nowrap text-foreground tabular-nums">
             {value(r0, r.now)}
           </bdi>
         </li>
@@ -315,10 +318,12 @@ function PreviewLine({ rows, cfg, label }: { rows: ShownRow[]; cfg: BuilderCfg; 
   const b = useB()
   const r0 = { measure: cfg.measure } as SavedReport
   const max = Math.max(...rows.flatMap((r) => [r.now, r.before ?? 0]), 0) * 1.15 || 1
+  // More money paid back than taken is below zero: the scale starts there.
+  const low = Math.min(...rows.flatMap((r) => [r.now, r.before ?? 0]), 0)
   const W = 600
   const H = 160
   const step = rows.length > 1 ? W / (rows.length - 1) : 0
-  const pt = (v: number, i: number) => `${rows.length > 1 ? i * step : W / 2},${H - (v / max) * H}`
+  const pt = (v: number, i: number) => `${rows.length > 1 ? i * step : W / 2},${H - ((v - low) / (max - low)) * H}`
   return (
     <figure aria-label={label} className="flex flex-col gap-2">
       <svg viewBox={`-8 -8 ${W + 16} ${H + 16}`} className="h-40 w-full overflow-visible" preserveAspectRatio="none" aria-hidden>

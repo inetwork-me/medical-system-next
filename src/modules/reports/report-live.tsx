@@ -167,7 +167,8 @@ function LiveViewer({ d, f }: { d: ApiSavedReportPage; f: ReportFilters }) {
     tiles.push(<Tile key="r" icon="money-recive" label={t("revenueMissed")} value={d.extra.revenue_missed != null ? n.money(d.extra.revenue_missed) : tu("notAvailable")} sub={t("estimated")} />)
   }
 
-  const changeOf = (x: ApiSavedRow) => (x.before === null ? null : change(m.id, x.now, x.before, kind))
+  const count = (m.unit ?? "count") === "count"
+  const changeOf = (x: ApiSavedRow) => (x.before === null ? null : change(m.id, x.now, x.before, kind, count ? { format: n.count } : undefined))
 
   return (
     <div className="flex min-w-0 flex-col gap-4">

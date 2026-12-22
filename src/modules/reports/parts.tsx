@@ -52,16 +52,22 @@ export function useNumbers() {
  * Change text + tone: a signed number with no unit word (brief §4) — "+6%" relative, "−1.2 pt" percentage points,
  * "−0.4 h" / "+0.8" absolute (English keeps the short unit, Arabic leaves it to the label), "same" when flat.
  * Good = green; bad = red, or amber where the design calls it a watch (area cards: `bad: "warning"`).
+ * `format` writes an absolute change in the measure's own number style (a count: "−3,100", not "−3100.0").
  */
 export function useChange() {
   const locale = useLocale()
   const t = useTranslations("reports")
-  return (measure: MeasureId, now: number, before: number, kind: ChangeKind = "relative", opts?: { unit?: string; bad?: StatusTone }) => {
+  return (measure: MeasureId, now: number, before: number, kind: ChangeKind = "relative", opts?: { unit?: string; bad?: StatusTone; format?: (v: number) => string }) => {
     const c = changeOf(measure, now, before, kind)
     if (c.value === 0) return { text: t("same"), tone: "neutral" as StatusTone }
     const sign = c.value > 0 ? "+" : MINUS
     const abs = Math.abs(c.value)
-    const num = kind === "relative" ? `${Number.isInteger(abs) ? abs : abs.toFixed(1)}%` : `${Number.isInteger(abs) && kind === "points" ? abs : abs.toFixed(1)}`
+    const num =
+      kind === "relative"
+        ? `${Number.isInteger(abs) ? abs : abs.toFixed(1)}%`
+        : kind === "abs" && opts?.format
+          ? opts.format(abs)
+          : `${Number.isInteger(abs) && kind === "points" ? abs : abs.toFixed(1)}`
     const unit = locale === "ar" || kind === "relative" ? "" : kind === "points" ? " pt" : opts?.unit ? ` ${opts.unit}` : ""
     return { text: `${sign}${num}${unit}`, tone: (c.good ? "success" : (opts?.bad ?? "destructive")) as StatusTone }
   }

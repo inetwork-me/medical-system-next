@@ -62,7 +62,7 @@ export function LabReport() {
   const days = ar ? ["ح", "ن", "ث", "ر", "خ"] : ["S", "M", "T", "W", "T"]
   return (
     <div className="@container/lr flex min-w-0 flex-col gap-4 md:gap-6">
-      <LabCard title={t("month")} text={<bdi>{t("monthText", { range: ltrRun(range), prev })}</bdi>}>
+      <LabCard flow="lb-rp-month" title={t("month")} text={<bdi>{t("monthText", { range: ltrRun(range), prev })}</bdi>}>
         <dl className="grid grid-cols-2 gap-3 @4xl/lr:grid-cols-5">
           {tiles.map((x, i) => (
             <div key={x.label} className={cn("flex flex-col gap-1 rounded-lg bg-muted p-3", i === 4 && "hidden @4xl/lr:flex")}>
@@ -78,15 +78,15 @@ export function LabReport() {
         </dl>
       </LabCard>
 
-      <LabCard title={t("perDay")} text={t("perDayText")}>
+      <LabCard flow="lb-rp-day" title={t("perDay")} text={t("perDayText")}>
         <VBars values={R.perDay} labels={[...days, ...days]} vmax={400} highlight={R.perDay.length - 1} height={170} ariaLabel={t("perDayAria")} />
       </LabCard>
 
       <div className="grid grid-cols-1 gap-4 md:gap-6 @4xl/lr:grid-cols-2">
-        <LabCard title={t("top")} text={t("topText")}>
+        <LabCard flow="lb-rp-top" title={t("top")} text={t("topText")}>
           <HBars rows={top} vmax={1200} />
         </LabCard>
-        <LabCard title={t("reasons")} text={t("reasonsText", { n: rejectedTotal })}>
+        <LabCard flow="lb-rp-reasons" title={t("reasons")} text={t("reasonsText", { n: rejectedTotal })}>
           <HBars rows={reasons} vmax={40} />
         </LabCard>
       </div>
@@ -119,7 +119,7 @@ export function ReportsPage() {
   return (
     <LabFrame
       actions={
-        <Button variant="outline" onClick={exportBook}>
+        <Button data-flow="lb-rp-export" variant="outline" onClick={exportBook}>
           <Icon name="export" size={24} />
           {t("export")}
         </Button>

@@ -920,6 +920,342 @@
           "text": "The steps show Validated and Released with the time."
         }
       }
+    },
+    "newOrder": {
+      "title": "Order lab tests",
+      "summary": "Order tests for a patient: pick the patient and tests, add the diagnosis and where the sample is taken.",
+      "role": "Doctor",
+      "done": "The order is on today's worklist and, for the lab room, in the collection queue with a ticket. The summary showed the price, the insurer's share and what the patient pays.",
+      "steps": {
+        "open": {
+          "title": "Open New order",
+          "text": "Press New order on the worklist."
+        },
+        "patient": {
+          "title": "Pick the patient",
+          "text": "Search by name, MRN, ID or mobile and pick the patient, for example Sara Ahmed · MRN-23118."
+        },
+        "panel": {
+          "title": "Add a ready panel",
+          "text": "Press Thyroid under Ready panels. It adds TSH and Free T4 in one go. You can also search single tests above it."
+        },
+        "tests": {
+          "title": "Check the tests",
+          "text": "Each test shows its tube and price. Press the bin to remove one. Press Next."
+        },
+        "priority": {
+          "title": "Routine or STAT",
+          "text": "Routine is picked. STAT means the result within 1 hour and puts the patient first in the queue. Press Next."
+        },
+        "diagnosis": {
+          "title": "Pick the diagnosis",
+          "text": "The ICD-10 diagnosis is required, for example E03.9 Hypothyroidism. The lab and the insurer see it."
+        },
+        "place": {
+          "title": "Where the sample is taken",
+          "text": "Lab room puts the patient in the collection queue. Clinic or Home visit sends the order without a ticket. Press Next."
+        },
+        "summary": {
+          "title": "Check the summary",
+          "text": "Tubes to draw, the price, what the insurer covers and what the patient pays. Press Next."
+        },
+        "create": {
+          "title": "Create the order",
+          "text": "Press Create order."
+        },
+        "list": {
+          "title": "On the worklist",
+          "text": "The new order is at the top of Today's orders, waiting to be collected."
+        }
+      }
+    },
+    "exportWorklist": {
+      "title": "Export today's worklist",
+      "summary": "Check today's numbers and download the worklist as an Excel file.",
+      "role": "Lab technician",
+      "done": "The worklist downloaded as an Excel file with every order of the day: patient, tests, doctor, priority and status.",
+      "steps": {
+        "kpis": {
+          "title": "Today in numbers",
+          "text": "Orders today, tubes to collect, samples in the lab and critical values not called in yet. Press Next."
+        },
+        "list": {
+          "title": "Today's orders",
+          "text": "STAT first, then the oldest. Search or filter by status to find an order. Press Next."
+        },
+        "export": {
+          "title": "Export it",
+          "text": "Press Export. The file has every order of the day, not just the page."
+        }
+      }
+    },
+    "collect": {
+      "title": "Collect a sample",
+      "summary": "Call the next patient in the queue, check their ID and draw the tubes the order needs.",
+      "role": "Phlebotomist",
+      "done": "The tubes are collected, their labels printed and they're on their way to the lab. The patient left the queue and the tubes show In transit on Samples today.",
+      "steps": {
+        "call": {
+          "title": "Call the next patient",
+          "text": "Press Call next. The patient sees their ticket and the collection room on the screen."
+        },
+        "collect": {
+          "title": "Open Collect",
+          "text": "Press Collect on the first patient in the queue. STAT patients come first."
+        },
+        "id": {
+          "title": "Check the patient's ID",
+          "text": "Ask for the name and check the MRN, then tick Patient ID checked. You can't collect without it."
+        },
+        "tubes": {
+          "title": "The tubes to draw",
+          "text": "Every tube the order needs is ticked, in the order of draw. Untick one you couldn't draw: it stays to collect. Press Next."
+        },
+        "by": {
+          "title": "Collected by",
+          "text": "Your name and the time now are filled in. Change them if someone else drew. Press Next."
+        },
+        "save": {
+          "title": "Collect and print",
+          "text": "Press Collect & print labels at the bottom. Stick a label on each tube."
+        },
+        "tracker": {
+          "title": "On the way",
+          "text": "The tubes show In transit on Samples today until the lab scans them in."
+        }
+      }
+    },
+    "enterResults": {
+      "title": "Enter results",
+      "summary": "Type the values the analyzer didn't send, check the flags and submit the panel for validation.",
+      "role": "Lab technician",
+      "done": "The lipid profile is in with all 4 values and waits for the lab specialist to validate it. The draft is gone and the order shows the panel as resulted.",
+      "steps": {
+        "open": {
+          "title": "Open Enter results",
+          "text": "On the order's Results, press Enter results next to the lipid profile. LAB-0142"
+        },
+        "strip": {
+          "title": "What the analyzer sent",
+          "text": "3 of 4 values came from the analyzer. The missing one is highlighted. Press Next."
+        },
+        "value": {
+          "title": "Type the missing value",
+          "text": "Type the triglycerides result, for example 92. The flag fills in by itself."
+        },
+        "delta": {
+          "title": "Big change from last time",
+          "text": "The delta check warns when a value moved a lot since the last result, here LDL. Check the sample before you submit. Press Next."
+        },
+        "comment": {
+          "title": "Comment for the doctor",
+          "text": "Optional, for example Fasting 10 h confirmed. Press Next."
+        },
+        "submit": {
+          "title": "Submit for validation",
+          "text": "Press Submit for validation. Save draft keeps it without sending."
+        },
+        "results": {
+          "title": "Waiting for validation",
+          "text": "The lipid profile now shows with the other panels, waiting for the lab specialist."
+        }
+      }
+    },
+    "reject": {
+      "title": "Reject a sample",
+      "summary": "Reject a tube that can't be tested, ask for a new one and tell the doctor.",
+      "role": "Lab technician",
+      "done": "The tube is rejected with the reason, a new sample is in the collection queue with a ticket and the doctor was told. The chain of custody shows the rejection.",
+      "steps": {
+        "sample": {
+          "title": "Check the sample",
+          "text": "The tubes and every hand-off are here. LAB-0141 is Lina Haddad's lavender tube. Press Next."
+        },
+        "open": {
+          "title": "Open Reject sample",
+          "text": "Press Reject sample."
+        },
+        "reason": {
+          "title": "Pick the reason",
+          "text": "Hemolyzed, clotted, not enough blood, wrong tube or a label that doesn't match."
+        },
+        "recollect": {
+          "title": "Ask for a new sample",
+          "text": "Ask for a new sample now is ticked: the patient gets a queue ticket to be drawn again. Press Next."
+        },
+        "tell": {
+          "title": "Tell the doctor",
+          "text": "The ordering doctor is told the sample was rejected and why. Press Next."
+        },
+        "save": {
+          "title": "Reject it",
+          "text": "Press Reject sample at the bottom."
+        },
+        "after": {
+          "title": "Rejected",
+          "text": "The tube shows Rejected with the reason, and the custody list has the step."
+        }
+      }
+    },
+    "sendResults": {
+      "title": "Send results to the patient",
+      "summary": "Send released results to the patient by SMS, WhatsApp, email or printed, and to the doctor's inbox.",
+      "role": "Lab specialist",
+      "done": "The results went to the patient the way you picked, with the Nabdi app too, and to the ordering doctor's inbox. The custody list shows Results sent.",
+      "steps": {
+        "open": {
+          "title": "Open Send results",
+          "text": "On the order's Report, press Send results. LAB-0136"
+        },
+        "channel": {
+          "title": "Send to the patient by",
+          "text": "Pick SMS, WhatsApp, email or printed. Grey ones have no number or email on the file."
+        },
+        "to": {
+          "title": "Check where it goes",
+          "text": "Check the number or email and how long the link works. Keep the Nabdi app ticked so it shows there too. Press Next."
+        },
+        "doctor": {
+          "title": "The doctor's inbox",
+          "text": "The ordering doctor gets a copy. Switch it off if they already have it. Press Next."
+        },
+        "lang": {
+          "title": "Report language",
+          "text": "Arabic + English, Arabic or English. Press Next."
+        },
+        "save": {
+          "title": "Send it",
+          "text": "Press Send at the bottom. Only released results go out."
+        }
+      }
+    },
+    "reportPdf": {
+      "title": "Download the report PDF",
+      "summary": "Check the lab report as the patient gets it and download it as a PDF.",
+      "role": "Lab specialist",
+      "done": "The report downloaded as a PDF with the hospital letterhead, the results with flags and the verify code.",
+      "steps": {
+        "paper": {
+          "title": "The report",
+          "text": "This is the report the patient and doctor get: letterhead, results with flags, who validated it and a QR to verify it. Press Next."
+        },
+        "download": {
+          "title": "Download it",
+          "text": "Press Download PDF."
+        }
+      }
+    },
+    "addTest": {
+      "title": "Add a test to the catalog",
+      "summary": "Add a new test with its tube, turnaround, price, normal ranges and critical limits.",
+      "role": "Lab specialist",
+      "done": "The test is in the catalog with its code and price. Doctors can order it now, and results are flagged by its ranges and critical limits.",
+      "steps": {
+        "open": {
+          "title": "Open Add test",
+          "text": "Press Add test on the Test catalog."
+        },
+        "nameEn": {
+          "title": "Name in English",
+          "text": "Type the test name, for example Magnesium."
+        },
+        "nameAr": {
+          "title": "Name in Arabic",
+          "text": "Type the Arabic name, for example المغنيسيوم."
+        },
+        "code": {
+          "title": "The code",
+          "text": "The next free code in the section is filled in. Change the section if the test belongs elsewhere. Press Next."
+        },
+        "tube": {
+          "title": "Pick the tube",
+          "text": "Pick the tube the sample goes in, for example Gold."
+        },
+        "volume": {
+          "title": "Minimum volume",
+          "text": "The least sample the analyzer needs, in mL, for example 0.5."
+        },
+        "price": {
+          "title": "Price before VAT",
+          "text": "Type the price in SAR, for example 75. The turnaround times are already set; change them if you need."
+        },
+        "next": {
+          "title": "Go to step 2",
+          "text": "Press Next."
+        },
+        "unit": {
+          "title": "The unit",
+          "text": "Type the unit the result is in, for example mg/dL."
+        },
+        "low": {
+          "title": "Normal range: low",
+          "text": "Type the lowest normal value for adults, for example 1.7."
+        },
+        "high": {
+          "title": "Normal range: high",
+          "text": "Type the highest normal value, for example 2.4. Add a range for children or by sex with Add range."
+        },
+        "critHigh": {
+          "title": "Critical above",
+          "text": "Values over this have to be phoned in to the doctor, for example 4.7. Optional. Press Next."
+        },
+        "active": {
+          "title": "Doctors can order it now",
+          "text": "On means it shows in New lab order and the price list straight away. Press Next."
+        },
+        "save": {
+          "title": "Add it",
+          "text": "Press Add test at the bottom."
+        },
+        "list": {
+          "title": "In the catalog",
+          "text": "The new test is in the list with its code, tube, turnaround and price."
+        }
+      }
+    },
+    "switchTest": {
+      "title": "Switch a test on or off",
+      "summary": "Find a test in the catalog, switch it on or off for ordering, and export the price list.",
+      "role": "Lab specialist",
+      "done": "The test is on: doctors can pick it in New lab order and it's on the price list. The exported file has the updated catalog.",
+      "steps": {
+        "search": {
+          "title": "Find the test",
+          "text": "Type its name or code, for example 2090 for Ammonia, which is off now."
+        },
+        "switch": {
+          "title": "Switch it on",
+          "text": "Press the switch. On means doctors can order it; off hides it from New lab order."
+        },
+        "export": {
+          "title": "Export the price list",
+          "text": "Press Export to download the catalog with codes, tubes and prices."
+        }
+      }
+    },
+    "monthReport": {
+      "title": "Read the month's lab report",
+      "summary": "See this month's tests, turnaround, rejections and critical calls, and export the workbook.",
+      "role": "Lab specialist",
+      "done": "The month's report downloaded as an Excel workbook: the figures, tests per day, top tests and why samples were rejected.",
+      "steps": {
+        "month": {
+          "title": "This month",
+          "text": "Tests done, routine turnaround, STAT within 1 hour, rejected samples and critical calls in 30 minutes, each against its target. Press Next."
+        },
+        "perDay": {
+          "title": "Tests per day",
+          "text": "The last 2 weeks, Sunday to Thursday, with today highlighted. Press Next."
+        },
+        "reasons": {
+          "title": "Why samples were rejected",
+          "text": "The reasons this month. Most of them point to how samples are drawn or carried. Press Next."
+        },
+        "export": {
+          "title": "Export it",
+          "text": "Press Export. The workbook has a sheet for each card."
+        }
+      }
     }
   }
 }

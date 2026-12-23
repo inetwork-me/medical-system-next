@@ -60,7 +60,7 @@ export function SampleDetail({ order: o, onPrint }: { order: LabOrder; onPrint?:
   const events = [...o.events].sort((a, z) => a.at.localeCompare(z.at))
 
   return (
-    <div className="@container/sd flex min-w-0 flex-col gap-4 md:gap-6">
+    <div data-flow="lb-sample" className="@container/sd flex min-w-0 flex-col gap-4 md:gap-6">
       <LabCard
         title={t("tubes")}
         text={
@@ -146,7 +146,7 @@ export function OrderSample() {
       actions={
         <>
           {labCan(role, "reject") && defaultRejectTube(o) !== undefined && (
-            <Button variant="outline" onClick={() => setRejecting(true)}>
+            <Button data-flow="lb-reject" variant="outline" onClick={() => setRejecting(true)}>
               <Icon name="close-circle" size={24} />
               {tr("reject")}
             </Button>

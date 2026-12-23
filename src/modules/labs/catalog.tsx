@@ -63,7 +63,7 @@ export function TestCatalog() {
     setTestActive(x.key, on)
     toast.success(t(on ? "on" : "off", { test: b(x.name) }), { description: t(on ? "onText" : "offText") })
   }
-  const sw = (x: TestDef) => <Switch checked={x.active} onCheckedChange={(v) => toggle(x, v)} disabled={!canEdit} aria-label={t("activeLabel", { test: b(x.name) })} />
+  const sw = (x: TestDef) => <Switch data-flow="lb-cat-active" checked={x.active} onCheckedChange={(v) => toggle(x, v)} disabled={!canEdit} aria-label={t("activeLabel", { test: b(x.name) })} />
   const th = "h-10 px-1.5 text-start text-xs font-medium text-muted-foreground first:ps-4 last:pe-4"
   const td = "px-1.5 py-2.5 align-middle first:ps-4 last:pe-4"
 
@@ -73,13 +73,14 @@ export function TestCatalog() {
       text={t("text", CATALOG_TOTALS)}
       action={
         canEdit && (
-          <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
+          <Button data-flow="lb-add-test" variant="outline" size="sm" onClick={() => setAdding(true)}>
             <Icon name="add" size={24} />
             {t("add")}
           </Button>
         )
       }
       className="@container/cat"
+      flow="lb-catalog"
     >
       <div className="flex flex-col gap-2 @4xl/cat:flex-row @4xl/cat:items-center">
         <Input
@@ -88,6 +89,7 @@ export function TestCatalog() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("search")}
           aria-label={t("search")}
+          data-flow="lb-cat-search"
           startIcon={<Icon name="search-normal-1" size={16} />}
           className="@4xl/cat:w-70"
         />
@@ -204,7 +206,7 @@ export function CatalogPage() {
   return (
     <LabFrame
       actions={
-        <Button variant="outline" onClick={exportList}>
+        <Button data-flow="lb-cat-export" variant="outline" onClick={exportList}>
           <Icon name="export" size={24} />
           {t("export")}
         </Button>

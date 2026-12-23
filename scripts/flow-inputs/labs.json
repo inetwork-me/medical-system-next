@@ -1,0 +1,16 @@
+{
+ "lab.receive.code": "S2611190137-01",
+ "lab.receive.code2": "S2611190134-01",
+ "lab.newOrder.patient": { "clickFirst": ["[data-flow=\"lb-no-pt\"]", "[data-flow=\"lb-no-pt-opt-lab:MRN-23118\"]"] },
+ "lab.newOrder.diagnosis": { "option": "E03.9" },
+ "lab.enterResults.value": "92",
+ "lab.addTest.nameEn": "Magnesium",
+ "lab.addTest.nameAr": "المغنيسيوم",
+ "lab.addTest.volume": "0.5",
+ "lab.addTest.price": "75",
+ "lab.addTest.unit": "mg/dL",
+ "lab.addTest.low": "1.7",
+ "lab.addTest.high": "2.4",
+ "lab.addTest.critHigh": "4.7",
+ "lab.switchTest.search": "2090"
+}

@@ -85,17 +85,17 @@ export function CollectDialog({ orderNo, onOpenChange }: { orderNo: string; onOp
         </Button>
       }
       primary={
-        <Button onClick={confirm} disabled={!canSubmit}>
+        <Button data-flow="lb-co-save" onClick={confirm} disabled={!canSubmit}>
           {t("confirm")}
         </Button>
       }
     >
       <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-        <Checkbox checked={idChecked} onCheckedChange={(v) => setIdChecked(v === true)} />
+        <Checkbox data-flow="lb-co-id" checked={idChecked} onCheckedChange={(v) => setIdChecked(v === true)} />
         <span>{t("idCheck")}</span>
       </label>
 
-      <ul aria-label={t("tubes")} className="flex flex-col overflow-hidden rounded-lg border">
+      <ul aria-label={t("tubes")} data-flow="lb-co-tubes" className="flex flex-col overflow-hidden rounded-lg border">
         {tubes.map((x) => {
           const tests = list(x.tests.map(short))
           return (
@@ -116,7 +116,7 @@ export function CollectDialog({ orderNo, onOpenChange }: { orderNo: string; onOp
         <Field label={t("by")}>
           {(p) => (
             <Select value={by} onValueChange={setBy}>
-              <SelectTrigger {...p} className="w-full">
+              <SelectTrigger {...p} data-flow="lb-co-by" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -27,7 +27,7 @@ import { ME_USER, type Device } from "./users-data"
 
 const DEVICE_ICON: Record<Device["kind"], IconName> = { pc: "monitor", phone: "mobile", tablet: "mobile" }
 
-function SwitchRow({ label, hint, checked, onChange, disabled }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+function SwitchRow({ label, hint, checked, onChange, disabled, flow }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; flow?: string }) {
   const id = React.useId()
   return (
     <div className="flex items-center gap-3 rounded-[10px] border p-3">
@@ -36,7 +36,7 @@ function SwitchRow({ label, hint, checked, onChange, disabled }: { label: string
         {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
       </label>
       {/* A required alert stays on: shown solid, not greyed. */}
-      <Switch id={id} checked={checked} onCheckedChange={onChange} disabled={disabled} className={disabled && checked ? "disabled:opacity-100" : undefined} />
+      <Switch id={id} data-flow={flow} checked={checked} onCheckedChange={onChange} disabled={disabled} className={disabled && checked ? "disabled:opacity-100" : undefined} />
     </div>
   )
 }
@@ -106,7 +106,14 @@ export function AccountPage() {
   const passwordAge = daysBetween(f.passwordChanged, SET_TODAY)
 
   return (
-    <SettingsFrame section="account" actions={<Button onClick={save}>{t("general.save")}</Button>}>
+    <SettingsFrame
+      section="account"
+      actions={
+        <Button data-flow="se-acc-save" onClick={save}>
+          {t("general.save")}
+        </Button>
+      }
+    >
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <SetCard title={t("account.profile")}>
         <div className="flex items-center gap-4">
@@ -130,7 +137,7 @@ export function AccountPage() {
             <Input value={f.name[lang]} onChange={(e) => set("name", { ...f.name, [lang]: e.target.value })} />
           </Field>
           <Field label={t("account.title")}>
-            <Input value={f.title[lang]} onChange={(e) => set("title", { ...f.title, [lang]: e.target.value })} />
+            <Input data-flow="se-acc-title" value={f.title[lang]} onChange={(e) => set("title", { ...f.title, [lang]: e.target.value })} />
           </Field>
           <Field label={t("account.email")} helper={t("account.emailHint")}>
             {(c) => (
@@ -144,7 +151,7 @@ export function AccountPage() {
             {(c) => (
               <div className="relative" dir="ltr">
                 <Icon name="call" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <Input {...c} dir="ltr" inputMode="tel" value={f.mobile} onChange={(e) => set("mobile", e.target.value.replace(/[\s-]/g, ""))} className="ps-9 text-start" />
+                <Input {...c} data-flow="se-acc-mobile" dir="ltr" inputMode="tel" value={f.mobile} onChange={(e) => set("mobile", e.target.value.replace(/[\s-]/g, ""))} className="ps-9 text-start" />
               </div>
             )}
           </Field>
@@ -154,6 +161,7 @@ export function AccountPage() {
       <SetCard title={t("account.prefs")}>
         <Field label={t("account.language")}>
           {(c) => (
+            <div data-flow="se-acc-lang" className="w-fit max-w-full">
             <Segmented<"ar" | "en">
               {...c}
               value={f.language ?? lang}
@@ -163,13 +171,14 @@ export function AccountPage() {
                 { value: "en", label: t("numbering.prefs.language.en") },
               ]}
             />
+            </div>
           )}
         </Field>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
           <Field label={t("account.startPage")}>
             {(c) => (
               <Select value={f.startPage} onValueChange={(v) => set("startPage", v)}>
-                <SelectTrigger {...c} className="w-full">
+                <SelectTrigger {...c} data-flow="se-acc-start" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -185,7 +194,7 @@ export function AccountPage() {
           <Field label={t("account.calendar")}>
             {(c) => (
               <Select value={f.calendar} onValueChange={(v) => set("calendar", v as Account["calendar"])}>
-                <SelectTrigger {...c} className="w-full">
+                <SelectTrigger {...c} data-flow="se-acc-calendar" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -204,10 +213,10 @@ export function AccountPage() {
       <SetCard title={t("account.signing")}>
         <ul className="flex flex-col divide-y">
           {[
-            { icon: "key" as IconName, title: t("account.password"), sub: passwordAge < 1 ? t("account.passwordToday") : passwordAge < 30 ? t("account.passwordDays", { n: passwordAge }) : t("account.passwordAge", { n: Math.round(passwordAge / 30) }), end: <Button variant="outline" size="sm" onClick={() => setDialog("password")}>{t("account.change")}</Button> },
+            { icon: "key" as IconName, title: t("account.password"), sub: passwordAge < 1 ? t("account.passwordToday") : passwordAge < 30 ? t("account.passwordDays", { n: passwordAge }) : t("account.passwordAge", { n: Math.round(passwordAge / 30) }), end: <Button variant="outline" size="sm" data-flow="se-acc-password" onClick={() => setDialog("password")}>{t("account.change")}</Button> },
             { icon: "shield-tick" as IconName, title: t("account.twoStep"), sub: me.twoStepMethod === "sms" ? t("account.viaSms") : t("account.viaApp"), end: me.twoStep ? <IconChip tone="success" icon="tick-circle">{t("users.on")}</IconChip> : <IconChip tone="warning">{t("users.off")}</IconChip> },
             { icon: "finger-scan" as IconName, title: t("account.nafath"), sub: t("account.nafathSub"), end: <IconChip tone="success" icon="tick-circle">{t("account.linked")}</IconChip> },
-            { icon: "edit-2" as IconName, title: t("account.pin"), sub: t("account.pinSub"), end: <Button variant="outline" size="sm" onClick={() => setDialog("pin")}>{t("account.change")}</Button> },
+            { icon: "edit-2" as IconName, title: t("account.pin"), sub: t("account.pinSub"), end: <Button variant="outline" size="sm" data-flow="se-acc-pin" onClick={() => setDialog("pin")}>{t("account.change")}</Button> },
           ].map((r) => (
             <li key={r.title} className="flex items-center gap-3 py-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-accent text-primary">
@@ -227,12 +236,12 @@ export function AccountPage() {
         <div className="flex flex-col gap-3">
           <SwitchRow label={t("account.critical")} hint={critical?.urgent ? t("account.criticalHint") : undefined} checked disabled={!!critical?.urgent} onChange={() => {}} />
           <SwitchRow label={t("account.mentions")} checked={f.mentions} onChange={(v) => set("mentions", v)} />
-          <SwitchRow label={t("account.daily")} checked={f.daily} onChange={(v) => set("daily", v)} />
+          <SwitchRow label={t("account.daily")} checked={f.daily} onChange={(v) => set("daily", v)} flow="se-acc-daily" />
         </div>
       </SetCard>
 
       <SetCard title={t("account.where")}>
-        <ul className="flex flex-col divide-y">
+        <ul data-flow="se-acc-devices" className="flex flex-col divide-y">
           {devices.map((d, i) => (
             <li key={d.id} className="flex items-center gap-3 py-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-foreground">
@@ -245,7 +254,7 @@ export function AccountPage() {
               {i === 0 ? (
                 <span className="inline-flex h-5 items-center rounded-full bg-info-soft px-2 text-xs text-info-soft-foreground">{t("account.thisDevice")}</span>
               ) : (
-                <Button variant="outline" size="sm" onClick={() => signOut(d)}>
+                <Button variant="outline" size="sm" data-flow={i === devices.length - 1 ? "se-acc-signout" : undefined} onClick={() => signOut(d)}>
                   {t("user.signOut")}
                 </Button>
               )}
@@ -253,7 +262,7 @@ export function AccountPage() {
           ))}
         </ul>
         {devices.length > 1 && (
-          <Button variant="outline" className="w-fit" onClick={signOutOthers}>
+          <Button variant="outline" className="w-fit" data-flow="se-acc-others" onClick={signOutOthers}>
             {t("account.signOutOthers")}
           </Button>
         )}
@@ -316,23 +325,23 @@ function PasswordDialog({ onOpenChange, onChanged }: { onOpenChange: (o: boolean
         </Button>
       }
       primary={
-        <Button onClick={() => void go()} disabled={busy}>
+        <Button data-flow="se-pw-save" onClick={() => void go()} disabled={busy}>
           {t("account.change")}
         </Button>
       }
     >
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <Field label={t("account.current")} required error={tried ? errors.current : undefined}>
-        <PasswordInput value={current} onChange={(e) => { setCurrent(e.target.value); setWrong(false) }} autoComplete="current-password" />
+        <PasswordInput data-flow="se-pw-current" value={current} onChange={(e) => { setCurrent(e.target.value); setWrong(false) }} autoComplete="current-password" />
       </Field>
       <Field label={t("account.newPw")} required error={tried ? errors.next : undefined} helper={next ? t(`account.strength.${level ?? "weak"}`, { n: next.length }) : undefined}>
-        <PasswordInput value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" />
+        <PasswordInput data-flow="se-pw-new" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" />
       </Field>
       {next && <PasswordStrength level={level} className="-mt-2" />}
       <Field label={t("account.again")} required error={tried ? errors.again : undefined}>
-        <PasswordInput value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" />
+        <PasswordInput data-flow="se-pw-again" value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" />
       </Field>
-      <div className="flex items-center gap-2.5">
+      <div data-flow="se-pw-others" className="flex items-center gap-2.5">
         <Checkbox id={id} checked={others} onCheckedChange={(v) => setOthers(v === true)} />
         <label htmlFor={id} className="cursor-pointer text-sm text-foreground">
           {t("account.signOutMine")}
@@ -379,8 +388,8 @@ function PinDialog({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
     onOpenChange(false)
   }
 
-  const pinInput = (value: string, onChange: (v: string) => void) => (
-    <Input type="password" inputMode="numeric" maxLength={4} dir="ltr" className="text-start tracking-[0.4em]" value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))} autoComplete="off" />
+  const pinInput = (value: string, onChange: (v: string) => void, flow: string) => (
+    <Input data-flow={flow} type="password" inputMode="numeric" maxLength={4} dir="ltr" className="text-start tracking-[0.4em]" value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))} autoComplete="off" />
   )
 
   return (
@@ -396,7 +405,7 @@ function PinDialog({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
         </Button>
       }
       primary={
-        <Button onClick={() => void go()} disabled={step !== "idle"}>
+        <Button data-flow="se-pin-save" onClick={() => void go()} disabled={step !== "idle"}>
           {step === "nafath" ? t("account.waitingNafath") : t("account.change")}
         </Button>
       }
@@ -407,10 +416,10 @@ function PinDialog({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
           {pinInput(current, (v) => {
             setCurrent(v)
             setWrong(false)
-          })}
+          }, "se-pin-current")}
         </Field>
         <Field label={t("account.newPin")} required error={tried ? errors.next : undefined}>
-          {pinInput(next, setNext)}
+          {pinInput(next, setNext, "se-pin-new")}
         </Field>
       </div>
       <Note icon="finger-scan">{step === "nafath" ? t("account.nafathWaiting") : t("account.pinNote")}</Note>

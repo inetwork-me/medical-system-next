@@ -1096,6 +1096,226 @@
     "savedOff": "{branch} · off. Visit type shows In person · Telehealth there."
   },
   "flows": {
+    "overview": {
+      "title": "Check what needs attention",
+      "summary": "Start from the Settings home: what needs a look today, and where each section is.",
+      "role": "Admin",
+      "done": "You opened the people without 2-step straight from Needs your attention. The card updates as you fix things, and every section is one press away from the Settings home.",
+      "steps": {
+        "attention": {
+          "title": "Needs your attention",
+          "text": "Things to deal with soon: a certificate running out, people without 2-step, invites not accepted, SMS running low."
+        },
+        "sections": {
+          "title": "All sections",
+          "text": "Every section is here by group, with a one-line status. An amber dot means it needs a look."
+        },
+        "view": {
+          "title": "Open it",
+          "text": "Press View on the users without 2-step row."
+        },
+        "list": {
+          "title": "The people to follow up",
+          "text": "Users opens filtered to No 2-step. Ask them to set it up, or reset it from their page."
+        }
+      }
+    },
+    "general": {
+      "title": "Update the clinic's details",
+      "summary": "Check the name, logo and legal numbers, update the phone, and save.",
+      "role": "Admin",
+      "done": "The clinic's details are saved. Invoices, claims and printed documents use them from now on, and the change is in the audit log.",
+      "steps": {
+        "logo": {
+          "title": "Logo",
+          "text": "Press Upload to put in a new logo, PNG or SVG. It shows in the sidebar and on printed documents. Press Next to carry on."
+        },
+        "name": {
+          "title": "Name",
+          "text": "The clinic's name in this language. Each language keeps its own name. Press Next."
+        },
+        "short": {
+          "title": "Short name",
+          "text": "Used as the SMS sender name, up to 20 letters. Press Next."
+        },
+        "vat": {
+          "title": "Legal numbers",
+          "text": "VAT number, CR, MOH licence, CCHI and NPHIES IDs are checked here and printed on invoices and claims. Press Next."
+        },
+        "phone": {
+          "title": "Phone",
+          "text": "Type the clinic's phone, for example 920012345."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save changes."
+        }
+      }
+    },
+    "account": {
+      "title": "Update my profile and preferences",
+      "summary": "Change your title, check your mobile, language and start page, and save.",
+      "role": "Any user",
+      "done": "Your profile is saved. Your title shows under your name, and your language and start page apply from your next page.",
+      "steps": {
+        "title": {
+          "title": "Title",
+          "text": "Type your title, for example Medical director."
+        },
+        "mobile": {
+          "title": "Mobile",
+          "text": "Your mobile, starting 05. Codes for sign-in and Nafath go here. Press Next."
+        },
+        "lang": {
+          "title": "Language",
+          "text": "Pick Arabic or English. It switches when you save. Press Next."
+        },
+        "start": {
+          "title": "Start page",
+          "text": "The page you land on after signing in. Press Next."
+        },
+        "daily": {
+          "title": "Daily summary",
+          "text": "Turn on Daily summary by email if you want one each morning. Press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save changes."
+        }
+      }
+    },
+    "sessions": {
+      "title": "Sign out a device you don't use",
+      "summary": "See where you're signed in and sign out of a device you don't recognise.",
+      "role": "Any user",
+      "done": "That device is signed out and has to sign in again. The sign-out is in the audit log.",
+      "steps": {
+        "devices": {
+          "title": "Where you're signed in",
+          "text": "Each device, browser and when it was last used. This device is marked."
+        },
+        "signOut": {
+          "title": "Sign out",
+          "text": "Press Sign out on the device you don't use."
+        },
+        "others": {
+          "title": "Everywhere else",
+          "text": "Lost a phone? Sign out everywhere else ends every session but this one. Press Next."
+        }
+      }
+    },
+    "pin": {
+      "title": "Change my signing PIN",
+      "summary": "Change the 4-digit PIN you sign notes and results with, confirmed with Nafath.",
+      "role": "Any user",
+      "done": "Your new signing PIN works from now on. Nafath confirmed the change, and it's in the audit log.",
+      "steps": {
+        "open": {
+          "title": "Signing PIN",
+          "text": "Press Change on the Signing PIN row."
+        },
+        "current": {
+          "title": "Current PIN",
+          "text": "Type your current PIN, 4 digits."
+        },
+        "new": {
+          "title": "New PIN",
+          "text": "Type a new PIN, 4 digits. Not a birth year, and not 1234 or 0000."
+        },
+        "save": {
+          "title": "Confirm with Nafath",
+          "text": "Press Change at the bottom, then approve the request in the Nafath app."
+        }
+      }
+    },
+    "password": {
+      "title": "Change my password",
+      "summary": "Set a new password that meets the clinic's rules, and sign out your other devices.",
+      "role": "Any user",
+      "done": "Your password is changed and your other devices are signed out. Use the new one at your next sign-in.",
+      "steps": {
+        "open": {
+          "title": "Password",
+          "text": "Press Change on the Password row."
+        },
+        "current": {
+          "title": "Current password",
+          "text": "Type your current password."
+        },
+        "new": {
+          "title": "New password",
+          "text": "Type a new one, at least 12 characters. The bar shows how strong it is."
+        },
+        "again": {
+          "title": "Type it again",
+          "text": "Type the new password again."
+        },
+        "others": {
+          "title": "Other devices",
+          "text": "Sign out my other devices is on, so a lost phone can't stay signed in. Press Next."
+        },
+        "save": {
+          "title": "Change",
+          "text": "Press Change at the bottom."
+        }
+      }
+    },
+    "findUser": {
+      "title": "Find a user and see what they can do",
+      "summary": "Export the list, search for someone, open their page and check their role.",
+      "role": "Admin",
+      "done": "You found Dr. Sami, saw what his role lets him do, and opened his role. Change it there, and he gets it at his next sign-in.",
+      "steps": {
+        "export": {
+          "title": "Export",
+          "text": "Press Export to download the list as a spreadsheet. The export is logged."
+        },
+        "search": {
+          "title": "Search",
+          "text": "Type a name, email or mobile, for example Sami."
+        },
+        "open": {
+          "title": "Open them",
+          "text": "Press Dr. Sami Al-Otaibi."
+        },
+        "head": {
+          "title": "Their page",
+          "text": "Role, branches, since when, and chips for Active, 2-step and Nafath."
+        },
+        "canDo": {
+          "title": "What he can do",
+          "text": "Each module and what his role allows. Amber means own branch only."
+        },
+        "changeRole": {
+          "title": "Change role",
+          "text": "Press Change role to open his role."
+        },
+        "role": {
+          "title": "The role",
+          "text": "This is the Doctor role. Changes here apply to everyone in it."
+        }
+      }
+    },
+    "resend": {
+      "title": "Resend an invite",
+      "summary": "Send an invite again to someone who hasn't signed in yet.",
+      "role": "Admin",
+      "done": "The invite went again by SMS and email, with a fresh 7 days. It's logged on their page and in the audit log.",
+      "steps": {
+        "status": {
+          "title": "Invited",
+          "text": "Dr. Fawaz hasn't signed in yet. The chip shows how many days his invite has left."
+        },
+        "resend": {
+          "title": "Resend",
+          "text": "Press Resend invite."
+        },
+        "activity": {
+          "title": "Recent activity",
+          "text": "The new invite shows here."
+        }
+      }
+    },
     "invite": {
       "title": "Invite a user and give a role",
       "summary": "Send a new colleague an invite with their role, branch and clinic.",
@@ -1144,6 +1364,34 @@
         }
       }
     },
+    "reset2fa": {
+      "title": "Reset someone's 2-step",
+      "summary": "When someone loses their phone, check it's them and reset their 2-step.",
+      "role": "Admin",
+      "done": "2-step is reset for Amal. She sets it up again at her next sign-in, and how you checked it's her is in the audit log.",
+      "steps": {
+        "status": {
+          "title": "2-step on",
+          "text": "Amal uses 2-step by SMS. She lost her phone, so she can't get the code."
+        },
+        "reset": {
+          "title": "Reset 2-step",
+          "text": "Press Reset 2-step."
+        },
+        "how": {
+          "title": "How you checked",
+          "text": "Pick how you made sure it's her, for example In person."
+        },
+        "confirm": {
+          "title": "Reset",
+          "text": "Press Reset at the bottom."
+        },
+        "result": {
+          "title": "Reset",
+          "text": "The chip now says 2-step off until she sets it up again."
+        }
+      }
+    },
     "role": {
       "title": "Change what a role can do",
       "summary": "Give a role one more permission, save it, and see it on the role.",
@@ -1160,7 +1408,7 @@
         },
         "cell": {
           "title": "Turn on Export",
-          "text": "Set Export to All branches. In the table, one press gives all branches and the next makes it own branch only."
+          "text": "Set Export to All branches."
         },
         "sheetDone": {
           "title": "Done",
@@ -1173,6 +1421,234 @@
         "result": {
           "title": "Saved",
           "text": "Patients now has Export for Reception. People in the role get it at their next sign-in."
+        }
+      }
+    },
+    "newRole": {
+      "title": "Create a new role",
+      "summary": "Make a role by copying one that's close, then change what's different.",
+      "role": "Admin",
+      "done": "The new role is made as a copy and is open now. Change its permissions, then give it to people from their invite.",
+      "steps": {
+        "open": {
+          "title": "New role",
+          "text": "Press New role."
+        },
+        "name": {
+          "title": "Name",
+          "text": "Type the role's name, for example Nursing supervisor."
+        },
+        "copy": {
+          "title": "Copy from",
+          "text": "Pick the role that's closest, for example Nurse."
+        },
+        "about": {
+          "title": "What it's for",
+          "text": "Type a line on what the role is for."
+        },
+        "create": {
+          "title": "Create",
+          "text": "Press Create role at the bottom."
+        },
+        "result": {
+          "title": "The new role",
+          "text": "It's open with the copied permissions. Change what's different and press Save role."
+        }
+      }
+    },
+    "limits": {
+      "title": "Set approval limits",
+      "summary": "Choose how much each role can approve at a branch before it goes up.",
+      "role": "Admin",
+      "done": "The cashier at Olaya can give discounts up to the new limit without asking. Bigger ones go to the treasurer, and the change is in the audit log.",
+      "steps": {
+        "branch": {
+          "title": "Pick the branch",
+          "text": "Limits are per branch. Olaya is open. Press Next."
+        },
+        "edit": {
+          "title": "Discounts",
+          "text": "Press Edit on the Discount row."
+        },
+        "kind": {
+          "title": "Cashier",
+          "text": "Up to a percentage: the cashier approves discounts up to this much. Press Next."
+        },
+        "value": {
+          "title": "The limit",
+          "text": "Type the percentage, for example 10. It can't be more than the treasurer's."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save limits at the bottom."
+        },
+        "result": {
+          "title": "New limit",
+          "text": "The Discount row shows the new limit for the cashier."
+        }
+      }
+    },
+    "addBranch": {
+      "title": "Add a branch",
+      "summary": "Add a new branch as a draft, with its modules copied from the main branch.",
+      "role": "Admin",
+      "done": "The branch is saved as a draft that patients don't see. Edit it to set its hours and open it.",
+      "steps": {
+        "open": {
+          "title": "Add branch",
+          "text": "Press Add branch."
+        },
+        "name": {
+          "title": "Name",
+          "text": "Type the branch's name, for example Narjis."
+        },
+        "city": {
+          "title": "City",
+          "text": "Riyadh is picked. Change it if the branch is in another city, then press Next."
+        },
+        "address": {
+          "title": "Address",
+          "text": "Type the street or district."
+        },
+        "phone": {
+          "title": "Phone",
+          "text": "Type the branch phone, for example 0112223344."
+        },
+        "copy": {
+          "title": "Modules",
+          "text": "Copy modules and tabs from Olaya is on, so it starts with the same setup. Press Next."
+        },
+        "save": {
+          "title": "Save draft",
+          "text": "Press Save draft at the bottom."
+        },
+        "result": {
+          "title": "Draft",
+          "text": "The new branch is on the list as a draft."
+        }
+      }
+    },
+    "editBranch": {
+      "title": "Change a branch's hours",
+      "summary": "Update when a branch opens and closes, and its Friday hours.",
+      "role": "Admin",
+      "done": "Olaya's new hours start tomorrow. Bookings outside them are flagged for reception, and the change is in the audit log.",
+      "steps": {
+        "open": {
+          "title": "Edit Olaya",
+          "text": "Press Edit on Olaya."
+        },
+        "opens": {
+          "title": "Opens",
+          "text": "When the branch opens, Saturday to Thursday. Press Next."
+        },
+        "closes": {
+          "title": "Closes",
+          "text": "When it closes. Pick another time if the hours change, then press Next."
+        },
+        "fridays": {
+          "title": "Fridays",
+          "text": "Pick Closed, Evening only or Open."
+        },
+        "booking": {
+          "title": "Patient booking",
+          "text": "Show on patient booking lets patients book this branch online. Press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save at the bottom."
+        }
+      }
+    },
+    "homeVisits": {
+      "title": "Set up home visits for a branch",
+      "summary": "Set the service area, travel buffer and fees for home visits at a branch.",
+      "role": "Admin",
+      "done": "Home visits at Olaya are saved. Appointments uses the area, fees and buffer when booking a visit at home.",
+      "steps": {
+        "branch": {
+          "title": "Branch",
+          "text": "Home visits are set per branch. Olaya is picked. Press Next."
+        },
+        "on": {
+          "title": "On or off",
+          "text": "Home visits at this branch. Off means booking offers in person and telehealth only. Press Next."
+        },
+        "radius": {
+          "title": "Service area",
+          "text": "How far from the branch you go, in km. Press Next."
+        },
+        "buffer": {
+          "title": "Travel buffer",
+          "text": "Pick the time kept free before and after each visit for the drive."
+        },
+        "bands": {
+          "title": "Fee bands",
+          "text": "The visit fee by distance. Press Add a band for another distance. Press Next."
+        },
+        "staff": {
+          "title": "Staff",
+          "text": "Tick who does home visits. Press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save home visits."
+        }
+      }
+    },
+    "tabOff": {
+      "title": "Turn a tab off for a branch",
+      "summary": "Hide one tab of a module at a branch, see what changes, then turn it back on.",
+      "role": "Admin",
+      "done": "The Reports tab of Lab is back on at Jeddah. While it was off, it was hidden there only and nothing else broke. Both changes are in the audit log.",
+      "steps": {
+        "branch": {
+          "title": "Pick the branch",
+          "text": "Press Jeddah."
+        },
+        "tabs": {
+          "title": "Lab tabs",
+          "text": "Press the tab count under Lab to see its tabs."
+        },
+        "off": {
+          "title": "Turn a tab off",
+          "text": "Press the switch on Reports."
+        },
+        "row": {
+          "title": "Off here only",
+          "text": "Lab now shows one tab fewer at Jeddah. Other branches keep it. Press Next."
+        },
+        "backOn": {
+          "title": "Turn it back on",
+          "text": "Press the Reports switch again."
+        }
+      }
+    },
+    "nabdi": {
+      "title": "Turn Nabdi booking on or off for a branch",
+      "summary": "Choose whether patients can find and book a branch on Nabdi.",
+      "role": "Admin",
+      "done": "Book through Nabdi is back on at Jeddah. While it was off, Nabdi didn't list the branch, and both changes are in the audit log.",
+      "steps": {
+        "branch": {
+          "title": "Pick the branch",
+          "text": "Press Jeddah."
+        },
+        "row": {
+          "title": "Book through Nabdi",
+          "text": "Patients find this branch's clinics and doctors on Nabdi and book them. Press Next."
+        },
+        "off": {
+          "title": "Turn it off",
+          "text": "Press the switch to stop Nabdi bookings at Jeddah."
+        },
+        "offRow": {
+          "title": "Off at Jeddah",
+          "text": "Book through Nabdi shows Off · not offered here. Patients can still book by phone and walk in. Press Next."
+        },
+        "backOn": {
+          "title": "Turn it back on",
+          "text": "Press the switch again to list Jeddah on Nabdi."
         }
       }
     },
@@ -1212,6 +1688,46 @@
         }
       }
     },
+    "integrations": {
+      "title": "Check the integrations",
+      "summary": "See each connection's status and test that they answer.",
+      "role": "Admin",
+      "done": "The connections were tested. Any that answered with a warning shows it, and the check time is updated on each card.",
+      "steps": {
+        "cards": {
+          "title": "Connections",
+          "text": "NPHIES, ZATCA, Seha, Yakeen, Nafath, mail, SMS, mada and lab analyzers. Amber cards need a look."
+        },
+        "test": {
+          "title": "Test one",
+          "text": "Press Test on NPHIES."
+        },
+        "testAll": {
+          "title": "Test all",
+          "text": "Press Test all to check every connection at once."
+        }
+      }
+    },
+    "zatcaLog": {
+      "title": "Check ZATCA and export its log",
+      "summary": "Test the ZATCA connection, read the recent warnings and export the log.",
+      "role": "Admin",
+      "done": "ZATCA answered, and the log is downloaded with each unit and warning. The export is in the audit log.",
+      "steps": {
+        "test": {
+          "title": "Test connection",
+          "text": "Press Test connection."
+        },
+        "warnings": {
+          "title": "Recent warnings",
+          "text": "Invoices ZATCA accepted with a warning, and the rule. Open an invoice to fix it."
+        },
+        "export": {
+          "title": "Export log",
+          "text": "Press Export log."
+        }
+      }
+    },
     "zatca": {
       "title": "Renew the ZATCA certificate",
       "summary": "Renew a branch's e-invoicing certificate before it runs out, with the code from the Fatoora portal.",
@@ -1241,6 +1757,326 @@
         "result": {
           "title": "Renewed",
           "text": "The unit shows OK with its new date."
+        }
+      }
+    },
+    "twoStep": {
+      "title": "Require 2-step for a role",
+      "summary": "Add a role to the ones that must use 2-step verification.",
+      "role": "Admin",
+      "done": "Pharmacists now need 2-step. Anyone in the role without it is asked to set it up at their next sign-in.",
+      "steps": {
+        "roles": {
+          "title": "Roles that need it",
+          "text": "These roles must use 2-step verification."
+        },
+        "add": {
+          "title": "Add role",
+          "text": "Press Add role."
+        },
+        "pick": {
+          "title": "Pick the role",
+          "text": "Press Pharmacist."
+        },
+        "missing": {
+          "title": "Who's missing",
+          "text": "How many people in these roles haven't set it up yet. Press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save changes."
+        }
+      }
+    },
+    "signIn": {
+      "title": "Set password and session rules",
+      "summary": "Check the password rules and lockout, and set when shared PCs sign out.",
+      "role": "Admin",
+      "done": "The new rules are saved. Shared PCs sign out after the time you picked, and the change is in the audit log.",
+      "steps": {
+        "length": {
+          "title": "Password length",
+          "text": "The shortest password allowed. Press Next."
+        },
+        "lockout": {
+          "title": "Lockout",
+          "text": "How many wrong tries lock the account, and for how long. Press Next."
+        },
+        "idle": {
+          "title": "Shared PCs",
+          "text": "Pick when shared PCs sign out when no one uses them."
+        },
+        "oneSession": {
+          "title": "Reception PCs",
+          "text": "One session at a time on reception PCs stops two people sharing one sign-in. Press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save changes."
+        }
+      }
+    },
+    "network": {
+      "title": "Add a trusted network",
+      "summary": "Add a branch network so admin pages can be opened from there.",
+      "role": "Admin",
+      "done": "The network is on the trusted list. Admin pages open from it, and it's in the audit log.",
+      "steps": {
+        "open": {
+          "title": "Add",
+          "text": "Press Add on Trusted networks."
+        },
+        "name": {
+          "title": "Name",
+          "text": "Type a name, for example Diriyah branch."
+        },
+        "range": {
+          "title": "Address range",
+          "text": "Type the network range, for example 10.50.0.0/16."
+        },
+        "admin": {
+          "title": "Admin pages",
+          "text": "Allow admin pages from here is on. Press Next."
+        },
+        "save": {
+          "title": "Add",
+          "text": "Press Add at the bottom."
+        },
+        "list": {
+          "title": "On the list",
+          "text": "The new network is on the list. Remove one with the bin."
+        }
+      }
+    },
+    "rule": {
+      "title": "Change who gets an alert",
+      "summary": "Edit a notification rule: who's told, how, and who hears if no one acts.",
+      "role": "Admin",
+      "done": "The Claim rejected rule is saved. The billing manager is told too, by email as well, and the change is in the audit log.",
+      "steps": {
+        "open": {
+          "title": "Claim rejected",
+          "text": "Press Edit on Claim rejected."
+        },
+        "who": {
+          "title": "Who",
+          "text": "Tick Billing manager."
+        },
+        "how": {
+          "title": "How",
+          "text": "Tick Email."
+        },
+        "after": {
+          "title": "If no one acts",
+          "text": "How long before it goes up. Press Next."
+        },
+        "to": {
+          "title": "Then tell",
+          "text": "Who hears if no one acts in time. Press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save rule at the bottom."
+        }
+      }
+    },
+    "quiet": {
+      "title": "Turn quiet hours on or off",
+      "summary": "Hold non-urgent alerts overnight. Urgent ones always go through.",
+      "role": "Admin",
+      "done": "Quiet hours are saved. Urgent alerts like critical lab values still go through at any hour.",
+      "steps": {
+        "quiet": {
+          "title": "Quiet hours",
+          "text": "Press the Quiet hours switch."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save changes."
+        }
+      }
+    },
+    "calendar": {
+      "title": "Set the calendar and date format",
+      "summary": "Check the main calendar, the second date and the date format, and save.",
+      "role": "Admin",
+      "done": "Dates and formats are saved. Screens and printed documents use them from now on.",
+      "steps": {
+        "calendar": {
+          "title": "Main calendar",
+          "text": "Hijri (Umm al-Qura) is the main calendar everywhere. Keep it and press Next."
+        },
+        "second": {
+          "title": "Gregorian date",
+          "text": "Where the Gregorian date shows next to the Hijri one. Press Next."
+        },
+        "date": {
+          "title": "Date format",
+          "text": "How dates are written. Press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save changes."
+        }
+      }
+    },
+    "numbering": {
+      "title": "Change how invoices are numbered",
+      "summary": "Edit the invoice number format and see the next number before you save.",
+      "role": "Admin",
+      "done": "The new invoice format starts on the day shown. Old invoice numbers stay as they are, so ZATCA keeps them unique.",
+      "steps": {
+        "open": {
+          "title": "Invoice",
+          "text": "Press Edit on Invoice."
+        },
+        "prefix": {
+          "title": "Prefix",
+          "text": "The letters at the start, for example INV. Press Next."
+        },
+        "digits": {
+          "title": "Digits",
+          "text": "Pick how many digits the counter has."
+        },
+        "reset": {
+          "title": "Starts again",
+          "text": "When the counter goes back to 1. Press Next."
+        },
+        "preview": {
+          "title": "Next number",
+          "text": "The next invoice number with the new format, and when it starts."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save at the bottom."
+        }
+      }
+    },
+    "planInvoices": {
+      "title": "Check usage and download invoices",
+      "summary": "See how much of the plan you use, download the subscription invoices and read About Nabdi.",
+      "role": "Admin",
+      "done": "The subscription invoices are downloaded as a PDF, and the download is in the audit log.",
+      "steps": {
+        "usage": {
+          "title": "Usage",
+          "text": "Users, branches, SMS, WhatsApp and storage against the plan. Amber is over 80%."
+        },
+        "invoices": {
+          "title": "Invoices",
+          "text": "Each subscription invoice, paid or due. Download one with its button."
+        },
+        "download": {
+          "title": "Download invoices",
+          "text": "Press Download invoices to get them all in one PDF."
+        },
+        "about": {
+          "title": "About Nabdi",
+          "text": "Nabdi owns and runs the system. Your licence, version and support are here."
+        }
+      }
+    },
+    "addon": {
+      "title": "Buy an add-on",
+      "summary": "Add an SMS bundle when messages run low.",
+      "role": "Admin",
+      "done": "10,000 messages are added to this month. The invoice is on the list and goes to finance.",
+      "steps": {
+        "add": {
+          "title": "SMS bundle",
+          "text": "Press Add on SMS bundle · 10,000."
+        },
+        "confirm": {
+          "title": "Add",
+          "text": "Check the price and press Add at the bottom."
+        },
+        "invoices": {
+          "title": "New invoice",
+          "text": "The add-on's invoice is at the top of the list, due."
+        }
+      }
+    },
+    "changePlan": {
+      "title": "Change the plan",
+      "summary": "Move to another plan and see the difference for the rest of the term.",
+      "role": "Admin",
+      "done": "The plan is changed. The difference to the renewal day is on a new invoice, and the change is in the audit log.",
+      "steps": {
+        "open": {
+          "title": "Change plan",
+          "text": "Press Change plan."
+        },
+        "choice": {
+          "title": "Pick a plan",
+          "text": "Hospital is picked. Pick another if you like, then press Next."
+        },
+        "billing": {
+          "title": "Billing",
+          "text": "Yearly or monthly. Press Next."
+        },
+        "confirm": {
+          "title": "Confirm",
+          "text": "Read the difference in the note, then press the button at the bottom."
+        },
+        "result": {
+          "title": "New plan",
+          "text": "The plan card shows the new plan and price."
+        }
+      }
+    },
+    "audit": {
+      "title": "Search the audit log",
+      "summary": "Filter the log, find someone's sign-ins and export what you found.",
+      "role": "Admin",
+      "done": "The rows you found are exported. The log keeps every change for 10 years and can't be edited, and the export is logged too.",
+      "steps": {
+        "filter": {
+          "title": "Sign-ins",
+          "text": "Press Sign-ins."
+        },
+        "search": {
+          "title": "Search",
+          "text": "Type a name, action or IP, for example Nora."
+        },
+        "list": {
+          "title": "What happened",
+          "text": "Who, what, when and from which IP. Failed sign-ins are red."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export."
+        }
+      }
+    },
+    "deactivate": {
+      "title": "Deactivate a user and turn them back on",
+      "summary": "Stop someone signing in, move their open work, then turn the account back on.",
+      "role": "Admin",
+      "done": "Nora's account is on again. While it was off she couldn't sign in, and her patient messages moved to the colleague you picked. Both changes are in the audit log.",
+      "steps": {
+        "open": {
+          "title": "Deactivate",
+          "text": "Press Deactivate."
+        },
+        "items": {
+          "title": "Open items",
+          "text": "Nora has patient messages waiting. They need someone to take them."
+        },
+        "moveTo": {
+          "title": "Move them",
+          "text": "Pick who takes her open items."
+        },
+        "confirm": {
+          "title": "Deactivate",
+          "text": "Press Deactivate at the bottom. Her sessions end now."
+        },
+        "status": {
+          "title": "Deactivated",
+          "text": "The chip shows the day she was deactivated. Her records and signatures stay."
+        },
+        "turnOn": {
+          "title": "Turn back on",
+          "text": "Press Turn back on so she can sign in again."
         }
       }
     }

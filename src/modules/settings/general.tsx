@@ -96,7 +96,11 @@ export function GeneralPage() {
     reader.readAsDataURL(file)
   }
 
-  const actions = edit ? <Button onClick={save}>{t("general.save")}</Button> : undefined
+  const actions = edit ? (
+    <Button data-flow="se-gen-save" onClick={save}>
+      {t("general.save")}
+    </Button>
+  ) : undefined
   return (
     <SettingsFrame section="general" actions={actions}>
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
@@ -110,17 +114,17 @@ export function GeneralPage() {
               <span className="text-xs text-muted-foreground">{t("general.logoHint")}</span>
             </div>
             <input ref={fileRef} type="file" accept="image/png,image/svg+xml" className="hidden" onChange={(ev) => upload(ev.target.files?.[0])} />
-            <Button variant="outline" onClick={() => fileRef.current?.click()}>
+            <Button variant="outline" data-flow="se-gen-logo" onClick={() => fileRef.current?.click()}>
               <Icon name="export" size={20} />
               {t("general.upload")}
             </Button>
           </div>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
             <Field label={t(lang === "ar" ? "general.nameAr" : "general.nameEn")} required helper={t(lang === "ar" ? "general.nameArHint" : "general.nameEnHint")} error={e("name")}>
-              <Input value={f.name[lang]} placeholder={lang === "ar" ? ORG_DEFAULT.name.ar : ORG_DEFAULT.name.en} onChange={(ev) => set("name", { ...f.name, [lang]: ev.target.value })} />
+              <Input data-flow="se-gen-name" value={f.name[lang]} placeholder={lang === "ar" ? ORG_DEFAULT.name.ar : ORG_DEFAULT.name.en} onChange={(ev) => set("name", { ...f.name, [lang]: ev.target.value })} />
             </Field>
             <Field label={t("general.short")} helper={t("general.shortHint")} error={e("short")}>
-              <Input value={f.short[lang]} onChange={(ev) => set("short", { ...f.short, [lang]: ev.target.value })} />
+              <Input data-flow="se-gen-short" value={f.short[lang]} onChange={(ev) => set("short", { ...f.short, [lang]: ev.target.value })} />
             </Field>
           </div>
         </SetCard>
@@ -131,7 +135,7 @@ export function GeneralPage() {
               <Input dir="ltr" inputMode="numeric" className="text-start" value={f.cr} onChange={(ev) => set("cr", ev.target.value.trim())} />
             </Field>
             <Field label={t("general.vat")} required error={e("vat")}>
-              <Input dir="ltr" inputMode="numeric" className="text-start" value={f.vat} onChange={(ev) => set("vat", ev.target.value.trim())} />
+              <Input data-flow="se-gen-vat" dir="ltr" inputMode="numeric" className="text-start" value={f.vat} onChange={(ev) => set("vat", ev.target.value.trim())} />
             </Field>
             <Field label={t("general.moh")} required error={e("moh")}>
               <Input dir="ltr" className="text-start" value={f.moh} onChange={(ev) => set("moh", ev.target.value.trim().toUpperCase())} />
@@ -151,7 +155,7 @@ export function GeneralPage() {
         <SetCard title={t("general.contact")}>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
             <Field label={t("general.phone")} error={e("phone")}>
-              {(c) => <IconInput {...c} icon="call" inputMode="tel" value={f.phone} onChange={(v) => set("phone", v.replace(/[\s-]/g, ""))} />}
+              {(c) => <IconInput {...c} data-flow="se-gen-phone" icon="call" inputMode="tel" value={f.phone} onChange={(v) => set("phone", v.replace(/[\s-]/g, ""))} />}
             </Field>
             <Field label={t("general.email")} error={e("email")}>
               {(c) => <IconInput {...c} icon="sms" type="email" value={f.email} onChange={(v) => set("email", v.trim())} />}
@@ -162,7 +166,7 @@ export function GeneralPage() {
             <Field label={t("general.main")}>
               {(c) => (
                 <Select value={f.mainBranch} onValueChange={(v) => set("mainBranch", v)}>
-                  <SelectTrigger {...c} className="w-full">
+                  <SelectTrigger {...c} data-flow="se-gen-main" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

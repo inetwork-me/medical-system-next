@@ -91,7 +91,7 @@ function AttentionCard() {
     }
   }
   return (
-    <section className="flex flex-col gap-2 rounded-xl border bg-card p-4 md:px-5 md:py-6">
+    <section data-flow="se-attention" className="flex flex-col gap-2 rounded-xl border bg-card p-4 md:px-5 md:py-6">
       <header className="flex flex-col gap-1 pb-2">
         <h2 className="text-lg font-semibold text-foreground">{t("attention.title")}</h2>
         <p className="text-xs text-muted-foreground">{t("attention.sub")}</p>
@@ -108,7 +108,7 @@ function AttentionCard() {
                 <p className="text-sm font-medium text-foreground">{x.title}</p>
                 <p className="text-xs text-muted-foreground">{x.detail}</p>
               </div>
-              <Button variant="outline" size="sm" asChild>
+              <Button variant="outline" size="sm" data-flow={`se-att-${a.kind}`} asChild>
                 <Link href={a.href}>{x.button}</Link>
               </Button>
             </li>
@@ -129,7 +129,7 @@ function SectionCards() {
   const dots = attentionDots(useUsers(), useZatcaUnits())
   const allowed = useAllowedSections()
   return (
-    <div className="flex flex-col gap-6">
+    <div data-flow="se-sections" className="flex flex-col gap-6">
       {SECTION_GROUPS.map((g) => {
         const items = allowed.filter((s) => s.group === g)
         if (!items.length) return null
@@ -190,7 +190,7 @@ export function SettingsOverview() {
       section="overview"
       actions={
         canOpenSection("audit") ? (
-          <Button variant="outline" asChild>
+          <Button variant="outline" data-flow="se-audit-link" asChild>
             <Link href={audit.href}>
               <Icon name="document-text" size={20} />
               {t("actions.auditLog")}

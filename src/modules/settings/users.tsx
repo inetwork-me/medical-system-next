@@ -96,7 +96,7 @@ export function UsersPage() {
       section="users"
       actions={
         <>
-          <Button variant="outline" onClick={exportRows}>
+          <Button variant="outline" data-flow="se-users-export" onClick={exportRows}>
             <Icon name="export" size={20} />
             {t("users.export")}
           </Button>
@@ -120,6 +120,7 @@ export function UsersPage() {
           <div className="relative xl:w-60">
             <Icon name="search-normal-1" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
+              data-flow="se-users-search"
               value={q}
               onChange={(e) => {
                 setQ(e.target.value)
@@ -169,7 +170,7 @@ export function UsersPage() {
                         <div className="flex min-w-0 items-center gap-3">
                           <Initials user={u} />
                           <div className="flex min-w-0 flex-col">
-                            <Link href={userHref(u.id)} className="truncate font-medium text-foreground hover:underline">
+                            <Link href={userHref(u.id)} data-flow={`se-user-${u.id}`} className="truncate font-medium text-foreground hover:underline">
                               {b(u.name)}
                             </Link>
                             <span className="truncate text-xs text-muted-foreground">{l(u.email)}</span>
@@ -205,7 +206,7 @@ export function UsersPage() {
             <ul className="flex flex-col divide-y xl:hidden">
               {visible.map((u) => (
                 <li key={u.id} data-flow={u.id === fresh ? "se-new-user" : undefined} className={cn(u.id === fresh && "bg-accent/50")}>
-                  <Link href={userHref(u.id)} className="flex items-center gap-3 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                  <Link href={userHref(u.id)} data-flow={`se-user-${u.id}`} className="flex items-center gap-3 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                     <Initials user={u} />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="truncate text-sm font-medium text-foreground">{b(u.name)}</span>

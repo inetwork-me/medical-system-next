@@ -97,7 +97,7 @@ export function AuditLogPage() {
     <SettingsFrame
       section="audit"
       actions={
-        <Button variant="outline" onClick={exportRows}>
+        <Button variant="outline" data-flow="se-audit-export" onClick={exportRows}>
           <Icon name="export" size={20} />
           {t("users.export")}
         </Button>
@@ -108,6 +108,7 @@ export function AuditLogPage() {
           <div className="relative xl:w-60">
             <Icon name="search-normal-1" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
+              data-flow="se-audit-search"
               value={q}
               onChange={(e) => {
                 setQ(e.target.value)
@@ -118,6 +119,7 @@ export function AuditLogPage() {
               className="ps-9"
             />
           </div>
+          <div data-flow="se-audit-filter">
           <Segmented size="sm" value={filter} onValueChange={pick} options={filters} aria-label={t("users.filterLabel")} className="hidden xl:inline-flex" />
           {/* Below xl the design keeps three (the others show when they're the active filter). */}
           <Segmented
@@ -127,13 +129,14 @@ export function AuditLogPage() {
             aria-label={t("users.filterLabel")}
             className="w-full xl:hidden"
           />
+          </div>
         </div>
 
         {visible.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">{t("audit.none")}</p>
         ) : (
           <>
-            <div className="hidden overflow-hidden rounded-lg border xl:block">
+            <div data-flow="se-audit-list" className="hidden overflow-hidden rounded-lg border xl:block">
               <table className="w-full table-fixed text-sm">
                 <thead className="bg-muted/60 text-xs text-muted-foreground">
                   <tr>
@@ -162,7 +165,7 @@ export function AuditLogPage() {
                 </tbody>
               </table>
             </div>
-            <ul className="flex flex-col divide-y xl:hidden">
+            <ul data-flow="se-audit-list" className="flex flex-col divide-y xl:hidden">
               {visible.map((e) => (
                 <li key={e.id} className="flex items-start gap-3 py-3">
                   {avatar(e)}

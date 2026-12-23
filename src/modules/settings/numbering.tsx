@@ -77,7 +77,16 @@ export function NumberingPage() {
   const label = (k: keyof Prefs) => (k === "second" ? t(prefs.calendar === "hijri" ? "numbering.prefs.second.labelGregory" : "numbering.prefs.second.labelHijri") : t(`numbering.prefs.${k}.label`))
 
   return (
-    <SettingsFrame section="numbering" actions={edit ? <Button onClick={save}>{t("general.save")}</Button> : undefined}>
+    <SettingsFrame
+      section="numbering"
+      actions={
+        edit ? (
+          <Button data-flow="se-fmt-save" onClick={save}>
+            {t("general.save")}
+          </Button>
+        ) : undefined
+      }
+    >
       <SetCard title={t("numbering.title")} sub={t("numbering.sub")}>
         <div className="hidden overflow-hidden rounded-lg border xl:block">
           <table className="w-full table-fixed text-sm">
@@ -110,7 +119,7 @@ export function NumberingPage() {
                   <td className="px-3 py-3 text-muted-foreground">{reset(d.current.reset)}</td>
                   <td className="px-4 py-3 text-end">
                     {edit && (
-                      <Button variant="outline" size="sm" onClick={() => setEditing(d.key)}>
+                      <Button variant="outline" size="sm" data-flow={`se-num-${d.key}`} onClick={() => setEditing(d.key)}>
                         {t("branches.edit")}
                       </Button>
                     )}
@@ -125,6 +134,7 @@ export function NumberingPage() {
             <li key={d.key}>
               <button
                 type="button"
+                data-flow={`se-num-${d.key}`}
                 disabled={!edit}
                 onClick={() => setEditing(d.key)}
                 className="flex w-full cursor-pointer items-center gap-3 py-3 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-default"
@@ -157,7 +167,7 @@ export function NumberingPage() {
             <Field key={k} label={label(k)} className={k === "date" ? "md:col-span-2" : undefined}>
               {(c) => (
                 <Select value={prefs[k]} onValueChange={(v) => setPrefs((p) => ({ ...p, [k]: v }))} disabled={!edit}>
-                  <SelectTrigger {...c} className="w-full">
+                  <SelectTrigger {...c} data-flow={`se-fmt-${k}`} className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -208,13 +218,16 @@ function FormatDialog({ doc, onOpenChange }: { doc: DocKey; onOpenChange: (o: bo
     if (invalid) return
     const start = saveFormat(doc, f)
     writeAudit({ what: { en: `Changed ${name.toLowerCase()} numbers to ${pattern(f)}, starting again ${resetP} (from ${start})`, ar: `غيّر صيغة ${name} إلى ${pattern(f)}` }, where: "numbering" })
-    toast.success(t("toasts.formatSaved"), { description: t("toasts.formatSavedText", { doc: name.toLowerCase(), no: l(preview) }) })
+    toast.success(t("toasts.formatSaved"), {
+      // The guide's last step waits for this line: saving a format re-keys the app shell, so the guide restarts on that step.
+      description: <span data-flow="se-num-saved">{t("toasts.formatSavedText", { doc: name.toLowerCase(), no: l(preview) })}</span>,
+    })
     onOpenChange(false)
   }
 
-  const sel = <T extends string>(value: T, onChange: (v: T) => void, opts: [T, string][], c: object) => (
+  const sel = <T extends string>(value: T, onChange: (v: T) => void, opts: [T, string][], c: object, flow: string) => (
     <Select value={value} onValueChange={(v) => onChange(v as T)}>
-      <SelectTrigger {...c} className="w-full">
+      <SelectTrigger {...c} data-flow={flow} className="w-full">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -240,25 +253,29 @@ function FormatDialog({ doc, onOpenChange }: { doc: DocKey; onOpenChange: (o: bo
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("branches.save")}</Button>}
+      primary={
+        <Button data-flow="se-num-save" onClick={save}>
+          {t("branches.save")}
+        </Button>
+      }
     >
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <KvRows boxed rows={[[t("numbering.colDoc"), name]]} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         <Field label={t("numbering.prefix")} required error={tried ? errors.prefix : undefined}>
-          <Input dir="ltr" className="text-start uppercase" value={prefix} onChange={(e) => setPrefix(e.target.value.toUpperCase().replace(/\s/g, ""))} maxLength={5} />
+          <Input data-flow="se-num-prefix" dir="ltr" className="text-start uppercase" value={prefix} onChange={(e) => setPrefix(e.target.value.toUpperCase().replace(/\s/g, ""))} maxLength={5} />
         </Field>
         <Field label={t("numbering.datePart")}>
           {(c) =>
-            sel<DatePart>(date, setDate, [["none", t("numbering.dateNone")], ["YY", "YY"], ["YYMM", "YYMM"], ["YYMMDD", "YYMMDD"]], c)
+            sel<DatePart>(date, setDate, [["none", t("numbering.dateNone")], ["YY", "YY"], ["YYMM", "YYMM"], ["YYMMDD", "YYMMDD"]], c, "se-num-date")
           }
         </Field>
-        <Field label={t("numbering.digits")}>{(c) => sel(digits, setDigits, ["3", "4", "5", "6"].map((v) => [v, v]), c)}</Field>
+        <Field label={t("numbering.digits")}>{(c) => sel(digits, setDigits, ["3", "4", "5", "6"].map((v) => [v, v]), c, "se-num-digits")}</Field>
         <Field label={t("numbering.colReset")} error={tried ? errors.reset : undefined}>
-          {(c) => sel<Reset>(resetP, setResetP, (["never", "daily", "monthly", "yearly"] as Reset[]).map((r) => [r, t(`numbering.reset.${r}`)]), c)}
+          {(c) => sel<Reset>(resetP, setResetP, (["never", "daily", "monthly", "yearly"] as Reset[]).map((r) => [r, t(`numbering.reset.${r}`)]), c, "se-num-reset")}
         </Field>
       </div>
-      <p className="rounded-[10px] bg-muted/70 px-3 py-2.5 text-xs text-foreground">
+      <p data-flow="se-num-preview" className="rounded-[10px] bg-muted/70 px-3 py-2.5 text-xs text-foreground">
         {from ? t("numbering.preview", { no: l(preview), date: l(dates.dayMonth(from)) }) : t("numbering.previewNow", { no: l(preview) })}
       </p>
       <Note tone="warning">{doc === "invoice" || doc === "credit" ? t("numbering.zatcaNote", { doc: name.toLowerCase() }) : t("numbering.oldNote")}</Note>

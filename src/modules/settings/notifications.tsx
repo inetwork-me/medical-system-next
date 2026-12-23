@@ -69,7 +69,16 @@ export function NotificationsPage() {
   const urgent = <StatusBadge tone="destructive">{t("notify.urgent")}</StatusBadge>
 
   return (
-    <SettingsFrame section="notifications" actions={edit ? <Button onClick={save}>{t("general.save")}</Button> : undefined}>
+    <SettingsFrame
+      section="notifications"
+      actions={
+        edit ? (
+          <Button data-flow="se-notify-save" onClick={save}>
+            {t("general.save")}
+          </Button>
+        ) : undefined
+      }
+    >
       <SetCard title={t("pageTitles.notifications")} sub={t("notify.sub")}>
         <div className="hidden overflow-hidden rounded-lg border xl:block">
           <table className="w-full table-fixed text-sm">
@@ -98,7 +107,7 @@ export function NotificationsPage() {
                   <td className="px-3 py-3 text-muted-foreground">{x.escalation(r)}</td>
                   <td className="px-4 py-3 text-end">
                     {edit && (
-                      <Button variant="outline" size="sm" onClick={() => setEditing(r)}>
+                      <Button variant="outline" size="sm" data-flow={`se-rule-${r.id}`} onClick={() => setEditing(r)}>
                         {t("branches.edit")}
                       </Button>
                     )}
@@ -113,6 +122,7 @@ export function NotificationsPage() {
             <li key={r.id}>
               <button
                 type="button"
+                data-flow={`se-rule-${r.id}`}
                 disabled={!edit}
                 onClick={() => setEditing(r)}
                 className="flex w-full cursor-pointer items-center gap-3 py-3 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-default"
@@ -138,7 +148,7 @@ export function NotificationsPage() {
             <label htmlFor="quiet" className="min-w-0 flex-1 cursor-pointer text-sm text-foreground">
               {t("notify.quiet", { from: l(saved.from), to: l(saved.to) })}
             </label>
-            <Switch id="quiet" checked={quietOn} onCheckedChange={setQuietOn} disabled={!edit} />
+            <Switch id="quiet" data-flow="se-quiet" checked={quietOn} onCheckedChange={setQuietOn} disabled={!edit} />
           </div>
           <p className="text-xs text-muted-foreground">{t("notify.quietHint")}</p>
         </div>
@@ -148,12 +158,12 @@ export function NotificationsPage() {
   )
 }
 
-function CheckList<T extends string>({ options, value, onChange, label }: { options: [T, string][]; value: T[]; onChange: (v: T[]) => void; label: string }) {
+function CheckList<T extends string>({ options, value, onChange, label, flow }: { options: [T, string][]; value: T[]; onChange: (v: T[]) => void; label: string; flow?: string }) {
   const id = React.useId()
   return (
-    <div role="group" aria-label={label} className="flex flex-col gap-2 rounded-[10px] border px-3 py-2.5">
+    <div role="group" aria-label={label} data-flow={flow} className="flex flex-col gap-2 rounded-[10px] border px-3 py-2.5">
       {options.map(([k, text]) => (
-        <div key={k} className="flex items-center gap-2.5">
+        <div key={k} data-flow={flow ? `${flow}-${k}` : undefined} className="flex items-center gap-2.5">
           <Checkbox id={`${id}-${k}`} checked={value.includes(k)} onCheckedChange={(v) => onChange(v === true ? [...value, k] : value.filter((y) => y !== k))} />
           <label htmlFor={`${id}-${k}`} className="cursor-pointer text-sm text-foreground">
             {text}
@@ -226,15 +236,19 @@ function EditRuleDialog({ rule, onOpenChange }: { rule: Rule; onOpenChange: (o: 
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("notify.save")}</Button>}
+      primary={
+        <Button data-flow="se-rule-save" onClick={save}>
+          {t("notify.save")}
+        </Button>
+      }
     >
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <KvRows boxed rows={[[t("notify.colEvent"), b(rule.event), rule.urgent ? "warning" : undefined]]} />
       <Field label={t("notify.colWho")} error={tried ? errors.who : undefined}>
-        <CheckList options={rule.options.map((k) => [k, b(RECIPIENTS[k])] as [RecipientKey, string])} value={who} onChange={setWho} label={t("notify.colWho")} />
+        <CheckList options={rule.options.map((k) => [k, b(RECIPIENTS[k])] as [RecipientKey, string])} value={who} onChange={setWho} label={t("notify.colWho")} flow="se-rule-who" />
       </Field>
       <Field label={t("notify.how")} error={tried ? errors.channels : undefined}>
-        <CheckList options={CHANNELS.map((c) => [c, x.channel(c)] as [Channel, string])} value={channels} onChange={setChannels} label={t("notify.how")} />
+        <CheckList options={CHANNELS.map((c) => [c, x.channel(c)] as [Channel, string])} value={channels} onChange={setChannels} label={t("notify.how")} flow="se-rule-how" />
       </Field>
       {rule.reminder ? (
         <Field label={t("notify.remind")}>
@@ -258,7 +272,7 @@ function EditRuleDialog({ rule, onOpenChange }: { rule: Rule; onOpenChange: (o: 
           <Field label={t("notify.after")}>
             {(c) => (
               <Select value={after} onValueChange={setAfter}>
-                <SelectTrigger {...c} className="w-full">
+                <SelectTrigger {...c} data-flow="se-rule-after" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -274,7 +288,7 @@ function EditRuleDialog({ rule, onOpenChange }: { rule: Rule; onOpenChange: (o: 
           <Field label={t("notify.thenTell")} error={tried ? errors.to : undefined}>
             {(c) => (
               <Select value={to} onValueChange={(v) => setTo(v as RecipientKey)} disabled={!escalates}>
-                <SelectTrigger {...c} className="w-full">
+                <SelectTrigger {...c} data-flow="se-rule-to" className="w-full">
                   <SelectValue placeholder={escalates ? t("invite.pick") : "—"} />
                 </SelectTrigger>
                 <SelectContent>

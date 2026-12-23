@@ -153,7 +153,9 @@ export function ApprovalLimits() {
           <p className="text-xs text-muted-foreground">{t("limits.sub")}</p>
         </div>
         {branches.length > 1 && (
-          <Segmented size="sm" value={branch} onValueChange={setBranch} aria-label={t("limits.branch")} options={branches.map((x) => ({ value: x.key, label: b(x.name) }))} className="w-fit" />
+          <div data-flow="se-lim-branch" className="w-fit max-w-full">
+            <Segmented size="sm" value={branch} onValueChange={setBranch} aria-label={t("limits.branch")} options={branches.map((x) => ({ value: x.key, label: b(x.name) }))} className="w-fit" />
+          </div>
         )}
       </header>
 
@@ -173,7 +175,7 @@ export function ApprovalLimits() {
           </thead>
           <tbody>
             {LIMIT_REQUESTS.map((q) => (
-              <tr key={q} className="border-t align-top">
+              <tr key={q} data-flow={`se-lim-row-${q}`} className="border-t align-top">
                 <td className="px-4 py-2.5 text-foreground">{t(`limits.req.${q}`)}</td>
                 {LIMIT_ROLES.map((r) => (
                   <td key={r} className={cn("px-2 py-2.5", limits[q][r].kind === "none" ? "text-muted-foreground" : "text-foreground")}>
@@ -182,7 +184,7 @@ export function ApprovalLimits() {
                 ))}
                 {edit && (
                   <td className="px-2 py-1.5 text-end">
-                    <Button variant="outline" size="sm" onClick={() => setEditing(q)} aria-label={`${t("limits.edit")} · ${t(`limits.req.${q}`)}`}>
+                    <Button variant="outline" size="sm" data-flow={`se-lim-${q}`} onClick={() => setEditing(q)} aria-label={`${t("limits.edit")} · ${t(`limits.req.${q}`)}`}>
                       {t("limits.edit")}
                     </Button>
                   </td>
@@ -210,9 +212,9 @@ export function ApprovalLimits() {
             </span>
           )
           return (
-            <li key={q}>
+            <li key={q} data-flow={`se-lim-row-${q}`}>
               {edit ? (
-                <button type="button" onClick={() => setEditing(q)} className="flex w-full cursor-pointer items-center gap-3 py-3 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                <button type="button" data-flow={`se-lim-${q}`} onClick={() => setEditing(q)} className="flex w-full cursor-pointer items-center gap-3 py-3 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                   {body}
                   <Icon name="edit-2" size={18} className="shrink-0 text-muted-foreground" />
                 </button>
@@ -296,7 +298,11 @@ function EditLimitDialog({ request, branch, branchName, onOpenChange }: { reques
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("limits.save")}</Button>}
+      primary={
+        <Button data-flow="se-lim-save" onClick={save}>
+          {t("limits.save")}
+        </Button>
+      }
     >
       <div className="flex flex-col divide-y">
         {LIMIT_ROLES.map((r) => {
@@ -307,7 +313,7 @@ function EditLimitDialog({ request, branch, branchName, onOpenChange }: { reques
               <Field label={t(`limits.role.${r}`)}>
                 {(c) => (
                   <Select value={d.kind} onValueChange={(v) => set({ kind: v as Limit["kind"] })}>
-                    <SelectTrigger {...c} className="w-full">
+                    <SelectTrigger {...c} data-flow={`se-lim-${r}-kind`} className="w-full">
                       <SelectValue>{t(`limits.kind.${d.kind}`)}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
@@ -322,7 +328,7 @@ function EditLimitDialog({ request, branch, branchName, onOpenChange }: { reques
               </Field>
               {HAS_VALUE(d.kind) ? (
                 <Field label={t(`limits.unit.${d.kind}`)} required error={tried ? errors[r] : undefined}>
-                  <Input inputMode="numeric" value={d.value} onChange={(e) => set({ value: e.target.value.replace(/[^\d]/g, "") })} />
+                  <Input data-flow={`se-lim-${r}-value`} inputMode="numeric" value={d.value} onChange={(e) => set({ value: e.target.value.replace(/[^\d]/g, "") })} />
                 </Field>
               ) : (
                 <span className="hidden text-xs text-muted-foreground sm:block sm:pt-8">{cell(toLimit(r))}</span>

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
@@ -16,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { isModuleEnabled } from "@/lib/modules"
 import { org } from "@/lib/org"
 import { canEditSection } from "./access"
-import { CITIES, type Branch, type BranchModules, type FridayRule } from "./data"
+import { CITIES, SET_BRANCHES, type Branch, type BranchModules, type FridayRule } from "./data"
 import { SettingsFrame } from "./frame"
 import { HomeVisitsCard } from "./home-visits"
 import { Note, SetCard, useUserText } from "./parts"
@@ -49,6 +50,8 @@ export function BranchesPage() {
   const [adding, setAdding] = React.useState(false)
   const [editing, setEditing] = React.useState<Branch | null>(null)
   const main = org().mainBranch
+  // The branch added last in this session: marked so people (and the guide) find it.
+  const fresh = branches.filter((br) => !SET_BRANCHES.some((s) => s.key === br.key)).at(-1)?.key
 
   // Staff: active people by home branch (people across all branches count at the main branch).
   const staff = (key: string) => users.filter((u) => u.status === "active" && (u.branches === "all" ? main : u.branches[0]) === key).length
@@ -63,7 +66,7 @@ export function BranchesPage() {
       section="branches"
       actions={
         edit ? (
-          <Button onClick={() => setAdding(true)}>
+          <Button data-flow="se-br-add" onClick={() => setAdding(true)}>
             <Icon name="add" size={20} />
             {t("branches.add")}
           </Button>
@@ -87,7 +90,7 @@ export function BranchesPage() {
             </thead>
             <tbody>
               {branches.map((br) => (
-                <tr key={br.key} className="border-t">
+                <tr key={br.key} data-flow={br.key === fresh ? "se-br-new" : undefined} className={cn("border-t", br.key === fresh && "bg-accent/50")}>
                   <td className="px-4 py-2.5">
                     <div className="flex flex-col">
                       <span className="text-foreground">{b(br.name)}</span>
@@ -104,7 +107,7 @@ export function BranchesPage() {
                         <Link href={`/settings/modules?branch=${br.key}`}>{t("sections.modules")}</Link>
                       </Button>
                       {edit && (
-                        <Button variant="outline" size="sm" onClick={() => setEditing(br)}>
+                        <Button variant="outline" size="sm" data-flow={`se-br-edit-${br.key}`} onClick={() => setEditing(br)}>
                           {t("branches.edit")}
                         </Button>
                       )}
@@ -117,9 +120,10 @@ export function BranchesPage() {
         </div>
         <ul className="flex flex-col divide-y xl:hidden">
           {branches.map((br) => (
-            <li key={br.key}>
+            <li key={br.key} data-flow={br.key === fresh ? "se-br-new" : undefined} className={cn(br.key === fresh && "bg-accent/50")}>
               <button
                 type="button"
+                data-flow={`se-br-edit-${br.key}`}
                 disabled={!edit}
                 onClick={() => setEditing(br)}
                 className="flex w-full cursor-pointer items-center gap-3 py-3 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-default"
@@ -148,10 +152,10 @@ export function BranchesPage() {
   )
 }
 
-function CheckRow({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {
+function CheckRow({ checked, onChange, children, flow }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode; flow?: string }) {
   const id = React.useId()
   return (
-    <div className="flex items-center gap-2.5">
+    <div data-flow={flow} className="flex items-center gap-2.5">
       <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} />
       <label htmlFor={id} className="cursor-pointer text-sm text-foreground">
         {children}
@@ -160,11 +164,11 @@ function CheckRow({ checked, onChange, children }: { checked: boolean; onChange:
   )
 }
 
-function CitySelect({ value, onChange, ...c }: { value: string; onChange: (v: string) => void }) {
+function CitySelect({ value, onChange, flow, ...c }: { value: string; onChange: (v: string) => void; flow?: string }) {
   const { b, t } = useUserText()
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger {...c} className="w-full">
+      <SelectTrigger {...c} data-flow={flow} className="w-full">
         <SelectValue placeholder={t("invite.pick")} />
       </SelectTrigger>
       <SelectContent>
@@ -238,26 +242,30 @@ function AddBranchDialog({ onOpenChange }: { onOpenChange: (o: boolean) => void 
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("branches.saveDraft")}</Button>}
+      primary={
+        <Button data-flow="se-br-save" onClick={save}>
+          {t("branches.saveDraft")}
+        </Button>
+      }
     >
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         <Field label={t("branches.name")} required error={tried ? errors.name : undefined}>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("branches.namePh")} autoComplete="off" />
+          <Input data-flow="se-br-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("branches.namePh")} autoComplete="off" />
         </Field>
         <Field label={t("branches.city")} required>
-          {(c) => <CitySelect {...c} value={city} onChange={setCity} />}
+          {(c) => <CitySelect {...c} flow="se-br-city" value={city} onChange={setCity} />}
         </Field>
       </div>
       <Field label={t("branches.address")}>
-        <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t("branches.addressPh")} />
+        <Input data-flow="se-br-address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t("branches.addressPh")} />
       </Field>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         <Field label={t("branches.phone")} error={tried ? errors.phone : undefined}>
           {(c) => (
             <div className="relative" dir="ltr">
               <Icon name="call" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input {...c} dir="ltr" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="011XXXXXXX" className="ps-9 text-start" />
+              <Input {...c} data-flow="se-br-phone" dir="ltr" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="011XXXXXXX" className="ps-9 text-start" />
             </div>
           )}
         </Field>
@@ -280,7 +288,7 @@ function AddBranchDialog({ onOpenChange }: { onOpenChange: (o: boolean) => void 
           )}
         </Field>
       </div>
-      <CheckRow checked={copy} onChange={setCopy}>
+      <CheckRow checked={copy} onChange={setCopy} flow="se-br-copy">
         {t("branches.copyModules", { branch: b(main.name) })}
       </CheckRow>
       <Note>{t("branches.draftNote")}</Note>
@@ -339,9 +347,9 @@ function EditBranchDialog({ branch, onOpenChange }: { branch: Branch; onOpenChan
     onOpenChange(false)
   }
 
-  const timeSelect = (value: string, onChange: (v: string) => void, c: object) => (
+  const timeSelect = (value: string, onChange: (v: string) => void, c: object, flow: string) => (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger {...c} className="w-full">
+      <SelectTrigger {...c} data-flow={flow} className="w-full">
         <SelectValue placeholder={t("invite.pick")} />
       </SelectTrigger>
       <SelectContent>
@@ -367,7 +375,11 @@ function EditBranchDialog({ branch, onOpenChange }: { branch: Branch; onOpenChan
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("branches.save")}</Button>}
+      primary={
+        <Button data-flow="se-be-save" onClick={save}>
+          {t("branches.save")}
+        </Button>
+      }
     >
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
@@ -378,14 +390,15 @@ function EditBranchDialog({ branch, onOpenChange }: { branch: Branch; onOpenChan
           {(c) => <CitySelect {...c} value={city} onChange={setCity} />}
         </Field>
         <Field label={t("branches.opens")} required={needHours} error={tried ? errors.opens : undefined}>
-          {(c) => timeSelect(opens, setOpens, c)}
+          {(c) => timeSelect(opens, setOpens, c, "se-be-opens")}
         </Field>
         <Field label={t("branches.closes")} required={needHours} error={tried ? errors.closes : undefined}>
-          {(c) => timeSelect(closes, setCloses, c)}
+          {(c) => timeSelect(closes, setCloses, c, "se-be-closes")}
         </Field>
       </div>
       <Field label={t("branches.fridays")}>
         {(c) => (
+          <div data-flow="se-be-fridays" className="w-fit max-w-full">
           <Segmented<FridayRule>
             {...c}
             value={friday}
@@ -396,6 +409,7 @@ function EditBranchDialog({ branch, onOpenChange }: { branch: Branch; onOpenChan
               { value: "open", label: t("branches.friOpen") },
             ]}
           />
+          </div>
         )}
       </Field>
       {branch.status === "draft" && (
@@ -413,7 +427,7 @@ function EditBranchDialog({ branch, onOpenChange }: { branch: Branch; onOpenChan
           )}
         </Field>
       )}
-      <CheckRow checked={booking} onChange={setBooking}>
+      <CheckRow checked={booking} onChange={setBooking} flow="se-be-booking">
         {t("branches.booking")}
       </CheckRow>
       <Note tone="warning">{t("branches.hoursNote")}</Note>

@@ -18,7 +18,7 @@ import { Note, SetCard, useUserText } from "./parts"
 import { DEMO_IP, VALID_RANGE, ipInRange, saveSecurity, useRoles, useSecurity, useUsers, writeAudit, type Network, type Security } from "./store"
 
 /** Bordered switch row (sign-in methods, sessions, admin pages). */
-function SwitchRow({ label, hint, checked, onChange, disabled }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+function SwitchRow({ label, hint, checked, onChange, disabled, flow }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; flow?: string }) {
   const id = React.useId()
   return (
     <div className="flex items-center gap-3 rounded-[10px] border p-3">
@@ -26,7 +26,7 @@ function SwitchRow({ label, hint, checked, onChange, disabled }: { label: string
         <span className="text-sm text-foreground">{label}</span>
         {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
       </label>
-      <Switch id={id} checked={checked} onCheckedChange={onChange} disabled={disabled} />
+      <Switch id={id} data-flow={flow} checked={checked} onCheckedChange={onChange} disabled={disabled} />
     </div>
   )
 }
@@ -86,7 +86,7 @@ export function SecurityPage() {
 
   const sel = (k: "minLength" | "changeDays" | "idleShared" | "personalHours", opts: [number, string][], c: object) => (
     <Select value={String(f[k])} onValueChange={(v) => set(k, Number(v))} disabled={!edit || ((k === "minLength" || k === "changeDays") && !f.password)}>
-      <SelectTrigger {...c} className="w-full">
+      <SelectTrigger {...c} data-flow={`se-sec-${k}`} className="w-full">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -101,7 +101,16 @@ export function SecurityPage() {
   const others = roles.filter((r) => !f.twoStepRoles.includes(r.id))
 
   return (
-    <SettingsFrame section="security" actions={edit ? <Button onClick={save}>{t("general.save")}</Button> : undefined}>
+    <SettingsFrame
+      section="security"
+      actions={
+        edit ? (
+          <Button data-flow="se-sec-save" onClick={save}>
+            {t("general.save")}
+          </Button>
+        ) : undefined
+      }
+    >
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <SetCard title={t("security.signIn")}>
         <div className="flex flex-col gap-4">
@@ -114,7 +123,7 @@ export function SecurityPage() {
             <Field label={t("security.lockout")} className="md:col-span-2">
               {(c) => (
                 <Select value={f.lockout} onValueChange={(v) => set("lockout", v as Security["lockout"])} disabled={!edit}>
-                  <SelectTrigger {...c} className="w-full">
+                  <SelectTrigger {...c} data-flow="se-sec-lockout" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -135,7 +144,7 @@ export function SecurityPage() {
       </SetCard>
 
       <SetCard title={t("security.twoStep")} sub={t("security.twoStepSub")}>
-        <div className="flex flex-wrap gap-1.5">
+        <div data-flow="se-sec-2fa" className="flex flex-wrap gap-1.5">
           {f.twoStepRoles.map((id) => {
             const r = roles.find((y) => y.id === id)
             if (!r) return null
@@ -161,16 +170,20 @@ export function SecurityPage() {
               title={t("security.addRole")}
               align="start"
               trigger={
-                <button type="button" className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full bg-muted px-2 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50">
+                <button type="button" data-flow="se-sec-addrole" className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full bg-muted px-2 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50">
                   <Icon name="add" size={14} />
                   {t("security.addRole")}
                 </button>
               }
-              groups={[others.map((r) => ({ key: r.id, icon: "security-user" as const, label: b(r.name), onSelect: () => set("twoStepRoles", [...f.twoStepRoles, r.id]) }))]}
+              groups={[others.map((r) => ({ key: r.id, flow: `se-sec-addrole-${r.id}`, icon: "security-user" as const, label: b(r.name), onSelect: () => set("twoStepRoles", [...f.twoStepRoles, r.id]) }))]}
             />
           )}
         </div>
-        {missing > 0 && <Note tone="warning">{t("security.missing", { n: missing })}</Note>}
+        {missing > 0 && (
+          <div data-flow="se-sec-missing">
+            <Note tone="warning">{t("security.missing", { n: missing })}</Note>
+          </div>
+        )}
       </SetCard>
 
       <SetCard title={t("security.sessions")}>
@@ -178,7 +191,7 @@ export function SecurityPage() {
           <Field label={t("security.idle")}>{(c) => sel("idleShared", [5, 10, 15, 30].map((n) => [n, t("security.idleN", { n })]), c)}</Field>
           <Field label={t("security.personal")}>{(c) => sel("personalHours", [[4, t("security.hours", { n: 4 })], [8, t("security.hours", { n: 8 })], [12, t("security.hours", { n: 12 })], [168, t("security.days", { n: 7 })]], c)}</Field>
         </div>
-        <SwitchRow label={t("security.oneSession")} checked={f.oneSession} onChange={(v) => set("oneSession", v)} disabled={!edit} />
+        <SwitchRow label={t("security.oneSession")} checked={f.oneSession} onChange={(v) => set("oneSession", v)} disabled={!edit} flow="se-sec-oneSession" />
       </SetCard>
 
       <SetCard
@@ -186,14 +199,14 @@ export function SecurityPage() {
         sub={t("security.networksSub")}
         end={
           edit ? (
-            <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
+            <Button variant="outline" size="sm" data-flow="se-sec-addnet" onClick={() => setAdding(true)}>
               <Icon name="add" size={16} />
               {t("security.add")}
             </Button>
           ) : undefined
         }
       >
-        <ul className="flex flex-col divide-y">
+        <ul data-flow="se-sec-networks" className="flex flex-col divide-y">
           {saved.networks.map((n) => (
             <li key={n.id} className="flex items-center gap-3 py-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-foreground">
@@ -262,16 +275,20 @@ function AddNetworkDialog({ onOpenChange }: { onOpenChange: (o: boolean) => void
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={add}>{t("security.add")}</Button>}
+      primary={
+        <Button data-flow="se-net-save" onClick={add}>
+          {t("security.add")}
+        </Button>
+      }
     >
       {tried && invalid && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <Field label={t("security.name")} required error={tried ? errors.name : undefined}>
-        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("security.namePh")} autoComplete="off" />
+        <Input data-flow="se-net-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("security.namePh")} autoComplete="off" />
       </Field>
       <Field label={t("security.range")} required helper={t("security.rangeHint")} error={tried ? errors.range : undefined}>
-        <Input dir="ltr" className="text-start" value={range} onChange={(e) => setRange(e.target.value)} placeholder="10.50.0.0/16" />
+        <Input data-flow="se-net-range" dir="ltr" className="text-start" value={range} onChange={(e) => setRange(e.target.value)} placeholder="10.50.0.0/16" />
       </Field>
-      <div className="flex items-center gap-2.5">
+      <div data-flow="se-net-admin" className="flex items-center gap-2.5">
         <Checkbox id={id} checked={admin} onCheckedChange={(v) => setAdmin(v === true)} />
         <label htmlFor={id} className="cursor-pointer text-sm text-foreground">
           {t("security.allowAdmin")}

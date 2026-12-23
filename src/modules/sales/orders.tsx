@@ -73,7 +73,7 @@ export function OrdersTab() {
     <SalesFrame
       actions={
         salesCan("export") && (
-          <Button variant="outline" onClick={exportCsv}>
+          <Button data-flow="sl-or-export" variant="outline" onClick={exportCsv}>
             <Icon name="export" size={18} />
             {ta("export")}
           </Button>
@@ -82,8 +82,8 @@ export function OrdersTab() {
     >
       <Card title={t("title")} description={t("sub")}>
         <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
-          <Input type="search" value={q} onChange={(e) => (setQ(e.target.value), setExtra(0))} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="xl:w-64" />
-          <div className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
+          <Input data-flow="sl-or-search" type="search" value={q} onChange={(e) => (setQ(e.target.value), setExtra(0))} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="xl:w-64" />
+          <div data-flow="sl-or-filter" className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
             <Segmented size="sm" value={filter} onValueChange={(v) => (setFilter(v), setExtra(0))} aria-label={t("channel")} className="*:h-6 max-xl:min-w-max" options={FILTERS.map((f) => ({ value: f, label: label(f) }))} />
           </div>
         </div>
@@ -114,13 +114,14 @@ export function OrdersTab() {
                     <OrderStatusBadge status={o.status} />
                   </td>
                   <td className={cn(TD, "text-end")}>
-                    <Button variant="outline" size="sm" asChild>
+                    <Button data-flow="sl-or-open" variant="outline" size="sm" asChild>
                       <Link href={orderHref(o.id)}>{ta("open")}</Link>
                     </Button>
                   </td>
                 </tr>
               ))}
             </Table>
+            <div data-flow="sl-or-mlist">
             <MobileList>
               {list.map((o) => (
                 <MobileRow
@@ -138,6 +139,7 @@ export function OrdersTab() {
                 />
               ))}
             </MobileList>
+            </div>
             <footer className="flex items-center gap-3">
               <span className="hidden flex-1 text-xs text-muted-foreground xl:block" aria-live="polite">
                 {t("showing", { n: num(shown), total: num(total) })}
@@ -188,7 +190,7 @@ function Progress({ o }: { o: Order }) {
   const t = useTranslations("sales.order")
   const steps = useSteps(o)
   return (
-    <Card title={t("where")} description={o.fulfilment?.promisedBy ? t("promised", { time: o.fulfilment.promisedBy }) : undefined}>
+    <Card flow="sl-or-progress" title={t("where")} description={o.fulfilment?.promisedBy ? t("promised", { time: o.fulfilment.promisedBy }) : undefined}>
       <ol className="flex flex-col gap-3">
         {steps.map((st, i) => (
           <li key={st.key} className="flex items-center gap-3">
@@ -287,13 +289,13 @@ export function OrderPage() {
   return (
     <>
       <PageTitle title={o.id} crumbs={crumbs} back={ORDERS_HREF} />
-      <MobilePageBar back={ORDERS_HREF} title={<Latin>{o.id}</Latin>} menuTitle={<Latin>{o.id}</Latin>} items={acts.map((a) => ({ key: a.key, icon: a.icon, label: a.label, onSelect: a.run, destructive: a.destructive }))} />
+      <MobilePageBar back={ORDERS_HREF} title={<Latin>{o.id}</Latin>} menuTitle={<Latin>{o.id}</Latin>} items={acts.map((a) => ({ key: a.key, flow: `sl-or-${a.key}`, icon: a.icon, label: a.label, onSelect: a.run, destructive: a.destructive }))} />
       <PageContainer className={cn(acts.length && "max-md:pb-24")}>
         {acts.length > 0 && (
           <PageHeader
             className="max-md:hidden"
             actions={acts.map((a) => (
-              <Button key={a.key} variant={a.primary ? "default" : "outline"} onClick={a.run}>
+              <Button key={a.key} data-flow={`sl-or-${a.key}`} variant={a.primary ? "default" : "outline"} onClick={a.run}>
                 {a.label}
               </Button>
             ))}
@@ -307,7 +309,7 @@ export function OrderPage() {
             {o.status === "overdue" && <Note tone="destructive">{t("overdueNote", { amount: money(total, { whole: true }), n: 18 })}</Note>}
             {o.status === "invoiced" && <Note>{t("invoicedNote", { n: 30 })}</Note>}
             <Progress o={o} />
-            <Card title={pickList ? t("pick") : t("items")} description={pickList ? t("pickSub", { branch: branch(o.branch) }) : t("itemsSub", { n: o.items })}>
+            <Card flow="sl-or-items" title={pickList ? t("pick") : t("items")} description={pickList ? t("pickSub", { branch: branch(o.branch) }) : t("itemsSub", { n: o.items })}>
               <ul className="flex flex-col">
                 {o.lines.map((l, i) => {
                   const name = l.productId ? productName(l.productId) : l.name ? b(l.name) : ""
@@ -366,7 +368,7 @@ export function OrderPage() {
                 <div className="flex flex-col gap-1.5">
                   <span className="text-sm text-foreground">{t("driver")}</span>
                   <Select value={o.fulfilment!.driver ?? ""} onValueChange={(v) => setDriver(o.id, v)} disabled={!canAct || o.status === "delivered" || o.status === "cancelled"}>
-                    <SelectTrigger className="w-full" aria-label={t("driver")}>
+                    <SelectTrigger data-flow="sl-or-driver" className="w-full" aria-label={t("driver")}>
                       <SelectValue placeholder="—" />
                     </SelectTrigger>
                     <SelectContent>
@@ -387,7 +389,7 @@ export function OrderPage() {
       {acts.length > 0 && (
         <MobileActionBar>
           {acts.slice(-2).map((a) => (
-            <Button key={a.key} variant={a.primary ? "default" : "outline"} onClick={a.run}>
+            <Button key={a.key} data-flow={`sl-or-${a.key}`} variant={a.primary ? "default" : "outline"} onClick={a.run}>
               {a.label}
             </Button>
           ))}

@@ -1,0 +1,22 @@
+{
+ "sales.sell.search": "Paracetamol",
+ "sales.customerSale.find": "0551234567",
+ "sales.customerSale.search": "Glucose",
+ "sales.discount.search": "Omega",
+ "sales.discount.reason": "Long-term patient",
+ "sales.hold.search": "Sunscreen",
+ "sales.findOrder.search": "Najd",
+ "sales.refillPlan.patient": "Nasser",
+ "sales.newPlan.name": "Vitamin club",
+ "sales.newPlan.price": "49",
+ "sales.addAccount.name": "Riyadh Tech Co.",
+ "sales.addAccount.cr": "1010123456",
+ "sales.addAccount.vat": "300123456700003",
+ "sales.addAccount.limit": "50000",
+ "sales.quote.name": "Flu vaccines Q1",
+ "sales.quote.search": "Flu",
+ "sales.prices.price": "118.00",
+ "sales.newOffer.name": "Winter vitamins",
+ "sales.loyalty.earn": "2",
+ "sales.cancelQuote.reason": "They chose another supplier"
+}

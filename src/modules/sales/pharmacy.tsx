@@ -52,7 +52,7 @@ export function PharmacyTab() {
   return (
     <SalesFrame
       actions={
-        <Button variant="outline" onClick={() => setRegister(true)}>
+        <Button data-flow="sl-register" variant="outline" onClick={() => setRegister(true)}>
           <Icon name="lock" size={18} />
           {ta("register")}
         </Button>
@@ -251,7 +251,7 @@ export function DispensePage() {
                       {it.generic && canAct && (
                         <div className="flex items-center justify-between gap-3 rounded-[10px] bg-accent p-2 ps-3">
                           <span className="text-xs text-primary">{t("sameAs", { name: shortName(it.generic) })}</span>
-                          <Button variant="outline" size="sm" onClick={() => setDlg({ kind: "swap", productId: it.productId })}>
+                          <Button data-flow="sl-dp-swap" variant="outline" size="sm" onClick={() => setDlg({ kind: "swap", productId: it.productId })}>
                             {ta("swap")}
                           </Button>
                         </div>

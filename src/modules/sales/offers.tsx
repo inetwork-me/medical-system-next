@@ -27,7 +27,7 @@ export function OffersTab() {
     <SalesFrame
       actions={
         salesCan("create") && (
-          <Button onClick={() => setDlg("offer")}>
+          <Button data-flow="sl-new-offer" onClick={() => setDlg("offer")}>
             <Icon name="add" size={18} />
             {ta("newOffer")}
           </Button>
@@ -35,7 +35,7 @@ export function OffersTab() {
       }
     >
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_336px] xl:items-start xl:gap-6">
-        <Card title={t("title")} description={t("sub")}>
+        <Card flow="sl-offers" title={t("title")} description={t("sub")}>
           <ul className="flex flex-col">
             {offers.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center gap-3 border-b py-3 first:pt-0 last:border-b-0 md:flex-nowrap">
@@ -54,11 +54,12 @@ export function OffersTab() {
         </Card>
         <div className="flex min-w-0 flex-col gap-4 xl:gap-6">
           <Card
+            flow="sl-loyalty"
             title={t("loyalty")}
             description={t("loyaltySub", { earn: l.earnPerSar, burn: l.pointsPerSar })}
             action={
               salesCan("edit") && (
-                <Button variant="outline" size="sm" onClick={() => setDlg("loyalty")}>
+                <Button data-flow="sl-loyalty-edit" variant="outline" size="sm" onClick={() => setDlg("loyalty")}>
                   {ta("edit")}
                 </Button>
               )

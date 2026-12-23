@@ -101,13 +101,13 @@ export function SubscriptionsTab() {
             <p className="text-xs text-muted-foreground">{t("plansSub", { n: num(totalActive) })}</p>
           </div>
           {salesCan("create") && (
-            <Button variant="outline" size="sm" onClick={() => setPlanning(true)}>
+            <Button data-flow="sl-new-plan" variant="outline" size="sm" onClick={() => setPlanning(true)}>
               <Icon name="add" size={16} />
               {ta("newPlan")}
             </Button>
           )}
         </header>
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 xl:gap-4">
+        <ul data-flow="sl-plans" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 xl:gap-4">
           {shown.map((p) => (
             <li key={p.id} className="flex h-full flex-col gap-3 rounded-xl border bg-card p-4">
               <div className="flex items-start gap-2">
@@ -293,7 +293,9 @@ export function SubscriptionPage() {
     live && paused && { key: "resume", icon: "repeat" as const, label: ta("resume2"), onSelect: resume },
     live && { key: "change", icon: "arrow-swap-horizontal" as const, label: tm("changePlan"), onSelect: () => setDlg("change") },
     live && { key: "end", icon: "close-circle" as const, label: tm("endSubscription"), destructive: true, onSelect: () => setDlg("end") },
-  ].filter((v): v is Exclude<typeof v, false> => !!v)
+  ]
+    .filter((v): v is Exclude<typeof v, false> => !!v)
+    .map((m) => ({ ...m, flow: `sl-sub-${m.key}` }))
   // Desktop header ⋯: the same actions as the subscribers menu, without Open.
   const headerMenu = menu.filter((m) => m.key === "change" || m.key === "end" || (m.key === "pause" && !paused))
   return (
@@ -318,7 +320,9 @@ export function SubscriptionPage() {
                     }
                     groups={[headerMenu]}
                   />
-                  <Button onClick={resume}>{ta("resume2")}</Button>
+                  <Button data-flow="sl-sub-resume" onClick={resume}>
+                    {ta("resume2")}
+                  </Button>
                 </>
               ) : (
                 <>
@@ -332,10 +336,14 @@ export function SubscriptionPage() {
                     }
                     groups={[headerMenu.filter((m) => m.key !== "pause")]}
                   />
-                  <Button variant="outline" onClick={() => setDlg("pause")}>
+                  <Button data-flow="sl-sub-pause" variant="outline" onClick={() => setDlg("pause")}>
                     {ta("pause")}
                   </Button>
-                  {ships && <Button onClick={() => setDlg("refill")}>{ta("refillNow")}</Button>}
+                  {ships && (
+                    <Button data-flow="sl-sub-refill" onClick={() => setDlg("refill")}>
+                      {ta("refillNow")}
+                    </Button>
+                  )}
                 </>
               )
             }
@@ -345,9 +353,11 @@ export function SubscriptionPage() {
           <div className="flex min-w-0 flex-col gap-4 xl:gap-6">
             {x.status === "paymentFailed" && (
               <div className="flex flex-col gap-2">
-                <Note tone="destructive">{t("failedNote")}</Note>
+                <div data-flow="sl-sub-failed">
+                  <Note tone="destructive">{t("failedNote")}</Note>
+                </div>
                 {canAct && isModuleEnabled("messages") && (
-                  <Button variant="outline" className="self-start" onClick={link}>
+                  <Button data-flow="sl-sub-link" variant="outline" className="self-start" onClick={link}>
                     <Icon name="send-2" size={18} />
                     {ta("paymentLink")}
                   </Button>
@@ -355,6 +365,7 @@ export function SubscriptionPage() {
               </div>
             )}
             <Card
+              flow="sl-sub-next"
               title={ships ? t("nextRefill", { date: weekday(x.next) }) : b(plan?.name ?? x.detail)}
               description={ships ? (x.how === "pickup" ? t("preparedPickup", { branch: branch(x.pickupBranch ?? HOME_BRANCH) }) : t("prepared")) : undefined}
             >
@@ -380,15 +391,21 @@ export function SubscriptionPage() {
                   <Note tone="warning">{t("rxNone", { sex, rx: ltr(x.rx.id), doctor: b(x.rx.doctor) })}</Note>
                 ))}
               {paused && <Note tone="warning">{x.pausedTill ? t("pausedNote", { sex, date: date(x.pausedTill) }) : t("pausedNoEndNote")}</Note>}
+              {/* Phones: Refill now sits with the card's actions (desktop has it in the page header). */}
+              {live && ships && !paused && (
+                <Button data-flow="sl-sub-refill" className="md:hidden" onClick={() => setDlg("refill")}>
+                  {ta("refillNow")}
+                </Button>
+              )}
               {live && ships && !paused && (
                 <div className="grid gap-2 sm:grid-cols-3">
-                  <Button variant="outline" onClick={skip}>
+                  <Button data-flow="sl-sub-skip" variant="outline" onClick={skip}>
                     {ta("skip")}
                   </Button>
-                  <Button variant="outline" onClick={() => setDlg("pause")}>
+                  <Button data-flow="sl-sub-pause" variant="outline" onClick={() => setDlg("pause")}>
                     {ta("pause")}
                   </Button>
-                  <Button variant="outline" onClick={() => setDlg("items")}>
+                  <Button data-flow="sl-sub-items" variant="outline" onClick={() => setDlg("items")}>
                     {ta("changeItems")}
                   </Button>
                 </div>
@@ -413,7 +430,7 @@ export function SubscriptionPage() {
             </Card>
           </div>
           <div className="flex min-w-0 flex-col gap-4 xl:gap-6">
-            <Card title={plan ? b(plan.name) : b(x.detail)} description={t("since", { date: monthYear(x.since), n: x.refills })}>
+            <Card flow="sl-sub-plan" title={plan ? b(plan.name) : b(x.detail)} description={t("since", { date: monthYear(x.since), n: x.refills })}>
               <KvRows
                 rows={[
                   [plan?.repeats === "year" ? t("eachYear") : t("eachMonth"), x.afterInsurer ? t("afterInsurer", { amount: money(x.eachMonth), insurer: b(x.afterInsurer) }) : money(x.eachMonth)],

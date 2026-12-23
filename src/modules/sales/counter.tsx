@@ -246,7 +246,7 @@ function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked
             {c ? (c.insurance ? t("customerSub", { insurer: b(c.insurance.insurer), cls: c.insurance.class, points: num(c.points) }) : t("customerNoIns", { points: num(c.points) })) : t("walkInSub")}
           </span>
         </div>
-        <Button variant="outline" size="sm" onClick={() => setDlg("customer")}>
+        <Button data-flow="sl-add-customer" variant="outline" size="sm" onClick={() => setDlg("customer")}>
           {c ? ta("change") : ta("addCustomer")}
         </Button>
       </div>
@@ -341,6 +341,7 @@ function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked
           {primaryFirst(
             <>
           <Button
+            data-flow="sl-hold"
             variant="outline"
             size="lg"
             disabled={!priced.lines.length}
@@ -352,7 +353,7 @@ function Cart({ blocked, onBlocked }: { blocked: Blocked; onBlocked: (b: Blocked
           >
             {ta("hold")}
           </Button>
-          <Button variant="outline" size="lg" disabled={!priced.lines.length || discount > 0} onClick={() => setDlg("discount")}>
+          <Button data-flow="sl-discount" variant="outline" size="lg" disabled={!priced.lines.length || discount > 0} onClick={() => setDlg("discount")}>
             {ta("discount")}
           </Button>
           <Button data-flow="sl-pay" size="lg" className="flex-1" disabled={!priced.lines.length} onClick={() => setDlg("pay")}>
@@ -406,7 +407,7 @@ export function CounterTab() {
             <ActionMenu
               title={ta("heldSales", { n: held.length })}
               trigger={
-                <Button variant="outline">
+                <Button data-flow="sl-held" variant="outline">
                   <Icon name="timer-1" size={18} />
                   {ta("heldSales", { n: held.length })}
                 </Button>
@@ -414,6 +415,7 @@ export function CounterTab() {
               groups={[
                 held.map((h) => ({
                   key: h.id,
+                  flow: "sl-held-item",
                   icon: "receipt-2" as const,
                   label: `${h.at} · ${customer(h.customerId) ? b(customer(h.customerId)!.name) : t("walkIn")} · ${t("items", { n: h.lines.reduce((n, l) => n + l.qty, 0) })}${heldNote(h)}`,
                   onSelect: () => {
@@ -428,7 +430,7 @@ export function CounterTab() {
             />
           )}
           {salesCan("create") && (
-            <Button variant="outline" onClick={() => setReturning(true)}>
+            <Button data-flow="sl-return" variant="outline" onClick={() => setReturning(true)}>
               {ta("return")}
             </Button>
           )}

@@ -153,7 +153,8 @@ function Opening({ editing, back }: { editing: boolean; back: string }) {
 
 /**
  * Report builder on the real session (REP-08): the steps from the API's catalog, the preview from the same engine as the saved report
- * page, and the save. A role without `reports.report.create` sees "no access" and nothing is asked; the API refuses it as well.
+ * page, and the save. A role without `reports.report.create` sees "no access" and nothing is asked; the API refuses it as well. So does
+ * a finance report opened for editing by a role without the finance area.
  */
 export function LiveBuilderPage() {
   const t = useTranslations("reports.frame")
@@ -165,7 +166,7 @@ export function LiveBuilderPage() {
   const catalog = useBuilderCatalog(allowed)
   const report = useBuilderReport(id, allowed)
 
-  if (!allowed) {
+  if (!allowed || (id !== null && report.state === "denied")) {
     return (
       <PageContainer>
         <div className="rounded-xl border bg-card">

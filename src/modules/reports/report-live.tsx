@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
-import { ApiError, getSavedReport, type ApiSavedReportPage, type ApiSavedRow, type ApiSavedShare } from "@/lib/api"
+import { getSavedReport, type ApiSavedReportPage, type ApiSavedRow, type ApiSavedShare } from "@/lib/api"
 import { ActionMenu } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
@@ -26,6 +26,7 @@ import { useLiveSchedule } from "./library-list"
 import { lastRunOf } from "./library-live"
 import { MEASURES, SOURCES, toneOf, type Measure, type MeasureId } from "./measures"
 import { useChange, useNumbers, usePeriodText } from "./parts"
+import { failureOf } from "./report-failure"
 import { Kv, SideCard, Tile, drillHrefOf } from "./report-page"
 import { groupOfRole, reportIdOf } from "./saved-report-live"
 import { LiveShareDialog } from "./share-live"
@@ -33,7 +34,7 @@ import { openFilters, useFilters, useFiltersPicked } from "./store"
 
 /* ------------------------------------------------------------------ data */
 
-type Live = { state: "loading" | "error" | "missing" | "ready"; data: ApiSavedReportPage | null; reload: () => void }
+type Live = { state: "loading" | "error" | "missing" | "denied" | "ready"; data: ApiSavedReportPage | null; reload: () => void }
 
 /**
  * One GET per filter change fills the whole page; the last answer stays on screen while the next one loads. Until the user picks
@@ -42,7 +43,7 @@ type Live = { state: "loading" | "error" | "missing" | "ready"; data: ApiSavedRe
 function useSavedReport(id: number | null, scope: string, f: ReportFilters | null): Live {
   const [attempt, setAttempt] = React.useState(0)
   const key = JSON.stringify([id, f && [f.from, f.to, f.period, f.compare, f.branch, f.clinic, f.doctor, f.payer], attempt])
-  const [got, setGot] = React.useState<{ key: string; data: ApiSavedReportPage } | { key: string; failed: "error" | "missing" } | null>(null)
+  const [got, setGot] = React.useState<{ key: string; data: ApiSavedReportPage } | { key: string; failed: "error" | "missing" | "denied" } | null>(null)
 
   React.useEffect(() => {
     if (id === null) return
@@ -54,7 +55,7 @@ function useSavedReport(id: number | null, scope: string, f: ReportFilters | nul
       },
       (e) => {
         if (e instanceof DOMException && e.name === "AbortError") return
-        setGot({ key, failed: e instanceof ApiError && e.status === 404 ? "missing" : "error" })
+        setGot({ key, failed: failureOf(e) })
       }
     )
     return () => ctl.abort()
@@ -168,7 +169,7 @@ function LiveViewer({ d, f }: { d: ApiSavedReportPage; f: ReportFilters }) {
   }
 
   const count = (m.unit ?? "count") === "count"
-  const changeOf = (x: ApiSavedRow) => (x.before === null ? null : change(m.id, x.now, x.before, kind, count ? { format: n.count } : undefined))
+  const changeOf = (x: ApiSavedRow) => (x.before === null ? null : change(m.id, x.now, x.before, kind, count ? { format: n.count } : m.unit === "sar" ? { format: n.money } : undefined))
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -208,7 +209,7 @@ function LiveViewer({ d, f }: { d: ApiSavedReportPage; f: ReportFilters }) {
                     </bdi>
                   </span>
                   <span className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
-                    <span className={cn("block h-full rounded-full", tone === "destructive" ? "bg-destructive" : "bg-primary")} style={{ width: `${(x.now / max) * 100}%` }} />
+                    <span className={cn("block h-full rounded-full", tone === "destructive" ? "bg-destructive" : "bg-primary")} style={{ width: `${Math.max(0, (x.now / max) * 100)}%` }} />
                   </span>
                 </li>
               )
@@ -429,6 +430,7 @@ export function LiveReportPage() {
   const tc = useTranslations("common.actions")
   const tn = useTranslations("shell.nav")
   const tt = useTranslations("shell.tabs.reports")
+  const tf = useTranslations("reports.frame")
   const locale = useLocale()
   const when = useWhen()
   const id = reportIdOf(useSearchParams().get("id"))
@@ -439,6 +441,17 @@ export function LiveReportPage() {
   const [dlg, setDlg] = React.useState<"export" | "share" | null>(null)
   const close = (o: boolean) => !o && setDlg(null)
   const d = live.data
+
+  // A finance report opens only for the finance area, also when it is shared with everyone.
+  if (live.state === "denied") {
+    return (
+      <PageContainer>
+        <div className="rounded-xl border bg-card">
+          <EmptyState icon="lock" title={tf("noAccess")} description={tf("noAccessText")} className="py-16" />
+        </div>
+      </PageContainer>
+    )
+  }
 
   if (live.state === "missing") {
     return (

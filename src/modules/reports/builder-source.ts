@@ -2,9 +2,10 @@
 
 import * as React from "react"
 
-import { ApiError, getBuilderCatalog, getBuilderReport, onSessionEnded, previewReport, type ApiBuilderCatalog, type ApiBuilderPreview, type ApiBuilderReport } from "@/lib/api"
+import { getBuilderCatalog, getBuilderReport, onSessionEnded, previewReport, type ApiBuilderCatalog, type ApiBuilderPreview, type ApiBuilderReport } from "@/lib/api"
 import type { BuilderCfg } from "./builder-data"
 import { definitionOf, previewKey } from "./builder-live"
+import { failureOf } from "./report-failure"
 
 /**
  * The report builder on the real session (REP-08): the catalog (asked once and kept until the session ends), the report being edited,
@@ -69,12 +70,12 @@ export function useBuilderCatalog(enabled: boolean): CatalogSnap & { reload: () 
 
 /* ------------------------------------------------------------------ the report being edited */
 
-export type LiveDefinition = { state: "loading" | "error" | "missing" | "ready"; data: ApiBuilderReport | null; reload: () => void }
+export type LiveDefinition = { state: "loading" | "error" | "missing" | "denied" | "ready"; data: ApiBuilderReport | null; reload: () => void }
 
 export function useBuilderReport(id: number | null, enabled: boolean): LiveDefinition {
   const [attempt, setAttempt] = React.useState(0)
   const key = `${id}|${attempt}`
-  const [got, setGot] = React.useState<{ key: string; data: ApiBuilderReport } | { key: string; failed: "error" | "missing" } | null>(null)
+  const [got, setGot] = React.useState<{ key: string; data: ApiBuilderReport } | { key: string; failed: "error" | "missing" | "denied" } | null>(null)
 
   React.useEffect(() => {
     if (id === null || !enabled) return
@@ -82,7 +83,7 @@ export function useBuilderReport(id: number | null, enabled: boolean): LiveDefin
     getBuilderReport(id, ctl.signal).then(
       (res) => setGot({ key, data: res.data }),
       (e) => {
-        if (!isAbort(e)) setGot({ key, failed: e instanceof ApiError && e.status === 404 ? "missing" : "error" })
+        if (!isAbort(e)) setGot({ key, failed: failureOf(e) })
       }
     )
     return () => ctl.abort()

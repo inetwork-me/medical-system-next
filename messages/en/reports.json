@@ -464,6 +464,7 @@
     "newTitle": "New report",
     "editTitle": "Edit report",
     "back": "Back to the library",
+    "notForRole": "Not open to your role",
     "more": "More actions",
     "run": "Run",
     "running": "Running…",

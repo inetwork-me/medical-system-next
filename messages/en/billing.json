@@ -1709,7 +1709,7 @@
         },
         "channel": {
           "title": "How it goes",
-          "text": "Email comes first when there's one on file, then WhatsApp, SMS or Printed. Pick another one if the patient asks, then press Next."
+          "text": "Email is picked when there is one on file, then WhatsApp, SMS or Printed. Press the one the patient wants (press Email again to keep it)."
         },
         "to": {
           "title": "Send to",
@@ -1842,6 +1842,530 @@
         "signed": {
           "title": "Signed",
           "text": "Your signature is in. The contract now waits for the next signer."
+        }
+      }
+    },
+    "collect": {
+      "title": "Take a card payment on an invoice",
+      "summary": "Record a mada or card payment against an issued invoice, with the machine's approval code.",
+      "role": "Cashier · Reception",
+      "done": "The payment is on the invoice and the balance is zero. The receipt went to the patient by SMS, and when Treasury is on, the money lands in today's open shift under mada and cards.",
+      "steps": {
+        "owed": {
+          "title": "What's owed",
+          "text": "Omar's invoice isn't paid yet: Patient pays shows what he owes. Press Next."
+        },
+        "record": {
+          "title": "Record payment",
+          "text": "Press Record payment."
+        },
+        "method": {
+          "title": "Paid by mada",
+          "text": "Press mada. Use Cash, Card or Apple Pay when the patient pays that way."
+        },
+        "amount": {
+          "title": "Amount",
+          "text": "It starts at the balance. Change it only for a part payment, then press Next."
+        },
+        "terminal": {
+          "title": "Card machine",
+          "text": "Pick the machine the card went through. Press Next."
+        },
+        "approval": {
+          "title": "Approval code",
+          "text": "Type the 6-digit code printed on the machine's slip, e.g. 604418."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save payment at the bottom."
+        },
+        "paid": {
+          "title": "Paid",
+          "text": "Paid now matches Patient pays and the balance is zero."
+        }
+      }
+    },
+    "askDiscount": {
+      "title": "Ask for a discount on an invoice",
+      "summary": "Ask for 10%, 15% or a set amount off what the patient pays; it goes to whoever can approve it.",
+      "role": "Cashier · Reception",
+      "done": "The discount request is raised. Within your own limit it comes off at once; above it, it waits in Treasury › Requests (or with the branch manager) and the invoice changes only once it's approved.",
+      "steps": {
+        "owed": {
+          "title": "What the patient pays",
+          "text": "Reem's share of this Al Rajhi invoice isn't paid yet. Press Next."
+        },
+        "ask": {
+          "title": "Ask for a discount",
+          "text": "Press Ask for a discount."
+        },
+        "summary": {
+          "title": "Who approves it",
+          "text": "Patient pays and Approver show who the discount goes to, by your limits. Press Next."
+        },
+        "kind": {
+          "title": "How much",
+          "text": "Pick 10%, 15% or Amount for a set figure."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "Say why, e.g. Long-standing patient, then press Next."
+        },
+        "send": {
+          "title": "Send the request",
+          "text": "Press Send request at the bottom."
+        },
+        "result": {
+          "title": "On the invoice",
+          "text": "A request waiting for approval shows here, under the balance. Nothing changes on the invoice until it's approved."
+        }
+      }
+    },
+    "reprint": {
+      "title": "Reprint a receipt",
+      "summary": "Print a copy of a payment receipt, marked COPY, with the reason logged.",
+      "role": "Cashier · Reception",
+      "done": "The copy is printed and logged in Treasury › Requests with the reason. A third copy of the same receipt needs the treasurer.",
+      "steps": {
+        "open": {
+          "title": "Reprint receipt",
+          "text": "Sara paid this invoice by card. Press Reprint receipt."
+        },
+        "why": {
+          "title": "Why",
+          "text": "Pick the reason: Patient asked, Lost or Insurer asked."
+        },
+        "copy": {
+          "title": "Marked as a copy",
+          "text": "Print COPY on it stays ticked, so it can't pass for the original. Press Next."
+        },
+        "print": {
+          "title": "Print",
+          "text": "Press Reprint at the bottom."
+        }
+      }
+    },
+    "statement": {
+      "title": "Give a patient their statement",
+      "summary": "Open a patient's statement from an invoice: what was billed, paid and owed, as a PDF or by SMS.",
+      "role": "Cashier · Reception",
+      "done": "You downloaded the statement as a PDF, with every invoice, payment and insurer share since the first visit. Send by SMS sends the same statement to the patient's mobile.",
+      "steps": {
+        "open": {
+          "title": "Patient statement",
+          "text": "On Abdullah's invoice, press Patient statement."
+        },
+        "totals": {
+          "title": "The totals",
+          "text": "Billed, Patient paid, Insurer paid and Balance, since the first visit. Press Next."
+        },
+        "account": {
+          "title": "Every line",
+          "text": "Each invoice, payment and insurer payment with the running balance. Press Next."
+        },
+        "filter": {
+          "title": "Filter",
+          "text": "Press Invoices, Payments or Insurer to see one kind only."
+        },
+        "pdf": {
+          "title": "Download",
+          "text": "Press Download PDF to print it or hand it over. Send by SMS, next to it, sends it to the patient's mobile instead."
+        }
+      }
+    },
+    "creditNote": {
+      "title": "Issue a credit note and refund",
+      "summary": "Take a line off an issued invoice with a credit note, and give the patient their money back.",
+      "role": "Cashier · Finance manager",
+      "done": "The credit note is issued and reported to ZATCA; the original invoice stays as it was. The patient's SAR 160 goes back the way they paid, and the refund shows on the credit note.",
+      "steps": {
+        "paid": {
+          "title": "What was paid",
+          "text": "Yousef paid SAR 160 by Apple Pay for a consultation he didn't have. Press Next."
+        },
+        "more": {
+          "title": "More actions",
+          "text": "On phones, press ⋯ at the top."
+        },
+        "credit": {
+          "title": "Credit note",
+          "text": "Press Credit note. An issued invoice never changes: the credit note corrects it."
+        },
+        "lines": {
+          "title": "What to take off",
+          "text": "Tick the line to credit."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "Pick a reason, e.g. Service not given."
+        },
+        "next": {
+          "title": "Next",
+          "text": "Press Next at the bottom."
+        },
+        "refund": {
+          "title": "The refund",
+          "text": "The patient's new share, what they paid and To refund. Press Next."
+        },
+        "method": {
+          "title": "Refund by",
+          "text": "Pick how the money goes back: to the card they paid with, or Cash."
+        },
+        "receipt": {
+          "title": "Refund receipt",
+          "text": "Keep it ticked to print a refund receipt for the patient to sign. Press Next."
+        },
+        "issue": {
+          "title": "Issue",
+          "text": "Press Issue credit note at the bottom. Over SAR 500, it asks the finance manager first."
+        },
+        "result": {
+          "title": "Refunded",
+          "text": "The credit note shows what went back and how."
+        }
+      }
+    },
+    "export": {
+      "title": "Export the invoices",
+      "summary": "Download this month's invoices as Excel, CSV or PDF, with or without patient names.",
+      "role": "Billing team · Finance manager",
+      "done": "The file is downloaded, and the export is logged with who, when, the period and whether names went out.",
+      "steps": {
+        "open": {
+          "title": "Export",
+          "text": "Press Export at the top of Invoices."
+        },
+        "what": {
+          "title": "What",
+          "text": "It opens on Invoices, the tab you're on. Press Next."
+        },
+        "period": {
+          "title": "Period",
+          "text": "This month by default; pick another one if you need it. Press Next."
+        },
+        "format": {
+          "title": "Format",
+          "text": "Pick Excel, CSV or PDF."
+        },
+        "names": {
+          "title": "Patient names",
+          "text": "Leave it off unless you need them: without names the file only has MRNs. Press Next."
+        },
+        "download": {
+          "title": "Download",
+          "text": "Press Download at the bottom."
+        }
+      }
+    },
+    "insurerPapers": {
+      "title": "Upload an insurer's papers",
+      "summary": "Open an insurer, check the agreement terms and add a paper (price list, letter, certificate).",
+      "role": "Finance manager",
+      "done": "The paper is kept with the insurer's agreement as Being checked, next to the papers already on file.",
+      "steps": {
+        "open": {
+          "title": "Open an insurer",
+          "text": "Press Open on an insurer."
+        },
+        "terms": {
+          "title": "Agreement terms",
+          "text": "Discount, patient share, pre-auth, claim deadline and payment days, from the signed agreement. Press Next."
+        },
+        "papers": {
+          "title": "Papers",
+          "text": "Everything on file with its status and end date. Press Next."
+        },
+        "upload": {
+          "title": "Upload document",
+          "text": "Press Upload document and pick the file (PDF, Excel or Word)."
+        },
+        "checking": {
+          "title": "Being checked",
+          "text": "The new paper is on the list as Being checked until it's reviewed."
+        }
+      }
+    },
+    "newAgreement": {
+      "title": "Send a new insurer agreement",
+      "summary": "Draft a provider agreement with a new insurer from the template, and send it for signature with Nafath.",
+      "role": "Finance manager",
+      "done": "The agreement is sent: the insurer's signatory signs first with Nafath, then your signatory. It's on Contracts as waiting for them.",
+      "steps": {
+        "open": {
+          "title": "New agreement",
+          "text": "Press New agreement."
+        },
+        "party": {
+          "title": "Insurance company",
+          "text": "Press Choose… to pick the insurer."
+        },
+        "pick": {
+          "title": "Pick the insurer",
+          "text": "Press the insurer you're signing with."
+        },
+        "use": {
+          "title": "Use it",
+          "text": "Press Use this insurer at the bottom."
+        },
+        "contact": {
+          "title": "Their contact",
+          "text": "Who signs for the insurer and their role, e.g. Khalid Al-Otaibi · Network director. Filled when we have one. Press Next."
+        },
+        "mobile": {
+          "title": "Mobile",
+          "text": "Their Saudi mobile for the Nafath request, e.g. +966 55 123 4567. Press Next."
+        },
+        "terms": {
+          "title": "Terms",
+          "text": "Dates, price list and discount come from the template. Change what you agreed, then press Next."
+        },
+        "share": {
+          "title": "Patient share and approvals",
+          "text": "Co-pay, cap per visit, classes and pre-auth rules. Press Next."
+        },
+        "papers": {
+          "title": "Papers",
+          "text": "Our price list and CBAHI accreditation are attached. Press Next."
+        },
+        "signers": {
+          "title": "Who signs",
+          "text": "The insurer's signatory, then ours. Press Next."
+        },
+        "send": {
+          "title": "Send",
+          "text": "Press Send for signature."
+        },
+        "signatures": {
+          "title": "Waiting for signatures",
+          "text": "Signatures shows who signed and who's next."
+        }
+      }
+    },
+    "newContract": {
+      "title": "Send a partner contract",
+      "summary": "Draft a partner contract from a template (a reference lab here) and send it for signature with Nafath.",
+      "role": "Finance manager",
+      "done": "The contract is sent: Delta Medical Labs' CEO signs first with Nafath, then your signatory. Both get an SMS, and it's on Contracts as waiting for them.",
+      "steps": {
+        "open": {
+          "title": "New contract",
+          "text": "Press New contract."
+        },
+        "type": {
+          "title": "Contract type",
+          "text": "Partner is picked. Staff and Insurer use their own templates. Press Next."
+        },
+        "party": {
+          "title": "The partner",
+          "text": "Delta Medical Labs and its contact are filled in. Press Next."
+        },
+        "terms": {
+          "title": "Terms",
+          "text": "Dates, pricing and payment days come from the template. Change what you agreed, then press Next."
+        },
+        "clauses": {
+          "title": "Clauses",
+          "text": "Turn clauses on or off, or press Add clause. Press Next."
+        },
+        "papers": {
+          "title": "Papers",
+          "text": "Their price list and accreditation are attached. Press Next."
+        },
+        "signers": {
+          "title": "Who signs",
+          "text": "The partner first, then your signatory. Press Add signer for anyone else. Press Next."
+        },
+        "summary": {
+          "title": "Before you send",
+          "text": "Check the summary. Press Next."
+        },
+        "send": {
+          "title": "Send",
+          "text": "Press Send for signature."
+        },
+        "signatures": {
+          "title": "Waiting for signatures",
+          "text": "Signatures shows who signed and who's next."
+        }
+      }
+    },
+    "staffContract": {
+      "title": "Send a staff contract",
+      "summary": "Draft an employment contract with the monthly pay, and send it to the employee to sign with Nafath.",
+      "role": "HR",
+      "done": "The contract went to the employee to sign with Nafath, then to your signatory. It's on Contracts under Staff.",
+      "steps": {
+        "open": {
+          "title": "New contract",
+          "text": "Press New contract."
+        },
+        "type": {
+          "title": "Staff",
+          "text": "Press Staff."
+        },
+        "employee": {
+          "title": "The employee",
+          "text": "The employee, clinic and job come from the staff list. Press Next."
+        },
+        "terms": {
+          "title": "Terms",
+          "text": "Start, end, probation, hours and leave from the template. Press Next."
+        },
+        "pay": {
+          "title": "Monthly pay",
+          "text": "Basic, housing, transport and on-call, with the total and GOSI. Press Next."
+        },
+        "signers": {
+          "title": "Who signs",
+          "text": "The employee first, then your signatory. Press Next."
+        },
+        "send": {
+          "title": "Send",
+          "text": "Press Send for signature."
+        },
+        "signatures": {
+          "title": "Waiting for signatures",
+          "text": "Signatures shows who signed and who's next."
+        }
+      }
+    },
+    "newTemplate": {
+      "title": "Make a contract template",
+      "summary": "Start a new contract template as a draft, from a copy of another one or blank.",
+      "role": "Finance manager · HR",
+      "done": "The template is a draft v1 in the library. Edit its clauses, then publish it to use it on contracts.",
+      "steps": {
+        "library": {
+          "title": "Templates",
+          "text": "Every template with its type, clauses and how many contracts use it. Press Next."
+        },
+        "new": {
+          "title": "New template",
+          "text": "Press New template."
+        },
+        "name": {
+          "title": "Template name",
+          "text": "Type a name, e.g. Home visit services."
+        },
+        "type": {
+          "title": "Type",
+          "text": "Pick Staff, Partner or Insurer."
+        },
+        "from": {
+          "title": "Start from",
+          "text": "A copy of a template of that type, or blank. Press Next."
+        },
+        "create": {
+          "title": "Create",
+          "text": "Press Create draft at the bottom."
+        },
+        "preview": {
+          "title": "Your draft",
+          "text": "It's selected in the library, as a draft."
+        }
+      }
+    },
+    "templateVersion": {
+      "title": "Publish a new template version",
+      "summary": "Change a template's wording in a new version and publish it; signed contracts keep the version they were made from.",
+      "role": "Finance manager · HR",
+      "done": "Version 4 is published and new contracts use it. Version 3 is archived, and the contracts signed on it don't change.",
+      "steps": {
+        "preview": {
+          "title": "The template",
+          "text": "Reference lab services, version 3, published. Press Next."
+        },
+        "version": {
+          "title": "New version",
+          "text": "Press New version."
+        },
+        "clauses": {
+          "title": "Clauses",
+          "text": "Pick a clause to edit, drag to reorder, or add one. Press Next."
+        },
+        "wording": {
+          "title": "The wording",
+          "text": "Change the text in your language, then press Next. Keep both languages saying the same thing."
+        },
+        "publish": {
+          "title": "Publish",
+          "text": "Press Publish."
+        },
+        "check": {
+          "title": "What changes",
+          "text": "What you changed, and what happens to contracts on the old version. Press Next."
+        },
+        "confirm": {
+          "title": "Publish it",
+          "text": "Press Publish at the bottom."
+        },
+        "versions": {
+          "title": "Versions",
+          "text": "The new version is current and the old one is archived."
+        }
+      }
+    },
+    "approveRefund": {
+      "title": "Approve a refund",
+      "summary": "Review a refund over the limit and approve it, so the money goes back to the patient.",
+      "role": "Finance manager",
+      "done": "The refund is approved: SAR 920 goes back to Huda's mada card, and the credit note shows it as refunded.",
+      "steps": {
+        "waiting": {
+          "title": "Waiting for you",
+          "text": "Huda's SAR 920 refund is over the limit, so it waits for the finance manager. Press Next."
+        },
+        "review": {
+          "title": "Review",
+          "text": "Press Review the refund."
+        },
+        "summary": {
+          "title": "The refund",
+          "text": "Patient, invoice, reason, amount, where it goes back and who asked. Press Next."
+        },
+        "note": {
+          "title": "Your note",
+          "text": "Add a note if you want; it's required only to reject. Press Next."
+        },
+        "approve": {
+          "title": "Approve",
+          "text": "Press Approve refund at the bottom."
+        },
+        "result": {
+          "title": "Refunded",
+          "text": "The credit note shows the refund approved, and how it goes back."
+        }
+      }
+    },
+    "cancelPayment": {
+      "title": "Cancel a payment",
+      "summary": "Ask to cancel a payment that was taken by mistake; it waits for the treasurer.",
+      "role": "Cashier · Reception",
+      "done": "The cancellation request is sent. The payment stays in the log marked as waiting, and the balance changes once the treasurer approves it.",
+      "steps": {
+        "paid": {
+          "title": "The payment",
+          "text": "Lina paid SAR 42 by mada on this invoice. Press Next."
+        },
+        "cancel": {
+          "title": "Cancel a payment",
+          "text": "Press Cancel a payment."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "Pick Wrong patient, Paid twice or Wrong amount."
+        },
+        "details": {
+          "title": "Details",
+          "text": "Add what happened, if it helps the treasurer. Press Next."
+        },
+        "send": {
+          "title": "Send",
+          "text": "Press Send request at the bottom."
+        },
+        "waiting": {
+          "title": "Waiting for approval",
+          "text": "The request shows under the balance until it's approved."
         }
       }
     }

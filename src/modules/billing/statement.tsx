@@ -203,18 +203,18 @@ export function StatementPage() {
         <PageHeader
           actions={
             <>
-              <Button variant="outline" onClick={sms} disabled={!p.mobile}>
+              <Button data-flow="bl-st-sms" variant="outline" onClick={sms} disabled={!p.mobile}>
                 <Icon name="export" size={18} />
                 {t("sms")}
               </Button>
-              <Button onClick={() => void pdf()}>
+              <Button data-flow="bl-st-pdf" onClick={() => void pdf()}>
                 <Icon name="receipt-text" size={18} />
                 {t("pdf")}
               </Button>
             </>
           }
         />
-        <div className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
+        <div data-flow="bl-st-kpis" className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
           <StatCard icon="wallet-money" tile="accent" label={t("kBilled")} value={money(s.billed)} delta={t("kInvoices", { n: s.invoices })} deltaTone="neutral" caption={sinceText} />
           <StatCard icon="receipt-2" tile="success" label={t("kPaid")} value={money(s.paid)} delta={t("kPayments", { n: s.payments })} deltaTone="success" caption={s.methods.join(t("and"))} />
           <StatCard icon="shield-tick" tile="accent" label={t("kInsurer")} value={money(s.insurer)} delta={ins ? b(ins.name) : t("noInsurer")} deltaTone="info" caption={ins && firstOpen ? t("cover", { pct: ltrRun(`${100 - firstOpen.copay.pct}%`) }) : undefined} />
@@ -228,7 +228,7 @@ export function StatementPage() {
             caption={firstOpen ? <Latin>{firstOpen.no}</Latin> : undefined}
           />
         </div>
-        <section className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 md:p-5">
+        <section data-flow="bl-st-account" className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 md:p-5">
           <header className="flex flex-col gap-1">
             <h2 className="text-lg font-semibold text-foreground">
               <bdi>{t("account", { name: b(p.name) })}</bdi>
@@ -239,7 +239,7 @@ export function StatementPage() {
           </header>
           <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
             <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="xl:w-64" />
-            <div className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
+            <div data-flow="bl-st-filter" className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
               <Segmented
                 size="sm"
                 value={filter}

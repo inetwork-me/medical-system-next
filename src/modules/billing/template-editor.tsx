@@ -58,7 +58,7 @@ export function TemplateClausesList({
   const { b } = useBillText()
   const [dragging, setDragging] = React.useState<number | null>(null)
   return (
-    <section className={cn("flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
+    <section data-flow="bl-te-clauses" className={cn("flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="text-lg font-semibold text-foreground">{t("title")}</h2>
@@ -247,6 +247,8 @@ export function ClauseEditor({
             {order.map((lang) => (
               <Field key={lang} label={t(`clause.textIn.${lang}`)}>
                 <Textarea
+                  // The reader's own language comes first: that box is the guide's "change the wording" step.
+                  data-flow={lang === order[0] ? "bl-te-text" : undefined}
                   ref={(el) => {
                     boxes.current[lang] = el
                   }}
@@ -380,9 +382,13 @@ export function PublishTemplateDialog({
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={() => onPublish(email)}>{t("publish")}</Button>}
+      primary={
+        <Button data-flow="bl-pub-publish" onClick={() => onPublish(email)}>
+          {t("publish")}
+        </Button>
+      }
     >
-      <div className="rounded-lg border px-3">
+      <div data-flow="bl-pub-summary" className="rounded-lg border px-3">
         {rows.map(([k, v]) => (
           <div key={k} className="flex items-center gap-3 border-b py-2.5 last:border-b-0">
             <span className="w-[140px] shrink-0 text-xs text-muted-foreground">{k}</span>
@@ -539,7 +545,7 @@ export function TemplateEditorPage() {
       <Button variant="outline" onClick={saveDraft} className="max-md:flex-1">
         {t("save")}
       </Button>
-      <Button onClick={askPublish} className="max-md:flex-1">
+      <Button data-flow="bl-te-publish" onClick={askPublish} className="max-md:flex-1">
         <Icon name="send-2" size={18} />
         {t("publishBtn")}
       </Button>

@@ -159,14 +159,18 @@ export function AskDiscountDialog({ inv, onOpenChange }: Open & { inv: Invoice }
       description={<bdi>{t("sub", { no: ltrRun(inv.no), name: b(p.name) })}</bdi>}
       icon="receipt-discount"
       width={W}
-      primary={<Button onClick={submit}>{t("send")}</Button>}
+      primary={
+        <Button data-flow="bl-dr-send" onClick={submit}>
+          {t("send")}
+        </Button>
+      }
       secondary={
         <Button variant="outline" onClick={() => onOpenChange(false)}>
           {t("cancel")}
         </Button>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div data-flow="bl-dr-summary" className="grid gap-3 sm:grid-cols-2">
         <Shown label={t("patientPays")}>
           <bdi>{money(base)}</bdi>
         </Shown>
@@ -176,6 +180,7 @@ export function AskDiscountDialog({ inv, onOpenChange }: Open & { inv: Invoice }
       </div>
       <Field label={t("discount")} required>
         {() => (
+          <div data-flow="bl-dr-kind">
           <Segmented
             value={kind}
             onValueChange={(v) => setKind(v)}
@@ -187,6 +192,7 @@ export function AskDiscountDialog({ inv, onOpenChange }: Open & { inv: Invoice }
               { value: "amount" as DiscKind, label: t("amount") },
             ]}
           />
+          </div>
         )}
       </Field>
       <Field label={t("discountAmount")} required error={tried ? errAmount : undefined}>
@@ -199,7 +205,7 @@ export function AskDiscountDialog({ inv, onOpenChange }: Open & { inv: Invoice }
         />
       </Field>
       <Field label={t("reason")} required error={tried ? errReason : undefined}>
-        <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("reasonPh")} />
+        <Input data-flow="bl-dr-reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("reasonPh")} />
       </Field>
       {tried && (errAmount || errReason) ? (
         <Strip tone="destructive" icon="warning-2">
@@ -256,7 +262,11 @@ export function ReprintDialog({ inv, onOpenChange }: Open & { inv: Invoice }) {
       description={<bdi>{`${ltrRun(rno)} · ${money(pay.amount)}`}</bdi>}
       icon="printer"
       width={W}
-      primary={<Button onClick={submit}>{t("reprint")}</Button>}
+      primary={
+        <Button data-flow="bl-rp-print" onClick={submit}>
+          {t("reprint")}
+        </Button>
+      }
       secondary={
         <Button variant="outline" onClick={() => onOpenChange(false)}>
           {t("cancel")}
@@ -273,6 +283,7 @@ export function ReprintDialog({ inv, onOpenChange }: Open & { inv: Invoice }) {
       </div>
       <Field label={t("why")} required>
         {() => (
+          <div data-flow="bl-rp-why">
           <Segmented
             value={why}
             onValueChange={setWhy}
@@ -284,9 +295,10 @@ export function ReprintDialog({ inv, onOpenChange }: Open & { inv: Invoice }) {
               { value: "insurer" as Why, label: t("whyInsurer") },
             ]}
           />
+          </div>
         )}
       </Field>
-      <div className="flex items-center gap-2">
+      <div data-flow="bl-rp-copy" className="flex items-center gap-2">
         <Checkbox id={markId} checked={copyMark} onCheckedChange={(v) => setCopyMark(v === true)} />
         <Label htmlFor={markId} className="font-normal">
           {t("copyMark")}
@@ -355,7 +367,11 @@ export function CancelPaymentDialog({ inv, onOpenChange }: Open & { inv: Invoice
       description={<bdi>{`${ltrRun(rno)} · ${money(pay.amount)}`}</bdi>}
       icon="receipt-minus"
       width={W}
-      primary={<Button onClick={submit}>{t("send")}</Button>}
+      primary={
+        <Button data-flow="bl-cx-send" onClick={submit}>
+          {t("send")}
+        </Button>
+      }
       secondary={
         <Button variant="outline" onClick={() => onOpenChange(false)}>
           {t("cancel")}
@@ -370,6 +386,7 @@ export function CancelPaymentDialog({ inv, onOpenChange }: Open & { inv: Invoice
       </div>
       <Field label={t("reason")} required error={tried ? errWhy : undefined}>
         {() => (
+          <div data-flow="bl-cx-reason">
           <Segmented
             value={why ?? ("" as CancelWhy)}
             onValueChange={setWhy}
@@ -381,10 +398,11 @@ export function CancelPaymentDialog({ inv, onOpenChange }: Open & { inv: Invoice
               { value: "wrongAmount" as CancelWhy, label: t("whyWrongAmount") },
             ]}
           />
+          </div>
         )}
       </Field>
       <Field label={t("details")} labelEnd={<span className="text-xs text-muted-foreground">{t("optional")}</span>}>
-        <Textarea rows={2} value={details} onChange={(e) => setDetails(e.target.value)} />
+        <Textarea data-flow="bl-cx-details" rows={2} value={details} onChange={(e) => setDetails(e.target.value)} />
       </Field>
       {tried && errWhy ? (
         <Strip tone="destructive" icon="warning-2">

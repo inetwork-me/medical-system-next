@@ -14,9 +14,9 @@ import { useBillText } from "./text"
  * insurer form (new-contract) and the staff form (staff-form, v13.4).
  */
 
-export function Card({ title, description, action, children, className }: { title: string; description?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
+export function Card({ title, description, action, children, className, flow }: { title: string; description?: string; action?: React.ReactNode; children: React.ReactNode; className?: string; flow?: string }) {
   return (
-    <section className={cn("flex flex-col gap-4 rounded-xl border bg-card p-4 @xl/nc:p-6", className)}>
+    <section data-flow={flow} className={cn("flex flex-col gap-4 rounded-xl border bg-card p-4 @xl/nc:p-6", className)}>
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="text-lg font-semibold text-foreground">{title}</h2>

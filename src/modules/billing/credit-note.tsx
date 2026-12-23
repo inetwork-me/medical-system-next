@@ -106,9 +106,9 @@ function Info({ label, children }: { label: string; children: React.ReactNode })
   )
 }
 
-function Card({ title, description, children }: { title: string; description?: React.ReactNode; children: React.ReactNode }) {
+function Card({ title, description, children, flow }: { title: string; description?: React.ReactNode; children: React.ReactNode; flow?: string }) {
   return (
-    <section className="flex flex-col gap-4 rounded-xl border bg-card p-5">
+    <section data-flow={flow} className="flex flex-col gap-4 rounded-xl border bg-card p-5">
       <header className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold text-foreground">{title}</h2>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
@@ -255,7 +255,11 @@ export function CreditNoteDialog({
             {t("cancel")}
           </Button>
         }
-        primary={<Button onClick={next}>{t("next")}</Button>}
+        primary={
+          <Button data-flow="bl-cn-next" onClick={next}>
+            {t("next")}
+          </Button>
+        }
       >
         {tried && invalid && (
           <Note tone="destructive" icon="warning-2">
@@ -267,7 +271,7 @@ export function CreditNoteDialog({
         </Note>
         <fieldset className="flex flex-col gap-1.5">
           <legend className="sr-only">{t("lines")}</legend>
-          <div className={cn("rounded-lg border px-3", tried && errors.lines && "border-destructive")}>
+          <div data-flow="bl-cn-lines" className={cn("rounded-lg border px-3", tried && errors.lines && "border-destructive")}>
             {inv.lines.map((l, i) => {
               const locked = done.has(i)
               const on = lines.includes(i)
@@ -294,7 +298,7 @@ export function CreditNoteDialog({
         <Field label={t("reason")} required error={tried && errors.reason ? t("reasonError") : undefined}>
           {(fp) => (
             <Select value={reason} onValueChange={(v) => setReason(v as CreditReason)}>
-              <SelectTrigger {...fp} className="w-full">
+              <SelectTrigger {...fp} data-flow="bl-cn-reason" className="w-full">
                 <SelectValue placeholder={t("reasonPick")} />
               </SelectTrigger>
               <SelectContent>
@@ -339,8 +343,13 @@ export function CreditNoteDialog({
           </Button>
         )
       }
-      primary={<Button onClick={issue}>{overLimit ? t("approval") : t("issue")}</Button>}
+      primary={
+        <Button data-flow="bl-cn-issue" onClick={issue}>
+          {overLimit ? t("approval") : t("issue")}
+        </Button>
+      }
     >
+      <div data-flow="bl-cn-refund-rows">
       <Rows
         rows={[
           [t("newShare"), money(a.after.patient)],
@@ -348,10 +357,12 @@ export function CreditNoteDialog({
           refund ? [t("toRefund"), money(a.refund), "success"] : [t("owes"), money(a.owes), a.owes > 0 ? "destructive" : undefined],
         ]}
       />
+      </div>
       {refund ? (
         <>
           <Field label={t("refundBy")} required>
             {(fp) => (
+              <div data-flow="bl-cn-method">
               <Segmented
                 {...fp}
                 value={how}
@@ -360,6 +371,7 @@ export function CreditNoteDialog({
                 className="w-full *:flex-1"
                 options={methods.map((m) => ({ value: m, label: m === "card" ? t("method.cardTo", { brand: refundCard(inv)?.brand ?? "card" }) : t(`method.${m}`) }))}
               />
+              </div>
             )}
           </Field>
           {overLimit ? (
@@ -376,7 +388,7 @@ export function CreditNoteDialog({
               <Note tone="info" icon="info-circle">
                 {t(paidByCard(inv) ? "noteCard" : "noteCash", { sex, how: methodHow, limit })}
               </Note>
-              <label htmlFor={receiptId} className="flex cursor-pointer items-center gap-2 text-sm">
+              <label htmlFor={receiptId} data-flow="bl-cn-receipt" className="flex cursor-pointer items-center gap-2 text-sm">
                 <Checkbox id={receiptId} checked={receipt} onCheckedChange={(v) => setReceipt(v === true)} />
                 {t("receipt")}
               </label>
@@ -600,7 +612,7 @@ export function CreditNoteSide({ cn: c, inv }: { cn: CreditNote; inv: Invoice })
 
   return (
     <div className="flex flex-col gap-4">
-      <Card title={t("refund.title")} description={c.refund ? t("refund.text", { sex }) : t("refund.textNone")}>
+      <Card flow="bl-cn-refund" title={t("refund.title")} description={c.refund ? t("refund.text", { sex }) : t("refund.textNone")}>
         <div className="flex flex-col">
           <SumRow label={t("refund.newShare")} value={money(a.after.patient)} />
           <SumRow label={t("refund.paid")} value={money(a.paid)} />
@@ -626,7 +638,7 @@ export function CreditNoteSide({ cn: c, inv }: { cn: CreditNote; inv: Invoice })
           </Note>
         )}
         {ap?.status === "pending" && billCan(role, "approveRefund") && (
-          <Button className="w-full" onClick={() => setReviewing(true)}>
+          <Button data-flow="bl-cn-review" className="w-full" onClick={() => setReviewing(true)}>
             {t("refund.review")}
           </Button>
         )}

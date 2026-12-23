@@ -172,7 +172,7 @@ export function ExportDialog({ initial, onOpenChange }: { initial: ExportWhat; o
         </Button>
       }
       primary={
-        <Button onClick={() => void download()} disabled={busy}>
+        <Button data-flow="bl-ex-download" onClick={() => void download()} disabled={busy}>
           {t("download")}
         </Button>
       }
@@ -181,7 +181,7 @@ export function ExportDialog({ initial, onOpenChange }: { initial: ExportWhat; o
         <Field label={t("whatLabel")} required>
           {(fp) => (
             <Select value={what} onValueChange={(v) => setWhat(v as ExportWhat)}>
-              <SelectTrigger {...fp} className="w-full">
+              <SelectTrigger {...fp} data-flow="bl-ex-what" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -197,7 +197,7 @@ export function ExportDialog({ initial, onOpenChange }: { initial: ExportWhat; o
         <Field label={t("periodLabel")} required>
           {(fp) => (
             <Select value={period} onValueChange={(v) => setPeriod(v as Period)}>
-              <SelectTrigger {...fp} className="w-full">
+              <SelectTrigger {...fp} data-flow="bl-ex-period" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -213,6 +213,7 @@ export function ExportDialog({ initial, onOpenChange }: { initial: ExportWhat; o
       </div>
       <Field label={t("formatLabel")} required>
         {(fp) => (
+          <div data-flow="bl-ex-format">
           <Segmented
             {...fp}
             value={format}
@@ -225,6 +226,7 @@ export function ExportDialog({ initial, onOpenChange }: { initial: ExportWhat; o
               { value: "pdf", label: "PDF" },
             ]}
           />
+          </div>
         )}
       </Field>
       <div className="flex flex-col gap-3">
@@ -241,7 +243,7 @@ export function ExportDialog({ initial, onOpenChange }: { initial: ExportWhat; o
           </label>
         )}
         {hasPatients && (
-          <label htmlFor={ids.names} className="flex cursor-pointer items-center gap-2 text-sm">
+          <label htmlFor={ids.names} data-flow="bl-ex-names" className="flex cursor-pointer items-center gap-2 text-sm">
             <Checkbox id={ids.names} checked={names} onCheckedChange={(v) => setNames(v === true)} />
             {t("names")}
           </label>

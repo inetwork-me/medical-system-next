@@ -142,9 +142,10 @@ function PatientPicker({ value, onPick, invalid, id }: { value: PatientKey | nul
       <PopoverContent id={listId} align="start" className="w-(--radix-popover-trigger-width) min-w-64 p-0">
         <Command>
           <CommandInput data-flow="bl-ni-patients-search" placeholder={t("patientSearch")} />
-          <CommandList>
+          {/* The hook sits on the scrolling list (not the taller group), so the highlight matches what's on screen. */}
+          <CommandList data-flow="bl-ni-patients">
             <CommandEmpty>{t("patientEmpty")}</CommandEmpty>
-            <CommandGroup data-flow="bl-ni-patients">
+            <CommandGroup>
               {(Object.keys(PATIENTS) as PatientKey[]).map((k) => (
                 <CommandItem
                   key={k}
@@ -187,9 +188,9 @@ function AddService({ onAdd, invalid }: { onAdd: (code: string) => void; invalid
       <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-64 p-0">
         <Command>
           <CommandInput data-flow="bl-ni-services-search" placeholder={t("serviceSearch")} />
-          <CommandList>
+          <CommandList data-flow="bl-ni-services">
             <CommandEmpty>{t("serviceEmpty")}</CommandEmpty>
-            <CommandGroup data-flow="bl-ni-services">
+            <CommandGroup>
               {PRICE_LIST.map((s) => (
                 <CommandItem
                   key={s.code}

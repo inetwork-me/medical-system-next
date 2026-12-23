@@ -165,7 +165,7 @@ export function RecordPaymentDialog({ invoiceNo, onOpenChange }: { invoiceNo: st
           <Field label={t("terminal")}>
             {(fp) => (
               <Select value={terminal} onValueChange={setTerminal}>
-                <SelectTrigger {...fp} className="w-full">
+                <SelectTrigger {...fp} data-flow="bl-pay-terminal" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -183,7 +183,7 @@ export function RecordPaymentDialog({ invoiceNo, onOpenChange }: { invoiceNo: st
 
       {card && (
         <Field label={t("approval")} helper={t("approvalHint")} error={tried && error === "approval" ? errorText(error) : undefined}>
-          <Input inputMode="numeric" maxLength={6} dir="ltr" value={approval} onChange={(e) => setApproval(e.target.value.replace(/\D/g, ""))} className="tabular-nums" />
+          <Input data-flow="bl-pay-approval" inputMode="numeric" maxLength={6} dir="ltr" value={approval} onChange={(e) => setApproval(e.target.value.replace(/\D/g, ""))} className="tabular-nums" />
         </Field>
       )}
 

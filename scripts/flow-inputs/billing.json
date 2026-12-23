@@ -1,0 +1,8 @@
+{
+ "billing.sendInvoice.to": "0551234567",
+ "billing.collect.approval": "604418",
+ "billing.askDiscount.reason": "Long-standing patient",
+ "billing.newTemplate.name": "Home visit services",
+ "billing.newAgreement.contact": "Khalid Al-Otaibi · Network director",
+ "billing.newAgreement.mobile": "+966 55 123 4567"
+}

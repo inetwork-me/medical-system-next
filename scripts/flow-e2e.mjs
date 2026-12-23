@@ -117,8 +117,14 @@ for (const id of ids.split(",")) {
       if (why) break
     }
     // wait for the target to show
-    let p = null
-    for (let k = 0; k < 40 && c.target; k++) { p = await point(c.target); if (p && !p.err) break; await sleep(300) }
+    // (re-reading the card: the guide skips an optional step whose target isn't on this screen size)
+    let p = null, moved = false
+    for (let k = 0; k < 40 && c.target; k++) {
+      p = await point(c.target); if (p && !p.err) break
+      await sleep(300)
+      const now = await card(); if (now && now.run !== c.run) { moved = true; break }
+    }
+    if (moved) continue
     const spec = INPUTS[`${id}.${c.step}`]
     if (spec && spec.skip) { await pressNext(); await waitMove(c.run); continue }
     if (c.adv === "next") { await sleep(300); await pressNext() }

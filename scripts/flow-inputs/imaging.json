@@ -1,9 +1,6 @@
 {
  "imaging.checkIn.mrn": "MRN-13385",
  "imaging.checkIn.search": "IMG-0132",
- "imaging.report.call": { "skip": true },
- "imaging.report.readBack": { "skip": true },
- "imaging.report.saveCall": { "skip": true },
  "imaging.addExam.nameEn": "CT knee",
  "imaging.addExam.nameAr": "مقطعية للركبة",
  "imaging.addExam.code": "CT-260",

@@ -87,6 +87,8 @@ const waitMove = async (from, ms = 9000) => {
   }
   return await card()
 }
+// Toasts pause while the (headless) pointer rests on them, so they can sit over the next target: close them all.
+const closeToasts = () => ev(`for (const b of [...document.querySelectorAll('[data-toast-id] button[aria-label]')].reverse()) b.click(); return true`)
 const skipTour = () => ev(`for(let k=0;k<4;k++){const b=[...document.querySelectorAll('button')].find(x=>/^(Skip tour|تخطّ الجولة)$/.test(x.textContent.trim())); if(!b) break; b.click(); await new Promise(r=>setTimeout(r,300))}`)
 
 const results = []
@@ -164,6 +166,8 @@ for (const id of ids.split(",")) {
       // a click step whose click opened a picker first (Radix): try once more
       if (last === c.run) { why = `step ${i} (${c.step}) stuck (${c.adv}) on ${c.target}`; break }
       last = c.run
+      // maybe a toast covered the target: close toasts (and move the pointer off them) before the retry
+      await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 }); await closeToasts(); await sleep(600)
     }
   }
   const c = await card()

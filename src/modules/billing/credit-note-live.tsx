@@ -19,7 +19,7 @@ import { PageContainer, PageHeader } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
 import { Card, Info, Note, SumRow } from "./credit-note"
-import { INVOICES_HREF, invoiceHref } from "./href"
+import { INVOICES_HREF, claimsHref, invoiceHref } from "./href"
 import { useMoney } from "./money"
 import { ClaimStatusBadge, Latin, ltrRun } from "./parts"
 import { ApproveRefundLive } from "./refund-approval-live"
@@ -325,13 +325,10 @@ function Side({ cn, onChanged }: { cn: ApiCreditNote; onChanged: (cn: ApiCreditN
             </div>
             {cn.claim.status && <ClaimStatusBadge status={cn.claim.status} />}
           </div>
-          {/* The claims page is its own story (BIL-05): the control stays, switched off and labelled. */}
-          {isTabEnabled("billing", "claims") && (
-            <Unavailable reason="notAvailable">
-              <Button variant="outline" size="sm" className="w-full" disabled>
-                {t("claim.open")}
-              </Button>
-            </Unavailable>
+          {isTabEnabled("billing", "claims") && holdsPermission("billing.claims.view") && (
+            <Button variant="outline" size="sm" className="w-full" asChild>
+              <Link href={claimsHref({ q: cn.claim.no })}>{t("claim.open")}</Link>
+            </Button>
           )}
         </Card>
       )}

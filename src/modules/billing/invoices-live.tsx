@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { patientHref } from "@/modules/patients/href"
-import { ExportInvoicesDialog } from "./export-live"
+import { ExportListDialog } from "./export-live"
 import { BillingFrame } from "./frame"
 import { NEW_INVOICE_HREF, invoiceHref } from "./href"
 import { usePublishListView } from "./list-view"
@@ -503,7 +503,7 @@ export function InvoicesTabLive() {
           onSaved={() => setRefresh((n) => n + 1)}
         />
       )}
-      {exporting && <ExportInvoicesDialog onOpenChange={setExporting} />}
+      {exporting && <ExportListDialog what="invoices" onOpenChange={setExporting} />}
     </BillingFrame>
   )
 }

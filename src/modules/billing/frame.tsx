@@ -8,6 +8,7 @@ import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/pag
 import { useSampleData } from "@/components/shell/session"
 import { can, holdsPermission } from "@/lib/permissions"
 import { invoiceCounts, claimCounts, contractCounts } from "./counts"
+import { billingTabs } from "./insurers-rules"
 import { roleTabs } from "./roles"
 import { useBatchSent, useBillRole, useClaims, useContracts, useInvoices } from "./store"
 
@@ -19,13 +20,8 @@ export function useTabCounts() {
   return { invoices: inv.unpaid, claims: cl.toFix, contracts: ct.toSign }
 }
 
-/** The tabs the signed-in session may open: the money tabs need the invoice permission, Contracts needs Billing access. */
-function sessionTabs(): string[] {
-  const tabs: string[] = []
-  if (holdsPermission("billing.invoices.view")) tabs.push("overview", "invoices", "claims", "insurers")
-  if (can("billing", "view")) tabs.push("contracts")
-  return tabs
-}
+/** The tabs the signed-in session may open, from the permissions it holds. */
+const sessionTabs = () => billingTabs(holdsPermission, can("billing", "view"))
 
 /**
  * Billing module frame (every module tab): tabs Overview · Invoices 9 · Claims 8 · Insurers · Contracts 4 with the

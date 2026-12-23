@@ -31,7 +31,7 @@ export type ApiOrderPageTest = {
   due_at: string | null
   /** A tube of this test is still to collect. */
   waiting_sample: boolean
-  /** Submitted but not released, and not for this reader: no results come with it. */
+  /** Submitted or released, but its values are not for this reader (not released to them, or never: front desk, pharmacy). No results come with it. */
   withheld: boolean
   resulted_at: string | null
   instrument: string | null

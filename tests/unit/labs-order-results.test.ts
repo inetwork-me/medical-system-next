@@ -38,6 +38,10 @@ describe("Lab order results", () => {
     assert.equal(pendingState(test("waiting")), "waiting")
     // Not released, and not for this reader: it does not say that a result is there.
     assert.equal(pendingState(test("validate", { withheld: true })), "waiting")
+    // The front desk and the pharmacy: the status only, also after the release.
+    const status = test("released", { withheld: true, results: [] })
+    assert.deepEqual([cardTests({ tests: [status] }).length, pendingTests({ tests: [status] }).length, pendingState(status)], [0, 1, "released"])
+    assert.equal(criticalCount({ tests: [status] }), 0)
     assert.deepEqual([canEnterFor(test("draft")), canEnterFor(test("waiting")), canEnterFor(test("analyzer", { waiting_sample: true }))], [true, false, false])
   })
 

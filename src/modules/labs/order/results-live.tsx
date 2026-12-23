@@ -319,6 +319,7 @@ function TestCard({ test: x }: { test: ApiOrderPageTest }) {
 
 function PendingLive({ order: o }: { order: ApiOrderPage }) {
   const t = useTranslations("labs.order.pending")
+  const tp = useTranslations("labs.order.panel")
   const tav = useTranslations("common.availability")
   const nameOf = useName()
   const dates = useDates()
@@ -334,12 +335,13 @@ function PendingLive({ order: o }: { order: ApiOrderPage }) {
     <ul className="flex flex-col rounded-xl border bg-card px-4 py-1 @2xl/res:px-5">
       {pending.map((x) => {
         const state = pendingState(x)
+        const text = state === "released" ? tp("released") : x.due_at && state !== "collect" ? t("due", { state: t(state), time: dueText(x.due_at) }) : t(state)
         return (
           <li key={x.code} className="flex items-center gap-2.5 border-b py-3 last:border-b-0">
             <Icon name="timer-1" size={18} className="shrink-0 text-muted-foreground" />
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="text-sm font-medium text-foreground">{nameOf(x)}</span>
-              <span className="text-xs text-muted-foreground tabular-nums">{x.due_at && state !== "collect" ? t("due", { state: t(state), time: dueText(x.due_at) }) : t(state)}</span>
+              <span className="text-xs text-muted-foreground tabular-nums">{text}</span>
               {/* The analyzer is an outside device: its results do not come in by themselves yet. */}
               {state === "analyzer" && <span className="text-xs text-muted-foreground">{tav("thirdParty")}</span>}
             </div>

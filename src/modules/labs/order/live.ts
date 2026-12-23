@@ -24,11 +24,12 @@ export const hasCard = (t: Pick<ApiOrderPageTest, "state" | "withheld">) => (t.s
 
 export const cardTests = (o: Pick<ApiOrderPage, "tests">) => o.tests.filter(hasCard)
 
-/** Everything else that is still going on; a test cancelled with its sample is neither. */
+/** Everything else: still going on, or not for this reader (status only). A test cancelled with its sample is neither. */
 export const pendingTests = (o: Pick<ApiOrderPage, "tests">) => o.tests.filter((t) => !hasCard(t) && t.state !== "cancelled")
 
-/** The state text of a pending test. A result that is not released yet reads as "in queue" to a reader who may not see it. */
-export function pendingState(t: Pick<ApiOrderPageTest, "state" | "waiting_sample">): "collect" | "draft" | "analyzer" | "waiting" {
+/** The state text of a test without a card. A released one whose values are not for this reader says so. A result that is not released yet reads as "in queue" to a reader who may not see it. */
+export function pendingState(t: Pick<ApiOrderPageTest, "state" | "waiting_sample">): "released" | "collect" | "draft" | "analyzer" | "waiting" {
+  if (t.state === "released") return "released"
   if (t.waiting_sample) return "collect"
   return t.state === "draft" || t.state === "analyzer" ? t.state : "waiting"
 }

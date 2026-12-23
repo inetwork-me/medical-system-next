@@ -1,9 +1,10 @@
 "use client"
 
+import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
-import { Link } from "@/i18n/navigation"
+import { Link, usePathname } from "@/i18n/navigation"
 import { bi } from "@/lib/mock/bi"
 import { SESSION_USER } from "@/lib/mock/shell"
 import { Icon, type IconName } from "@/components/ds/icon"
@@ -16,6 +17,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { AllToursSheet, MobileQuickTour, QuickTourMenu, hasTours, pageHasFlows } from "@/components/flows/quick-tour"
 import { useLocaleSwitch } from "./use-shell"
 
 type Item = { icon: IconName; label: string; href?: string; onSelect?: () => void; destructive?: boolean; lang?: string }
@@ -33,15 +35,21 @@ function useItems(): Item[] {
   ]
 }
 
+/** Quick tour sits after the language switch, before Help (the items before it: profile, settings, language). */
+const BEFORE_TOUR = 3
+
 /**
  * Desktop / tablet user menu (prototype: header avatar → "User menu", anchored bottom-end):
  * 260 wide, rounded-xl, shadow-md; header = avatar + name + e-mail; items 36px with 16 icons; Log out in destructive.
+ * Quick tour: the page's guided flows in a sub-menu + All tours (components/flows/quick-tour).
  */
 export function UserMenuButton() {
   const t = useTranslations("shell.header")
   const locale = useLocale()
   const items = useItems()
+  const [allOpen, setAllOpen] = React.useState(false)
   return (
+    <>
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <button type="button" aria-label={t("accountMenu")} className="cursor-pointer rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
@@ -63,12 +71,18 @@ export function UserMenuButton() {
           </div>
         </div>
         <div className="flex flex-col gap-0.5 p-1.5">
-          {items.map((it) => (
+          {items.slice(0, BEFORE_TOUR).map((it) => (
+            <MenuEntry key={it.icon} it={it} />
+          ))}
+          <QuickTourMenu onAll={() => window.setTimeout(() => setAllOpen(true), 60)} />
+          {items.slice(BEFORE_TOUR).map((it) => (
             <MenuEntry key={it.icon} it={it} />
           ))}
         </div>
       </DropdownMenuContent>
     </DropdownMenu>
+    <AllToursSheet open={allOpen} onOpenChange={setAllOpen} />
+    </>
   )
 }
 
@@ -99,9 +113,32 @@ function MenuEntry({ it }: { it: Item }) {
 /** Mobile (prototype: app-bar avatar → bottom sheet): name + "role · branch" header, same items as a list. */
 export function MobileUserMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const locale = useLocale()
+  const t = useTranslations("tour.quick")
+  const pathname = usePathname()
   const items = useItems()
   const close = () => onOpenChange(false)
+  const [quickOpen, setQuickOpen] = React.useState(false)
+  const [allOpen, setAllOpen] = React.useState(false)
+  const row = "flex h-12 w-full cursor-pointer items-center gap-3 rounded-md px-2 text-sm text-foreground outline-none hover:bg-accent focus-visible:bg-accent"
+  const tour = (
+    <li key="quick-tour">
+      <button
+        type="button"
+        className={row}
+        data-quick-tour="menu"
+        onClick={() => {
+          close()
+          // The page's flows in a second sheet; straight to All tours when the page has none of its own.
+          window.setTimeout(() => (pageHasFlows(pathname) ? setQuickOpen(true) : setAllOpen(true)), 60)
+        }}
+      >
+        <Icon name="routing-2" size={20} />
+        {t("title")}
+      </button>
+    </li>
+  )
   return (
+    <>
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent>
         <DrawerHeader>
@@ -111,12 +148,12 @@ export function MobileUserMenu({ open, onOpenChange }: { open: boolean; onOpenCh
           </DrawerDescription>
         </DrawerHeader>
         <ul className="flex flex-col">
-          {items.map((it) => {
+          {items.flatMap((it, i) => {
             const cls = cn(
               "flex h-12 w-full cursor-pointer items-center gap-3 rounded-md px-2 text-sm text-foreground outline-none hover:bg-accent focus-visible:bg-accent",
               it.destructive && "text-destructive"
             )
-            return (
+            const entry = (
               <li key={it.icon} className={cn(it.destructive && "mt-1 border-t pt-1")}>
                 {it.href ? (
                   <Link href={it.href} prefetch={it.href === "/logout" ? false : undefined} onClick={close} className={cls}>
@@ -131,9 +168,13 @@ export function MobileUserMenu({ open, onOpenChange }: { open: boolean; onOpenCh
                 )}
               </li>
             )
+            return i === BEFORE_TOUR && hasTours() ? [tour, entry] : [entry]
           })}
         </ul>
       </DrawerContent>
     </Drawer>
+    <MobileQuickTour open={quickOpen} onOpenChange={setQuickOpen} onAll={() => setAllOpen(true)} />
+    <AllToursSheet open={allOpen} onOpenChange={setAllOpen} />
+    </>
   )
 }

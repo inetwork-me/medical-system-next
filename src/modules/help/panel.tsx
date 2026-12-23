@@ -18,6 +18,7 @@ import { FeedbackDialog, useHelpfulYes } from "./dialogs"
 import { Chip, articleHref, askHref, guideHref, searchHref, useHelpText } from "./parts"
 import { startTour, tourKey } from "@/components/tour/tour"
 import { HELP_OPEN_EVENT, articleFlow, screenFlows, startFlow, useFlowText } from "@/components/flows/flow-host"
+import { FlowRoles } from "@/components/flows/flow-roles"
 import type { FlowDef } from "@/components/flows/logic"
 
 /**
@@ -58,6 +59,7 @@ const startAfterClose = (close: () => void, id: string) => {
 /** One "Do it step by step" row: title, minutes · who it's for. */
 export function FlowRow({ f, onStart, className }: { f: FlowDef; onStart: () => void; className?: string }) {
   const t = useTranslations("help.panel")
+  const tq = useTranslations("tour.quick")
   const x = useFlowText(f)
   return (
     <button type="button" className={className} onClick={onStart}>
@@ -66,7 +68,8 @@ export function FlowRow({ f, onStart, className }: { f: FlowDef; onStart: () => 
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-sm text-foreground">{x.title}</span>
-        <span className="text-xs text-muted-foreground">{t("flowLine", { mins: t("mins", { n: f.minutes }), role: x.role })}</span>
+        <span className="text-xs text-muted-foreground tabular-nums">{t("flowLine", { mins: t("mins", { n: f.minutes }), steps: tq("steps", { n: f.steps.length }) })}</span>
+        <FlowRoles role={x.role} className="pt-1" />
       </span>
       <span className="shrink-0 text-xs font-medium text-primary">{t("start")}</span>
     </button>

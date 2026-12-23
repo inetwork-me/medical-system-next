@@ -1624,7 +1624,7 @@
     "newInvoice": {
       "title": "Make an invoice and take payment",
       "summary": "Invoice a service that didn't come from a visit, then record what the patient pays.",
-      "role": "Cashier · billing team",
+      "role": "Cashier · Billing team",
       "done": "The invoice is issued and reported to ZATCA, the payment is on it, and the money landed in the open Treasury shift. The receipt went by SMS when that was on.",
       "steps": {
         "open": {
@@ -1804,7 +1804,7 @@
     "signContract": {
       "title": "Sign a staff contract with Nafath",
       "summary": "Sign a staff contract for the center with your Nafath approval.",
-      "role": "CEO · medical director",
+      "role": "CEO · Medical director",
       "done": "Your Nafath signature is on the contract with the time and the signed PDF's fingerprint. It now waits for the next signer, and it locks once everyone has signed.",
       "steps": {
         "toSign": {

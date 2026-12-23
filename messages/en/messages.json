@@ -1027,7 +1027,7 @@
     "whatsapp": {
       "title": "Message a patient on WhatsApp",
       "summary": "Start a new message to a patient with a ready template, by WhatsApp or SMS.",
-      "role": "Reception or marketing",
+      "role": "Reception · Marketing",
       "done": "The message went to the patient and their conversation opened. If WhatsApp fails it goes by SMS when they agreed, and every message stays in the conversation.",
       "steps": {
         "open": {

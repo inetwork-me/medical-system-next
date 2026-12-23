@@ -6,7 +6,7 @@ import { DismissableLayer } from "radix-ui/internal"
 
 import { cn } from "@/lib/utils"
 import { can } from "@/lib/permissions"
-import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
+import { activeModule, activeTab, isModuleEnabled, isTabEnabled } from "@/lib/modules"
 import type { ModuleId } from "@/config/modules"
 import { usePathname, useRouter } from "@/i18n/navigation"
 import { Icon } from "@/components/ds/icon"
@@ -40,6 +40,7 @@ import {
   type Layer,
 } from "./logic"
 import { FLOWS, flowById } from "./registry"
+import { FlowRoles } from "./flow-roles"
 
 /*
  * Guided workflows (v17.0) · runner. "Do it step by step" from Help: a spotlight on the next control and a card that says
@@ -104,6 +105,28 @@ export function flowEnv(): Env {
 export const screenFlows = (module: string | undefined, tab: string | undefined) => flowsForScreen(FLOWS, flowEnv(), module, tab)
 export const allFlows = () => flowsByModule(FLOWS, flowEnv())
 export const articleFlow = (slug: string) => flowForArticle(FLOWS, flowEnv(), slug)
+
+/**
+ * The flows for the page you're on (Quick tour in the user menu): the module's, the current tab's first. Settings isn't
+ * in the module registry, so its flows are keyed by the settings page ("/settings/users" → "users"); Help has none.
+ */
+export function pageFlows(pathname: string): FlowDef[] {
+  if (pathname === "/help" || pathname.startsWith("/help/")) return []
+  if (pathname === "/settings" || pathname.startsWith("/settings/")) return screenFlows("settings", pathname.split("/")[2])
+  const m = activeModule(pathname)
+  if (!m || m.id === "dashboard") return []
+  return screenFlows(m.id, activeTab(m, pathname)?.key)
+}
+
+/** Flows finished in this session (✓ in Quick tour and All tours), from the guide's own log. */
+export function flowsDone(): Set<string> {
+  try {
+    const log = JSON.parse(sessionStorage.getItem(LOG_KEY) ?? "[]") as { id: string; event: string }[]
+    return new Set(log.filter((e) => e.event === "done").map((e) => e.id))
+  } catch {
+    return new Set()
+  }
+}
 
 /** Flow copy lives in each module's own namespace (`<ns>.flows.<key>.*`). */
 type T = (key: string, values?: Record<string, string | number>) => string
@@ -610,6 +633,7 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
           <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
             <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${((n - 1) / total) * 100}%` }} />
           </div>
+          <FlowRoles role={text.role} />
           <h2 id={titleId} className="text-base font-semibold text-foreground">
             {s.title}
           </h2>

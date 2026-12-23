@@ -613,5 +613,19 @@
     "doneTitle": "Done! You did it",
     "again": "Do it again",
     "backToHelp": "Back to help"
+  },
+  "quick": {
+    "title": "Quick tour",
+    "pageText": "Tours for this page. We show you each step on the screen while you do the real task.",
+    "all": "All tours ({n})",
+    "allTitle": "All tours",
+    "allText": "Pick a task and we walk you through it on the real screens, one step at a time.",
+    "filter": "Show tours for",
+    "everything": "All",
+    "roles": "Who it's for",
+    "start": "Start",
+    "again": "Again",
+    "done": "Done",
+    "steps": "{n, plural, one {# step} other {# steps}}"
   }
 }

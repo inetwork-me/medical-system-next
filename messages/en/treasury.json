@@ -712,7 +712,7 @@
     "approveDiscount": {
       "title": "Approve a discount",
       "summary": "Decide a discount a cashier asked for, within your limit.",
-      "role": "Treasurer · finance manager",
+      "role": "Treasurer · Finance manager",
       "done": "The discount is approved and the invoice's new total applies; the cashier sees it on the held sale or the invoice. Over your limit, it went to the finance manager instead.",
       "steps": {
         "kpis": {

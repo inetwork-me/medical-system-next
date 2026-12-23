@@ -752,7 +752,7 @@
     "renew": {
       "title": "Renew a credential (SCFHS)",
       "summary": "Update a doctor's SCFHS registration before it runs out, with the new number, end date and scan.",
-      "role": "HR / Admin",
+      "role": "HR · Admin",
       "done": "The registration is renewed with its new end date: it left the renewals list, the counts updated and the reminders stop.",
       "steps": {
         "tiles": {

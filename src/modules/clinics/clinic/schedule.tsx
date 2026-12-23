@@ -72,7 +72,7 @@ function Hours({ clinic: c, className }: { clinic: Clinic; className?: string })
       description={t("text")}
       className={cn("gap-2 p-4 md:p-5", className)}
       action={
-        <Button variant="outline" size="sm" className="shrink-0" onClick={copyAll}>
+        <Button data-flow="cl-h-copy" variant="outline" size="sm" className="shrink-0" onClick={copyAll}>
           <Icon name="copy" size={16} />
           {t("copy")}
         </Button>
@@ -86,7 +86,7 @@ function Hours({ clinic: c, className }: { clinic: Clinic; className?: string })
           return (
             <li key={day} className="flex flex-col gap-3 py-3 @lg/widget:flex-row @lg/widget:items-center">
               <div className="flex items-center gap-2.5 @lg/widget:w-42.5 @lg/widget:shrink-0">
-                <Switch checked={open} onCheckedChange={(v) => setDay(day, v ? DEFAULT_SHIFTS : [])} aria-label={t("dayToggle", { day: label })} />
+                <Switch data-flow={`cl-h-day-${day}`} checked={open} onCheckedChange={(v) => setDay(day, v ? DEFAULT_SHIFTS : [])} aria-label={t("dayToggle", { day: label })} />
                 <span className={cn("text-sm font-medium", !open && "text-muted-foreground")}>{label}</span>
               </div>
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
@@ -106,7 +106,7 @@ function Hours({ clinic: c, className }: { clinic: Clinic; className?: string })
                         </button>
                       </span>
                     ))}
-                    <AddShift shifts={shifts} onAdd={(s) => setDay(day, [...shifts, s])} />
+                    <AddShift day={day} shifts={shifts} onAdd={(s) => setDay(day, [...shifts, s])} />
                   </>
                 ) : (
                   <span className="text-sm text-muted-foreground">{t("closed")}</span>
@@ -121,12 +121,17 @@ function Hours({ clinic: c, className }: { clinic: Clinic; className?: string })
 }
 
 /** Add shift: small popover with From / To (30-min steps); overlapping shifts are refused. */
-function AddShift({ shifts, onAdd }: { shifts: string[]; onAdd: (s: string) => void }) {
+function AddShift({ day, shifts, onAdd }: { day: Weekday; shifts: string[]; onAdd: (s: string) => void }) {
   const t = useTranslations("clinics.hours")
   const [open, setOpen] = React.useState(false)
+  const fits = (a: number, z: number) => z > a && !shifts.some((s) => a < shiftRange(s)[1] && z > shiftRange(s)[0])
+  // After the last shift; when the day already runs late (Saturday 16:00–22:00), the usual morning 08:00–14:00 instead.
   const defaults = () => {
     const last = shifts.length ? Math.max(...shifts.map((s) => shiftRange(s)[1])) : 7 * 60
-    return [Math.min(last + 60, 21 * 60), Math.min(last + 4 * 60, 23 * 60 + 30)] as const
+    const after = [Math.min(last + 60, 21 * 60), Math.min(last + 4 * 60, 23 * 60 + 30)] as const
+    const first = shifts.length ? Math.min(...shifts.map((s) => shiftRange(s)[0])) : 24 * 60
+    const morning = [8 * 60, Math.min(14 * 60, first)] as const
+    return !fits(...after) && fits(...morning) ? morning : after
   }
   const [from, setFrom] = React.useState(() => defaults()[0])
   const [to, setTo] = React.useState(() => defaults()[1])
@@ -139,11 +144,11 @@ function AddShift({ shifts, onAdd }: { shifts: string[]; onAdd: (s: string) => v
     onAdd(`${fmt(from)}–${fmt(to)}`)
     setOpen(false)
   }
-  const select = (value: number, set: (n: number) => void, label: string, min = 0) => (
+  const select = (value: number, set: (n: number) => void, label: string, flow: string, min = 0) => (
     <Field label={label}>
       {(p) => (
         <Select value={String(value)} onValueChange={(v) => set(Number(v))}>
-          <SelectTrigger {...p} className="w-full">
+          <SelectTrigger {...p} data-flow={flow} className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -170,18 +175,18 @@ function AddShift({ shifts, onAdd }: { shifts: string[]; onAdd: (s: string) => v
       }}
     >
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button data-flow={`cl-h-add-${day}`} variant="outline" size="sm">
           <Icon name="add" size={16} />
           {t("addShift")}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-64 gap-3 shadow-md">
         <div className="grid grid-cols-2 gap-2">
-          {select(from, setFrom, t("from"))}
-          {select(to, setTo, t("to"), from)}
+          {select(from, setFrom, t("from"), "cl-h-from")}
+          {select(to, setTo, t("to"), "cl-h-to", from)}
         </div>
         {overlap && <p className="text-xs text-destructive">{t("overlap")}</p>}
-        <Button size="sm" onClick={add} disabled={to <= from || overlap}>
+        <Button data-flow="cl-h-confirm" size="sm" onClick={add} disabled={to <= from || overlap}>
           {t("add")}
         </Button>
       </PopoverContent>
@@ -203,7 +208,7 @@ function Rules({ clinic: c, className }: { clinic: Clinic; className?: string })
     <Field label={label}>
       {(p) => (
         <Select value={String(value)} onValueChange={(v) => set({ [key]: Number(v) })}>
-          <SelectTrigger {...p} className="w-full">
+          <SelectTrigger {...p} data-flow={`cl-r-${key}`} className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -224,10 +229,11 @@ function Rules({ clinic: c, className }: { clinic: Clinic; className?: string })
         {pick(t("gap"), r.gapMin, GAP, (n) => t("minutes", { n }), "gapMin")}
       </div>
       {pick(t("ahead"), r.maxDaysAhead, AHEAD, (n) => t("aheadValue", { n }), "maxDaysAhead")}
-      <SwitchCard label={t("online")} hint={t("onlineText")} checked={r.online} onCheckedChange={(v) => set({ online: v })} />
+      <SwitchCard flow="cl-r-online" label={t("online")} hint={t("onlineText")} checked={r.online} onCheckedChange={(v) => set({ online: v })} />
       {isNabdiEnabled() && (
         // v15.2: only a clinic with a Nabdi specialty can be listed on Nabdi (Orthopedics: off and disabled, with the hint).
         <SwitchCard
+          flow="cl-r-nabdi"
           label={t("nabdi")}
           hint={c.specialtyCode ? t("nabdiText") : t("nabdiNeedsSpecialty")}
           checked={r.nabdi && !!c.specialtyCode}
@@ -239,6 +245,7 @@ function Rules({ clinic: c, className }: { clinic: Clinic; className?: string })
         />
       )}
       <SwitchCard
+        flow="cl-r-walkIns"
         label={t("walkIns")}
         hint={r.walkIns ? t("walkInsText", { n: r.walkInsPerHour }) : t("walkInsOff")}
         checked={r.walkIns}
@@ -261,7 +268,7 @@ function Closures({ clinic: c, className }: { clinic: Clinic; className?: string
       description={t("text")}
       className={cn("gap-2 p-4 md:p-5", className)}
       action={
-        <Button variant="outline" size="sm" className="shrink-0" onClick={() => setAdding(true)}>
+        <Button data-flow="cl-c-add" variant="outline" size="sm" className="shrink-0" onClick={() => setAdding(true)}>
           <Icon name="add" size={16} />
           {t("add")}
         </Button>
@@ -270,7 +277,7 @@ function Closures({ clinic: c, className }: { clinic: Clinic; className?: string
       {list.length === 0 ? (
         <p className="py-4 text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
-        <ul className="flex flex-col divide-y">
+        <ul data-flow="cl-closures" className="flex flex-col divide-y">
           {list.map((x) => (
             <li key={x.date} className="flex items-center gap-3 py-2.5">
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -320,17 +327,25 @@ function AddClosureDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenC
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={confirm}>{t("confirm")}</Button>}
+      primary={
+        <Button data-flow="cl-c-confirm" onClick={confirm}>
+          {t("confirm")}
+        </Button>
+      }
     >
       <Field label={t("date")} required error={error}>
-        {(p) => <DatePicker {...p} value={date} onChange={setDate} placeholder="dd/mm/yyyy" />}
+        {(p) => (
+          <div data-flow="cl-c-date">
+            <DatePicker {...p} value={date} onChange={setDate} placeholder="dd/mm/yyyy" />
+          </div>
+        )}
       </Field>
       <Field label={t("reason")}>
-        <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("reasonPh")} />
+        <Input data-flow="cl-c-reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("reasonPh")} />
       </Field>
       <Field label={t("type")}>
         {() => (
-          <RadioGroup value={kind} onValueChange={(v) => setKind(v as Closure["kind"])} className="gap-2" aria-label={t("type")}>
+          <RadioGroup data-flow="cl-c-type" value={kind} onValueChange={(v) => setKind(v as Closure["kind"])} className="gap-2" aria-label={t("type")}>
             <RadioOption value="holiday" title={t("full")} />
             <RadioOption value="halfDay" title={t("half")} />
           </RadioGroup>

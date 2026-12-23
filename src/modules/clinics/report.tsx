@@ -65,26 +65,28 @@ export function ClinicsReportPage() {
   return (
     <ClinicsFrame
       actions={
-        <Button variant="outline" onClick={exportReport}>
+        <Button data-flow="cl-rep-export" variant="outline" onClick={exportReport}>
           <Icon name="export" size={24} />
           {t("export")}
         </Button>
       }
     >
       <Widget title={t("chart")} description={range} className="gap-4 p-4 md:p-5">
-        <VBars
-          values={clinics.map((c) => c.month.visits)}
-          labels={clinics.map((c) => b(c.short))}
-          vmax={vmax}
-          ticks={ticks}
-          tick={tick}
-          highlight={clinics.findIndex((c) => c.month.visits === peak)}
-          height={180}
-          ariaLabel={t("chart")}
-        />
+        <div data-flow="cl-rep-chart">
+          <VBars
+            values={clinics.map((c) => c.month.visits)}
+            labels={clinics.map((c) => b(c.short))}
+            vmax={vmax}
+            ticks={ticks}
+            tick={tick}
+            highlight={clinics.findIndex((c) => c.month.visits === peak)}
+            height={180}
+            ariaLabel={t("chart")}
+          />
+        </div>
       </Widget>
       <Widget title={t("compare")} description={t("sorted")} className="gap-4 p-4 md:p-5" action={exportBtn}>
-        <div className="@container/rep">
+        <div data-flow="cl-rep-table" className="@container/rep">
           <div className="hidden overflow-hidden rounded-lg border @4xl/rep:block">
             <table className="w-full table-fixed text-sm">
               <thead className="bg-muted text-xs text-muted-foreground">

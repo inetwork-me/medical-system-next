@@ -1,0 +1,10 @@
+{
+ "clinics.find.search": "Pediatrics",
+ "clinics.closure.date": "16/06/1448",
+ "clinics.closure.reason": "Staff training",
+ "clinics.addService.name": "Allergy test",
+ "clinics.addService.code": "95004",
+ "clinics.addService.cash": "280",
+ "clinics.serviceActive.search": "94640",
+ "clinics.addRoom.equipment": "Exam bed, otoscope"
+}

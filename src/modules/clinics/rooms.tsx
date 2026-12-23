@@ -42,6 +42,8 @@ export function ClinicRoomsPage() {
   const c = useCurrentClinic()
   const t = useTranslations("clinics.rooms")
   const [adding, setAdding] = React.useState(false)
+  // The room added last: the guided flow points at it.
+  const [added, setAdded] = React.useState<string>()
   return (
     <ClinicPage>
       <Widget
@@ -49,7 +51,7 @@ export function ClinicRoomsPage() {
         description={t("text", { n: c.rooms.length })}
         className="gap-4 p-4 md:p-5"
         action={
-          <Button variant="outline" size="sm" className="shrink-0" onClick={() => setAdding(true)}>
+          <Button data-flow="cl-rm-add" variant="outline" size="sm" className="shrink-0" onClick={() => setAdding(true)}>
             <Icon name="add" size={16} />
             {t("add")}
           </Button>
@@ -58,19 +60,19 @@ export function ClinicRoomsPage() {
         {c.rooms.length === 0 ? (
           <EmptyState icon="hospital" title={t("empty")} description={t("emptyText")} className="py-10" />
         ) : (
-          <ul className="grid grid-cols-1 gap-4 @xl/widget:grid-cols-2">
+          <ul data-flow="cl-rm-list" className="grid grid-cols-1 gap-4 @xl/widget:grid-cols-2">
             {c.rooms.map((r) => (
-              <RoomCard key={r.number} room={r} />
+              <RoomCard key={r.number} room={r} flow={r.number === added ? "cl-rm-new" : undefined} />
             ))}
           </ul>
         )}
       </Widget>
-      {adding && <AddRoomDialog clinic={c} onOpenChange={setAdding} />}
+      {adding && <AddRoomDialog clinic={c} onOpenChange={setAdding} onAdded={setAdded} />}
     </ClinicPage>
   )
 }
 
-function RoomCard({ room: r }: { room: Room }) {
+function RoomCard({ room: r, flow }: { room: Room; flow?: string }) {
   const t = useTranslations("clinics.rooms")
   const { b } = useClinicText()
   const line =
@@ -84,7 +86,7 @@ function RoomCard({ room: r }: { room: Room }) {
           ? t("readyIn", { n: r.readyIn ?? 5 })
           : t("closedText")
   return (
-    <li className="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <li data-flow={flow} className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <div className="flex items-center gap-2.5">
         <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-lg text-sm font-medium tabular-nums", ROOM_TILE[r.status])}>{r.number}</span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -120,7 +122,7 @@ export function RoomsBoardPage() {
   return (
     <ClinicsFrame>
       <Widget title={t("title")} description={t("text")} className="gap-4 p-4 md:p-5">
-        <ul className="flex flex-wrap gap-x-3.5 gap-y-2" aria-label={t("legend")}>
+        <ul data-flow="cl-b-legend" className="flex flex-wrap gap-x-3.5 gap-y-2" aria-label={t("legend")}>
           {STATES.map((s) => (
             <li key={s} className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <span className={cn("size-2.5 rounded-[3px]", SWATCH[s])} aria-hidden />
@@ -141,6 +143,7 @@ export function RoomsBoardPage() {
                   return (
                     <li key={r.number}>
                       <Link
+                        data-flow="cl-b-room"
                         href={clinicHref(c.key, "rooms")}
                         aria-label={t("open", { n: r.number, clinic, status: tr(`status.${r.status}`) })}
                         className={cn(
@@ -175,7 +178,7 @@ const TYPES: Record<string, Bi> = {
 }
 
 /** Overlay · Add room: Room number* | Type · Equipment (comma separated) → toast "Room 105 added". */
-function AddRoomDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChange: (o: boolean) => void }) {
+function AddRoomDialog({ clinic: c, onOpenChange, onAdded }: { clinic: Clinic; onOpenChange: (o: boolean) => void; onAdded?: (n: string) => void }) {
   const t = useTranslations("clinics.addRoom")
   const clinics = useClinics()
   const taken = new Set(clinics.flatMap((x) => x.rooms.map((r) => r.number)))
@@ -201,6 +204,7 @@ function AddRoomDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChan
       .map((x) => ({ en: x, ar: x }))
     const room: Room = { number: n, type: TYPES[type], status: "free", equipment: items }
     updateClinic(c.key, (x) => ({ rooms: [...x.rooms, room], roomCount: x.rooms.length + 1 }))
+    onAdded?.(n)
     onOpenChange(false)
     toast.success(t("toast", { n }), { description: t("toastText") })
   }
@@ -217,16 +221,20 @@ function AddRoomDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChan
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={confirm}>{t("confirm")}</Button>}
+      primary={
+        <Button data-flow="cl-rm-confirm" onClick={confirm}>
+          {t("confirm")}
+        </Button>
+      }
     >
       <div className="grid gap-4 md:grid-cols-2 md:gap-3">
         <Field label={t("number")} required error={error}>
-          <Input inputMode="numeric" dir="ltr" value={number} onChange={(e) => setNumber(e.target.value.replace(/[^\dA-Za-z-]/g, ""))} />
+          <Input data-flow="cl-rm-number" inputMode="numeric" dir="ltr" value={number} onChange={(e) => setNumber(e.target.value.replace(/[^\dA-Za-z-]/g, ""))} />
         </Field>
         <Field label={t("type")}>
           {(p) => (
             <Select value={type} onValueChange={setType}>
-              <SelectTrigger {...p} className="w-full">
+              <SelectTrigger {...p} data-flow="cl-rm-type" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -241,7 +249,7 @@ function AddRoomDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChan
         </Field>
       </div>
       <Field label={t("equipment")}>
-        <Input value={equipment} onChange={(e) => setEquipment(e.target.value)} placeholder={t("equipmentPh")} />
+        <Input data-flow="cl-rm-equipment" value={equipment} onChange={(e) => setEquipment(e.target.value)} placeholder={t("equipmentPh")} />
       </Field>
     </ResponsiveDialog>
   )

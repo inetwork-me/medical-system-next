@@ -118,14 +118,14 @@ export function OverviewActions() {
     <>
       <IfModule id="appointments">
         <Button asChild className={cn(isSettingUp(c) && "hidden")}>
-          <Link href={bookVisitHref(c)}>
+          <Link data-flow="cl-book" href={bookVisitHref(c)}>
             <Icon name="calendar-add" size={24} />
             {t("book")}
           </Link>
         </Button>
       </IfModule>
       <Button variant="outline" asChild>
-        <Link href={clinicHref(c.key, "settings")}>
+        <Link data-flow="cl-edit" href={clinicHref(c.key, "settings")}>
           <Icon name="edit-2" size={24} />
           {t("edit")}
         </Link>

@@ -74,7 +74,7 @@ export function ClinicsList() {
       actions={
         <>
           <IfCan module="clinics" action="export">
-            <Button variant="outline" onClick={exportList}>
+            <Button data-flow="cl-export" variant="outline" onClick={exportList}>
               <Icon name="export" size={24} />
               {t("export")}
             </Button>
@@ -133,6 +133,7 @@ export function ClinicsList() {
 
       <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
         <Input
+          data-flow="cl-search"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -153,7 +154,7 @@ export function ClinicsList() {
             ))}
           </SelectContent>
         </Select>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("filters.status")}>
+        <div data-flow="cl-chips" className="flex flex-wrap gap-1.5" role="group" aria-label={t("filters.status")}>
           {CHIPS.map((c) => (
             <FilterChip
               key={c}

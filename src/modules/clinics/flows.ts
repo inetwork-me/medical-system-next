@@ -1,12 +1,21 @@
 import type { FlowDef } from "@/components/flows/logic"
 
 /*
- * Clinics guided workflows (v17.0 rollout): admin adds and pauses clinics; finance changes service prices. Copy:
- * messages/<locale>/clinics.json › flows.<key>. Targets are `data-flow` hooks on the Clinics screens (`cl-…`); the clinic
- * form's fields carry `cl-f-<field>`, the clinic page tabs `cl-ctab-<tab>`. See docs/flows.md.
+ * Clinics guided workflows (v17.0 rollout, v17.1: every main task). Copy: messages/<locale>/clinics.json › flows.<key>.
+ * Targets are `data-flow` hooks on the Clinics screens (`cl-…`): the clinic form's fields carry `cl-f-<field>`, the
+ * clinic page tabs `cl-ctab-<tab>`, Booking rules `cl-r-<rule>`, opening hours `cl-h-…`, dialogs `cl-<dialog>-<field>`.
+ * See docs/flows.md.
+ *
+ * Clinic page flows open fixed demo clinics so they never depend on which clinic the user had open: Pediatrics & newborns
+ * (the design sample: 3 doctors, 4 rooms, 7 services, Saturday evenings only), Nose, ear & throat (paused, for Resume)
+ * and Cupping & alternative medicine (for Archive, so the main sample stays).
  */
 
+const CLINIC = "/clinics/clinic?id=peds"
+const tab = (t: string, id = "peds") => `/clinics/clinic/${t}?id=${id}`
+
 export const CLINICS_FLOWS: FlowDef[] = [
+  /* ---------------------------------------------------------------- Clinics list */
   {
     id: "clinics.add",
     ns: "clinics",
@@ -30,6 +39,140 @@ export const CLINICS_FLOWS: FlowDef[] = [
     ],
   },
   {
+    id: "clinics.find",
+    ns: "clinics",
+    key: "find",
+    module: "clinics",
+    tab: "list",
+    perm: "view",
+    minutes: 1,
+    steps: [
+      { key: "search", route: "/clinics", target: "cl-search", advance: { on: "input" } },
+      { key: "status", target: "cl-chips", advance: { on: "next" } },
+      { key: "open", target: "cl-open", advance: { on: "click" } },
+      // The clinic page loads after the click: give a slow first load time.
+      { key: "header", target: "cl-header", advance: { on: "next" }, waitMs: 20000 },
+    ],
+  },
+  {
+    id: "clinics.exportList",
+    ns: "clinics",
+    key: "exportList",
+    module: "clinics",
+    tab: "list",
+    perm: "export",
+    minutes: 1,
+    steps: [
+      { key: "status", route: "/clinics", target: "cl-chips", advance: { on: "click" } },
+      { key: "export", target: "cl-export", advance: { on: "click" } },
+    ],
+  },
+  /* ---------------------------------------------------------------- Clinic page · Overview */
+  {
+    id: "clinics.overview",
+    ns: "clinics",
+    key: "overview",
+    module: "clinics",
+    tab: "list",
+    perm: "view",
+    minutes: 2,
+    steps: [
+      { key: "header", route: CLINIC, target: "cl-header", advance: { on: "next" } },
+      { key: "queue", target: "cl-queue", advance: { on: "next" } },
+      { key: "duty", target: "cl-duty", advance: { on: "next" } },
+      { key: "rooms", target: "cl-rooms-now", advance: { on: "next" } },
+      { key: "book", target: "cl-book", advance: { on: "click" }, optional: true },
+    ],
+  },
+  /* ---------------------------------------------------------------- Clinic page · Doctors */
+  {
+    id: "clinics.addDoctor",
+    ns: "clinics",
+    key: "addDoctor",
+    module: "clinics",
+    tab: "list",
+    perm: "edit",
+    minutes: 2,
+    steps: [
+      { key: "add", route: tab("doctors"), target: "cl-d-add", advance: { on: "click" } },
+      { key: "doctor", target: "cl-ad-doctor", advance: { on: "next" } },
+      { key: "role", target: "cl-ad-role", advance: { on: "input" } },
+      { key: "room", target: "cl-ad-room", advance: { on: "next" } },
+      { key: "days", target: "cl-ad-days", advance: { on: "input" } },
+      { key: "hours", target: "cl-ad-hours", advance: { on: "next" } },
+      { key: "confirm", target: "cl-ad-confirm", advance: { on: "gone" } },
+      { key: "list", target: "cl-d-list", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "clinics.removeDoctor",
+    ns: "clinics",
+    key: "removeDoctor",
+    module: "clinics",
+    tab: "list",
+    perm: "edit",
+    minutes: 1,
+    steps: [
+      { key: "menu", route: tab("doctors"), target: "cl-d-menu", advance: { on: "click" } },
+      { key: "remove", target: "cl-d-remove", advance: { on: "click" } },
+      { key: "undo", target: "cl-d-list", advance: { on: "next" } },
+    ],
+  },
+  /* ---------------------------------------------------------------- Clinic page · Schedule */
+  {
+    id: "clinics.hours",
+    ns: "clinics",
+    key: "hours",
+    module: "clinics",
+    tab: "list",
+    perm: "edit",
+    minutes: 2,
+    steps: [
+      { key: "closed", route: tab("schedule"), target: "cl-h-day-fri", advance: { on: "next" } },
+      { key: "add", target: "cl-h-add-sat", advance: { on: "click" } },
+      { key: "from", target: "cl-h-from", advance: { on: "next" } },
+      { key: "to", target: "cl-h-to", advance: { on: "next" } },
+      { key: "confirm", target: "cl-h-confirm", advance: { on: "gone" } },
+      { key: "copy", target: "cl-h-copy", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "clinics.channels",
+    ns: "clinics",
+    key: "channels",
+    module: "clinics",
+    tab: "list",
+    perm: "edit",
+    minutes: 2,
+    steps: [
+      { key: "visit", route: tab("schedule"), target: "cl-r-slotMin", advance: { on: "input" } },
+      { key: "gap", target: "cl-r-gapMin", advance: { on: "next" } },
+      { key: "ahead", target: "cl-r-maxDaysAhead", advance: { on: "next" } },
+      { key: "online", target: "cl-r-online", advance: { on: "next" } },
+      { key: "nabdi", target: "cl-r-nabdi", advance: { on: "next" }, optional: true },
+      { key: "walkIns", target: "cl-r-walkIns", advance: { on: "click" } },
+    ],
+  },
+  {
+    id: "clinics.closure",
+    ns: "clinics",
+    key: "closure",
+    module: "clinics",
+    tab: "list",
+    perm: "edit",
+    minutes: 2,
+    steps: [
+      // Date last: its picker opens under the field and would cover Reason and Type.
+      { key: "add", route: tab("schedule"), target: "cl-c-add", advance: { on: "click" } },
+      { key: "reason", target: "cl-c-reason", advance: { on: "input" }, optional: true },
+      { key: "type", target: "cl-c-type", advance: { on: "click" } },
+      { key: "date", target: "cl-c-date", advance: { on: "input" } },
+      { key: "confirm", target: "cl-c-confirm", advance: { on: "gone" } },
+      { key: "list", target: "cl-closures", advance: { on: "next" } },
+    ],
+  },
+  /* ---------------------------------------------------------------- Clinic page · Services & prices */
+  {
     id: "clinics.prices",
     ns: "clinics",
     key: "prices",
@@ -39,14 +182,86 @@ export const CLINICS_FLOWS: FlowDef[] = [
     minutes: 2,
     articles: ["service-prices"],
     steps: [
-      { key: "open", route: "/clinics", target: "cl-open", advance: { on: "click" } },
-      { key: "services", target: "cl-ctab-services", advance: { on: "click" } },
+      { key: "services", route: CLINIC, target: "cl-ctab-services", advance: { on: "click" } },
       { key: "edit", target: "cl-price-edit", advance: { on: "click" } },
       { key: "cash", target: "cl-e-cash", advance: { on: "input", match: "^\\d+$" } },
       { key: "insurers", target: "cl-e-prices", advance: { on: "next" } },
       { key: "from", target: "cl-e-from", advance: { on: "input" } },
       { key: "save", target: "cl-e-save", advance: { on: "gone" } },
       { key: "result", target: "cl-price-row", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "clinics.addService",
+    ns: "clinics",
+    key: "addService",
+    module: "clinics",
+    tab: "list",
+    perm: "edit",
+    minutes: 2,
+    articles: ["service-prices"],
+    steps: [
+      { key: "add", route: tab("services"), target: "cl-sv-add", advance: { on: "click" } },
+      { key: "name", target: "cl-as-name", advance: { on: "input" } },
+      { key: "code", target: "cl-as-code", advance: { on: "input" }, optional: true },
+      { key: "length", target: "cl-as-length", advance: { on: "next" } },
+      { key: "cash", target: "cl-as-cash", advance: { on: "input", match: "^\\d+$" } },
+      { key: "same", target: "cl-as-same", advance: { on: "next" } },
+      { key: "confirm", target: "cl-as-confirm", advance: { on: "gone" } },
+      { key: "result", target: "cl-price-row", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "clinics.serviceActive",
+    ns: "clinics",
+    key: "serviceActive",
+    module: "clinics",
+    tab: "list",
+    perm: "edit",
+    minutes: 1,
+    articles: ["service-prices"],
+    steps: [
+      { key: "search", route: tab("services"), target: "cl-sv-search", advance: { on: "input" } },
+      { key: "toggle", target: "cl-sv-active", advance: { on: "click" } },
+      { key: "result", target: "cl-sv-list", advance: { on: "next" } },
+    ],
+  },
+  /* ---------------------------------------------------------------- Clinic page · Rooms */
+  {
+    id: "clinics.addRoom",
+    ns: "clinics",
+    key: "addRoom",
+    module: "clinics",
+    tab: "list",
+    perm: "edit",
+    minutes: 1,
+    articles: ["add-room"],
+    steps: [
+      { key: "add", route: tab("rooms"), target: "cl-rm-add", advance: { on: "click" } },
+      { key: "number", target: "cl-rm-number", advance: { on: "input" } },
+      { key: "type", target: "cl-rm-type", advance: { on: "input" } },
+      { key: "equipment", target: "cl-rm-equipment", advance: { on: "input" }, optional: true },
+      { key: "confirm", target: "cl-rm-confirm", advance: { on: "gone" } },
+      { key: "result", target: "cl-rm-new", advance: { on: "next" } },
+    ],
+  },
+  /* ---------------------------------------------------------------- Clinic page · Settings */
+  {
+    id: "clinics.editSettings",
+    ns: "clinics",
+    key: "editSettings",
+    module: "clinics",
+    tab: "list",
+    perm: "edit",
+    minutes: 2,
+    steps: [
+      { key: "specialty", route: tab("settings"), target: "cl-f-specialty", advance: { on: "next" } },
+      { key: "head", target: "cl-f-head", advance: { on: "input" } },
+      { key: "place", target: "cl-f-place", advance: { on: "input" } },
+      { key: "ext", target: "cl-f-ext", advance: { on: "input", match: "^\\d{4}$" } },
+      { key: "booking", target: "cl-f-booking", advance: { on: "next" } },
+      { key: "tools", target: "cl-f-tools", advance: { on: "next" }, optional: true },
+      { key: "save", target: "cl-s-save", advance: { on: "click" } },
     ],
   },
   {
@@ -59,8 +274,7 @@ export const CLINICS_FLOWS: FlowDef[] = [
     minutes: 3,
     articles: ["pause-clinic"],
     steps: [
-      { key: "open", route: "/clinics", target: "cl-open", advance: { on: "click" } },
-      { key: "settings", target: "cl-ctab-settings", advance: { on: "click" } },
+      { key: "settings", route: CLINIC, target: "cl-ctab-settings", advance: { on: "click" } },
       { key: "pause", target: "cl-pause", advance: { on: "click" } },
       { key: "from", target: "cl-p-from", advance: { on: "input" } },
       { key: "until", target: "cl-p-until", advance: { on: "input" } },
@@ -68,6 +282,78 @@ export const CLINICS_FLOWS: FlowDef[] = [
       { key: "bookings", target: "cl-p-move", advance: { on: "next" } },
       { key: "confirm", target: "cl-p-confirm", advance: { on: "gone" } },
       { key: "result", target: "cl-danger", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "clinics.resume",
+    ns: "clinics",
+    key: "resume",
+    module: "clinics",
+    tab: "list",
+    perm: "edit",
+    minutes: 1,
+    articles: ["pause-clinic"],
+    steps: [
+      { key: "resume", route: tab("settings", "ent"), target: "cl-resume", advance: { on: "click" } },
+      { key: "result", target: "cl-danger", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "clinics.archive",
+    ns: "clinics",
+    key: "archive",
+    module: "clinics",
+    tab: "list",
+    perm: "edit",
+    minutes: 1,
+    steps: [
+      { key: "archive", route: tab("settings", "alt"), target: "cl-archive", advance: { on: "click" } },
+      { key: "confirm", target: "cl-a-confirm", advance: { on: "gone" } },
+    ],
+  },
+  /* ---------------------------------------------------------------- module tabs: Services & prices · Rooms · Reports */
+  {
+    id: "clinics.exportPrices",
+    ns: "clinics",
+    key: "exportPrices",
+    module: "clinics",
+    tab: "prices",
+    perm: "export",
+    minutes: 1,
+    articles: ["service-prices"],
+    steps: [
+      { key: "clinic", route: "/clinics/prices", target: "cl-pl-clinic", advance: { on: "input" } },
+      { key: "payer", target: "cl-pl-payer", advance: { on: "next" } },
+      { key: "export", target: "cl-pl-export", advance: { on: "click" } },
+    ],
+  },
+  {
+    id: "clinics.roomsBoard",
+    ns: "clinics",
+    key: "roomsBoard",
+    module: "clinics",
+    tab: "rooms",
+    perm: "view",
+    minutes: 1,
+    articles: ["add-room"],
+    steps: [
+      { key: "legend", route: "/clinics/rooms", target: "cl-b-legend", advance: { on: "next" } },
+      { key: "room", target: "cl-b-room", advance: { on: "click" } },
+      { key: "result", target: "cl-rm-list", advance: { on: "next" }, waitMs: 20000 },
+    ],
+  },
+  {
+    id: "clinics.report",
+    ns: "clinics",
+    key: "report",
+    module: "clinics",
+    tab: "reports",
+    perm: "view",
+    minutes: 1,
+    steps: [
+      { key: "chart", route: "/clinics/reports", target: "cl-rep-chart", advance: { on: "next" } },
+      { key: "table", target: "cl-rep-table", advance: { on: "next" } },
+      { key: "export", target: "cl-rep-export", advance: { on: "click" } },
     ],
   },
 ]

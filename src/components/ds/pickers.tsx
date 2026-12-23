@@ -112,7 +112,8 @@ export function DatePicker({
   const errorText = useTypedErrorText()(typed.error, min, max)
   const hint = calendar ? (lockedHint ?? null) : typed.current && dates.hasSecond() ? dates.otherDate(typed.current) : null
   const openPicker = () => {
-    setDraft(value)
+    // What is typed (not yet committed) wins over the stored value, so Apply never clears a typed day.
+    setDraft(typed.current ?? value)
     setCal(calendar ?? dates.calendar)
     setOpen(true)
   }
@@ -140,9 +141,15 @@ export function DatePicker({
                 setFocus(false)
               }}
               onClick={() => !typed.text && openPicker()}
+              onChange={(e) => {
+                typed.inputProps.onChange(e)
+                // Typing means the calendar isn't needed: close it so it doesn't cover the next fields (phones).
+                if (open) setOpen(false)
+              }}
               onKeyDown={(e) => {
                 altDown(openPicker)(e)
                 typed.inputProps.onKeyDown(e)
+                if (e.key === "Enter") setOpen(false)
               }}
             />
           </div>
@@ -161,8 +168,9 @@ export function DatePicker({
             <Button
               size="sm"
               onClick={() => {
-                typed.show(draft)
-                onChange(draft)
+                const day = draft ?? typed.current
+                typed.show(day)
+                onChange(day)
                 setOpen(false)
               }}
             >
@@ -218,7 +226,8 @@ export function DateRangePicker({
   const days = draft?.from && draft.to ? Math.round((+draft.to - +draft.from) / 86_400_000) + 1 : 0
   const hint = from.current && to.current && dates.hasSecond() ? `${dates.otherDayMonth(from.current)} – ${dates.otherDate(to.current)}` : null
   const openPicker = () => {
-    setDraft(value)
+    const typedRange = from.current || to.current ? { from: from.current ?? value?.from, to: to.current ?? value?.to } : undefined
+    setDraft(typedRange ?? value)
     setCal(dates.calendar)
     setOpen(true)
   }
@@ -241,9 +250,14 @@ export function DateRangePicker({
         setFocus(false)
       }}
       onClick={() => !from.text && !to.text && openPicker()}
+      onChange={(e) => {
+        h.inputProps.onChange(e)
+        if (open) setOpen(false)
+      }}
       onKeyDown={(e) => {
         altDown(openPicker)(e)
         h.inputProps.onKeyDown(e)
+        if (e.key === "Enter") setOpen(false)
       }}
     />
   )

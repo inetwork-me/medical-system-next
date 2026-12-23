@@ -85,7 +85,11 @@ export function DoctorOverview() {
     <DoctorPage actions={<OverviewActions />}>
       <DoctorHeader doctor={d} />
       {/* A new doctor: the New doctor checklist stays on top until they can be booked (open steps link to their tab). */}
-      {!setupDone(d) && <SetupChecklist done={setupOf(d)} doctorKey={d.key} />}
+      {!setupDone(d) && (
+        <div data-flow="dr-setup">
+          <SetupChecklist done={setupOf(d)} doctorKey={d.key} />
+        </div>
+      )}
       <div className="@container/ov">
         <div className="grid grid-cols-1 gap-4 @xl/ov:grid-cols-2 @5xl/ov:grid-cols-[minmax(0,1fr)_22.5rem] @5xl/ov:items-start @5xl/ov:gap-6">
           <div className="contents @5xl/ov:flex @5xl/ov:flex-col @5xl/ov:gap-6">
@@ -118,7 +122,7 @@ export function DoctorHeader({ doctor: d }: { doctor: Doctor }) {
   ].filter(Boolean) as string[]
   const status = d.status === "in" ? t("statusRoom", { status: b(d.statusLabel), room: d.room }) : b(d.statusLabel)
   return (
-    <section className="@container/hd rounded-xl border bg-card p-5">
+    <section data-flow="dr-header" className="@container/hd rounded-xl border bg-card p-5">
       <div className="flex flex-col gap-4 @4xl/hd:flex-row @4xl/hd:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-3.5">
           <Avatar size="lg" className="size-13">
@@ -193,7 +197,7 @@ function Today({ doctor: d, className }: { doctor: Doctor; className?: string })
       {list.length === 0 ? (
         <EmptyState icon="calendar-2" title={t("empty")} description={d.awayNote && b(d.awayNote)} className="py-6" />
       ) : (
-        <ul className="flex flex-col divide-y">
+        <ul data-flow="dr-today" className="flex flex-col divide-y">
           {list.map((v, i) => {
             const file = fileOf(v.patient?.en)
             return (
@@ -320,14 +324,14 @@ function WorksIn({ doctor: d, className }: { doctor: Doctor; className?: string 
       className={cn("gap-2 p-5", className)}
       action={
         clinicsOn && (
-          <Button variant="outline" size="sm" className="shrink-0" onClick={() => setAssigning(true)}>
+          <Button data-flow="dr-assign" variant="outline" size="sm" className="shrink-0" onClick={() => setAssigning(true)}>
             <Icon name="add" size={16} />
             {tx("assign")}
           </Button>
         )
       }
     >
-      <ul className="flex flex-col divide-y">
+      <ul data-flow="dr-works" className="flex flex-col divide-y">
         <li className="flex items-center gap-2.5 py-2.5">
           {clinic && <ClinicTile icon={clinic.icon} tone={clinic.tone} className="size-9" />}
           <div className="flex min-w-0 flex-1 flex-col">
@@ -450,7 +454,7 @@ export function LeaveCard({ doctor: d, className }: { doctor: Doctor; className?
   return (
     <Widget title={t("title")} description={t("text", { year: DOCTORS_TODAY.slice(0, 4) })} className={cn("gap-3 p-5", className)}
       action={
-        <Button variant="outline" size="sm" className="shrink-0" onClick={() => setRequesting(true)}>
+        <Button data-flow="dr-leave-request" variant="outline" size="sm" className="shrink-0" onClick={() => setRequesting(true)}>
           <Icon name="add" size={16} />
           {tr("open")}
         </Button>
@@ -462,9 +466,9 @@ export function LeaveCard({ doctor: d, className }: { doctor: Doctor; className?
       </div>
       <Progress value={(d.leaveUsed / ANNUAL_LEAVE) * 100} className="h-1.5" aria-label={t("used", { used: d.leaveUsed, total: ANNUAL_LEAVE })} />
       {upcoming.length === 0 ? (
-        <p className="py-2 text-xs text-muted-foreground">{t("none")}</p>
+        <p data-flow="dr-leave-list" className="py-2 text-xs text-muted-foreground">{t("none")}</p>
       ) : (
-        <ul className="flex flex-col divide-y">
+        <ul data-flow="dr-leave-list" className="flex flex-col divide-y">
           {upcoming.map((l) => {
             const cover = coverOf(l.cover, l.coverName)
             const sub = [t(`type.${l.type}`), cover ? t("cover", { name: cover }) : l.place ? b(l.place) : ""].filter(Boolean).join(" · ")

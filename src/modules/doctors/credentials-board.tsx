@@ -83,7 +83,7 @@ export function CredentialsBoard() {
   return (
     <DoctorsFrame
       actions={
-        <Button variant="outline" onClick={exportList}>
+        <Button data-flow="dr-board-export" variant="outline" onClick={exportList}>
           <Icon name="export" size={24} />
           {t("export")}
         </Button>
@@ -112,7 +112,7 @@ export function CredentialsBoard() {
         className="gap-4 p-4 md:p-5"
         action={
           due.length > 0 && (
-            <Button variant="outline" size="sm" className="shrink-0" onClick={remindAll}>
+            <Button data-flow="dr-remind-all" variant="outline" size="sm" className="shrink-0" onClick={remindAll}>
               <Icon name="sms" size={16} />
               {t("remindAll")}
             </Button>
@@ -123,7 +123,7 @@ export function CredentialsBoard() {
           <EmptyState icon="shield-tick" title={t("empty", { n: RENEWAL_WINDOW })} className="py-10" />
         ) : (
           <>
-            <div className="hidden overflow-hidden rounded-lg border @4xl/widget:block">
+            <div data-flow="dr-board" className="hidden overflow-hidden rounded-lg border @4xl/widget:block">
               <table className="w-full table-fixed text-sm">
                 <thead className="bg-muted text-xs text-muted-foreground">
                   <tr className="h-10">
@@ -150,7 +150,7 @@ export function CredentialsBoard() {
                       <td className="pe-4">
                         {credStatus(r.c) !== "valid" && (
                           <div className="flex items-center justify-end gap-2">
-                            <Button variant="outline" size="sm" onClick={remind}>
+                            <Button data-flow="dr-remind" variant="outline" size="sm" onClick={remind}>
                               <Icon name="sms" size={16} />
                               {t("remind")}
                             </Button>
@@ -163,7 +163,7 @@ export function CredentialsBoard() {
                 </tbody>
               </table>
             </div>
-            <ul className="flex flex-col divide-y @4xl/widget:hidden">
+            <ul data-flow="dr-board" className="flex flex-col divide-y @4xl/widget:hidden">
               {rows.map((r) => (
                 <li key={r.d.key + r.c.type} className="flex flex-col gap-2 py-3">
                   <div className="flex items-start gap-2.5">
@@ -179,7 +179,16 @@ export function CredentialsBoard() {
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <StatusBadge tone={toneOf(r.c)}>{status(r.c)}</StatusBadge>
-                    {credStatus(r.c) !== "valid" && renewBtn(r)}
+                    {/* Phones had no Remind on a row (v17.1): the same Remind as the wide table, beside Renew. */}
+                    {credStatus(r.c) !== "valid" && (
+                      <div className="flex items-center gap-2">
+                        <Button data-flow="dr-remind" variant="outline" size="sm" onClick={remind}>
+                          <Icon name="sms" size={16} />
+                          {t("remind")}
+                        </Button>
+                        {renewBtn(r)}
+                      </div>
+                    )}
                   </div>
                 </li>
               ))}

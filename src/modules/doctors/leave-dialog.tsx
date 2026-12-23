@@ -18,6 +18,17 @@ import { addLeave, useDoctors } from "./store"
 import { ltr, useDoctorText } from "./text"
 
 const TYPES: LeaveType[] = ["annual", "sick", "conference", "training", "dayOff"]
+/**
+ * v17.1 · Enter in a typed date commits it (useTypedDate); this also closes the calendar the click on the empty field
+ * opened, so it doesn't stay over Type and the cover choices on phones. Only while a popover is open: Escape with none
+ * would close the dialog. (Belongs in the shared DatePicker; kept here until it moves there.)
+ */
+const closeCalendarOnEnter = (e: React.KeyboardEvent<HTMLDivElement>) => {
+  if (e.key !== "Enter" || !(e.target instanceof HTMLInputElement)) return
+  window.setTimeout(() => {
+    if (document.querySelector("[data-radix-popper-content-wrapper]")) document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+  }, 0)
+}
 const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
 /**
@@ -125,14 +136,14 @@ export function RequestLeaveDialog({ doctorKey, onOpenChange }: { doctorKey?: st
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label={t("from")} required error={fromErr}>
           {(p) => (
-            <div data-flow="dr-l-from">
+            <div data-flow="dr-l-from" onKeyDown={closeCalendarOnEnter}>
               <DatePicker {...p} value={from} onChange={setFrom} placeholder="dd/mm/yyyy" />
             </div>
           )}
         </Field>
         <Field label={t("until")} required error={toErr}>
           {(p) => (
-            <div data-flow="dr-l-until">
+            <div data-flow="dr-l-until" onKeyDown={closeCalendarOnEnter}>
               <DatePicker {...p} value={to} onChange={setTo} placeholder="dd/mm/yyyy" />
             </div>
           )}

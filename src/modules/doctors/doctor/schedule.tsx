@@ -99,7 +99,7 @@ function WeekHours({ doctor: d, className }: { doctor: Doctor; className?: strin
           return (
             <li key={day} className="flex flex-col gap-2 py-3 @lg/widget:flex-row @lg/widget:items-center @lg/widget:gap-3">
               <div className="flex items-center gap-2.5 @lg/widget:w-37.5 @lg/widget:shrink-0">
-                <Switch checked={open} onCheckedChange={(v) => toggle(day, v)} aria-label={t("dayToggle", { day: label })} />
+                <Switch data-flow={`dr-day-${day}`} checked={open} onCheckedChange={(v) => toggle(day, v)} aria-label={t("dayToggle", { day: label })} />
                 <span className={cn("flex-1 text-sm font-medium", !open && "text-muted-foreground")}>{label}</span>
                 <span className="@lg/widget:hidden">{booked}</span>
               </div>
@@ -157,11 +157,11 @@ function BookingSettings({ doctor: d, className }: { doctor: Doctor; className?:
   const teleDays = WEEKDAYS.filter((w) => d.week[w].some((s) => s.telehealth))
   const sun = (w: Weekday) => `2026-11-${String(15 + WEEKDAYS.indexOf(w)).padStart(2, "0")}`
   const teleLabel = teleDays.map((w) => dates.weekdayShort(sun(w))).join(locale === "ar" ? " و" : " and ")
-  const select = (label: string, value: string, set: (v: string) => void, items: { value: string; label: string }[]) => (
+  const select = (label: string, value: string, set: (v: string) => void, items: { value: string; label: string }[], flow: string) => (
     <Field label={label}>
       {(p) => (
         <Select value={value} onValueChange={set}>
-          <SelectTrigger {...p} className="w-full">
+          <SelectTrigger {...p} data-flow={flow} className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -181,10 +181,12 @@ function BookingSettings({ doctor: d, className }: { doctor: Doctor; className?:
         {select(t("visit"), bk.visitMin === null ? "clinic" : String(bk.visitMin), (v) => set({ visitMin: v === "clinic" ? null : Number(v) }), [
           { value: "clinic", label: t("clinicRule", { n: rule }) },
           ...VISIT.map((n) => ({ value: String(n), label: t("minutes", { n }) })),
-        ])}
-        {select(t("max"), String(bk.maxPerDay), (v) => set({ maxPerDay: Number(v) }), (MAX.includes(bk.maxPerDay) ? MAX : [...MAX, bk.maxPerDay].sort((a, z) => a - z)).map((n) => ({ value: String(n), label: t("patients", { n }) })))}
+        ], "dr-b-visit")}
+        {select(t("max"), String(bk.maxPerDay), (v) => set({ maxPerDay: Number(v) }), (MAX.includes(bk.maxPerDay) ? MAX : [...MAX, bk.maxPerDay].sort((a, z) => a - z)).map((n) => ({ value: String(n), label: t("patients", { n }) })), "dr-b-max")}
       </div>
-      <SwitchCard label={t("online")} hint={t("onlineText")} checked={bk.online} onCheckedChange={(v) => set({ online: v })} />
+      <div data-flow="dr-b-online">
+        <SwitchCard label={t("online")} hint={t("onlineText")} checked={bk.online} onCheckedChange={(v) => set({ online: v })} />
+      </div>
       {isNabdiEnabled() && (
         <SwitchCard
           label={t("nabdi")}
@@ -197,7 +199,9 @@ function BookingSettings({ doctor: d, className }: { doctor: Doctor; className?:
           }}
         />
       )}
-      <SwitchCard label={t(d.female ? "acceptsNewF" : "acceptsNew")} checked={bk.acceptsNew} onCheckedChange={(v) => set({ acceptsNew: v })} />
+      <div data-flow="dr-b-new">
+        <SwitchCard label={t(d.female ? "acceptsNewF" : "acceptsNew")} checked={bk.acceptsNew} onCheckedChange={(v) => set({ acceptsNew: v })} />
+      </div>
       <SwitchCard
         label={t("telehealth")}
         hint={teleDays.length ? t("teleText", { days: teleLabel }) : t("teleNone")}

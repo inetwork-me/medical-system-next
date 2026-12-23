@@ -114,7 +114,7 @@ export function RenewDialog({ doctorKey, type, onOpenChange }: { doctorKey: stri
                 setIssuer(c ? c.issuer.en : ISSUERS[DEFAULT_ISSUER[k]].en)
               }}
             >
-              <SelectTrigger {...p} className="w-full">
+              <SelectTrigger {...p} data-flow="dr-r-type" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

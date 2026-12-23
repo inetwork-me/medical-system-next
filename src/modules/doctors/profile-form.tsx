@@ -193,7 +193,7 @@ export function DoctorProfileForm({
     <Field label={label} required={opts.required} error={errors[k]}>
       {(p) => (
         <Select value={(form[k] as string) || undefined} onValueChange={(v) => set(k, v as never)}>
-          <SelectTrigger {...p} className="w-full">
+          <SelectTrigger {...p} data-flow={`dr-f-${k}`} className="w-full">
             <SelectValue placeholder={opts.ph ?? t("choose")} />
           </SelectTrigger>
           <SelectContent>
@@ -209,7 +209,7 @@ export function DoctorProfileForm({
   )
   const text = (k: "nameEn" | "nameAr" | "scfhs" | "years" | "mobile" | "email" | "ext", label: string, opts: { required?: boolean; ph?: string; dir?: "ltr" | "rtl"; inputMode?: "numeric" | "tel" | "email" } = {}) => (
     <Field label={label} required={opts.required} error={errors[k]}>
-      <Input value={form[k]} onChange={(e) => set(k, e.target.value)} placeholder={opts.ph} dir={opts.dir} inputMode={opts.inputMode} />
+      <Input data-flow={`dr-f-${k}`} value={form[k]} onChange={(e) => set(k, e.target.value)} placeholder={opts.ph} dir={opts.dir} inputMode={opts.inputMode} />
     </Field>
   )
   const section = (title: string, desc: string, children: React.ReactNode, extra?: React.ReactNode) => (
@@ -241,17 +241,19 @@ export function DoctorProfileForm({
           {select("gender", t("gender"), [{ value: "male", label: t("male") }, { value: "female", label: t("female") }], { required: true })}
           <Field label={t("birthDate")} required error={errors.birthDate} helper={form.birthDate ? tb("age", { age: ageOn(ymdOf(form.birthDate), DOCTORS_TODAY) }) : tb("idCard")}>
             {(p) => (
-              <BirthDateField
-                {...p}
-                personType="staff"
-                today={DOCTORS_TODAY}
-                value={{ birthDate: form.birthDate, birthHijri: form.birthHijri, birthEstimated: false }}
-                onChange={(v) => {
-                  set("birthDate", v.birthDate)
-                  set("birthHijri", v.birthHijri)
-                }}
-                placeholder={t("birthPh")}
-              />
+              <div data-flow="dr-f-birthDate">
+                <BirthDateField
+                  {...p}
+                  personType="staff"
+                  today={DOCTORS_TODAY}
+                  value={{ birthDate: form.birthDate, birthHijri: form.birthHijri, birthEstimated: false }}
+                  onChange={(v) => {
+                    set("birthDate", v.birthDate)
+                    set("birthHijri", v.birthHijri)
+                  }}
+                  placeholder={t("birthPh")}
+                />
+              </div>
             )}
           </Field>
           {select("nationality", t("nationality"), OPTIONS.nationality.map((o) => ({ value: o.value, label: b(o.label) })))}
@@ -303,7 +305,9 @@ export function DoctorProfileForm({
           {select("room", t("room"), rooms.map((r) => ({ value: r, label: t("roomValue", { n: r }) })), { ph: t("roomPh") })}
         </>,
         <>
-          <SwitchCard label={t("online")} hint={t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
+          <div data-flow="dr-f-online">
+            <SwitchCard label={t("online")} hint={t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
+          </div>
           {isNabdiEnabled() && (
             <SwitchCard
               label={t("nabdi")}

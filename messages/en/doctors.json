@@ -693,99 +693,103 @@
     "savedText": "From {date} · {h} h a week"
   },
   "flows": {
-    "leaveCover": {
-      "title": "Cover a doctor's leave",
-      "summary": "Add a doctor's leave, move their bookings to a cover doctor, then approve it.",
-      "role": "Admin",
-      "done": "The leave is approved: the doctor's slots close on those days, annual days come off their balance, and the bookings go to the cover doctor (any that don't fit go to the waiting list).",
+    "add": {
+      "title": "Add a new doctor",
+      "summary": "Create the doctor's profile: names, specialty, SCFHS number and main clinic. They can be booked once the checklist is done.",
+      "role": "HR · Admin",
+      "done": "The doctor is added and has their own page. They stay off the booking screens until the checklist is done: set their weekly hours next.",
       "steps": {
-        "add": {
-          "title": "Add leave",
-          "text": "Press Add leave."
+        "open": {
+          "title": "Add doctor",
+          "text": "Press Add doctor."
         },
-        "doctor": {
-          "title": "Doctor",
-          "text": "Pick the doctor going on leave, or press Next."
+        "checklist": {
+          "title": "Before they can be booked",
+          "text": "This list ticks itself as you fill the form. Patients can't book the doctor until all 5 are done. Press Next."
         },
-        "type": {
-          "title": "Type",
-          "text": "Annual leave is picked. Change it for sick leave, a conference, training or a day off, or press Next."
+        "nameEn": {
+          "title": "Name in English",
+          "text": "Type the full name in English, without \"Dr.\"."
         },
-        "from": {
-          "title": "From",
-          "text": "Type the first day as dd/mm/yyyy, or pick it in the calendar."
+        "nameAr": {
+          "title": "Name in Arabic",
+          "text": "Type the full name in Arabic."
         },
-        "until": {
-          "title": "Until",
-          "text": "Type the last day. A note shows the booked visits in those dates and the balance left."
+        "gender": {
+          "title": "Gender",
+          "text": "Pick Male or Female."
         },
-        "cover": {
-          "title": "Who covers",
-          "text": "Move to a cover doctor is picked, with the colleague who covers most. Pick another doctor, spread the bookings or cancel them, then press Next."
+        "birth": {
+          "title": "Date of birth",
+          "text": "Type the date of birth as on the ID card, or pick it in the calendar."
         },
-        "send": {
-          "title": "Send the request",
-          "text": "Press Send request. It goes to the medical director."
+        "specialty": {
+          "title": "Specialty",
+          "text": "Pick the specialty."
         },
-        "request": {
-          "title": "Waiting for approval",
-          "text": "Here's the request, with the cover and the bookings to move."
+        "grade": {
+          "title": "Grade",
+          "text": "Pick Consultant, Specialist or Resident."
         },
-        "review": {
-          "title": "Review",
-          "text": "Press Review on it."
+        "scfhs": {
+          "title": "SCFHS number",
+          "text": "Type the SCFHS registration number as XX-00-0000000. We check it with SCFHS before the doctor can be booked."
         },
-        "facts": {
-          "title": "Check it",
-          "text": "Doctor, dates, the balance after and whether the cover is free. Add a note to the doctor if you like, then press Next."
+        "clinic": {
+          "title": "Main clinic",
+          "text": "Pick the clinic the doctor works in."
         },
-        "approve": {
-          "title": "Approve",
-          "text": "Press Approve."
+        "room": {
+          "title": "Room",
+          "text": "Pick the doctor's room in that clinic."
         },
-        "away": {
-          "title": "Who's away",
-          "text": "The leave now shows in Who's away this week."
+        "create": {
+          "title": "Create doctor",
+          "text": "Press Create doctor. If a field is missing, it's marked in red."
+        },
+        "setup": {
+          "title": "What's left",
+          "text": "The doctor's page opens with the checklist on top. Each open step links to the tab that finishes it, like Weekly hours on Schedule."
         }
       }
     },
-    "renew": {
-      "title": "Renew a credential (SCFHS)",
-      "summary": "Update a doctor's SCFHS registration before it runs out, with the new number, end date and scan.",
-      "role": "HR · Admin",
-      "done": "The registration is renewed with its new end date: it left the renewals list, the counts updated and the reminders stop.",
+    "find": {
+      "title": "Find a doctor",
+      "summary": "Search the roster by name or specialty, narrow it by status, and open the doctor's page.",
+      "role": "Reception · Admin",
+      "done": "The doctor's page is open: status, room, today's patients, the clinics they work in, credentials and leave, all in one place.",
       "steps": {
-        "tiles": {
-          "title": "What's due",
-          "text": "These tiles count credentials that expired, run out soon or are missing. Press Next."
+        "search": {
+          "title": "Search",
+          "text": "Type a doctor's name or a specialty, e.g. Zaki or Pediatrics."
         },
-        "renew": {
-          "title": "Renew",
-          "text": "Press Renew on the SCFHS registration."
+        "chips": {
+          "title": "Status",
+          "text": "These chips show only who's In clinic, Later today or Away, with a count on each. Press Next."
         },
-        "number": {
-          "title": "Certificate number",
-          "text": "Type the new number, or press Next if it didn't change."
+        "open": {
+          "title": "Open the doctor",
+          "text": "Press the doctor's name."
         },
-        "expiry": {
-          "title": "New expiry date",
-          "text": "It's set two years ahead. Change it to the date on the new certificate, then press Next."
+        "header": {
+          "title": "The doctor's page",
+          "text": "Name, status and room, title, SCFHS number and extension, with the key facts beside them. The tabs below hold the rest."
+        }
+      }
+    },
+    "exportList": {
+      "title": "Export the doctors list",
+      "summary": "Download the doctors you filtered as an Excel sheet: clinic, room, status, today's bookings and rating.",
+      "role": "Admin",
+      "done": "The Excel file is in your downloads, with the doctors in the current filter.",
+      "steps": {
+        "chip": {
+          "title": "Filter first",
+          "text": "Press In clinic to export only the doctors in today. The export follows the search and chips."
         },
-        "issuer": {
-          "title": "Issued by",
-          "text": "The Saudi Commission for Health Specialties is picked. Press Next."
-        },
-        "file": {
-          "title": "Scan",
-          "text": "Drop the new certificate here (PDF or photo), then press Next."
-        },
-        "save": {
-          "title": "Save",
-          "text": "Press Save."
-        },
-        "result": {
-          "title": "Counts updated",
-          "text": "The counts went down, and the registration left the renewals list."
+        "export": {
+          "title": "Export",
+          "text": "Press Export."
         }
       }
     },
@@ -834,6 +838,446 @@
         "result": {
           "title": "Weekly hours",
           "text": "The week now shows the new hours."
+        }
+      }
+    },
+    "bookVisit": {
+      "title": "Book a visit with a doctor",
+      "summary": "From the doctor's page, check today's load and open a new appointment with the doctor already picked.",
+      "role": "Reception",
+      "done": "New appointment opened in Appointments with the doctor already picked. Pick the patient and a free time to finish.",
+      "steps": {
+        "today": {
+          "title": "Today's patients",
+          "text": "Who's done, in the room and waiting, and the next free time. Press Next."
+        },
+        "book": {
+          "title": "Book visit",
+          "text": "Press Book visit. It's hidden when a required credential expired or the doctor isn't set up yet."
+        }
+      }
+    },
+    "editProfile": {
+      "title": "Update a doctor's details",
+      "summary": "Change the doctor's room, extension or online booking in Settings and save.",
+      "role": "HR · Admin",
+      "done": "The changes are saved, and patients see the update right away when they book.",
+      "steps": {
+        "tab": {
+          "title": "Settings",
+          "text": "Open the Settings tab."
+        },
+        "room": {
+          "title": "Room",
+          "text": "Pick another room, or press Next to keep this one."
+        },
+        "ext": {
+          "title": "Extension",
+          "text": "Type the 4-digit extension."
+        },
+        "online": {
+          "title": "Online booking",
+          "text": "Show in online booking puts the doctor in the app, the website and WhatsApp. Switch it if needed, then press Next."
+        },
+        "save": {
+          "title": "Save changes",
+          "text": "Press Save changes."
+        }
+      }
+    },
+    "assignClinic": {
+      "title": "Assign a doctor to another clinic",
+      "summary": "Add a weekly shift in a second clinic, on hours that don't clash with the doctor's own.",
+      "role": "Admin",
+      "done": "The doctor is added to the clinic: the new shift shows in Works in, and patients can book it from next week.",
+      "steps": {
+        "open": {
+          "title": "Assign",
+          "text": "Press Assign on Works in."
+        },
+        "clinic": {
+          "title": "Clinic",
+          "text": "Pick the clinic, or press Next."
+        },
+        "role": {
+          "title": "Role",
+          "text": "Visiting, clinic doctor or cover. Press Next."
+        },
+        "day": {
+          "title": "Day and hours",
+          "text": "The lightest workday and the first free hours are picked. Change them if needed, then press Next."
+        },
+        "note": {
+          "title": "Free or clashing",
+          "text": "This note says whether those hours are free in the main clinic. Clashing hours can't be assigned. Press Next."
+        },
+        "confirm": {
+          "title": "Assign",
+          "text": "Press Assign."
+        },
+        "result": {
+          "title": "Works in",
+          "text": "The new clinic shows here, with the day, hours, room and the date it starts."
+        }
+      }
+    },
+    "requestLeave": {
+      "title": "Request leave for a doctor",
+      "summary": "From the doctor's page, send a leave request with the dates and who takes their bookings.",
+      "role": "Doctor · Admin",
+      "done": "The request is sent to the medical director and shows as Pending on the Leave card. Nothing moves until it's approved.",
+      "steps": {
+        "open": {
+          "title": "Request",
+          "text": "Press Request on the Leave card."
+        },
+        "type": {
+          "title": "Type",
+          "text": "Annual leave is picked. Change it to sick leave, a conference, training or a day off, or press Next."
+        },
+        "from": {
+          "title": "From",
+          "text": "Type the first day, or pick it in the calendar."
+        },
+        "until": {
+          "title": "Until",
+          "text": "Type the last day. A note shows the booked visits in those dates and the balance left."
+        },
+        "cover": {
+          "title": "Who covers",
+          "text": "Move to a cover doctor is picked, with the colleague who covers most. Tap the choice you want: Move to a cover doctor, Spread across available doctors or Cancel bookings and text patients."
+        },
+        "send": {
+          "title": "Send the request",
+          "text": "Press Send request."
+        },
+        "result": {
+          "title": "Leave card",
+          "text": "The request shows here as Pending until the medical director approves it."
+        }
+      }
+    },
+    "bookingSettings": {
+      "title": "Change a doctor's booking settings",
+      "summary": "Set the visit length and daily limit for one doctor, and whether they take online bookings and new patients.",
+      "role": "Admin",
+      "done": "The booking settings apply at once: Appointments offers slots of the new length, up to the new daily limit.",
+      "steps": {
+        "visit": {
+          "title": "Visit length",
+          "text": "Pick how long a visit takes. The clinic rule is used unless you change it."
+        },
+        "max": {
+          "title": "Max per day",
+          "text": "Pick the most patients a day."
+        },
+        "online": {
+          "title": "Online booking",
+          "text": "Switch it off to take bookings at reception only. Press Next."
+        },
+        "acceptsNew": {
+          "title": "New patients",
+          "text": "Switch off Accept new patients to keep the doctor for follow-ups. Press Next."
+        }
+      }
+    },
+    "dayOff": {
+      "title": "Make a weekday a day off",
+      "summary": "Switch a day off in Weekly hours, so patients can't book that day.",
+      "role": "Admin",
+      "done": "Thursday is a day off now: no new bookings that day. Switch it back on to reopen it with the same hours.",
+      "steps": {
+        "day": {
+          "title": "Thursday",
+          "text": "Switch off Thursday."
+        },
+        "result": {
+          "title": "Weekly hours",
+          "text": "Thursday shows Day off, and the week total went down."
+        }
+      }
+    },
+    "patients": {
+      "title": "Check a doctor's follow-ups",
+      "summary": "See the doctor's patients whose follow-up is due, and export the list.",
+      "role": "Doctor · Reception",
+      "done": "The list of follow-ups due is in your downloads. Use Book follow-up in a patient's ⋯ menu to book them.",
+      "steps": {
+        "tab": {
+          "title": "Patients",
+          "text": "Open the Patients tab."
+        },
+        "filter": {
+          "title": "Follow-up due",
+          "text": "Press Follow-up due."
+        },
+        "list": {
+          "title": "Who's due",
+          "text": "Next visit says Overdue when the follow-up date passed. A name opens the patient's file. Press Next."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export to download this list."
+        }
+      }
+    },
+    "performance": {
+      "title": "Review a doctor's performance",
+      "summary": "Visits per month, patient reviews, and the doctor against the clinic average.",
+      "role": "Admin",
+      "done": "You've seen the doctor's visits, reviews and how they compare with the clinic. Doctors › Reports ranks every doctor.",
+      "steps": {
+        "tab": {
+          "title": "Performance",
+          "text": "Open the Performance tab."
+        },
+        "visits": {
+          "title": "Visits per month",
+          "text": "The last 6 months, with this month highlighted. Press Next."
+        },
+        "reviews": {
+          "title": "Patient reviews",
+          "text": "The latest reviews and their stars. Press Next."
+        },
+        "compare": {
+          "title": "Compared with the clinic",
+          "text": "Each measure against the clinic's average: green is better, amber is worse."
+        }
+      }
+    },
+    "addCredential": {
+      "title": "Add a credential to a doctor",
+      "summary": "Add a certificate the doctor doesn't have on file yet, such as ACLS, with its number, end date and scan.",
+      "role": "HR · Admin",
+      "done": "The credential is on the doctor's file with its end date. We remind the doctor 60, 30 and 7 days before it runs out.",
+      "steps": {
+        "open": {
+          "title": "Add",
+          "text": "Press Add on Licences & certificates."
+        },
+        "type": {
+          "title": "Credential",
+          "text": "Pick the credential, e.g. Advanced Cardiac Life Support (ACLS)."
+        },
+        "number": {
+          "title": "Certificate number",
+          "text": "Type the number on the certificate."
+        },
+        "expiry": {
+          "title": "New expiry date",
+          "text": "Type the end date on the certificate, or pick it in the calendar."
+        },
+        "issuer": {
+          "title": "Issued by",
+          "text": "Pick who issued it, or press Next."
+        },
+        "file": {
+          "title": "Scan",
+          "text": "Drop the certificate here (PDF or photo), then press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save."
+        },
+        "list": {
+          "title": "On file",
+          "text": "The credential is in the list now, with its number, end date and status."
+        }
+      }
+    },
+    "deactivate": {
+      "title": "Deactivate a doctor",
+      "summary": "Set a doctor's last working day and move or cancel their bookings after it.",
+      "role": "HR · Admin",
+      "done": "The doctor is deactivated from the last working day: no slots after it, the bookings went to the doctor you picked (or the waiting list), and patients were told.",
+      "steps": {
+        "open": {
+          "title": "Deactivate doctor",
+          "text": "Press Deactivate doctor at the bottom of Settings."
+        },
+        "lastDay": {
+          "title": "Last working day",
+          "text": "It's set to the end of next month. Change it if needed, then press Next."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "Contract ended is picked. Pick another reason, or press Next."
+        },
+        "move": {
+          "title": "Their bookings",
+          "text": "Move to another doctor is picked, with the colleague who covers most. You can pick Spread across available doctors or Cancel bookings and text patients instead. Press Next."
+        },
+        "keep": {
+          "title": "Read-only access",
+          "text": "Keep 30 days of read-only access so the doctor can sign open notes. Press Next."
+        },
+        "confirm": {
+          "title": "Deactivate",
+          "text": "Press Deactivate."
+        },
+        "result": {
+          "title": "Deactivated",
+          "text": "The card shows the last working day, and the button is off."
+        }
+      }
+    },
+    "renew": {
+      "title": "Renew a credential (SCFHS)",
+      "summary": "Update a doctor's SCFHS registration before it runs out, with the new number, end date and scan.",
+      "role": "HR · Admin",
+      "done": "The registration is renewed with its new end date: it left the renewals list, the counts updated and the reminders stop.",
+      "steps": {
+        "tiles": {
+          "title": "What's due",
+          "text": "These tiles count credentials that expired, run out soon or are missing. Press Next."
+        },
+        "renew": {
+          "title": "Renew",
+          "text": "Press Renew on the SCFHS registration."
+        },
+        "number": {
+          "title": "Certificate number",
+          "text": "Type the new number, or press Next if it didn't change."
+        },
+        "expiry": {
+          "title": "New expiry date",
+          "text": "It's set two years ahead. Change it to the date on the new certificate, then press Next."
+        },
+        "issuer": {
+          "title": "Issued by",
+          "text": "The Saudi Commission for Health Specialties is picked. Press Next."
+        },
+        "file": {
+          "title": "Scan",
+          "text": "Drop the new certificate here (PDF or photo), then press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save."
+        },
+        "result": {
+          "title": "Counts updated",
+          "text": "The counts went down, and the registration left the renewals list."
+        }
+      }
+    },
+    "remind": {
+      "title": "Remind doctors about renewals",
+      "summary": "Send reminders for credentials that expired or run out soon, and export the list for HR.",
+      "role": "HR · Admin",
+      "done": "The doctors got the reminders by SMS and email, and the renewals list is in your downloads.",
+      "steps": {
+        "board": {
+          "title": "Renewals due",
+          "text": "Everything that runs out in the next 120 days, sorted by expiry. Press Next."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export to download the list."
+        },
+        "remind": {
+          "title": "Remind one",
+          "text": "Press Remind on the first row."
+        },
+        "all": {
+          "title": "Remind all",
+          "text": "Press Remind all to text everyone with something due."
+        }
+      }
+    },
+    "leaveCover": {
+      "title": "Cover a doctor's leave",
+      "summary": "Add a doctor's leave, move their bookings to a cover doctor, then approve it.",
+      "role": "Admin",
+      "done": "The leave is approved: the doctor's slots close on those days, annual days come off their balance, and the bookings go to the cover doctor (any that don't fit go to the waiting list).",
+      "steps": {
+        "add": {
+          "title": "Add leave",
+          "text": "Press Add leave."
+        },
+        "doctor": {
+          "title": "Doctor",
+          "text": "Pick the doctor going on leave, or press Next."
+        },
+        "type": {
+          "title": "Type",
+          "text": "Annual leave is picked. Change it for sick leave, a conference, training or a day off, or press Next."
+        },
+        "from": {
+          "title": "From",
+          "text": "Type the first day as dd/mm/yyyy, or pick it in the calendar."
+        },
+        "until": {
+          "title": "Until",
+          "text": "Type the last day. A note shows the booked visits in those dates and the balance left."
+        },
+        "cover": {
+          "title": "Who covers",
+          "text": "Move to a cover doctor is picked, with the colleague who covers most. Tap the choice you want: Move to a cover doctor, Spread across available doctors or Cancel bookings and text patients."
+        },
+        "send": {
+          "title": "Send the request",
+          "text": "Press Send request. It goes to the medical director."
+        },
+        "request": {
+          "title": "Waiting for approval",
+          "text": "Here's the request, with the cover and the bookings to move."
+        },
+        "review": {
+          "title": "Review",
+          "text": "Press Review on it."
+        },
+        "facts": {
+          "title": "Check it",
+          "text": "Doctor, dates, the balance after and whether the cover is free. Add a note to the doctor if you like, then press Next."
+        },
+        "approve": {
+          "title": "Approve",
+          "text": "Press Approve."
+        },
+        "away": {
+          "title": "Who's away",
+          "text": "The leave now shows in Who's away this week."
+        }
+      }
+    },
+    "declineLeave": {
+      "title": "Decline a leave request",
+      "summary": "Turn down a leave request that's waiting for approval. The doctor is told.",
+      "role": "Admin",
+      "done": "The request is declined and the doctor gets a notification. Their bookings stay as they were. Press Undo in the message if it was a mistake.",
+      "steps": {
+        "request": {
+          "title": "Waiting for approval",
+          "text": "Each request shows the dates, the cover and the bookings to move. Press Next."
+        },
+        "decline": {
+          "title": "Decline",
+          "text": "Press Decline."
+        }
+      }
+    },
+    "report": {
+      "title": "Compare doctors",
+      "summary": "Visits by doctor this month and the full comparison: utilisation, consult time, no-shows, rating and revenue.",
+      "role": "Admin",
+      "done": "The doctors report is in your downloads, with every active doctor ranked by visits.",
+      "steps": {
+        "chart": {
+          "title": "Visits by doctor",
+          "text": "Month to date, the busiest first. Press Next."
+        },
+        "compare": {
+          "title": "Doctor comparison",
+          "text": "Utilisation under 60% shows in amber. Press Next."
+        },
+        "more": {
+          "title": "Show more",
+          "text": "The first 9 show. Press Show … more doctors at the bottom to see every doctor."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export to download the whole table."
         }
       }
     }

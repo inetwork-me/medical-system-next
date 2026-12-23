@@ -1,0 +1,14 @@
+{
+  "appointments.book.search": "Sara",
+  "appointments.book.clinic": {
+    "skip": true
+  },
+  "appointments.homeVisit.search": "Fahad",
+  "appointments.homeVisit.clinic": {
+    "skip": true
+  },
+  "appointments.rebook.search": "Sara",
+  "appointments.homeVisit.address": {
+    "skip": true
+  }
+}

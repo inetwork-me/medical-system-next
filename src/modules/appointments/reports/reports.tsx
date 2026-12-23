@@ -75,7 +75,7 @@ export function AppointmentsReportsIndex() {
             <div className="flex items-center gap-2">
               <span className="flex-1 text-xs text-muted-foreground">{t("meta")}</span>
               <Button variant="outline" size="sm" asChild>
-                <Link href={`/appointments/reports/${r.key}`}>
+                <Link data-flow={`ap-rp-open-${r.key}`} href={`/appointments/reports/${r.key}`}>
                   {t("open")}
                   <Icon name="arrow-right-1" size={16} />
                 </Link>
@@ -151,36 +151,39 @@ function ReportShell({ report, csv, children }: { report: ReportKey; csv: (c: Ct
               <Icon name="printer" size={20} />
               {t("print")}
             </Button>
-            <Button onClick={exportCsv}>
+            <Button data-flow="ap-rp-export" onClick={exportCsv}>
               <Icon name="export" size={20} />
               {t("export")}
             </Button>
           </>
         }
       />
-      <ReportFilters
-        selects={[
-          {
-            label: t("filter.period"),
-            value: f.period,
-            onChange: (v) => setF((s) => ({ ...s, period: v as Filters["period"] })),
-            options: PERIODS.map((x) => ({ value: x.key, label: dates.dayRange(x.from, x.to) })),
-            width: "md:w-40.5",
-          },
-          {
-            label: t("filter.clinic"),
-            value: f.clinic,
-            onChange: (v) => setF((s) => ({ ...s, clinic: v as Filters["clinic"], doctor: "all" })),
-            options: [{ value: "all", label: t("filter.allClinics") }, ...liveClinics.map((c) => ({ value: c.key, label: bi(c.name, locale) }))],
-          },
-          {
-            label: t("filter.doctor"),
-            value: f.doctor,
-            onChange: (v) => setF((s) => ({ ...s, doctor: v })),
-            options: [{ value: "all", label: t("filter.allDoctors") }, ...clinicDoctors.map((d) => ({ value: d.key, label: bi(d.name, locale) }))],
-          },
-        ]}
-      />
+      {/* ReportFilters drops unknown props: the hook sits on a wrapper (the period select is its first field). */}
+      <div data-flow="ap-rp-filters">
+        <ReportFilters
+          selects={[
+            {
+              label: t("filter.period"),
+              value: f.period,
+              onChange: (v) => setF((s) => ({ ...s, period: v as Filters["period"] })),
+              options: PERIODS.map((x) => ({ value: x.key, label: dates.dayRange(x.from, x.to) })),
+              width: "md:w-40.5",
+            },
+            {
+              label: t("filter.clinic"),
+              value: f.clinic,
+              onChange: (v) => setF((s) => ({ ...s, clinic: v as Filters["clinic"], doctor: "all" })),
+              options: [{ value: "all", label: t("filter.allClinics") }, ...liveClinics.map((c) => ({ value: c.key, label: bi(c.name, locale) }))],
+            },
+            {
+              label: t("filter.doctor"),
+              value: f.doctor,
+              onChange: (v) => setF((s) => ({ ...s, doctor: v })),
+              options: [{ value: "all", label: t("filter.allDoctors") }, ...clinicDoctors.map((d) => ({ value: d.key, label: bi(d.name, locale) }))],
+            },
+          ]}
+        />
+      </div>
       <FilterCtx.Provider value={ctx}>{children}</FilterCtx.Provider>
     </PageContainer>
   )
@@ -392,7 +395,7 @@ function NoShowsBody() {
       head: <span className="sr-only">{t("noShows.warn")}</span>,
       width: "9rem",
       cell: (r) => (
-        <Button variant="outline" size="sm" onClick={() => warn(bi(r.name, locale))}>
+        <Button data-flow="ap-rp-warn" variant="outline" size="sm" onClick={() => warn(bi(r.name, locale))}>
           <Icon name="sms" size={20} />
           {t("noShows.warn")}
         </Button>
@@ -434,6 +437,10 @@ function NoShowsBody() {
                 <span className={cn("text-sm font-medium tabular-nums", r.count >= 3 && "text-destructive")}>{r.count}</span>
                 {status(r.count)}
               </div>
+              {/* Phones had no way to warn a patient (the table's button is wide-screen only). */}
+              <Button data-flow="ap-rp-warn" variant="outline" size="icon-sm" className="size-10" aria-label={`${t("noShows.warn")} · ${bi(r.name, locale)}`} onClick={() => warn(bi(r.name, locale))}>
+                <Icon name="sms" size={20} />
+              </Button>
             </div>
           )}
         />

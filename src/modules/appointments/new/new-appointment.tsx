@@ -621,36 +621,46 @@ export function MonthPicker({ date, onPick }: { date: string; onPick: (d: string
           <Icon name="arrow-right-1" size={20} />
         </Button>
       </div>
-      <div data-flow="ap-month" role="grid" className="grid grid-cols-7 gap-1 text-center text-xs">
-        {weekdays.map((w, i) => (
-          <span key={i} role="columnheader" className="pb-1 text-muted-foreground">
-            {w}
-          </span>
-        ))}
-        {cells.map((d) => {
-          const out = !d.startsWith(month)
-          const off = d < TODAY || isClosed(d)
-          return (
-            <button
-              key={d}
-              type="button"
-              role="gridcell"
-              disabled={off || out}
-              aria-selected={d === date}
-              aria-current={d === TODAY ? "date" : undefined}
-              aria-label={dates.full(d)}
-              onClick={() => onPick(d)}
-              className={cn(
-                "flex h-9 items-center justify-center rounded-lg tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                d === date ? "bg-primary font-medium text-primary-foreground" : d === TODAY ? "border border-primary" : "hover:bg-muted",
-                (off || out) && d !== date && "text-muted-foreground/60 hover:bg-transparent"
-              )}
-            >
-              {Number(d.slice(8, 10))}
-            </button>
-          )
-        })}
-      </div>
+      {/* A table grid (rows of days): screen readers move by week, and the guided flows find the open days. */}
+      <table data-flow="ap-month" role="grid" className="-m-1 w-[calc(100%+0.5rem)] table-fixed border-separate border-spacing-1 text-center text-xs">
+        <thead>
+          <tr>
+            {weekdays.map((w, i) => (
+              <th key={i} scope="col" className="pb-1 font-normal text-muted-foreground">
+                {w}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: Math.ceil(cells.length / 7) }, (_, w) => (
+            <tr key={w}>
+              {cells.slice(w * 7, w * 7 + 7).map((d) => {
+                const out = !d.startsWith(month)
+                const off = d < TODAY || isClosed(d)
+                return (
+                  <td key={d} className="p-0" aria-selected={d === date} data-selected={d === date || undefined} data-outside={out || undefined} data-disabled={off || undefined}>
+                    <button
+                      type="button"
+                      disabled={off || out}
+                      aria-current={d === TODAY ? "date" : undefined}
+                      aria-label={dates.full(d)}
+                      onClick={() => onPick(d)}
+                      className={cn(
+                        "flex h-9 w-full items-center justify-center rounded-lg tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                        d === date ? "bg-primary font-medium text-primary-foreground" : d === TODAY ? "border border-primary" : "hover:bg-muted",
+                        (off || out) && d !== date && "text-muted-foreground/60 hover:bg-transparent"
+                      )}
+                    >
+                      {Number(d.slice(8, 10))}
+                    </button>
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   )
 }
@@ -692,8 +702,9 @@ export function Slots({
                 <button
                   key={s.start}
                   type="button"
-                  role="radio"
-                  aria-checked={on}
+                  // Greyed times aren't choices: only open times are radios (screen readers and the guided tours skip the rest).
+                  role={off ? undefined : "radio"}
+                  aria-checked={off ? undefined : on}
                   disabled={off}
                   title={s.held ? (heldLabel ?? t("held")) : s.past ? t("past") : undefined}
                   onClick={() => onPick(s.start)}

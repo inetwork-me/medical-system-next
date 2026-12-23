@@ -41,7 +41,7 @@ export function DoctorSchedules() {
             <h2 className="text-lg font-semibold">{t("title")}</h2>
             <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
           </div>
-          <Button variant="outline" size="sm" onClick={() => setAdding("hf")}>
+          <Button data-flow="ap-s-add" variant="outline" size="sm" onClick={() => setAdding("hf")}>
             <Icon name="calendar-add" size={24} />
             {t("addTimeOff")}
           </Button>
@@ -77,6 +77,8 @@ function DoctorRow({ doctor }: { doctor: Doctor }) {
   const pct = Math.round((used / total) * 100)
   const sunday = weekStart(TODAY)
   const leave = timeOff.filter((o) => o.doctor === doctor.id && o.to >= TODAY)
+  // The time off added last in this session (ids end in a timestamp): the guided flow shows it once it's saved.
+  const newest = timeOff.filter((o) => /-\d{10,}$/.test(o.id)).at(-1)?.id
   const tc = useTranslations("appointments.calendar")
   // Arabic design uses single-letter weekdays (ح ن ث …); English uses Sun, Mon …
   const letters = tc("weekdays").split(",")
@@ -125,7 +127,7 @@ function DoctorRow({ doctor }: { doctor: Doctor }) {
           </span>
         </div>
         {leave.map((o) => (
-          <StatusBadge key={o.id} tone="warning">
+          <StatusBadge key={o.id} tone="warning" data-flow={o.id === newest ? "ap-s-leave-new" : undefined}>
             {t("onLeave", { range: leaveRange(o.from, o.to) })}
           </StatusBadge>
         ))}
@@ -178,7 +180,7 @@ function TimeOffDialog({ open, onOpenChange, initialDoctor }: { open: boolean; o
         </Button>
       }
       primary={
-        <Button onClick={save}>
+        <Button data-flow="ap-to-save" onClick={save}>
           <Icon name="tick-circle" size={20} />
           {t("save")}
         </Button>
@@ -187,7 +189,7 @@ function TimeOffDialog({ open, onOpenChange, initialDoctor }: { open: boolean; o
       <Field label={t("doctor")} required>
         {(p) => (
           <Select value={doctor} onValueChange={(v) => setDoctor(v as DoctorId)}>
-            <SelectTrigger {...p} className="w-full">
+            <SelectTrigger {...p} data-flow="ap-to-doctor" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -201,12 +203,16 @@ function TimeOffDialog({ open, onOpenChange, initialDoctor }: { open: boolean; o
         )}
       </Field>
       <Field label={t("dates")} required error={tried && !from ? t("required") : undefined}>
-        {(p) => <DateRangePicker {...p} value={range} onChange={setRange} placeholder={t("datesPlaceholder")} daysLabel={(n) => t("days", { n })} className="w-full" />}
+        {(p) => (
+          <div data-flow="ap-to-dates">
+            <DateRangePicker {...p} value={range} onChange={setRange} placeholder={t("datesPlaceholder")} daysLabel={(n) => t("days", { n })} className="w-full" />
+          </div>
+        )}
       </Field>
       <Field label={t("reason")}>
         {(p) => (
           <Select value={reason} onValueChange={(v) => setReason(v as TimeOffReason)}>
-            <SelectTrigger {...p} className="w-full">
+            <SelectTrigger {...p} data-flow="ap-to-reason" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

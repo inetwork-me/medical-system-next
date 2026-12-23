@@ -1031,7 +1031,7 @@
       "steps": {
         "tabExpected": {
           "title": "Expected",
-          "text": "Open the Expected tab: patients due in the next hour."
+          "text": "Patients due in the next hour. On a tablet or phone, open the Expected tab."
         },
         "checkIn": {
           "title": "Check in",
@@ -1051,7 +1051,7 @@
         },
         "tabWaiting": {
           "title": "Waiting",
-          "text": "Open the Waiting tab."
+          "text": "On a tablet or phone, open the Waiting tab."
         },
         "waiting": {
           "title": "Waiting",
@@ -1063,7 +1063,7 @@
         },
         "tabWith": {
           "title": "With doctor",
-          "text": "Open the With doctor tab."
+          "text": "On a tablet or phone, open the With doctor tab."
         },
         "finish": {
           "title": "Finish",
@@ -1071,7 +1071,7 @@
         },
         "tabDone": {
           "title": "Done",
-          "text": "Open the Done tab."
+          "text": "On a tablet or phone, open the Done tab."
         },
         "collect": {
           "title": "Collect",
@@ -1085,13 +1085,9 @@
       "role": "Reception",
       "done": "The home visit is booked with the address, the phone on the day and how to get in. It's on the calendar, and the visit fee for the distance is on the booking.",
       "steps": {
-        "open": {
-          "title": "New appointment",
-          "text": "Press New appointment."
-        },
         "search": {
           "title": "Find the patient",
-          "text": "Type the patient's name, MRN or mobile. Try Fahad Al-Dosari: he has saved addresses."
+          "text": "The New appointment form opens with Home healthcare picked. Type the patient name, MRN or mobile. Try Fahad Al-Dosari: he has saved addresses."
         },
         "pick": {
           "title": "Pick them",
@@ -1099,7 +1095,7 @@
         },
         "clinic": {
           "title": "Clinic",
-          "text": "Pick a clinic that does home visits, like Home care or Physiotherapy. The list says which do."
+          "text": "Home healthcare is picked. To send a therapist, pick Physiotherapy. The list says which clinics do home visits. Press Next."
         },
         "visit": {
           "title": "Home visit",
@@ -1140,6 +1136,298 @@
         "result": {
           "title": "On the calendar",
           "text": "Here's the home visit, ringed on the calendar."
+        }
+      }
+    },
+    "cancel": {
+      "title": "Cancel an appointment",
+      "summary": "Open a booking on the calendar, say why it's cancelled and free the slot; the patient gets an SMS.",
+      "role": "Reception",
+      "done": "The appointment is cancelled and its slot is free to book again. The patient (or guardian) got an SMS, and you can undo from the toast.",
+      "steps": {
+        "open": {
+          "title": "Open a booking",
+          "text": "Press a booked visit on the calendar to open its details."
+        },
+        "cancel": {
+          "title": "Cancel appointment",
+          "text": "Press Cancel appointment under the timeline."
+        },
+        "reason": {
+          "title": "Why",
+          "text": "Pick the reason: Patient request, Doctor unavailable or Booked by mistake. It counts in the No-shows & cancellations report."
+        },
+        "confirm": {
+          "title": "Confirm",
+          "text": "Leave Notify the patient by SMS ticked, then press Cancel appointment at the bottom."
+        }
+      }
+    },
+    "browse": {
+      "title": "Find a day on the calendar",
+      "summary": "Look over the month, open a busy day and step through the days.",
+      "role": "Reception · Doctor",
+      "done": "You moved from the month to a day and back to today. The view and the day stay in the link, so a refresh or a shared link opens the same place.",
+      "steps": {
+        "month": {
+          "title": "Month",
+          "text": "Press Month to see the whole month: each day shows how many are booked, and Almost full when it's close."
+        },
+        "day": {
+          "title": "Open a day",
+          "text": "Press any day to open it in the Day view."
+        },
+        "board": {
+          "title": "The day",
+          "text": "Every doctor's visits for that day, coloured by status. Press a visit for its details. Press Next."
+        },
+        "next": {
+          "title": "Next day",
+          "text": "Press the arrow to go to the next day."
+        },
+        "today": {
+          "title": "Back to today",
+          "text": "Press Today to come back to today."
+        }
+      }
+    },
+    "homeRun": {
+      "title": "Run a home visit",
+      "summary": "The nurse sets off, arrives and completes the visit: the dose, where it was given and the fee.",
+      "role": "Nurse · Reception",
+      "done": "The home visit is complete: the dose came off the vaccine batch, the vaccination is on the patient's file, and the fee is paid or billed. The calendar shows it done.",
+      "steps": {
+        "open": {
+          "title": "Open the visit",
+          "text": "Press the home visit on the calendar (the house icon). This one hasn't set off yet."
+        },
+        "onWay": {
+          "title": "On my way",
+          "text": "When you leave, press On my way."
+        },
+        "onTheWay": {
+          "title": "On the way",
+          "text": "The patient got an SMS with the time you'll arrive, and the timeline shows you're on the way. You can undo from the message for a few seconds; the guide moves on once it closes."
+        },
+        "arrived": {
+          "title": "Arrived",
+          "text": "At the door, press Arrived."
+        },
+        "there": {
+          "title": "At the patient's",
+          "text": "The status shows you've arrived, with the time. The guide moves on once the message closes."
+        },
+        "complete": {
+          "title": "Complete visit",
+          "text": "When you're done, press Complete visit."
+        },
+        "batch": {
+          "title": "Vaccine batch",
+          "text": "The batch to use first is picked. Press Next, or pick the one you used."
+        },
+        "site": {
+          "title": "Where it was given",
+          "text": "Pick where the shot was given, or press Next to keep Left arm · deltoid."
+        },
+        "pay": {
+          "title": "Visit fee",
+          "text": "Pick how the patient pays: your card machine, cash into your custody, or Bill it later."
+        },
+        "confirm": {
+          "title": "Complete",
+          "text": "Press Complete visit at the bottom."
+        }
+      }
+    },
+    "remind": {
+      "title": "Send a reminder",
+      "summary": "Text a patient about their visit today from the calendar, with a ready-made message.",
+      "role": "Reception",
+      "done": "The SMS went to the patient (or guardian), and the visit shows the reminder in its timeline.",
+      "steps": {
+        "open": {
+          "title": "Pick a visit",
+          "text": "Press a booked visit on the calendar to open its details."
+        },
+        "remind": {
+          "title": "Send reminder",
+          "text": "Press Send reminder."
+        },
+        "template": {
+          "title": "Template",
+          "text": "Pick a template: Appointment reminder, Ask to confirm or Doctor running late. The message fills in."
+        },
+        "message": {
+          "title": "Message",
+          "text": "Check the message and change it if you need to. The counter shows how many SMS it takes. Press Next."
+        },
+        "send": {
+          "title": "Send",
+          "text": "Press Send at the bottom."
+        }
+      }
+    },
+    "noShow": {
+      "title": "Mark a no-show",
+      "summary": "When a patient doesn't come, mark the visit as a no-show and send them a rebooking link.",
+      "role": "Reception",
+      "done": "The visit is marked as a no-show, the patient got a rebooking link by SMS, and it counts in today's no-shows. You can undo from the toast.",
+      "steps": {
+        "open": {
+          "title": "Pick a visit",
+          "text": "Press the booked visit the patient missed on the calendar to open its details."
+        },
+        "noShow": {
+          "title": "Mark no-show",
+          "text": "Press Mark no-show."
+        },
+        "confirm": {
+          "title": "Confirm",
+          "text": "Leave Send a rebooking link by SMS ticked, then press Mark no-show at the bottom."
+        },
+        "chip": {
+          "title": "No-show",
+          "text": "The guide opens the List. Press the No-show chip to see today's no-shows."
+        },
+        "result": {
+          "title": "In the list",
+          "text": "Here it is with the other no-shows. Press Next."
+        }
+      }
+    },
+    "rebook": {
+      "title": "Book a missed visit again",
+      "summary": "Open the day a patient missed, and give them a new time with the same doctor.",
+      "role": "Reception",
+      "done": "The patient has a new booking with the same doctor, ringed on the calendar. The missed visit stays as a no-show.",
+      "steps": {
+        "open": {
+          "title": "Open the missed visit",
+          "text": "Press the no-show on the calendar (in red, marked No-show) to open its details."
+        },
+        "rebook": {
+          "title": "Book again",
+          "text": "Press Book again. The doctor is filled in for you."
+        },
+        "search": {
+          "title": "Find the patient",
+          "text": "Type at least two letters of the name, or the MRN, mobile or ID."
+        },
+        "pick": {
+          "title": "Pick them",
+          "text": "Press the patient in the results."
+        },
+        "day": {
+          "title": "Day",
+          "text": "Pick a day. Fridays and past days are greyed."
+        },
+        "time": {
+          "title": "Time",
+          "text": "Pick a free time. Booked times are greyed."
+        },
+        "book": {
+          "title": "Book it",
+          "text": "Press Book appointment."
+        },
+        "result": {
+          "title": "On the calendar",
+          "text": "Here's the new booking, ringed on the calendar."
+        }
+      }
+    },
+    "exportDay": {
+      "title": "Export today's list",
+      "summary": "Save today's appointments as Excel, PDF or CSV.",
+      "role": "Reception",
+      "done": "Today's appointments were saved as a file: time, patient, doctor, clinic, reason, type and status.",
+      "steps": {
+        "more": {
+          "title": "More options",
+          "text": "Press ⋯ at the top of Today's appointments."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export today's list."
+        },
+        "format": {
+          "title": "Format",
+          "text": "Pick Excel, PDF or CSV."
+        },
+        "confirm": {
+          "title": "Export",
+          "text": "Press Export at the bottom."
+        }
+      }
+    },
+    "timeOff": {
+      "title": "Add a doctor's time off",
+      "summary": "Block a doctor's days for leave, so nobody books them.",
+      "role": "Reception · Manager",
+      "done": "The time off is saved: the doctor shows On leave on Doctor schedules, and those days can't be booked. You can undo from the toast.",
+      "steps": {
+        "open": {
+          "title": "Add time off",
+          "text": "Press Add time off."
+        },
+        "doctor": {
+          "title": "Doctor",
+          "text": "Pick the doctor, or press Next to keep the one shown."
+        },
+        "dates": {
+          "title": "Dates",
+          "text": "Days in two weeks are filled in. Change them, or press Next."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "Pick the reason, such as Annual leave or Sick leave."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Check the note on who's booked those days, then press Save time off."
+        },
+        "result": {
+          "title": "On leave",
+          "text": "The doctor now shows On leave with the dates. Press Next."
+        }
+      }
+    },
+    "noShowReport": {
+      "title": "Follow up repeat no-shows",
+      "summary": "See where booked slots are lost and warn patients who keep missing.",
+      "role": "Manager · Reception",
+      "done": "The patient got a warning SMS about their missed visits. The report shows the no-show rate, the reasons and who keeps missing.",
+      "steps": {
+        "open": {
+          "title": "No-shows report",
+          "text": "Press Open report on No-shows & cancellations."
+        },
+        "period": {
+          "title": "Period",
+          "text": "Pick the period to look at, or press Next to keep this one."
+        },
+        "warn": {
+          "title": "Send warning",
+          "text": "Under Repeat no-shows, press Send warning next to a patient. After three no-shows it shows Online booking blocked."
+        }
+      }
+    },
+    "reportExport": {
+      "title": "Export a report",
+      "summary": "Open a report, pick the period and save its table as CSV.",
+      "role": "Manager",
+      "done": "The report's table was saved as a CSV file for the period you picked.",
+      "steps": {
+        "open": {
+          "title": "Open a report",
+          "text": "Press Open report on Appointment volume."
+        },
+        "period": {
+          "title": "Period",
+          "text": "Pick the period, or press Next to keep this one. The figures follow it."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export."
         }
       }
     }

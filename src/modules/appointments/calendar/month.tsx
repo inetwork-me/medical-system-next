@@ -32,13 +32,15 @@ export function MonthGrid({ date, onOpenDay }: { date: string; onOpenDay: (d: st
             </div>
           ))}
         </div>
-        {Array.from({ length: cells.length / 7 }, (_, w) => (
-          <div key={w} role="row" className="grid grid-cols-7 border-b last:border-b-0">
-            {cells.slice(w * 7, w * 7 + 7).map((d) => (
-              <Cell key={d} day={d} out={!d.startsWith(month)} onOpen={() => onOpenDay(d)} />
-            ))}
-          </div>
-        ))}
+        <div role="rowgroup" data-flow="ap-m-days">
+          {Array.from({ length: cells.length / 7 }, (_, w) => (
+            <div key={w} role="row" className="grid grid-cols-7 border-b last:border-b-0">
+              {cells.slice(w * 7, w * 7 + 7).map((d) => (
+                <Cell key={d} day={d} out={!d.startsWith(month)} onOpen={() => onOpenDay(d)} />
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )

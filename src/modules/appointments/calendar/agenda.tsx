@@ -129,7 +129,17 @@ function Item({ a }: { a: Appointment }) {
     <li>
       <button
         type="button"
-        data-flow={fresh ? "ap-fresh" : a.status === "booked" || a.status === "confirmed" ? "ap-booked" : undefined}
+        data-flow={
+          fresh
+            ? "ap-fresh"
+            : a.home?.kind === "vaccine" && a.home.status === "booked" && a.status !== "cancelled"
+              ? "ap-home-due"
+              : a.status === "booked" || a.status === "confirmed"
+                ? "ap-booked"
+                : a.status === "noShow"
+                  ? "ap-noshow"
+                  : undefined
+        }
         onClick={() => overlay.open("details", a)}
         className={cn("flex w-full cursor-pointer gap-2.5 rounded-xl border bg-card p-3 text-start outline-none hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50", fresh && "border-primary ring-1 ring-primary")}
       >

@@ -122,7 +122,7 @@ function DetailsSheet({ a, open: isOpen, onOpenChange, onAction }: { a: LiveAppo
 
   const next =
     open(a) ? (
-      <Button onClick={() => onAction("checkIn")}>
+      <Button data-flow="ap-d-checkin" onClick={() => onAction("checkIn")}>
         <Icon name="tick-circle" size={24} />
         {t("details.checkIn")}
       </Button>
@@ -138,7 +138,7 @@ function DetailsSheet({ a, open: isOpen, onOpenChange, onAction }: { a: LiveAppo
       </Button>
     ) : a.status === "noShow" || a.status === "cancelled" ? (
       <Button asChild>
-        <Link href={`/appointments/new?doctor=${a.doctor}${f.p ? `&patient=${f.p.id}` : ""}`}>
+        <Link data-flow="ap-d-rebook" href={`/appointments/new?doctor=${a.doctor}${f.p ? `&patient=${f.p.id}` : ""}`}>
           <Icon name="calendar-add" size={24} />
           {t("details.rebook")}
         </Link>
@@ -200,19 +200,19 @@ function DetailsSheet({ a, open: isOpen, onOpenChange, onAction }: { a: LiveAppo
       </ol>
       <div className="flex flex-wrap gap-2">
         {open(a) && (
-          <Button variant="outline" size="sm" onClick={() => onAction("sms")}>
+          <Button data-flow="ap-d-remind" variant="outline" size="sm" onClick={() => onAction("sms")}>
             <Icon name="sms" size={24} />
             {t("details.sendReminder")}
           </Button>
         )}
         {(open(a) || a.status === "arrived") && (
-          <Button variant="outline" size="sm" onClick={() => onAction("noShow")}>
+          <Button data-flow="ap-d-noshow" variant="outline" size="sm" onClick={() => onAction("noShow")}>
             <Icon name="close-circle" size={24} />
             {t("details.noShow")}
           </Button>
         )}
         {(open(a) || a.status === "arrived") && (
-          <Button variant="outline" size="sm" onClick={() => onAction("cancel")}>
+          <Button data-flow="ap-d-cancel" variant="outline" size="sm" onClick={() => onAction("cancel")}>
             {t("details.cancelAppt")}
           </Button>
         )}
@@ -387,7 +387,7 @@ function NoShowDialog({ a, onOpenChange }: { a: LiveAppointment; onOpenChange: (
         </Button>
       }
       primary={
-        <Button variant="destructive" onClick={confirm}>
+        <Button data-flow="ap-ns-confirm" variant="destructive" onClick={confirm}>
           {a.home ? th("details.notHome") : t("noShow.confirm")}
         </Button>
       }
@@ -438,7 +438,7 @@ function CancelDialog({ a, onOpenChange }: { a: LiveAppointment; onOpenChange: (
         </Button>
       }
       primary={
-        <Button variant="destructive" onClick={confirm}>
+        <Button data-flow="ap-c-confirm" variant="destructive" onClick={confirm}>
           {t("cancelAppt.confirm")}
         </Button>
       }
@@ -449,7 +449,7 @@ function CancelDialog({ a, onOpenChange }: { a: LiveAppointment; onOpenChange: (
           [t("cancelAppt.clinic"), t("cancelAppt.clinicValue", { clinic: f.clinic, doctor: f.doctor })],
         ]}
       />
-      <RadioGroup value={reason} onValueChange={(v) => setReason(v as typeof reason)} className="gap-2" aria-label={t("cancelAppt.reasonLabel")}>
+      <RadioGroup data-flow="ap-c-reason" value={reason} onValueChange={(v) => setReason(v as typeof reason)} className="gap-2" aria-label={t("cancelAppt.reasonLabel")}>
         {(["patient", "doctor", "mistake"] as const).map((k) => (
           <RadioOption key={k} value={k} title={t(`cancelAppt.reason.${k}`)} />
         ))}
@@ -597,7 +597,7 @@ function SmsDialog({ a, onOpenChange }: { a: LiveAppointment; onOpenChange: (o: 
         </Button>
       }
       primary={
-        <Button onClick={send}>
+        <Button data-flow="ap-sms-send" onClick={send}>
           <Icon name="sms" size={24} />
           {t("send")}
         </Button>
@@ -629,7 +629,7 @@ function SmsDialog({ a, onOpenChange }: { a: LiveAppointment; onOpenChange: (o: 
                 setText(body(v as typeof template))
               }}
             >
-              <SelectTrigger {...p} className="w-full">
+              <SelectTrigger {...p} data-flow="ap-sms-template" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -644,7 +644,7 @@ function SmsDialog({ a, onOpenChange }: { a: LiveAppointment; onOpenChange: (o: 
         </Field>
       </div>
       <Field label={t("message")} helper={t("counter", { n: text.length, sms: Math.max(1, Math.ceil(text.length / 160)) })} error={tried && !text.trim() ? t("required") : undefined}>
-        <Textarea value={text} onChange={(e) => setText(e.target.value)} className={cn("min-h-27.5")} />
+        <Textarea data-flow="ap-sms-text" value={text} onChange={(e) => setText(e.target.value)} className={cn("min-h-27.5")} />
       </Field>
     </ResponsiveDialog>
   )

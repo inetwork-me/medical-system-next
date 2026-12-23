@@ -136,17 +136,17 @@ export function HomeDetailsSheet({ a, open: isOpen, onOpenChange, onAction }: { 
 
   const next =
     status === "booked" ? (
-      <Button onClick={onMyWay}>
+      <Button data-flow="ap-hd-onway" onClick={onMyWay}>
         <Icon name="routing-2" size={24} />
         {t("details.onMyWay")}
       </Button>
     ) : status === "onTheWay" ? (
-      <Button onClick={arrived}>
+      <Button data-flow="ap-hd-arrived" onClick={arrived}>
         <Icon name="house" size={24} />
         {t("details.arrived")}
       </Button>
     ) : status === "arrived" ? (
-      <Button onClick={() => onAction("complete")}>
+      <Button data-flow="ap-hd-complete" onClick={() => onAction("complete")}>
         <Icon name="tick-circle" size={24} />
         {t("details.complete")}
       </Button>
@@ -187,7 +187,9 @@ export function HomeDetailsSheet({ a, open: isOpen, onOpenChange, onAction }: { 
 
   const body = (
     <div className="flex flex-col gap-4">
-      <StatusBadge tone={badgeTone}>{badge}</StatusBadge>
+      <StatusBadge data-flow="ap-hd-status" tone={badgeTone}>
+        {badge}
+      </StatusBadge>
       <KV
         rows={[
           [to("details.dateTime"), `${f.when} · ${f.range}`],
@@ -531,7 +533,7 @@ export function CompleteHomeVisitDialog({ a, onOpenChange }: { a: LiveAppointmen
         </Button>
       }
       primary={
-        <Button onClick={confirm}>
+        <Button data-flow="ap-hc-confirm" onClick={confirm}>
           <Icon name="tick-circle" size={24} />
           {t("confirm")}
         </Button>
@@ -543,7 +545,7 @@ export function CompleteHomeVisitDialog({ a, onOpenChange }: { a: LiveAppointmen
             <Field label={t("batch")} required error={tried ? errors.batch : undefined}>
               {(p) => (
                 <Select value={batch?.id} onValueChange={setBatchId}>
-                  <SelectTrigger {...p} className="w-full">
+                  <SelectTrigger {...p} data-flow="ap-hc-batch" className="w-full">
                     <SelectValue placeholder={t("batchPlaceholder")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -560,7 +562,7 @@ export function CompleteHomeVisitDialog({ a, onOpenChange }: { a: LiveAppointmen
           <Field label={t("site")} required>
             {(p) => (
               <Select value={site} onValueChange={setSite}>
-                <SelectTrigger {...p} className="w-full">
+                <SelectTrigger {...p} data-flow="ap-hc-site" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -629,7 +631,7 @@ export function CompleteHomeVisitDialog({ a, onOpenChange }: { a: LiveAppointmen
         <span className="text-xs font-medium" id="hv-fee">
           {t("fee", { n: h.fee })}
         </span>
-        <RadioGroup value={pay} onValueChange={(v) => setPay(v as Pay)} className="gap-2" aria-labelledby="hv-fee">
+        <RadioGroup data-flow="ap-hc-pay" value={pay} onValueChange={(v) => setPay(v as Pay)} className="gap-2" aria-labelledby="hv-fee">
           <RadioOption value="mada" title={t("pay.mada", { name: first })} />
           <RadioOption value="cash" title={treasuryOn ? t("pay.cash", { name: first }) : t("pay.cashOnly")} />
           {billingOn && <RadioOption value="later" title={t("pay.later")} />}

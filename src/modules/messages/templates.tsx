@@ -46,12 +46,12 @@ export function TemplatesActions({ open }: { open: (d: Dlg) => void }) {
   const role = useMsgRole()
   return (
     <>
-      <Button variant="outline" onClick={() => open({ kind: "signature", id: "sig-khaled" })}>
+      <Button variant="outline" data-flow="ms-sig-edit" onClick={() => open({ kind: "signature", id: "sig-khaled" })}>
         <Icon name="pen-tool" size={18} />
         {t("actions.editSignature")}
       </Button>
       {msgCan(role, "templates") && (
-        <Button onClick={() => open({ kind: "template" })}>
+        <Button data-flow="ms-new-template" onClick={() => open({ kind: "template" })}>
           <Icon name="add" size={18} />
           {t("actions.newTemplate")}
         </Button>
@@ -103,7 +103,7 @@ function TemplatesCard({ templates, sel, onSelect, open }: { templates: Template
     .map(({ x }) => x)
   const chLabel = (c: TemplateChannel) => t(`channel.${c}`)
   return (
-    <MsgCard title={t("tpl.title")} sub={t("tpl.sub")}>
+    <MsgCard flow="ms-tpl-list" title={t("tpl.title")} sub={t("tpl.sub")}>
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="relative md:w-56">
           <Icon name="search-normal-1" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -154,6 +154,7 @@ function TemplatesCard({ templates, sel, onSelect, open }: { templates: Template
                       <Button
                         variant="outline"
                         size="sm"
+                        data-flow="ms-tpl-edit"
                         onClick={(e) => {
                           e.stopPropagation()
                           open({ kind: "template", id: x.id })
@@ -174,6 +175,7 @@ function TemplatesCard({ templates, sel, onSelect, open }: { templates: Template
           <li key={x.id} className="border-b last:border-b-0">
             <button
               type="button"
+              data-flow={can ? "ms-tpl-edit" : undefined}
               onClick={() => (can ? open({ kind: "template", id: x.id }) : onSelect(x.id))}
               className="flex w-full items-center gap-3 py-3 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
@@ -277,7 +279,7 @@ function Signatures({ open }: { open: (d: Dlg) => void }) {
     return true
   })
   return (
-    <MsgCard title={t("sig.title")} sub={t("sig.sub")}>
+    <MsgCard flow="ms-sig-list" title={t("sig.title")} sub={t("sig.sub")}>
       <div className="flex flex-col gap-4">
         {sigs.map((s) => {
           const box = s.kind === "mailbox" ? boxes.find((m) => m.id === s.owner) : undefined
@@ -392,25 +394,31 @@ function TemplateDialog({ id, onOpenChange }: { id?: string; onOpenChange: (open
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("tplDlg.save")}</Button>}
+      primary={
+        <Button data-flow="ms-td-save" onClick={save}>
+          {t("tplDlg.save")}
+        </Button>
+      }
     >
       {tried && invalid && <Note tone="destructive">{t("tplDlg.strip")}</Note>}
       <Field label={t("tplDlg.editing")}>
         {(c) => (
-          <Segmented
-            {...c}
-            value={lang}
-            onValueChange={setLang}
-            options={[
-              { value: "en", label: t("tplDlg.english") },
-              { value: "ar", label: t("tplDlg.arabic") },
-            ]}
-          />
+          <div data-flow="ms-td-lang">
+            <Segmented
+              {...c}
+              value={lang}
+              onValueChange={setLang}
+              options={[
+                { value: "en", label: t("tplDlg.english") },
+                { value: "ar", label: t("tplDlg.arabic") },
+              ]}
+            />
+          </div>
         )}
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("tplDlg.name")} required error={e.name}>
-          <Input dir={lang === "ar" ? "rtl" : "ltr"} value={name[lang]} onChange={(ev) => setName({ ...name, [lang]: ev.target.value })} />
+          <Input data-flow="ms-td-name" dir={lang === "ar" ? "rtl" : "ltr"} value={name[lang]} onChange={(ev) => setName({ ...name, [lang]: ev.target.value })} />
         </Field>
         <Field label={t("tplDlg.for")}>
           {(c) => (
@@ -456,7 +464,7 @@ function TemplateDialog({ id, onOpenChange }: { id?: string; onOpenChange: (open
         {tried && chErr && <p className="text-xs text-destructive">{chErr}</p>}
       </div>
       <Field label={t("tplDlg.text")} required error={e.text} helper={t("tplDlg.fieldsHint", { list: l(fieldList) })}>
-        <Textarea dir={lang === "ar" ? "rtl" : "ltr"} value={text[lang]} onChange={(ev) => setText({ ...text, [lang]: ev.target.value })} rows={3} />
+        <Textarea data-flow="ms-td-text" dir={lang === "ar" ? "rtl" : "ltr"} value={text[lang]} onChange={(ev) => setText({ ...text, [lang]: ev.target.value })} rows={3} />
       </Field>
       {aud === "patients" && (
         <Note tone="warning" icon="lock">
@@ -505,7 +513,11 @@ function SignatureDialog({ id, onOpenChange }: { id: string; onOpenChange: (open
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("actions.save")}</Button>}
+      primary={
+        <Button data-flow="ms-sg-save" onClick={save}>
+          {t("actions.save")}
+        </Button>
+      }
     >
       {tried && invalid && <Note tone="destructive">{t("sigDlg.strip")}</Note>}
       <Field label={t("sigDlg.editing")}>
@@ -522,7 +534,7 @@ function SignatureDialog({ id, onOpenChange }: { id: string; onOpenChange: (open
         )}
       </Field>
       <Field label={t("sigDlg.signature")} error={tried ? err(lang) : undefined}>
-        <Textarea dir={lang === "ar" ? "rtl" : "ltr"} value={lines[lang]} onChange={(e) => setLines({ ...lines, [lang]: e.target.value })} rows={3} />
+        <Textarea data-flow="ms-sg-text" dir={lang === "ar" ? "rtl" : "ltr"} value={lines[lang]} onChange={(e) => setLines({ ...lines, [lang]: e.target.value })} rows={3} />
       </Field>
       <div className="flex items-center gap-2">
         <Checkbox id="sig-logo" checked={logo} onCheckedChange={(v) => setLogo(v === true)} />

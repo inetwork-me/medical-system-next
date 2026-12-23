@@ -101,7 +101,7 @@ export function PartnersBody() {
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="relative xl:w-72">
           <Icon name="search-normal-1" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("partners.search")} aria-label={t("partners.search")} className="ps-9" />
+          <Input type="search" data-flow="ms-pr-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("partners.search")} aria-label={t("partners.search")} className="ps-9" />
         </div>
         <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] xl:mx-0 xl:px-0">
           <Segmented size="sm" className="w-max min-w-full" value={filter} onValueChange={setFilter} options={filters.map((k) => ({ value: k, label: t(`partners.f.${k}`, { n: count(k) }) }))} />
@@ -147,7 +147,7 @@ export function PartnersBody() {
                     </span>
                   </td>
                   <td className="px-4 py-2.5 text-end">
-                    <Button variant="outline" size="sm" asChild>
+                    <Button variant="outline" size="sm" asChild data-flow="ms-pr-open">
                       <Link href={partnerHref(p.id)}>{t("partners.open")}</Link>
                     </Button>
                   </td>
@@ -160,7 +160,7 @@ export function PartnersBody() {
       <ul className="flex flex-col xl:hidden">
         {shown.map(({ p, last }) => (
           <li key={p.id} className="border-b last:border-b-0">
-            <Link href={partnerHref(p.id)} className="flex items-center gap-3 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+            <Link href={partnerHref(p.id)} data-flow="ms-pr-open" className="flex items-center gap-3 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
               <LogoTile initials={p.initials} tone={p.tone} size={36} />
               <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
                 <span className="text-sm font-medium text-foreground">{b(p.name)}</span>
@@ -251,7 +251,11 @@ export function AddContactDialog({ partner: fixed, onOpenChange }: { partner?: s
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("actions.add")}</Button>}
+      primary={
+        <Button data-flow="ms-ct-save" onClick={save}>
+          {t("actions.add")}
+        </Button>
+      }
     >
       {tried && invalid && <Note tone="destructive">{t("contact.strip")}</Note>}
       {!fixed && (
@@ -274,36 +278,38 @@ export function AddContactDialog({ partner: fixed, onOpenChange }: { partner?: s
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("contact.name")} required error={tried ? errors.name : undefined}>
-          <Input value={name} onChange={(e) => setName(e.target.value)} />
+          <Input data-flow="ms-ct-name" value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
         <Field label={t("contact.role")}>
-          <Input value={role} onChange={(e) => setRole(e.target.value)} />
+          <Input data-flow="ms-ct-role" value={role} onChange={(e) => setRole(e.target.value)} />
         </Field>
         <Field label={t("contact.email")} required error={tried ? errors.email : undefined} helper={otherDomain ? t("contact.otherDomain", { domain: l(p?.domains[0] ?? "") }) : undefined}>
           <div className="relative">
             <Icon name="sms" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <Input dir="ltr" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="ps-9" />
+            <Input dir="ltr" type="email" data-flow="ms-ct-email" value={email} onChange={(e) => setEmail(e.target.value)} className="ps-9" />
           </div>
         </Field>
         <Field label={t("contact.mobile")} error={tried ? errors.mobile : undefined}>
           <div className="relative">
             <Icon name="call" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <Input dir="ltr" inputMode="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="05XXXXXXXX" className="ps-9" />
+            <Input dir="ltr" inputMode="tel" data-flow="ms-ct-mobile" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="05XXXXXXXX" className="ps-9" />
           </div>
         </Field>
       </div>
       <Field label={t("contact.handles")}>
         {(c) => (
-          <Segmented
-            {...c}
-            value={topic}
-            onValueChange={setTopic}
-            options={[
-              { value: "preauth", label: t("contact.preauth") },
-              { value: "claims", label: t("contact.claims") },
-              { value: "contracts", label: t("contact.contracts") },
-            ]}
-          />
+          <div data-flow="ms-ct-topic">
+            <Segmented
+              {...c}
+              value={topic}
+              onValueChange={setTopic}
+              options={[
+                { value: "preauth", label: t("contact.preauth") },
+                { value: "claims", label: t("contact.claims") },
+                { value: "contracts", label: t("contact.contracts") },
+              ]}
+            />
+          </div>
         )}
       </Field>
       <div className="flex items-start gap-2">

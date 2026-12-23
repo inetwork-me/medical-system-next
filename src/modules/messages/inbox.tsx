@@ -66,13 +66,13 @@ export function InboxActions() {
     <>
       {/* Mobile: two long labels side by side — tighter padding keeps them inside the 16px gutters.
           Primary first (v12.5): the header group puts the first button at the right in both languages. */}
-      <Button asChild className="max-md:!px-3">
+      <Button asChild className="max-md:!px-3" data-flow="ms-new-message">
         <Link href={composeHref()}>
           <Icon name="add" size={18} />
           {t("actions.newMessage")}
         </Link>
       </Button>
-      <Button variant="outline" onClick={() => setConnect(true)} className="max-md:!px-3">
+      <Button variant="outline" data-flow="ms-connect-mailbox" onClick={() => setConnect(true)} className="max-md:!px-3">
         <Icon name="link-2" size={18} />
         {t("actions.connectMailbox")}
       </Button>
@@ -116,10 +116,10 @@ function Wide({ s }: { s: S }) {
   return (
     <div className="flex h-[780px] overflow-hidden rounded-[14px] border bg-card">
       <Folders s={s} />
-      <div className="flex w-[372px] shrink-0 flex-col border-e">
+      <div data-flow="ms-in-list" className="flex w-[372px] shrink-0 flex-col border-e">
         <ListHead s={s} />
         <div className="min-h-0 flex-1 overflow-y-auto">
-          {s.list.length ? s.list.map((t) => <MailRow key={t.id} t={t} selected={sel?.id === t.id} onSelect={() => pick(t)} />) : <Empty />}
+          {s.list.length ? s.list.map((t) => <MailRow key={t.id} t={t} flow="ms-in-row" selected={sel?.id === t.id} onSelect={() => pick(t)} />) : <Empty />}
         </div>
       </div>
       <div className="min-w-0 flex-1 overflow-y-auto">{sel && sel.folder !== "drafts" ? <Reading t={sel} /> : <Pick />}</div>
@@ -226,18 +226,20 @@ function viewTitle(s: S, t: ReturnType<typeof useMailText>["t"], b: ReturnType<t
 function Filters({ s, small }: { s: S; small?: boolean }) {
   const { t } = useMailText()
   return (
-    <Segmented
-      size={small ? "sm" : "default"}
-      aria-label={t("inbox.filter")}
-      className="w-full"
-      value={s.filter}
-      onValueChange={s.setFilter}
-      options={[
-        { value: "all", label: t("inbox.all") },
-        { value: "unread", label: t("inbox.unread", { n: s.counts.unread }) },
-        { value: "mine", label: t("inbox.mine", { n: s.counts.mine }) },
-      ]}
-    />
+    <div data-flow="ms-in-filter">
+      <Segmented
+        size={small ? "sm" : "default"}
+        aria-label={t("inbox.filter")}
+        className="w-full"
+        value={s.filter}
+        onValueChange={s.setFilter}
+        options={[
+          { value: "all", label: t("inbox.all") },
+          { value: "unread", label: t("inbox.unread", { n: s.counts.unread }) },
+          { value: "mine", label: t("inbox.mine", { n: s.counts.mine }) },
+        ]}
+      />
+    </div>
   )
 }
 
@@ -246,7 +248,7 @@ function SearchBox({ s, short }: { s: S; short?: boolean }) {
   return (
     <div className="relative">
       <Icon name="search-normal-1" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-      <Input type="search" value={s.q} onChange={(e) => s.setQ(e.target.value)} placeholder={short ? t("inbox.searchShort") : t("inbox.search")} aria-label={t("inbox.search")} className="ps-9" />
+      <Input type="search" data-flow="ms-in-search" value={s.q} onChange={(e) => s.setQ(e.target.value)} placeholder={short ? t("inbox.searchShort") : t("inbox.search")} aria-label={t("inbox.search")} className="ps-9" />
     </div>
   )
 }
@@ -299,7 +301,7 @@ function Reading({ t: th }: { t: Thread }) {
     toast.info(t("toasts.archived"), { description: t("toasts.archivedText") })
   }
   return (
-    <div className="flex min-h-full flex-col gap-4 p-6">
+    <div data-flow="ms-msg-read" className="flex min-h-full flex-col gap-4 p-6">
       <div className="flex items-center gap-2">
         <Button variant="outline" size="sm" asChild>
           <Link href={threadHref(th.id)}>{t("actions.reply")}</Link>
@@ -368,7 +370,7 @@ function Compact({ s }: { s: S }) {
     toast.info(t("toasts.moreLoaded", { n }), { description: t("toasts.moreLoadedText") })
   }
   return (
-    <section className="flex flex-col gap-4 rounded-[14px] border bg-card p-4">
+    <section data-flow="ms-in-list" className="flex flex-col gap-4 rounded-[14px] border bg-card p-4">
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="text-lg font-semibold text-foreground">{h.title}</h2>
@@ -429,7 +431,7 @@ function Compact({ s }: { s: S }) {
       <SearchBox s={s} short />
       <Filters s={s} small />
       <div className="flex flex-col">
-        {s.list.length ? s.list.slice(0, shown).map((th) => <MailRow key={th.id} t={th} flush href={th.folder === "drafts" ? composeHref({ draft: th.id }) : threadHref(th.id)} />) : <Empty />}
+        {s.list.length ? s.list.slice(0, shown).map((th) => <MailRow key={th.id} t={th} flow="ms-in-row" flush href={th.folder === "drafts" ? composeHref({ draft: th.id }) : threadHref(th.id)} />) : <Empty />}
       </div>
       {s.list.length > shown && (
         <Button variant="outline" className="w-full" onClick={more}>

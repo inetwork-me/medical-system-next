@@ -30,7 +30,7 @@ export function AccountsActions({ open }: { open: (d: Dialog) => void }) {
         <Icon name="add" size={18} />
         {t("actions.newShared")}
       </Button>
-      <Button onClick={() => open({ kind: "connect" })}>
+      <Button data-flow="ms-connect" onClick={() => open({ kind: "connect" })}>
         <Icon name="link-2" size={18} />
         {t("actions.connect")}
       </Button>
@@ -74,7 +74,9 @@ function ConnCard({
   status,
   lines,
   button,
+  flow,
 }: {
+  flow?: string
   brand: BrandKind
   title: React.ReactNode
   status: React.ComponentProps<typeof ConnectionBadge>["status"]
@@ -82,7 +84,7 @@ function ConnCard({
   button: React.ReactNode
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4">
+    <div data-flow={flow} className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4">
       <div className="flex items-center gap-2.5">
         <BrandMark kind={brand} />
         <span className="flex-1" />
@@ -127,6 +129,7 @@ function Connections({ open }: { open: (d: Dialog) => void }) {
   const orgCard = (c: typeof m365, brand: Provider, title: string) =>
     c.status === "connected" ? (
       <ConnCard
+        flow={`ms-acc-${brand}`}
         brand={brand}
         title={l(title)}
         status="connected"
@@ -139,12 +142,13 @@ function Connections({ open }: { open: (d: Dialog) => void }) {
       />
     ) : (
       <ConnCard
+        flow={`ms-acc-${brand}`}
         brand={brand}
         title={l(title)}
         status="notConnected"
         lines={[t("accounts.googleFor"), t("accounts.adminSignIn")]}
         button={
-          <Button size="sm" className="w-full" onClick={() => open({ kind: "connect", provider: brand })}>
+          <Button size="sm" className="w-full" data-flow={`ms-acc-${brand}-connect`} onClick={() => open({ kind: "connect", provider: brand })}>
             {t("actions.connect")}
           </Button>
         }
@@ -162,7 +166,7 @@ function Connections({ open }: { open: (d: Dialog) => void }) {
           status={policies.allowPersonal ? "allowed" : "notConnected"}
           lines={[policies.allowPersonal ? capFirst(roleList(policies.personalRoles, true)) : t("accounts.personalOff"), t("accounts.personalLinked", { n: personal.mailboxes + linked })]}
           button={
-            <Button variant="outline" size="sm" className="w-full" onClick={() => open({ kind: "personal" })}>
+            <Button variant="outline" size="sm" className="w-full" data-flow="ms-acc-personal" onClick={() => open({ kind: "personal" })}>
               {t("actions.rules")}
             </Button>
           }
@@ -293,11 +297,12 @@ function Rules() {
     toast.success(t("toasts.ruleSaved"), { description: on ? t("toasts.ruleOn", { rule: lab(k) }) : t("toasts.ruleOff", { rule: lab(k) }) })
   }
   return (
-    <MsgCard title={t("accounts.rules")} sub={t("accounts.rulesSub")}>
+    <MsgCard flow="ms-acc-rules" title={t("accounts.rules")} sub={t("accounts.rulesSub")}>
       <div className="flex flex-col gap-4">
         {RULES.map((k) => (
           <SwitchRow
             key={k}
+            flow={`ms-rule-${k}`}
             label={lab(k)}
             hint={k === "allowPersonal" ? (p.personalRoles.length ? t("accounts.rule.allowPersonalHint", { roles: forRoles }) : undefined) : k === "keepYears" ? t("accounts.rule.keepLocked") : undefined}
             checked={k === "keepYears" ? p.keepYears > 0 : !!p[k]}

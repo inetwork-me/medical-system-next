@@ -374,7 +374,7 @@ export function PatientPane({ th, fill, head = true }: { th: PatientThread; fill
                         : t("pm.byWho", { time: m.at.slice(11, 16), who: m.by === me ? t("chat.you") : b(STAFF[m.by ?? ""]?.name ?? { en: "", ar: "" }), state: t(`pm.state.${m.state ?? "sent"}`) })}
                 </span>
                 {m.state === "failed" && i === th.messages.length - 1 && (
-                  <Button variant="outline" size="sm" onClick={() => void retry(m)} disabled={busy}>
+                  <Button variant="outline" size="sm" data-flow="ms-pt-retry" onClick={() => void retry(m)} disabled={busy}>
                     <Icon name="refresh" size={16} />
                     {t("actions.tryAgain")}
                   </Button>

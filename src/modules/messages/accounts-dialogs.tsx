@@ -35,11 +35,11 @@ import { ACCESS_ORDER, type AccessLevel, type Mailbox, type Membership, type Pro
 
 /* ------------------------------------------------------------------ helpers */
 
-function CheckRow({ label, checked, onChange, disabled }: { label: React.ReactNode; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+function CheckRow({ label, checked, onChange, disabled, flow }: { label: React.ReactNode; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; flow?: string }) {
   const id = React.useId()
   return (
     <div className="flex items-center gap-2 py-1">
-      <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} disabled={disabled} />
+      <Checkbox id={id} data-flow={flow} checked={checked} onCheckedChange={(v) => onChange(v === true)} disabled={disabled} />
       <label htmlFor={id} className="cursor-pointer text-sm text-foreground">
         {label}
       </label>
@@ -171,12 +171,12 @@ export function ConnectDialog({
           </Button>
         }
         primary={
-          <Button onClick={next} disabled={busy || !!scopeError}>
+          <Button data-flow="ms-cn-next" onClick={next} disabled={busy || !!scopeError}>
             {busy ? t("connect.loading", { provider: pname }) : t("actions.continue")}
           </Button>
         }
       >
-        <ChoiceGroup value={provider} onValueChange={(v) => setProvider(v as Provider)} aria-label={t("connect.title")}>
+        <ChoiceGroup value={provider} onValueChange={(v) => setProvider(v as Provider)} aria-label={t("connect.title")} data-flow="ms-cn-provider">
           <ChoiceCard value="m365" lead={<BrandMark kind="m365" size={32} />} title={l(t("accounts.m365"))} sub={t("connect.m365Sub")} />
           <ChoiceCard value="google" lead={<BrandMark kind="google" size={32} />} title={l(t("accounts.google"))} sub={t("connect.googleSub")} />
           <ChoiceCard value="imap" lead={<BrandMark kind="people" size={32} />} title={t("accounts.imap")} sub={t("connect.imapSub")} />
@@ -184,15 +184,17 @@ export function ConnectDialog({
         {!isImap && (
           <Field label={t("connect.for")} required error={scopeError}>
             {(c) => (
-              <Segmented
-                {...c}
-                value={scope}
-                onValueChange={setScope}
-                options={[
-                  { value: "org", label: t("connect.org") },
-                  { value: "personal", label: t("connect.me") },
-                ]}
-              />
+              <div data-flow="ms-cn-for">
+                <Segmented
+                  {...c}
+                  value={scope}
+                  onValueChange={setScope}
+                  options={[
+                    { value: "org", label: t("connect.org") },
+                    { value: "personal", label: t("connect.me") },
+                  ]}
+                />
+              </div>
             )}
           </Field>
         )}
@@ -215,7 +217,7 @@ export function ConnectDialog({
         </Button>
       }
       primary={
-        <Button onClick={allow} disabled={busy}>
+        <Button data-flow="ms-cn-allow" onClick={allow} disabled={busy}>
           {busy ? t("connect.signingIn") : t("connect.signIn")}
         </Button>
       }
@@ -254,12 +256,14 @@ export function ConnectDialog({
               [t("connect.forLabel"), effScope === "org" ? t("connect.forOrg", { n: found?.mailboxes ?? 0 }) : t("connect.forMe")],
             ]}
           />
-          <CheckBox>
-            <CheckRow label={t("connect.perm.read")} checked={perm.read} onChange={(v) => setPerm({ ...perm, read: v })} disabled />
-            <CheckRow label={t("connect.perm.send")} checked={perm.send} onChange={(v) => setPerm({ ...perm, send: v })} />
-            <CheckRow label={t("connect.perm.contacts")} checked={perm.contacts} onChange={(v) => setPerm({ ...perm, contacts: v })} />
-            <CheckRow label={t("connect.perm.calendar")} checked={perm.calendar} onChange={(v) => setPerm({ ...perm, calendar: v })} />
-          </CheckBox>
+          <div data-flow="ms-cn-perms">
+            <CheckBox>
+              <CheckRow label={t("connect.perm.read")} checked={perm.read} onChange={(v) => setPerm({ ...perm, read: v })} disabled />
+              <CheckRow label={t("connect.perm.send")} checked={perm.send} onChange={(v) => setPerm({ ...perm, send: v })} />
+              <CheckRow label={t("connect.perm.contacts")} checked={perm.contacts} onChange={(v) => setPerm({ ...perm, contacts: v })} />
+              <CheckRow label={t("connect.perm.calendar")} checked={perm.calendar} onChange={(v) => setPerm({ ...perm, calendar: v })} />
+            </CheckBox>
+          </div>
         </>
       )}
       <Note>{t("connect.syncNote", { n: policies.keepYears })}</Note>
@@ -307,27 +311,33 @@ export function PersonalDialog({ onOpenChange }: { onOpenChange: (open: boolean)
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("actions.save")}</Button>}
+      primary={
+        <Button data-flow="ms-pd-save" onClick={save}>
+          {t("actions.save")}
+        </Button>
+      }
     >
       <div className="flex flex-col gap-1.5">
         <p className="text-xs font-medium text-foreground">{t("personal.who")}</p>
         <CheckBox>
           {PERSONAL_ROLES.map((r) => (
-            <CheckRow key={r} label={t(`roleNames.${r as "doctor"}`)} checked={roles.includes(r)} onChange={(v) => toggle(r, v)} />
+            <CheckRow key={r} flow={`ms-pd-role-${r}`} label={t(`roleNames.${r as "doctor"}`)} checked={roles.includes(r)} onChange={(v) => toggle(r, v)} />
           ))}
         </CheckBox>
       </div>
       <Field label={t("personal.syncs")}>
         {(c) => (
-          <Segmented
-            {...c}
-            value={sync}
-            onValueChange={setSync}
-            options={[
-              { value: "mail", label: t("personal.mailOnly") },
-              { value: "mailCalendar", label: t("personal.mailCal") },
-            ]}
-          />
+          <div data-flow="ms-pd-sync">
+            <Segmented
+              {...c}
+              value={sync}
+              onValueChange={setSync}
+              options={[
+                { value: "mail", label: t("personal.mailOnly") },
+                { value: "mailCalendar", label: t("personal.mailCal") },
+              ]}
+            />
+          </div>
         )}
       </Field>
       <CheckRow label={t("personal.neverForward")} checked={never} onChange={setNever} />
@@ -602,7 +612,11 @@ export function EditAccessDialog({ mailbox, staff, onOpenChange }: { mailbox: Ma
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("actions.save")}</Button>}
+      primary={
+        <Button data-flow="ms-ea-save" onClick={save}>
+          {t("actions.save")}
+        </Button>
+      }
     >
       {tried && invalid && <Note tone="destructive">{t("editAccess.errors.strip")}</Note>}
       {staff && p ? (
@@ -618,7 +632,7 @@ export function EditAccessDialog({ mailbox, staff, onOpenChange }: { mailbox: Ma
           <Field label={t("editAccess.person")} required error={tried ? errors.person : undefined}>
             {(c) => (
               <Select value={person} onValueChange={setPerson}>
-                <SelectTrigger {...c} className="w-full">
+                <SelectTrigger {...c} data-flow="ms-ea-person" className="w-full">
                   <SelectValue placeholder={t("editAccess.pickPerson")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -634,7 +648,7 @@ export function EditAccessDialog({ mailbox, staff, onOpenChange }: { mailbox: Ma
           <KvRows boxed rows={[[t("editAccess.mailbox"), l(mailbox.address)]]} />
         </>
       )}
-      <ChoiceGroup value={level} onValueChange={(v) => setLevel(v as AccessLevel)} aria-label={t("mailbox.colAccess")}>
+      <ChoiceGroup value={level} onValueChange={(v) => setLevel(v as AccessLevel)} aria-label={t("mailbox.colAccess")} data-flow="ms-ea-level">
         {ACCESS_ORDER.map((x) => (
           <ChoiceCard
             key={x}
@@ -651,7 +665,7 @@ export function EditAccessDialog({ mailbox, staff, onOpenChange }: { mailbox: Ma
       <CheckRow label={p ? t("editAccess.tell", { name: firstName(p.key) }) : t("editAccess.tellAnyone")} checked={tell} onChange={setTell} />
       {current && p && (
         <div className="flex flex-col gap-1.5 border-t pt-3">
-          <Button variant="outline" className="w-fit text-destructive hover:text-destructive" onClick={remove} disabled={lastManager}>
+          <Button variant="outline" data-flow="ms-ea-remove" className="w-fit text-destructive hover:text-destructive" onClick={remove} disabled={lastManager}>
             <Icon name="trash" size={18} />
             {t("editAccess.remove")}
           </Button>

@@ -224,7 +224,7 @@ function Posts({ room }: { room: ChatRoom }) {
   const day = useDayLabel()
   const posts = useChatMessages(room.id)
   return (
-    <div className="flex flex-col gap-3.5">
+    <div data-flow="ms-ch-posts" className="flex flex-col gap-3.5">
       {posts.map((m, i) => {
         const pill = i === 0 || posts[i - 1].at.slice(0, 10) !== m.at.slice(0, 10) ? day(m.at) : null
         return (
@@ -332,6 +332,7 @@ function Composer({ room }: { room: ChatRoom }) {
           <Icon name="paperclip-2" size={20} />
         </Button>
         <input
+          data-flow="ms-ch-text"
           value={text}
           onChange={(e) => {
             setText(e.target.value)
@@ -348,7 +349,7 @@ function Composer({ room }: { room: ChatRoom }) {
           aria-invalid={!!error || undefined}
           className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
-        <Button size="sm" onClick={send}>
+        <Button size="sm" data-flow="ms-ch-send" onClick={send}>
           <Icon name="send-2" size={18} />
           {t("actions.send")}
         </Button>
@@ -423,7 +424,7 @@ export function ChatActions() {
   const [open, setOpen] = React.useState(false)
   return (
     <>
-      <Button onClick={() => setOpen(true)}>
+      <Button data-flow="ms-new-chat" onClick={() => setOpen(true)}>
         <Icon name="add" size={18} />
         {t("actions.newChat")}
       </Button>

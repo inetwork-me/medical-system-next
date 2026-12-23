@@ -160,11 +160,11 @@ function ConsentCard({ th }: { th: PatientThread }) {
     toast.info(t("toasts.consentSaved"), { description: t("toasts.consentSavedText") })
   }
   return (
-    <MsgCard title={p.sex === "f" ? t("pside.agreedF") : t("pside.agreed")} sub={c.signed ? t("pside.signed", { g, date: dates.short(c.signed) }) : t("pside.notSigned", { g })}>
+    <MsgCard flow="ms-ps-consent" title={p.sex === "f" ? t("pside.agreedF") : t("pside.agreed")} sub={c.signed ? t("pside.signed", { g, date: dates.short(c.signed) }) : t("pside.notSigned", { g })}>
       <div className="flex flex-col gap-4">
-        <SwitchRow label={t("pside.reminders")} checked={c.reminders} onChange={(v) => change("reminders", v)} />
-        <SwitchRow label={t("pside.whatsapp")} hint={t("pside.whatsappHint")} checked={c.whatsapp} onChange={(v) => change("whatsapp", v)} />
-        <SwitchRow label={t("pside.offers")} checked={c.offers} onChange={(v) => change("offers", v)} />
+        <SwitchRow flow="ms-ps-reminders" label={t("pside.reminders")} checked={c.reminders} onChange={(v) => change("reminders", v)} />
+        <SwitchRow flow="ms-ps-whatsapp" label={t("pside.whatsapp")} hint={t("pside.whatsappHint")} checked={c.whatsapp} onChange={(v) => change("whatsapp", v)} />
+        <SwitchRow flow="ms-ps-offers" label={t("pside.offers")} checked={c.offers} onChange={(v) => change("offers", v)} />
       </div>
       <p className="text-xs text-muted-foreground">{t("pside.consentNote")}</p>
     </MsgCard>

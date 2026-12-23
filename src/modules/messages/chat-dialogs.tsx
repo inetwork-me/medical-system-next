@@ -20,11 +20,11 @@ import type { ChatRoom } from "./types"
 /** People who can be in a chat: staff with a mailbox (not the IT / privacy service accounts). */
 const chatStaff = () => Object.values(STAFF).filter((s) => !["it", "privacy"].includes(s.role))
 
-function CheckRow({ label, checked, onChange }: { label: React.ReactNode; checked: boolean; onChange: (v: boolean) => void }) {
+function CheckRow({ label, checked, onChange, flow }: { label: React.ReactNode; checked: boolean; onChange: (v: boolean) => void; flow?: string }) {
   const id = React.useId()
   return (
     <div className="flex items-center gap-2 py-1">
-      <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} />
+      <Checkbox id={id} data-flow={flow} checked={checked} onCheckedChange={(v) => onChange(v === true)} />
       <label htmlFor={id} className="cursor-pointer text-sm text-foreground">
         {label}
       </label>
@@ -105,26 +105,32 @@ export function NewChatDialog({ onOpenChange }: { onOpenChange: (open: boolean) 
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={start}>{t("newChat.start")}</Button>}
+      primary={
+        <Button data-flow="ms-nc-start" onClick={start}>
+          {t("newChat.start")}
+        </Button>
+      }
     >
       {tried && invalid && <Note tone="destructive">{t("newChat.strip")}</Note>}
       <Field label={t("newChat.type")} required>
         {(c) => (
-          <Segmented
-            {...c}
-            value={type}
-            onValueChange={setType}
-            options={[
-              { value: "direct", label: t("newChat.direct") },
-              { value: "group", label: t("newChat.group") },
-              { value: "channel", label: t("newChat.channel") },
-            ]}
-          />
+          <div data-flow="ms-nc-type">
+            <Segmented
+              {...c}
+              value={type}
+              onValueChange={setType}
+              options={[
+                { value: "direct", label: t("newChat.direct") },
+                { value: "group", label: t("newChat.group") },
+                { value: "channel", label: t("newChat.channel") },
+              ]}
+            />
+          </div>
         )}
       </Field>
       {type !== "direct" && (
         <Field label={t("newChat.name")} required error={tried ? errors.name : undefined}>
-          <Input value={name} onChange={(e) => setName(e.target.value)} />
+          <Input data-flow="ms-nc-name" value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
       )}
       <div className="flex flex-col gap-1.5">
@@ -140,6 +146,7 @@ export function NewChatDialog({ onOpenChange }: { onOpenChange: (open: boolean) 
               </span>
             ))}
             <input
+              data-flow="ms-nc-people"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => {
@@ -156,7 +163,7 @@ export function NewChatDialog({ onOpenChange }: { onOpenChange: (open: boolean) 
             />
           </div>
           {hits.length > 0 && (
-            <ul className="absolute inset-x-0 top-full z-20 mt-1 rounded-lg border bg-popover p-1 shadow-md">
+            <ul data-flow="ms-nc-hits" className="absolute inset-x-0 top-full z-20 mt-1 rounded-lg border bg-popover p-1 shadow-md">
               {hits.map((s) => (
                 <li key={s.key}>
                   <button
@@ -218,13 +225,17 @@ export function AddPeopleDialog({ room, onOpenChange }: { room: ChatRoom; onOpen
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("addPeople.add", { n: picked.length })}</Button>}
+      primary={
+        <Button data-flow="ms-ap-save" onClick={save}>
+          {t("addPeople.add", { n: picked.length })}
+        </Button>
+      }
     >
       {tried && !picked.length && <Note tone="destructive">{t("addPeople.strip")}</Note>}
       <Field label={t("addPeople.search")}>
         <div className="relative">
           <Icon name="search-normal-1" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} className="ps-9" autoFocus />
+          <Input data-flow="ms-ap-search" value={q} onChange={(e) => setQ(e.target.value)} className="ps-9" autoFocus />
         </div>
       </Field>
       <div className="flex max-h-64 flex-col overflow-y-auto rounded-[10px] border px-3 py-1.5">
@@ -232,6 +243,7 @@ export function AddPeopleDialog({ room, onOpenChange }: { room: ChatRoom; onOpen
           pool.map((s) => (
             <CheckRow
               key={s.key}
+              flow="ms-ap-person"
               label={`${b(s.name)} · ${b(s.title).toLowerCase()}`}
               checked={picked.includes(s.key)}
               onChange={(v) => setPicked((x) => (v ? [...x, s.key] : x.filter((k) => k !== s.key)))}

@@ -107,12 +107,12 @@ export function ConversationPage() {
         tab="chat"
         actions={
           <>
-            <Button variant="outline" onClick={mute}>
+            <Button variant="outline" data-flow="ms-cv-mute" onClick={mute}>
               <Icon name="volume-slash" size={18} />
               {room.muted ? t("actions.unmute") : t("actions.mute")}
             </Button>
             {canAdd && (
-              <Button onClick={() => setDlg("add")}>
+              <Button data-flow="ms-cv-add" onClick={() => setDlg("add")}>
                 <Icon name="user-add" size={18} />
                 {t("actions.addPeople")}
               </Button>
@@ -159,6 +159,7 @@ function Members({ room, onAdd }: { room: ChatRoom; onAdd?: () => void }) {
   }
   return (
     <MsgCard
+      flow="ms-cv-members"
       title={t("conv.members")}
       sub={t("conv.membersSub", { n: room.memberCount, roles: rolesText })}
       action={
@@ -272,9 +273,9 @@ function Notifications({ room }: { room: ChatRoom }) {
   const { t } = useMsgText()
   const n = room.notify ?? { mentionOnly: false, urgentBreaks: true }
   return (
-    <MsgCard title={t("conv.notifications")}>
+    <MsgCard flow="ms-cv-notify" title={t("conv.notifications")}>
       <div className="flex flex-col gap-4">
-        <SwitchRow label={t("conv.mentionOnly")} checked={n.mentionOnly} onChange={(v) => setRoomNotify(room.id, { ...n, mentionOnly: v })} />
+        <SwitchRow flow="ms-cv-mention" label={t("conv.mentionOnly")} checked={n.mentionOnly} onChange={(v) => setRoomNotify(room.id, { ...n, mentionOnly: v })} />
         <SwitchRow label={t("conv.urgent")} checked={n.urgentBreaks} onChange={(v) => setRoomNotify(room.id, { ...n, urgentBreaks: v })} />
       </div>
     </MsgCard>

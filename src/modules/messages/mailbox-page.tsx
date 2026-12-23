@@ -92,7 +92,7 @@ export function MailboxPage() {
               <Icon name="refresh" size={18} />
               {t("actions.syncNow")}
             </Button>
-            <Button onClick={() => setEdit({})}>
+            <Button data-flow="ms-mb-add" onClick={() => setEdit({})}>
               <Icon name="user-add" size={18} />
               {t("actions.addPeople")}
             </Button>
@@ -151,6 +151,7 @@ function Members({ box, onEdit, onAdd }: { box: Mailbox; onEdit: (staff: string)
   const short = b({ en: box.short, ar: box.name.ar })
   return (
     <MsgCard
+      flow="ms-mb-people"
       title={t("mailbox.people")}
       sub={t("mailbox.peopleSub", { address: box.address, n: rows.length })}
       action={
@@ -193,7 +194,7 @@ function Members({ box, onEdit, onAdd }: { box: Mailbox; onEdit: (staff: string)
                   <td className="px-2 py-3 text-muted-foreground">{how(m, rules)}</td>
                   <td className={cn("px-2 py-3", m.until ? "text-warning-soft-foreground" : "text-muted-foreground")}>{m.until ? until(m.until) : "—"}</td>
                   <td className="px-4 py-3 text-end">
-                    <Button variant="outline" size="sm" onClick={() => onEdit(m.staff)}>
+                    <Button variant="outline" size="sm" data-flow={`ms-mb-edit-${m.staff}`} onClick={() => onEdit(m.staff)}>
                       {t("actions.edit")}
                     </Button>
                   </td>
@@ -208,7 +209,7 @@ function Members({ box, onEdit, onAdd }: { box: Mailbox; onEdit: (staff: string)
           const s = STAFF[m.staff]
           return (
             <li key={m.staff} className="border-b last:border-b-0">
-              <button type="button" onClick={() => onEdit(m.staff)} className="flex w-full items-center gap-3 py-3 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+              <button type="button" data-flow={`ms-mb-edit-${m.staff}`} onClick={() => onEdit(m.staff)} className="flex w-full items-center gap-3 py-3 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                 <PersonAvatar initials={s.initials} className="self-start" />
                 <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
                   <span className="text-sm font-medium text-foreground">{b(s.name)}</span>
@@ -264,7 +265,7 @@ function MailboxCard({ box, onSync, syncing }: { box: Mailbox; onSync: () => voi
 function Changes({ log, keep, onExport }: { log: ReturnType<typeof useAuditLog>; keep: number; onExport: () => void }) {
   const { t, b, dayMonth } = useAccessText()
   return (
-    <MsgCard title={t("mailbox.changes")} sub={t("mailbox.changesSub", { n: keep })}>
+    <MsgCard flow="ms-mb-changes" title={t("mailbox.changes")} sub={t("mailbox.changesSub", { n: keep })}>
       {log.length ? (
         <ul className="flex flex-col gap-3">
           {log.slice(0, 8).map((e) => (
@@ -277,7 +278,7 @@ function Changes({ log, keep, onExport }: { log: ReturnType<typeof useAuditLog>;
       ) : (
         <p className="text-xs text-muted-foreground">{t("mailbox.noChanges")}</p>
       )}
-      <Button variant="outline" className="w-full" onClick={onExport}>
+      <Button variant="outline" className="w-full" data-flow="ms-mb-export" onClick={onExport}>
         <Icon name="export" size={18} />
         {t("actions.exportLog")}
       </Button>

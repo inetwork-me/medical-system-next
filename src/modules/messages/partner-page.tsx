@@ -105,12 +105,12 @@ export function PartnerPage() {
         tab="partners"
         actions={
           <>
-            <Button variant="outline" onClick={() => setDlg(true)}>
+            <Button variant="outline" data-flow="ms-pa-add" onClick={() => setDlg(true)}>
               <Icon name="user-add" size={18} />
               {t("actions.addContact")}
             </Button>
             {canCompose && (
-              <Button asChild>
+              <Button asChild data-flow="ms-pa-new">
                 <Link href={composeHref({ partner: p.id })}>
                   <Icon name="add" size={18} />
                   {t("actions.newMessage")}
@@ -200,7 +200,7 @@ function Conversations({ p }: { p: Partner }) {
     return b(m.from.name)
   }
   return (
-    <MsgCard title={t("partner.conversations")} sub={t("partner.convSub", { n: all.length })}>
+    <MsgCard flow="ms-pa-convs" title={t("partner.conversations")} sub={t("partner.convSub", { n: all.length })}>
       <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
         <Segmented
           size="sm"
@@ -281,6 +281,7 @@ function People({ p, onAdd }: { p: Partner; onAdd: () => void }) {
   const short = b(p.name).split(" ")[0]
   return (
     <MsgCard
+      flow="ms-pa-people"
       title={t("partner.people", { name: short })}
       sub={people.length ? t("partner.contactsN", { n: people.length }) : t("partner.noContacts")}
       action={

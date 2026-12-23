@@ -171,6 +171,6 @@ export type { ApiDoctorsRow, ApiReportDashboard, ApiReportsDoctors } from "./rep
 export { getSavedReport, putSavedReportShares, searchShareTargets } from "./reports-saved.ts"
 export type { ApiSavedDrill, ApiSavedGroupBy, ApiSavedReportPage, ApiSavedRow, ApiSavedShare, ApiSavedText, ApiShareAccess, ApiShareInput, ApiShareRole, ApiShareTarget } from "./reports-saved.ts"
 export { createReportSchedule, getReportsToSchedule, getTargetSchedule, listReportSchedules, searchScheduleRecipients, sendReportScheduleNow, updateReportSchedule } from "./reports-schedules.ts"
-export type { ApiReportScheduleRow, ApiScheduleDetail, ApiScheduleFailure, ApiScheduleFrequency, ApiScheduleInput, ApiSchedulePerson, ApiScheduleRecipient, ApiSchedulesPage, ApiScheduleStatus } from "./reports-schedules.ts"
+export type { ApiReportScheduleRow, ApiScheduleDetail, ApiScheduleFailure, ApiScheduleFrequency, ApiScheduleInput, ApiSchedulePerson, ApiScheduleRecipient, ApiReportSchedulesPage, ApiScheduleStatus } from "./reports-schedules.ts"
 export { createReport, getBuilderCatalog, getBuilderReport, previewReport, updateReport } from "./reports-builder.ts"
 export type { ApiBuilderCatalog, ApiBuilderMeasure, ApiBuilderPreview, ApiBuilderReport, ApiBuilderSource, ApiReportDefinition, ApiReportSaved, ApiReportSaveInput, ApiReportVisibility } from "./reports-builder.ts"

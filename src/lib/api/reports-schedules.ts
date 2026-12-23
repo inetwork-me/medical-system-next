@@ -43,9 +43,9 @@ export type ApiScheduleInput = {
   recipients: number[]
 }
 
-export type ApiSchedulesPage = { data: ApiReportScheduleRow[]; meta: { page: number; per_page: number; last_page: number; total: number } }
+export type ApiReportSchedulesPage = { data: ApiReportScheduleRow[]; meta: { page: number; per_page: number; last_page: number; total: number } }
 
-export const listReportSchedules = (page: number, signal?: AbortSignal) => api.get<ApiSchedulesPage>("/api/reports/schedules", { query: { page }, signal })
+export const listReportSchedules = (page: number, signal?: AbortSignal) => api.get<ApiReportSchedulesPage>("/api/reports/schedules", { query: { page }, signal })
 /** The schedule of one report or dashboard; null when it has none. */
 export const getTargetSchedule = (target: string, signal?: AbortSignal) => api.get<{ data: ApiScheduleDetail | null }>("/api/reports/schedules/target", { query: { target }, signal })
 /** The newest reports without a schedule, for New schedule. */

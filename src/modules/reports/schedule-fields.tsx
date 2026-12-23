@@ -44,6 +44,7 @@ export function WhenFields({
           <Segmented
             value={frequency}
             onValueChange={(v) => {
+              if (v === "quarterly") return
               onFrequency(v)
               onDay(v === "monthly" ? 1 : 0)
             }}

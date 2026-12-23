@@ -73,13 +73,13 @@ export function Worklist() {
       actions={
         <>
           {imgCan("export") && (
-            <Button variant="outline" onClick={exportList}>
+            <Button data-flow="im-wl-export" variant="outline" onClick={exportList}>
               <Icon name="export" size={24} />
               {t("export")}
             </Button>
           )}
           {imgCan("order") && (
-            <Button asChild>
+            <Button data-flow="im-new-order" asChild>
               <Link href={NEW_SCAN_HREF}>
                 <Icon name="add" size={24} />
                 {t("newOrder")}

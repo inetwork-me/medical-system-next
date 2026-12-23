@@ -80,7 +80,7 @@ export function RadiologyReport({ order: o, className }: { order: ImagingOrder; 
   const m = useReportModel(o)
   const { t } = m
   return (
-    <article data-img-report className={cn("@container/rp mx-auto flex w-full max-w-[816px] flex-col gap-5 rounded-xl border bg-card p-4 md:rounded-lg md:p-10 md:shadow-md", className)}>
+    <article data-img-report data-flow="im-report-paper" className={cn("@container/rp mx-auto flex w-full max-w-[816px] flex-col gap-5 rounded-xl border bg-card p-4 md:rounded-lg md:p-10 md:shadow-md", className)}>
       <header className="flex items-center gap-3 border-b pb-5">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
           <Icon name="scan" size={22} />
@@ -190,12 +190,12 @@ export function ExamReport() {
     <ExamPage
       actions={
         <>
-          <Button variant="outline" onClick={() => void download()}>
+          <Button data-flow="im-pdf" variant="outline" onClick={() => void download()}>
             <Icon name="document-download" size={24} />
             {t("download")}
           </Button>
           {imgCan("send") && (
-            <Button onClick={() => open("send")}>
+            <Button data-flow="im-send" onClick={() => open("send")}>
               <Icon name="send-2" size={24} />
               {t("send")}
             </Button>

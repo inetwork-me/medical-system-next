@@ -29,7 +29,7 @@ function useImageActions() {
   return (
     <>
       {scanned && imgCan("scan") && (
-        <Button variant="outline" onClick={() => open("rescan")}>
+        <Button data-flow="im-rescan" variant="outline" onClick={() => open("rescan")}>
           <Icon name="close-circle" size={24} />
           {t("rescan")}
         </Button>
@@ -145,7 +145,7 @@ function ImagesCard({ order: o }: { order: ImagingOrder }) {
               </li>
             ))}
           </ul>
-          <Button variant="outline" className="self-start" onClick={() => open("viewer")}>
+          <Button data-flow="im-open-viewer" variant="outline" className="self-start" onClick={() => open("viewer")}>
             <Icon name="maximize-4" size={20} />
             {t("open")}
           </Button>

@@ -55,7 +55,7 @@ export function Reading() {
     <ImagingFrame
       actions={
         imgCan("export") && (
-          <Button variant="outline" onClick={exportList}>
+          <Button data-flow="im-read-export" variant="outline" onClick={exportList}>
             <Icon name="export" size={24} />
             {t("export")}
           </Button>

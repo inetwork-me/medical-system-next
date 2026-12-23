@@ -38,12 +38,12 @@ export function Scanners() {
     <ImagingFrame
       actions={
         <>
-          <Button variant="outline" onClick={print}>
+          <Button data-flow="im-sc-print" variant="outline" onClick={print}>
             <Icon name="printer" size={24} />
             {t("print")}
           </Button>
           {imgCan("scan") && (
-            <Button onClick={() => queue[0] && setStarting(queue[0].id)} disabled={!queue.length}>
+            <Button data-flow="im-scan-next" onClick={() => queue[0] && setStarting(queue[0].id)} disabled={!queue.length}>
               <Icon name="scan" size={24} />
               {t("scanNext")}
             </Button>
@@ -79,11 +79,12 @@ function ScanQueue({ queue, onStart }: { queue: ImagingOrder[]; onStart: (id: st
   }
   return (
     <ImgCard
+      flow="im-queue"
       title={t("queue")}
       text={queue.length ? t("queueText", { n: queue.length, types: types.join(" · ") }) : t("queueEmpty")}
       action={
         imgCan("scan") && (
-          <Button variant="outline" size="sm" onClick={callNext} disabled={!queue.length}>
+          <Button data-flow="im-call-next" variant="outline" size="sm" onClick={callNext} disabled={!queue.length}>
             <Icon name="notification" size={20} />
             {t("callNext")}
           </Button>
@@ -129,7 +130,7 @@ function ScanQueue({ queue, onStart }: { queue: ImagingOrder[]; onStart: (id: st
                 </div>
                 <span className={cn("text-xs font-medium tabular-nums", wait >= 15 ? "text-destructive" : "text-muted-foreground")}>{t("waiting", { n: wait })}</span>
                 {imgCan("scan") && (
-                  <Button size="sm" variant={i === 0 ? "default" : "outline"} onClick={() => onStart(o.id)}>
+                  <Button data-flow={i === 0 ? "im-q-start" : undefined} size="sm" variant={i === 0 ? "default" : "outline"} onClick={() => onStart(o.id)}>
                     {t("start")}
                   </Button>
                 )}
@@ -153,11 +154,12 @@ function ScannersToday() {
   const td = "px-2 py-2.5 align-middle first:ps-4 last:pe-4"
   return (
     <ImgCard
+      flow="im-sc-today"
       title={t("today")}
       text={t("todayText", { n: rows.length, used: inUse, down })}
       action={
         imgCan("scan") && (
-          <Button variant="outline" size="sm" onClick={book}>
+          <Button data-flow="im-sc-book" variant="outline" size="sm" onClick={book}>
             <Icon name="calendar-add" size={20} />
             {t("book")}
           </Button>

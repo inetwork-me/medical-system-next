@@ -67,7 +67,7 @@ export function Catalog() {
     <ImagingFrame
       actions={
         imgCan("export") && (
-          <Button variant="outline" onClick={exportList}>
+          <Button data-flow="im-cat-export" variant="outline" onClick={exportList}>
             <Icon name="export" size={24} />
             {t("export")}
           </Button>
@@ -138,7 +138,7 @@ export function Catalog() {
                       <td className="px-2 py-2.5 text-muted-foreground tabular-nums">{reportIn(c.routineReportH)}</td>
                       {billing && <td className="px-2 py-2.5 text-end tabular-nums">{c.price.toLocaleString("en")}</td>}
                       <td className="px-2 py-2.5 pe-4">
-                        <Switch checked={c.active} onCheckedChange={(v) => toggle(c, v)} disabled={!imgCan("catalog")} aria-label={t("activeFor", { exam: name(c) })} />
+                        <Switch data-flow="im-cat-active" checked={c.active} onCheckedChange={(v) => toggle(c, v)} disabled={!imgCan("catalog")} aria-label={t("activeFor", { exam: name(c) })} />
                       </td>
                     </tr>
                   ))}
@@ -156,7 +156,7 @@ export function Catalog() {
                       </bdi>
                     </span>
                   </div>
-                  <Switch checked={c.active} onCheckedChange={(v) => toggle(c, v)} disabled={!imgCan("catalog")} aria-label={t("activeFor", { exam: name(c) })} />
+                  <Switch data-flow="im-cat-active" checked={c.active} onCheckedChange={(v) => toggle(c, v)} disabled={!imgCan("catalog")} aria-label={t("activeFor", { exam: name(c) })} />
                 </li>
               ))}
             </ul>

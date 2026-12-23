@@ -58,7 +58,7 @@ function ImagingReport() {
   const days = ar ? ["ح", "ن", "ث", "ر", "خ"] : ["S", "M", "T", "W", "T"]
   return (
     <div className="@container/lr flex min-w-0 flex-col gap-4 md:gap-6">
-      <ImgCard title={t("month")} text={<bdi>{t("monthText", { range: ltrRun(range), prev })}</bdi>}>
+      <ImgCard flow="im-rep-month" title={t("month")} text={<bdi>{t("monthText", { range: ltrRun(range), prev })}</bdi>}>
         <dl className="grid grid-cols-2 gap-3 @4xl/lr:grid-cols-5">
           {tiles.map((x, i) => (
             <div key={x.label} className={cn("flex flex-col gap-1 rounded-lg bg-muted p-3", i === 4 && "col-span-2 @4xl/lr:col-span-1")}>
@@ -82,13 +82,13 @@ function ImagingReport() {
         <ImgCard title={t("top")} text={t("topText")} className="h-full">
           <HBars rows={top} vmax={1200} />
         </ImgCard>
-        <ImgCard title={t("reasons")} text={t("reasonsText", { n: repeatsTotal })} className="h-full">
+        <ImgCard flow="im-rep-reasons" title={t("reasons")} text={t("reasonsText", { n: repeatsTotal })} className="h-full">
           <HBars rows={reasons} vmax={40} />
         </ImgCard>
         <ImgCard title={t("byType")} text={t("byTypeText")} className="h-full">
           <HBars rows={types} vmax={2000} />
         </ImgCard>
-        <ImgCard title={t("use")} text={t("useText")} className="h-full">
+        <ImgCard flow="im-rep-use" title={t("use")} text={t("useText")} className="h-full">
           <HBars rows={use} vmax={100} />
         </ImgCard>
       </div>
@@ -123,7 +123,7 @@ export function ReportsPage() {
     <ImagingFrame
       actions={
         imgCan("export") && (
-          <Button variant="outline" onClick={exportBook}>
+          <Button data-flow="im-rep-export" variant="outline" onClick={exportBook}>
             <Icon name="export" size={24} />
             {t("export")}
           </Button>

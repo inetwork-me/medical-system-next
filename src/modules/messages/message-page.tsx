@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Link, useRouter } from "@/i18n/navigation"
 import { ActionMenu } from "@/components/ds/action-menu"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
@@ -16,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { INSURERS } from "@/modules/billing/data"
 import { CENTER, ME, MSG_NOW, ORG_DOMAIN, PARTNERS, SIGNATURES, STAFF, TEMPLATES } from "./data"
 import { MessagesInner } from "./frame"
-import { mailboxHref, partnerHref } from "./href"
+import { composeHref, mailboxHref, partnerHref } from "./href"
 import { AssignDialog, LinkDialog } from "./mail-dialogs"
 import { FileRow, FromLine, LINK_ICON, ThreadChips, boxLabel, linkHref, patientLinkOf, useMailText } from "./mail-parts"
 import { IconTile, KvRows, LogoTile, MsgCard, Note } from "./parts"
@@ -116,11 +117,11 @@ export function MessagePage() {
         tab="inbox"
         actions={
           <>
-            <Button variant="outline" onClick={() => setDlg("link")}>
+            <Button variant="outline" data-flow="ms-msg-link" onClick={() => setDlg("link")}>
               <Icon name="link-2" size={18} />
               {t("actions.linkRecord")}
             </Button>
-            <Button onClick={() => setDlg("assign")}>
+            <Button data-flow="ms-msg-assign" onClick={() => setDlg("assign")}>
               <Icon name="user-tag" size={18} />
               {t("actions.assign")}
             </Button>
@@ -129,7 +130,7 @@ export function MessagePage() {
       >
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:gap-6">
           <div className="flex min-w-0 flex-col gap-4">
-            <SubjectCard th={th} />
+            <SubjectCard th={th} onArchive={archive} />
             {th.messages.slice(0, -1).map((m) => (
               <Earlier key={m.id} m={m} th={th} />
             ))}
@@ -167,14 +168,20 @@ function usePartyShort() {
   }
 }
 
-function SubjectCard({ th }: { th: Thread }) {
+/** Subject card; the archive icon (as in the Inbox reading pane) is on every width, so archiving never needs the ⋯ menu. */
+function SubjectCard({ th, onArchive }: { th: Thread; onArchive: () => void }) {
   const { t, b, dates } = useMailText()
   const first = th.messages[0]
   const g = first?.from.staff === ME ? "you" : first?.from.staff && STAFF[first.from.staff]?.female ? "f" : "m"
   const who = first?.from.staff === ME ? t("message.you") : first ? b(first.from.name) : ""
   return (
-    <section className="flex flex-col gap-3 rounded-[14px] border bg-card p-4 md:p-6">
-      <h2 className="text-xl font-semibold text-foreground md:text-2xl">{b(th.subject)}</h2>
+    <section data-flow="ms-msg-subject" className="flex flex-col gap-3 rounded-[14px] border bg-card p-4 md:p-6">
+      <div className="flex items-start gap-2">
+        <h2 className="min-w-0 flex-1 text-xl font-semibold text-foreground md:text-2xl">{b(th.subject)}</h2>
+        <Button variant="ghost" size="icon" data-flow="ms-msg-archive" onClick={onArchive} aria-label={t("actions.archive")}>
+          <Icon name="archive" size={20} />
+        </Button>
+      </div>
       {first && <p className="text-xs text-muted-foreground">{t("message.count", { n: th.messages.length, date: dates.dayMonth(first.at), who, g })}</p>}
       <ThreadChips t={th} assigned partner />
     </section>
@@ -218,7 +225,7 @@ function Latest({ th }: { th: Thread }) {
   const m = th.messages.at(-1)
   if (!m) return null
   return (
-    <section className="flex flex-col gap-3.5 rounded-[14px] border bg-card p-4 md:p-6">
+    <section data-flow="ms-msg-read" className="flex flex-col gap-3.5 rounded-[14px] border bg-card p-4 md:p-6">
       <FromLine t={{ ...th, messages: [m] }} time={stamp(m.at)} />
       {m.encrypted && (
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -311,7 +318,7 @@ function ReplyCard({ th }: { th: Thread }) {
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-[14px] border bg-card p-4 md:p-6">
+    <section data-flow="ms-rp-card" className="flex flex-col gap-3 rounded-[14px] border bg-card p-4 md:p-6">
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="text-lg font-semibold text-foreground">{t("message.reply")}</h2>
@@ -320,32 +327,39 @@ function ReplyCard({ th }: { th: Thread }) {
         <ActionMenu
           title={t("message.partnerTemplates")}
           trigger={
-            <Button variant="outline">
+            <Button variant="outline" data-flow="ms-rp-template">
               <Icon name="document-text" size={18} />
               {t("message.useTemplate")}
             </Button>
           }
-          groups={[partnerTemplates.map((x) => ({ key: x.id, icon: "document-text" as const, label: b(x.name), onSelect: () => applyTemplate(x.id) }))]}
+          groups={[partnerTemplates.map((x) => ({ key: x.id, icon: "document-text" as const, label: b(x.name), onSelect: () => applyTemplate(x.id), flow: "ms-rp-tpl" }))]}
         />
       </div>
       <Field label={t("message.message")} error={tried && !text.trim() ? t("message.errEmpty") : undefined}>
-        <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t("message.placeholder")} rows={4} />
+        <Textarea data-flow="ms-rp-text" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("message.placeholder")} rows={4} />
       </Field>
       {files.map((f, i) => (
         <FileRow key={i} file={f} onRemove={() => setFiles((x) => x.filter((_, k) => k !== i))} />
       ))}
       <p className="text-xs text-muted-foreground">{t("message.signature", { sig: sigLine })}</p>
-      <div className="flex items-center gap-2">
-        <input ref={fileInput} type="file" multiple hidden onChange={(e) => attach(e.target.files)} />
+      <input ref={fileInput} type="file" multiple hidden onChange={(e) => attach(e.target.files)} />
+      <ButtonGroup>
         <Button variant="ghost" size="icon" onClick={() => fileInput.current?.click()} aria-label={t("message.attach")}>
           <Icon name="paperclip-2" size={20} />
         </Button>
         <span className="flex-1" />
-        <Button onClick={send} disabled={busy}>
+        {/* Forward (as in the Inbox reading pane): here too, so phones can forward an email. */}
+        <Button variant="outline" asChild data-flow="ms-rp-forward">
+          <Link href={composeHref({ forward: th.id })}>
+            <Icon name="forward" size={18} />
+            {t("actions.forward")}
+          </Link>
+        </Button>
+        <Button data-flow="ms-rp-send" onClick={send} disabled={busy}>
           <Icon name="send-2" size={18} />
           {busy ? t("message.sending") : t("message.send")}
         </Button>
-      </div>
+      </ButtonGroup>
     </section>
   )
 }
@@ -358,7 +372,7 @@ function Linked({ th, onLink }: { th: Thread; onLink: () => void }) {
   const order = ["preauth", "claim", "invoice", "referral", "request", "contract", "visit", "patient"]
   const auto = th.links.filter((l) => l.auto).sort((a, x) => order.indexOf(a.kind) - order.indexOf(x.kind))[0]
   return (
-    <MsgCard title={t("message.linked")} sub={th.links.length ? (auto ? t("message.linkedAuto", { what: t(`message.what.${auto.kind}`) }) : t("message.linkedHand")) : t("message.noLinks")}>
+    <MsgCard flow="ms-msg-linked" title={t("message.linked")} sub={th.links.length ? (auto ? t("message.linkedAuto", { what: t(`message.what.${auto.kind}`) }) : t("message.linkedHand")) : t("message.noLinks")}>
       {th.links.length > 0 && (
         <ul className="flex flex-col">
           {th.links.map((x) => {

@@ -1107,6 +1107,778 @@
           "text": "The new mailbox is under Shared mailboxes with how many people are in. Press Manage to change who has access."
         }
       }
+    },
+    "findMail": {
+      "title": "Find an email",
+      "summary": "Narrow the inbox to what's yours, search by subject, person or MRN, and open the email.",
+      "role": "Doctor · Reception · Claims officer",
+      "done": "You found the email and opened it. Opening an unread email marks it read, and opening shared mail is logged when that rule is on.",
+      "steps": {
+        "mine": {
+          "title": "Show what's yours",
+          "text": "Press Mine to see only the emails assigned to you."
+        },
+        "search": {
+          "title": "Search",
+          "text": "Type a subject, a person, a partner or an MRN, for example Holter, then press Next."
+        },
+        "open": {
+          "title": "Open the email",
+          "text": "Press the email in the list."
+        },
+        "read": {
+          "title": "Read it",
+          "text": "Here's the latest message with who sent it, what it's linked to and its files. Reply, Forward and Assign are right here."
+        }
+      }
+    },
+    "compose": {
+      "title": "Write a new email",
+      "summary": "Send an email to a colleague or a partner from your mailbox or a shared one.",
+      "role": "Doctor · Reception · Claims officer",
+      "done": "The email went from your mailbox and opened as a conversation, so every reply lands in the same place.",
+      "steps": {
+        "open": {
+          "title": "New message",
+          "text": "Press New message."
+        },
+        "to": {
+          "title": "Who it's for",
+          "text": "Type a name or an email in To, for example Rawan, then press Next."
+        },
+        "pick": {
+          "title": "Pick them",
+          "text": "Press the person in the list. People outside Al Noor show in amber."
+        },
+        "subject": {
+          "title": "Subject",
+          "text": "Write a short subject, then press Next."
+        },
+        "message": {
+          "title": "Message",
+          "text": "Write your message, then press Next."
+        },
+        "send": {
+          "title": "Send",
+          "text": "Press Send."
+        },
+        "sent": {
+          "title": "Sent",
+          "text": "This is the email you sent. Replies come back to this conversation."
+        }
+      }
+    },
+    "secureSend": {
+      "title": "Send patient details outside safely",
+      "summary": "Email a report to an insurer: link the patient, attach the file from their record, and send it encrypted.",
+      "role": "Claims officer · Doctor",
+      "done": "The email went encrypted, so only the person it's for can open it with the code we sent them. It's linked to the patient, so only their care team sees it here.",
+      "steps": {
+        "open": {
+          "title": "New message",
+          "text": "Press New message."
+        },
+        "to": {
+          "title": "Who it's for",
+          "text": "Type the partner's contact, for example Sara, then press Next."
+        },
+        "pick": {
+          "title": "Pick them",
+          "text": "Press Sara Al-Ghamdi. She's outside Al Noor, so her chip shows in amber."
+        },
+        "subject": {
+          "title": "Subject",
+          "text": "Write the subject, then press Next."
+        },
+        "link": {
+          "title": "Link the patient",
+          "text": "Press Link a record."
+        },
+        "search": {
+          "title": "Find the patient",
+          "text": "Type the patient's name or MRN, for example Fahad, then press Next."
+        },
+        "result": {
+          "title": "Pick the record",
+          "text": "Press the patient at the top of the results."
+        },
+        "save": {
+          "title": "Link it",
+          "text": "Press Link at the bottom. Linking a patient limits who can open this email."
+        },
+        "attach": {
+          "title": "Attach a file",
+          "text": "Press Attach a file. Files from the patient's record are listed first."
+        },
+        "file": {
+          "title": "Pick the report",
+          "text": "Press the report you want to send."
+        },
+        "message": {
+          "title": "Message",
+          "text": "Write your message, then press Next."
+        },
+        "send": {
+          "title": "Send",
+          "text": "Press Send. Patient details going outside are checked first."
+        },
+        "mode": {
+          "title": "Send it encrypted",
+          "text": "Press Send encrypted. It's the safe choice: they get a code to open it."
+        },
+        "confirm": {
+          "title": "Confirm",
+          "text": "Press Send encrypted at the bottom."
+        },
+        "sent": {
+          "title": "Sent encrypted",
+          "text": "The email shows it went encrypted, with the patient link and the file."
+        }
+      }
+    },
+    "replyMail": {
+      "title": "Reply to an email",
+      "summary": "Answer a partner's email from the shared mailbox with a ready template.",
+      "role": "Doctor · Claims officer · Reception",
+      "done": "Your reply went from the mailbox the email came to, with its signature, and it's the newest message in the conversation.",
+      "steps": {
+        "read": {
+          "title": "Read the latest message",
+          "text": "This is the newest message in the conversation. The earlier ones are above it."
+        },
+        "template": {
+          "title": "Use a template",
+          "text": "Press Use template in the Reply card."
+        },
+        "pick": {
+          "title": "Pick one",
+          "text": "Press a template. It's filled in with their first name."
+        },
+        "text": {
+          "title": "Check the reply",
+          "text": "Change the text if you need to, then press Next."
+        },
+        "send": {
+          "title": "Send",
+          "text": "Press Send reply."
+        },
+        "sent": {
+          "title": "Sent",
+          "text": "Your reply is now the latest message, sent from the shared mailbox."
+        }
+      }
+    },
+    "forward": {
+      "title": "Forward an email",
+      "summary": "Pass an email on to a colleague, with its files and the records it's linked to.",
+      "role": "Doctor · Reception · Claims officer",
+      "done": "The email went to your colleague with its files and links. It's kept as a new conversation in your sent mail.",
+      "steps": {
+        "forward": {
+          "title": "Forward",
+          "text": "Press Forward in the Reply card."
+        },
+        "to": {
+          "title": "Who it's for",
+          "text": "Type a colleague's name, for example Rawan, then press Next."
+        },
+        "pick": {
+          "title": "Pick them",
+          "text": "Press the person in the list."
+        },
+        "message": {
+          "title": "Add a line",
+          "text": "The email is quoted below. Add a line on top if you like, then press Next."
+        },
+        "send": {
+          "title": "Send",
+          "text": "Press Send."
+        },
+        "sent": {
+          "title": "Forwarded",
+          "text": "This is the email you forwarded, with the original quoted."
+        }
+      }
+    },
+    "assign": {
+      "title": "Assign an email",
+      "summary": "Give an email to someone in the team to handle, with a note and a reminder.",
+      "role": "Doctor · Claims officer · Admin",
+      "done": "The email is assigned and they were told. If you kept the reminder, they're reminded tomorrow if it's still open.",
+      "steps": {
+        "assign": {
+          "title": "Assign",
+          "text": "Press Assign."
+        },
+        "who": {
+          "title": "Pick who handles it",
+          "text": "Press Nurse Amal. People who can't open this patient's mail are greyed out."
+        },
+        "note": {
+          "title": "Add a note",
+          "text": "Say what you need, then press Next."
+        },
+        "save": {
+          "title": "Assign it",
+          "text": "Press Assign at the bottom."
+        },
+        "result": {
+          "title": "Assigned",
+          "text": "The email now shows who it's assigned to."
+        }
+      }
+    },
+    "link": {
+      "title": "Link an email to a record",
+      "summary": "Tie an email to a patient, visit, invoice or claim, so it shows on that record.",
+      "role": "Doctor · Reception · Claims officer",
+      "done": "The email is linked and shows under Linked to. Linking a patient means only their care team can open it.",
+      "steps": {
+        "link": {
+          "title": "Link to a record",
+          "text": "Press Link to a record."
+        },
+        "search": {
+          "title": "Find the record",
+          "text": "Type a name, MRN or number, for example Nasser, then press Next."
+        },
+        "result": {
+          "title": "Pick it",
+          "text": "Press the record at the top of the results."
+        },
+        "save": {
+          "title": "Link it",
+          "text": "Press Link at the bottom."
+        },
+        "linked": {
+          "title": "Linked",
+          "text": "The record is listed here. Press it to open it."
+        }
+      }
+    },
+    "connectMine": {
+      "title": "Connect your Outlook or Gmail",
+      "summary": "See your own work mailbox next to the team's in the inbox.",
+      "role": "Doctor · Admin",
+      "done": "Your mailbox is linked and syncing. It shows under Linked by you, and only you can read it.",
+      "steps": {
+        "open": {
+          "title": "Connect a mailbox",
+          "text": "Press Connect a mailbox."
+        },
+        "provider": {
+          "title": "Pick the provider",
+          "text": "Press Google Workspace · Gmail, or the one you use."
+        },
+        "for": {
+          "title": "Just for you",
+          "text": "Press Just me."
+        },
+        "next": {
+          "title": "Continue",
+          "text": "Press Continue at the bottom."
+        },
+        "perms": {
+          "title": "What it can do",
+          "text": "These are the permissions it asks for. Untick any you don't want, then press Next."
+        },
+        "allow": {
+          "title": "Sign in and allow",
+          "text": "Press Sign in and allow at the bottom."
+        }
+      }
+    },
+    "newChat": {
+      "title": "Start a group chat",
+      "summary": "Start a chat with a few colleagues for a case or a shift.",
+      "role": "Doctor · Nurse · Reception",
+      "done": "The group is created and everyone in it was told. Patients shared in it open only for their care team.",
+      "steps": {
+        "open": {
+          "title": "New chat",
+          "text": "Press New chat."
+        },
+        "type": {
+          "title": "Group",
+          "text": "Press Group."
+        },
+        "name": {
+          "title": "Name it",
+          "text": "Give the group a name, then press Next."
+        },
+        "people": {
+          "title": "Add people",
+          "text": "Type a name, for example Huda, then press Next."
+        },
+        "pick": {
+          "title": "Pick them",
+          "text": "Press the person in the list."
+        },
+        "start": {
+          "title": "Start it",
+          "text": "Press Start chat at the bottom."
+        },
+        "members": {
+          "title": "Your group",
+          "text": "Here's who's in it. Add more people any time."
+        }
+      }
+    },
+    "sharePatient": {
+      "title": "Share a patient in chat",
+      "summary": "Ask the team about a patient by MRN: it posts as a card only their care team can open.",
+      "role": "Doctor · Nurse",
+      "done": "Your post is in the channel. The MRN became a patient card: only the care team can open it, and every open is logged.",
+      "steps": {
+        "text": {
+          "title": "Write your post",
+          "text": "Write your message with the patient's MRN, for example MRN-24110, then press Next."
+        },
+        "send": {
+          "title": "Send",
+          "text": "Press Send."
+        },
+        "posted": {
+          "title": "Posted",
+          "text": "Your post is at the end, with the patient card under it."
+        }
+      }
+    },
+    "addPeople": {
+      "title": "Add people to a channel",
+      "summary": "Bring a colleague into a channel, with or without its recent history.",
+      "role": "Doctor · Admin",
+      "done": "They're in the channel. If you kept the box ticked, they can read the last 30 days.",
+      "steps": {
+        "add": {
+          "title": "Add people",
+          "text": "Press Add people."
+        },
+        "search": {
+          "title": "Find them",
+          "text": "Type a name, for example Hala, then press Next."
+        },
+        "person": {
+          "title": "Tick them",
+          "text": "Tick the person."
+        },
+        "save": {
+          "title": "Add",
+          "text": "Press the Add button at the bottom."
+        },
+        "members": {
+          "title": "Members",
+          "text": "They're listed with the others now."
+        }
+      }
+    },
+    "quiet": {
+      "title": "Quiet a busy channel",
+      "summary": "Mute a channel for a while, or only hear about it when you're mentioned.",
+      "role": "Doctor · Nurse · Reception",
+      "done": "The channel is muted for 8 hours and you're told only when someone mentions you. Urgent posts still reach you.",
+      "steps": {
+        "mute": {
+          "title": "Mute",
+          "text": "Press Mute. It mutes the channel for 8 hours."
+        },
+        "notify": {
+          "title": "Notifications",
+          "text": "Choose what still reaches you from this channel."
+        },
+        "mentions": {
+          "title": "Only mentions",
+          "text": "Turn on Only when I'm mentioned."
+        }
+      }
+    },
+    "retry": {
+      "title": "Fix a message that didn't arrive",
+      "summary": "Find the patient messages that failed, see why, and try again.",
+      "role": "Reception",
+      "done": "We tried again by SMS. If it fails again, the number is wrong or switched off: call the patient and update the mobile in their file.",
+      "steps": {
+        "failed": {
+          "title": "Show the failed ones",
+          "text": "Press Failed."
+        },
+        "thread": {
+          "title": "Open it",
+          "text": "Press the patient in the list."
+        },
+        "read": {
+          "title": "See why",
+          "text": "The message in red says why it didn't arrive."
+        },
+        "retry": {
+          "title": "Try again",
+          "text": "Press Try again. It goes by SMS."
+        },
+        "result": {
+          "title": "Result",
+          "text": "The new try is at the end of the conversation, with whether it arrived."
+        }
+      }
+    },
+    "consent": {
+      "title": "Update what a patient agreed to",
+      "summary": "Turn reminders, WhatsApp or offers on or off when the patient asks.",
+      "role": "Reception",
+      "done": "The change is saved and logged as done at the patient's request. Messages follow it from now on.",
+      "steps": {
+        "consent": {
+          "title": "What they agreed to",
+          "text": "These are what the patient signed for. Change them only when the patient asks."
+        },
+        "offers": {
+          "title": "Change one",
+          "text": "Turn Offers and campaigns on or off, as the patient asked."
+        }
+      }
+    },
+    "partnerMail": {
+      "title": "Email a partner",
+      "summary": "Find an insurer or hospital, see your conversations with them, and send a new email.",
+      "role": "Claims officer · Reception",
+      "done": "The email went to the partner's contact and is listed with their other conversations.",
+      "steps": {
+        "search": {
+          "title": "Find the partner",
+          "text": "Type a partner, person or domain, for example Bupa, then press Next."
+        },
+        "open": {
+          "title": "Open it",
+          "text": "Press Open on the partner."
+        },
+        "convs": {
+          "title": "Your conversations",
+          "text": "Every conversation with them across Al Noor's mailboxes. Locked ones are in a mailbox you can't open."
+        },
+        "new": {
+          "title": "New message",
+          "text": "Press New message. Their main contact is filled in."
+        },
+        "subject": {
+          "title": "Subject",
+          "text": "Write the subject, then press Next."
+        },
+        "message": {
+          "title": "Message",
+          "text": "Write your message, then press Next."
+        },
+        "send": {
+          "title": "Send",
+          "text": "Press Send."
+        },
+        "sent": {
+          "title": "Sent",
+          "text": "This is the email you sent. Their reply comes back here."
+        }
+      }
+    },
+    "addContact": {
+      "title": "Add a partner contact",
+      "summary": "Save a person at an insurer or hospital, so every mailbox suggests them.",
+      "role": "Claims officer · Reception",
+      "done": "The contact is saved under the partner and suggested in To when anyone writes to them.",
+      "steps": {
+        "add": {
+          "title": "Add contact",
+          "text": "Press Add contact."
+        },
+        "name": {
+          "title": "Name",
+          "text": "Write their name, then press Next."
+        },
+        "role": {
+          "title": "Role",
+          "text": "Write their role, for example Claims desk, then press Next."
+        },
+        "email": {
+          "title": "Email",
+          "text": "Write their work email, then press Next."
+        },
+        "topic": {
+          "title": "What they handle",
+          "text": "Press Claims, or what they handle."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Add at the bottom."
+        },
+        "people": {
+          "title": "Saved",
+          "text": "They're listed with the partner's people now."
+        }
+      }
+    },
+    "newTemplate": {
+      "title": "Create a template",
+      "summary": "Write a ready message in English and Arabic for patients, partners or staff.",
+      "role": "Admin",
+      "done": "The template is saved and ready to use. If it goes by WhatsApp, it's sent to Meta for approval first, which takes about a day.",
+      "steps": {
+        "open": {
+          "title": "New template",
+          "text": "Press New template."
+        },
+        "name": {
+          "title": "Name",
+          "text": "Name the template, then press Next."
+        },
+        "text": {
+          "title": "Text",
+          "text": "Write the text. You can use fields like '{first_name}'. Then press Next."
+        },
+        "lang": {
+          "title": "The other language",
+          "text": "Both languages are needed. Press the other language at the top."
+        },
+        "name2": {
+          "title": "Name",
+          "text": "Write the name in this language, then press Next."
+        },
+        "text2": {
+          "title": "Text",
+          "text": "Write the text in this language, then press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save template at the bottom."
+        },
+        "list": {
+          "title": "In the list",
+          "text": "The template is in the list with its channels."
+        }
+      }
+    },
+    "editTemplate": {
+      "title": "Edit a template",
+      "summary": "Change a template's text in either language.",
+      "role": "Admin",
+      "done": "The template is saved. A WhatsApp text that changed goes back to Meta for approval, and SMS uses the new text straight away.",
+      "steps": {
+        "edit": {
+          "title": "Edit",
+          "text": "Press Edit on the template."
+        },
+        "text": {
+          "title": "Change the text",
+          "text": "Change the text, then press Next. Results and diagnoses never go in patient templates."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save template at the bottom."
+        },
+        "list": {
+          "title": "Saved",
+          "text": "The template is saved in the list."
+        }
+      }
+    },
+    "signature": {
+      "title": "Edit your signature",
+      "summary": "Change the signature under the emails you send.",
+      "role": "Doctor · Reception · Claims officer",
+      "done": "Your signature is saved and goes under your new emails, and under replies if you kept that ticked.",
+      "steps": {
+        "edit": {
+          "title": "Edit signature",
+          "text": "Press Edit signature."
+        },
+        "text": {
+          "title": "Signature",
+          "text": "Change the lines, then press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save at the bottom."
+        },
+        "list": {
+          "title": "Saved",
+          "text": "Your signature shows here as it will look."
+        }
+      }
+    },
+    "connectOrg": {
+      "title": "Connect Google Workspace",
+      "summary": "Connect the organisation's Google mail, so its mailboxes sync into Messages.",
+      "role": "Admin",
+      "done": "Google Workspace is connected for the whole organisation and its mailboxes are syncing.",
+      "steps": {
+        "open": {
+          "title": "Connect",
+          "text": "Press Connect on Google Workspace."
+        },
+        "provider": {
+          "title": "Provider",
+          "text": "Google Workspace · Gmail is picked. Press it to keep it."
+        },
+        "for": {
+          "title": "For everyone",
+          "text": "Press The whole organisation."
+        },
+        "next": {
+          "title": "Continue",
+          "text": "Press Continue at the bottom."
+        },
+        "perms": {
+          "title": "What it can do",
+          "text": "These are the permissions it asks for. Press Next."
+        },
+        "allow": {
+          "title": "Sign in and allow",
+          "text": "Press Sign in and allow at the bottom. An admin of that Google account signs in."
+        },
+        "card": {
+          "title": "Connected",
+          "text": "The card shows it's connected, how many mailboxes and when it last synced."
+        }
+      }
+    },
+    "rules": {
+      "title": "Change a mail rule",
+      "summary": "Turn the organisation's mail and chat rules on or off.",
+      "role": "Admin",
+      "done": "The rule is saved straight away for everyone, and the change is logged.",
+      "steps": {
+        "rules": {
+          "title": "Rules",
+          "text": "These rules apply to everyone. Keeping mail for 10 years is set by law, so it can't be turned off."
+        },
+        "log": {
+          "title": "Turn one on or off",
+          "text": "Press Log every open of shared mail."
+        }
+      }
+    },
+    "personalRules": {
+      "title": "Choose who links a personal mailbox",
+      "summary": "Pick which roles can link their own Gmail or Outlook, and what syncs.",
+      "role": "Admin",
+      "done": "The rule is saved. Only those roles see Just me when they connect a mailbox.",
+      "steps": {
+        "open": {
+          "title": "Rules",
+          "text": "Press Rules on Personal mailboxes."
+        },
+        "role": {
+          "title": "Pick the roles",
+          "text": "Tick or untick Nurses."
+        },
+        "sync": {
+          "title": "What syncs",
+          "text": "Press Mail only or Mail and calendar."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save at the bottom."
+        }
+      }
+    },
+    "addAccess": {
+      "title": "Give someone access to a mailbox",
+      "summary": "Let a colleague read or reply from a shared mailbox.",
+      "role": "Admin",
+      "done": "They have access and can open the mailbox in their inbox now. The change is in Access changes.",
+      "steps": {
+        "add": {
+          "title": "Add people",
+          "text": "Press Add people."
+        },
+        "person": {
+          "title": "Who",
+          "text": "Pick the person."
+        },
+        "level": {
+          "title": "How much",
+          "text": "Press Reply: they can read and answer from this mailbox."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save at the bottom."
+        },
+        "people": {
+          "title": "Added",
+          "text": "They're listed with their access."
+        }
+      }
+    },
+    "editAccess": {
+      "title": "Change someone's access",
+      "summary": "Raise or lower what a person can do in a shared mailbox.",
+      "role": "Admin",
+      "done": "Their access is changed straight away and logged in Access changes.",
+      "steps": {
+        "edit": {
+          "title": "Edit",
+          "text": "Press Edit on Nora."
+        },
+        "level": {
+          "title": "New access",
+          "text": "Press Reply."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save at the bottom."
+        },
+        "people": {
+          "title": "Changed",
+          "text": "Her new access shows in the list."
+        }
+      }
+    },
+    "accessLog": {
+      "title": "Export the access log",
+      "summary": "See who changed access to a mailbox, and download the log.",
+      "role": "Admin · Privacy officer",
+      "done": "The log is downloaded as a CSV file, and the export itself is logged.",
+      "steps": {
+        "changes": {
+          "title": "Access changes",
+          "text": "Every change to who can open this mailbox, kept for the retention period."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export log."
+        }
+      }
+    },
+    "removeAccess": {
+      "title": "Remove someone's access",
+      "summary": "Take a person out of a shared mailbox when they move or leave.",
+      "role": "Admin",
+      "done": "They can't open the mailbox any more, and the change is logged.",
+      "steps": {
+        "edit": {
+          "title": "Edit",
+          "text": "Press Edit on Rawan."
+        },
+        "remove": {
+          "title": "Remove access",
+          "text": "Press Remove access."
+        },
+        "people": {
+          "title": "Removed",
+          "text": "She's not in the list any more."
+        }
+      }
+    },
+    "archive": {
+      "title": "Archive an email",
+      "summary": "Clear a handled email out of the inbox. It's kept, not deleted.",
+      "role": "Doctor · Reception · Claims officer",
+      "done": "The email left the inbox. It's kept for 10 years with everything else, and search still finds it.",
+      "steps": {
+        "archive": {
+          "title": "Archive",
+          "text": "Press the archive icon next to the subject."
+        },
+        "inbox": {
+          "title": "Back in the inbox",
+          "text": "The email isn't in the inbox any more."
+        }
+      }
     }
   }
 }

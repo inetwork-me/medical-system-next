@@ -161,7 +161,7 @@ export function SenderMark({ t, size = 32 }: { t: Thread; size?: 32 | 36 | 40 })
  * Inbox row: sender logo / avatar, sender + time (blue + dot when unread), subject (12 Medium), snippet, chips (mailbox,
  * first link, files). Selected = accent tint.
  */
-export function MailRow({ t, selected, href, onSelect, flush }: { t: Thread; selected?: boolean; href?: string; onSelect?: () => void; flush?: boolean }) {
+export function MailRow({ t, selected, href, onSelect, flush, flow }: { t: Thread; selected?: boolean; href?: string; onSelect?: () => void; flush?: boolean; flow?: string }) {
   const { b, when, t: tr } = useMailText()
   const body = (
     <>
@@ -186,12 +186,12 @@ export function MailRow({ t, selected, href, onSelect, flush }: { t: Thread; sel
   )
   if (href)
     return (
-      <Link href={href} className={cls} aria-current={selected || undefined}>
+      <Link href={href} data-flow={flow} className={cls} aria-current={selected || undefined}>
         {body}
       </Link>
     )
   return (
-    <button type="button" onClick={onSelect} className={cls} aria-current={selected || undefined}>
+    <button type="button" data-flow={flow} onClick={onSelect} className={cls} aria-current={selected || undefined}>
       {body}
     </button>
   )

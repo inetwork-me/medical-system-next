@@ -89,13 +89,18 @@ export function LinkDialog({
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("actions.link")}</Button>}
+      primary={
+        <Button data-flow="ms-ln-save" onClick={save}>
+          {t("actions.link")}
+        </Button>
+      }
     >
       {tried && !chosen && <Note tone="destructive">{t("linkDlg.strip")}</Note>}
       <Field label={t("linkDlg.search")} error={tried && !chosen ? t("linkDlg.errPick") : undefined}>
         <div className="relative">
           <Icon name="search-normal-1" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
+            data-flow="ms-ln-search"
             value={q}
             onChange={(e) => {
               setQ(e.target.value)
@@ -112,7 +117,7 @@ export function LinkDialog({
       ) : results.length === 0 ? (
         <p className="text-xs text-muted-foreground">{t("linkDlg.none", { q: q.trim() })}</p>
       ) : (
-        <ChoiceGroup value={chosen?.ref ?? ""} onValueChange={setPick} aria-label={t("linkDlg.title")}>
+        <ChoiceGroup value={chosen?.ref ?? ""} onValueChange={setPick} aria-label={t("linkDlg.title")} data-flow="ms-ln-results">
           {results.map((r) => (
             <ChoiceCard
               key={r.ref}
@@ -187,10 +192,14 @@ export function AssignDialog({ thread, onOpenChange }: { thread: Thread; onOpenC
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("actions.assign")}</Button>}
+      primary={
+        <Button data-flow="ms-as-save" onClick={save}>
+          {t("actions.assign")}
+        </Button>
+      }
     >
       {tried && !s && <Note tone="destructive">{t("assign.strip")}</Note>}
-      <ChoiceGroup value={who} onValueChange={setWho} aria-label={t("assign.title")}>
+      <ChoiceGroup value={who} onValueChange={setWho} aria-label={t("assign.title")} data-flow="ms-as-people">
         {rows.map(({ k, ok, open }) => {
           const p = STAFF[k]
           const sub = !open
@@ -206,7 +215,7 @@ export function AssignDialog({ thread, onOpenChange }: { thread: Thread; onOpenC
         })}
       </ChoiceGroup>
       <Field label={t("assign.note")}>
-        <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("assign.notePh")} rows={3} />
+        <Textarea data-flow="ms-as-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("assign.notePh")} rows={3} />
       </Field>
       <CheckRow label={s?.female ? t("assign.remindF") : t("assign.remindM")} checked={remind} onChange={setRemind} />
     </ResponsiveDialog>

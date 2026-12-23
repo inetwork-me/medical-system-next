@@ -292,7 +292,7 @@ export function ComposePage() {
       title={t("compose.attach")}
       trigger={trigger}
       groups={[
-        fileOptions.map((f) => ({ key: f.name.en, icon: "document-text" as const, label: `${b(f.name)} · ${b(shortName(recordsPatient(f.patient)!.name))}`, onSelect: () => attachPatientFile(f) })),
+        fileOptions.map((f) => ({ key: f.name.en, icon: "document-text" as const, label: `${b(f.name)} · ${b(shortName(recordsPatient(f.patient)!.name))}`, onSelect: () => attachPatientFile(f), flow: "ms-cm-file" })),
         [{ key: "computer", icon: "paperclip-2" as const, label: t("compose.fromComputer"), onSelect: () => fileInput.current?.click() }],
       ]}
     />
@@ -333,10 +333,10 @@ export function ComposePage() {
           className="max-md:hidden"
           actions={
             <>
-              <Button variant="outline" onClick={save} disabled={busy}>
+              <Button variant="outline" data-flow="ms-cm-save" onClick={save} disabled={busy}>
                 {t("compose.save")}
               </Button>
-              <Button onClick={send} disabled={busy}>
+              <Button data-flow="ms-cm-send" onClick={send} disabled={busy}>
                 <Icon name="send-2" size={18} />
                 {busy ? t("compose.sending") : t("compose.send")}
               </Button>
@@ -388,20 +388,20 @@ export function ComposePage() {
                 )}
               </Field>
             </div>
-            <Recipients label={t("compose.to")} placeholder={t("compose.toPh")} value={form.to} onChange={(v) => set("to", v)} error={tried ? errors.to : undefined} />
+            <Recipients flow="ms-cm-to" label={t("compose.to")} placeholder={t("compose.toPh")} value={form.to} onChange={(v) => set("to", v)} error={tried ? errors.to : undefined} />
             <Recipients label={t("compose.cc")} placeholder={t("compose.ccPh")} value={form.cc} onChange={(v) => set("cc", v)} />
             <Field label={t("compose.subject")} required error={tried ? errors.subject : undefined}>
-              <Input value={form.subject} onChange={(e) => set("subject", e.target.value)} />
+              <Input data-flow="ms-cm-subject" value={form.subject} onChange={(e) => set("subject", e.target.value)} />
             </Field>
             <Field label={t("compose.message")} error={tried ? errors.body : undefined}>
-              <Textarea value={form.body} onChange={(e) => set("body", e.target.value)} rows={4} />
+              <Textarea data-flow="ms-cm-message" value={form.body} onChange={(e) => set("body", e.target.value)} rows={4} />
             </Field>
             {form.files.map((f, i) => (
               <FileRow key={i} file={f} onRemove={() => removeFile(i)} />
             ))}
             <div>
               {attachMenu(
-                <Button variant="outline">
+                <Button variant="outline" data-flow="ms-cm-attach">
                   <Icon name="paperclip-2" size={18} />
                   {t("compose.attach")}
                 </Button>
@@ -434,7 +434,7 @@ export function ComposePage() {
                   </Button>
                 </div>
               ))}
-              <Button variant="outline" className="w-full" onClick={() => setDlg("link")}>
+              <Button variant="outline" className="w-full" data-flow="ms-cm-link" onClick={() => setDlg("link")}>
                 <Icon name="link-2" size={18} />
                 {t("compose.linkOne")}
               </Button>
@@ -463,10 +463,10 @@ export function ComposePage() {
         </div>
       </PageContainer>
       <MobileActionBar>
-        <Button variant="outline" onClick={save} disabled={busy}>
+        <Button variant="outline" data-flow="ms-cm-save" onClick={save} disabled={busy}>
           {t("compose.save")}
         </Button>
-        <Button onClick={send} disabled={busy}>
+        <Button data-flow="ms-cm-send" onClick={send} disabled={busy}>
           <Icon name="send-2" size={18} />
           {t("compose.send")}
         </Button>
@@ -565,7 +565,7 @@ function CheckRow({ label, checked, onChange }: { label: React.ReactNode; checke
 /* ------------------------------------------------------------------ To / Cc */
 
 /** Recipient chips + type-ahead (staff, partner contacts) + any email on Enter. Outside people: amber chip with a globe. */
-function Recipients({ label, placeholder, value, onChange, error }: { label: string; placeholder: string; value: Party[]; onChange: (v: Party[]) => void; error?: string }) {
+function Recipients({ label, placeholder, value, onChange, error, flow }: { label: string; placeholder: string; value: Party[]; onChange: (v: Party[]) => void; error?: string; flow?: string }) {
   const { t, b, l } = useMailText()
   const [q, setQ] = React.useState("")
   const [open, setOpen] = React.useState(false)
@@ -619,13 +619,18 @@ function Recipients({ label, placeholder, value, onChange, error }: { label: str
           })}
           <input
             id={id}
+            data-flow={flow}
             value={q}
             onChange={(e) => {
               setQ(e.target.value)
               setOpen(true)
             }}
             onFocus={() => setOpen(true)}
-            onBlur={() => setTimeout(() => setOpen(false), 150)}
+            onBlur={(e) => {
+              // Pressing Next on the step-by-step guide keeps the suggestions open, so the next step can pick one.
+              if ((e.relatedTarget as HTMLElement | null)?.closest?.("[data-flow-card]")) return
+              setTimeout(() => setOpen(false), 150)
+            }}
             onKeyDown={(e) => {
               if ((e.key === "Enter" || e.key === ",") && (hits[0] || typed)) {
                 e.preventDefault()
@@ -640,7 +645,7 @@ function Recipients({ label, placeholder, value, onChange, error }: { label: str
           />
         </div>
         {open && (hits.length > 0 || typed) && (
-          <ul role="listbox" className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border bg-popover p-1 shadow-md">
+          <ul role="listbox" data-flow={flow ? `${flow}-hits` : undefined} className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border bg-popover p-1 shadow-md">
             {hits.map((p) => (
               <li key={p.email}>
                 <button
@@ -739,7 +744,7 @@ function CheckDialog({
         </Button>
       }
       primary={
-        <Button onClick={go} disabled={busy} variant={mode === "asIs" ? "destructive" : "default"}>
+        <Button data-flow="ms-ck-send" onClick={go} disabled={busy} variant={mode === "asIs" ? "destructive" : "default"}>
           {busy ? t("compose.sending") : label}
         </Button>
       }
@@ -752,7 +757,7 @@ function CheckDialog({
           [t("check.attached"), files.length ? files.map((f) => b(f.name)).join("، ") : t("check.none")],
         ]}
       />
-      <ChoiceGroup value={mode} onValueChange={(v) => setMode(v as "enc" | "redact" | "asIs")} aria-label={t("check.title")}>
+      <ChoiceGroup value={mode} onValueChange={(v) => setMode(v as "enc" | "redact" | "asIs")} aria-label={t("check.title")} data-flow="ms-ck-mode">
         <ChoiceCard
           value="enc"
           lead={<IconTile icon="lock" className="bg-muted group-data-[state=checked]/choice:bg-card" />}

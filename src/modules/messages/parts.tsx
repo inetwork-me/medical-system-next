@@ -111,10 +111,10 @@ export function KvRows({ rows, boxed, className }: { rows: [React.ReactNode, Rea
 }
 
 /** Bordered switch row (design SWITCH field): label 14, optional 12 hint, switch at the end. */
-export function SwitchRow({ label, hint, checked, onChange, disabled }: { label: React.ReactNode; hint?: React.ReactNode; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+export function SwitchRow({ label, hint, checked, onChange, disabled, flow }: { label: React.ReactNode; hint?: React.ReactNode; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; flow?: string }) {
   const id = React.useId()
   return (
-    <div className="flex items-center gap-3 rounded-[10px] border p-3">
+    <div data-flow={flow} className="flex items-center gap-3 rounded-[10px] border p-3">
       <label htmlFor={id} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5">
         <span className="text-sm text-foreground">{label}</span>
         {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
@@ -147,7 +147,7 @@ export function ChoiceCard({ value, lead, title, sub, disabled }: { value: strin
   )
 }
 
-export const ChoiceGroup = ({ value, onValueChange, children, ...aria }: { value: string; onValueChange: (v: string) => void; children: React.ReactNode; "aria-label"?: string }) => (
+export const ChoiceGroup = ({ value, onValueChange, children, ...aria }: { value: string; onValueChange: (v: string) => void; children: React.ReactNode; "aria-label"?: string; "data-flow"?: string }) => (
   <RadioGroupPrimitive.Root value={value} onValueChange={onValueChange} className="flex flex-col gap-2" {...aria}>
     {children}
   </RadioGroupPrimitive.Root>
@@ -160,15 +160,18 @@ export function MsgCard({
   action,
   children,
   className,
+  flow,
 }: {
   title?: React.ReactNode
   sub?: React.ReactNode
   action?: React.ReactNode
   children?: React.ReactNode
   className?: string
+  /** Guided-flow hook (data-flow) on the card. */
+  flow?: string
 }) {
   return (
-    <section className={cn("flex min-w-0 flex-col gap-4 rounded-[14px] border bg-card p-4 md:p-5", className)}>
+    <section data-flow={flow} className={cn("flex min-w-0 flex-col gap-4 rounded-[14px] border bg-card p-4 md:p-5", className)}>
       {(title || action) && (
         <div className="flex items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-1">

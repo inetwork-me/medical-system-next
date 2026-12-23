@@ -78,13 +78,13 @@ export function Today() {
       actions={
         <>
           {ptCan("export") && (
-            <Button variant="outline" onClick={exportList}>
+            <Button variant="outline" onClick={exportList} data-flow="py-export">
               <Icon name="export" size={24} />
               {t("export")}
             </Button>
           )}
           {ptCan("create") && (
-            <Button asChild>
+            <Button asChild data-flow="py-new-plan">
               <Link href={NEW_PLAN_HREF}>
                 <Icon name="add" size={24} />
                 {t("newPlan")}
@@ -214,7 +214,7 @@ function TodaysSessions() {
           <p className="text-xs text-muted-foreground">{t("subtitle", { date: `${dates.weekdayShort(PT_TODAY)} ${dates.dayMonth(PT_TODAY)} ${dates.year(PT_TODAY)}` })}</p>
         </div>
         {ptCan("checkIn") && (
-          <Button variant="outline" size="sm" onClick={() => setCheckIn(true)}>
+          <Button variant="outline" size="sm" onClick={() => setCheckIn(true)} data-flow="py-checkin">
             <Icon name="scan-barcode" size={20} />
             <span className="max-sm:sr-only">{t("checkIn")}</span>
           </Button>
@@ -317,31 +317,31 @@ function RowAction({ s, p, on, block }: { s: Session; p?: PlanOfCare; on: RowOn;
   if (!p) return null
   if (s.status === "in_session")
     return (
-      <Button size="sm" asChild className={w} data-flow={s.id === on.latest ? "pt-open-started" : undefined}>
+      <Button size="sm" asChild className={w} data-flow={s.id === on.latest ? "py-open-started" : undefined}>
         <Link href={planHref(p.id, "notes")}>{t("open")}</Link>
       </Button>
     )
   if (s.status === "note_to_write")
     return ptCan("write") ? (
-      <Button size="sm" variant="outline" asChild className={w}>
+      <Button size="sm" variant="outline" asChild className={w} data-flow="py-write-note">
         <Link href={planHref(p.id, "notes")}>{t("write")}</Link>
       </Button>
     ) : null
   if (s.status === "checked_in")
     return ptCan("session") ? (
-      <Button size="sm" onClick={() => on.start(s.id)} className={w} data-flow="pt-start">
+      <Button size="sm" onClick={() => on.start(s.id)} className={w} data-flow="py-start">
         {t("start")}
       </Button>
     ) : null
   if (s.status === "missed")
     return ptCan("checkIn") ? (
-      <Button size="sm" variant="outline" onClick={() => rebook(p)} className={w}>
+      <Button size="sm" variant="outline" onClick={() => rebook(p)} className={w} data-flow="py-rebook">
         {t("rebook")}
       </Button>
     ) : null
   if (s.status === "upcoming" && overdue(s) && ptCan("checkIn"))
     return (
-      <Button size="sm" variant="outline" onClick={() => on.missed(s.id)} className={w}>
+      <Button size="sm" variant="outline" onClick={() => on.missed(s.id)} className={w} data-flow="py-mark-missed">
         {t("missed")}
       </Button>
     )
@@ -474,7 +474,8 @@ function SessionCards({ rows, on }: { rows: Session[]; on: RowOn }) {
               <TypeChip type={p.type} />
               <span className="text-xs text-muted-foreground tabular-nums">{line(s)}</span>
             </div>
-            {["checked_in", "note_to_write", "in_session"].includes(s.status) && <RowAction s={s} p={p} on={on} block />}
+            {/* v17.1: phones also get Rebook (missed) and Mark missed (late), like the table rows. */}
+            {(["checked_in", "note_to_write", "in_session", "missed"].includes(s.status) || (s.status === "upcoming" && overdue(s))) && <RowAction s={s} p={p} on={on} block />}
           </li>
         )
       })}

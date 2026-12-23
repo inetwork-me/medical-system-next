@@ -154,9 +154,11 @@ export function AddExerciseDialog({ onOpenChange }: { onOpenChange: (open: boole
       }
       primary={
         step === 1 ? (
-          <Button onClick={next}>{t("next")}</Button>
+          <Button onClick={next} data-flow="py-ax-next">
+            {t("next")}
+          </Button>
         ) : (
-          <Button onClick={add} disabled={!ptCan("library")}>
+          <Button onClick={add} disabled={!ptCan("library")} data-flow="py-ax-save">
             <Icon name="add" size={20} />
             {t("add")}
           </Button>
@@ -179,15 +181,15 @@ export function AddExerciseDialog({ onOpenChange }: { onOpenChange: (open: boole
             <legend className="pb-2 text-sm font-semibold">{t("basics")}</legend>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label={t("nameAr")} required error={err("nameAr", t("need"))}>
-                {(p) => <Input {...p} dir="rtl" value={f.nameAr} onChange={(e) => set("nameAr", e.target.value)} />}
+                {(p) => <Input {...p} data-flow="py-ax-nameAr" dir="rtl" value={f.nameAr} onChange={(e) => set("nameAr", e.target.value)} />}
               </Field>
               <Field label={t("nameEn")} required error={err("nameEn", t("need"))}>
-                {(p) => <Input {...p} dir="ltr" value={f.nameEn} onChange={(e) => set("nameEn", e.target.value)} className="rtl:text-right" />}
+                {(p) => <Input {...p} data-flow="py-ax-nameEn" dir="ltr" value={f.nameEn} onChange={(e) => set("nameEn", e.target.value)} className="rtl:text-right" />}
               </Field>
               <Field label={t("area")}>
                 {(p) => (
                   <Select value={area} onValueChange={(v) => pickArea(v as ExerciseArea)}>
-                    <SelectTrigger {...p} className="w-full">
+                    <SelectTrigger {...p} data-flow="py-ax-area" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -271,10 +273,10 @@ export function AddExerciseDialog({ onOpenChange }: { onOpenChange: (open: boole
             <legend className="pb-2 text-sm font-semibold">{t("dose")}</legend>
             <div className="grid grid-cols-3 gap-3">
               <Field label={t("sets")} required error={err("sets", t("need"))}>
-                {(p) => <Input {...p} inputMode="numeric" dir="ltr" value={f.sets} onChange={(e) => set("sets", e.target.value.replace(/\D/g, ""))} className="tabular-nums rtl:text-right" />}
+                {(p) => <Input {...p} inputMode="numeric" dir="ltr" value={f.sets} data-flow="py-ax-sets" onChange={(e) => set("sets", e.target.value.replace(/\D/g, ""))} className="tabular-nums rtl:text-right" />}
               </Field>
               <Field label={t("reps")} required error={err("reps", t("need"))}>
-                {(p) => <Input {...p} inputMode="numeric" dir="ltr" value={f.reps} onChange={(e) => set("reps", e.target.value.replace(/\D/g, ""))} className="tabular-nums rtl:text-right" />}
+                {(p) => <Input {...p} inputMode="numeric" dir="ltr" value={f.reps} data-flow="py-ax-reps" onChange={(e) => set("reps", e.target.value.replace(/\D/g, ""))} className="tabular-nums rtl:text-right" />}
               </Field>
               <Field label={t("rest")}>
                 {(p) => <Input {...p} inputMode="numeric" dir="ltr" value={f.rest} onChange={(e) => set("rest", e.target.value.replace(/\D/g, ""))} className="tabular-nums rtl:text-right" />}
@@ -289,7 +291,7 @@ export function AddExerciseDialog({ onOpenChange }: { onOpenChange: (open: boole
             <legend className="pb-2 text-sm font-semibold">{t("byStage")}</legend>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Field label={t("stage")} required error={tried && !f.stage.trim() ? t("need") : undefined}>
-                {(p) => <Input {...p} value={f.stage} onChange={(e) => set("stage", e.target.value)} placeholder={t("stageHint")} />}
+                {(p) => <Input {...p} data-flow="py-ax-stage" value={f.stage} onChange={(e) => set("stage", e.target.value)} placeholder={t("stageHint")} />}
               </Field>
               <Field label={t("progression")}>{(p) => <Input {...p} value={f.progression} onChange={(e) => set("progression", e.target.value)} placeholder={t("progressionHint")} />}</Field>
               <Field label={t("maxLevel")}>

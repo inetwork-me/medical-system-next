@@ -81,7 +81,7 @@ function ProgressReportPaper({ plan: p, report: r }: { plan: PlanOfCare; report:
   const m = useReportModel(p, r)
   const { t } = m
   return (
-    <article data-pt-report data-flow="pt-report-paper" className="@container/rp mx-auto flex w-full max-w-[816px] flex-col gap-5 rounded-xl border bg-card p-4 md:rounded-lg md:p-10 md:shadow-md">
+    <article data-pt-report data-flow="py-report-paper" className="@container/rp mx-auto flex w-full max-w-[816px] flex-col gap-5 rounded-xl border bg-card p-4 md:rounded-lg md:p-10 md:shadow-md">
       <header className="flex items-center gap-3 border-b pb-5">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
           <Icon name="activity" size={22} />
@@ -189,12 +189,12 @@ export function PlanReport() {
       actions={
         r && (
           <>
-            <Button variant="outline" onClick={() => void download()}>
+            <Button variant="outline" onClick={() => void download()} data-flow="py-report-pdf">
               <Icon name="document-download" size={24} />
               {t("download")}
             </Button>
             {ptCan("send") && (
-              <Button onClick={() => open(due || !r.signedAt ? "sign" : "send")} data-flow="pt-send-report">
+              <Button onClick={() => open(due || !r.signedAt ? "sign" : "send")} data-flow="py-send-report">
                 <Icon name="send-2" size={24} />
                 {insurer ? t("sendBoth", { payer: insurer }) : t("sendDoctor")}
               </Button>
@@ -210,7 +210,7 @@ export function PlanReport() {
       ) : (
         <>
           {r.sentTo.length > 0 && !due && (
-            <Notice flow="pt-report-sent" tone="success">
+            <Notice flow="py-report-sent" tone="success">
               <bdi>{t("sentTo", { list: r.sentTo.map((x) => t(`to.${x}`)).join(t("and")) })}</bdi>
             </Notice>
           )}

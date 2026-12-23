@@ -35,18 +35,18 @@ function useActions() {
   return (
     <>
       {ptCan("session") && (
-        <Button variant="outline" onClick={toggle}>
+        <Button variant="outline" onClick={toggle} data-flow="py-plan-pause">
           <Icon name={p.pausedReason ? "play" : "pause-circle"} size={24} />
           {t(p.pausedReason ? "resume" : "pause")}
         </Button>
       )}
       {ptCan("session") && startable ? (
-        <Button onClick={() => open("start", s!.id)} disabled={!!p.pausedReason}>
+        <Button onClick={() => open("start", s!.id)} disabled={!!p.pausedReason} data-flow="py-plan-start">
           <Icon name="tick-circle" size={24} />
           {t("startSession")}
         </Button>
       ) : s?.status === "in_session" && ptCan("write") ? (
-        <Button asChild>
+        <Button asChild data-flow="py-plan-write">
           <Link href={planHref(p.id, "notes")}>
             <Icon name="edit-2" size={24} />
             {t("writeNote")}
@@ -93,7 +93,7 @@ export function RedFlagBanner({ plan: p }: { plan: PlanOfCare }) {
   if (p.pausedReason !== "red_flag" || !f) return null
   return (
     <Notice
-      flow="pt-flag-banner"
+      flow="py-flag-banner"
       tone="destructive"
       title={<bdi>{t("flag", { text: b(f.finding) })}</bdi>}
       action={

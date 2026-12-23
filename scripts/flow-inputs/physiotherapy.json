@@ -1,0 +1,18 @@
+{
+ "physiotherapy.checkIn.mrn": "MRN-23001",
+ "physiotherapy.approval.mrn": "MRN-21877",
+ "physiotherapy.exerciseOnOff.search": "EX-505",
+ "physiotherapy.addFoodPlan.nameAr": "أكل لين بعد العملية",
+ "physiotherapy.addFoodPlan.nameEn": "Soft diet after surgery",
+ "physiotherapy.addExercise.stage": "Week 2–6",
+ "physiotherapy.pausePlan.resume": {
+  "clickFirst": [
+   "[data-slot=\"toast\"] button[aria-label]"
+  ]
+ },
+ "physiotherapy.assessment.write": {
+  "clickFirst": [
+   "[data-slot=\"toast\"] button[aria-label]"
+  ]
+ }
+}

@@ -175,7 +175,7 @@ export function NewPlan() {
       <Button variant="outline" asChild>
         <Link href={PHYSIO_HREF}>{t("cancel")}</Link>
       </Button>
-      <Button onClick={create} disabled={!ptCan("create")}>
+      <Button onClick={create} disabled={!ptCan("create")} data-flow="py-np-create">
         <Icon name="tick-circle" size={24} />
         {t("create")}
       </Button>
@@ -202,7 +202,7 @@ export function NewPlan() {
 
         <div className="grid grid-cols-1 items-start gap-4 md:gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
           <div className="xl:order-2">
-            <PtCard title={t("summary")} text={t("summaryText", { n: sessions, perWeek: Number(perWeek), weeks: WEEKS })}>
+            <PtCard flow="py-np-summary" title={t("summary")} text={t("summaryText", { n: sessions, perWeek: Number(perWeek), weeks: WEEKS })}>
               <div className="flex flex-col gap-1.5">
                 <span className="text-xs font-medium text-foreground">{t("bring")}</span>
                 <ul className="flex flex-col gap-1.5">
@@ -234,7 +234,7 @@ export function NewPlan() {
           <div className="flex min-w-0 flex-col gap-4 md:gap-6 xl:order-1">
             <PtCard title={t("patient")} text={t("patientText")} className="md:p-6">
               {picked ? (
-                <div className="flex items-center gap-3 rounded-lg border border-primary bg-accent p-3">
+                <div data-flow="py-np-patient" className="flex items-center gap-3 rounded-lg border border-primary bg-accent p-3">
                   <Avatar>
                     <AvatarFallback>{picked.patient.initials}</AvatarFallback>
                   </Avatar>
@@ -253,6 +253,7 @@ export function NewPlan() {
                   {(p) => (
                     <Combobox
                       {...p}
+                      flow="py-np-patient-pick"
                       options={patients.map((x) => ({ value: x.value, label: x.label }))}
                       value={patientKey}
                       onChange={setPatientKey}
@@ -280,7 +281,7 @@ export function NewPlan() {
                 <span id="pt-area" className="text-xs font-medium text-foreground">
                   {t("areaLabel")}
                 </span>
-                <div role="group" aria-labelledby="pt-area" className="flex flex-wrap gap-1.5">
+                <div role="group" aria-labelledby="pt-area" data-flow="py-np-area" className="flex flex-wrap gap-1.5">
                   {AREAS.map((a) => {
                     const on = a === area
                     return (
@@ -323,7 +324,7 @@ export function NewPlan() {
             </PtCard>
 
             <PtCard title={t("goalsTitle")} text={t("goalsText")} className="md:p-6">
-              <div className="flex flex-col gap-1.5">
+              <div data-flow="py-np-week" className="flex flex-col gap-1.5">
                 <span id="pt-week" className="text-xs font-medium text-foreground">
                   {t("sessions")}
                 </span>
@@ -341,6 +342,7 @@ export function NewPlan() {
                 {(p) => (
                   <Combobox
                     {...p}
+                    flow="py-np-diagnosis"
                     options={PT_ICD10.map((x) => ({ value: x.code, label: `${x.code} · ${b(x.name)}` }))}
                     value={diagnosis}
                     onChange={setDiagnosis}
@@ -358,11 +360,11 @@ export function NewPlan() {
                 </span>
                 <Switch checked={sport} onCheckedChange={setSport} aria-label={t("sportLabel")} />
               </label>
-              <Field label={t("goals")}>{(p) => <Textarea {...p} rows={3} value={goals} onChange={(e) => setGoals(e.target.value)} />}</Field>
+              <Field label={t("goals")}>{(p) => <Textarea {...p} data-flow="py-np-goals" rows={3} value={goals} onChange={(e) => setGoals(e.target.value)} />}</Field>
             </PtCard>
 
             <PtCard title={t("therapist")} text={t("therapistText")} className="md:p-6">
-              <div className="-mx-1 overflow-x-auto px-1">
+              <div data-flow="py-np-therapist" className="-mx-1 overflow-x-auto px-1">
                 <Segmented
                   aria-label={t("therapist")}
                   value={slot?.key ?? ""}

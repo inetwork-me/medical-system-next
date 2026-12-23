@@ -167,7 +167,7 @@ function PlanTabs({ active, no }: { active: PlanTab; no: string }) {
             <Link
               key={key}
               href={planHref(no, key)}
-              data-flow={`pt-tab-${key}`}
+              data-flow={`py-tab-${key}`}
               aria-current={on ? "page" : undefined}
               data-state={on ? "active" : "inactive"}
               className={cn(
@@ -245,7 +245,7 @@ export function PlanHeader({ plan: p }: { plan: PlanOfCare }) {
             </span>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div data-flow="py-plan-tags" className="flex flex-wrap items-center gap-1.5">
           <TypeChip type={p.type} />
           <StatusBadge tone="warning">{t("sessionOf", { n: Math.max(1, k), of: p.sessionsPlanned })}</StatusBadge>
           {status === "paused" && <StatusBadge tone="destructive">{t(p.pausedReason === "red_flag" ? "pausedFlag" : "paused")}</StatusBadge>}
@@ -253,7 +253,7 @@ export function PlanHeader({ plan: p }: { plan: PlanOfCare }) {
         </div>
       </div>
 
-      <ol className="flex">
+      <ol data-flow="py-plan-steps" className="flex">
         {steps.map((s, i) => (
           <li key={s.key} className={cn("flex min-w-0 flex-col gap-1.5", i < steps.length - 1 ? "flex-1" : "shrink-0")} aria-current={s.state === "now" ? "step" : undefined}>
             <div className="flex items-center gap-1.5">

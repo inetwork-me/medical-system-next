@@ -1,0 +1,16 @@
+{
+ "stock.findProduct.search": "amlo",
+ "stock.addProduct.gtin": "6281234500248",
+ "stock.addProduct.price": "29.00",
+ "stock.adjust.change": "-2",
+ "stock.adjust.note": "Box dropped",
+ "stock.prices.counter": "19.50",
+ "stock.reorderRules.point": "50",
+ "stock.reorderRules.qty": "150",
+ "stock.transfer.qty": "5",
+ "stock.moveExpiring.qty": "2",
+ "stock.addSupplier.name": "Riyadh Care Supplies",
+ "stock.addSupplier.cr": "1010998877",
+ "stock.addSupplier.vat": "300554433200003",
+ "stock.addSupplier.email": "orders@riyadhcare.example"
+}

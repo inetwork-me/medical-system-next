@@ -661,6 +661,470 @@
           "text": "No count is open now. Start the next one here when it's due."
         }
       }
+    },
+    "overview": {
+      "title": "Check stock at a glance",
+      "summary": "Read the stock value, what's out or expiring, what needs you and the open purchase orders.",
+      "role": "Storekeeper · Supervisor",
+      "done": "You know where stock stands today: its value at cost, what's out or expiring, what needs you and which orders are still open.",
+      "steps": {
+        "kpis": {
+          "title": "The numbers",
+          "text": "Stock value at cost, products out of stock, batches that expire in 90 days and open purchase orders. Press Next."
+        },
+        "attention": {
+          "title": "Needs attention",
+          "text": "Stock-outs, expiring batches, items below their reorder point and count differences. Each has its button: Transfer, View, Review or Open. Press Next."
+        },
+        "value": {
+          "title": "Stock value",
+          "text": "The total at cost and each branch's share. Press Next."
+        },
+        "pos": {
+          "title": "Purchase orders",
+          "text": "Every order with its status. Press Open on one to receive it or send it."
+        }
+      }
+    },
+    "findProduct": {
+      "title": "Find a product and check its stock",
+      "summary": "Filter and search the products, then open one to see its stock by batch, prices and reorder points.",
+      "role": "Storekeeper",
+      "done": "You found the product and saw its stock on each batch and branch, its prices and margin, its reorder points and how fast it sells.",
+      "steps": {
+        "filter": {
+          "title": "Filter",
+          "text": "Press Medicines. Low and Out show what's running short."
+        },
+        "search": {
+          "title": "Search",
+          "text": "Type a name, SKU, barcode or SFDA code, for example amlo. Press Next."
+        },
+        "open": {
+          "title": "Open it",
+          "text": "Press Open on the product."
+        },
+        "header": {
+          "title": "The product",
+          "text": "Its category, prescription and VAT, with the SKU, SFDA code and barcode. Press Next."
+        },
+        "batches": {
+          "title": "Stock by batch",
+          "text": "Each batch at each branch with its expiry. The one that expires first sells first. Press Next."
+        },
+        "prices": {
+          "title": "Prices",
+          "text": "Counter, online, business and cost, with the margin and the SFDA maximum. Press Next."
+        },
+        "reorder": {
+          "title": "Reorder",
+          "text": "Below this number a draft order is suggested for this quantity, per branch. Press Next."
+        },
+        "sold": {
+          "title": "Sold",
+          "text": "Units sold in the last 30 days and how many days the stock lasts."
+        }
+      }
+    },
+    "addProduct": {
+      "title": "Add a product",
+      "summary": "Scan the barcode to fill the product from the SFDA list, set the price and add it to the catalogue.",
+      "role": "Storekeeper",
+      "done": "The product is in the catalogue with its barcode, category, VAT and price. Receive its first batch with a purchase order.",
+      "steps": {
+        "add": {
+          "title": "Add product",
+          "text": "Press Add product."
+        },
+        "gtin": {
+          "title": "Barcode",
+          "text": "Scan or type the barcode (GTIN), for example 6281234500248. A barcode on the SFDA list fills most of the form. Press Next."
+        },
+        "name": {
+          "title": "Name",
+          "text": "Filled from the barcode. Fix it if needed, then press Next."
+        },
+        "category": {
+          "title": "Category",
+          "text": "Medicines have 0% VAT, other products 15%. Press Next to keep it."
+        },
+        "price": {
+          "title": "Price",
+          "text": "Type the counter price, for example 29.00. Medicines can't go above the SFDA maximum. Press Next."
+        },
+        "flags": {
+          "title": "Prescription and controlled",
+          "text": "Tick Prescription only, or Controlled drug for items that keep a register. Press Next."
+        },
+        "save": {
+          "title": "Add it",
+          "text": "Press Add."
+        },
+        "result": {
+          "title": "In the list",
+          "text": "The new product is at the top of Products, with no stock until its first batch is received."
+        }
+      }
+    },
+    "adjust": {
+      "title": "Adjust stock",
+      "summary": "Correct a product's stock at the branch for damaged, lost, found or sample units, with a note.",
+      "role": "Storekeeper",
+      "done": "The branch's stock changed by the amount you entered, and the move is saved with its reason and note in the stock history.",
+      "steps": {
+        "stock": {
+          "title": "Stock by batch",
+          "text": "What each branch has on each batch. Press Next."
+        },
+        "more": {
+          "title": "More actions",
+          "text": "Press ⋯ at the top to see the product's actions."
+        },
+        "open": {
+          "title": "Adjust stock",
+          "text": "Press Adjust stock."
+        },
+        "system": {
+          "title": "What the system has",
+          "text": "The units the system has at this branch now. Press Next."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "Damaged is picked. Pick Lost, Found or Sample if that's what happened, then press Next."
+        },
+        "change": {
+          "title": "Change",
+          "text": "Type how many, with a minus to take away, for example -2. New quantity works it out. Press Next."
+        },
+        "note": {
+          "title": "Note",
+          "text": "Say what happened, for example a box was dropped. Press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save."
+        },
+        "result": {
+          "title": "Stock changed",
+          "text": "Stock by batch shows the new numbers."
+        }
+      }
+    },
+    "prices": {
+      "title": "Change a product's prices",
+      "summary": "Edit the counter, online, business and cost prices within the SFDA maximum.",
+      "role": "Storekeeper · Supervisor",
+      "done": "The new prices apply at the counter, online and for businesses from now on, and the margin is worked out from the new cost.",
+      "steps": {
+        "edit": {
+          "title": "Edit prices",
+          "text": "In Prices, press Edit."
+        },
+        "counter": {
+          "title": "Counter",
+          "text": "Type the new counter price, for example 19.50. It can't go above the SFDA maximum. Press Next."
+        },
+        "online": {
+          "title": "Online and business",
+          "text": "Change them too if they're different. Press Next."
+        },
+        "cost": {
+          "title": "Cost",
+          "text": "What you pay the supplier. The margin comes from it. Press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save."
+        },
+        "result": {
+          "title": "New prices",
+          "text": "Prices shows the new numbers and margin."
+        }
+      }
+    },
+    "reorderRules": {
+      "title": "Set reorder points",
+      "summary": "Set, per branch, the stock level that suggests a draft order and how much it orders.",
+      "role": "Storekeeper · Supervisor",
+      "done": "When the branch's stock falls below the new point, a draft order for the new quantity is suggested in Purchasing.",
+      "steps": {
+        "edit": {
+          "title": "Edit reorder",
+          "text": "In Reorder, press Edit."
+        },
+        "point": {
+          "title": "Below",
+          "text": "Type the stock level for Olaya, for example 50. Below it, a draft order is suggested. Press Next."
+        },
+        "qty": {
+          "title": "Order",
+          "text": "Type how many to order, for example 150. Press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save."
+        },
+        "result": {
+          "title": "New rules",
+          "text": "Reorder shows each branch's new rule."
+        }
+      }
+    },
+    "reorderLow": {
+      "title": "Reorder what's running low",
+      "summary": "Review the draft order suggested from the reorder points and send it to the supplier.",
+      "role": "Storekeeper",
+      "done": "The order went to the supplier, or to the pharmacy manager first when it's over SAR 15,000. It shows in Purchase orders with its status.",
+      "steps": {
+        "review": {
+          "title": "Below reorder point",
+          "text": "In Needs attention, press Review next to the products below their reorder point."
+        },
+        "supplier": {
+          "title": "Supplier",
+          "text": "The draft's supplier is picked. Press Next."
+        },
+        "branch": {
+          "title": "Deliver to",
+          "text": "The branch that's low is picked. Press Next."
+        },
+        "summary": {
+          "title": "What's suggested",
+          "text": "The items below the reorder point, the total and when it arrives. Press Next."
+        },
+        "approval": {
+          "title": "Needs approval",
+          "text": "Over SAR 15,000 the pharmacy manager approves it before it goes to the supplier. Press Next."
+        },
+        "send": {
+          "title": "Send it",
+          "text": "Press Send to supplier."
+        },
+        "result": {
+          "title": "Purchase orders",
+          "text": "The order is in the list with its status."
+        }
+      }
+    },
+    "shortDelivery": {
+      "title": "Receive a short delivery",
+      "summary": "Check a delivery that came short, confirm what arrived and keep the order open for the rest.",
+      "role": "Storekeeper",
+      "done": "What arrived is in the branch's stock on its batches. The missing units stay on back-order, and the supplier bill goes to Billing.",
+      "steps": {
+        "lines": {
+          "title": "What came",
+          "text": "Each line shows ordered and received, with its batch and expiry. Short lines are marked back-order. Press Next."
+        },
+        "delivery": {
+          "title": "This delivery",
+          "text": "Ordered, received and what's still on back-order. Press Next."
+        },
+        "bill": {
+          "title": "Supplier bill",
+          "text": "The bill is matched to the order and this delivery. Press Next."
+        },
+        "problem": {
+          "title": "Something wrong?",
+          "text": "If boxes are damaged or wrong, press Report a problem to tell the supplier. Otherwise press Next."
+        },
+        "confirm": {
+          "title": "Confirm receipt",
+          "text": "Press Confirm receipt."
+        },
+        "check": {
+          "title": "Check",
+          "text": "Units received, the back-order and the bill. Press Next."
+        },
+        "keep": {
+          "title": "Keep it open",
+          "text": "Leave Keep the order open for the back-order ticked so the rest can be received later. Press Next."
+        },
+        "confirmReceipt": {
+          "title": "Confirm",
+          "text": "Press Confirm at the bottom."
+        },
+        "result": {
+          "title": "In stock",
+          "text": "The received units are in stock. The back-order is still open."
+        }
+      }
+    },
+    "sendRequested": {
+      "title": "Send a transfer another branch asked for",
+      "summary": "Send the stock another branch requested so it goes on its way.",
+      "role": "Storekeeper",
+      "done": "The stock left your branch and is on its way. It goes into the other branch's stock when they confirm it arrived.",
+      "steps": {
+        "row": {
+          "title": "Requested",
+          "text": "Another branch asked for this stock and it's waiting for you to send it. Press Next."
+        },
+        "send": {
+          "title": "Send it",
+          "text": "Press Send."
+        },
+        "result": {
+          "title": "On the way",
+          "text": "The transfer is On the way. The other branch confirms it when it arrives."
+        }
+      }
+    },
+    "expiry": {
+      "title": "Track expiry and export the list",
+      "summary": "See the expired batches and those that expire soon, then export the expiry list.",
+      "role": "Storekeeper",
+      "done": "You have the expiry list as a file to share or print. Move what will expire soon and write off what's expired.",
+      "steps": {
+        "tiles": {
+          "title": "Expiry at a glance",
+          "text": "Expired batches are blocked from sale. Next to them, what expires in 30 and 90 days, with its value at cost. Press Next."
+        },
+        "list": {
+          "title": "The batches",
+          "text": "Each batch with its branch, expiry and quantity. Move sends one to another branch, Write off clears an expired one. Press Next."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export to save the expiry list."
+        }
+      }
+    },
+    "moveExpiring": {
+      "title": "Move a batch before it expires",
+      "summary": "Send a batch that expires soon to a branch that sells it faster.",
+      "role": "Storekeeper",
+      "done": "The batch left this branch and is on its way. It goes into the other branch's stock when they confirm it arrived.",
+      "steps": {
+        "move": {
+          "title": "Move it",
+          "text": "Press Move on a batch that expires soon."
+        },
+        "to": {
+          "title": "To",
+          "text": "Pick the branch that sells it faster, or press Next."
+        },
+        "qty": {
+          "title": "Quantity",
+          "text": "Type how many, for example 2. Press Next."
+        },
+        "batch": {
+          "title": "Batch",
+          "text": "The batch you picked. Press Next."
+        },
+        "send": {
+          "title": "Send",
+          "text": "Press Send."
+        },
+        "result": {
+          "title": "Sent",
+          "text": "It's in Transfers, On the way."
+        }
+      }
+    },
+    "addSupplier": {
+      "title": "Add a supplier",
+      "summary": "Add a supplier with its commercial registration, VAT number, payment terms and orders email.",
+      "role": "Storekeeper · Supervisor",
+      "done": "The supplier is in the list and you can order from it. Purchase orders go to its orders email.",
+      "steps": {
+        "add": {
+          "title": "Add supplier",
+          "text": "Press Add supplier."
+        },
+        "name": {
+          "title": "Company name",
+          "text": "Type the company name. Press Next."
+        },
+        "cr": {
+          "title": "Commercial registration",
+          "text": "Type the 10-digit number. Press Next."
+        },
+        "vat": {
+          "title": "VAT number",
+          "text": "Type the 15-digit number that starts and ends with 3. Press Next."
+        },
+        "pay": {
+          "title": "Pays in",
+          "text": "Pick how many days you have to pay. It moves on by itself."
+        },
+        "email": {
+          "title": "Orders email",
+          "text": "Where purchase orders go. Press Next."
+        },
+        "save": {
+          "title": "Add it",
+          "text": "Press Add."
+        },
+        "result": {
+          "title": "In the list",
+          "text": "The supplier is in the list, with its delivery time and fill rate filling in as orders come."
+        }
+      }
+    },
+    "startCount": {
+      "title": "Start a stock count",
+      "summary": "Start a count for a branch and area, pick who counts and keep it blind.",
+      "role": "Storekeeper",
+      "done": "The count is running. The counters count the area, and sales keep working: items sold during the count adjust by themselves.",
+      "steps": {
+        "start": {
+          "title": "Start a count",
+          "text": "Press Start a count."
+        },
+        "branch": {
+          "title": "Branch",
+          "text": "Pick the branch to count. A branch with a count open can't start another."
+        },
+        "area": {
+          "title": "Area",
+          "text": "Pick the shelves to count, for example Pharmacy shelves A1–A9. Press Next."
+        },
+        "counters": {
+          "title": "Counters",
+          "text": "Tick who counts. Press Next."
+        },
+        "blind": {
+          "title": "Blind count",
+          "text": "Leave it ticked so counters don't see the system numbers. Press Next."
+        },
+        "save": {
+          "title": "Start",
+          "text": "Press Start."
+        },
+        "result": {
+          "title": "The count",
+          "text": "The count is open here with its progress. Finish it when it's done."
+        }
+      }
+    },
+    "writeOff": {
+      "title": "Write off expired stock",
+      "summary": "Remove an expired batch from stock and ask the supplier for a credit note.",
+      "role": "Storekeeper",
+      "done": "The expired batch is out of stock and off the list. The supplier is asked for a credit note when you ticked it.",
+      "steps": {
+        "open": {
+          "title": "Write off",
+          "text": "Press Write off on the expired batch."
+        },
+        "text": {
+          "title": "What goes",
+          "text": "The units and their value at cost. They're already blocked from sale. Press Next."
+        },
+        "credit": {
+          "title": "Credit note",
+          "text": "Leave it ticked to ask the supplier for a credit note. Press Next."
+        },
+        "confirm": {
+          "title": "Write it off",
+          "text": "Press Write off at the bottom."
+        },
+        "result": {
+          "title": "Done",
+          "text": "The batch is out of the list, and Expired shows one less."
+        }
+      }
     }
   }
 }

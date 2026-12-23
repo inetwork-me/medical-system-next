@@ -62,7 +62,7 @@ function ProductsList() {
   const stockText = (p: Product) => BRANCHES.map((br) => branchStock(batches, p.id, br)).join(" · ")
   const list = rows.slice(0, shown)
   return (
-    <Card title={t("title")} description={t("sub", { n: num(f.products) })}>
+    <Card flow="st-p-list" title={t("title")} description={t("sub", { n: num(f.products) })}>
       <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
         <Input
           type="search"
@@ -70,18 +70,23 @@ function ProductsList() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("search")}
           aria-label={t("search")}
+          data-flow="st-p-search"
           startIcon={<Icon name="search-normal-1" size={16} />}
           className="xl:w-96"
         />
-        <Segmented size="sm" value={filter} onValueChange={setFilter} aria-label={t("filter.label")} className="hidden xl:ms-auto xl:flex *:h-6" options={FILTERS.map((x) => ({ value: x, label: label(x) }))} />
-        <Segmented
-          size="sm"
-          value={FILTERS_COMPACT.includes(filter) ? filter : "all"}
-          onValueChange={setFilter}
-          aria-label={t("filter.label")}
-          className="*:h-6 *:flex-1 xl:hidden"
-          options={FILTERS_COMPACT.map((x) => ({ value: x, label: label(x) }))}
-        />
+        <div data-flow="st-p-filter" className="hidden xl:ms-auto xl:block">
+          <Segmented size="sm" value={filter} onValueChange={setFilter} aria-label={t("filter.label")} className="*:h-6" options={FILTERS.map((x) => ({ value: x, label: label(x) }))} />
+        </div>
+        <div data-flow="st-p-filter" className="xl:hidden">
+          <Segmented
+            size="sm"
+            value={FILTERS_COMPACT.includes(filter) ? filter : "all"}
+            onValueChange={setFilter}
+            aria-label={t("filter.label")}
+            className="*:h-6 *:flex-1"
+            options={FILTERS_COMPACT.map((x) => ({ value: x, label: label(x) }))}
+          />
+        </div>
       </div>
       {rows.length === 0 ? (
         <EmptyState
@@ -107,7 +112,7 @@ function ProductsList() {
             head={[t("col.product"), t("col.category"), t("col.price"), t("col.stock"), t("col.status"), <span key="a" className="sr-only">{ta("open")}</span>]}
             cols={[undefined, "w-[13%]", "w-[11%]", "w-[15%]", "w-[15%]", "w-[96px]"]}
           >
-            {list.map((p) => (
+            {list.map((p, i) => (
               <tr key={p.id}>
                 <td className={TD}>
                   <ProductCell p={p} />
@@ -121,7 +126,7 @@ function ProductsList() {
                   <ProductStatusBadge status={productStatus(p, batches)} />
                 </td>
                 <td className={cn(TD, "text-end")}>
-                  <Button variant="outline" size="sm" asChild>
+                  <Button variant="outline" size="sm" asChild data-flow={i === 0 ? "st-p-open" : undefined}>
                     <Link href={productHref(p.id)} aria-label={t("open", { name: b(p.name) })}>
                       {ta("open")}
                     </Link>
@@ -131,7 +136,7 @@ function ProductsList() {
             ))}
           </Table>
           <MobileList>
-            {list.map((p) => (
+            {list.map((p, i) => (
               <MobileRow
                 key={p.id}
                 icon="box"
@@ -144,6 +149,7 @@ function ProductsList() {
                 badge={<ProductStatusBadge status={productStatus(p, batches)} />}
                 href={productHref(p.id)}
                 label={t("open", { name: b(p.name) })}
+                flow={i === 0 ? "st-p-open" : undefined}
               />
             ))}
           </MobileList>
@@ -175,7 +181,7 @@ export function ProductsTab() {
               <Icon name="import" size={18} />
               {ta("import")}
             </Button>
-            <Button onClick={() => setAdding(true)}>
+            <Button onClick={() => setAdding(true)} data-flow="st-add-product">
               <Icon name="add" size={18} />
               {ta("addProduct")}
             </Button>
@@ -202,7 +208,7 @@ function ProductHeader({ p }: { p: Product }) {
   const meta = [cat, p.rxOnly && t("rxOnly"), p.controlled && t("controlled"), p.coldChain && t("cold"), p.vatRate === 0 ? t("vat0") : t("vat15")].filter(Boolean).join(" · ")
   const chips = [ts("sku", { sku: p.sku }), p.sfdaCode && ts("sfda", { code: p.sfdaCode }), p.gtin && `GTIN ${p.gtin}`].filter(Boolean) as string[]
   return (
-    <section className="flex items-center gap-4 rounded-xl border bg-card p-4 md:p-5">
+    <section data-flow="st-pp-header" className="flex items-center gap-4 rounded-xl border bg-card p-4 md:p-5">
       <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
         <Icon name={p.category === "medicines" ? "drop" : "box"} size={24} />
       </span>
@@ -227,7 +233,7 @@ function ByBatch({ p }: { p: Product }) {
   const batches = useBatches()
   const mine = batches.filter((x) => x.productId === p.id && x.qty > 0).sort((a, b) => BRANCHES.indexOf(a.branch) - BRANCHES.indexOf(b.branch) || fefo(a, b))
   return (
-    <Card title={t("byBatch")} description={t("byBatchSub", { n: num(totalStock(batches, p.id)) })}>
+    <Card flow="st-pp-batches" title={t("byBatch")} description={t("byBatchSub", { n: num(totalStock(batches, p.id)) })}>
       {mine.length ? (
         <>
           <Table head={[t("col.batch"), t("col.branch"), t("col.expires"), t("col.qty"), t("col.status")]} cols={["w-[22%]", "w-[19%]", "w-[17%]", "w-[11%]", undefined]}>
@@ -273,11 +279,12 @@ function Prices({ p, onEdit }: { p: Product; onEdit?: () => void }) {
   const v = (n: number) => n.toFixed(2)
   return (
     <Card
+      flow="st-pp-prices"
       title={t("prices")}
       description={p.sfdaMaxPrice !== undefined ? t("sfdaMax", { amount: money(p.sfdaMaxPrice) }) : t("noSfdaMax")}
       action={
         onEdit && (
-          <Button variant="outline" size="sm" onClick={onEdit}>
+          <Button variant="outline" size="sm" onClick={onEdit} data-flow="st-prices-edit">
             {ta("edit")}
           </Button>
         )
@@ -299,11 +306,12 @@ function Reorder({ p, onEdit }: { p: Product; onEdit?: () => void }) {
   const { branch } = useStockText()
   return (
     <Card
+      flow="st-pp-reorder"
       title={t("reorder")}
       description={t("perBranch")}
       action={
         onEdit && (
-          <Button variant="outline" size="sm" onClick={onEdit}>
+          <Button variant="outline" size="sm" onClick={onEdit} data-flow="st-reorder-edit">
             {ta("edit")}
           </Button>
         )
@@ -318,7 +326,7 @@ function Sold({ p }: { p: Product }) {
   const t = useTranslations("stock.product")
   const lasts = lastsDays(p, useBatches())
   return (
-    <Card title={t("sold")} description={t("last30")}>
+    <Card flow="st-pp-sold" title={t("sold")} description={t("last30")}>
       <StatGrid>
         <MiniStat label={t("unitsLabel")} value={num(p.sold30)} />
         <MiniStat label={t("perDay")} value={num(perDay(p))} caption={lasts !== undefined ? t("lasts", { n: lasts }) : undefined} tone={lasts !== undefined && lasts <= 14 ? "warning" : undefined} />
@@ -415,10 +423,11 @@ export function ProductPage() {
       <MobilePageBar
         back={PRODUCTS_HREF}
         title={b(p.short)}
+        flow="st-pp-more"
         items={[
-          canEdit && { key: "adjust", icon: "box" as const, label: ta("adjust"), onSelect: () => setDlg("adjust") },
-          canOrder && { key: "order", icon: "truck" as const, label: ta("orderMore"), onSelect: () => setDlg("order") },
-          canMove && { key: "move", icon: "arrow-swap-horizontal" as const, label: ta("moveBranch"), onSelect: () => setDlg("move") },
+          canEdit && { key: "adjust", icon: "box" as const, label: ta("adjust"), onSelect: () => setDlg("adjust"), flow: "st-adjust" },
+          canOrder && { key: "order", icon: "truck" as const, label: ta("orderMore"), onSelect: () => setDlg("order"), flow: "st-order-more" },
+          canMove && { key: "move", icon: "arrow-swap-horizontal" as const, label: ta("moveBranch"), onSelect: () => setDlg("move"), flow: "st-move-branch" },
         ].filter((x): x is Exclude<typeof x, false> => !!x)}
       />
       <PageContainer>
@@ -427,11 +436,15 @@ export function ProductPage() {
           actions={
             <>
               {canEdit && (
-                <Button variant="outline" onClick={() => setDlg("adjust")}>
+                <Button variant="outline" onClick={() => setDlg("adjust")} data-flow="st-adjust">
                   {ta("adjust")}
                 </Button>
               )}
-              {canOrder && <Button onClick={() => setDlg("order")}>{ta("orderMore")}</Button>}
+              {canOrder && (
+                <Button onClick={() => setDlg("order")} data-flow="st-order-more">
+                  {ta("orderMore")}
+                </Button>
+              )}
             </>
           }
         />

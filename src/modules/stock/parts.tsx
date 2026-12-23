@@ -161,8 +161,8 @@ export function IconTile({ icon, tone = "accent", size = 36, className }: { icon
  * auto-rows-fr gives every row the tallest tile's height, so a 2×2 wrap shares one height too; tiles fill their cell and
  * a tile without a caption keeps the space empty at the bottom. A plain block in the card's stack, so nothing overlaps.
  */
-export function StatGrid({ wide, className, children }: { wide?: boolean; className?: string; children: React.ReactNode }) {
-  return <div className={cn("grid auto-rows-fr grid-cols-2 gap-3", wide && "xl:grid-cols-4", className)}>{children}</div>
+export function StatGrid({ wide, className, children, flow }: { wide?: boolean; className?: string; children: React.ReactNode; /** Guided-workflow hook (`data-flow`). */ flow?: string }) {
+  return <div data-flow={flow} className={cn("grid auto-rows-fr grid-cols-2 gap-3", wide && "xl:grid-cols-4", className)}>{children}</div>
 }
 
 /** Muted figure tile (Prices, Sold, Differences, Batches tiles): 12 muted label, 18 SemiBold value, optional coloured caption. */
@@ -225,10 +225,11 @@ export function KvRows({ rows, boxed, className, flow }: { rows: [React.ReactNod
 }
 
 /** Note strip (info by default; destructive = the form's error summary, never a toast). */
-export function Note({ tone = "info", icon, children, className }: { tone?: "info" | "warning" | "destructive"; icon?: IconName; children: React.ReactNode; className?: string }) {
+export function Note({ tone = "info", icon, children, className, flow }: { tone?: "info" | "warning" | "destructive"; icon?: IconName; children: React.ReactNode; className?: string; /** Guided-workflow hook (`data-flow`). */ flow?: string }) {
   const ic: IconName = icon ?? (tone === "warning" ? "warning-2" : tone === "destructive" ? "danger" : "info-circle")
   return (
     <p
+      data-flow={flow}
       role={tone === "info" ? undefined : "alert"}
       className={cn(
         "flex items-start gap-2 rounded-[10px] p-3 text-xs leading-relaxed",

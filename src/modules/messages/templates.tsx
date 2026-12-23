@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import type { Bi } from "@/lib/mock/bi"
 import { cn } from "@/lib/utils"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
@@ -33,8 +34,8 @@ export function useTemplatesScreen() {
   const close = (o: boolean) => !o && setDlg(null)
   const dialogs = (
     <>
-      {dlg?.kind === "template" && <TemplateDialog id={dlg.id} onOpenChange={close} />}
-      {dlg?.kind === "signature" && <SignatureDialog id={dlg.id} onOpenChange={close} />}
+      {dlg?.kind === "template" && <MockTemplateDialog id={dlg.id} onOpenChange={close} />}
+      {dlg?.kind === "signature" && <MockSignatureDialog id={dlg.id} onOpenChange={close} />}
     </>
   )
   return { open: setDlg, dialogs }
@@ -69,30 +70,39 @@ export function TemplatesBody({ open }: { open: (d: Dlg) => void }) {
   const [sel, setSel] = React.useState(templates[0].id)
   const current = templates.find((x) => x.id === sel) ?? templates[0]
   return (
+    <TemplatesLayout
+      list={<MockTemplatesCard templates={templates} sel={current.id} onSelect={setSel} open={open} />}
+      preview={
+        <>
+          <Preview t={current} centre={CENTER} />
+          <Fields t={current} />
+        </>
+      }
+      signatures={<MockSignatures open={open} />}
+    />
+  )
+}
+
+/** Where the three parts of the page sit, on desktop and below xl. */
+export function TemplatesLayout({ list, preview, signatures }: { list: React.ReactNode; preview: React.ReactNode; signatures: React.ReactNode }) {
+  return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:gap-6">
-      <div className="min-w-0 xl:col-start-1 xl:row-start-1">
-        <TemplatesCard templates={templates} sel={current.id} onSelect={setSel} open={open} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-4 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:gap-6">
-        <Preview t={current} />
-        <Fields t={current} />
-      </div>
-      <div className="min-w-0 xl:col-start-1 xl:row-start-2">
-        <Signatures open={open} />
-      </div>
+      <div className="min-w-0 xl:col-start-1 xl:row-start-1">{list}</div>
+      <div className="flex min-w-0 flex-col gap-4 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:gap-6">{preview}</div>
+      <div className="min-w-0 xl:col-start-1 xl:row-start-2">{signatures}</div>
     </div>
   )
 }
 
 /* ------------------------------------------------------------------ templates */
 
-function TemplatesCard({ templates, sel, onSelect, open }: { templates: Template[]; sel: string; onSelect: (id: string) => void; open: (d: Dlg) => void }) {
-  const { t, b } = useMsgText()
-  const role = useMsgRole()
-  const can = msgCan(role, "templates")
+export type AudienceFilter = "all" | Audience
+
+function MockTemplatesCard({ templates, sel, onSelect, open }: { templates: Template[]; sel: string; onSelect: (id: string) => void; open: (d: Dlg) => void }) {
+  const can = msgCan(useMsgRole(), "templates")
   const [q, setQ] = React.useState("")
-  const [f, setF] = React.useState<"all" | Audience>("all")
-  const count = (k: "all" | Audience) => (k === "all" ? templates.length : templates.filter((x) => x.audience === k).length)
+  const [f, setF] = React.useState<AudienceFilter>("all")
+  const count = (k: AudienceFilter) => (k === "all" ? templates.length : templates.filter((x) => x.audience === k).length)
   const words = q.trim().toLowerCase()
   const order: Audience[] = ["patients", "partners", "staff"]
   // Grouped Patients · Partners · Staff (as drawn), newest additions last in each group.
@@ -101,21 +111,58 @@ function TemplatesCard({ templates, sel, onSelect, open }: { templates: Template
     .map((x, i) => ({ x, i }))
     .sort((a, b2) => order.indexOf(a.x.audience) - order.indexOf(b2.x.audience) || a.i - b2.i)
     .map(({ x }) => x)
+  return <TemplatesCard list={list} count={count} q={q} onSearch={setQ} f={f} onFilter={setF} sel={sel} onSelect={(x) => onSelect(x.id)} onEdit={can ? (x) => open({ kind: "template", id: x.id }) : undefined} />
+}
+
+/**
+ * Widget / Msg Templates: search, the audience filter with its counts, the table (a list below md). `onEdit` is given only to people who
+ * manage templates; `state` takes the place of the rows while there is nothing to show yet; `waNote` explains the "Waiting for Meta" chip.
+ */
+export function TemplatesCard({
+  list,
+  count,
+  q,
+  onSearch,
+  f,
+  onFilter,
+  sel,
+  onSelect,
+  onEdit,
+  state,
+  footer,
+  busy,
+  waNote,
+}: {
+  list: Template[]
+  count: (k: AudienceFilter) => number
+  q: string
+  onSearch: (q: string) => void
+  f: AudienceFilter
+  onFilter: (f: AudienceFilter) => void
+  sel?: string
+  onSelect: (t: Template) => void
+  onEdit?: (t: Template) => void
+  state?: React.ReactNode
+  footer?: React.ReactNode
+  busy?: boolean
+  waNote?: string
+}) {
+  const { t, b } = useMsgText()
   const chLabel = (c: TemplateChannel) => t(`channel.${c}`)
   return (
     <MsgCard title={t("tpl.title")} sub={t("tpl.sub")}>
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="relative md:w-56">
           <Icon name="search-normal-1" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("tpl.search")} aria-label={t("tpl.search")} className="ps-9" />
+          <Input type="search" value={q} onChange={(e) => onSearch(e.target.value)} placeholder={t("tpl.search")} aria-label={t("tpl.search")} className="ps-9" />
         </div>
         <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
-          <Segmented size="sm" className="w-max min-w-full" value={f} onValueChange={setF} options={(["all", "patients", "partners", "staff"] as const).map((k) => ({ value: k, label: t(`tpl.f.${k}`, { n: count(k) }) }))} />
+          <Segmented size="sm" className="w-max min-w-full" value={f} onValueChange={onFilter} options={(["all", "patients", "partners", "staff"] as const).map((k) => ({ value: k, label: t(`tpl.f.${k}`, { n: count(k) }) }))} />
         </div>
       </div>
-      {list.length === 0 && <p className="py-6 text-center text-xs text-muted-foreground">{t("tpl.empty")}</p>}
-      {list.length > 0 && (
-        <div className="hidden overflow-hidden rounded-[10px] border md:block">
+      {state ?? (list.length === 0 && <p className="py-6 text-center text-xs text-muted-foreground">{t("tpl.empty")}</p>)}
+      {!state && list.length > 0 && (
+        <div className="hidden overflow-hidden rounded-[10px] border md:block" aria-busy={busy || undefined}>
           <table className="w-full text-sm">
             <thead className="bg-muted text-xs text-muted-foreground">
               <tr>
@@ -130,9 +177,9 @@ function TemplatesCard({ templates, sel, onSelect, open }: { templates: Template
             </thead>
             <tbody>
               {list.map((x) => (
-                <tr key={x.id} className={cn("cursor-pointer border-t", x.id === sel ? "bg-accent" : "hover:bg-muted/40")} onClick={() => onSelect(x.id)} aria-selected={x.id === sel}>
+                <tr key={x.id} className={cn("cursor-pointer border-t", x.id === sel ? "bg-accent" : "hover:bg-muted/40")} onClick={() => onSelect(x)} aria-selected={x.id === sel}>
                   <td className="px-4 py-2.5">
-                    <button type="button" onClick={() => onSelect(x.id)} className="flex flex-col items-start text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                    <button type="button" onClick={() => onSelect(x)} className="flex flex-col items-start text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                       <span className="text-foreground">{b(x.name)}</span>
                       <span className="text-xs text-muted-foreground" dir="ltr">
                         {t("tpl.langs")}
@@ -144,19 +191,23 @@ function TemplatesCard({ templates, sel, onSelect, open }: { templates: Template
                       {x.channels.map((c) => (
                         <ChannelChip key={c} channel={c} />
                       ))}
-                      {x.whatsapp?.state === "pending" && <MiniChip tone="warning">{t("tpl.pending")}</MiniChip>}
+                      {x.whatsapp?.state === "pending" && (
+                        <MiniChip tone="warning" title={waNote}>
+                          {t("tpl.pending")}
+                        </MiniChip>
+                      )}
                     </span>
                   </td>
                   <td className="px-2 py-2.5 text-muted-foreground">{t(`tpl.audience.${x.audience}`)}</td>
                   <td className="px-2 py-2.5 tabular-nums">{x.used.toLocaleString("en-US")}</td>
                   <td className="px-4 py-2.5 text-end">
-                    {can && (
+                    {onEdit && (
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={(e) => {
                           e.stopPropagation()
-                          open({ kind: "template", id: x.id })
+                          onEdit(x)
                         }}
                       >
                         {t("tpl.edit")}
@@ -170,11 +221,11 @@ function TemplatesCard({ templates, sel, onSelect, open }: { templates: Template
         </div>
       )}
       <ul className="flex flex-col md:hidden">
-        {list.map((x) => (
+        {(state ? [] : list).map((x) => (
           <li key={x.id} className="border-b last:border-b-0">
             <button
               type="button"
-              onClick={() => (can ? open({ kind: "template", id: x.id }) : onSelect(x.id))}
+              onClick={() => (onEdit ? onEdit(x) : onSelect(x))}
               className="flex w-full items-center gap-3 py-3 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-muted text-foreground">
@@ -189,12 +240,13 @@ function TemplatesCard({ templates, sel, onSelect, open }: { templates: Template
           </li>
         ))}
       </ul>
+      {!state && footer}
     </MsgCard>
   )
 }
 
 /** Widget / Msg Template Preview: language switch, the phone bubble with its {fields}, length · when sent · where replies go. */
-function Preview({ t: x }: { t: Template }) {
+export function Preview({ t: x, centre, note }: { t: Template; centre: Bi; note?: string }) {
   const { t, b, locale, dates } = useMsgText()
   const [lang, setLang] = React.useState<Lang>(locale === "ar" ? "ar" : "en")
   const text = lang === "ar" ? x.text.ar : x.text.en
@@ -224,7 +276,7 @@ function Preview({ t: x }: { t: Template }) {
       <div className="rounded-[14px] bg-muted p-3.5">
         <div dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} className="flex flex-col gap-1.5 rounded-xl border bg-card px-3 py-2.5">
           <p className="text-sm whitespace-pre-wrap text-foreground">{text}</p>
-          {x.audience !== "staff" && <p className="text-xs text-muted-foreground">{lang === "ar" ? CENTER.ar : CENTER.en}</p>}
+          {x.audience !== "staff" && centre[lang] && <p className="text-xs text-muted-foreground">{centre[lang]}</p>}
         </div>
       </div>
       <KvRows
@@ -234,11 +286,12 @@ function Preview({ t: x }: { t: Template }) {
           [t("preview.replies"), replies],
         ]}
       />
+      {note && <p className="text-xs text-muted-foreground">{note}</p>}
     </MsgCard>
   )
 }
 
-function Fields({ t: x }: { t: Template }) {
+export function Fields({ t: x }: { t: Template }) {
   const { t, l } = useMsgText()
   const fields = fieldsIn(x)
   return (
@@ -266,8 +319,8 @@ function Fields({ t: x }: { t: Template }) {
 /* ------------------------------------------------------------------ signatures */
 
 /** Widget / Msg Signatures: yours, the shared mailboxes you manage, the branch footer (locked, set by IT). */
-function Signatures({ open }: { open: (d: Dlg) => void }) {
-  const { t, b, l, locale } = useMsgText()
+function MockSignatures({ open }: { open: (d: Dlg) => void }) {
+  const { t, b, l } = useMsgText()
   const me = useMe()
   const boxes = useMailboxes()
   const members = useMemberships()
@@ -276,27 +329,43 @@ function Signatures({ open }: { open: (d: Dlg) => void }) {
     if (s.kind === "mailbox") return !!boxes.find((m) => m.id === s.owner && levelIn(m, me, members))
     return true
   })
+  const items = sigs.map((s): SignatureItem => {
+    const box = s.kind === "mailbox" ? boxes.find((m) => m.id === s.owner) : undefined
+    const canEdit = s.kind === "user" || (!!box && levelIn(box, me, members) === "manage")
+    return {
+      id: s.id,
+      name: s.kind === "user" ? t("sig.yours") : b(s.title),
+      sub: s.kind === "user" ? l(STAFF[me].email ?? "") : box ? (canEdit ? t("sig.manage", { box: box.address }) : l(box.address)) : b(s.sub),
+      lines: s.lines,
+      locked: s.locked,
+      canEdit,
+    }
+  })
+  return <SignaturesCard items={items} onEdit={(id) => open({ kind: "signature", id })} />
+}
+
+export type SignatureItem = { id: string; name: string; sub: string; lines: { en: string[]; ar: string[] }; locked?: boolean; canEdit: boolean; note?: string }
+
+export function SignaturesCard({ items, onEdit, state }: { items: SignatureItem[]; onEdit: (id: string) => void; state?: React.ReactNode }) {
+  const { t, locale } = useMsgText()
   return (
     <MsgCard title={t("sig.title")} sub={t("sig.sub")}>
       <div className="flex flex-col gap-4">
-        {sigs.map((s) => {
-          const box = s.kind === "mailbox" ? boxes.find((m) => m.id === s.owner) : undefined
-          const canEdit = s.kind === "user" || (box && levelIn(box, me, members) === "manage")
+        {state}
+        {items.map((s) => {
           const lines = locale === "ar" ? s.lines.ar : s.lines.en
           return (
             <div key={s.id} className="flex flex-col gap-2.5 rounded-[10px] border p-3.5">
               <div className="flex items-start gap-2.5">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-sm font-medium text-foreground">{s.kind === "user" ? t("sig.yours") : b(s.title)}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {s.kind === "user" ? l(STAFF[me].email ?? "") : box ? (canEdit ? t("sig.manage", { box: box.address }) : l(box.address)) : b(s.sub)}
-                  </span>
+                  <span className="text-sm font-medium text-foreground">{s.name}</span>
+                  <span className="text-xs text-muted-foreground">{s.sub}</span>
                 </div>
                 {s.locked ? (
                   <MiniChip icon="lock">{t("sig.locked")}</MiniChip>
                 ) : (
-                  canEdit && (
-                    <Button variant="outline" size="sm" onClick={() => open({ kind: "signature", id: s.id })}>
+                  s.canEdit && (
+                    <Button variant="outline" size="sm" onClick={() => onEdit(s.id)}>
                       {t("sig.edit")}
                     </Button>
                   )
@@ -309,6 +378,7 @@ function Signatures({ open }: { open: (d: Dlg) => void }) {
                   </p>
                 ))}
               </div>
+              {s.note && <p className="text-xs text-muted-foreground">{s.note}</p>}
             </div>
           )
         })}
@@ -321,15 +391,36 @@ function Signatures({ open }: { open: (d: Dlg) => void }) {
 
 const AUD_CHANNELS: Record<Audience, TemplateChannel[]> = { patients: ["sms", "whatsapp", "email"], partners: ["email"], staff: ["chat"] }
 
+/** The sample data's save: straight into the store, WhatsApp back to "waiting" when the text changed. */
+function MockTemplateDialog({ id, onOpenChange }: { id?: string; onOpenChange: (open: boolean) => void }) {
+  const { t } = useMsgText()
+  const templates = useTemplates(TEMPLATES)
+  const cur = id ? templates.find((x) => x.id === id) : undefined
+  return (
+    <TemplateDialog
+      cur={cur}
+      onOpenChange={onOpenChange}
+      onSave={(d) => {
+        const wa = d.channels.includes("whatsapp")
+        const sameWa = cur?.whatsapp?.state === "approved" && cur.text.en === d.text.en && cur.text.ar === d.text.ar
+        saveTemplate({ ...(cur ?? { id: `tpl-${templates.length + 1}`, used: 0 }), ...d, whatsapp: wa ? (sameWa ? cur!.whatsapp : { state: "pending" }) : undefined })
+        toast.success(t("toasts.templateSaved"), { description: wa && !sameWa ? t("toasts.templateSavedWa") : t("toasts.templateSavedReady") })
+        onOpenChange(false)
+      }}
+    />
+  )
+}
+
+export type TemplateDraft = Pick<Template, "name" | "audience" | "channels" | "text">
+
 /**
  * Overlay · New template (New template / Edit on a row): editing English / Arabic, name, for, channels (WhatsApp needs
  * Meta's approval), text with {fields}, the no-results rule for patients. Both languages are required; only the five
- * fields are allowed; a WhatsApp text that changes goes back to Meta. → `template-saved`.
+ * fields are allowed; a WhatsApp text that changes goes back to Meta. → `template-saved`. `failed` keeps the dialog open with what was
+ * typed; `waNote` stands under the WhatsApp channel.
  */
-function TemplateDialog({ id, onOpenChange }: { id?: string; onOpenChange: (open: boolean) => void }) {
+export function TemplateDialog({ cur, onSave, onOpenChange, busy, failed, waNote }: { cur?: Template; onSave: (d: TemplateDraft) => void; onOpenChange: (open: boolean) => void; busy?: boolean; failed?: string; waNote?: string }) {
   const { t, locale, l } = useMsgText()
-  const templates = useTemplates(TEMPLATES)
-  const cur = id ? templates.find((x) => x.id === id) : undefined
   const [lang, setLang] = React.useState<Lang>(locale === "ar" ? "ar" : "en")
   const [name, setName] = React.useState(cur?.name ?? { en: "", ar: "" })
   const [aud, setAud] = React.useState<Audience>(cur?.audience ?? "patients")
@@ -363,19 +454,7 @@ function TemplateDialog({ id, onOpenChange }: { id?: string; onOpenChange: (open
       if (Object.values(errs[lang]).every((x) => !x)) setLang(lang === "en" ? "ar" : "en")
       return
     }
-    const wa = channels.includes("whatsapp")
-    const sameWa = cur?.whatsapp?.state === "approved" && cur.text.en === text.en && cur.text.ar === text.ar
-    const next: Template = {
-      ...(cur ?? { id: `tpl-${templates.length + 1}`, used: 0 }),
-      name: { en: name.en.trim(), ar: name.ar.trim() },
-      audience: aud,
-      channels,
-      text: { en: text.en.trim(), ar: text.ar.trim() },
-      whatsapp: wa ? (sameWa ? cur!.whatsapp : { state: "pending" }) : undefined,
-    } as Template
-    saveTemplate(next)
-    toast.success(t("toasts.templateSaved"), { description: wa && !sameWa ? t("toasts.templateSavedWa") : t("toasts.templateSavedReady") })
-    onOpenChange(false)
+    onSave({ name: { en: name.en.trim(), ar: name.ar.trim() }, audience: aud, channels, text: { en: text.en.trim(), ar: text.ar.trim() } })
   }
 
   const e = tried ? errs[lang] : { name: undefined, text: undefined }
@@ -392,9 +471,14 @@ function TemplateDialog({ id, onOpenChange }: { id?: string; onOpenChange: (open
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("tplDlg.save")}</Button>}
+      primary={
+        <Button onClick={save} disabled={busy}>
+          {t("tplDlg.save")}
+        </Button>
+      }
     >
       {tried && invalid && <Note tone="destructive">{t("tplDlg.strip")}</Note>}
+      {failed && !invalid && <Note tone="destructive">{failed}</Note>}
       <Field label={t("tplDlg.editing")}>
         {(c) => (
           <Segmented
@@ -410,7 +494,7 @@ function TemplateDialog({ id, onOpenChange }: { id?: string; onOpenChange: (open
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("tplDlg.name")} required error={e.name}>
-          <Input dir={lang === "ar" ? "rtl" : "ltr"} value={name[lang]} onChange={(ev) => setName({ ...name, [lang]: ev.target.value })} />
+          <Input dir={lang === "ar" ? "rtl" : "ltr"} value={name[lang]} maxLength={120} onChange={(ev) => setName({ ...name, [lang]: ev.target.value })} />
         </Field>
         <Field label={t("tplDlg.for")}>
           {(c) => (
@@ -448,6 +532,7 @@ function TemplateDialog({ id, onOpenChange }: { id?: string; onOpenChange: (open
                 <Checkbox id={idc} checked={channels.includes(c)} onCheckedChange={(v) => setChannels((cs) => (v === true ? [...cs, c] : cs.filter((x) => x !== c)))} />
                 <label htmlFor={idc} className="cursor-pointer text-sm text-foreground">
                   {c === "whatsapp" ? (cur?.whatsapp ? t("tplDlg.waEdit") : t("tplDlg.wa")) : t(`tplDlg.${c}`)}
+                  {c === "whatsapp" && waNote && <span className="block text-xs text-muted-foreground">{waNote}</span>}
                 </label>
               </div>
             )
@@ -456,7 +541,7 @@ function TemplateDialog({ id, onOpenChange }: { id?: string; onOpenChange: (open
         {tried && chErr && <p className="text-xs text-destructive">{chErr}</p>}
       </div>
       <Field label={t("tplDlg.text")} required error={e.text} helper={t("tplDlg.fieldsHint", { list: l(fieldList) })}>
-        <Textarea dir={lang === "ar" ? "rtl" : "ltr"} value={text[lang]} onChange={(ev) => setText({ ...text, [lang]: ev.target.value })} rows={3} />
+        <Textarea dir={lang === "ar" ? "rtl" : "ltr"} value={text[lang]} maxLength={2000} onChange={(ev) => setText({ ...text, [lang]: ev.target.value })} rows={3} />
       </Field>
       {aud === "patients" && (
         <Note tone="warning" icon="lock">
@@ -469,16 +554,65 @@ function TemplateDialog({ id, onOpenChange }: { id?: string; onOpenChange: (open
 
 /* ------------------------------------------------------------------ Your signature */
 
-/** Overlay · Your signature (Edit signature / Edit on a signature): editing English / Arabic, the text, logo, use on replies. */
-function SignatureDialog({ id, onOpenChange }: { id: string; onOpenChange: (open: boolean) => void }) {
-  const { t, b, l, locale } = useMsgText()
+function MockSignatureDialog({ id, onOpenChange }: { id: string; onOpenChange: (open: boolean) => void }) {
+  const { t, b, l } = useMsgText()
   const s = useSignatures(SIGNATURES).find((x) => x.id === id) as Signature
+  const isMine = s.kind === "user"
+  return (
+    <SignatureDialog
+      title={isMine ? t("sigDlg.title") : b(s.title)}
+      description={isMine ? l(STAFF[ME].email ?? "") : b(s.sub)}
+      start={{ lines: s.lines, logo: !!s.logo, onReplies: s.onReplies !== false }}
+      logoLabel={t("sigDlg.logo")}
+      onOpenChange={onOpenChange}
+      onSave={(d) => {
+        saveSignature(id, d)
+        toast.success(t("toasts.signatureSaved"), { description: d.onReplies ? t("toasts.signatureSavedText") : t("toasts.signatureSavedNew") })
+        onOpenChange(false)
+      }}
+    />
+  )
+}
+
+export type SignatureDraft = { lines: { en: string[]; ar: string[] }; logo: boolean; onReplies: boolean }
+const splitLines = (v: string) => v.split("\n").map((x) => x.trim()).filter(Boolean)
+/** What the server stores at most. */
+const SIG_LINES = 12
+const SIG_LINE = 200
+
+/** Overlay · Your signature (Edit signature / Edit on a signature): editing English / Arabic, the text, logo, use on replies. */
+export function SignatureDialog({
+  title,
+  description,
+  start: s,
+  logoLabel,
+  onSave,
+  onOpenChange,
+  busy,
+  failed,
+  footerNote,
+}: {
+  title: string
+  description: string
+  start: SignatureDraft
+  logoLabel: string
+  onSave: (d: SignatureDraft) => void
+  onOpenChange: (open: boolean) => void
+  busy?: boolean
+  failed?: string
+  footerNote?: string
+}) {
+  const { t, locale } = useMsgText()
   const [lang, setLang] = React.useState<Lang>(locale === "ar" ? "ar" : "en")
   const [lines, setLines] = React.useState({ en: s.lines.en.join("\n"), ar: s.lines.ar.join("\n") })
-  const [logo, setLogo] = React.useState(!!s.logo)
-  const [replies, setReplies] = React.useState(s.onReplies !== false)
+  const [logo, setLogo] = React.useState(s.logo)
+  const [replies, setReplies] = React.useState(s.onReplies)
   const [tried, setTried] = React.useState(false)
-  const err = (k: Lang) => (!lines[k].trim() ? t("sigDlg.err", { lang: k === "en" ? t("tplDlg.english") : t("tplDlg.arabic") }) : undefined)
+  const err = (k: Lang) => {
+    const list = splitLines(lines[k])
+    if (!list.length) return t("sigDlg.err", { lang: k === "en" ? t("tplDlg.english") : t("tplDlg.arabic") })
+    return list.length > SIG_LINES || list.some((x) => x.length > SIG_LINE) ? t("tplLive.sigLimit", { lines: SIG_LINES, chars: SIG_LINE }) : undefined
+  }
   const invalid = !!err("en") || !!err("ar")
   const save = () => {
     setTried(true)
@@ -486,18 +620,14 @@ function SignatureDialog({ id, onOpenChange }: { id: string; onOpenChange: (open
       if (!err(lang)) setLang(lang === "en" ? "ar" : "en")
       return
     }
-    const split = (v: string) => v.split("\n").map((x) => x.trim()).filter(Boolean)
-    saveSignature(id, { lines: { en: split(lines.en), ar: split(lines.ar) }, logo, onReplies: replies })
-    toast.success(t("toasts.signatureSaved"), { description: replies ? t("toasts.signatureSavedText") : t("toasts.signatureSavedNew") })
-    onOpenChange(false)
+    onSave({ lines: { en: splitLines(lines.en), ar: splitLines(lines.ar) }, logo, onReplies: replies })
   }
-  const isMine = s.kind === "user"
   return (
     <ResponsiveDialog
       open
       onOpenChange={onOpenChange}
-      title={isMine ? t("sigDlg.title") : b(s.title)}
-      description={isMine ? l(STAFF[ME].email ?? "") : b(s.sub)}
+      title={title}
+      description={description}
       icon="pen-tool"
       width="sm:max-w-140"
       secondary={
@@ -505,9 +635,14 @@ function SignatureDialog({ id, onOpenChange }: { id: string; onOpenChange: (open
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={save}>{t("actions.save")}</Button>}
+      primary={
+        <Button onClick={save} disabled={busy}>
+          {t("actions.save")}
+        </Button>
+      }
     >
       {tried && invalid && <Note tone="destructive">{t("sigDlg.strip")}</Note>}
+      {failed && !invalid && <Note tone="destructive">{failed}</Note>}
       <Field label={t("sigDlg.editing")}>
         {(c) => (
           <Segmented
@@ -527,7 +662,7 @@ function SignatureDialog({ id, onOpenChange }: { id: string; onOpenChange: (open
       <div className="flex items-center gap-2">
         <Checkbox id="sig-logo" checked={logo} onCheckedChange={(v) => setLogo(v === true)} />
         <label htmlFor="sig-logo" className="cursor-pointer text-sm text-foreground">
-          {t("sigDlg.logo")}
+          {logoLabel}
         </label>
       </div>
       <div className="flex items-center gap-2">
@@ -536,7 +671,10 @@ function SignatureDialog({ id, onOpenChange }: { id: string; onOpenChange: (open
           {t("sigDlg.replies")}
         </label>
       </div>
-      <Note>{t("sigDlg.note")}</Note>
+      <Note>
+        {t("sigDlg.note")}
+        {footerNote && ` · ${footerNote}`}
+      </Note>
     </ResponsiveDialog>
   )
 }

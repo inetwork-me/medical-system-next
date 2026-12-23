@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   // v15.3: Settings › Plan › About Nabdi reads the version from package.json.
   env: { NEXT_PUBLIC_APP_VERSION: pkg.version },
   turbopack: {
+    // Dev in a git worktree whose node_modules is a junction to the main checkout: widen the root (TURBOPACK_ROOT=<parent dir>).
+    ...(process.env.TURBOPACK_ROOT ? { root: process.env.TURBOPACK_ROOT } : {}),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

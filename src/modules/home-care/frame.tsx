@@ -13,14 +13,15 @@ import { activeTab } from "@/lib/modules"
 import { HOME_CARE_HREF } from "./href"
 import { Button } from "@/components/ui/button"
 import { AssignDialog } from "./dialogs/assign"
+import { CancelDialog } from "./dialogs/cancel"
 import { NewRequestDialog } from "./dialogs/new-request"
 import { SendLinkDialog } from "./dialogs/send-link"
 import { useDelayWatch } from "./rows"
 import { useVisits } from "./store"
 
-type Dialog = { kind: "assign" | "send"; visitId: string } | { kind: "new" } | null
+type Dialog = { kind: "assign" | "send" | "cancel"; visitId: string } | { kind: "new" } | null
 const Ctx = React.createContext<(d: Dialog) => void>(() => {})
-/** Open a Home care overlay from anywhere in the module: Assign, Send tracking link, New request. */
+/** Open a Home care overlay from anywhere in the module: Assign, Send tracking link, Cancel a visit, New request. */
 export const useHcDialog = () => React.useContext(Ctx)
 
 /** The visit "Send tracking link" goes to from a tab header: the next ambulance arrival. */
@@ -43,7 +44,7 @@ export function DefaultActions() {
         <Icon name="add" size={20} />
         {t("newRequest.button")}
       </Button>
-      <Button variant="outline" onClick={() => next && open({ kind: "send", visitId: next.id })} disabled={!next} className="gap-1.5">
+      <Button variant="outline" onClick={() => next && open({ kind: "send", visitId: next.id })} disabled={!next} className="gap-1.5" data-flow="hc-send-link">
         <Icon name="routing-2" size={20} />
         {t("sendLink")}
       </Button>
@@ -63,6 +64,7 @@ export function HomeCareDialogs({ children }: { children: React.ReactNode }) {
       {children}
       {dialog?.kind === "assign" && <AssignDialog visitId={dialog.visitId} onOpenChange={close} />}
       {dialog?.kind === "send" && <SendLinkDialog visitId={dialog.visitId} onOpenChange={close} />}
+      {dialog?.kind === "cancel" && <CancelDialog visitId={dialog.visitId} onOpenChange={close} />}
       {dialog?.kind === "new" && <NewRequestDialog onOpenChange={close} />}
     </Ctx.Provider>
   )

@@ -5,9 +5,13 @@ import type { DateRange } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
 import { useDates } from "@/i18n/dates"
+import { saveBlob, stamp, xlsxBlob } from "@/lib/export/files"
 import { DateRangePicker } from "@/components/ds/pickers"
+import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
+import { toast } from "@/components/ds/toast"
+import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { AMBULANCES } from "./data"
 import { HomeCareFrame } from "./frame"
@@ -21,7 +25,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 /**
  * Home care · History (tab not drawn; the Requests table pattern): completed and cancelled visits — date (Hijri by
  * default), patient, service, ambulance, arrived (on time / late by N min), time on site, tracking link opened — filtered
- * by ambulance and dates.
+ * by ambulance and dates. Export (v17.1 gap fill) downloads the rows shown as Excel.
  */
 export function HomeCareHistory() {
   return (
@@ -32,7 +36,7 @@ export function HomeCareHistory() {
 }
 
 function Body() {
-  const { t, b, name, win } = useHc()
+  const { t, b, ar, name, win } = useHc()
   const dates = useDates()
   const all = usePastVisits()
   const [unit, setUnit] = React.useState("all")
@@ -57,6 +61,21 @@ function Body() {
   const opened = (v: Visit) => (v.status === "cancelled" || !v.token ? "—" : v.opened ? t("history.yes") : t("history.no"))
   const th = "h-10 px-2 text-start text-xs font-medium text-muted-foreground first:ps-4 last:pe-4"
   const td = "px-2 py-2.5 align-middle first:ps-4 last:pe-4"
+  const exportList = () => {
+    const file = `home-care-history-${stamp()}.xlsx`
+    const head = (["date", "patient", "service", "ambulance", "arrived", "duration", "opened"] as const).map((k) => t(`history.col.${k}`))
+    const rows = list.map((v) => [
+      `${dates.dayMonth(v.date)} · ${win(v.window)}`,
+      name(v),
+      b(v.service),
+      v.ambulanceId ?? "—",
+      v.status === "cancelled" ? [t("visitStatus.cancelled"), ...(v.cancelReason ? [b(v.cancelReason)] : [])].join(" · ") : v.arrivedAt === undefined ? "—" : v.arrivedAt > v.window.to ? t("history.late", { n: v.arrivedAt - v.window.to }) : t("history.onTime"),
+      dur(v),
+      opened(v),
+    ])
+    saveBlob(xlsxBlob(head, rows, { sheet: t("history.title"), rtl: ar }), file)
+    toast.success(t("history.exported"), { description: t("history.exportedText", { n: list.length, file }) })
+  }
   const done = list.filter((v) => v.status === "done")
   const onTime = done.filter((v) => (v.arrivedAt ?? 0) <= v.window.to).length
   return (
@@ -64,10 +83,17 @@ function Body() {
       title={t("history.title")}
       text={t("history.text", { n: list.length, pct: done.length ? Math.round((onTime / done.length) * 100) : 0 })}
       className="@container/hs"
+      flow="hc-history"
+      action={
+        <Button variant="outline" onClick={exportList} disabled={!list.length} data-flow="hc-h-export">
+          <Icon name="export" size={20} />
+          {t("history.export")}
+        </Button>
+      }
     >
       <div className="flex flex-col gap-3 sm:flex-row">
         <Select value={unit} onValueChange={setUnit}>
-          <SelectTrigger aria-label={t("history.unit")} className="w-full sm:w-52">
+          <SelectTrigger aria-label={t("history.unit")} data-flow="hc-h-unit" className="w-full sm:w-52">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -79,7 +105,9 @@ function Body() {
             ))}
           </SelectContent>
         </Select>
-        <DateRangePicker value={range} onChange={setRange} placeholder={t("history.dates")} daysLabel={(n) => t("history.days", { n })} className="w-full sm:w-72" aria-label={t("history.dates")} />
+        <div data-flow="hc-h-dates" className="w-full sm:w-72">
+          <DateRangePicker value={range} onChange={setRange} placeholder={t("history.dates")} daysLabel={(n) => t("history.days", { n })} className="w-full" aria-label={t("history.dates")} />
+        </div>
       </div>
       {list.length === 0 ? (
         <EmptyState icon="clipboard-text" title={t("history.none")} className="py-8" />

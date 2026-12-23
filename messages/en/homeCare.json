@@ -417,7 +417,8 @@
     "later": {
       "title": "Booked for later",
       "text": "Not in today's queue. Each one joins the requests on its own day."
-    }
+    },
+    "more": "More for {name}"
   },
   "sources": {
     "title": "Where requests come from",
@@ -461,7 +462,10 @@
     "late": "Late by {n} min",
     "yes": "Yes",
     "no": "No",
-    "none": "No visits for these filters"
+    "none": "No visits for these filters",
+    "export": "Export",
+    "exported": "History exported",
+    "exportedText": "{n, plural, one {# visit} other {# visits}} · {file}"
   },
   "tracking": {
     "title": "Track your ambulance",
@@ -526,7 +530,7 @@
     "newRequest": {
       "title": "Take a request by phone",
       "summary": "A patient calls for a home visit: put in the request, and the patient gets the time window right away.",
-      "role": "Dispatcher",
+      "role": "Home care coordinator",
       "done": "The request is waiting in today's list with a suggested ambulance, and the patient already has the time window by their channel. They get the tracking link when the ambulance leaves.",
       "steps": {
         "open": {
@@ -570,7 +574,7 @@
     "assign": {
       "title": "Assign an ambulance",
       "summary": "Give a waiting request to the ambulance that carries what it needs and can make the window.",
-      "role": "Dispatcher",
+      "role": "Home care coordinator",
       "done": "The visit is on the ambulance's list at the place you chose, the arrival time is worked out, and the patient was told by their channel and the Nabdi app.",
       "steps": {
         "waiting": {
@@ -611,10 +615,46 @@
         }
       }
     },
+    "liveMap": {
+      "title": "Follow the ambulances on the live map",
+      "summary": "See where every ambulance is, who's waiting for one and what needs your attention, then open a unit.",
+      "role": "Home care coordinator",
+      "done": "You followed AMB-03 on the map and opened its page: its next stop, arrival time, speed and whether the patient is following the tracking link.",
+      "steps": {
+        "filter": {
+          "title": "Only the ones on the way",
+          "text": "Press On the way to keep just the ambulances heading to a patient on the map."
+        },
+        "map": {
+          "title": "The live map",
+          "text": "Each pin is an ambulance with its minutes to the patient. The routes update every 10 seconds. Press Next."
+        },
+        "waiting": {
+          "title": "Waiting to assign",
+          "text": "Requests with no ambulance yet, each with the suggested unit. You can press Assign right here. Press Next."
+        },
+        "alerts": {
+          "title": "Alerts",
+          "text": "Delays, low oxygen and cold boxes out of range show here from GPS and the on-board equipment. Press Next."
+        },
+        "follow": {
+          "title": "Follow an ambulance",
+          "text": "Press AMB-03 in Ambulances. The map highlights it."
+        },
+        "open": {
+          "title": "Open it",
+          "text": "Press AMB-03 again to open its page."
+        },
+        "status": {
+          "title": "Live status",
+          "text": "The next stop, arrival time, speed, GPS and shift, and whether the patient opened the tracking link. Press Next."
+        }
+      }
+    },
     "reorder": {
       "title": "Reorder today's visits",
       "summary": "Change the order an ambulance visits its patients; only the patients whose time changed are told.",
-      "role": "Dispatcher",
+      "role": "Home care coordinator",
       "done": "The new order is saved, the arrival times are worked out again, and only the waiting patients whose time changed got the new time.",
       "steps": {
         "queue": {
@@ -639,10 +679,106 @@
         }
       }
     },
+    "sendLink": {
+      "title": "Send the tracking link to the patient",
+      "summary": "Send the live tracking link by WhatsApp, SMS or email, and show it in the Nabdi app too.",
+      "role": "Home care coordinator",
+      "done": "Sara got the tracking link by the channel you picked, and in the Nabdi app if she uses it. It stops working when the visit ends.",
+      "steps": {
+        "open": {
+          "title": "Send tracking link",
+          "text": "AMB-02 is on its way to Sara. Press Send tracking link."
+        },
+        "channel": {
+          "title": "How it goes",
+          "text": "WhatsApp is picked when the patient has it. Pick SMS or Email instead if you like. Printed doesn't work for live tracking. Press Next."
+        },
+        "to": {
+          "title": "Send to",
+          "text": "It comes from the patient record, or the guardian's number for a child. Check it and press Next."
+        },
+        "app": {
+          "title": "Nabdi app",
+          "text": "Leave it ticked so the patient also follows the ambulance in the Nabdi app. Press Next."
+        },
+        "send": {
+          "title": "Send it",
+          "text": "Press Send link."
+        },
+        "note": {
+          "title": "It's sent",
+          "text": "Live status shows how the link went and whether the patient opened it. Press Next."
+        }
+      }
+    },
+    "services": {
+      "title": "Check the services and crew on an ambulance",
+      "summary": "See what each ambulance carries and who's on board, then check its equipment before the next visit.",
+      "role": "Home care coordinator · Paramedic",
+      "done": "You checked AMB-01's services, crew, oxygen and equipment. Low oxygen also shows in Alerts on the live map, so swap the cylinder before the next visit.",
+      "steps": {
+        "chips": {
+          "title": "Services on board",
+          "text": "What AMB-01 carries. We only suggest an ambulance for a visit when it carries what the visit needs. Press Next."
+        },
+        "crew": {
+          "title": "Crew",
+          "text": "Who's on board today. Press Next."
+        },
+        "track": {
+          "title": "Open the ambulance",
+          "text": "Press Track on AMB-01."
+        },
+        "card": {
+          "title": "Crew & equipment",
+          "text": "The crew with their roles and who leads, and when the equipment was last checked. Press Next."
+        },
+        "oxygen": {
+          "title": "Oxygen",
+          "text": "The cylinder level. Under 40% it turns red: swap it before the next visit. Press Next."
+        },
+        "equipment": {
+          "title": "Equipment",
+          "text": "Each device is ready, restocked or in service, and the cold boxes show their temperature. Press Next."
+        },
+        "call": {
+          "title": "Call crew",
+          "text": "Press Call crew to ring the team lead when something is missing. Press Next."
+        }
+      }
+    },
+    "fleet": {
+      "title": "Check the fleet and its maintenance",
+      "summary": "Filter the ambulances, see which one is in the workshop and when it's back, and how to add a new one.",
+      "role": "Home care coordinator · Admin",
+      "done": "You saw the fleet by status and base, checked AMB-05's service log, and know how a new ambulance gets set up.",
+      "steps": {
+        "maintenance": {
+          "title": "Maintenance",
+          "text": "Press Maintenance to see the ambulances in the workshop."
+        },
+        "log": {
+          "title": "Service log",
+          "text": "Press Service log on AMB-05 to see what's being done and when it's back."
+        },
+        "all": {
+          "title": "All ambulances",
+          "text": "Press All to see the whole fleet again."
+        },
+        "base": {
+          "title": "Base",
+          "text": "Filter by base when you have more than one. Press Next."
+        },
+        "add": {
+          "title": "Add ambulance",
+          "text": "Press Add ambulance. Nabdi support sets up the plate, crew, services and the GPS device."
+        }
+      }
+    },
     "visit": {
       "title": "Leave → Arrived → Done with the tracking link",
       "summary": "Move a visit along as the crew reports it; the tracking link goes to the patient by itself.",
-      "role": "Dispatcher",
+      "role": "Home care coordinator",
       "done": "The visit is done: the patient followed the ambulance with the tracking link, the link stopped working when the visit ended, and the ambulance is free for its next visit.",
       "steps": {
         "track": {
@@ -678,6 +814,83 @@
           "text": "The visit shows Done with its time, and the ambulance is free for the next one."
         }
       }
+    },
+    "history": {
+      "title": "Look back at past visits and export them",
+      "summary": "Filter past visits by ambulance and dates, see which arrived on time, and download them as Excel.",
+      "role": "Home care coordinator · Admin",
+      "done": "You filtered the visit history and downloaded it as an Excel file, with arrival, time on site and whether the tracking link was opened.",
+      "steps": {
+        "unit": {
+          "title": "Ambulance",
+          "text": "Pick an ambulance, or keep All ambulances."
+        },
+        "dates": {
+          "title": "Dates",
+          "text": "Pick a date range if you need one, then press Next."
+        },
+        "list": {
+          "title": "Visit history",
+          "text": "Each visit shows if it arrived on time or late, the time on site and if the tracking link was opened. Cancelled ones show the reason. Press Next."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export to download the visits shown as Excel."
+        }
+      }
+    },
+    "cancel": {
+      "title": "Cancel a visit",
+      "summary": "Cancel a visit that hasn't started, keep the reason, and tell the patient.",
+      "role": "Home care coordinator",
+      "done": "The visit is cancelled with its reason, it left the ambulance's list, and the patient was told by their channel. It shows in History as cancelled.",
+      "steps": {
+        "waiting": {
+          "title": "Show the waiting ones",
+          "text": "Press Waiting. You can cancel a visit while it's waiting or assigned, not once the ambulance has left."
+        },
+        "more": {
+          "title": "More",
+          "text": "Press ⋯ on the first request."
+        },
+        "menu": {
+          "title": "Cancel visit",
+          "text": "Press Cancel visit."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "Pick why it's cancelled. It stays on the visit in History."
+        },
+        "tell": {
+          "title": "Tell the patient",
+          "text": "Leave it ticked so the patient, or their guardian, knows it's cancelled. Press Next."
+        },
+        "confirm": {
+          "title": "Cancel it",
+          "text": "Press Cancel visit at the bottom."
+        },
+        "history": {
+          "title": "In History",
+          "text": "The cancelled visit is here with its reason. Press Next."
+        }
+      }
     }
+  },
+  "cancelVisit": {
+    "menu": "Cancel visit",
+    "title": "Cancel this visit",
+    "reason": "Reason",
+    "reasonPh": "Pick a reason",
+    "reasonError": "Pick a reason",
+    "tellPatient": "Tell the patient it's cancelled",
+    "tellGuardian": "Tell the guardian it's cancelled",
+    "tellText": "SMS or WhatsApp · no reason in the message",
+    "unitNote": "It comes off {unit}'s list, and the arrival times after it are worked out again.",
+    "keep": "Keep visit",
+    "confirm": "Cancel visit",
+    "done": "{name}'s visit is cancelled",
+    "told": "patient told by {via}",
+    "toldGuardian": "guardian told by {via}",
+    "notTold": "nobody was told"
   }
 }

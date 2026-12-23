@@ -4,6 +4,8 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { isModuleEnabled } from "@/lib/modules"
+import { ActionMenu } from "@/components/ds/action-menu"
+import { ButtonGroup } from "@/components/ds/button-group"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { Segmented } from "@/components/ds/segmented"
@@ -88,9 +90,12 @@ function RequestsTable({ list }: { list: Visit[] }) {
               <bdi>{t("requests.suggested", { unit: ltrRun(s.unitId) })}</bdi>
             </span>
           )}
-          <Button size="sm" onClick={() => open({ kind: "assign", visitId: v.id })} data-flow="hc-assign">
-            {t("assign.button")}
-          </Button>
+          <ButtonGroup>
+            <RowMenu v={v} />
+            <Button size="sm" onClick={() => open({ kind: "assign", visitId: v.id })} data-flow="hc-assign">
+              {t("assign.button")}
+            </Button>
+          </ButtonGroup>
         </span>
       )
     }
@@ -103,6 +108,7 @@ function RequestsTable({ list }: { list: Visit[] }) {
           </span>
         )}
         <VisitBadge status={v.status} />
+        {v.status === "assigned" && <RowMenu v={v} />}
       </span>
     )
   }
@@ -207,6 +213,25 @@ function RequestsTable({ list }: { list: Visit[] }) {
         </>
       )}
     </HcCard>
+  )
+}
+
+/** ⋯ on a request that hasn't started (waiting or assigned): Cancel visit (v17.1). */
+function RowMenu({ v }: { v: Visit }) {
+  const { t, b, name, win } = useHc()
+  const open = useHcDialog()
+  return (
+    <ActionMenu
+      title={name(v)}
+      description={<bdi>{[b(v.service), ltrRun(win(v.window))].join(" · ")}</bdi>}
+      width="w-56"
+      trigger={
+        <Button variant="outline" size="icon-sm" aria-label={t("requests.more", { name: name(v) })} data-flow="hc-more">
+          <Icon name="more" size={18} />
+        </Button>
+      }
+      groups={[[{ key: "cancel", icon: "close-circle", label: t("cancelVisit.menu"), destructive: true, onSelect: () => open({ kind: "cancel", visitId: v.id }), flow: "hc-cancel" }]]}
+    />
   )
 }
 

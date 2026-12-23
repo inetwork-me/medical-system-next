@@ -268,6 +268,12 @@ export function trackingText(o: { hospital: string; eta: Clock; link: string; ph
     ? `${o.hospital}: فريق الرعاية المنزلية بالطريق لك، يوصل تقريباً ${clock(o.eta)}. تابع السيارة مباشرة: ${o.link} (يفتح بتاريخ ميلاد المريض). تبي تكلمنا؟ ${o.phone}`
     : `${o.hospital}: Your home care team is on the way, arriving about ${clock(o.eta)}. Follow the ambulance live: ${o.link} (opens with the patient's date of birth). Need us? ${o.phone}`
 }
+/** The visit was cancelled (v17.1): no name, service or reason in it, the hospital phone to book again. */
+export function cancelText(o: { hospital: string; phone: string; ar: boolean }) {
+  return o.ar
+    ? `${o.hospital}: انلغت زيارة الرعاية المنزلية اليوم. تبي تحجز من جديد؟ كلمنا ${o.phone}`
+    : `${o.hospital}: Your home care visit today is cancelled. To book again, call us on ${o.phone}`
+}
 /** The arrival-time message (a new request, assigning, a reorder, a delay): the time and the hospital phone only. */
 export function timeText(o: { hospital: string; eta: Clock; phone: string; ar: boolean; changed?: boolean; window?: { from: Clock; to: Clock } }) {
   if (o.window)

@@ -1,5 +1,6 @@
 import { api } from "./client.ts"
 import type { ApiReportAreaId, ApiReportSchedule, ApiReportsFilters } from "./reports.ts"
+import type { ApiScheduleRecipient } from "./reports-schedules.ts"
 
 /** Reports > Library > one saved report (REP-07): shapes and calls of /api/reports/saved (docs/api/reports-saved.md in the API repo). */
 export type ApiSavedText = { en: string; ar: string }
@@ -65,8 +66,8 @@ export type ApiSavedReportPage = {
   extra: { missed: number; booked: number; revenue_missed: number | null } | null
   biggest: { key: string; from: number; to: number } | null
   about: { refreshed_at: string | null; rhythm: "opened" | null }
-  /** Time, format and recipients wait for the Schedules page (REP-09): null. */
-  schedule: (ApiReportSchedule & { time: null; format: null; recipients: null }) | null
+  /** Time, format and recipients (REP-09) are null for a user who may not see the schedules. */
+  schedule: (ApiReportSchedule & { time: string | null; format: "pdf" | "xlsx" | null; recipients: ApiScheduleRecipient[] | null }) | null
   shares: ApiSavedShare[]
   share_roles: Record<ApiShareRole, number>
   can: { edit: boolean; share: boolean; export: boolean; schedule: boolean }

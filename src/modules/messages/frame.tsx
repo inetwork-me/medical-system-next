@@ -42,14 +42,14 @@ export function MessagesFrame({ tab, actions, children }: { tab: MsgTab; actions
 
 /**
  * The tabs this user may open. On the API the Mail accounts tab follows the named permission `messages.account.manage` (the admin job)
- * and the Inbox tab follows `messages.mail.read`;
+ * and the Inbox tab follows `messages.mail.read`, the Templates tab `messages.template.read`;
  * the demo role of the sample data decides it otherwise.
  */
 function useAllowedTabs() {
   const tabs = msgTabs(useMsgRole())
   const live = useAuthMode() === "api"
   if (!live) return tabs
-  return tabs.filter((x) => (x === "accounts" ? holdsPermission("messages.account.manage") : x === "inbox" ? holdsPermission("messages.mail.read") : true))
+  return tabs.filter((x) => (x === "accounts" ? holdsPermission("messages.account.manage") : x === "inbox" ? holdsPermission("messages.mail.read") : x === "templates" ? holdsPermission("messages.template.read") : true))
 }
 
 /** Inner page frame (Message, New message, Conversation …): no tabs; the role check still applies. */

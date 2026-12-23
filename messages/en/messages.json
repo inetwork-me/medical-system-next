@@ -1041,6 +1041,20 @@
     "addFailed": "Couldn't add people",
     "addFailedText": "Nobody was added. Try again."
   },
+  "tplLive": {
+    "loadFailed": "Couldn't load the templates",
+    "moreFailed": "Couldn't load more templates",
+    "sigFailed": "Couldn't load the signatures",
+    "saveFailed": "Couldn't save the template. Try again.",
+    "sigSaveFailed": "Couldn't save the signature. Try again.",
+    "sigLimit": "Use up to {lines} lines, {chars} characters each",
+    "showing": "Showing {shown} of {total} templates",
+    "showMore": "Show more",
+    "logoOf": "Add the {name} logo",
+    "logo": "Add the centre's logo",
+    "footer": "Branch footer",
+    "footerSub": "Set by IT · added to all outside mail"
+  },
   "inboxLive": {
     "loadFailed": "Couldn't load your mail",
     "openFailed": "Couldn't open this email",

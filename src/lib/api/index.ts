@@ -138,6 +138,8 @@ export { exportMailboxLog, getMailboxAccess, getMailboxCandidates, removeMailbox
 export type { ApiAccessChange, ApiMailPerson, ApiMailboxAccess, ApiMailboxPerson, ApiMailboxRule, SaveAccessInput } from "./messages-mailbox.ts"
 export { assignMailThread, changeMailThread, getInboxCounts, linkMailThread, listMailAssignees, listMailThreads, openMailThread, searchMailLinkables } from "./messages-inbox.ts"
 export type { ApiInboxCounts, ApiInboxFilter, ApiInboxMailbox, ApiInboxView, ApiMailAssignee, ApiMailCandidate, ApiMailFile, ApiMailLink, ApiMailLinkable, ApiMailLinkKind, ApiMailMessage, ApiMailPage, ApiMailPatient, ApiMailQuery, ApiMailRow, ApiMailThread, MailChange } from "./messages-inbox.ts"
+export { createMsgTemplate, listMsgSignatures, listMsgTemplates, saveMsgSignature, updateMsgTemplate } from "./messages-templates.ts"
+export type { ApiMsgSignature, ApiMsgTemplate, ApiTemplateAudience, ApiTemplateChannel, ApiTemplateCounts, ApiTemplatePage, SaveMsgSignatureInput, SaveMsgTemplateInput } from "./messages-templates.ts"
 export { getBillingInvoice, listBillingTerminals, recordBillingPayment } from "./billing-invoice.ts"
 export type { ApiClaimStatus, ApiInvoice, ApiInvoiceCredit, ApiInvoiceEvent, ApiInvoiceLine, ApiInvoicePayment, ApiInvoiceStatus, ApiInvoiceTotals, ApiPayMethod, ApiTerminal, ApiZatcaStatus, RecordPaymentInput } from "./billing-invoice.ts"
 export { getBillingPayers, getInvoiceDraft, issueBillingInvoice, listOpenVisits, saveInvoiceDraftLive, searchBillingPatients, searchBillingServices } from "./billing-new-invoice.ts"

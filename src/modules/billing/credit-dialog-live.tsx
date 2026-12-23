@@ -100,7 +100,7 @@ export function CreditNoteDialogLive({ inv, onOpenChange, onStale }: { inv: ApiI
         if (cn.status === "approval") {
           toast.success(t("approvalToast"), { description: approverName ? tl("approvalToastNamed", { name: approverName }) : tl("approvalToastAnon") })
         } else if (cn.refund) {
-          toast.success(tl("issuedToast"), { description: tl("issuedRefundText", { no: ltrRun(cn.no), amount: money(cn.refund.amount), how: th(cn.refund.method) }) })
+          toast.success(tl("issuedToast"), { description: `${tl("issuedRefundText", { no: ltrRun(cn.no), amount: money(cn.refund.amount), how: th(cn.refund.method) })}${cn.refund.method === "card" ? ` · ${tc("thirdParty")}` : ""}` })
         } else {
           toast.success(tl("issuedToast"), { description: tl("issuedText", { no: ltrRun(cn.no) }) })
         }

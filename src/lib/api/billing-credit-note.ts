@@ -52,8 +52,10 @@ export type ApiCreditNote = {
     at: string | null
     by_name: string | null
     card_paid: boolean
-    /** The card scheme the patient paid with (never digits). */
+    /** The card scheme the patient paid with. */
     card_brand: "mada" | "card" | "applepay" | null
+    /** The ending of that card, or null when the payment stored none. */
+    card_last4: string | null
   } | null
   approval: {
     status: ApiApprovalStatus

@@ -21,7 +21,7 @@ const firstName = (s: string) => (/^(Dr\.|د\.)/.test(s) ? s.split(" ").slice(0,
 /**
  * Approve the refund on the real API: patient, invoice, reason (the requester's note), refund amount, how it goes back, who asked, your
  * note. Reject needs a note. The server holds the rules: only billing.refunds.approve decides, and nobody decides a refund they asked for.
- * The card is shown as a scheme only (no digits are stored); sending to a card machine is not connected, so that line carries the label.
+ * "Back to" names the card only by the ending its payment stored; with none stored the line is left out (D234). Sending to a card machine is not connected, so that line carries the label.
  */
 export function ApproveRefundLive({ cn, onOpenChange, onDecided, onStale }: { cn: ApiCreditNote; onOpenChange: (open: boolean) => void; onDecided: (cn: ApiCreditNote) => void; onStale: () => void }) {
   const t = useTranslations("billing.refundApproval")
@@ -43,7 +43,6 @@ export function ApproveRefundLive({ cn, onOpenChange, onDecided, onStale }: { cn
   const insurer = named(cn.invoice.payer, locale)
   const asker = ap.asked_by_name ? firstName(ap.asked_by_name) : "—"
   const card = refund.method === "card"
-  const how = card ? td("method.cardTo", { brand: refund.card_brand ?? "card" }) : td(`method.${refund.method}`)
   const to =
     card ? t("backTo.card", { brand: refund.card_brand ?? "card" }) : t(`backTo.${refund.method}`)
 
@@ -58,7 +57,7 @@ export function ApproveRefundLive({ cn, onOpenChange, onDecided, onStale }: { cn
       (res) => {
         onDecided(res.data)
         onOpenChange(false)
-        if (approve) toast.success(t("approvedToast"), { description: tl("approvedRecorded", { amount: money(refund.amount), to }) })
+        if (approve) toast.success(t("approvedToast"), { description: `${tl("approvedRecorded", { amount: money(refund.amount), to })}${card ? ` · ${tc("thirdParty")}` : ""}` })
         else toast.success(t("rejectedToast"), { description: t("rejectedText", { name: asker, g: "male" }) })
       },
       (e: unknown) => {
@@ -90,7 +89,11 @@ export function ApproveRefundLive({ cn, onOpenChange, onDecided, onStale }: { cn
     [t("invoice"), <bdi key="i">{t("invoiceValue", { no: ltrRun(cn.invoice.no), date: dates.dayMonth(cn.invoice.issued_at) })}</bdi>],
     [t("reason"), ap.note || "—"],
     [t("refund"), money(refund.amount)],
-    [t("backToLabel"), card && refund.card_brand ? t("cardOnly", { brand: refund.card_brand }) : how],
+    ...(card
+      ? refund.card_last4
+        ? [[t("backToLabel"), <bdi key="c">{t("cardEnding", { brand: refund.card_brand ?? "card", last4: ltrRun(refund.card_last4) })}</bdi>] as [string, React.ReactNode]]
+        : []
+      : [[t("backToLabel"), td(`method.${refund.method}`)] as [string, React.ReactNode]]),
     [t("askedBy"), <bdi key="a">{t("askedValue", { name: ap.asked_by_name ?? "—", role: ap.asked_role ?? "—", time: ap.asked_at.slice(11, 16) })}</bdi>],
   ]
 

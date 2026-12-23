@@ -51,7 +51,7 @@ function Kpis({ list }: { list: Voucher[] }) {
   const rejAmount = rejected.reduce((n, v) => n + v.amount, 0)
   const last = rejected[0]
   return (
-    <div className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
+    <div data-flow="tr-vo-kpis" className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
       <StatCard icon="money-recive" label={t("received")} value={money(received.amount, { whole: true })} delta={t("receipts", { n: received.receipts })} deltaTone="success" caption={t("floats")} />
       <StatCard icon="money-send" label={t("paidOut")} value={money(paid.amount, { whole: true })} delta={t("payments", { n: paid.vouchers })} deltaTone="neutral" caption={t("petty")} />
       <StatCard
@@ -116,7 +116,7 @@ export function VouchersTab() {
             </Button>
           )}
           {treasuryCan("create") && (
-            <Button onClick={() => setDlg({ kind: "new" })}>
+            <Button data-flow="tr-vo-new" onClick={() => setDlg({ kind: "new" })}>
               <Icon name="add" size={18} />
               {ta("newVoucher")}
             </Button>
@@ -129,7 +129,7 @@ export function VouchersTab() {
       <Card title={t("title")} description={t("sub")}>
         <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
           <Input type="search" value={q} onChange={(e) => (setQ(e.target.value), setExtra(0))} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="xl:w-64" />
-          <div className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
+          <div data-flow="tr-vo-filters" className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
             <Segmented size="sm" value={filter} onValueChange={(v) => (setFilter(v), setExtra(0))} aria-label={t("filterLabel")} className="*:h-6 max-xl:min-w-max" options={FILTERS.map((f) => ({ value: f, label: label(f) }))} />
           </div>
         </div>
@@ -165,7 +165,7 @@ export function VouchersTab() {
                     </div>
                   </td>
                   <td className={cn(TD, "text-end")}>
-                    <Button variant="outline" size="sm" onClick={() => setDlg({ kind: "voucher", id: v.id })}>
+                    <Button data-flow={v.status === "toApprove" ? "tr-vo-review" : undefined} variant="outline" size="sm" onClick={() => setDlg({ kind: "voucher", id: v.id })}>
                       {action(v)}
                     </Button>
                   </td>
@@ -182,6 +182,7 @@ export function VouchersTab() {
                   badge={<VoucherStatusBadge status={v.status} />}
                   onClick={() => setDlg({ kind: "voucher", id: v.id })}
                   label={`${v.id} · ${action(v)}`}
+                  flow={v.status === "toApprove" ? "tr-vo-review" : undefined}
                 />
               ))}
             </MobileList>

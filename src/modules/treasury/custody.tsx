@@ -44,7 +44,7 @@ function Kpis({ list }: { list: Custody[] }) {
   const firstDue = due.reduce<string | undefined>((m, c) => (!m || c.due! < m ? c.due : m), undefined)
   const late = over.reduce((m, c) => Math.max(m, daysLate(c)), 0)
   return (
-    <div className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
+    <div data-flow="tr-cu-kpis" className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
       <StatCard icon="security-user" label={t("open")} value={money(sum(open), { whole: true })} delta={t("people", { n: new Set(open.map((c) => c.person)).size })} deltaTone="info" caption={t("who")} />
       <StatCard icon="clock" label={t("due")} value={num(due.length)} delta={due.length ? money(sum(due), { whole: true }) : undefined} deltaTone="warning" caption={firstDue ? t("byDay", { day: weekday(firstDue) }) : t("none")} />
       <StatCard icon="receipt-minus" label={t("overdue")} value={num(over.length)} delta={over.length ? money(sum(over), { whole: true }) : undefined} deltaTone="destructive" caption={over.length ? t("late", { n: late }) : t("onTime")} />
@@ -119,7 +119,7 @@ export function CustodyTab() {
             </Button>
           )}
           {treasuryCan("create") && (
-            <Button onClick={() => setDlg({ kind: "give" })}>
+            <Button data-flow="tr-cu-give" onClick={() => setDlg({ kind: "give" })}>
               <Icon name="add" size={18} />
               {t("give")}
             </Button>
@@ -132,7 +132,7 @@ export function CustodyTab() {
       <Card title={t("title")} description={t("sub")}>
         <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
           <Input type="search" value={q} onChange={(e) => (setQ(e.target.value), setExtra(0))} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="xl:w-64" />
-          <div className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
+          <div data-flow="tr-cu-filters" className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
             <Segmented size="sm" value={filter} onValueChange={(v) => (setFilter(v), setExtra(0))} aria-label={t("filterLabel")} className="*:h-6 max-xl:min-w-max" options={FILTERS.map((f) => ({ value: f, label: label(f) }))} />
           </div>
         </div>
@@ -173,7 +173,7 @@ export function CustodyTab() {
                       </div>
                     </td>
                     <td className={cn(TD, "text-end")}>
-                      <Button variant="outline" size="sm" onClick={a.run}>
+                      <Button data-flow={custodyStatus(c) === "due" ? "tr-cu-settle" : custodyStatus(c) === "overdue" ? "tr-cu-remind" : undefined} variant="outline" size="sm" onClick={a.run}>
                         {a.label}
                       </Button>
                     </td>
@@ -193,6 +193,7 @@ export function CustodyTab() {
                     badge={<CustodyStatusBadge c={c} />}
                     onClick={() => setDlg({ kind: "custody", id: c.id })}
                     label={c.id}
+                    flow={custodyStatus(c) === "due" ? "tr-cu-settle" : custodyStatus(c) === "overdue" ? "tr-cu-remind" : undefined}
                   />
                 )
               })}

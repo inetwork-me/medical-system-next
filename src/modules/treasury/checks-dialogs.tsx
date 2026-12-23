@@ -139,21 +139,25 @@ export function CancelReceiptDialog({ request: r, onOpenChange }: Open & { reque
         </Button>
       }
       primary={
-        <Button variant="destructive" onClick={confirm}>
+        <Button data-flow="tr-cr-confirm" variant="destructive" onClick={confirm}>
           {t("confirm")}
         </Button>
       }
     >
-      <KvRows
-        boxed
-        rows={[
-          [t("patient"), b(r.patient)],
-          [t("amount"), `${amount} · ${t(`method.${r.method ?? "cash"}`)}`],
-          [t("reason"), b(r.reason)],
-          [t("askedBy", { sex }), `${name(r.askedBy)} · ${r.at}`],
-        ]}
-      />
-      <Note tone="warning">{cash ? t("noteCash", { first: first(r.askedBy), sex }) : t("noteCard", { amount })}</Note>
+      <div data-flow="tr-cr-summary">
+        <KvRows
+          boxed
+          rows={[
+            [t("patient"), b(r.patient)],
+            [t("amount"), `${amount} · ${t(`method.${r.method ?? "cash"}`)}`],
+            [t("reason"), b(r.reason)],
+            [t("askedBy", { sex }), `${name(r.askedBy)} · ${r.at}`],
+          ]}
+        />
+      </div>
+      <div data-flow="tr-cr-note">
+        <Note tone="warning">{cash ? t("noteCash", { first: first(r.askedBy), sex }) : t("noteCard", { amount })}</Note>
+      </div>
     </ResponsiveDialog>
   )
 }
@@ -204,14 +208,22 @@ export function DiffDialog({ terminal: m, onOpenChange }: Open & { terminal: Ter
           {open ? t("cancel") : t("close")}
         </Button>
       }
-      primary={open ? <Button onClick={save}>{t("save")}</Button> : undefined}
+      primary={
+        open ? (
+          <Button data-flow="tr-df-save" onClick={save}>
+            {t("save")}
+          </Button>
+        ) : undefined
+      }
     >
-      <KvRows boxed rows={rows} />
+      <div data-flow="tr-df-summary">
+        <KvRows boxed rows={rows} />
+      </div>
       {open && (
         <>
           <Field label={t("what")} required error={error}>
             {() => (
-              <div className="-mx-1 overflow-x-auto px-1">
+              <div data-flow="tr-df-what" className="-mx-1 overflow-x-auto px-1">
                 <Segmented
                   value={what as Resolution}
                   onValueChange={(v) => setWhat(v)}

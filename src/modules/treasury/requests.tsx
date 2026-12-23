@@ -171,7 +171,7 @@ export function RequestsTab() {
                     </div>
                   </td>
                   <td className={cn(TD, "text-end")}>
-                    <Button data-flow={r.status === "waiting" && r.type === "discount" ? "tr-rq-review" : undefined} variant="outline" size="sm" onClick={() => setOpen(r)}>
+                    <Button data-flow={r.status === "waiting" && r.type === "discount" ? "tr-rq-review" : r.status === "waiting" && r.type === "cancelReceipt" ? "tr-rq-cancel" : undefined} variant="outline" size="sm" onClick={() => setOpen(r)}>
                       {r.status === "waiting" ? ta("review") : ta("view")}
                     </Button>
                   </td>

@@ -113,7 +113,7 @@ export function ReconciliationTab() {
               {ta("export")}
             </Button>
           )}
-          <Button onClick={match}>
+          <Button data-flow="tr-rc-match" onClick={match}>
             <Icon name="tick-circle" size={18} />
             {t("matchNow")}
           </Button>
@@ -121,7 +121,7 @@ export function ReconciliationTab() {
       }
     >
       <Toolbar />
-      <div className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
+      <div data-flow="tr-rc-kpis" className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
         <StatCard
           icon="card-pos"
           label={t("kpi.machines")}
@@ -158,7 +158,7 @@ export function ReconciliationTab() {
       <Card title={t("title")} description={t("sub")}>
         <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
           <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="xl:w-64" />
-          <div className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
+          <div data-flow="tr-rc-filters" className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
             <Segmented
               size="sm"
               value={filter}
@@ -201,7 +201,7 @@ export function ReconciliationTab() {
                     <StatusCell m={m} />
                   </td>
                   <td className={cn(TD, "text-end")}>
-                    <Button variant="outline" size="sm" onClick={() => setOpen(m)}>
+                    <Button data-flow={terminalNeedsCheck(m) ? "tr-rc-check" : undefined} variant="outline" size="sm" onClick={() => setOpen(m)}>
                       {terminalNeedsCheck(m) ? t("check") : ta("view")}
                     </Button>
                   </td>
@@ -223,6 +223,7 @@ export function ReconciliationTab() {
                   }
                   onClick={() => setOpen(m)}
                   label={`${nameOf(m)} · ${treasuryShort(m.treasury)}`}
+                  flow={terminalNeedsCheck(m) ? "tr-rc-check" : undefined}
                 />
               ))}
             </MobileList>

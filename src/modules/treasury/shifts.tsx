@@ -165,7 +165,7 @@ export function ShiftsTab() {
       <Card title={t("title")} description={t("sub")}>
         <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
           <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="xl:w-64" />
-          <div className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
+          <div data-flow="tr-sh-filters" className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
             <Segmented size="sm" value={filter} onValueChange={setFilter} aria-label={t("filter")} className="*:h-6 max-xl:min-w-max" options={filters} />
           </div>
         </div>
@@ -205,7 +205,7 @@ export function ShiftsTab() {
                       </div>
                     </td>
                     <td className={cn(TD, "text-end")}>
-                      <Button data-flow={isOpen(s) && s.treasury !== "main" ? "tr-shift-open" : undefined} variant="outline" size="sm" asChild>
+                      <Button data-flow={isOpen(s) && s.treasury !== "main" ? "tr-shift-open" : s.status === "handedOver" ? "tr-shift-review" : undefined} variant="outline" size="sm" asChild>
                         <Link href={shiftHref(s.id)}>{action(s)}</Link>
                       </Button>
                     </td>
@@ -230,6 +230,7 @@ export function ShiftsTab() {
                   }
                   href={shiftHref(s.id)}
                   label={s.id}
+                  flow={s.status === "handedOver" ? "tr-shift-review" : undefined}
                 />
               ))}
             </MobileList>
@@ -321,11 +322,11 @@ export function HandoverPage() {
   const canCount = treasuryCan("create") && open
   const actions = canReview ? (
     <>
-      <Button variant="outline" onClick={() => setDlg("return")}>
+      <Button data-flow="tr-return" variant="outline" onClick={() => setDlg("return")}>
         <Icon name="arrow-swap-horizontal" size={18} />
         {t("return")}
       </Button>
-      <Button onClick={() => setDlg("accept")}>
+      <Button data-flow="tr-accept" onClick={() => setDlg("accept")}>
         <Icon name="tick-circle" size={18} />
         {t("accept")}
       </Button>
@@ -367,13 +368,13 @@ export function HandoverPage() {
       <PageContainer>
         {actions && <PageHeader actions={actions} />}
         {s.status === "accepted" && s.accepted && (
-          <div className="rounded-lg bg-muted px-4 py-3 text-sm text-foreground">
+          <div data-flow="tr-ho-state" className="rounded-lg bg-muted px-4 py-3 text-sm text-foreground">
             {t("acceptedState", { name: name(s.accepted.by), time: s.accepted.at })}
             {s.decision && ` · ${t(`decision.${s.decision}`)}`}
           </div>
         )}
         {s.status === "returned" && s.returnNote && (
-          <div className="rounded-lg bg-warning-soft px-4 py-3 text-sm text-warning-soft-foreground">{t("returnedState", { name: first(s.cashier), fix: b(s.returnNote) })}</div>
+          <div data-flow="tr-ho-state" className="rounded-lg bg-warning-soft px-4 py-3 text-sm text-warning-soft-foreground">{t("returnedState", { name: first(s.cashier), fix: b(s.returnNote) })}</div>
         )}
         <div data-flow="tr-ho-kpis" className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
           <StatCard icon="strongbox" tile="accent" label={t("kExpected")} value={money(expected, { whole: true })} delta={t("kFromSystem")} deltaTone="neutral" caption={t("kFormula")} />

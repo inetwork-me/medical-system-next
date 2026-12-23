@@ -9,7 +9,7 @@ import { writeAudit } from "@/modules/settings/store"
 import { TODAY } from "../data"
 import { clock, sessionStore } from "../kit"
 import { LEDGER_PEOPLE, accountOf, type CostCentre } from "./accounts"
-import { FIRST_PERIOD, OPENING, PERIODS_SEED, SEED_ENTRIES, SEED_EXPORT } from "./seed"
+import { FIRST_PERIOD, OPENING, PERIODS_SEED, SEED_ENTRIES, SEED_EXPORT, SEED_PENDING } from "./seed"
 import type { EntryStatus, ExportFormat, JournalEntry, JournalLine, LedgerExport, ManualType, Period, SourceType } from "./types"
 
 /*
@@ -40,7 +40,14 @@ const seedSeq = () => {
   }
   return out
 }
-const EMPTY: State = { added: [], edits: {}, periods: {}, exports: [], queue: [], seq: seedSeq() }
+/** The session starts with the seeded entry waiting for approval (it takes the next November number). */
+const startState = (): State => {
+  const seq = seedSeq()
+  const k = SEED_PENDING.period.slice(2, 4) + SEED_PENDING.period.slice(5, 7)
+  const id = `JE-${k}-${String(seq[k] ?? 1).padStart(4, "0")}`
+  return { added: [{ ...SEED_PENDING, id }], edits: {}, periods: {}, exports: [], queue: [], seq: { ...seq, [k]: (seq[k] ?? 1) + 1 } }
+}
+const EMPTY: State = startState()
 const store = sessionStore<State>("ms.treasury.ledger", EMPTY)
 
 /* ------------------------------------------------------------------ people */

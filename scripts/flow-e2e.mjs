@@ -4,7 +4,7 @@
 // For each flow: starts it from /dashboard, then per step reads the guide card (data-flow-run/-target/-advance),
 // does what the step asks, and waits for the guide to move on. Ends at the done card (pass) or reports where it stuck.
 import { spawn } from "node:child_process"
-import { writeFileSync, mkdtempSync, mkdirSync, readFileSync, existsSync } from "node:fs"
+import { writeFileSync, mkdtempSync, mkdirSync, readFileSync, existsSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -14,8 +14,14 @@ const INPUTS = inputsFile && existsSync(inputsFile) ? JSON.parse(readFileSync(in
 const BASE = process.env.FLOW_BASE || "http://localhost:3200"
 const UPLOAD = join(tmpdir(), "flow-e2e-upload.pdf")
 writeFileSync(UPLOAD, "%PDF-1.4\n%test\n")
+// A throwaway Chrome profile, deleted on exit (each one is ~30 MB; leaving them filled the temp drive).
+const PROFILE = mkdtempSync(join(tmpdir(), "cdp-"))
+const cleanup = () => { try { chrome.kill() } catch {} ; for (let k = 0; k < 10; k++) { try { rmSync(PROFILE, { recursive: true, force: true }); break } catch { const t = Date.now(); while (Date.now() - t < 300) {} } } }
+process.on("exit", cleanup)
+process.on("SIGINT", () => process.exit(130))
+process.on("SIGTERM", () => process.exit(143))
 const port = 9300 + Math.floor(Math.random() * 600)
-const chrome = spawn(process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${port}`, "--no-first-run", "--disable-gpu", `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`, "about:blank"], { stdio: "ignore" })
+const chrome = spawn(process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${port}`, "--no-first-run", "--disable-gpu", `--user-data-dir=${PROFILE}`, "about:blank"], { stdio: "ignore" })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 let target
 for (let i = 0; i < 60 && !target; i++) {

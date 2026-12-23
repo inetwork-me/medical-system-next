@@ -11,12 +11,14 @@ import { EmptyState } from "@/components/ds/states"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import { useAuthMode } from "@/components/shell/session"
 import { ExportDialog } from "../calendar/export"
 import { DOCTORS, doctorById, hhmm, NOW_MIN, TODAY, type ApptStatus } from "../data"
 import { AppointmentsFrame } from "../frame"
 import { Kpis } from "../list/list"
 import { useApptOverlay } from "../overlays"
 import { useAppointmentActions, useAppointmentsOn, type LiveAppointment } from "../store"
+import { LiveWaitingRoom } from "./live-waiting-room"
 
 type Col = "expected" | "waiting" | "withDoctor" | "done"
 const COLS: Col[] = ["expected", "waiting", "withDoctor", "done"]
@@ -30,7 +32,7 @@ const DONE_FIRST = 3
  * Waiting (timer, Call in), With doctor (timer, Finish), Done · to pay (Collect). Below xl: the four columns become
  * a segmented switch (Waiting first) with today's average / longest wait under the cards.
  */
-export function WaitingRoom() {
+function MockWaitingRoom() {
   const t = useTranslations("appointments.waiting")
   const dates = useDates()
   const list = useAppointmentsOn()(TODAY)
@@ -91,6 +93,12 @@ export function WaitingRoom() {
       {exporting && <ExportDialog open={exporting} onOpenChange={setExporting} days={[TODAY]} doctors={DOCTORS.map((d) => d.id)} rangeLabel={dates.full(TODAY)} fileStem={`waiting-${TODAY}`} />}
     </AppointmentsFrame>
   )
+}
+
+/** Appointments · Waiting room: the API when signed in to a real tenant, the sample data in the static and sample builds. */
+export function WaitingRoom() {
+  const live = useAuthMode() === "api"
+  return live ? <LiveWaitingRoom /> : <MockWaitingRoom />
 }
 
 function Cards({ col, items }: { col: Col; items: LiveAppointment[] }) {

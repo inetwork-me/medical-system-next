@@ -11,6 +11,7 @@ import { InboxActions, InboxBody } from "./inbox"
 import { PatientActions, PatientsBody } from "./patient-msgs"
 import { PartnersActions, PartnersBody } from "./partners"
 import { TemplatesActions, TemplatesBody, useTemplatesScreen } from "./templates"
+import { LiveTemplatesTab } from "./templates-live"
 import { BuildingCard, MessagesFrame, MessagesInner } from "./frame"
 import type { MsgTab } from "./roles"
 
@@ -69,6 +70,10 @@ export function MsgTabPage({ tab }: { tab: Exclude<MsgTab, "inbox"> }) {
 
 /** Templates and signatures: Edit signature · New template; templates, preview, fields, signatures (step 8). */
 function TemplatesTab() {
+  return useAuthMode() === "api" ? <LiveTemplatesTab /> : <MockTemplatesTab />
+}
+
+function MockTemplatesTab() {
   const { open, dialogs } = useTemplatesScreen()
   return (
     <MessagesFrame tab="templates" actions={<TemplatesActions open={open} />}>

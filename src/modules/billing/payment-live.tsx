@@ -27,12 +27,14 @@ type Problem = "amount" | "overBalance" | "approval"
 /**
  * Record payment on the real API: the same dialog as the design. The server checks the amount against the balance and numbers
  * the payment; the receipt SMS is stored as a request only (no SMS service is connected), so the toast never says it was sent.
+ * `madaNote` marks mada as a service that is not connected: the amount is keyed on the terminal by hand.
  */
-export function RecordPaymentLive({ inv, onOpenChange, onSaved }: { inv: ApiInvoice; onOpenChange: (open: boolean) => void; onSaved: (inv: ApiInvoice) => void }) {
+export function RecordPaymentLive({ inv, madaNote = false, onOpenChange, onSaved }: { inv: ApiInvoice; madaNote?: boolean; onOpenChange: (open: boolean) => void; onSaved: (inv: ApiInvoice) => void }) {
   const t = useTranslations("billing.payment")
   const tl = useTranslations("billing.invoice.live")
   const tm = useTranslations("billing")
   const tp = useTranslations("billing.invoice.pay")
+  const tc = useTranslations("common.availability")
   const locale = useLocale()
   const ar = locale === "ar"
   const mobile = useIsMobile()
@@ -135,7 +137,7 @@ export function RecordPaymentLive({ inv, onOpenChange, onSaved }: { inv: ApiInvo
         ))}
       </div>
 
-      <Field label={t("paidBy")} required>
+      <Field label={t("paidBy")} required helper={madaNote && method === "mada" ? tc("thirdParty") : undefined}>
         {(fp) => (
           <div data-flow="bl-pay-method">
             <Segmented {...fp} value={method} onValueChange={setMethod} aria-label={t("paidBy")} className="w-full *:flex-1" options={options} />

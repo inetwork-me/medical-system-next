@@ -72,7 +72,7 @@ export function DoctorsReportPage() {
     toast.success(t("exported"), { description: t("exportedText", { file }) })
   }
   const exportBtn = (
-    <Button variant="outline" size="sm" className="shrink-0" onClick={exportReport}>
+    <Button data-flow="dr-rp-export" variant="outline" size="sm" className="shrink-0" onClick={exportReport}>
       <Icon name="export" size={16} />
       {t("export")}
     </Button>
@@ -92,7 +92,7 @@ export function DoctorsReportPage() {
         {bars.length === 0 ? (
           <EmptyState icon="chart-2" title={t("empty")} className="py-10" />
         ) : (
-          <div className="@container/bars">
+          <div data-flow="dr-rp-chart" className="@container/bars">
             {(["wide", "compact"] as const).map((v) => (
               <div key={v} className={v === "wide" ? "hidden @3xl/bars:block" : "@3xl/bars:hidden"}>
                 <VBars
@@ -112,7 +112,7 @@ export function DoctorsReportPage() {
 
       <Widget title={t("compare")} description={t("sorted")} className="gap-4 p-4 md:p-5" action={exportBtn}>
         <div className="@container/rep flex flex-col gap-2">
-          <div className="hidden overflow-hidden rounded-lg border @4xl/rep:block">
+          <div data-flow="dr-rp-compare" className="hidden overflow-hidden rounded-lg border @4xl/rep:block">
             <table className="w-full table-fixed text-sm">
               <thead className="bg-muted text-xs text-muted-foreground">
                 <tr className="h-10">
@@ -162,7 +162,7 @@ export function DoctorsReportPage() {
               </tbody>
             </table>
           </div>
-          <ul className="flex flex-col divide-y @4xl/rep:hidden">
+          <ul data-flow="dr-rp-compare" className="flex flex-col divide-y @4xl/rep:hidden">
             {shown.map((d) => (
               <li key={d.key} className="flex flex-col gap-2 py-3">
                 <div className="flex items-baseline justify-between gap-2">
@@ -179,7 +179,7 @@ export function DoctorsReportPage() {
             ))}
           </ul>
           {rows.length > FIRST && (
-            <Button variant="outline" size="sm" className="self-center" onClick={() => setAll((v) => !v)}>
+            <Button data-flow="dr-rp-more" variant="outline" size="sm" className="self-center" onClick={() => setAll((v) => !v)}>
               {all ? t("showLess") : t("showMore", { n: rows.length - FIRST })}
               <Icon name={all ? "arrow-up-1" : "arrow-down"} size={16} />
             </Button>

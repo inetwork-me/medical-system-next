@@ -107,7 +107,7 @@ export function OverviewActions() {
       {/* Primary first: a component passed as `actions` can't be re-ordered by the header (v12.5 / v13.1 rule). */}
       <IfModule id="appointments">
         <Button asChild className={cn((isBlocked(d) || !setupDone(d) || !employedOn(d, DOCTORS_TODAY)) && "hidden")}>
-          <Link href={bookHref(d.key)}>
+          <Link data-flow="dr-book" href={bookHref(d.key)}>
             <Icon name="calendar-add" size={24} />
             {t("book")}
           </Link>

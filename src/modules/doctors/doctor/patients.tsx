@@ -106,7 +106,7 @@ function PatientsCard({ doctor: d }: { doctor: Doctor }) {
       description={t(d.female ? "textF" : "text")}
       className="gap-4 p-4 md:p-5"
       action={
-        <Button variant="outline" size="sm" className="shrink-0" onClick={exportList}>
+        <Button data-flow="dr-p-export" variant="outline" size="sm" className="shrink-0" onClick={exportList}>
           <Icon name="export" size={16} />
           {t("export")}
         </Button>
@@ -114,6 +114,7 @@ function PatientsCard({ doctor: d }: { doctor: Doctor }) {
     >
       <div className="flex flex-col gap-2 @4xl/widget:flex-row @4xl/widget:items-center">
         <Input
+          data-flow="dr-p-search"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -122,7 +123,7 @@ function PatientsCard({ doctor: d }: { doctor: Doctor }) {
           startIcon={<Icon name="search-normal-1" size={16} />}
           className="@4xl/widget:w-70"
         />
-        <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] @4xl/widget:ms-auto @4xl/widget:me-0 @4xl/widget:px-0">
+        <div data-flow="dr-p-filter" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] @4xl/widget:ms-auto @4xl/widget:me-0 @4xl/widget:px-0">
           <Segmented
             size="sm"
             value={filter}
@@ -158,7 +159,7 @@ function PatientsCard({ doctor: d }: { doctor: Doctor }) {
         />
       ) : (
         <>
-          <div className="hidden overflow-hidden rounded-lg border @4xl/widget:block">
+          <div data-flow="dr-p-list" className="hidden overflow-hidden rounded-lg border @4xl/widget:block">
             <table className="w-full table-fixed text-sm">
               <thead className="bg-muted text-xs text-muted-foreground">
                 <tr className="h-10">
@@ -198,7 +199,7 @@ function PatientsCard({ doctor: d }: { doctor: Doctor }) {
               </tbody>
             </table>
           </div>
-          <ul className="flex flex-col divide-y @4xl/widget:hidden">
+          <ul data-flow="dr-p-list" className="flex flex-col divide-y @4xl/widget:hidden">
             {rows.map((p) => {
               const f = fileOf(p)
               return (

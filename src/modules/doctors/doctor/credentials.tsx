@@ -70,13 +70,13 @@ function Licences({ doctor: d }: { doctor: Doctor }) {
       description={t("text")}
       className="gap-4 p-4 md:p-5"
       action={
-        <Button variant="outline" size="sm" className="shrink-0" onClick={() => setRenewing("add")}>
+        <Button data-flow="dr-c-add" variant="outline" size="sm" className="shrink-0" onClick={() => setRenewing("add")}>
           <Icon name="add" size={16} />
           {t("add")}
         </Button>
       }
     >
-      <div className="hidden overflow-hidden rounded-lg border @4xl/widget:block">
+      <div data-flow="dr-c-list" className="hidden overflow-hidden rounded-lg border @4xl/widget:block">
         <table className="w-full table-fixed text-sm">
           <thead className="bg-muted text-xs text-muted-foreground">
             <tr className="h-10">
@@ -110,7 +110,7 @@ function Licences({ doctor: d }: { doctor: Doctor }) {
           </tbody>
         </table>
       </div>
-      <ul className="flex flex-col divide-y @4xl/widget:hidden">
+      <ul data-flow="dr-c-list" className="flex flex-col divide-y @4xl/widget:hidden">
         {list.map((c) => (
           <li key={c.type} className="flex flex-col gap-1.5 py-3">
             <span className="text-sm font-medium">

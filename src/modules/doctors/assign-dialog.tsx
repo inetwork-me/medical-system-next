@@ -75,11 +75,11 @@ export function AssignClinicDialog({ doctorKey, onOpenChange }: { doctorKey: str
     toast.success(t("toast", { clinic: b(c.name) }), { description: ltr(t("toastText", { day, date: dates.dayMonth(start), female })) })
   }
 
-  const pick = (label: string, value: string, set: (v: string) => void, items: { value: string; label: string }[], opts: { required?: boolean; wide?: boolean } = {}) => (
+  const pick = (label: string, value: string, set: (v: string) => void, items: { value: string; label: string }[], opts: { required?: boolean; wide?: boolean; flow?: string } = {}) => (
     <Field label={label} required={opts.required} className={cn(opts.wide && "sm:col-span-2")}>
       {(p) => (
         <Select value={value || undefined} onValueChange={set}>
-          <SelectTrigger {...p} className="w-full">
+          <SelectTrigger {...p} data-flow={opts.flow} className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -108,20 +108,20 @@ export function AssignClinicDialog({ doctorKey, onOpenChange }: { doctorKey: str
         </Button>
       }
       primary={
-        <Button onClick={assign} disabled={clash || !c}>
+        <Button data-flow="dr-a-confirm" onClick={assign} disabled={clash || !c}>
           {t("confirm")}
         </Button>
       }
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {pick(t("clinic"), clinic, pickClinic, clinics.map((x) => ({ value: x.key, label: b(x.name) })), { required: true, wide: true })}
-        {pick(t("role"), role, (v) => setRole(v as AssignRole), ASSIGN_ROLES.map((r) => ({ value: r, label: t(`roles.${r}`, { grade: d.grade }) })))}
-        {pick(t("room"), room, setRoom, rooms.map((r) => ({ value: r, label: b({ en: `Room ${r}`, ar: `غرفة ${r}` }) })))}
-        {pick(t("days"), day, (v) => setDay(v as Weekday), WORKDAYS.map((w) => ({ value: w, label: t("day", { day: w }) })))}
+        {pick(t("clinic"), clinic, pickClinic, clinics.map((x) => ({ value: x.key, label: b(x.name) })), { required: true, wide: true, flow: "dr-a-clinic" })}
+        {pick(t("role"), role, (v) => setRole(v as AssignRole), ASSIGN_ROLES.map((r) => ({ value: r, label: t(`roles.${r}`, { grade: d.grade }) })), { flow: "dr-a-role" })}
+        {pick(t("room"), room, setRoom, rooms.map((r) => ({ value: r, label: b({ en: `Room ${r}`, ar: `غرفة ${r}` }) })), { flow: "dr-a-room" })}
+        {pick(t("days"), day, (v) => setDay(v as Weekday), WORKDAYS.map((w) => ({ value: w, label: t("day", { day: w }) })), { flow: "dr-a-day" })}
         <Field label={t("hours")}>
           {(p) => (
             <Select value={hours} onValueChange={setHours}>
-              <SelectTrigger {...p} className="w-full">
+              <SelectTrigger {...p} data-flow="dr-a-hours" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -138,6 +138,7 @@ export function AssignClinicDialog({ doctorKey, onOpenChange }: { doctorKey: str
         </Field>
       </div>
       <p
+        data-flow="dr-a-note"
         role={clash ? "alert" : undefined}
         className={cn(
           "flex items-start gap-2.5 rounded-lg p-3 text-xs tabular-nums",

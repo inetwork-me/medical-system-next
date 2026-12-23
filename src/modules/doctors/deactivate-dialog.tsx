@@ -92,7 +92,7 @@ export function DeactivateDialog({ doctorKey, onOpenChange }: { doctorKey: strin
         </Button>
       }
       primary={
-        <Button variant="destructive" onClick={confirm}>
+        <Button data-flow="dr-d-confirm" variant="destructive" onClick={confirm}>
           {t("confirm")}
         </Button>
       }
@@ -103,12 +103,16 @@ export function DeactivateDialog({ doctorKey, onOpenChange }: { doctorKey: strin
       </p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label={t("lastDay")} required error={error}>
-          {(p) => <DatePicker {...p} value={lastDay} onChange={setLastDay} placeholder="dd/mm/yyyy" />}
+          {(p) => (
+            <div data-flow="dr-d-last">
+              <DatePicker {...p} value={lastDay} onChange={setLastDay} placeholder="dd/mm/yyyy" />
+            </div>
+          )}
         </Field>
         <Field label={t("reason")}>
           {(p) => (
             <Select value={reason} onValueChange={(v) => setReason(v as DeactivateReason)}>
-              <SelectTrigger {...p} className="w-full">
+              <SelectTrigger {...p} data-flow="dr-d-reason" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -122,8 +126,8 @@ export function DeactivateDialog({ doctorKey, onOpenChange }: { doctorKey: strin
           )}
         </Field>
       </div>
-      {move.element}
-      <label className="flex cursor-pointer items-center gap-2 text-sm">
+      {move.element && <div data-flow="dr-d-move">{move.element}</div>}
+      <label data-flow="dr-d-keep" className="flex cursor-pointer items-center gap-2 text-sm">
         <Checkbox checked={keep} onCheckedChange={(v) => setKeep(v === true)} />
         {t("keep", { female: String(d.female) })}
       </label>

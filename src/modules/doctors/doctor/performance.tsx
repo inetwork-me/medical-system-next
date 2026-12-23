@@ -44,10 +44,10 @@ function Visits({ doctor: d }: { doctor: Doctor }) {
   const range = `${dates.g.month(HISTORY_MONTHS[0])} – ${dates.g.monthYear(HISTORY_MONTHS[5])}`
   return (
     <Widget title={t("chart")} description={t("chartText", { range, month: dates.g.month(DOCTORS_TODAY) })} className="gap-4 p-4 md:p-5">
-      <div className="hidden @lg/widget:block">
+      <div data-flow="dr-pf-visits" className="hidden @lg/widget:block">
         <VBars values={vals} labels={HISTORY_MONTHS.map((m) => dates.g.month(m))} vmax={vmax} highlight={5} height={180} ariaLabel={t("chart")} />
       </div>
-      <div className="@lg/widget:hidden">
+      <div data-flow="dr-pf-visits" className="@lg/widget:hidden">
         <VBars values={vals} labels={HISTORY_MONTHS.map((m) => dates.g.month(m))} vmax={vmax} highlight={5} height={140} ariaLabel={t("chart")} />
       </div>
     </Widget>
@@ -60,7 +60,7 @@ function Reviews({ doctor: d }: { doctor: Doctor }) {
   const list = reviewsOf(d)
   return (
     <Widget title={t("reviews")} description={ltr(t("reviewsText", { rating: d.month.rating, n: d.month.reviews }))} className="gap-2 p-4 md:p-5">
-      <ul className="flex flex-col divide-y">
+      <ul data-flow="dr-pf-reviews" className="flex flex-col divide-y">
         {list.map((r, i) => (
           <li key={i} className="flex flex-col gap-1 py-3 first:pt-1 last:pb-0">
             <span className="text-xs tracking-wider text-warning" role="img" aria-label={t("stars", { n: r.stars })}>
@@ -107,7 +107,7 @@ function Compare({ doctor: d }: { doctor: Doctor }) {
       description={ltr(t("compareText", { range: dates.dayRange(MONTH_FROM, DOCTORS_TODAY).replace(" – ", "–"), n: peers.length }))}
       className="gap-4 p-4 md:p-5"
     >
-      <div className="hidden overflow-hidden rounded-lg border @4xl/widget:block">
+      <div data-flow="dr-pf-compare" className="hidden overflow-hidden rounded-lg border @4xl/widget:block">
         <table className="w-full table-fixed text-sm">
           <thead className="bg-muted text-xs text-muted-foreground">
             <tr className="h-10">
@@ -134,7 +134,7 @@ function Compare({ doctor: d }: { doctor: Doctor }) {
           </tbody>
         </table>
       </div>
-      <ul className="flex flex-col divide-y @4xl/widget:hidden">
+      <ul data-flow="dr-pf-compare" className="flex flex-col divide-y @4xl/widget:hidden">
         {measures.map((x) => {
           const r = result(x)
           return (

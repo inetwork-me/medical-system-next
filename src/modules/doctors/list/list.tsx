@@ -83,14 +83,14 @@ export function DoctorsList() {
       actions={
         <>
           <IfCan module="doctors" action="export">
-            <Button variant="outline" onClick={exportList}>
+            <Button data-flow="dr-export" variant="outline" onClick={exportList}>
               <Icon name="export" size={24} />
               {t("export")}
             </Button>
           </IfCan>
           <IfCan module="doctors" action="create">
             <Button asChild>
-              <Link href="/doctors/new">
+              <Link data-flow="dr-add" href="/doctors/new">
                 <Icon name="add" size={24} />
                 {t("addDoctor")}
               </Link>
@@ -143,6 +143,7 @@ export function DoctorsList() {
 
       <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
         <Input
+          data-flow="dr-search"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -177,9 +178,9 @@ export function DoctorsList() {
             ))}
           </SelectContent>
         </Select>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("filters.status")}>
+        <div data-flow="dr-chips" className="flex flex-wrap gap-1.5" role="group" aria-label={t("filters.status")}>
           {CHIPS.map((c) => (
-            <FilterChip key={c} selected={chip === c} count={searched.filter((d) => matches(d, c)).length} onClick={() => setChip(c)}>
+            <FilterChip key={c} data-flow={`dr-chip-${c}`} selected={chip === c} count={searched.filter((d) => matches(d, c)).length} onClick={() => setChip(c)}>
               {t(`filters.${c}`)}
             </FilterChip>
           ))}

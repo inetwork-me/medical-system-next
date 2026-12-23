@@ -100,7 +100,7 @@ export function LeaveBoard() {
               if (!d) return null
               const cover = coverName(l)
               return (
-                <li key={l.id} data-flow={l.id === fresh ? "dr-leave-new" : undefined} className={cn("@container/req rounded-xl border p-4", l.id === fresh && "border-primary bg-accent/40")}>
+                <li key={l.id} data-flow={l.id === fresh ? "dr-leave-new" : "dr-request"} className={cn("@container/req rounded-xl border p-4", l.id === fresh && "border-primary bg-accent/40")}>
                   <div className="flex flex-col gap-3 @2xl/req:flex-row @2xl/req:items-center">
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <Avatar>
@@ -120,7 +120,7 @@ export function LeaveBoard() {
                       <span className="text-warning-soft-foreground tabular-nums">{cover && !l.cancelBookings ? t("toMove", { n: l.bookings }) : t("toCancel", { n: l.bookings })}</span>
                     </div>
                     <ButtonGroup className="*:flex-1 @2xl/req:*:flex-none">
-                      <Button variant="outline" onClick={() => decline(l)}>
+                      <Button data-flow={l.id === fresh ? "dr-decline-new" : "dr-decline"} variant="outline" onClick={() => decline(l)}>
                         {t("decline")}
                       </Button>
                       <Button data-flow={l.id === fresh ? "dr-review-new" : "dr-review"} onClick={() => setReviewing(l.id)}>

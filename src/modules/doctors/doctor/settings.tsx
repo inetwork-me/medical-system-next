@@ -61,7 +61,7 @@ export function DoctorSettings() {
       <Button variant="outline" onClick={discard}>
         {t("discard")}
       </Button>
-      <Button onClick={save}>
+      <Button data-flow="dr-save" onClick={save}>
         <Icon name="tick-circle" size={24} />
         {t("save")}
       </Button>
@@ -80,7 +80,7 @@ export function DoctorSettings() {
             description={d.deactivation ? t("deactivatedText", { date: dates.short(d.deactivation.lastDay) }) : t("dangerText")}
             className="gap-4 p-4 md:p-6"
           >
-            <Button variant="destructive" className="max-md:w-full md:self-start" disabled={!!d.deactivation} onClick={() => setDeactivating(true)}>
+            <Button data-flow="dr-deactivate" variant="destructive" className="max-md:w-full md:self-start" disabled={!!d.deactivation} onClick={() => setDeactivating(true)}>
               <Icon name="user-remove" size={24} />
               {t("deactivate")}
             </Button>

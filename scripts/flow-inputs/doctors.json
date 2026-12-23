@@ -1,0 +1,22 @@
+{
+ "doctors.add.nameEn": "Test Doctor",
+ "doctors.add.nameAr": "طبيب تجربة",
+ "doctors.add.birth": "15/03/1410",
+ "doctors.add.scfhs": "RM-10-0099999",
+ "doctors.find.search": "Zaki",
+ "doctors.hours.applies": "15/06/1448",
+ "doctors.hours.end": {
+  "option": "17:00"
+ },
+ "doctors.editProfile.ext": "1125",
+ "doctors.requestLeave.from": "25/06/1448",
+ "doctors.requestLeave.until": "26/06/1448",
+ "doctors.addCredential.type": {
+  "option": "ACLS"
+ },
+ "doctors.addCredential.number": "ACLS-55120",
+ "doctors.addCredential.expiry": "20/06/1450",
+ "doctors.renew.expiry": "14/03/1452",
+ "doctors.leaveCover.from": "20/06/1448",
+ "doctors.leaveCover.until": "22/06/1448"
+}

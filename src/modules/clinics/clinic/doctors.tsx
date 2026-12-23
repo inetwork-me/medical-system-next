@@ -80,7 +80,7 @@ function DoctorsCard({ clinic: c }: { clinic: Clinic }) {
         key: String(d.id),
         initials: d.initials,
         name: { en: d.name_en, ar: d.name_ar },
-        role: { en: td(`roles.${d.role}`), ar: td(`roles.${d.role}`) },
+        role: d.visiting_head ? { en: t("headRole"), ar: t("headRole") } : { en: td(`roles.${d.role}`), ar: td(`roles.${d.role}`) },
         days: d.days ? { en: td(`dayOptions.${DAY_OF[d.days]}`), ar: td(`dayOptions.${DAY_OF[d.days]}`) } : null,
         hours: d.hours ? showHours(d.hours) : null,
         today: d.starts_tomorrow ? { tone: "neutral", label: { en: t("startsTomorrow"), ar: t("startsTomorrow") } } : null,
@@ -120,6 +120,8 @@ function DoctorsCard({ clinic: c }: { clinic: Clinic }) {
     })
   }
   const menu = !live || canEdit
+  // A head from another clinic is not a member here, so there is nothing to remove (D249).
+  const removable = (r: Row) => menu && !r.api?.visiting_head
   return (
     <Widget
       title={t("title")}
@@ -184,7 +186,7 @@ function DoctorsCard({ clinic: c }: { clinic: Clinic }) {
                     </td>
                     <td className="px-3 tabular-nums">{d.month === null ? <Missing /> : d.month}</td>
                     <td className="px-3 tabular-nums">{d.rating === null ? <Missing /> : <bdi dir="ltr">★ {d.rating}</bdi>}</td>
-                    <td className="pe-4 text-end">{menu && <RowMenu d={d} onRemove={() => remove(d)} />}</td>
+                    <td className="pe-4 text-end">{removable(d) && <RowMenu d={d} onRemove={() => remove(d)} />}</td>
                   </tr>
                 ))}
               </tbody>
@@ -204,7 +206,7 @@ function DoctorsCard({ clinic: c }: { clinic: Clinic }) {
                   </span>
                   <Today d={d} />
                 </div>
-                {menu && <RowMenu d={d} onRemove={() => remove(d)} />}
+                {removable(d) && <RowMenu d={d} onRemove={() => remove(d)} />}
               </li>
             ))}
           </ul>

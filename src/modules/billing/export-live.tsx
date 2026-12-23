@@ -5,7 +5,8 @@ import { useLocale, useTranslations } from "next-intl"
 
 import { dateFormatter } from "@/i18n/dates"
 import { saveBlob } from "@/lib/export/files"
-import { ApiError, exportBillingInvoices, type ApiExportPeriod, type ApiInvoiceFilter } from "@/lib/api"
+import { holdsPermission } from "@/lib/permissions"
+import { ApiError, exportBillingClaims, exportBillingInvoices, type ApiClaimFilter, type ApiExportPeriod, type ApiInvoiceFilter } from "@/lib/api"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
@@ -31,18 +32,22 @@ function range(p: Period): [string, string] {
   return [iso(new Date(Date.UTC(y, m, 1))), iso(now)]
 }
 
+type What = "invoices" | "claims"
+const MAY: Record<What, string> = { invoices: "billing.invoices.export", claims: "billing.claims.export" }
+
 /**
- * Overlay · Export for the Invoices tab, on the real API: What, Period, Format, "Only what the filter shows", "VAT on its own column" and
- * "Patient names" (off by default, PDPL). The server builds the CSV, leaves the names out unless asked, and logs the export (who, what, period,
- * rows, names). Summary, claims and contracts have their own pages; Excel and PDF are not built (D33): both stay on screen, switched off.
+ * Overlay · Export for the Invoices and Claims tabs, on the real API: What (the lists this session may export), Period, Format, "Only what the
+ * filter shows", "VAT on its own column" (invoices only) and "Patient names" (off by default, PDPL). The server builds the CSV, leaves the names out unless asked, and logs the export (who, what, period,
+ * rows, names). Summary and contracts are not on the API yet; Excel and PDF are not built (D33): both stay on screen, switched off.
  */
-export function ExportInvoicesDialog({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
+export function ExportListDialog({ what: from, onOpenChange }: { what: What; onOpenChange: (open: boolean) => void }) {
   const t = useTranslations("billing.export")
   const tc = useTranslations("common.availability")
   const locale = useLocale()
   const ar = locale === "ar"
-  const view = useListView("invoices")
-  const filter = (view?.filter ?? "all") as ApiInvoiceFilter
+  const [what, setWhat] = React.useState<What>(from)
+  const view = useListView(what)
+  const filter = view?.filter ?? "all"
   const [period, setPeriod] = React.useState<Period>("thisMonth")
   const [onlyFilter, setOnlyFilter] = React.useState(true)
   const [vat, setVat] = React.useState(true)
@@ -59,19 +64,22 @@ export function ExportInvoicesDialog({ onOpenChange }: { onOpenChange: (open: bo
     if (busy) return
     setBusy(true)
     try {
-      const file = await exportBillingInvoices({ period: PERIOD[period], only_filter: onlyFilter, status: filter, q: view?.query ?? "", vat_column: vat, names, locale: ar ? "ar" : "en" })
-      const name = `billing-invoices-${range(period)[0].slice(0, 7)}.csv`
+      const common = { period: PERIOD[period], only_filter: onlyFilter, q: view?.query ?? "", names, locale: ar ? ("ar" as const) : ("en" as const) }
+      const file = await (what === "claims" ? exportBillingClaims({ ...common, filter: filter as ApiClaimFilter }) : exportBillingInvoices({ ...common, status: filter as ApiInvoiceFilter, vat_column: vat }))
+      const name = `billing-${what}-${range(period)[0].slice(0, 7)}.csv`
       saveBlob(file, name)
       onOpenChange(false)
       toast.success(t("readyToast"), { description: <bdi>{t("readyToastText", { file: name })}</bdi> })
     } catch (e) {
       const big = e instanceof ApiError && e.code === "export_too_large"
-      toast.error(big ? t("live.tooBig") : t("failed"), { description: big ? t("live.tooBigText") : t("failedText"), retry: () => void download() })
+      toast.error(big ? t(what === "claims" ? "live.tooBigClaims" : "live.tooBig") : t("failed"), { description: big ? t("live.tooBigText") : t("failedText"), retry: () => void download() })
     } finally {
       setBusy(false)
     }
   }
 
+  // A list this session may not export is left out; the parts without an API yet stay, switched off and labelled.
+  const options = (["summary", "invoices", "claims", "contracts"] as const).filter((w) => !(w in MAY) || holdsPermission(MAY[w as What]))
   const soon = <span className="text-xs text-muted-foreground"> · {tc("notAvailable")}</span>
   return (
     <ResponsiveDialog
@@ -95,15 +103,15 @@ export function ExportInvoicesDialog({ onOpenChange }: { onOpenChange: (open: bo
       <div className="grid gap-4 sm:grid-cols-2 sm:gap-3">
         <Field label={t("whatLabel")} required>
           {(fp) => (
-            <Select value="invoices">
+            <Select value={what} onValueChange={(v) => setWhat(v as What)}>
               <SelectTrigger {...fp} className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {(["summary", "invoices", "claims", "contracts"] as const).map((w) => (
-                  <SelectItem key={w} value={w} disabled={w !== "invoices"}>
+                {options.map((w) => (
+                  <SelectItem key={w} value={w} disabled={!(w in MAY)}>
                     {t(`what.${w}`)}
-                    {w !== "invoices" && soon}
+                    {!(w in MAY) && soon}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -146,12 +154,14 @@ export function ExportInvoicesDialog({ onOpenChange }: { onOpenChange: (open: bo
       <div className="flex flex-col gap-3">
         <label htmlFor={ids.only} className="flex cursor-pointer items-center gap-2 text-sm">
           <Checkbox id={ids.only} checked={onlyFilter} onCheckedChange={(v) => setOnlyFilter(v === true)} />
-          {t("onlyFilter", { filter: t(`filterName.invoices.${filter}`) })}
+          {t("onlyFilter", { filter: t(`filterName.${what}.${filter}`) })}
         </label>
-        <label htmlFor={ids.vat} className="flex cursor-pointer items-center gap-2 text-sm">
-          <Checkbox id={ids.vat} checked={vat} onCheckedChange={(v) => setVat(v === true)} />
-          {t("vatColumn")}
-        </label>
+        {what === "invoices" && (
+          <label htmlFor={ids.vat} className="flex cursor-pointer items-center gap-2 text-sm">
+            <Checkbox id={ids.vat} checked={vat} onCheckedChange={(v) => setVat(v === true)} />
+            {t("vatColumn")}
+          </label>
+        )}
         <label htmlFor={ids.names} className="flex cursor-pointer items-center gap-2 text-sm">
           <Checkbox id={ids.names} checked={names} onCheckedChange={(v) => setNames(v === true)} />
           {t("names")}

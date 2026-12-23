@@ -35,20 +35,24 @@ export function BillingFrame({
   actions,
   children,
   invoicesCount,
+  claimsCount,
   denied,
 }: {
   tab: string
   actions?: React.ReactNode
   children?: React.ReactNode
-  /** The real unpaid-invoice count from the API: the only count shown on an API session; replaces the sample count in the sample build. */
+  /** The real unpaid-invoice count from the API: on an API session only real counts are shown; replaces the sample count in the sample build. */
   invoicesCount?: number
+  /** The real count of claims to fix, from the Claims tab. */
+  claimsCount?: number
   /** The session lacks the permission for this tab (API sessions): show the "no access" state. */
   denied?: boolean
 }) {
   const t = useTranslations("billing.frame")
   const sampleMode = useSampleData()
   const sample = useTabCounts()
-  const counts = sampleMode ? (invoicesCount === undefined ? sample : { ...sample, invoices: invoicesCount }) : invoicesCount === undefined ? undefined : { invoices: invoicesCount }
+  const real = { ...(invoicesCount === undefined ? {} : { invoices: invoicesCount }), ...(claimsCount === undefined ? {} : { claims: claimsCount }) }
+  const counts = sampleMode ? { ...sample, ...real } : Object.keys(real).length > 0 ? real : undefined
   const role = useBillRole()
   const allowed = sampleMode ? roleTabs(role) : sessionTabs()
   const ok = allowed.includes(tab) && !denied

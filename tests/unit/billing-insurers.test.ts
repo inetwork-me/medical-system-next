@@ -46,8 +46,9 @@ describe("insurers page (BIL-06)", () => {
 
   it("opens the Insurers tab on its own permission, not on the invoice one", () => {
     const tabs = (...held: string[]) => billingTabs((p) => held.includes(p), true)
-    assert.deepEqual(tabs("billing.invoices.view"), ["overview", "invoices", "claims", "contracts"])
-    assert.deepEqual(tabs("billing.invoices.view", "billing.insurers.view"), ["overview", "invoices", "claims", "insurers", "contracts"])
+    assert.deepEqual(tabs("billing.invoices.view"), ["overview", "invoices", "contracts"])
+    assert.deepEqual(tabs("billing.invoices.view", "billing.claims.view", "billing.insurers.view"), ["overview", "invoices", "claims", "insurers", "contracts"])
+    assert.deepEqual(tabs("billing.claims.view"), ["claims", "contracts"])
     assert.deepEqual(billingTabs(() => false, false), [])
   })
 })

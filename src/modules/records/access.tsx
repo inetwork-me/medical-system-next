@@ -106,7 +106,7 @@ export function AccessList({ onReview, onRows }: { onReview: (id: string) => voi
   const total = filter === "flagged" || filter === "today" ? c.today : rows.length
 
   return (
-    <section aria-labelledby="rec-access" className="@container/ax flex flex-col gap-4 rounded-xl border bg-card p-4 @4xl/ax:p-5">
+    <section aria-labelledby="rec-access" data-flow="rc-ax-list" className="@container/ax flex flex-col gap-4 rounded-xl border bg-card p-4 @4xl/ax:p-5">
       <header className="flex flex-col gap-1">
         <h2 id="rec-access" className="text-lg font-semibold text-foreground">
           {t("title")}
@@ -175,7 +175,7 @@ function ReviewCell({ e, onReview }: { e: AccessEvent; onReview: (id: string) =>
   if (e.review) return <span className="text-xs text-muted-foreground">{t(`reviewed.${e.review.outcome}`)}</span>
   if (!recCan(role, "reviewAccess")) return null
   return (
-    <Button size="sm" variant="outline" onClick={() => onReview(e.id)}>
+    <Button data-flow="rc-ax-review" size="sm" variant="outline" onClick={() => onReview(e.id)}>
       {t("review")}
     </Button>
   )

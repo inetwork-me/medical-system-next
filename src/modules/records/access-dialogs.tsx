@@ -84,7 +84,11 @@ export function RestrictedFileDialog({
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={open}>{t("open")}</Button>}
+      primary={
+        <Button data-flow="rc-bg-open" onClick={open}>
+          {t("open")}
+        </Button>
+      }
     >
       <Strip tone="destructive" icon="lock">
         {t("note", { name })}
@@ -92,7 +96,7 @@ export function RestrictedFileDialog({
       <Field label={t("why")} required error={tried && !reason ? t("whyError") : undefined}>
         {(fp) => (
           <Select value={reason} onValueChange={(v) => setReason(v as BreakGlassReason)}>
-            <SelectTrigger {...fp} className="w-full">
+            <SelectTrigger {...fp} data-flow="rc-bg-why" className="w-full">
               <SelectValue placeholder={t("whyPlaceholder")} />
             </SelectTrigger>
             <SelectContent>
@@ -106,7 +110,7 @@ export function RestrictedFileDialog({
         )}
       </Field>
       <Field label={t("details")} required error={tried && !details.trim() ? t("detailsError") : undefined}>
-        <Textarea rows={3} value={details} onChange={(e) => setDetails(e.target.value)} placeholder={t("detailsPlaceholder")} />
+        <Textarea data-flow="rc-bg-details" rows={3} value={details} onChange={(e) => setDetails(e.target.value)} placeholder={t("detailsPlaceholder")} />
       </Field>
       <Strip tone="warning" icon="warning-2">
         {t("warning", { h: BREAK_GLASS_HOURS })}
@@ -173,12 +177,13 @@ export function ReviewAccessDialog({
         </Button>
       }
       primary={
-        <Button onClick={save} disabled={!allowed}>
+        <Button data-flow="rc-ar-save" onClick={save} disabled={!allowed}>
           {t("save")}
         </Button>
       }
     >
       <KvBox
+        flow="rc-ar-summary"
         rows={[
           [t("who"), `${b(u.name)} · ${b(u.role).toLocaleLowerCase()}`],
           [t("patient"), b(p.name)],
@@ -196,7 +201,7 @@ export function ReviewAccessDialog({
           {t("notAllowed")}
         </Strip>
       )}
-      <div className="flex flex-col gap-1.5">
+      <div data-flow="rc-ar-outcome" className="flex flex-col gap-1.5">
         <span id={`${id}-o`} className="text-xs font-medium text-foreground">
           {t("outcome")}
           <span aria-hidden className="text-destructive">
@@ -212,7 +217,7 @@ export function ReviewAccessDialog({
         {tried && !outcome && <p className="text-xs text-destructive">{t("outcomeError")}</p>}
       </div>
       <Field label={t("note")}>
-        <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("notePlaceholder")} />
+        <Textarea data-flow="rc-ar-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("notePlaceholder")} />
       </Field>
       {outcome === "breach" && (
         <Strip tone="destructive" icon="danger">
@@ -279,12 +284,12 @@ export function MergeFilesDialog({ pairId, onOpenChange, initial }: { pairId: st
         </Button>
       }
       primary={
-        <Button onClick={merge} disabled={!allowed}>
+        <Button data-flow="rc-mg-save" onClick={merge} disabled={!allowed}>
           {t("merge")}
         </Button>
       }
     >
-      <Strip tone="info" icon="info-circle">
+      <Strip tone="info" icon="info-circle" flow="rc-mg-why">
         {t(pair.files.some((f) => !patientOf(f.key).nationalIdLast3) ? "whyIdOne" : "why")}
       </Strip>
       {!allowed && (
@@ -292,7 +297,7 @@ export function MergeFilesDialog({ pairId, onOpenChange, initial }: { pairId: st
           {t("notAllowed")}
         </Strip>
       )}
-      <RadioGroupPrimitive.Root value={keep} onValueChange={setKeep} aria-label={t("keepLabel")} className="grid gap-3 sm:grid-cols-2">
+      <RadioGroupPrimitive.Root data-flow="rc-mg-keep" value={keep} onValueChange={setKeep} aria-label={t("keepLabel")} className="grid gap-3 sm:grid-cols-2">
         {pair.files.map((f) => {
           const p = patientOf(f.key)
           const on = f.key === keep
@@ -331,7 +336,7 @@ export function MergeFilesDialog({ pairId, onOpenChange, initial }: { pairId: st
         })}
       </RadioGroupPrimitive.Root>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={moveId} className="flex cursor-pointer items-center gap-2 text-sm">
+        <label htmlFor={moveId} data-flow="rc-mg-move" className="flex cursor-pointer items-center gap-2 text-sm">
           <Checkbox id={moveId} checked={move} onCheckedChange={(v) => setMove(v === true)} aria-invalid={tried && !move} />
           <bdi>{t("move", { mrn: `⁦${keepP.mrn}⁩` })}</bdi>
         </label>

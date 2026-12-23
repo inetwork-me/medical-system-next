@@ -368,7 +368,7 @@ export function AddendumDialog({
         </Button>
       }
       primary={
-        <Button onClick={add} disabled={!allowed}>
+        <Button data-flow="rc-ad-save" onClick={add} disabled={!allowed}>
           {t("add")}
         </Button>
       }
@@ -397,7 +397,7 @@ export function AddendumDialog({
       <Field label={t("why")} required error={tried && !why ? t("whyError") : undefined}>
         {(fp) => (
           <Select value={why} onValueChange={(v) => setWhy(v as AddendumReason)}>
-            <SelectTrigger {...fp} className="w-full">
+            <SelectTrigger {...fp} data-flow="rc-ad-why" className="w-full">
               <SelectValue placeholder={t("whyPlaceholder")} />
             </SelectTrigger>
             <SelectContent>
@@ -411,7 +411,7 @@ export function AddendumDialog({
         )}
       </Field>
       <Field label={t("text")} error={tried && !text.trim() ? t("textError") : undefined}>
-        <Textarea rows={3} value={text} onChange={(ev) => setText(ev.target.value)} placeholder={t("textPlaceholder")} />
+        <Textarea data-flow="rc-ad-text" rows={3} value={text} onChange={(ev) => setText(ev.target.value)} placeholder={t("textPlaceholder")} />
       </Field>
       <Strip tone="info" icon="info-circle">
         {t("info")}
@@ -471,12 +471,27 @@ export function NewNoteDialog({ onOpenChange, onCreated }: { onOpenChange: (open
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={create}>{t("create")}</Button>}
+      primary={
+        <Button data-flow="rc-nn-create" onClick={create}>
+          {t("create")}
+        </Button>
+      }
     >
       <Field label={t("patient")} required error={tried && !patient ? t("patientError") : undefined}>
-        {(fp) => <Combobox {...fp} options={options} value={patient} onChange={setPatient} placeholder={t("patientPlaceholder")} searchPlaceholder={t("patientSearch")} emptyText={t("patientEmpty")} />}
+        {(fp) => (
+          <Combobox
+            {...fp}
+            flow="rc-nn-patient"
+            options={options}
+            value={patient}
+            onChange={setPatient}
+            placeholder={t("patientPlaceholder")}
+            searchPlaceholder={t("patientSearch")}
+            emptyText={t("patientEmpty")}
+          />
+        )}
       </Field>
-      <div className="flex flex-col gap-1.5">
+      <div data-flow="rc-nn-kind" className="flex flex-col gap-1.5">
         <span id={`${id}-k`} className="text-xs font-medium text-foreground">
           {t("kind")}
         </span>

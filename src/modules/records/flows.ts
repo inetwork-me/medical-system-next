@@ -1,11 +1,24 @@
 import type { FlowDef } from "@/components/flows/logic"
 
 /*
- * Medical records guided workflows (v17.0 rollout). Copy: messages/<locale>/records.json › flows.<key>. Targets are
- * `data-flow` hooks on the Records screens and dialogs (`rc-…`) and the shared module tab hooks (`tab-records-<tab>`).
- * The doctor's flows start from the first unsigned draft in Visit notes (Fahad Al-Dosari's follow-up in the sample
- * day); Release a copy finishes the first request being prepared. See docs/flows.md.
+ * Medical records guided workflows (v17.0 rollout, v17.1: every main task). Copy: messages/<locale>/records.json ›
+ * flows.<key>. Targets are `data-flow` hooks on the Records screens and dialogs (`rc-…`) and the shared module tab
+ * hooks (`tab-records-<tab>`). The doctor's sign / prescribe / sick-leave flows start from the first unsigned draft in
+ * Visit notes (signing changes it, so the next draft takes its place); the other record flows open a fixed demo record
+ * (below) so they never depend on what the user had open. Release a copy finishes the first request being prepared.
+ * See docs/flows.md.
  */
+
+/** Fahad Al-Dosari's follow-up today (the design sample): the draft the doctor writes documents from. */
+const NOTE = "/records/notes/note?id=VN-2611-2041"
+/** Huda Al-Shehri's signed note (already has one addendum). */
+const SIGNED = "/records/notes/note?id=VN-2611-2033"
+/** Turki Al-Saud's ER note: a VIP file outside the doctor's care team (break the glass). */
+const RESTRICTED = "/records/notes/note?id=VN-2611-2001"
+/** Fahad Al-Dosari's visit today (nationality and ID on file, note linked). */
+const VISIT = "/records/visits/visit?id=V-2611-08412"
+/** The medical report sent to Abdulaziz Al-Khaldi. */
+const REPORT = "/records/documents/report?no=MR-2611-0057"
 
 export const RECORDS_FLOWS: FlowDef[] = [
   {
@@ -18,7 +31,7 @@ export const RECORDS_FLOWS: FlowDef[] = [
     minutes: 4,
     articles: ["sign-note"],
     steps: [
-      { key: "open", route: "/records/notes", target: "rc-open-draft", advance: { on: "click" } },
+      { key: "open", route: "/records/notes", target: "rc-open-draft", advance: { on: "route", path: "/records/notes/note" } },
       { key: "complaint", target: "rc-n-complaint", advance: { on: "input" } },
       { key: "addDx", target: "rc-n-add-dx", advance: { on: "click" } },
       { key: "dxSearch", target: "rc-dx-search", advance: { on: "input" } },
@@ -29,7 +42,8 @@ export const RECORDS_FLOWS: FlowDef[] = [
       { key: "outcome", target: "rc-n-outcome", advance: { on: "input" } },
       { key: "sign", target: "rc-n-sign", advance: { on: "click" } },
       { key: "reviewed", target: "rc-sg-reviewed", advance: { on: "input" } },
-      { key: "pin", target: "rc-sg-pin", advance: { on: "gone" }, avoid: "rc-sg-confirm" },
+      { key: "pin", target: "rc-sg-pin", advance: { on: "input", match: "^\\d{4}$" }, avoid: "rc-sg-confirm" },
+      { key: "confirm", target: "rc-sg-confirm", advance: { on: "gone" } },
       { key: "signed", target: "rc-n-signed", advance: { on: "next" } },
     ],
   },
@@ -42,8 +56,8 @@ export const RECORDS_FLOWS: FlowDef[] = [
     perm: "create",
     minutes: 3,
     steps: [
-      { key: "open", route: "/records/notes", target: "rc-open-draft", advance: { on: "click" } },
-      { key: "rx", target: "rc-n-rx", advance: { on: "click" } },
+      { key: "open", route: "/records/notes", target: "rc-open-draft", advance: { on: "route", path: "/records/notes/note" } },
+      { key: "rx", target: "rc-n-rx", advance: { on: "route", path: "/records/notes/prescription" } },
       { key: "checks", target: "rc-rx-checks", advance: { on: "next" } },
       { key: "add", target: "rc-rx-add", advance: { on: "click" } },
       { key: "search", target: "rc-rx-search", advance: { on: "input" } },
@@ -65,7 +79,7 @@ export const RECORDS_FLOWS: FlowDef[] = [
     minutes: 2,
     articles: ["seha-leave"],
     steps: [
-      { key: "open", route: "/records/notes", target: "rc-open-draft", advance: { on: "click" } },
+      { key: "open", route: "/records/notes", target: "rc-open-draft", advance: { on: "route", path: "/records/notes/note" } },
       { key: "create", target: "rc-create-sickLeave", advance: { on: "click" } },
       { key: "summary", target: "rc-sl-summary", advance: { on: "next" } },
       { key: "from", target: "rc-sl-from", advance: { on: "next" } },
@@ -86,7 +100,7 @@ export const RECORDS_FLOWS: FlowDef[] = [
     minutes: 3,
     articles: ["release-copy"],
     steps: [
-      { key: "open", route: "/records/requests", target: "rc-req-open", advance: { on: "click" } },
+      { key: "open", route: "/records/requests", target: "rc-req-open", advance: { on: "route", path: "/records/requests/request" } },
       { key: "progress", target: "rc-req-progress", advance: { on: "next" } },
       { key: "prepare", target: "rc-req-mark", advance: { on: "click" }, optional: true, waitMs: 2500 },
       { key: "copy", target: "rc-req-copy", advance: { on: "next" } },
@@ -96,6 +110,258 @@ export const RECORDS_FLOWS: FlowDef[] = [
       { key: "sendTo", target: "rc-rl-to", advance: { on: "input" } },
       { key: "confirm", target: "rc-rl-save", advance: { on: "gone" } },
       { key: "released", target: "rc-req-progress", advance: { on: "next" } },
+    ],
+  },
+  /* ---------------------------------------------------- v17.1: the rest of the module's tasks */
+  {
+    id: "records.newNote",
+    ns: "records",
+    key: "newNote",
+    module: "records",
+    tab: "notes",
+    perm: "create",
+    minutes: 2,
+    steps: [
+      { key: "open", route: "/records/notes", target: "rc-new-note", advance: { on: "click" } },
+      { key: "patient", target: "rc-nn-patient", advance: { on: "input" } },
+      { key: "kind", target: "rc-nn-kind", advance: { on: "click" } },
+      { key: "create", target: "rc-nn-create", advance: { on: "route", path: "/records/notes/note" } },
+      { key: "complaint", target: "rc-n-complaint", advance: { on: "input" } },
+      { key: "save", target: "rc-n-save", advance: { on: "click" } },
+      { key: "sign", target: "rc-n-sign", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "records.addendum",
+    ns: "records",
+    key: "addendum",
+    module: "records",
+    tab: "notes",
+    perm: "create",
+    minutes: 2,
+    articles: ["sign-note"],
+    steps: [
+      { key: "open", route: SIGNED, target: "rc-n-addendum", advance: { on: "click" } },
+      { key: "why", target: "rc-ad-why", advance: { on: "input" } },
+      { key: "text", target: "rc-ad-text", advance: { on: "input" } },
+      { key: "add", target: "rc-ad-save", advance: { on: "gone" } },
+      { key: "list", target: "rc-n-addenda", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "records.referral",
+    ns: "records",
+    key: "referral",
+    module: "records",
+    tab: "notes",
+    perm: "create",
+    minutes: 2,
+    steps: [
+      { key: "open", route: NOTE, target: "rc-create-referral", advance: { on: "click" } },
+      { key: "to", target: "rc-rf-to", advance: { on: "next" } },
+      { key: "clinic", target: "rc-rf-clinic", advance: { on: "input" } },
+      { key: "doctor", target: "rc-rf-doctor", advance: { on: "input" }, optional: true },
+      { key: "soon", target: "rc-rf-soon", advance: { on: "click" } },
+      { key: "reason", target: "rc-rf-reason", advance: { on: "input" } },
+      { key: "attach", target: "rc-rf-attach", advance: { on: "next" } },
+      { key: "send", target: "rc-rf-send", advance: { on: "gone" } },
+      { key: "sent", route: "/records/documents", target: "rc-doc-first", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "records.report",
+    ns: "records",
+    key: "report",
+    module: "records",
+    tab: "notes",
+    perm: "create",
+    minutes: 2,
+    // Medical report drafts itself from the visit note and opens on the document page (a new draft each time once sent).
+    steps: [
+      { key: "open", route: NOTE, target: "rc-create-report", advance: { on: "route", path: "/records/documents/report" } },
+      { key: "paper", target: "rc-dp-paper", advance: { on: "next" } },
+      { key: "shared", target: "rc-doc-shared", advance: { on: "next" } },
+      { key: "send", target: "rc-dp-send", advance: { on: "click" } },
+      { key: "history", target: "rc-doc-history", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "records.breakGlass",
+    ns: "records",
+    key: "breakGlass",
+    module: "records",
+    tab: "notes",
+    perm: "view",
+    minutes: 2,
+    // Access lasts 4 hours: once granted, the file opens straight away and this flow says the first step isn't available.
+    steps: [
+      { key: "open", route: RESTRICTED, target: "rc-unlock", advance: { on: "click" } },
+      { key: "why", target: "rc-bg-why", advance: { on: "input" } },
+      { key: "details", target: "rc-bg-details", advance: { on: "input" } },
+      { key: "confirm", target: "rc-bg-open", advance: { on: "gone" } },
+      { key: "opened", target: "rc-banner", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "records.visit",
+    ns: "records",
+    key: "visit",
+    module: "records",
+    tab: "visits",
+    perm: "view",
+    minutes: 2,
+    steps: [
+      { key: "open", route: VISIT, target: "rc-banner", advance: { on: "next" } },
+      { key: "went", target: "rc-visit-went", advance: { on: "next" } },
+      { key: "linked", target: "rc-visit-linked", advance: { on: "next" } },
+      { key: "returns", target: "rc-visit-returns", advance: { on: "next" } },
+      { key: "print", target: "rc-v-print", advance: { on: "next" } },
+      { key: "note", target: "rc-v-note", advance: { on: "route", path: "/records/notes/note" } },
+    ],
+  },
+  {
+    id: "records.nationality",
+    ns: "records",
+    key: "nationality",
+    module: "records",
+    tab: "visits",
+    perm: "edit",
+    minutes: 2,
+    steps: [
+      { key: "fix", route: "/records/visits", target: "rc-vis-fix", advance: { on: "route", path: "/records/visits/missing" } },
+      { key: "add", target: "rc-ms-add", advance: { on: "click" } },
+      { key: "nationality", target: "rc-an-nationality", advance: { on: "input" } },
+      { key: "idType", target: "rc-an-idtype", advance: { on: "input" } },
+      { key: "number", target: "rc-an-number", advance: { on: "input", match: "^\\d{10}$|^[A-Z0-9]{6,9}$" } },
+      { key: "yakeen", target: "rc-an-yakeen", advance: { on: "next" } },
+      { key: "save", target: "rc-an-save", advance: { on: "gone" }, waitMs: 8000 },
+      { key: "saved", target: "rc-ms-strip", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "records.reception",
+    ns: "records",
+    key: "reception",
+    module: "records",
+    tab: "visits",
+    perm: "edit",
+    minutes: 2,
+    steps: [
+      { key: "fix", route: "/records/visits", target: "rc-vis-fix", advance: { on: "route", path: "/records/visits/missing" } },
+      { key: "send", target: "rc-ms-send", advance: { on: "click" } },
+      { key: "list", route: "/records/visits/reception", target: "rc-rl-progress", advance: { on: "next" } },
+      { key: "call", target: "rc-rl-call", advance: { on: "click" } },
+      { key: "print", target: "rc-rl-print", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "records.exportVisits",
+    ns: "records",
+    key: "exportVisits",
+    module: "records",
+    tab: "visits",
+    perm: "view",
+    minutes: 1,
+    steps: [
+      { key: "filter", route: "/records/visits", target: '[data-flow="rc-vis-list"] [role=radiogroup]', advance: { on: "click" } },
+      { key: "export", target: "rc-vis-export", advance: { on: "click" } },
+    ],
+  },
+  {
+    id: "records.sendAgain",
+    ns: "records",
+    key: "sendAgain",
+    module: "records",
+    tab: "documents",
+    perm: "create",
+    minutes: 1,
+    steps: [
+      { key: "open", route: REPORT, target: "rc-dp-paper", advance: { on: "next" } },
+      { key: "shared", target: "rc-doc-shared", advance: { on: "next" } },
+      { key: "download", target: "rc-dp-download", advance: { on: "next" } },
+      { key: "send", target: "rc-dp-send", advance: { on: "click" } },
+      { key: "history", target: "rc-doc-history", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "records.newRequest",
+    ns: "records",
+    key: "newRequest",
+    module: "records",
+    tab: "requests",
+    perm: "edit",
+    minutes: 3,
+    articles: ["release-copy"],
+    steps: [
+      { key: "open", route: "/records/requests", target: "rc-new-request", advance: { on: "click" } },
+      { key: "from", target: "rc-q-from", advance: { on: "next" } },
+      { key: "patient", target: "rc-q-patient", advance: { on: "input" } },
+      { key: "asked", target: "rc-q-asked", advance: { on: "input" } },
+      { key: "parts", target: "rc-q-parts", advance: { on: "click" } },
+      { key: "period", target: "rc-q-period", advance: { on: "input" } },
+      { key: "purpose", target: "rc-q-purpose", advance: { on: "input" } },
+      { key: "file", target: "rc-q-file", advance: { on: "open", selector: '[data-flow="rc-q-attached"]' } },
+      { key: "save", target: "rc-q-save", advance: { on: "route", path: "/records/requests/request" } },
+      { key: "saved", target: "rc-req-progress", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "records.remind",
+    ns: "records",
+    key: "remind",
+    module: "records",
+    tab: "completion",
+    perm: "edit",
+    minutes: 1,
+    steps: [
+      { key: "tiles", route: "/records/completion", target: "rc-cc-tiles", advance: { on: "next" } },
+      { key: "remind", target: "rc-cc-remind", advance: { on: "click" } },
+      { key: "all", target: "rc-cc-remind-all", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "records.reviewAccess",
+    ns: "records",
+    key: "reviewAccess",
+    module: "records",
+    tab: "access",
+    perm: "approve",
+    minutes: 2,
+    steps: [
+      { key: "open", route: "/records/access", target: "rc-ax-review", advance: { on: "click" } },
+      { key: "summary", target: "rc-ar-summary", advance: { on: "next" } },
+      { key: "outcome", target: "rc-ar-outcome", advance: { on: "click" } },
+      { key: "note", target: "rc-ar-note", advance: { on: "input" }, optional: true },
+      { key: "save", target: "rc-ar-save", advance: { on: "gone" } },
+    ],
+  },
+  {
+    id: "records.exportLog",
+    ns: "records",
+    key: "exportLog",
+    module: "records",
+    tab: "access",
+    perm: "export",
+    minutes: 1,
+    steps: [
+      { key: "filter", route: "/records/access", target: '[data-flow="rc-ax-list"] [role=radiogroup]', advance: { on: "click" } },
+      { key: "export", target: "rc-ax-export", advance: { on: "click" } },
+    ],
+  },
+  {
+    id: "records.merge",
+    ns: "records",
+    key: "merge",
+    module: "records",
+    tab: "overview",
+    perm: "edit",
+    minutes: 2,
+    steps: [
+      { key: "open", route: "/records", target: "rc-ov-merge", advance: { on: "click" } },
+      { key: "why", target: "rc-mg-why", advance: { on: "next" } },
+      { key: "keep", target: "rc-mg-keep", advance: { on: "next" } },
+      { key: "move", target: "rc-mg-move", advance: { on: "next" } },
+      { key: "merge", target: "rc-mg-save", advance: { on: "gone" } },
     ],
   },
 ]

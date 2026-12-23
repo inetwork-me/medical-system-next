@@ -142,7 +142,7 @@ export function NewRequestDialog({
         </Button>
       }
       primary={
-        <Button onClick={save} disabled={!allowed}>
+        <Button data-flow="rc-q-save" onClick={save} disabled={!allowed}>
           {t("save")}
         </Button>
       }
@@ -152,7 +152,7 @@ export function NewRequestDialog({
           {t("notAllowed")}
         </Strip>
       )}
-      <div className="flex flex-col gap-1.5">
+      <div data-flow="rc-q-from" className="flex flex-col gap-1.5">
         <span id={`${id}-from`} className="text-xs font-medium text-foreground">
           {t("who")}
           <span aria-hidden className="text-destructive">
@@ -174,6 +174,7 @@ export function NewRequestDialog({
           {(fp) => (
             <Combobox
               {...fp}
+              flow="rc-q-patient"
               options={options}
               value={patient}
               onChange={setPatient}
@@ -184,7 +185,7 @@ export function NewRequestDialog({
           )}
         </Field>
         <Field label={t("askedBy")} required error={errors.askedBy ? t("askedByError") : undefined}>
-          <Input value={askedBy} onChange={(e) => setAskedBy(e.target.value)} placeholder={t(`askedByPlaceholder.${from}`)} />
+          <Input data-flow="rc-q-asked" value={askedBy} onChange={(e) => setAskedBy(e.target.value)} placeholder={t(`askedByPlaceholder.${from}`)} />
         </Field>
       </div>
       {minor && from === "patient" && (
@@ -199,7 +200,7 @@ export function NewRequestDialog({
             *
           </span>
         </legend>
-        <div className="flex flex-col gap-1.5 rounded-lg border px-3 py-2.5" aria-invalid={errors.parts || undefined}>
+        <div data-flow="rc-q-parts" className="flex flex-col gap-1.5 rounded-lg border px-3 py-2.5" aria-invalid={errors.parts || undefined}>
           {ASKABLE.map((part) => (
             <label key={part} htmlFor={`${id}-${part}`} className="flex cursor-pointer items-center gap-2 text-sm">
               <Checkbox
@@ -217,7 +218,7 @@ export function NewRequestDialog({
         <Field label={t("period")}>
           {(fp) => (
             <Select value={period} onValueChange={(v) => setPeriod(v as Period)}>
-              <SelectTrigger {...fp} className="w-full">
+              <SelectTrigger {...fp} data-flow="rc-q-period" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -233,7 +234,7 @@ export function NewRequestDialog({
         <Field label={t("purpose")}>
           {(fp) => (
             <Select value={purpose} onValueChange={(v) => setPurpose(v as Purpose)}>
-              <SelectTrigger {...fp} className="w-full">
+              <SelectTrigger {...fp} data-flow="rc-q-purpose" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -247,9 +248,9 @@ export function NewRequestDialog({
           )}
         </Field>
       </div>
-      <div className="flex flex-col gap-1.5">
+      <div data-flow="rc-q-file" className="flex flex-col gap-1.5">
         {files.map((f) => (
-          <div key={f.id} className="flex items-center gap-3 py-1">
+          <div key={f.id} data-flow="rc-q-attached" className="flex items-center gap-3 py-1">
             <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
               <Icon name="document-text" size={20} />
             </span>

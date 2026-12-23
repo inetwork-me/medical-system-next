@@ -64,7 +64,7 @@ export function useIdText() {
 
 function Card({ id, title, subtitle, children, className }: { id: string; title: React.ReactNode; subtitle?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section aria-labelledby={id} className={cn("flex flex-col gap-5 rounded-xl border bg-card p-4 md:p-6", className)}>
+    <section aria-labelledby={id} data-flow={`rc-${id}`} className={cn("flex flex-col gap-5 rounded-xl border bg-card p-4 md:p-6", className)}>
       <header className="flex flex-col gap-1">
         <h2 id={id} className="text-lg font-semibold text-foreground">
           {title}
@@ -631,7 +631,9 @@ export function VisitPage() {
             actions={
               <>
                 {back}
-                <Button onClick={() => setUnlocking(true)}>{t("restrictedOpen")}</Button>
+                <Button data-flow="rc-unlock" onClick={() => setUnlocking(true)}>
+                  {t("restrictedOpen")}
+                </Button>
               </>
             }
           />
@@ -667,18 +669,18 @@ function VisitBody({ v, note, crumbs }: { v: Visit; note?: VisitNote; crumbs: { 
   const actions = (
     <>
       {fix ? (
-        <Button variant="outline" onClick={() => setAdding(fix)}>
+        <Button data-flow="rc-v-add" variant="outline" onClick={() => setAdding(fix)}>
           <Icon name={fix === "id" ? "personalcard" : "global"} size={18} />
           {fix === "id" ? t("addId") : t("addNationality")}
         </Button>
       ) : (
-        <Button variant="outline" onClick={print}>
+        <Button data-flow="rc-v-print" variant="outline" onClick={print}>
           <Icon name="printer" size={18} />
           {t("print")}
         </Button>
       )}
       {notesOk && (
-        <Button asChild>
+        <Button data-flow="rc-v-note" asChild>
           <Link href={noteHref(note!.id)}>
             <Icon name="note-2" size={18} />
             {t("openNote")}

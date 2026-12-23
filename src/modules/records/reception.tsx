@@ -172,7 +172,7 @@ export function ReceptionPage() {
         actions={
           canFix &&
           task && (
-            <Button variant="outline" onClick={print}>
+            <Button data-flow="rc-rl-print" variant="outline" onClick={print}>
               <Icon name="printer" size={18} />
               {t("print")}
             </Button>
@@ -207,7 +207,7 @@ export function ReceptionPage() {
                 {t("sent", { who: t(`sender.${(task.role ?? "records") as "records" | "reception"}`), date: dates.dayMonth(task.at), time: task.at.slice(11, 16), due: task.due ? dates.dayMonth(task.due) : "—" })}
               </p>
             </header>
-            <div className="flex flex-col gap-2">
+            <div data-flow="rc-rl-progress" className="flex flex-col gap-2">
               <div className="flex items-baseline gap-3">
                 <span className="flex-1 text-sm text-foreground">{t("progress", { done: done.length, total: lines.length })}</span>
                 <span className="text-xs text-muted-foreground">{t("filled", { n: filled })}</span>
@@ -264,7 +264,7 @@ export function ReceptionPage() {
             ) : (
               <>
                 <ReceptionTable lines={shown.slice(0, wide)} short={short} onCall={call} onAdd={setAdding} />
-                <ReceptionCards lines={shown.slice(0, compact)} onAdd={setAdding} />
+                <ReceptionCards lines={shown.slice(0, compact)} onCall={call} onAdd={setAdding} />
                 <footer className={cn("hidden items-center gap-3", shown.length > PAGE_WIDE && "@4xl/rl:flex")}>
                   <span className="flex-1 text-xs text-muted-foreground" aria-live="polite">
                     {tm("showing", { shown: wide, total: shown.length })}
@@ -360,10 +360,10 @@ function ReceptionTable({ lines, short, onCall, onAdd }: { lines: Line[]; short:
                 <td className={cn(td, "text-end")}>
                   {!isDone && (
                     <span className="inline-flex gap-2">
-                      <Button size="icon-sm" variant="outline" onClick={() => onCall(l.patient)} aria-label={t("callLabel", { name: b(p.name) })}>
+                      <Button data-flow="rc-rl-call" size="icon-sm" variant="outline" onClick={() => onCall(l.patient)} aria-label={t("callLabel", { name: b(p.name) })}>
                         <Icon name="call" size={20} />
                       </Button>
-                      <Button size="sm" variant={l.patient === firstToCall ? "default" : "outline"} onClick={() => onAdd(l.patient)} aria-label={t("addLabel", { name: b(p.name) })}>
+                      <Button data-flow="rc-rl-add" size="sm" variant={l.patient === firstToCall ? "default" : "outline"} onClick={() => onAdd(l.patient)} aria-label={t("addLabel", { name: b(p.name) })}>
                         {t("add")}
                       </Button>
                     </span>
@@ -378,7 +378,8 @@ function ReceptionTable({ lines, short, onCall, onAdd }: { lines: Line[]; short:
   )
 }
 
-function ReceptionCards({ lines, onAdd }: { lines: Line[]; onAdd: (k: PatientKey) => void }) {
+/** Compact rows; Call (logs the call, as on the wide table) sits beside Add so phones can log calls too. */
+function ReceptionCards({ lines, onCall, onAdd }: { lines: Line[]; onCall: (k: PatientKey) => void; onAdd: (k: PatientKey) => void }) {
   const t = useTranslations("records.reception")
   const b = useB()
   return (
@@ -396,9 +397,14 @@ function ReceptionCards({ lines, onAdd }: { lines: Line[]; onAdd: (k: PatientKey
               <StatusBadge tone={TONE[l.status]}>{t(`status.${l.status}`, { n: l.calls })}</StatusBadge>
             </div>
             {l.status !== "done" && (
-              <Button size="sm" variant="outline" onClick={() => onAdd(l.patient)} aria-label={t("addLabel", { name: b(p.name) })}>
-                {t("add")}
-              </Button>
+              <span className="inline-flex shrink-0 gap-2">
+                <Button data-flow="rc-rl-call" size="icon-sm" variant="outline" onClick={() => onCall(l.patient)} aria-label={t("callLabel", { name: b(p.name) })}>
+                  <Icon name="call" size={20} />
+                </Button>
+                <Button data-flow="rc-rl-add" size="sm" variant="outline" onClick={() => onAdd(l.patient)} aria-label={t("addLabel", { name: b(p.name) })}>
+                  {t("add")}
+                </Button>
+              </span>
             )}
           </li>
         )

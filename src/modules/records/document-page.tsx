@@ -119,7 +119,7 @@ export function DocumentPaper({ d }: { d: RecDocument }) {
   // v13.5.1: "Date: 8 Jumada II 1448 AH · 18 Nov 2026" — main calendar first, the other after it (Settings › second).
   const issued = d.status === "draft" ? t("draftLine", { no: d.no }) : t("dateLine", { date: formatDate(d.at, locale, { withSecond: true }) })
   return (
-    <article aria-label={tk(d.kind)} className="@container/paper flex flex-col gap-5 rounded-xl border bg-card p-5 shadow-sm @2xl/paper:p-9">
+    <article aria-label={tk(d.kind)} data-flow="rc-dp-paper" className="@container/paper flex flex-col gap-5 rounded-xl border bg-card p-5 shadow-sm @2xl/paper:p-9">
       <header className="flex items-start gap-3 border-b pb-5">
         <span aria-hidden className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
           <Icon name="document-text" size={22} />
@@ -267,7 +267,7 @@ export function DocumentPaper({ d }: { d: RecDocument }) {
 
 function SideCard({ title, subtitle, children, id }: { title: string; subtitle?: string; children: React.ReactNode; id: string }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+    <section aria-labelledby={id} data-flow={`rc-${id}`} className="flex flex-col gap-3 rounded-xl border bg-card p-5">
       <header className="flex flex-col gap-1">
         <h2 id={id} className="text-lg font-semibold text-foreground">
           {title}
@@ -415,12 +415,12 @@ export function DocumentPage() {
 
   const actions = (
     <>
-      <Button variant="outline" onClick={() => void download(d)}>
+      <Button data-flow="rc-dp-download" variant="outline" onClick={() => void download(d)}>
         <Icon name="document-download" size={24} />
         {t("download")}
       </Button>
       {canSend && (
-        <Button onClick={() => void send()} disabled={busy}>
+        <Button data-flow="rc-dp-send" onClick={() => void send()} disabled={busy}>
           <Icon name="send-2" size={20} />
           {t(draft ? "signSend" : "sendAgain")}
         </Button>

@@ -1,0 +1,10 @@
+{
+ "records.note.dxSearch": "M54",
+ "records.note.pin": "1234",
+ "records.prescribe.search": "Omeprazole",
+ "records.prescribe.ack": {"skip": true},
+ "records.nationality.number": "1012345678",
+ "records.newRequest.asked": "Fahad Al-Dosari",
+ "records.breakGlass.details": "Chest pain in the ER",
+ "records.addendum.text": "Lipid panel came back: LDL 4.1"
+}

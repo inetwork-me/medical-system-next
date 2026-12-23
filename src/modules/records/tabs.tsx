@@ -45,7 +45,7 @@ function NewRequestButton({ primary }: { primary?: boolean }) {
   if (!recCan(useRecRole(), "requests") || !isTabEnabled("records", "requests")) return null
   return (
     <>
-      <Button variant={primary ? "default" : "outline"} onClick={() => setOpen(true)}>
+      <Button data-flow="rc-new-request" variant={primary ? "default" : "outline"} onClick={() => setOpen(true)}>
         <Icon name="add" size={18} />
         {t("newRequest")}
       </Button>
@@ -101,7 +101,7 @@ export function VisitsTab() {
     <RecordsFrame
       tab="visits"
       actions={
-        <Button variant="outline" onClick={() => exportVisits(rows)} disabled={rows.length === 0}>
+        <Button data-flow="rc-vis-export" variant="outline" onClick={() => exportVisits(rows)} disabled={rows.length === 0}>
           <Icon name="export" size={18} />
           {t("export")}
         </Button>
@@ -136,7 +136,7 @@ export function NotesTab() {
       tab="notes"
       actions={
         recCan(useRecRole(), "writeNote") && (
-          <Button onClick={() => setCreating(true)}>
+          <Button data-flow="rc-new-note" onClick={() => setCreating(true)}>
             <Icon name="add" size={18} />
             {t("newNote")}
           </Button>
@@ -230,6 +230,7 @@ export function CompletionTab() {
       actions={
         recCan(useRecRole(), "remind") && (
           <Button
+            data-flow="rc-cc-remind-all"
             variant="outline"
             disabled={busy || pending.length === 0}
             onClick={async () => {
@@ -262,7 +263,7 @@ export function AccessTab() {
       tab="access"
       actions={
         recCan(useRecRole(), "exportLog") && (
-          <Button variant="outline" onClick={() => exportLog(rows)}>
+          <Button data-flow="rc-ax-export" variant="outline" onClick={() => exportLog(rows)}>
             <Icon name="export" size={18} />
             {t("actions.export")}
           </Button>

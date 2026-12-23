@@ -194,7 +194,7 @@ export function VisitsList({ onRows }: { onRows?: (rows: Visit[]) => void }) {
   }
 
   return (
-    <section aria-labelledby="rec-visits" className="@container/vis flex flex-col gap-4 rounded-xl border bg-card p-4 @4xl/vis:p-5">
+    <section aria-labelledby="rec-visits" data-flow="rc-vis-list" className="@container/vis flex flex-col gap-4 rounded-xl border bg-card p-4 @4xl/vis:p-5">
       <header className="flex flex-col gap-1">
         <h2 id="rec-visits" className="text-lg font-semibold text-foreground">
           {t("title")}
@@ -208,7 +208,9 @@ export function VisitsList({ onRows }: { onRows?: (rows: Visit[]) => void }) {
             {t("fixStrip", { n: nationality })}
           </span>
           <Button size="sm" variant="outline" className="bg-card text-foreground max-@4xl/vis:w-full" asChild>
-            <Link href={missingHref("nationality", VISITS_PERIOD, { branch: VISITS_BRANCH })}>{t("fixNow")}</Link>
+            <Link data-flow="rc-vis-fix" href={missingHref("nationality", VISITS_PERIOD, { branch: VISITS_BRANCH })}>
+              {t("fixNow")}
+            </Link>
           </Button>
         </div>
       )}

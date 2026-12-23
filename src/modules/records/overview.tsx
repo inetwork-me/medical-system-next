@@ -227,7 +227,7 @@ export function NeedsAttention({ onReview, onMerge }: { onReview: (eventId: stri
         </bdi>
       ),
       action: (
-        <Button size="sm" variant="outline" onClick={() => onMerge(dup.id)}>
+        <Button data-flow="rc-ov-merge" size="sm" variant="outline" onClick={() => onMerge(dup.id)}>
           {t("merge")}
         </Button>
       ),

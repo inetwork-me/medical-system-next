@@ -8,5 +8,11 @@
  "patients.register.street": "King Fahd Rd",
  "billing.sendInvoice.to": "0551234567",
  "patients.editDetails.idNumber": "1012345678",
- "patients.editDetails.street": "King Fahd Rd, Bldg 12"
+ "patients.editDetails.street": "King Fahd Rd, Bldg 12",
+ "patients.bulk.tick1": {
+  "longPress": true
+ },
+ "patients.bulk.all": {
+  "longPress": true
+ }
 }

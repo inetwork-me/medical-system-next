@@ -64,10 +64,19 @@ const point = (sel) => ev(`
   let fx=x, fy=y; const fe = combo||f||check; if(fe){ const q=fe.getBoundingClientRect(); fx=Math.round(q.left+q.width/2); fy=Math.round(q.top+q.height/2) }
   return {x, y, fx, fy, kind, value: f ? f.value : ''}`)
 
-const click = async (x, y) => {
+const click = async (x, y, onToast = false) => {
+  // a toast sitting over the spot (phones show them at the top): close toasts so the press reaches the page
+  if (!onToast && await ev(`const e=document.elementFromPoint(${x},${y}); return !!(e&&e.closest('[data-toast-id]'))`)) { await closeToasts(); await sleep(500) }
   await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y })
   await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 })
   await sleep(60)
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 })
+}
+// {"longPress": true} on a step: hold the press (phones start picking on a long press; a click on wide screens).
+const hold = async (x, y) => {
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y })
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 })
+  await sleep(800)
   await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 })
 }
 const key = async (k, code, vk, mods = 0) => {
@@ -98,6 +107,10 @@ for (const id of ids.split(",")) {
   await sleep(5000)
   await skipTour()
   await ev(`sessionStorage.setItem('ms.flow.run', JSON.stringify({id:${JSON.stringify(id)},i:0,status:'active',startedAt:new Date().toISOString()})); window.dispatchEvent(new Event('ms:flow'))`)
+  // No flow starts on the dashboard: wait for the guide to open the first step's page, so a look-alike target on the
+  // dashboard (a patient row, a New request button) isn't clicked first.
+  for (let k = 0; k < 40; k++) { await sleep(250); const p = await ev("return location.pathname"); if (p && !/\/dashboard$/.test(p)) break }
+  await sleep(800)
   let ok = false, why = "", guard = 0, last = ""; const t0 = Date.now()
   while (guard++ < 80) {
     if (Date.now() - t0 > 150000) { why = "timed out"; break }
@@ -116,7 +129,7 @@ for (const id of ids.split(",")) {
         // a list option that isn't there yet (popover still opening, or the opening click was lost): open again once
         if (!q && n > 0) { await sleep(1200); q = await ev(`const W=${JSON.stringify(what)}; const e=document.querySelector(W); if(!e) return null; e.scrollIntoView({block:"center"}); const r=e.getBoundingClientRect(); return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)}`) }
         if (!q) { why = `step ${i} (${c.step}) clickFirst not found: ${what}`; break }
-        await click(q.x, q.y); await sleep(1500); await shot(`${id}-${locale}-${W}-pre${n}`)
+        await click(q.x, q.y, true); await sleep(1500); await shot(`${id}-${locale}-${W}-pre${n}`)
       }
       if (why) break
     }
@@ -162,7 +175,8 @@ for (const id of ids.split(",")) {
     } else if (await ev(`const t=document.querySelector(${JSON.stringify(c.target)}); return !!(t&&t.querySelector("input[type=file]"))`)) {
       const d = await send("DOM.getDocument", { depth: 0 }); const q = await send("DOM.querySelector", { nodeId: d.result.root.nodeId, selector: c.target + " input[type=file]" })
       await send("DOM.setFileInputFiles", { nodeId: q.result.nodeId, files: [UPLOAD] })
-    } else { await click(p.x, p.y) }
+    } else if (spec && spec.longPress) { await hold(p.x, p.y) }
+    else { await click(p.x, p.y) }
     const m = await waitMove(c.run)
     if (m && m.run === c.run) {
       // a click step whose click opened a picker first (Radix): try once more

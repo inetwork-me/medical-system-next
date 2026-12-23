@@ -1312,6 +1312,662 @@
           "text": "The quote is under Quotes and orders with its status."
         }
       }
+    },
+    "overview": {
+      "title": "Read the sales overview",
+      "summary": "Today's figures, sales by channel, the last 14 days and what needs you, then export.",
+      "role": "Manager · Sales team",
+      "done": "You read today's sales, the channel split and the 14-day trend, and checked what needs attention. The export went out as an Excel file.",
+      "steps": {
+        "kpis": {
+          "title": "Today at a glance",
+          "text": "Sales today, receipts and orders, prescriptions waiting and renewals this week. Press Next."
+        },
+        "channel": {
+          "title": "Sales by channel",
+          "text": "This month's total, split between counter, online, business accounts and subscriptions. Press Next."
+        },
+        "perDay": {
+          "title": "Sales per day",
+          "text": "The last 14 days in SAR thousands. Today is the darker bar. Press Next."
+        },
+        "attention": {
+          "title": "Needs attention",
+          "text": "Failed renewals, unpacked online orders, overdue accounts and low stock, each with a button to open it. Press Next."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export to download the figures for Excel."
+        }
+      }
+    },
+    "customerSale": {
+      "title": "Sell to a patient with insurance and points",
+      "summary": "Pick the patient at the counter so their insurance covers what it should and they earn points.",
+      "role": "Cashier",
+      "done": "Paid. The insurer's share came off, the patient paid the rest by card, earned points and got the e-receipt by SMS.",
+      "steps": {
+        "customer": {
+          "title": "Who's buying?",
+          "text": "Press Add customer on the sale."
+        },
+        "find": {
+          "title": "Find the patient",
+          "text": "Type their mobile, ID or MRN, for example 0551234567."
+        },
+        "found": {
+          "title": "Check it's them",
+          "text": "Their name, insurance and points show here. Press Next."
+        },
+        "use": {
+          "title": "Use this patient",
+          "text": "Press Use. Their insurance and points now apply to the sale."
+        },
+        "search": {
+          "title": "Find the product",
+          "text": "Type its name, for example Glucose strips. Press Next when you see it."
+        },
+        "add": {
+          "title": "Add it to the sale",
+          "text": "Press the product's tile."
+        },
+        "totals": {
+          "title": "What insurance pays",
+          "text": "The insurer's share comes off before VAT. To pay is the patient's part. Press Next."
+        },
+        "pay": {
+          "title": "Take payment",
+          "text": "Press Pay with the amount."
+        },
+        "method": {
+          "title": "Pay by card",
+          "text": "Pick mada or card. The SMS e-receipt is ticked for patients on file."
+        },
+        "charge": {
+          "title": "Charge",
+          "text": "Press Charge at the bottom."
+        }
+      }
+    },
+    "discount": {
+      "title": "Ask for a discount at the counter",
+      "summary": "Give a discount within your limit, or send a bigger one for approval while the sale waits.",
+      "role": "Cashier",
+      "done": "The request went to the approver (Treasury › Requests, or the branch manager). The sale waits in Held sales; resume it once it's answered.",
+      "steps": {
+        "search": {
+          "title": "Find the product",
+          "text": "Type its name, for example Omega-3. Press Next when you see it."
+        },
+        "add": {
+          "title": "Add it to the sale",
+          "text": "Press the product's tile."
+        },
+        "discount": {
+          "title": "Open Discount",
+          "text": "Press Discount under the totals."
+        },
+        "kind": {
+          "title": "How much?",
+          "text": "Pick 15%. The Approver box shows who has to agree."
+        },
+        "reason": {
+          "title": "Why",
+          "text": "Say why, for example Long-term patient. Press Next."
+        },
+        "send": {
+          "title": "Send it",
+          "text": "Press the button at the bottom. Within your own limit it comes off now; over it, it goes for approval."
+        },
+        "held": {
+          "title": "The sale waits here",
+          "text": "Held sales keeps the cart until the approver answers. Press Next."
+        }
+      }
+    },
+    "hold": {
+      "title": "Hold a sale and pick it up later",
+      "summary": "Park a sale while the customer steps away, serve the next one, then resume it.",
+      "role": "Cashier",
+      "done": "The sale came back from Held sales with its items, ready to pay. Nothing was lost in between.",
+      "steps": {
+        "search": {
+          "title": "Find the product",
+          "text": "Type its name, for example Sunscreen. Press Next when you see it."
+        },
+        "add": {
+          "title": "Add it to the sale",
+          "text": "Press the product's tile."
+        },
+        "hold": {
+          "title": "Hold it",
+          "text": "Press Hold. The counter clears for the next customer."
+        },
+        "held": {
+          "title": "Held sales",
+          "text": "Press Held sales to see the parked sales."
+        },
+        "resume": {
+          "title": "Pick it up",
+          "text": "Press the sale to bring it back to the counter."
+        },
+        "back": {
+          "title": "Back on the counter",
+          "text": "Its items are here again. Pay when the customer's ready. Press Next."
+        }
+      }
+    },
+    "return": {
+      "title": "Return an item and refund it",
+      "summary": "Scan the receipt, check the item can come back, and refund to cash, points or store credit.",
+      "role": "Cashier",
+      "done": "Refunded. A credit note was issued, the item went back on this branch's shelf and today's sales went down by the same amount.",
+      "steps": {
+        "open": {
+          "title": "Open Return",
+          "text": "Press Return at the top."
+        },
+        "receipt": {
+          "title": "The receipt",
+          "text": "Scan or type the receipt number. R-OLY-118402 is filled in for the demo; press Next."
+        },
+        "to": {
+          "title": "Refund to",
+          "text": "Pick Cash. Points and store credit work the same way."
+        },
+        "refund": {
+          "title": "Refund",
+          "text": "Press Refund with the amount at the bottom. Medicines can't come back once they've left the pharmacy."
+        }
+      }
+    },
+    "register": {
+      "title": "Check and export the controlled drugs register",
+      "summary": "Today's controlled dispenses with the ID check, the shelf balance, and the SFDA export.",
+      "role": "Pharmacist · Pharmacy manager",
+      "done": "The register for today went out for SFDA, with every controlled dispense and the balance check.",
+      "steps": {
+        "open": {
+          "title": "Open the register",
+          "text": "Press Controlled drugs register."
+        },
+        "list": {
+          "title": "Today's entries",
+          "text": "Each controlled dispense with time, quantity, patient and prescription, ID checked. Press Next."
+        },
+        "export": {
+          "title": "Export for SFDA",
+          "text": "Press Export for SFDA."
+        }
+      }
+    },
+    "swap": {
+      "title": "Swap a medicine for a generic",
+      "summary": "When the doctor allows substitution, give the cheaper generic with the patient's OK.",
+      "role": "Pharmacist",
+      "done": "The line now has the generic. The patient pays less, and the prescription keeps a note of what was prescribed.",
+      "steps": {
+        "items": {
+          "title": "The prescription's items",
+          "text": "A line that has a generic shows «… is the same · cheaper». Press Next."
+        },
+        "swap": {
+          "title": "Swap",
+          "text": "Press Swap on that line."
+        },
+        "compare": {
+          "title": "Compare",
+          "text": "Prescribed and generic side by side, with the prices. Press Next."
+        },
+        "agreed": {
+          "title": "The patient agreed",
+          "text": "Keep it ticked only when the patient says yes. Press Next."
+        },
+        "confirm": {
+          "title": "Confirm",
+          "text": "Press Swap at the bottom."
+        },
+        "swapped": {
+          "title": "Swapped",
+          "text": "The line shows the generic and what the patient saves. Press Next."
+        }
+      }
+    },
+    "packOrder": {
+      "title": "Pack and deliver an online order",
+      "summary": "Pick the items, check the driver, mark it packed, then out for delivery and delivered.",
+      "role": "Sales team · Dispatcher",
+      "done": "The order went from To pack to Delivered. The items left stock when it was packed, and the customer got each update in the app.",
+      "steps": {
+        "online": {
+          "title": "Online orders",
+          "text": "Press Online to see app and website orders."
+        },
+        "open": {
+          "title": "Open the order",
+          "text": "Press Open on the first order."
+        },
+        "pick": {
+          "title": "Items to pick",
+          "text": "Each item with its shelf code. Tick them as you pick. Press Next."
+        },
+        "driver": {
+          "title": "Driver",
+          "text": "Check who takes it, or pick another driver. Press Next to keep it."
+        },
+        "pack": {
+          "title": "Mark as packed",
+          "text": "Press Mark as packed once the bag is closed."
+        },
+        "out": {
+          "title": "Out for delivery",
+          "text": "Press Out for delivery when the driver leaves."
+        },
+        "delivered": {
+          "title": "Delivered",
+          "text": "Press Mark as delivered when it's handed over."
+        },
+        "progress": {
+          "title": "Where it is",
+          "text": "Every step with its time. Press Next."
+        }
+      }
+    },
+    "findOrder": {
+      "title": "Find orders and export them",
+      "summary": "Search every channel at once, narrow it to one, and export the list.",
+      "role": "Sales team · Manager",
+      "done": "The orders you narrowed down went out as orders-today.csv, ready for Excel.",
+      "steps": {
+        "search": {
+          "title": "Search",
+          "text": "Type an order number, customer or phone, for example Najd. Press Next."
+        },
+        "channel": {
+          "title": "Pick a channel",
+          "text": "Press Business to see business account orders only."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export to download the list."
+        }
+      }
+    },
+    "reprint": {
+      "title": "Reprint a receipt",
+      "summary": "Print another copy of a receipt, marked COPY. Every reprint is logged.",
+      "role": "Cashier",
+      "done": "The copy printed (or, after the second copy, went to the treasurer for approval). The reprint is in the receipt's log.",
+      "steps": {
+        "open": {
+          "title": "The receipt",
+          "text": "This counter sale's items and how it was paid. Press Next."
+        },
+        "reprint": {
+          "title": "Reprint receipt",
+          "text": "Press Reprint receipt."
+        },
+        "why": {
+          "title": "Why",
+          "text": "Pick Customer asked."
+        },
+        "print": {
+          "title": "Print",
+          "text": "Press the button at the bottom."
+        }
+      }
+    },
+    "newPlan": {
+      "title": "Create a subscription plan",
+      "summary": "A plan patients join from the app or the counter: price, how often, item discount and perks.",
+      "role": "Manager · Sales team",
+      "done": "The plan is open for sign-ups. Patients can join from the app or the counter, and it shows under Plans with 0 active.",
+      "steps": {
+        "open": {
+          "title": "New plan",
+          "text": "Press New plan."
+        },
+        "name": {
+          "title": "Name",
+          "text": "Give it a name patients understand, for example Vitamin club. Press Next."
+        },
+        "repeats": {
+          "title": "Repeats",
+          "text": "Every month or every year."
+        },
+        "price": {
+          "title": "Price",
+          "text": "Type the price, for example 49. Leave it empty for a free plan with discounts only."
+        },
+        "discount": {
+          "title": "Discount on items",
+          "text": "The percent off what they buy, up to 50. Press Next to keep 10."
+        },
+        "perks": {
+          "title": "Perks",
+          "text": "Free delivery and the SMS reminder 2 days before. Press Next."
+        },
+        "save": {
+          "title": "Create plan",
+          "text": "Press Create plan."
+        },
+        "listed": {
+          "title": "Under Plans",
+          "text": "The new plan has its own card. Press Next."
+        }
+      }
+    },
+    "refill": {
+      "title": "Renew a refill now",
+      "summary": "Send this month's refill today instead of waiting for the date.",
+      "role": "Sales team",
+      "done": "A refill order goes out tomorrow, one refill came off the prescription and the next refill date moved a month on.",
+      "steps": {
+        "next": {
+          "title": "The next refill",
+          "text": "What goes out and when. Press Next."
+        },
+        "refill": {
+          "title": "Refill now",
+          "text": "Press Refill now."
+        },
+        "check": {
+          "title": "Check it",
+          "text": "Items, what the patient pays and how it gets to them. Press Next."
+        },
+        "go": {
+          "title": "Refill",
+          "text": "Press the button at the bottom."
+        },
+        "moved": {
+          "title": "The next date moved",
+          "text": "The next refill is now a month later. Press Next."
+        }
+      }
+    },
+    "pause": {
+      "title": "Pause a subscription",
+      "summary": "Stop refills for a while; the patient keeps their discount and their place.",
+      "role": "Sales team",
+      "done": "Refills are paused. The patient keeps their discount, and refills restart by themselves on the date shown (or press Resume).",
+      "steps": {
+        "pause": {
+          "title": "Pause",
+          "text": "Press Pause."
+        },
+        "for": {
+          "title": "For how long",
+          "text": "Pick 1 month. You can also pause until you resume it."
+        },
+        "save": {
+          "title": "Pause it",
+          "text": "Press Pause at the bottom."
+        },
+        "paused": {
+          "title": "Paused",
+          "text": "The refill card says when it restarts. Press Next."
+        }
+      }
+    },
+    "paymentLink": {
+      "title": "Fix a failed renewal",
+      "summary": "When the card on file is declined, send the patient a payment link to update it.",
+      "role": "Sales team",
+      "done": "The payment link went to the patient by SMS. Once they pay, the renewal goes through and the order ships.",
+      "steps": {
+        "failed": {
+          "title": "The renewal failed",
+          "text": "The card on file was declined. Press Next."
+        },
+        "link": {
+          "title": "Send a payment link",
+          "text": "Press Send a payment link."
+        },
+        "plan": {
+          "title": "The plan",
+          "text": "What they pay each month and how. Press Next."
+        }
+      }
+    },
+    "addAccount": {
+      "title": "Add a business account",
+      "summary": "A company that buys on account: CR, VAT number, price list, credit limit and payment terms.",
+      "role": "Sales team",
+      "done": "The account is added and listed under Business accounts. You can now send it quotes and sell to it on credit.",
+      "steps": {
+        "open": {
+          "title": "Add account",
+          "text": "Press Add account."
+        },
+        "name": {
+          "title": "Company name",
+          "text": "Type the company's name, for example Riyadh Tech Co. Press Next."
+        },
+        "cr": {
+          "title": "Commercial registration",
+          "text": "10 digits, for example 1010123456."
+        },
+        "vat": {
+          "title": "VAT number",
+          "text": "15 digits starting and ending with 3, for example 300123456700003."
+        },
+        "limit": {
+          "title": "Credit limit",
+          "text": "How much they can owe, for example 50000. Press Next."
+        },
+        "pay": {
+          "title": "Pays in",
+          "text": "30, 60 or 90 days."
+        },
+        "save": {
+          "title": "Add it",
+          "text": "Press Add at the bottom."
+        },
+        "listed": {
+          "title": "In the list",
+          "text": "The new account starts with a zero balance. Press Next."
+        }
+      }
+    },
+    "statement": {
+      "title": "Send an account statement",
+      "summary": "Send a business account its statement of what it owes.",
+      "role": "Sales team · Accountant",
+      "done": "The statement went to the account's finance contact by email, with every open invoice and the balance.",
+      "steps": {
+        "credit": {
+          "title": "Credit",
+          "text": "What they owe against their limit, and their payment terms. Press Next."
+        },
+        "send": {
+          "title": "Send statement",
+          "text": "Press Send statement."
+        },
+        "quotes": {
+          "title": "Quotes and orders",
+          "text": "Their invoices and quotes, each with its status. Press Next."
+        }
+      }
+    },
+    "prices": {
+      "title": "Change a company's prices",
+      "summary": "Set what a business account pays for each item on its price list.",
+      "role": "Manager",
+      "done": "Their price list is saved. New quotes and orders for this account use the new prices; sent quotes keep theirs.",
+      "steps": {
+        "list": {
+          "title": "Their price list",
+          "text": "Each item's list price and their price. Press Next."
+        },
+        "edit": {
+          "title": "Edit",
+          "text": "Press Edit on Their price list."
+        },
+        "price": {
+          "title": "Their price",
+          "text": "Type the new price, for example 118. It can't be above the list price."
+        },
+        "save": {
+          "title": "Save prices",
+          "text": "Press Save prices."
+        },
+        "saved": {
+          "title": "Saved",
+          "text": "The new price shows in their list. Press Next."
+        }
+      }
+    },
+    "newOffer": {
+      "title": "Create an offer",
+      "summary": "A discount for the counter, online or both, by category and dates.",
+      "role": "Manager · Sales team",
+      "done": "The offer is saved and starts on its date at the counter and online. It never applies to prescription medicines or insurance-paid items.",
+      "steps": {
+        "open": {
+          "title": "New offer",
+          "text": "Press New offer."
+        },
+        "name": {
+          "title": "Name",
+          "text": "For example Winter vitamins. Press Next."
+        },
+        "type": {
+          "title": "Type",
+          "text": "Buy 2 and the 2nd at 50%, percent off, a coupon code or a bundle price."
+        },
+        "cat": {
+          "title": "Applies to",
+          "text": "Pick the category it covers."
+        },
+        "starts": {
+          "title": "Starts",
+          "text": "The first day, DD/MM/YYYY. Press Next to keep it."
+        },
+        "save": {
+          "title": "Save offer",
+          "text": "Press Save offer."
+        },
+        "listed": {
+          "title": "Offers and coupons",
+          "text": "The offer shows as Scheduled until its first day. Press Next."
+        }
+      }
+    },
+    "loyalty": {
+      "title": "Change how Noor points work",
+      "summary": "Set how many points customers earn per riyal, and what points are worth.",
+      "role": "Manager",
+      "done": "Noor points use the new rules from the next sale. Points are never earned on what insurance pays.",
+      "steps": {
+        "card": {
+          "title": "Noor points",
+          "text": "Members, points used this month and the tiers. Press Next."
+        },
+        "edit": {
+          "title": "Edit",
+          "text": "Press Edit on Noor points."
+        },
+        "earn": {
+          "title": "Points per SAR paid",
+          "text": "From 1 to 5, for example 2."
+        },
+        "burn": {
+          "title": "Points worth SAR 1",
+          "text": "How many points make one riyal off. Press Next to keep it."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save."
+        }
+      }
+    },
+    "cancelReceipt": {
+      "title": "Cancel a receipt entered by mistake",
+      "summary": "A sale rung up wrongly isn't returned but cancelled, with the treasurer's approval.",
+      "role": "Cashier",
+      "done": "The cancellation request went to Treasury › Requests. The receipt stays in the log marked cancelled, and its stock comes back once it's approved.",
+      "steps": {
+        "open": {
+          "title": "Open Return",
+          "text": "Press Return at the top."
+        },
+        "receipt": {
+          "title": "The receipt",
+          "text": "Scan or type the receipt number. Press Next to keep the one shown."
+        },
+        "ask": {
+          "title": "Entered by mistake?",
+          "text": "Press Entered by mistake? Ask to cancel the receipt."
+        },
+        "why": {
+          "title": "Reason",
+          "text": "Pick Wrong customer."
+        },
+        "details": {
+          "title": "Details",
+          "text": "Add a line if it helps the approver. Optional; press Next."
+        },
+        "send": {
+          "title": "Send request",
+          "text": "Press Send request."
+        }
+      }
+    },
+    "cancelOrder": {
+      "title": "Cancel an online order",
+      "summary": "Cancel an order that hasn't left yet and refund it to how it was paid.",
+      "role": "Sales team",
+      "done": "The order is cancelled and refunded to the card it was paid with. The customer got an SMS.",
+      "steps": {
+        "open": {
+          "title": "The order",
+          "text": "This order is ready for pick-up and hasn't been collected. Press Next."
+        },
+        "cancel": {
+          "title": "Cancel order",
+          "text": "Press Cancel order."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "Pick Asked by him."
+        },
+        "confirm": {
+          "title": "Cancel and refund",
+          "text": "Press Cancel and refund."
+        },
+        "cancelled": {
+          "title": "Cancelled",
+          "text": "The order now reads Cancelled, with the refund noted. Press Next."
+        }
+      }
+    },
+    "cancelQuote": {
+      "title": "Cancel a quote",
+      "summary": "Close a quote the company won't take, with a reason. It stays in the list.",
+      "role": "Sales team",
+      "done": "The quote is marked Cancelled and stays in Quotes and orders. The company isn't told unless you tell them.",
+      "steps": {
+        "menu": {
+          "title": "Quote actions",
+          "text": "Press ⋯ on the quote."
+        },
+        "cancel": {
+          "title": "Cancel quote",
+          "text": "Press Cancel quote."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "For example They chose another supplier. Press Next."
+        },
+        "submit": {
+          "title": "Cancel it",
+          "text": "Press Cancel quote at the bottom."
+        },
+        "listed": {
+          "title": "Still in the list",
+          "text": "The quote reads Cancelled. Press Next."
+        }
+      }
     }
   }
 }

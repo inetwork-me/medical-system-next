@@ -436,7 +436,7 @@ export function CancelQuoteDialog({ onOpenChange, account, quote }: Open & { acc
       description={t("sub", { name: b(quote.title), total: money(quote.total, { whole: true }) })}
       width="sm:max-w-140"
       primary={
-        <Button variant="destructive" onClick={go}>
+        <Button data-flow="sl-cq-submit" variant="destructive" onClick={go}>
           {t("submit")}
         </Button>
       }
@@ -447,7 +447,7 @@ export function CancelQuoteDialog({ onOpenChange, account, quote }: Open & { acc
       }
     >
       <Field label={t("reason")} required error={tried ? err : undefined}>
-        <Textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("reasonPh")} />
+        <Textarea data-flow="sl-cq-reason" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("reasonPh")} />
       </Field>
       <Note>{t("note", { name: b(account.short) })}</Note>
       {tried && err && <Note tone="destructive">{err}</Note>}
@@ -470,16 +470,16 @@ export function QuoteMenu({ account, quote, onOpen, onEdit, onCancel }: { accoun
       title={b(quote.title)}
       width="w-55"
       trigger={
-        <Button variant="outline" size="icon" className="size-8 shrink-0" aria-label={t("title")}>
+        <Button data-flow="sl-qmenu" variant="outline" size="icon" className="size-8 shrink-0" aria-label={t("title")}>
           <Icon name="more" size={18} />
         </Button>
       }
       groups={[
         [
-          { key: "open", icon: "document-text", label: t("open"), onSelect: onOpen },
-          !closed && account.status !== "inactive" && { key: "edit", icon: "edit-2", label: t("edit"), onSelect: onEdit },
-          account.status !== "inactive" && { key: "dup", icon: "copy", label: t("duplicate"), onSelect: duplicate },
-          !closed && { key: "cancel", icon: "close-circle", label: t("cancel"), destructive: true, onSelect: onCancel },
+          { key: "open", flow: "sl-qm-open", icon: "document-text", label: t("open"), onSelect: onOpen },
+          !closed && account.status !== "inactive" && { key: "edit", flow: "sl-qm-edit", icon: "edit-2", label: t("edit"), onSelect: onEdit },
+          account.status !== "inactive" && { key: "dup", flow: "sl-qm-dup", icon: "copy", label: t("duplicate"), onSelect: duplicate },
+          !closed && { key: "cancel", flow: "sl-qm-cancel", icon: "close-circle", label: t("cancel"), destructive: true, onSelect: onCancel },
         ],
       ]}
     />

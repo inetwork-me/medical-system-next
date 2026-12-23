@@ -93,14 +93,14 @@ export function AccountsTab() {
     <SalesFrame
       actions={
         salesCan("create") && (
-          <Button onClick={() => setAdding(true)}>
+          <Button data-flow="sl-add-account" onClick={() => setAdding(true)}>
             <Icon name="add" size={18} />
             {ta("addAccount")}
           </Button>
         )
       }
     >
-      <Card title={tt("accounts")} description={t("sub")}>
+      <Card flow="sl-accounts" title={tt("accounts")} description={t("sub")}>
         <StatGrid wide>
           <MiniStat label={t("accounts")} value={num(ACCOUNT_FIGURES.accounts + added)} />
           <MiniStat label={t("owed")} value={money(ACCOUNT_FIGURES.owed, { whole: true })} />
@@ -251,7 +251,7 @@ export function AccountPage() {
                   groups={[actions(a)]}
                 />
               )}
-              <Button variant="outline" onClick={statement}>
+              <Button data-flow="sl-statement" variant="outline" onClick={statement}>
                 <Icon name="document-download" size={18} />
                 {ta("sendStatement")}
               </Button>
@@ -268,11 +268,12 @@ export function AccountPage() {
             {inactive && <Note tone="warning">{tb("inactiveNote")}</Note>}
             {blocked && !inactive && <Note tone="destructive">{blocked === "overdue" ? t("blockedOverdue", { amount: money(a.balance, { whole: true }), n: a.lateDays }) : t("blockedLimit")}</Note>}
             <Card
+              flow="sl-prices"
               title={t("prices")}
               description={t("pricesSub", { list: b(a.priceList), n: a.underList })}
               action={
                 salesCan("edit") && (
-                  <Button variant="outline" size="sm" onClick={() => setDlg("prices")}>
+                  <Button data-flow="sl-prices-edit" variant="outline" size="sm" onClick={() => setDlg("prices")}>
                     {ta("edit")}
                   </Button>
                 )
@@ -360,11 +361,11 @@ export function AccountPage() {
             </div>
           </div>
           <div className="flex min-w-0 flex-col gap-4 xl:gap-6">
-            <Card title={t("credit")} description={t("creditSub", { n: a.payDays, by: b(a.payBy) })}>
+            <Card flow="sl-credit" title={t("credit")} description={t("creditSub", { n: a.payDays, by: b(a.payBy) })}>
               <span className="text-sm text-foreground">{t("used", { used: money(a.balance, { whole: true }), limit: num(a.creditLimit) })}</span>
               <Bar value={used} tone={state === "overdue" ? "destructive" : state === "near" ? "warning" : "primary"} label={t("credit")} />
               {state === "near" && <span className="text-xs text-warning">{t("nearLimit", { pct: Math.round(used * 100) })}</span>}
-              <Button variant="outline" onClick={statement}>
+              <Button data-flow="sl-statement" variant="outline" onClick={statement}>
                 <Icon name="document-download" size={18} />
                 {ta("sendStatement")}
               </Button>

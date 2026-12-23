@@ -58,7 +58,7 @@ function CheckRow({ checked, onChange, children }: { checked: boolean; onChange:
   )
 }
 
-function useActions({ onCancel, primary, label }: { onCancel: () => void; primary: () => void; label: string }) {
+function useActions({ onCancel, primary, label, flow }: { onCancel: () => void; primary: () => void; label: string; flow?: string }) {
   const t = useTranslations("sales.actions")
   return {
     secondary: (
@@ -66,7 +66,11 @@ function useActions({ onCancel, primary, label }: { onCancel: () => void; primar
         {t("cancel")}
       </Button>
     ),
-    primary: <Button onClick={primary}>{label}</Button>,
+    primary: (
+      <Button data-flow={flow} onClick={primary}>
+        {label}
+      </Button>
+    ),
   }
 }
 
@@ -142,7 +146,7 @@ export function DiscountDialog({ onOpenChange, toPay, items, customer }: Open & 
     }
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: send, label: route === "cashier" ? ta("applyDiscount") : ta("sendRequest") })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: send, label: route === "cashier" ? ta("applyDiscount") : ta("sendRequest"), flow: "sl-dc-send" })
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="receipt-discount" title={t("title")} description={t("sub", { name: customer ? b(customer.name) : t("walkIn") })} width={W} {...a}>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -151,6 +155,7 @@ export function DiscountDialog({ onOpenChange, toPay, items, customer }: Open & 
       </div>
       <Field label={t("discount")} required>
         {() => (
+          <div data-flow="sl-dc-kind">
           <Segmented
             value={kind}
             onValueChange={(v) => (setKind(v), v === "amount" && !amountText && setAmountText(String(round2(toPay * 0.1))))}
@@ -162,6 +167,7 @@ export function DiscountDialog({ onOpenChange, toPay, items, customer }: Open & 
               { value: "amount", label: t("amountOpt") },
             ]}
           />
+          </div>
         )}
       </Field>
       <Field label={t("amount")} error={tried ? errAmount : undefined}>
@@ -172,7 +178,7 @@ export function DiscountDialog({ onOpenChange, toPay, items, customer }: Open & 
         )}
       </Field>
       <Field label={t("reason")} required={route !== "cashier"} error={tried ? errReason : undefined}>
-        <Textarea rows={2} placeholder={t("reasonPh")} value={reason} onChange={(e) => setReason(e.target.value)} />
+        <Textarea data-flow="sl-dc-reason" rows={2} placeholder={t("reasonPh")} value={reason} onChange={(e) => setReason(e.target.value)} />
       </Field>
       {tried && (errAmount || errReason) ? <Note tone="destructive">{t("errFix")}</Note> : <Note>{note}</Note>}
     </ResponsiveDialog>
@@ -211,7 +217,7 @@ export function ReprintDialog({ onOpenChange, orderId, receipt, customer, how, p
     else toast.success(tt("copyAsked", { n: next }), { description: r.to === "treasurer" ? tt("copyAskedText", { id: r.id }) : tt("copyAskedManager", { id: r.id }) })
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: go, label: route === "cashier" ? ta("reprintGo") : ta("reprintAsk") })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: go, label: route === "cashier" ? ta("reprintGo") : ta("reprintAsk"), flow: "sl-rp-go" })
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="printer" title={t("title")} description={<bdi>{t("sub", { id: orderId, name: customer })}</bdi>} width={W} {...a}>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -219,7 +225,11 @@ export function ReprintDialog({ onOpenChange, orderId, receipt, customer, how, p
         <Shown label={t("printed")}>{t("printedValue", { n: printed, when: printedAt })}</Shown>
       </div>
       <Field label={t("why")} required error={tried ? errWhy : undefined}>
-        {() => <Segmented value={why ?? ("" as Why)} onValueChange={setWhy} aria-label={t("why")} className="w-full *:flex-1" options={WHY.map((w) => ({ value: w, label: t(w) }))} />}
+        {() => (
+          <div data-flow="sl-rp-why">
+            <Segmented value={why ?? ("" as Why)} onValueChange={setWhy} aria-label={t("why")} className="w-full *:flex-1" options={WHY.map((w) => ({ value: w, label: t(w) }))} />
+          </div>
+        )}
       </Field>
       <CheckRow checked={mark} onChange={setMark}>
         {t("copyMark")}
@@ -273,7 +283,7 @@ export function CancelReceiptDialog({
     toast.success(tt("cancelSent"), { description: r.to === "treasurer" ? tt("cancelSentText", { id: r.id }) : tt("cancelSentManager", { id: r.id }) })
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: send, label: ta("sendRequest") })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: send, label: ta("sendRequest"), flow: "sl-cr-send" })
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="receipt-minus" title={t("title")} description={<bdi>{t("sub", { id: receipt, amount: money(amount) })}</bdi>} width={W} {...a}>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -281,10 +291,14 @@ export function CancelReceiptDialog({
         <Shown label={t("cashier")}>{cashier}</Shown>
       </div>
       <Field label={t("reason")} required error={tried ? errReason : undefined}>
-        {() => <Segmented value={why ?? ("" as CancelWhy)} onValueChange={setWhy} aria-label={t("reason")} className="w-full *:flex-1" options={CANCEL_WHY.map((w) => ({ value: w, label: t(w) }))} />}
+        {() => (
+          <div data-flow="sl-cr-why">
+            <Segmented value={why ?? ("" as CancelWhy)} onValueChange={setWhy} aria-label={t("reason")} className="w-full *:flex-1" options={CANCEL_WHY.map((w) => ({ value: w, label: t(w) }))} />
+          </div>
+        )}
       </Field>
       <Field label={t("details")} labelEnd={<span className="text-xs text-muted-foreground">{t("optional")}</span>}>
-        <Textarea rows={2} value={details} onChange={(e) => setDetails(e.target.value)} />
+        <Textarea data-flow="sl-cr-details" rows={2} value={details} onChange={(e) => setDetails(e.target.value)} />
       </Field>
       {existing ? (
         <Note tone="warning">{t("already", { id: existing.id })}</Note>

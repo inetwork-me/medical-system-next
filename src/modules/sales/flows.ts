@@ -1,13 +1,42 @@
 import type { FlowDef } from "@/components/flows/logic"
 
 /*
- * Sales guided workflows (v17.0 rollout): the cashier at the counter, the pharmacist dispensing, and the sales team with
- * refill plans and business quotes, step by step. Copy: messages/<locale>/sales.json › flows.<key>. Targets are
- * `data-flow` hooks on the Sales screens and dialogs (`sl-…`), plus raw selectors scoped inside a hooked container
- * (the sale's last line, a mobile list's rows). See docs/flows.md.
+ * Sales guided workflows (v17.0 rollout, v17.1 every task): the cashier at the counter, the pharmacist dispensing, online
+ * orders packed and delivered, refill plans, business accounts and quotes, offers and points, step by step. Copy:
+ * messages/<locale>/sales.json › flows.<key>. Targets are `data-flow` hooks on the Sales screens and dialogs (`sl-…`), plus
+ * raw selectors scoped inside a hooked container (the sale's last line, a radio inside a hooked group, a mobile list's
+ * rows). Record pages open fixed demo records: order R-OLY-118420 (counter receipt), SO-2611-0406 (ready for pick-up),
+ * Fahad's and Huda's subscriptions, the Najd Logistics account. Destructive flows (cancel a receipt, an order, a quote)
+ * come last. See docs/flows.md.
  */
 
+const COUNTER = "/sales/counter"
+const ORDER = (id: string) => `/sales/orders/order?id=${id}`
+const SUB = (id: string) => `/sales/subscriptions/subscription?id=${id}`
+const NAJD = "/sales/accounts/account?id=najd"
+/** A radio inside a hooked radio group or segmented control. */
+const radio = (flow: string, value: string) => `[data-flow="${flow}"] [value="${value}"]`
+
 export const SALES_FLOWS: FlowDef[] = [
+  /* ---------------------------------------------------------------- Overview */
+  {
+    id: "sales.overview",
+    ns: "sales",
+    key: "overview",
+    module: "sales",
+    tab: "overview",
+    perm: "export",
+    minutes: 2,
+    steps: [
+      { key: "kpis", route: "/sales", target: "sl-kpis", advance: { on: "next" } },
+      { key: "channel", target: "sl-channel", advance: { on: "next" } },
+      { key: "perDay", target: "sl-perday", advance: { on: "next" } },
+      { key: "attention", target: "sl-attention", advance: { on: "next" } },
+      { key: "export", target: "sl-export", advance: { on: "click" } },
+    ],
+  },
+
+  /* ---------------------------------------------------------------- Counter */
   {
     id: "sales.sell",
     ns: "sales",
@@ -18,13 +47,123 @@ export const SALES_FLOWS: FlowDef[] = [
     minutes: 2,
     articles: ["sell-counter"],
     steps: [
-      { key: "search", route: "/sales/counter", target: "sl-search", advance: { on: "input" } },
+      { key: "search", route: COUNTER, target: "sl-search", advance: { on: "input" } },
       { key: "add", target: "sl-tile", advance: { on: "click" } },
       { key: "qty", target: '[data-flow="sl-lines"] > li:last-child [data-flow="sl-plus"]', advance: { on: "click" } },
       { key: "totals", target: "sl-totals", advance: { on: "next" } },
       { key: "pay", target: "sl-pay", advance: { on: "click" } },
-      { key: "method", target: '[data-flow="sl-pay-method"] [value="cash"]', advance: { on: "click" } },
+      { key: "method", target: radio("sl-pay-method", "cash"), advance: { on: "click" } },
       { key: "charge", target: "sl-charge", advance: { on: "gone" } },
+    ],
+  },
+  {
+    id: "sales.customerSale",
+    ns: "sales",
+    key: "customerSale",
+    module: "sales",
+    tab: "counter",
+    perm: "create",
+    minutes: 3,
+    articles: ["sell-counter"],
+    steps: [
+      { key: "customer", route: COUNTER, target: "sl-add-customer", advance: { on: "click" } },
+      { key: "find", target: "sl-cu-search", advance: { on: "input" } },
+      { key: "found", target: "sl-cu-found", advance: { on: "next" } },
+      { key: "use", target: "sl-cu-use", advance: { on: "gone" } },
+      { key: "search", target: "sl-search", advance: { on: "input" } },
+      { key: "add", target: "sl-tile", advance: { on: "click" } },
+      { key: "totals", target: "sl-totals", advance: { on: "next" } },
+      { key: "pay", target: "sl-pay", advance: { on: "click" } },
+      { key: "method", target: radio("sl-pay-method", "card"), advance: { on: "click" } },
+      { key: "charge", target: "sl-charge", advance: { on: "gone" } },
+    ],
+  },
+  {
+    id: "sales.discount",
+    ns: "sales",
+    key: "discount",
+    module: "sales",
+    tab: "counter",
+    perm: "create",
+    minutes: 2,
+    articles: ["sell-counter"],
+    steps: [
+      { key: "search", route: COUNTER, target: "sl-search", advance: { on: "input" } },
+      { key: "add", target: "sl-tile", advance: { on: "click" } },
+      { key: "discount", target: "sl-discount", advance: { on: "click" } },
+      { key: "kind", target: radio("sl-dc-kind", "15"), advance: { on: "click" } },
+      { key: "reason", target: "sl-dc-reason", advance: { on: "input" } },
+      { key: "send", target: "sl-dc-send", advance: { on: "gone" } },
+      { key: "held", target: "sl-held", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "sales.hold",
+    ns: "sales",
+    key: "hold",
+    module: "sales",
+    tab: "counter",
+    perm: "create",
+    minutes: 2,
+    articles: ["sell-counter"],
+    steps: [
+      { key: "search", route: COUNTER, target: "sl-search", advance: { on: "input" } },
+      { key: "add", target: "sl-tile", advance: { on: "click" } },
+      { key: "hold", target: "sl-hold", advance: { on: "click" } },
+      { key: "held", target: "sl-held", advance: { on: "click" } },
+      { key: "resume", target: "sl-held-item", advance: { on: "click" } },
+      { key: "back", target: "sl-lines", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "sales.return",
+    ns: "sales",
+    key: "return",
+    module: "sales",
+    tab: "counter",
+    perm: "create",
+    minutes: 2,
+    articles: ["sell-counter"],
+    steps: [
+      { key: "open", route: COUNTER, target: "sl-return", advance: { on: "click" } },
+      { key: "receipt", target: "sl-rt-receipt", advance: { on: "input" } },
+      { key: "to", target: radio("sl-rt-to", "cash"), advance: { on: "click" } },
+      { key: "refund", target: "sl-rt-refund", advance: { on: "gone" } },
+    ],
+  },
+
+  /* ---------------------------------------------------------------- Pharmacy */
+  {
+    id: "sales.register",
+    ns: "sales",
+    key: "register",
+    module: "sales",
+    tab: "pharmacy",
+    perm: "export",
+    minutes: 1,
+    articles: ["dispense-rx"],
+    steps: [
+      { key: "open", route: "/sales/pharmacy", target: "sl-register", advance: { on: "click" } },
+      { key: "list", target: "sl-rg-list", advance: { on: "next" } },
+      { key: "export", target: "sl-rg-export", advance: { on: "gone" } },
+    ],
+  },
+  {
+    id: "sales.swap",
+    ns: "sales",
+    key: "swap",
+    module: "sales",
+    tab: "pharmacy",
+    perm: "create",
+    minutes: 2,
+    articles: ["dispense-rx"],
+    steps: [
+      { key: "items", route: "/sales/pharmacy/dispense?rx=RX-2611-0844", target: "sl-dp-items", advance: { on: "next" } },
+      { key: "swap", target: "sl-dp-swap", advance: { on: "click" } },
+      { key: "compare", target: "sl-sw-rows", advance: { on: "next" } },
+      { key: "agreed", target: "sl-sw-agreed", advance: { on: "next" } },
+      { key: "confirm", target: "sl-sw-confirm", advance: { on: "gone" } },
+      { key: "swapped", target: "sl-dp-items", advance: { on: "next" } },
     ],
   },
   {
@@ -40,15 +179,67 @@ export const SALES_FLOWS: FlowDef[] = [
       { key: "open", route: "/sales/pharmacy", target: '[data-flow="sl-rx-open"], [data-flow="sl-rx-mlist"] a', advance: { on: "route", path: "/sales/pharmacy/dispense" } },
       { key: "checked", target: "sl-dp-checked", advance: { on: "next" } },
       { key: "items", target: "sl-dp-items", advance: { on: "next" } },
-      { key: "scan", target: "sl-dp-serials", advance: { on: "open", selector: '[data-flow="sl-dp-serials-done"]' }, optional: true, waitMs: 2000 },
+      { key: "scan", target: "sl-dp-scan", advance: { on: "open", selector: '[data-flow="sl-dp-serials-done"]' }, optional: true, waitMs: 2000 },
       { key: "copay", target: "sl-dp-copay", advance: { on: "next" } },
       { key: "dispense", target: "sl-dp-dispense", advance: { on: "click" } },
-      { key: "counselled", target: "sl-dd-counselled", advance: { on: "input" } },
+      { key: "counselled", target: "sl-dd-counselled", advance: { on: "next" } },
       { key: "refill", target: "sl-dd-refill", advance: { on: "next" } },
       { key: "confirm", target: "sl-dd-confirm", advance: { on: "gone" } },
       { key: "handed", target: "sl-dp-done", advance: { on: "next" } },
     ],
   },
+
+  /* ---------------------------------------------------------------- Orders */
+  {
+    id: "sales.packOrder",
+    ns: "sales",
+    key: "packOrder",
+    module: "sales",
+    tab: "orders",
+    perm: "create",
+    minutes: 3,
+    steps: [
+      { key: "online", route: "/sales/orders", target: radio("sl-or-filter", "online"), advance: { on: "click" } },
+      { key: "open", target: '[data-flow="sl-or-open"], [data-flow="sl-or-mlist"] a', advance: { on: "route", path: "/sales/orders/order" } },
+      { key: "pick", target: "sl-or-items", advance: { on: "next" } },
+      { key: "driver", target: "sl-or-driver", advance: { on: "input" } },
+      { key: "pack", target: "sl-or-pack", advance: { on: "click" } },
+      { key: "out", target: "sl-or-out", advance: { on: "click" } },
+      { key: "delivered", target: "sl-or-delivered", advance: { on: "click" } },
+      { key: "progress", target: "sl-or-progress", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "sales.findOrder",
+    ns: "sales",
+    key: "findOrder",
+    module: "sales",
+    tab: "orders",
+    perm: "export",
+    minutes: 1,
+    steps: [
+      { key: "search", route: "/sales/orders", target: "sl-or-search", advance: { on: "input" } },
+      { key: "channel", target: radio("sl-or-filter", "business"), advance: { on: "click" } },
+      { key: "export", target: "sl-or-export", advance: { on: "click" } },
+    ],
+  },
+  {
+    id: "sales.reprint",
+    ns: "sales",
+    key: "reprint",
+    module: "sales",
+    tab: "orders",
+    perm: "create",
+    minutes: 1,
+    steps: [
+      { key: "open", route: ORDER("R-OLY-118420"), target: "sl-or-items", advance: { on: "next" } },
+      { key: "reprint", target: "sl-or-reprint", advance: { on: "click" } },
+      { key: "why", target: radio("sl-rp-why", "customer"), advance: { on: "click" } },
+      { key: "print", target: "sl-rp-go", advance: { on: "gone" } },
+    ],
+  },
+
+  /* ---------------------------------------------------------------- Subscriptions */
   {
     id: "sales.refillPlan",
     ns: "sales",
@@ -72,6 +263,94 @@ export const SALES_FLOWS: FlowDef[] = [
     ],
   },
   {
+    id: "sales.newPlan",
+    ns: "sales",
+    key: "newPlan",
+    module: "sales",
+    tab: "subscriptions",
+    perm: "create",
+    minutes: 2,
+    articles: ["refill-plan"],
+    steps: [
+      { key: "open", route: "/sales/subscriptions", target: "sl-new-plan", advance: { on: "click" } },
+      { key: "name", target: "sl-pl-name", advance: { on: "input" } },
+      { key: "repeats", target: "sl-pl-repeats", advance: { on: "input" } },
+      { key: "price", target: "sl-pl-price", advance: { on: "input" } },
+      { key: "discount", target: "sl-pl-discount", advance: { on: "input" } },
+      { key: "perks", target: "sl-pl-perks", advance: { on: "next" } },
+      { key: "save", target: "sl-pl-save", advance: { on: "gone" } },
+      { key: "listed", target: "sl-plans", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "sales.refill",
+    ns: "sales",
+    key: "refill",
+    module: "sales",
+    tab: "subscriptions",
+    perm: "create",
+    minutes: 2,
+    articles: ["refill-plan"],
+    steps: [
+      { key: "next", route: SUB("sub-fahad"), target: "sl-sub-next", advance: { on: "next" } },
+      { key: "refill", target: "sl-sub-refill", advance: { on: "click" } },
+      { key: "check", target: "sl-rf-rows", advance: { on: "next" } },
+      { key: "go", target: "sl-rf-go", advance: { on: "gone" } },
+      { key: "moved", target: "sl-sub-next", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "sales.pause",
+    ns: "sales",
+    key: "pause",
+    module: "sales",
+    tab: "subscriptions",
+    perm: "create",
+    minutes: 1,
+    articles: ["refill-plan"],
+    steps: [
+      { key: "pause", route: SUB("sub-fahad"), target: "sl-sub-pause", advance: { on: "click" } },
+      { key: "for", target: radio("sl-pz-for", "1"), advance: { on: "click" } },
+      { key: "save", target: "sl-pz-save", advance: { on: "gone" } },
+      { key: "paused", target: "sl-sub-next", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "sales.paymentLink",
+    ns: "sales",
+    key: "paymentLink",
+    module: "sales",
+    tab: "subscriptions",
+    perm: "create",
+    minutes: 1,
+    steps: [
+      { key: "failed", route: SUB("sub-huda"), target: "sl-sub-failed", advance: { on: "next" } },
+      { key: "link", target: "sl-sub-link", advance: { on: "click" } },
+      { key: "plan", target: "sl-sub-plan", advance: { on: "next" } },
+    ],
+  },
+
+  /* ---------------------------------------------------------------- Business accounts */
+  {
+    id: "sales.addAccount",
+    ns: "sales",
+    key: "addAccount",
+    module: "sales",
+    tab: "accounts",
+    perm: "create",
+    minutes: 2,
+    steps: [
+      { key: "open", route: "/sales/accounts", target: "sl-add-account", advance: { on: "click" } },
+      { key: "name", target: "sl-ac-name", advance: { on: "input" } },
+      { key: "cr", target: "sl-ac-cr", advance: { on: "input", match: "^\\d{10}$" } },
+      { key: "vat", target: "sl-ac-vat", advance: { on: "input", match: "^3\\d{13}3$" } },
+      { key: "limit", target: "sl-ac-limit", advance: { on: "input" } },
+      { key: "pay", target: "sl-ac-pay", advance: { on: "input" } },
+      { key: "save", target: "sl-ac-save", advance: { on: "gone" } },
+      { key: "listed", target: "sl-accounts", advance: { on: "next" } },
+    ],
+  },
+  {
     id: "sales.quote",
     ns: "sales",
     key: "quote",
@@ -91,6 +370,124 @@ export const SALES_FLOWS: FlowDef[] = [
       { key: "summary", target: "sl-q-summary", advance: { on: "next" } },
       { key: "send", target: "sl-q-send", advance: { on: "gone" } },
       { key: "sent", target: "sl-quotes", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "sales.statement",
+    ns: "sales",
+    key: "statement",
+    module: "sales",
+    tab: "accounts",
+    perm: "view",
+    minutes: 1,
+    steps: [
+      { key: "credit", route: NAJD, target: "sl-credit", advance: { on: "next" } },
+      { key: "send", target: "sl-statement", advance: { on: "click" } },
+      { key: "quotes", target: "sl-quotes", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "sales.prices",
+    ns: "sales",
+    key: "prices",
+    module: "sales",
+    tab: "accounts",
+    perm: "edit",
+    minutes: 2,
+    steps: [
+      { key: "list", route: NAJD, target: "sl-prices", advance: { on: "next" } },
+      { key: "edit", target: "sl-prices-edit", advance: { on: "click" } },
+      { key: "price", target: "sl-pr-price", advance: { on: "input" } },
+      { key: "save", target: "sl-pr-save", advance: { on: "gone" } },
+      { key: "saved", target: "sl-prices", advance: { on: "next" } },
+    ],
+  },
+
+  /* ---------------------------------------------------------------- Offers and loyalty */
+  {
+    id: "sales.newOffer",
+    ns: "sales",
+    key: "newOffer",
+    module: "sales",
+    tab: "offers",
+    perm: "create",
+    minutes: 2,
+    steps: [
+      { key: "open", route: "/sales/offers", target: "sl-new-offer", advance: { on: "click" } },
+      { key: "name", target: "sl-of-name", advance: { on: "input" } },
+      { key: "type", target: "sl-of-type", advance: { on: "input" } },
+      { key: "cat", target: "sl-of-cat", advance: { on: "input" } },
+      { key: "starts", target: "sl-of-starts", advance: { on: "input", match: "^\\d{2}/\\d{2}/\\d{4}$" } },
+      { key: "save", target: "sl-of-save", advance: { on: "gone" } },
+      { key: "listed", target: "sl-offers", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "sales.loyalty",
+    ns: "sales",
+    key: "loyalty",
+    module: "sales",
+    tab: "offers",
+    perm: "edit",
+    minutes: 1,
+    steps: [
+      { key: "card", route: "/sales/offers", target: "sl-loyalty", advance: { on: "next" } },
+      { key: "edit", target: "sl-loyalty-edit", advance: { on: "click" } },
+      { key: "earn", target: "sl-ly-earn", advance: { on: "input", match: "^[1-5]$" } },
+      { key: "burn", target: "sl-ly-burn", advance: { on: "input" } },
+      { key: "save", target: "sl-ly-save", advance: { on: "gone" } },
+    ],
+  },
+
+  /* ---------------------------------------------------------------- Destructive: last */
+  {
+    id: "sales.cancelReceipt",
+    ns: "sales",
+    key: "cancelReceipt",
+    module: "sales",
+    tab: "counter",
+    perm: "create",
+    minutes: 2,
+    articles: ["sell-counter"],
+    steps: [
+      { key: "open", route: COUNTER, target: "sl-return", advance: { on: "click" } },
+      { key: "receipt", target: "sl-rt-receipt", advance: { on: "input" } },
+      { key: "ask", target: "sl-rt-askcancel", advance: { on: "click" } },
+      { key: "why", target: radio("sl-cr-why", "wrongCustomer"), advance: { on: "click" } },
+      { key: "details", target: "sl-cr-details", advance: { on: "input" }, optional: true },
+      { key: "send", target: "sl-cr-send", advance: { on: "gone" } },
+    ],
+  },
+  {
+    id: "sales.cancelOrder",
+    ns: "sales",
+    key: "cancelOrder",
+    module: "sales",
+    tab: "orders",
+    perm: "create",
+    minutes: 1,
+    steps: [
+      { key: "open", route: ORDER("SO-2611-0406"), target: "sl-or-items", advance: { on: "next" } },
+      { key: "cancel", target: "sl-or-cancel", advance: { on: "click" } },
+      { key: "reason", target: radio("sl-co-reason", "asked"), advance: { on: "click" } },
+      { key: "confirm", target: "sl-co-confirm", advance: { on: "gone" } },
+      { key: "cancelled", target: "sl-or-progress", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "sales.cancelQuote",
+    ns: "sales",
+    key: "cancelQuote",
+    module: "sales",
+    tab: "accounts",
+    perm: "create",
+    minutes: 1,
+    steps: [
+      { key: "menu", route: NAJD, target: "sl-qmenu", advance: { on: "click" } },
+      { key: "cancel", target: "sl-qm-cancel", advance: { on: "click" } },
+      { key: "reason", target: "sl-cq-reason", advance: { on: "input" } },
+      { key: "submit", target: "sl-cq-submit", advance: { on: "gone" } },
+      { key: "listed", target: "sl-quotes", advance: { on: "next" } },
     ],
   },
 ]

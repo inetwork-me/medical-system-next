@@ -35,7 +35,7 @@ function Kpis() {
   const failed = withDelta(SUBSCRIBERS.failed, useSubscriptions().filter((x) => x.status === "paymentFailed").length, SEED_FAILED)
   const lastWed = ar ? "الأربعاء اللي فات" : "Wed"
   return (
-    <div className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
+    <div data-flow="sl-kpis" className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
       <StatCard
         icon="receipt-2"
         tile="accent"
@@ -60,7 +60,7 @@ function ByChannel() {
   const total = OVERVIEW.month.total
   const sub = (id: string, n: number) => t(`${id}Sub` as "counterSub", { n: num(n) })
   return (
-    <Card title={t("title")} description={t("sub")} className="h-full">
+    <Card flow="sl-channel" title={t("title")} description={t("sub")} className="h-full">
       <div className="flex flex-col gap-3">
         <span className="text-2xl font-semibold tabular-nums text-foreground">
           <bdi>{money(total, { whole: true })}</bdi>
@@ -96,7 +96,7 @@ function PerDay() {
   const today = useToday().total / 1000
   const days = [...OVERVIEW.perDay, today].map((v, i) => ({ iso: addDays(SALES_TODAY, i - 13), v }))
   return (
-    <Card title={t("title")} description={t("sub")} className="h-full">
+    <Card flow="sl-perday" title={t("title")} description={t("sub")} className="h-full">
       {/* Grid: Y axis | plot on row 1, day labels under the plot on row 2, so the axis is always as tall as the plot.
           The Y labels sit on their own grid lines (the ticks aren't evenly spaced); the hidden "30" sets the column width. */}
       <div className="grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[11rem_auto] gap-x-2 gap-y-2 xl:min-h-[204px] xl:flex-1 xl:grid-rows-[minmax(180px,1fr)_auto]" dir="ltr">
@@ -183,7 +183,7 @@ function NeedsAttention() {
       action: link("/stock/products", ta("stock")),
     })
   return (
-    <Card title={t("title")} className="h-full">
+    <Card flow="sl-attention" title={t("title")} className="h-full">
       {items.length ? (
         <ul className="flex flex-col">
           {items.map((it) => (
@@ -255,7 +255,7 @@ export function OverviewTab() {
       actions={
         <>
           {salesCan("export") && (
-            <Button variant="outline" className="min-w-0 max-md:gap-1.5 max-md:px-2.5!" onClick={exported}>
+            <Button data-flow="sl-export" variant="outline" className="min-w-0 max-md:gap-1.5 max-md:px-2.5!" onClick={exported}>
               <Icon name="export" size={18} />
               {ta("export")}
             </Button>

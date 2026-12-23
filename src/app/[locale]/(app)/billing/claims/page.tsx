@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { ClaimsTab } from "@/modules/billing/tabs"
+import { ClaimsRoute } from "@/modules/billing/claims-route"
 import { TabGuard, billingTitle } from "../tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -15,7 +15,7 @@ export default async function BillingClaimsPage({ params }: { params: Promise<{ 
   return (
     <TabGuard tab="claims">
       <Suspense>
-        <ClaimsTab />
+        <ClaimsRoute />
       </Suspense>
     </TabGuard>
   )

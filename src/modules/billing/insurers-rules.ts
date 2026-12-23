@@ -7,12 +7,13 @@ export function sortInsurers(rows: ApiInsurerCard[], locale: string): ApiInsurer
 }
 
 /**
- * The Billing tabs a session on the API may open: the money tabs need the invoice permission, Insurers its own (finance, admin and director),
+ * The Billing tabs a session on the API may open: Overview and Invoices need the invoice permission, Claims and Insurers their own,
  * Contracts Billing access.
  */
 export function billingTabs(holds: (permission: string) => boolean, billingView: boolean): string[] {
   const tabs: string[] = []
-  if (holds("billing.invoices.view")) tabs.push("overview", "invoices", "claims")
+  if (holds("billing.invoices.view")) tabs.push("overview", "invoices")
+  if (holds("billing.claims.view")) tabs.push("claims")
   if (holds("billing.insurers.view")) tabs.push("insurers")
   if (billingView) tabs.push("contracts")
   return tabs

@@ -314,7 +314,16 @@
     "emptyText": "Try another name or claim no., or clear the filter.",
     "clear": "Clear search and filter",
     "preauthToast": "Pre-authorization requested",
-    "preauthToastText": "{insurer} usually answers within 1 hour"
+    "preauthToastText": "{insurer} usually answers within 1 hour",
+    "live": {
+      "errorTitle": "Could not load the claims",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "summaryFailed": "Could not load the figures. Check your connection and try again.",
+      "moreFailed": "Could not load more claims.",
+      "showing": "Showing {shown} of {total} claims",
+      "showMore": "Show more"
+    }
   },
   "submit": {
     "title": "Send {n, plural, one {# claim} other {# claims}} to NPHIES",
@@ -1581,6 +1590,7 @@
     },
     "live": {
       "tooBig": "Too many invoices to export",
+      "tooBigClaims": "Too many claims to export",
       "tooBigText": "Narrow the period or the filter and try again.",
       "csvOnly": "CSV only for now"
     }

@@ -40,7 +40,7 @@ function Kpis() {
   const outAt = outP && BRANCHES.find((br) => branchStock(batches, outP.id, br) === 0)
   const partly = pos.filter((p) => p.status === "partlyReceived").length
   return (
-    <div className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
+    <div data-flow="st-kpis" className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
       <StatCard icon="box" tile="accent" label={t("value")} value={millions(f.totalValue)} delta={ts("branches", { n: BRANCHES.length })} deltaTone="info" caption={t("atCost")} />
       <StatCard
         icon="danger"
@@ -95,7 +95,7 @@ function NeedsAttention({ onTransfer, onPo }: { onTransfer: (i: TransferInit) =>
       title: t("out", { product: b(p.plural ?? p.short), branch: branch(out) }),
       sub: t("outSub", { n: have, from: branch(from), qty }),
       action: stockCan("create") && isTabEnabled("stock", "transfers") && (
-        <Button variant="outline" size="sm" onClick={() => onTransfer({ productId: p.id, from, to: out, qty })}>
+        <Button variant="outline" size="sm" data-flow="st-att-transfer" onClick={() => onTransfer({ productId: p.id, from, to: out, qty })}>
           {ta("transfer")}
         </Button>
       ),
@@ -110,7 +110,7 @@ function NeedsAttention({ onTransfer, onPo }: { onTransfer: (i: TransferInit) =>
       title: t("expiring", { n: num(f.in90) }),
       sub: t("expiringSub", { value: money(f.in90Value, { whole: true }) }),
       action: isTabEnabled("stock", "batches") && (
-        <Button variant="outline" size="sm" asChild>
+        <Button variant="outline" size="sm" asChild data-flow="st-att-expiring">
           <Link href="/stock/batches">{ta("view")}</Link>
         </Button>
       ),
@@ -123,7 +123,7 @@ function NeedsAttention({ onTransfer, onPo }: { onTransfer: (i: TransferInit) =>
       title: t("reorder", { n: num(f.low) }),
       sub: draft ? t("reorderSub", { supplier: (suppliers.find((s) => s.id === draft.supplierId)?.name ?? supplierName(draft.supplierId)).split(" ").slice(0, 2).join(" ") }) : "",
       action: stockCan("create") && isTabEnabled("stock", "purchasing") && (
-        <Button variant="outline" size="sm" onClick={() => onPo(draft ? { supplierId: draft.supplierId, branch: draft.branch, draftId: draft.id } : {})}>
+        <Button variant="outline" size="sm" data-flow="st-att-review" onClick={() => onPo(draft ? { supplierId: draft.supplierId, branch: draft.branch, draftId: draft.id } : {})}>
           {ta("review")}
         </Button>
       ),
@@ -146,7 +146,7 @@ function NeedsAttention({ onTransfer, onPo }: { onTransfer: (i: TransferInit) =>
   }
 
   return (
-    <Card title={t("title")} className="h-full">
+    <Card flow="st-attention" title={t("title")} className="h-full">
       {items.length ? (
         <ul className="flex flex-col">
           {items.map((it) => (
@@ -177,7 +177,7 @@ function StockValue() {
   const f = stockFigures(useProducts(), useBatches())
   const total = Math.max(f.totalValue, 1)
   return (
-    <Card title={t("title")} description={t("sub")} className="h-full">
+    <Card flow="st-value" title={t("title")} description={t("sub")} className="h-full">
       <div className="flex flex-col gap-1">
         <span className="text-2xl font-semibold tabular-nums text-foreground">
           <bdi>{money(f.totalValue, { whole: true })}</bdi>
@@ -212,7 +212,7 @@ export function PoList() {
   const sentId = pos.find((p) => p.status === "sent")?.id
   const items = (p: (typeof pos)[number]) => ts("pos.itemsAt", { items: p.itemsLabel ? b(p.itemsLabel) : ts("items", { n: p.lines.length }), branch: branch(p.branch) })
   return (
-    <Card title={t("title")} description={t("sub")}>
+    <Card flow="st-pos" title={t("title")} description={t("sub")}>
       <Table head={[t("col.order"), t("col.items"), t("col.total"), t("col.status"), <span key="a" className="sr-only">{ta("open")}</span>]} cols={[undefined, "w-[22%]", "w-[14%]", "w-[18%]", "w-[96px]"]}>
         {pos.map((p) => (
           <tr key={p.id}>
@@ -270,7 +270,7 @@ export function OverviewTab() {
         stockCan("create") && (
           <>
             {isTabEnabled("stock", "counts") && (
-              <Button variant="outline" className="min-w-0 max-md:gap-1.5 max-md:px-2.5!" onClick={() => setCounting(true)}>
+              <Button variant="outline" className="min-w-0 max-md:gap-1.5 max-md:px-2.5!" onClick={() => setCounting(true)} data-flow="st-start-count">
                 <Icon name="clipboard-tick" size={18} />
                 {ta("startCount")}
               </Button>

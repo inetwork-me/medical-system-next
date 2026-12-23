@@ -42,7 +42,7 @@ export function StockFrame({ actions, children }: { actions?: React.ReactNode; c
 }
 
 /** Mobile app bar of an inner page: back · title · ⋯ (the page's actions as a sheet). Replaces the app bar below md. */
-export function MobilePageBar({ back, title, menuTitle, items }: { back: string; title: React.ReactNode; menuTitle?: React.ReactNode; items?: ActionItem[] }) {
+export function MobilePageBar({ back, title, menuTitle, items, flow }: { back: string; title: React.ReactNode; menuTitle?: React.ReactNode; items?: ActionItem[]; /** Guided-workflow hook (`data-flow`) on the ⋯ trigger. */ flow?: string }) {
   const t = useTranslations("stock.actions")
   const th = useTranslations("shell.header")
   return (
@@ -57,7 +57,7 @@ export function MobilePageBar({ back, title, menuTitle, items }: { back: string;
         <ActionMenu
           title={menuTitle ?? title}
           trigger={
-            <Button variant="ghost" size="icon" aria-label={t("more")}>
+            <Button variant="ghost" size="icon" aria-label={t("more")} data-flow={flow}>
               <Icon name="more" size={20} />
             </Button>
           }

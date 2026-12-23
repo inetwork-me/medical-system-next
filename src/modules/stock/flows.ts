@@ -1,11 +1,144 @@
 import type { FlowDef } from "@/components/flows/logic"
 
 /*
- * Stock guided workflows (v17.0 rollout): the storekeeper's jobs, step by step. Copy: messages/<locale>/stock.json ›
- * flows.<key>. Targets are `data-flow` hooks on the Stock screens and dialogs (`st-…`) and the module tab hooks. See
- * docs/flows.md.
+ * Stock guided workflows (v17.0 rollout, every task since v17.1): the storekeeper's jobs, step by step, listed in the
+ * order one session can run them (destructive ones last). Copy: messages/<locale>/stock.json › flows.<key>. Targets are
+ * `data-flow` hooks on the Stock screens and dialogs (`st-…`) and the module tab hooks. See docs/flows.md.
  */
+/** The demo product every product-page flow opens (Amlodipine 5 mg: batches at all three branches, an SFDA maximum price). */
+const PRODUCT = "/stock/products/product?id=amlodipine-5"
+/** The delivery waiting to be confirmed, with a short line (12 pen needles to come later). */
+const SHORT_PO = "/stock/purchasing/order?id=PO-2611-021"
+/** The transfer Malaz asked for and hasn't sent yet. */
+const REQUESTED = '[data-transfer="TR-2611-029"]'
+
 export const STOCK_FLOWS: FlowDef[] = [
+  {
+    id: "stock.overview",
+    ns: "stock",
+    key: "overview",
+    module: "stock",
+    tab: "overview",
+    minutes: 1,
+    steps: [
+      { key: "kpis", route: "/stock", target: "st-kpis", advance: { on: "next" } },
+      { key: "attention", target: "st-attention", advance: { on: "next" } },
+      { key: "value", target: "st-value", advance: { on: "next" } },
+      { key: "pos", target: "st-pos", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "stock.findProduct",
+    ns: "stock",
+    key: "findProduct",
+    module: "stock",
+    tab: "products",
+    minutes: 2,
+    steps: [
+      { key: "filter", route: "/stock/products", target: '[data-flow="st-p-filter"] [value="medicines"]', advance: { on: "click" } },
+      { key: "search", target: "st-p-search", advance: { on: "input" } },
+      { key: "open", target: "st-p-open", advance: { on: "route", path: "/stock/products/product" } },
+      { key: "header", target: "st-pp-header", advance: { on: "next" } },
+      { key: "batches", target: "st-pp-batches", advance: { on: "next" } },
+      { key: "prices", target: "st-pp-prices", advance: { on: "next" } },
+      { key: "reorder", target: "st-pp-reorder", advance: { on: "next" } },
+      { key: "sold", target: "st-pp-sold", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "stock.addProduct",
+    ns: "stock",
+    key: "addProduct",
+    module: "stock",
+    tab: "products",
+    perm: "create",
+    minutes: 2,
+    steps: [
+      { key: "add", route: "/stock/products", target: "st-add-product", advance: { on: "click" } },
+      { key: "gtin", target: "st-ap-gtin", advance: { on: "input", match: "^(\\d{8}|\\d{12,14})$" } },
+      { key: "name", target: "st-ap-name", advance: { on: "next" } },
+      { key: "category", target: "st-ap-category", advance: { on: "next" } },
+      { key: "price", target: "st-ap-price", advance: { on: "input", match: "^\\d+(\\.\\d{1,2})?$" } },
+      { key: "flags", target: "st-ap-flags", advance: { on: "next" } },
+      { key: "save", target: "st-ap-add", advance: { on: "gone" } },
+      { key: "result", target: "st-p-list", advance: { on: "next" } },
+    ],
+  },
+  /* ---------------------------------------------------- product page (v17.1): every flow opens the demo product */
+  {
+    id: "stock.adjust",
+    ns: "stock",
+    key: "adjust",
+    module: "stock",
+    tab: "products",
+    perm: "edit",
+    minutes: 2,
+    steps: [
+      { key: "stock", route: PRODUCT, target: "st-pp-batches", advance: { on: "next" } },
+      // Phones keep Adjust stock in the ⋯ menu of the top bar; wide screens show the button, so this step passes at once there.
+      { key: "more", target: "st-pp-more", advance: { on: "open", selector: '[data-flow="st-adjust"]' }, optional: true },
+      { key: "open", target: "st-adjust", advance: { on: "click" } },
+      { key: "system", target: "st-adj-system", advance: { on: "next" } },
+      { key: "reason", target: "st-adj-reason", advance: { on: "next" } },
+      { key: "change", target: "st-adj-change", advance: { on: "input", match: "^[-−+]?\\d+$" } },
+      { key: "note", target: "st-adj-note", advance: { on: "input" }, optional: true },
+      { key: "save", target: "st-adj-save", advance: { on: "gone" } },
+      { key: "result", target: "st-pp-batches", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "stock.prices",
+    ns: "stock",
+    key: "prices",
+    module: "stock",
+    tab: "products",
+    perm: "edit",
+    minutes: 2,
+    steps: [
+      { key: "edit", route: PRODUCT, target: "st-prices-edit", advance: { on: "click" } },
+      { key: "counter", target: "st-pr-counter", advance: { on: "input", match: "^\\d+(\\.\\d{1,2})?$" } },
+      { key: "online", target: "st-pr-online", advance: { on: "next" } },
+      { key: "cost", target: "st-pr-cost", advance: { on: "next" } },
+      { key: "save", target: "st-pr-save", advance: { on: "gone" } },
+      { key: "result", target: "st-pp-prices", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "stock.reorderRules",
+    ns: "stock",
+    key: "reorderRules",
+    module: "stock",
+    tab: "products",
+    perm: "edit",
+    minutes: 2,
+    steps: [
+      { key: "edit", route: PRODUCT, target: "st-reorder-edit", advance: { on: "click" } },
+      { key: "point", target: "st-ro-point-olaya", advance: { on: "input", match: "^\\d+$" } },
+      { key: "qty", target: "st-ro-qty-olaya", advance: { on: "input", match: "^\\d+$" } },
+      { key: "save", target: "st-ro-save", advance: { on: "gone" } },
+      { key: "result", target: "st-pp-reorder", advance: { on: "next" } },
+    ],
+  },
+  /* ---------------------------------------------------- purchasing */
+  {
+    id: "stock.reorderLow",
+    ns: "stock",
+    key: "reorderLow",
+    module: "stock",
+    tab: "purchasing",
+    perm: "create",
+    minutes: 2,
+    articles: ["receive-delivery"],
+    steps: [
+      { key: "review", route: "/stock", target: "st-att-review", advance: { on: "click" } },
+      { key: "supplier", target: "st-po-supplier", advance: { on: "next" } },
+      { key: "branch", target: "st-po-branch", advance: { on: "next" } },
+      { key: "summary", target: "st-po-summary", advance: { on: "next" } },
+      { key: "approval", target: "st-po-approval", advance: { on: "next" }, optional: true, waitMs: 2000 },
+      { key: "send", target: "st-po-send", advance: { on: "gone" } },
+      { key: "result", target: "st-pos", advance: { on: "next" } },
+    ],
+  },
   {
     id: "stock.order",
     ns: "stock",
@@ -31,6 +164,28 @@ export const STOCK_FLOWS: FlowDef[] = [
     ],
   },
   {
+    id: "stock.shortDelivery",
+    ns: "stock",
+    key: "shortDelivery",
+    module: "stock",
+    tab: "purchasing",
+    perm: "create",
+    minutes: 3,
+    articles: ["receive-delivery"],
+    steps: [
+      { key: "lines", route: SHORT_PO, target: "st-po-lines", advance: { on: "next" } },
+      { key: "delivery", target: "st-po-delivery", advance: { on: "next" } },
+      { key: "bill", target: "st-po-bill", advance: { on: "next" } },
+      { key: "problem", target: "st-po-problem", advance: { on: "next" } },
+      { key: "confirm", target: "st-po-confirm", advance: { on: "click" } },
+      { key: "check", target: "st-receipt-summary", advance: { on: "next" } },
+      { key: "keep", target: "st-receipt-keep", advance: { on: "next" } },
+      { key: "confirmReceipt", target: "st-receipt-confirm", advance: { on: "gone" } },
+      { key: "result", target: "st-po-delivery", advance: { on: "next" } },
+    ],
+  },
+  /* ---------------------------------------------------- transfers */
+  {
     id: "stock.transfer",
     ns: "stock",
     key: "transfer",
@@ -54,6 +209,75 @@ export const STOCK_FLOWS: FlowDef[] = [
     ],
   },
   {
+    id: "stock.sendRequested",
+    ns: "stock",
+    key: "sendRequested",
+    module: "stock",
+    tab: "transfers",
+    perm: "create",
+    minutes: 1,
+    articles: ["move-stock"],
+    steps: [
+      { key: "row", route: "/stock/transfers", target: REQUESTED, advance: { on: "next" } },
+      { key: "send", target: "st-tr-send-req", advance: { on: "click" } },
+      { key: "result", target: REQUESTED, advance: { on: "next" } },
+    ],
+  },
+  /* ---------------------------------------------------- batches and expiry */
+  {
+    id: "stock.expiry",
+    ns: "stock",
+    key: "expiry",
+    module: "stock",
+    tab: "batches",
+    perm: "export",
+    minutes: 1,
+    steps: [
+      { key: "tiles", route: "/stock/batches", target: "st-b-tiles", advance: { on: "next" } },
+      { key: "list", target: "st-b-card", advance: { on: "next" } },
+      { key: "export", target: "st-b-export", advance: { on: "click" } },
+    ],
+  },
+  {
+    id: "stock.moveExpiring",
+    ns: "stock",
+    key: "moveExpiring",
+    module: "stock",
+    tab: "batches",
+    perm: "create",
+    minutes: 2,
+    articles: ["move-stock"],
+    steps: [
+      { key: "move", route: "/stock/batches", target: "st-b-move", advance: { on: "click" } },
+      { key: "to", target: "st-tr-to", advance: { on: "next" } },
+      { key: "qty", target: "st-tr-qty", advance: { on: "input", match: "^\\d+$" } },
+      { key: "batch", target: "st-tr-batch", advance: { on: "next" } },
+      { key: "send", target: "st-tr-send", advance: { on: "gone" } },
+      { key: "result", target: "st-b-card", advance: { on: "next" } },
+    ],
+  },
+  /* ---------------------------------------------------- suppliers */
+  {
+    id: "stock.addSupplier",
+    ns: "stock",
+    key: "addSupplier",
+    module: "stock",
+    tab: "suppliers",
+    perm: "create",
+    minutes: 2,
+    steps: [
+      { key: "add", route: "/stock/suppliers", target: "st-add-supplier", advance: { on: "click" } },
+      { key: "name", target: "st-su-name", advance: { on: "input" } },
+      { key: "cr", target: "st-su-cr", advance: { on: "input", match: "^\\d{10}$" } },
+      { key: "vat", target: "st-su-vat", advance: { on: "input", match: "^3\\d{13}3$" } },
+      { key: "pay", target: "st-su-pay", advance: { on: "input" } },
+      { key: "email", target: "st-su-email", advance: { on: "input" }, optional: true },
+      { key: "save", target: "st-su-add", advance: { on: "gone" } },
+      { key: "result", target: "st-su-list", advance: { on: "next" } },
+    ],
+  },
+  /* ---------------------------------------------------- counts */
+  {
     id: "stock.count",
     ns: "stock",
     key: "count",
@@ -71,6 +295,42 @@ export const STOCK_FLOWS: FlowDef[] = [
       { key: "update", target: "st-finish-update", advance: { on: "next" } },
       { key: "confirm", target: "st-finish-confirm", advance: { on: "gone" } },
       { key: "result", target: "st-count-none", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "stock.startCount",
+    ns: "stock",
+    key: "startCount",
+    module: "stock",
+    tab: "counts",
+    perm: "create",
+    minutes: 2,
+    articles: ["stock-count"],
+    steps: [
+      { key: "start", route: "/stock", target: "st-start-count", advance: { on: "click" } },
+      { key: "branch", target: "st-sc-branch", advance: { on: "input" } },
+      { key: "area", target: "st-sc-area", advance: { on: "next" } },
+      { key: "counters", target: "st-sc-counters", advance: { on: "next" } },
+      { key: "blind", target: "st-sc-blind", advance: { on: "next" } },
+      { key: "save", target: "st-sc-start", advance: { on: "gone" } },
+      { key: "result", target: "st-count-card", advance: { on: "next" } },
+    ],
+  },
+  /* ---------------------------------------------------- destructive: last */
+  {
+    id: "stock.writeOff",
+    ns: "stock",
+    key: "writeOff",
+    module: "stock",
+    tab: "batches",
+    perm: "edit",
+    minutes: 1,
+    steps: [
+      { key: "open", route: "/stock/batches", target: "st-b-writeoff", advance: { on: "click" } },
+      { key: "text", target: "st-wo-text", advance: { on: "next" } },
+      { key: "credit", target: "st-wo-credit", advance: { on: "next" } },
+      { key: "confirm", target: "st-wo-confirm", advance: { on: "gone" } },
+      { key: "result", target: "st-b-tiles", advance: { on: "next" } },
     ],
   },
 ]

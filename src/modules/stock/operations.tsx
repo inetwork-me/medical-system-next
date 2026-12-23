@@ -45,6 +45,9 @@ export function BatchesTab() {
     .filter((x) => x.qty > 0 && expiryState(x) !== "ok")
     .sort((a, c) => Number(isBlocked(c)) - Number(isBlocked(a)) || a.expiry.localeCompare(c.expiry))
   const expiredAt = rows.find((x) => isBlocked(x))
+  // Guide hooks: the first expired batch (Write off) and the first one still on sale (Move).
+  const firstBlocked = expiredAt?.id
+  const firstLive = rows.find((x) => !isBlocked(x))?.id
   const name = (id: string) => (product(id) ? b(product(id)!.name) : id)
   const canMove = stockCan("create") && isTabEnabled("stock", "transfers")
   const canWriteOff = stockCan("edit")
@@ -59,12 +62,12 @@ export function BatchesTab() {
   const action = (x: (typeof rows)[number]) =>
     isBlocked(x)
       ? canWriteOff && (
-          <Button variant="outline" size="sm" onClick={() => setWriteOff(x.id)}>
+          <Button variant="outline" size="sm" data-flow={x.id === firstBlocked ? "st-b-writeoff" : undefined} onClick={() => setWriteOff(x.id)}>
             {ta("writeOff")}
           </Button>
         )
       : canMove && (
-          <Button variant="outline" size="sm" onClick={() => setMove({ productId: x.productId, from: x.branch, batchNo: x.batchNo })}>
+          <Button variant="outline" size="sm" data-flow={x.id === firstLive ? "st-b-move" : undefined} onClick={() => setMove({ productId: x.productId, from: x.branch, batchNo: x.batchNo })}>
             {ta("move")}
           </Button>
         )
@@ -72,15 +75,15 @@ export function BatchesTab() {
     <StockFrame
       actions={
         stockCan("export") && (
-          <Button variant="outline" onClick={exportList}>
+          <Button variant="outline" onClick={exportList} data-flow="st-b-export">
             <Icon name="export" size={18} />
             {ta("export")}
           </Button>
         )
       }
     >
-      <Card title={t("title")} description={t("sub")}>
-        <StatGrid wide>
+      <Card flow="st-b-card" title={t("title")} description={t("sub")}>
+        <StatGrid wide flow="st-b-tiles">
           <MiniStat label={t("tile.expired")} value={num(f.expired)} caption={expiredAt ? t("blockedAt", { branch: branch(expiredAt.branch) }) : undefined} tone="destructive" />
           <MiniStat label={t("tile.in30")} value={num(f.in30)} />
           <MiniStat label={t("tile.in90")} value={num(f.in90)} caption={t("atCost", { value: money(f.in90Value, { whole: true }) })} tone="warning" />
@@ -173,7 +176,7 @@ export function TransfersTab() {
                         : t("onTheWayNoBox", { id: `⁦${x.id}⁩`, driver: b(x.driver) })
                       : t("onTheWayNoDriver", { id: `⁦${x.id}⁩` })
               return (
-                <li key={x.id} data-flow={i === 0 ? "st-tr-first" : undefined} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b py-3 last:border-b-0">
+                <li key={x.id} data-flow={i === 0 ? "st-tr-first" : undefined} data-transfer={x.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b py-3 last:border-b-0">
                   <IconTile icon="arrow-swap-horizontal" />
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="text-sm text-foreground">{t("row", { from: branch(x.from), to: branch(x.to), product: short(x.productId), qty: x.qty })}</span>
@@ -186,6 +189,7 @@ export function TransfersTab() {
                         variant="outline"
                         size="sm"
                         className="max-md:ms-auto"
+                        data-flow="st-tr-send-req"
                         onClick={() => {
                           sendRequestedTransfer(x.id)
                           toast.success(tt("transferSent", { id: x.id }), { description: tt("transferSentText", { to: branch(x.to) }) })
@@ -472,7 +476,7 @@ function SupplierBill({ po }: { po: PurchaseOrder }) {
   const t = useTranslations("stock.po")
   const dates = useDates()
   return (
-    <Card title={t("bill")} description={po.supplierBill ? t("billSub") : undefined}>
+    <Card flow="st-po-bill" title={t("bill")} description={po.supplierBill ? t("billSub") : undefined}>
       {po.supplierBill ? (
         <div className="flex flex-col items-start gap-3">
           <StatusBadge tone={po.supplierBill.matches ? "success" : "warning"}>{t("billMatches", { no: po.supplierBill.no })}</StatusBadge>
@@ -552,7 +556,7 @@ export function PoPage() {
     <>
       {receiving && (
         <>
-          <Button variant="outline" onClick={report}>
+          <Button variant="outline" onClick={report} data-flow="st-po-problem">
             {ta("reportProblem")}
           </Button>
           <Button onClick={() => setReceipt(true)} data-flow="st-po-confirm">
@@ -621,7 +625,7 @@ export function PoPage() {
         <MobileActionBar>
           {receiving ? (
             <>
-              <Button variant="outline" onClick={report}>
+              <Button variant="outline" onClick={report} data-flow="st-po-problem">
                 {ta("reportProblem")}
               </Button>
               <Button onClick={() => setReceipt(true)} data-flow="st-po-confirm">
@@ -666,14 +670,14 @@ export function SuppliersTab() {
     <StockFrame
       actions={
         stockCan("create") && (
-          <Button onClick={() => setAdding(true)}>
+          <Button onClick={() => setAdding(true)} data-flow="st-add-supplier">
             <Icon name="add" size={18} />
             {ta("addSupplier")}
           </Button>
         )
       }
     >
-      <Card title={t("title")} description={t("sub")}>
+      <Card flow="st-su-list" title={t("title")} description={t("sub")}>
         <Table
           head={[t("col.supplier"), t("col.deliversIn"), t("col.fillRate"), t("col.weOwe"), <span key="a" className="sr-only">{ta("order")}</span>]}
           cols={[undefined, "w-[11%]", "w-[11%]", "w-[14%]", "w-[96px]"]}

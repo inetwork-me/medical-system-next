@@ -258,19 +258,24 @@ export function AdjustDialog({ onOpenChange, productId, branch: br = HOME_BRANCH
     toast.success(tt("stockAdjusted"), { description: tt("stockAdjustedText", { branch: branch(br), n: system + n }) })
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: save, label: ta("save") })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: save, label: ta("save"), flow: "st-adj-save" })
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="box" tone="warning" title={t("title")} description={`${b(p.short)} · ${branch(br)}`} width="sm:max-w-140" {...a}>
-      <KvRows boxed rows={[[t("system"), t("systemAt", { n: system, branch: branch(br) })]]} />
+      <KvRows boxed flow="st-adj-system" rows={[[t("system"), t("systemAt", { n: system, branch: branch(br) })]]} />
       <Field label={t("reason")} required>
-        {() => <Segmented value={reason} onValueChange={setReason} aria-label={t("reason")} options={REASONS.map((r) => ({ value: r, label: t(r) }))} />}
+        {() => (
+          <div data-flow="st-adj-reason">
+            <Segmented value={reason} onValueChange={setReason} aria-label={t("reason")} options={REASONS.map((r) => ({ value: r, label: t(r) }))} />
+          </div>
+        )}
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label={t("change")} required error={tried ? errChange : undefined}>
-          <Input inputMode="numeric" dir="ltr" placeholder={reason === "found" ? "3" : "−2"} value={change} onChange={(e) => setChange(e.target.value)} />
+          <Input data-flow="st-adj-change" inputMode="numeric" dir="ltr" placeholder={reason === "found" ? "3" : "−2"} value={change} onChange={(e) => setChange(e.target.value)} />
         </Field>
         <Field label={t("newQty")}>
           <Input
+            data-flow="st-adj-new"
             inputMode="numeric"
             dir="ltr"
             value={after}
@@ -282,7 +287,7 @@ export function AdjustDialog({ onOpenChange, productId, branch: br = HOME_BRANCH
         </Field>
       </div>
       <Field label={t("note")}>
-        <Textarea rows={3} placeholder={t("notePlaceholder")} value={note} onChange={(e) => setNote(e.target.value)} />
+        <Textarea data-flow="st-adj-note" rows={3} placeholder={t("notePlaceholder")} value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
       {tried && errChange && <Note tone="destructive">{t("errFix")}</Note>}
     </ResponsiveDialog>
@@ -309,7 +314,7 @@ function WriteOffBody({ onOpenChange, bt }: Open & { bt: Batch }) {
     toast.success(tt("writtenOff"), { description: credit ? tt("writtenOffText") : tt("writtenOffNoCredit") })
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: go, label: ta("writeOff"), destructive: true })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: go, label: ta("writeOff"), destructive: true, flow: "st-wo-confirm" })
   return (
     <ResponsiveDialog
       open
@@ -325,10 +330,10 @@ function WriteOffBody({ onOpenChange, bt }: Open & { bt: Batch }) {
       width="sm:max-w-140"
       {...a}
     >
-      <Note tone="destructive" icon="trash">
+      <Note tone="destructive" icon="trash" flow="st-wo-text">
         {t("text", { n: bt.qty, value: money(bt.qty * p.prices.cost, { whole: true }) })}
       </Note>
-      <CheckRow checked={credit} onChange={setCredit}>
+      <CheckRow checked={credit} onChange={setCredit} flow="st-wo-credit">
         {t("credit")}
       </CheckRow>
     </ResponsiveDialog>
@@ -407,7 +412,11 @@ export function PoDialog({ onOpenChange, init = {} }: Open & { init?: PoInit }) 
               [t("arrives"), t("arrivesOn", { date: etaText, days: ts("days", { n: sup.leadDays }) })],
             ]}
           />
-          {approval && <Note tone="warning">{t("approval", { amount: money(PO_APPROVAL_OVER, { whole: true }) })}</Note>}
+          {approval && (
+            <Note tone="warning" flow="st-po-approval">
+              {t("approval", { amount: money(PO_APPROVAL_OVER, { whole: true }) })}
+            </Note>
+          )}
         </>
       ) : (
         <Note>{t("nothing", { supplier: sup.name, branch: branch(br) })}</Note>
@@ -512,7 +521,7 @@ function ReceiptBody({ onOpenChange, po }: Open & { po: PurchaseOrder }) {
         ]}
       />
       {back.length > 0 && (
-        <CheckRow checked={keepOpen} onChange={setKeepOpen}>
+        <CheckRow checked={keepOpen} onChange={setKeepOpen} flow="st-receipt-keep">
           {t("keepOpen")}
         </CheckRow>
       )}
@@ -578,26 +587,26 @@ export function AddProductDialog({ onOpenChange }: Open) {
     toast.success(tt("productAdded"), { description: tt("productAddedText") })
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: add, label: t("add") })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: add, label: t("add"), flow: "st-ap-add" })
   const nameKey = b({ en: "nameEn", ar: "nameAr" }) as "nameEn" | "nameAr"
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="box" title={t("title")} description={t("sub")} width="sm:max-w-140" {...a}>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("gtin")} required error={tried ? errs.gtin : undefined}>
-          <Input inputMode="numeric" dir="ltr" value={f.gtin} onChange={(e) => onGtin(e.target.value)} />
+          <Input data-flow="st-ap-gtin" inputMode="numeric" dir="ltr" value={f.gtin} onChange={(e) => onGtin(e.target.value)} />
         </Field>
         <Field label={t("sfda")}>
           <Input inputMode="numeric" dir="ltr" value={f.sfda} onChange={(e) => set({ sfda: e.target.value })} />
         </Field>
       </div>
       <Field label={t("name")} required error={tried ? errs.name : undefined}>
-        <Input value={f[nameKey]} onChange={(e) => set({ [nameKey]: e.target.value })} />
+        <Input data-flow="st-ap-name" value={f[nameKey]} onChange={(e) => set({ [nameKey]: e.target.value })} />
       </Field>
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label={t("category")} required>
           {(c) => (
             <Select value={f.category} onValueChange={(v) => set({ category: v as Category, vat: v === "medicines" ? "0" : "15" })}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="st-ap-category" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -611,12 +620,12 @@ export function AddProductDialog({ onOpenChange }: Open) {
           )}
         </Field>
         <Field label={t("price")} required error={tried ? errs.price : undefined} helper={f.max !== undefined ? t("sfdaMax", { amount: money(f.max) }) : undefined}>
-          <Input inputMode="decimal" dir="ltr" value={f.price} onChange={(e) => set({ price: e.target.value })} />
+          <Input data-flow="st-ap-price" inputMode="decimal" dir="ltr" value={f.price} onChange={(e) => set({ price: e.target.value })} />
         </Field>
         <Field label={t("vat")}>
           {(c) => (
             <Select value={f.vat} onValueChange={(v) => set({ vat: v as "0" | "15" })}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="st-ap-vat" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -627,7 +636,7 @@ export function AddProductDialog({ onOpenChange }: Open) {
           )}
         </Field>
       </div>
-      <div className="flex flex-col gap-2.5">
+      <div data-flow="st-ap-flags" className="flex flex-col gap-2.5">
         <CheckRow checked={f.rx} onChange={(v) => set({ rx: v })}>
           {t("rx")}
         </CheckRow>
@@ -677,23 +686,23 @@ export function AddSupplierDialog({ onOpenChange }: Open) {
     toast.success(tt("supplierAdded"), { description: tt("supplierAddedText") })
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: add, label: t("add") })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: add, label: t("add"), flow: "st-su-add" })
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="truck" title={t("title")} description={t("sub")} width="sm:max-w-140" {...a}>
       <Field label={t("name")} required error={tried ? errs.name : undefined}>
-        <Input value={f.name} onChange={(e) => set({ name: e.target.value })} />
+        <Input data-flow="st-su-name" value={f.name} onChange={(e) => set({ name: e.target.value })} />
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("cr")} required error={tried ? errs.cr : undefined}>
-          <Input inputMode="numeric" dir="ltr" value={f.cr} onChange={(e) => set({ cr: e.target.value })} />
+          <Input data-flow="st-su-cr" inputMode="numeric" dir="ltr" value={f.cr} onChange={(e) => set({ cr: e.target.value })} />
         </Field>
         <Field label={t("vat")} required error={tried ? errs.vat : undefined}>
-          <Input inputMode="numeric" dir="ltr" value={f.vat} onChange={(e) => set({ vat: e.target.value })} />
+          <Input data-flow="st-su-vat" inputMode="numeric" dir="ltr" value={f.vat} onChange={(e) => set({ vat: e.target.value })} />
         </Field>
         <Field label={t("payDays")}>
           {(c) => (
             <Select value={f.pay} onValueChange={(v) => set({ pay: v })}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="st-su-pay" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -707,7 +716,7 @@ export function AddSupplierDialog({ onOpenChange }: Open) {
           )}
         </Field>
         <Field label={t("email")} error={tried ? errs.email : undefined}>
-          <Input type="email" dir="ltr" value={f.email} onChange={(e) => set({ email: e.target.value })} />
+          <Input data-flow="st-su-email" type="email" dir="ltr" value={f.email} onChange={(e) => set({ email: e.target.value })} />
         </Field>
       </div>
       {tried && invalid && <Note tone="destructive">{t("errFix")}</Note>}
@@ -740,15 +749,15 @@ export function StartCountDialog({ onOpenChange }: Open) {
     onOpenChange(false)
     router.push("/stock/counts")
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: start, label: t("start") })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: start, label: t("start"), flow: "st-sc-start" })
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="clipboard-tick" title={t("title")} description={t("sub")} width="sm:max-w-140" {...a}>
       <div className="grid gap-3 sm:grid-cols-2">
-        <BranchSelect label={t("branch")} value={br} onChange={setBr} error={tried ? errs.branch : undefined} />
+        <BranchSelect label={t("branch")} value={br} onChange={setBr} error={tried ? errs.branch : undefined} flow="st-sc-branch" />
         <Field label={t("area")} required>
           {(c) => (
             <Select value={area} onValueChange={setArea}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="st-sc-area" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -764,7 +773,7 @@ export function StartCountDialog({ onOpenChange }: Open) {
       </div>
       <Field label={t("counters")} error={tried ? errs.counters : undefined}>
         {() => (
-          <div className="flex flex-wrap gap-x-5 gap-y-2.5 rounded-[10px] border p-3">
+          <div data-flow="st-sc-counters" className="flex flex-wrap gap-x-5 gap-y-2.5 rounded-[10px] border p-3">
             {Object.keys(COUNTERS).map((id) => (
               <CheckRow key={id} checked={counters.includes(id)} onChange={(v) => setCounters((xs) => (v ? [...xs, id] : xs.filter((x) => x !== id)))}>
                 {b(COUNTERS[id])}
@@ -773,7 +782,7 @@ export function StartCountDialog({ onOpenChange }: Open) {
           </div>
         )}
       </Field>
-      <CheckRow checked={blind} onChange={setBlind}>
+      <CheckRow checked={blind} onChange={setBlind} flow="st-sc-blind">
         {t("blind")}
       </CheckRow>
       <Note>{t("note")}</Note>
@@ -811,13 +820,13 @@ export function PricesDialog({ onOpenChange, productId }: Open & { productId: st
     toast.success(tt("pricesSaved"), { description: tt("pricesSavedText") })
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: save, label: ta("save") })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: save, label: ta("save"), flow: "st-pr-save" })
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="money-recive" title={t("title")} description={b(p.short)} width="sm:max-w-140" {...a}>
       <div className="grid grid-cols-2 gap-3">
         {PRICE_KEYS.map((k) => (
           <Field key={k} label={tp(k)} required error={tried ? errs[k] : undefined}>
-            <Input inputMode="decimal" dir="ltr" value={f[k]} onChange={(e) => setF((x) => ({ ...x, [k]: e.target.value }))} />
+            <Input data-flow={`st-pr-${k}`} inputMode="decimal" dir="ltr" value={f[k]} onChange={(e) => setF((x) => ({ ...x, [k]: e.target.value }))} />
           </Field>
         ))}
       </div>
@@ -843,7 +852,7 @@ export function ReorderDialog({ onOpenChange, productId }: Open & { productId: s
     toast.success(tt("reorderSaved"), { description: tt("reorderSavedText") })
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: save, label: ta("save") })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: save, label: ta("save"), flow: "st-ro-save" })
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="refresh" title={t("title")} description={`${b(p.short)} · ${t("sub")}`} width="sm:max-w-140" {...a}>
       <div className="flex flex-col gap-3">
@@ -851,10 +860,10 @@ export function ReorderDialog({ onOpenChange, productId }: Open & { productId: s
           <div key={br} className="grid grid-cols-[80px_1fr_1fr] items-end gap-3">
             <span className="pb-2.5 text-sm text-foreground">{branch(br)}</span>
             <Field label={t("point")} error={tried && bad(f[br].point) ? t("errNum") : undefined}>
-              <Input inputMode="numeric" dir="ltr" value={f[br].point} onChange={(e) => setF((x) => ({ ...x, [br]: { ...x[br], point: e.target.value } }))} />
+              <Input data-flow={`st-ro-point-${br}`} inputMode="numeric" dir="ltr" value={f[br].point} onChange={(e) => setF((x) => ({ ...x, [br]: { ...x[br], point: e.target.value } }))} />
             </Field>
             <Field label={t("qty")} error={tried && bad(f[br].qty) ? t("errNum") : undefined}>
-              <Input inputMode="numeric" dir="ltr" value={f[br].qty} onChange={(e) => setF((x) => ({ ...x, [br]: { ...x[br], qty: e.target.value } }))} />
+              <Input data-flow={`st-ro-qty-${br}`} inputMode="numeric" dir="ltr" value={f[br].qty} onChange={(e) => setF((x) => ({ ...x, [br]: { ...x[br], qty: e.target.value } }))} />
             </Field>
           </div>
         ))}

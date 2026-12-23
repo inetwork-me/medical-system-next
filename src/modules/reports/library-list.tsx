@@ -91,6 +91,7 @@ function Star({ id, name }: { id: string; name: string }) {
   return (
     <button
       type="button"
+      data-flow="rp-lib-star"
       onClick={() => star(id)}
       aria-pressed={fav}
       aria-label={t(fav ? "unstar" : "star", { name })}
@@ -145,23 +146,27 @@ export function LibraryList() {
         <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
       </header>
       <div className="flex flex-col gap-2 @4xl/lib:flex-row @4xl/lib:items-center">
-        <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="@4xl/lib:w-70" />
-        <Segmented
-          size="sm"
-          value={filter}
-          onValueChange={setFilter}
-          aria-label={t("filter.label")}
-          className="hidden @4xl/lib:ms-auto @4xl/lib:flex *:h-6"
-          options={FILTERS.map((f) => ({ value: f, label: t(`filter.${f}`, { n: count(f) }) }))}
-        />
-        <Segmented
-          size="sm"
-          value={FILTERS_COMPACT.includes(filter) ? filter : "all"}
-          onValueChange={setFilter}
-          aria-label={t("filter.label")}
-          className="*:h-6 *:flex-1 @4xl/lib:hidden"
-          options={FILTERS_COMPACT.map((f) => ({ value: f, label: t(`filter.${f}`, { n: count(f) }) }))}
-        />
+        <Input type="search" data-flow="rp-lib-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="@4xl/lib:w-70" />
+        <div data-flow="rp-lib-filter" className="hidden @4xl/lib:ms-auto @4xl/lib:block">
+          <Segmented
+            size="sm"
+            value={filter}
+            onValueChange={setFilter}
+            aria-label={t("filter.label")}
+            className="*:h-6"
+            options={FILTERS.map((f) => ({ value: f, label: t(`filter.${f}`, { n: count(f) }) }))}
+          />
+        </div>
+        <div data-flow="rp-lib-filter" className="@4xl/lib:hidden">
+          <Segmented
+            size="sm"
+            value={FILTERS_COMPACT.includes(filter) ? filter : "all"}
+            onValueChange={setFilter}
+            aria-label={t("filter.label")}
+            className="*:h-6 *:flex-1"
+            options={FILTERS_COMPACT.map((f) => ({ value: f, label: t(`filter.${f}`, { n: count(f) }) }))}
+          />
+        </div>
       </div>
       {rows.length === 0 ? (
         <EmptyState icon="document-text" title={t("empty")} description={t(filter === "favourites" ? "emptyFav" : "emptyText")} className="py-12" />
@@ -223,7 +228,7 @@ export function LibraryList() {
                       <td className="px-2 py-2.5">{s ? <StatusBadge tone="info">{s}</StatusBadge> : <span className="text-muted-foreground">—</span>}</td>
                       <td className="py-2.5 pe-4 text-end">
                         <Button size="sm" variant="outline" asChild>
-                          <Link href={reportHref(r.id)} aria-label={t("openLabel", { name: b(r.name) })}>
+                          <Link href={reportHref(r.id)} data-flow="rp-lib-open" aria-label={t("openLabel", { name: b(r.name) })}>
                             {t("open")}
                           </Link>
                         </Button>
@@ -241,7 +246,7 @@ export function LibraryList() {
               return (
                 <li key={r.id} className="flex items-center gap-2 border-b py-3 last:border-b-0">
                   <Star id={r.id} name={b(r.name)} />
-                  <Link href={reportHref(r.id)} className="flex min-w-0 flex-1 items-center gap-2 rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                  <Link href={reportHref(r.id)} data-flow="rp-lib-open" className="flex min-w-0 flex-1 items-center gap-2 rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="text-sm text-foreground">{b(r.name)}</span>
                       <span className="text-xs text-muted-foreground">

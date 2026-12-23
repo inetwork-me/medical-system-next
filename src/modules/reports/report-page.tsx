@@ -283,9 +283,9 @@ export function ReportViewer({ report: r }: { report: SavedReport }) {
 
 /* ------------------------------------------------------------------ side */
 
-export function SideCard({ id, title, text, end, children }: { id: string; title: string; text?: string; end?: React.ReactNode; children: React.ReactNode }) {
+export function SideCard({ id, title, text, end, flow, children }: { id: string; title: string; text?: string; end?: React.ReactNode; flow?: string; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+    <section data-flow={flow} aria-labelledby={id} className="flex flex-col gap-3 rounded-xl border bg-card p-5">
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 id={id} className="text-lg font-semibold text-foreground">
@@ -347,11 +347,12 @@ export function ReportSide({ report: r, onSchedule, onShare }: { report: SavedRe
       </SideCard>
       <SideCard
         id="rv-email"
+        flow="rp-rv-email"
         title={t("email")}
         text={when ? t("emailWhen", { when, time, format }) : t("notScheduled")}
         end={
           onSchedule && (
-            <Button variant="outline" size="sm" onClick={onSchedule}>
+            <Button data-flow="rp-rv-schedule" variant="outline" size="sm" onClick={onSchedule}>
               <Icon name={when ? "edit-2" : "add"} size={18} />
               {when ? t("edit") : t("scheduleShort")}
             </Button>
@@ -376,11 +377,12 @@ export function ReportSide({ report: r, onSchedule, onShare }: { report: SavedRe
       </SideCard>
       <SideCard
         id="rv-shared"
+        flow="rp-rv-shared"
         title={t("shared")}
         text={t("sharedText")}
         end={
           onShare && (
-            <Button variant="outline" size="sm" onClick={onShare}>
+            <Button data-flow="rp-rv-share" variant="outline" size="sm" onClick={onShare}>
               <Icon name="share" size={18} />
               {t("share")}
             </Button>
@@ -447,7 +449,7 @@ export function ReportPage() {
   const actions = (
     <>
       {canEdit && (
-        <Button variant="outline" asChild>
+        <Button data-flow="rp-edit" variant="outline" asChild>
           <Link href={builderHref(r.id)}>
             <Icon name="edit-2" size={20} />
             {t("edit")}
@@ -455,13 +457,13 @@ export function ReportPage() {
         </Button>
       )}
       {canShare && (
-        <Button variant="outline" onClick={() => setDlg("share")}>
+        <Button data-flow="rp-share" variant="outline" onClick={() => setDlg("share")}>
           <Icon name="share" size={20} />
           {t("share")}
         </Button>
       )}
       {repCan(role, "export") && (
-        <Button onClick={() => setDlg("export")}>
+        <Button data-flow="rp-export" onClick={() => setDlg("export")}>
           <Icon name="export" size={20} />
           {t("export")}
         </Button>
@@ -493,7 +495,7 @@ export function ReportPage() {
               <Icon name="more" size={20} />
             </Button>
           }
-          groups={[[repCan(role, "schedule") && { key: "schedule", icon: "calendar-2", label: t("scheduleIt"), onSelect: () => setDlg("schedule") }, { key: "print", icon: "printer", label: t("print"), onSelect: () => window.print() }]]}
+          groups={[[repCan(role, "schedule") && { key: "schedule", icon: "calendar-2", label: t("scheduleIt"), onSelect: () => setDlg("schedule"), flow: "rp-rv-schedule" }, { key: "print", icon: "printer", label: t("print"), onSelect: () => window.print() }]]}
         />
       </div>
       <PageContainer className="@container/rp">

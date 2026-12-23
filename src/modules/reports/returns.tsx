@@ -154,8 +154,10 @@ export function ReturnsList() {
   const role = useRepRole()
   const download = useReturnDownload()
   const [submit, setSubmit] = React.useState<ReturnView | null>(null)
-  // The MOH monthly return still to send (the guided workflow opens it).
+  // The MOH and HESN returns still to send (the guided workflows open them).
   const moh = list.find((r) => r.authority === "MOH" && r.state !== "submitted")?.id
+  const hesn = list.find((r) => r.authority === "HESN" && r.state !== "submitted")?.id
+  const rowFlow = (r: ReturnView) => (r.id === moh ? "rp-ret-moh" : r.id === hesn ? "rp-ret-hesn" : undefined)
   const dueLine = (r: ReturnView) => {
     const d = due(r)
     return r.state === "submitted" || !d.soon ? t("dueLine", { date: d.text }) : t("dueTomorrow")
@@ -165,13 +167,13 @@ export function ReturnsList() {
     const name = b(r.title)
     if (r.state === "ready" && canSignOff(role, r))
       return (
-        <Button size="sm" onClick={() => setSubmit(r)} aria-label={t("submitLabel", { name })}>
+        <Button size="sm" data-flow="rp-ret-submit" onClick={() => setSubmit(r)} aria-label={t("submitLabel", { name })}>
           {t("submit")}
         </Button>
       )
     if (r.state === "submitted")
       return (
-        <Button size="sm" variant="outline" onClick={() => download(r)} aria-label={t("downloadLabel", { name })}>
+        <Button size="sm" data-flow={`rp-ret-dl-${r.id}`} variant="outline" onClick={() => download(r)} aria-label={t("downloadLabel", { name })}>
           {t("download")}
         </Button>
       )
@@ -221,7 +223,7 @@ export function ReturnsList() {
               return (
                 <tr key={r.id} className={cn("border-t", d.soon && "bg-warning-soft/50")}>
                   <td className="px-2 py-3 ps-4">
-                    <Link href={returnHref(r.id)} data-flow={r.id === moh ? "rp-ret-moh" : undefined} className="rounded-sm text-foreground outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                    <Link href={returnHref(r.id)} data-flow={rowFlow(r)} className="rounded-sm text-foreground outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
                       {b(r.name)}
                     </Link>
                   </td>
@@ -245,7 +247,7 @@ export function ReturnsList() {
           const s = status(r)
           return (
             <li key={r.id} className="border-b last:border-b-0">
-              <Link href={returnHref(r.id)} data-flow={r.id === moh ? "rp-ret-moh" : undefined} className="flex items-start gap-3 rounded-sm py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+              <Link href={returnHref(r.id)} data-flow={rowFlow(r)} className="flex items-start gap-3 rounded-sm py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                 <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
                   <Icon name="document-text" size={20} />
                 </span>
@@ -472,7 +474,7 @@ export function ReturnSide({ r }: { r: ReturnView }) {
       <SideCard id="ret-side" title={t("side.title")} text={b(r.kind)}>
         <Kv rows={rows} />
       </SideCard>
-      <SideCard id="ret-past" title={t("past.title")}>
+      <SideCard id="ret-past" flow="rp-ret-past" title={t("past.title")}>
         {r.past.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("past.none")}</p>
         ) : (
@@ -486,7 +488,7 @@ export function ReturnSide({ r }: { r: ReturnView }) {
                   <span className="text-sm text-foreground">{b(p.period)}</span>
                   <span className="text-xs text-muted-foreground">{t("past.line", { date: dates.dayMonth(p.submitted), ref: nb(p.ref) })}</span>
                 </span>
-                <Button variant="ghost" size="icon" className="size-9 shrink-0" onClick={() => download(r, p)} aria-label={t("past.download", { period: b(p.period) })}>
+                <Button variant="ghost" size="icon" className="size-9 shrink-0" data-flow="rp-ret-past-dl" onClick={() => download(r, p)} aria-label={t("past.download", { period: b(p.period) })}>
                   <Icon name="document-download" size={24} />
                 </Button>
               </li>

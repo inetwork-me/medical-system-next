@@ -1,0 +1,38 @@
+{
+  "reports.find.search": "no-show",
+  "reports.favourite.search": "lab turnaround",
+  "reports.share.search": "finance",
+  "reports.emailReport.day": {
+    "clickFirst": [
+      "[data-flow=\"rp-sc-freq\"] [value=\"weekly\"]"
+    ]
+  },
+  "reports.scheduleDash.day": {
+    "clickFirst": [
+      "[data-flow=\"rp-sc-freq\"] [value=\"weekly\"]"
+    ]
+  },
+  "reports.schedule.day": {
+    "clickFirst": [
+      "[data-flow=\"rp-sc-freq\"] [value=\"weekly\"]"
+    ]
+  },
+  "reports.schedule.add": "Abeer",
+  "reports.hesnReturn.pin": "1234",
+  "reports.mohReturn.pin": "1234",
+  "reports.favourite.overview": {
+    "clickFirst": [
+      "[class*=\"z-[100]\"] button[aria-label]"
+    ]
+  },
+  "reports.scheduleDash.list": {
+    "clickFirst": [
+      "[class*=\"z-[100]\"] button[aria-label]"
+    ]
+  },
+  "reports.mohReturn.signOff": {
+    "clickFirst": [
+      "[class*=\"z-[100]\"] button[aria-label]"
+    ]
+  }
+}

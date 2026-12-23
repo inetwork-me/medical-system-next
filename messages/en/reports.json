@@ -718,6 +718,210 @@
     "explainFirst": "{n, plural, =1 {Explain the warning on the return before signing off.} =2 {Explain both warnings on the return before signing off.} other {Explain the # warnings on the return before signing off.}}"
   },
   "flows": {
+    "find": {
+      "title": "Find and open a report",
+      "summary": "Search the report library and open a saved report.",
+      "role": "Manager",
+      "done": "The report is open with this month's numbers next to last month's. From here you can filter, export, share or schedule it.",
+      "steps": {
+        "search": {
+          "title": "Search the library",
+          "text": "Type part of the report's name in Search reports, for example no-show. Press Next when the list shows it."
+        },
+        "open": {
+          "title": "Open it",
+          "text": "Press Open on the report (on a phone, press the row)."
+        },
+        "result": {
+          "title": "Your report",
+          "text": "The bars show each clinic now, with last month in grey. Red means it's over the limit."
+        }
+      }
+    },
+    "favourite": {
+      "title": "Add a report to your favourites",
+      "summary": "Star a report so it shows in Your favourites on the Reports overview.",
+      "role": "Manager",
+      "done": "The report is in your favourites. It shows on the Reports overview and under Favourites in the library, one press away.",
+      "steps": {
+        "search": {
+          "title": "Find the report",
+          "text": "Type part of its name in Search reports, for example lab turnaround. Press Next when the list shows it."
+        },
+        "star": {
+          "title": "Star it",
+          "text": "Press the star next to the report. It turns yellow."
+        },
+        "show": {
+          "title": "See your favourites",
+          "text": "Press Favourites above the list. Only the starred reports show."
+        },
+        "overview": {
+          "title": "Back to the overview",
+          "text": "Press the Overview tab."
+        },
+        "result": {
+          "title": "Your favourites",
+          "text": "The report is in Your favourites now. Press it to open it any time."
+        }
+      }
+    },
+    "filters": {
+      "title": "Change a report's filters",
+      "summary": "Pick the period and the clinic a report shows, and compare with the period before.",
+      "role": "Manager",
+      "done": "The report shows the period and clinic you picked. The filters stay on this report only, so the dashboards and other reports keep theirs.",
+      "steps": {
+        "open": {
+          "title": "Open the filters",
+          "text": "Press More filters. Any chip above the report opens the same filters."
+        },
+        "period": {
+          "title": "Pick the period",
+          "text": "Under Period, pick This week."
+        },
+        "clinic": {
+          "title": "Pick a clinic",
+          "text": "In Clinic, pick the clinic you want to see."
+        },
+        "apply": {
+          "title": "Apply",
+          "text": "Press Apply at the bottom."
+        },
+        "result": {
+          "title": "Filtered",
+          "text": "The chart and the table now show only that clinic for this week. The grey number is still the period before."
+        }
+      }
+    },
+    "exportReport": {
+      "title": "Export a report",
+      "summary": "Download a report as PDF, Excel or CSV with its charts and tables.",
+      "role": "Manager · Finance manager",
+      "done": "The file is in your Downloads. It holds totals only, never patient names, and the export is logged.",
+      "steps": {
+        "open": {
+          "title": "Export",
+          "text": "Press Export at the top."
+        },
+        "format": {
+          "title": "Pick the format",
+          "text": "Under Format, pick Excel. Charts and tables are both ticked; untick what you don't need."
+        },
+        "download": {
+          "title": "Download",
+          "text": "Press Download at the bottom."
+        }
+      }
+    },
+    "share": {
+      "title": "Share a report",
+      "summary": "Give people or a whole role access to a report, to view or to edit.",
+      "role": "Manager",
+      "done": "They get a link in the app and by email. Each person sees only the branches they have access to, and the share is logged.",
+      "steps": {
+        "open": {
+          "title": "Share",
+          "text": "Press Share at the top."
+        },
+        "search": {
+          "title": "Find who to add",
+          "text": "In Add people or a role, type a name or a role, for example finance. Press Next when they show."
+        },
+        "pick": {
+          "title": "Add them",
+          "text": "Press them in the list. They join with Can view; change it to Can edit if they should edit it."
+        },
+        "share": {
+          "title": "Share it",
+          "text": "Press Share at the bottom."
+        },
+        "result": {
+          "title": "Shared with",
+          "text": "They're listed under Shared with now."
+        }
+      }
+    },
+    "emailReport": {
+      "title": "Change when a report is emailed",
+      "summary": "Change how often a scheduled report goes out, the day and the time.",
+      "role": "Manager",
+      "done": "The new schedule is saved. The next email goes out at the new time, and the report page shows it under Sent by email.",
+      "steps": {
+        "open": {
+          "title": "Edit the schedule",
+          "text": "Under Sent by email, press Edit."
+        },
+        "freq": {
+          "title": "How often",
+          "text": "Under Send, pick Every day, Every week or Every month."
+        },
+        "day": {
+          "title": "Which day",
+          "text": "Pick the day it goes out. To keep the one shown, press Next."
+        },
+        "time": {
+          "title": "What time",
+          "text": "Pick the time (Riyadh time). To keep it, press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save schedule at the bottom."
+        },
+        "result": {
+          "title": "Sent by email",
+          "text": "The card shows the new day and time, and who gets it."
+        }
+      }
+    },
+    "editReport": {
+      "title": "Edit a saved report",
+      "summary": "Open a report in the builder, add a grouping and a filter, change the chart and save.",
+      "role": "Manager",
+      "done": "Your changes are saved. A report someone else owns is saved as your own copy, and theirs stays as it was.",
+      "steps": {
+        "open": {
+          "title": "Edit",
+          "text": "Press Edit at the top. The report opens in the builder."
+        },
+        "then": {
+          "title": "Group it again",
+          "text": "In Then by, pick a second grouping, for example Doctor."
+        },
+        "addFilter": {
+          "title": "Add a filter",
+          "text": "Under 3. Filters, press Add filter."
+        },
+        "clinic": {
+          "title": "Pick a clinic",
+          "text": "In Clinic, pick the clinic the report should cover."
+        },
+        "apply": {
+          "title": "Apply",
+          "text": "Press Apply at the bottom. The filter shows under 3. Filters."
+        },
+        "chart": {
+          "title": "Change the chart",
+          "text": "Under 4. Chart, pick Line."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save report."
+        },
+        "name": {
+          "title": "Check the name",
+          "text": "The name is filled in. Change it if you like, then press Next."
+        },
+        "confirm": {
+          "title": "Save",
+          "text": "Press Save at the bottom."
+        },
+        "result": {
+          "title": "Your report",
+          "text": "This is the saved report with your changes. It's in the library now."
+        }
+      }
+    },
     "build": {
       "title": "Build your own report",
       "summary": "Pick the data, what to show and how to group it, check the preview, then save it to the library.",
@@ -774,6 +978,98 @@
         }
       }
     },
+    "dashboard": {
+      "title": "Check a dashboard",
+      "summary": "Open an area dashboard from the overview, filter it by branch and open the full report.",
+      "role": "Finance manager · Manager",
+      "done": "You saw the dashboard for one branch and opened the report behind it. The dashboard keeps its own filters.",
+      "steps": {
+        "open": {
+          "title": "Open Finance",
+          "text": "Press the Finance card."
+        },
+        "filters": {
+          "title": "Open the filters",
+          "text": "Press More filters."
+        },
+        "branch": {
+          "title": "Pick a branch",
+          "text": "In Branch, pick the branch you want. Only your branches are listed."
+        },
+        "apply": {
+          "title": "Apply",
+          "text": "Press Apply at the bottom. The figures change to that branch."
+        },
+        "full": {
+          "title": "See the full report",
+          "text": "Under Why claims were rejected, press Full report."
+        },
+        "result": {
+          "title": "The full report",
+          "text": "This is the report behind the card, with each insurer and the change from last month."
+        }
+      }
+    },
+    "exportDash": {
+      "title": "Export a dashboard",
+      "summary": "Download a dashboard's figures and tables as PDF, Excel or CSV.",
+      "role": "Manager",
+      "done": "The file is in your Downloads with the dashboard's figures and the filters on the first page. The export is logged.",
+      "steps": {
+        "open": {
+          "title": "Export",
+          "text": "Press Export at the top."
+        },
+        "format": {
+          "title": "Pick the format",
+          "text": "PDF is picked. Keep it, or pick Excel or CSV, then press Next."
+        },
+        "download": {
+          "title": "Download",
+          "text": "Press Download at the bottom."
+        }
+      }
+    },
+    "scheduleDash": {
+      "title": "Send a dashboard by email",
+      "summary": "Have a dashboard emailed on a schedule to the people who need it.",
+      "role": "Manager",
+      "done": "The dashboard goes by email on the schedule you set. It's on the Schedules tab, and every send is logged.",
+      "steps": {
+        "open": {
+          "title": "Schedule",
+          "text": "Press Schedule at the top."
+        },
+        "freq": {
+          "title": "How often",
+          "text": "Under Send, pick Every day, Every week or Every month."
+        },
+        "day": {
+          "title": "Which day",
+          "text": "Pick the day it goes out. To keep the one shown, press Next."
+        },
+        "time": {
+          "title": "What time",
+          "text": "Pick the time (Riyadh time). It starts on 08:00: to keep it, press Next."
+        },
+        "as": {
+          "title": "PDF or Excel",
+          "text": "Under As, pick PDF or Excel."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save schedule at the bottom."
+        },
+        "list": {
+          "title": "See it on the list",
+          "text": "Press the Schedules tab."
+        },
+        "result": {
+          "title": "It's on the list",
+          "text": "The dashboard is at the top with when it goes next."
+        }
+      }
+    },
     "schedule": {
       "title": "Send a report on a schedule",
       "summary": "Pick a report, how often and when it goes, who gets it and in which format.",
@@ -819,6 +1115,122 @@
         "result": {
           "title": "It's on the list",
           "text": "Your schedule is at the top with when it goes next. Press Send now to try it, or Edit to change it."
+        }
+      }
+    },
+    "sendNow": {
+      "title": "Send a scheduled report now",
+      "summary": "Email a scheduled report straight away, without waiting for its next send.",
+      "role": "Manager",
+      "done": "Sent by email to everyone on the schedule. The send is logged, and the schedule keeps its usual time.",
+      "steps": {
+        "find": {
+          "title": "Find the schedule",
+          "text": "No-shows by clinic goes every Sunday. You can send it now, before then."
+        },
+        "send": {
+          "title": "Send now",
+          "text": "Press Send now on it."
+        }
+      }
+    },
+    "fixSchedule": {
+      "title": "Fix a failed send",
+      "summary": "Remove the address that bounced so a scheduled report sends again.",
+      "role": "Finance manager · Manager",
+      "done": "The schedule is active again without the address that bounced. The next send goes to everyone else on it.",
+      "steps": {
+        "open": {
+          "title": "Fix",
+          "text": "Last send failed on Claim rejections by insurer. Press Fix."
+        },
+        "remove": {
+          "title": "Remove the bounced address",
+          "text": "The address marked Bounced is wrong. Press the x next to it."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save schedule at the bottom."
+        },
+        "result": {
+          "title": "Active again",
+          "text": "The schedule shows Active, with its next send."
+        }
+      }
+    },
+    "resumeSchedule": {
+      "title": "Turn a paused schedule back on",
+      "summary": "Pick how often a paused report goes now and save it to start sending again.",
+      "role": "Medical director · Manager",
+      "done": "The schedule is active again and shows its next send. Everyone on it gets the report from then on.",
+      "steps": {
+        "open": {
+          "title": "Edit",
+          "text": "Antibiotic prescribing is paused. Press Edit."
+        },
+        "freq": {
+          "title": "How often",
+          "text": "It went every 3 months. Under Send, pick Every day, Every week or Every month."
+        },
+        "time": {
+          "title": "What time",
+          "text": "Pick the time (Riyadh time). To keep it, press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save schedule at the bottom. Saving turns it back on."
+        },
+        "result": {
+          "title": "Active again",
+          "text": "The schedule shows Active, with its next send."
+        }
+      }
+    },
+    "pastReturn": {
+      "title": "Download a past return",
+      "summary": "Get a copy of a return you already submitted, with its reference.",
+      "role": "Medical director · Finance manager",
+      "done": "The copy is in your Downloads with the portal's reference, and the download is logged.",
+      "steps": {
+        "find": {
+          "title": "Past returns",
+          "text": "Every return you submitted is here with its date and reference."
+        },
+        "download": {
+          "title": "Download",
+          "text": "Press the download icon next to the month you need."
+        }
+      }
+    },
+    "hesnReturn": {
+      "title": "Submit the HESN weekly return",
+      "summary": "Open the ready HESN notifiable diseases return, sign it off with your PIN and submit it.",
+      "role": "Medical director",
+      "done": "Submitted to HESN. The reference is saved with the return, the list shows Submitted, and the submission is logged.",
+      "steps": {
+        "open": {
+          "title": "Open the return",
+          "text": "The HESN return is ready and due tomorrow. Press Notifiable diseases."
+        },
+        "signOff": {
+          "title": "Sign off",
+          "text": "There are no warnings to explain. Press Sign off and submit at the top."
+        },
+        "check": {
+          "title": "Confirm you checked",
+          "text": "Tick the box to say you checked the numbers."
+        },
+        "pin": {
+          "title": "Your signing PIN",
+          "text": "Type your signing PIN, 4 digits."
+        },
+        "submit": {
+          "title": "Submit it",
+          "text": "Press Submit to HESN at the bottom. The portal sends back a reference."
+        },
+        "result": {
+          "title": "Submitted",
+          "text": "The return shows the date it went and the HESN reference."
         }
       }
     },

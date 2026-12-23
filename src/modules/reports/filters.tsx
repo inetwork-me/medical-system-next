@@ -84,6 +84,7 @@ export function FiltersBar({ scope, className }: { scope: string; className?: st
         </Chip>
         <button
           type="button"
+          data-flow="rp-f-more"
           onClick={show}
           className="inline-flex h-8 w-full items-center gap-2 rounded-md px-2 text-sm font-medium text-foreground outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 @3xl/fb:ms-auto @3xl/fb:w-auto"
         >
@@ -137,11 +138,11 @@ export function FiltersDialog({
     toast.success(t("toast"), { description: parts.join(" · ") })
   }
 
-  const select = (label: string, value: string, onChange: (v: string) => void, all: string, options: { id: string; name: { en: string; ar: string } }[]) => (
+  const select = (label: string, value: string, onChange: (v: string) => void, all: string, options: { id: string; name: { en: string; ar: string } }[], flow?: string) => (
     <Field label={label}>
       {(fp) => (
         <Select value={value} onValueChange={onChange}>
-          <SelectTrigger {...fp} className="w-full">
+          <SelectTrigger {...fp} data-flow={flow} className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -171,12 +172,12 @@ export function FiltersDialog({
         </Button>
       }
       primary={
-        <Button onClick={apply} disabled={bad}>
+        <Button data-flow="rp-f-apply" onClick={apply} disabled={bad}>
           {t("apply")}
         </Button>
       }
     >
-      <div className="flex flex-col gap-1.5">
+      <div data-flow="rp-f-period" className="flex flex-col gap-1.5">
         <span id={`${id}-p`} className="text-xs font-medium text-foreground">
           {t("period")}
         </span>
@@ -195,8 +196,8 @@ export function FiltersDialog({
         {t("compareLabel")}
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
-        {select(t("branch"), f.branch, (v) => set({ branch: v }), t("allMyBranches"), branches)}
-        {select(t("clinic"), f.clinic, (v) => set({ clinic: v }), t("allClinics"), CLINICS)}
+        {select(t("branch"), f.branch, (v) => set({ branch: v }), t("allMyBranches"), branches, "rp-f-branch")}
+        {select(t("clinic"), f.clinic, (v) => set({ clinic: v }), t("allClinics"), CLINICS, "rp-f-clinic")}
         {select(t("doctor"), f.doctor, (v) => set({ doctor: v }), t("allDoctors"), DOCTORS)}
         {select(t("payer"), f.payer, (v) => set({ payer: v }), t("allPayers"), PAYERS)}
       </div>

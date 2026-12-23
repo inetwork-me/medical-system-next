@@ -93,18 +93,18 @@ export function SchedulesList() {
     const name = b(s.targetName)
     if (s.status === "failed")
       return (
-        <Button size="sm" variant={compact ? "outline" : "default"} onClick={() => setOpen(s)} aria-label={t("fixLabel", { name })}>
+        <Button size="sm" data-flow="rp-sch-fix" variant={compact ? "outline" : "default"} onClick={() => setOpen(s)} aria-label={t("fixLabel", { name })}>
           {t("fix")}
         </Button>
       )
     if (s.status === "paused")
       return (
-        <Button size="sm" variant="outline" onClick={() => setOpen(s)} aria-label={t("editLabel", { name })}>
+        <Button size="sm" data-flow="rp-sch-edit" variant="outline" onClick={() => setOpen(s)} aria-label={t("editLabel", { name })}>
           {t("edit")}
         </Button>
       )
     return (
-      <Button size="sm" variant="outline" onClick={() => sendNow(s)} aria-label={t("sendNowLabel", { name })}>
+      <Button size="sm" data-flow="rp-sch-send" variant="outline" onClick={() => sendNow(s)} aria-label={t("sendNowLabel", { name })}>
         {t("sendNow")}
       </Button>
     )
@@ -146,7 +146,7 @@ export function SchedulesList() {
               </thead>
               <tbody>
                 {list.map((s) => (
-                  <tr key={s.id} data-flow={s.id === fresh ? "rp-sch-new" : undefined} className={cn("border-t", s.id === fresh && "bg-accent/50")}>
+                  <tr key={s.id} data-flow={s.id === fresh ? "rp-sch-new" : `rp-sch-${s.target}`} className={cn("border-t", s.id === fresh && "bg-accent/50")}>
                     <td className="truncate px-2 py-3 ps-4 text-foreground">{b(s.targetName)}</td>
                     <td className="px-2 py-3 text-muted-foreground">
                       <bdi>{when(s)}</bdi>
@@ -164,7 +164,7 @@ export function SchedulesList() {
           </div>
           <ul className="flex flex-col @4xl/sc:hidden">
             {list.map((s) => (
-              <li key={s.id} data-flow={s.id === fresh ? "rp-sch-new" : undefined} className={cn("flex items-start gap-3 border-b py-3 last:border-b-0", s.id === fresh && "bg-accent/50")}>
+              <li key={s.id} data-flow={s.id === fresh ? "rp-sch-new" : `rp-sch-${s.target}`} className={cn("flex items-start gap-3 border-b py-3 last:border-b-0", s.id === fresh && "bg-accent/50")}>
                 <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
                   <Icon name="send-2" size={20} />
                 </span>

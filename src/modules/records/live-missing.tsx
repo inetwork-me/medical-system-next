@@ -20,15 +20,15 @@ import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { RecordsFrame } from "./frame"
-import { VISITS_HREF } from "./href"
+import { VISITS_HREF, receptionHref } from "./href"
 import { LiveAddIdDialog, LiveAddNationalityDialog, useNationalities, useNationalityName, type SavedIds } from "./live-missing-dialogs"
 import { InitialsAvatar, Latin } from "./parts"
 import { useIdText } from "./visit-page"
 
 /* Visits with missing data on the API (REC-04). The screen is the mock page's (missing.tsx): same tiles, rule filter, rows per
  * patient, Add nationality / Add ID number, Send list to reception. What the API has no data for yet is shown switched off with
- * its reason: the diagnosis-code rule (needs the visit notes), Remind (needs the doctors' reminders), the link to the Reception
- * list and Back to the MOH return (need those pages). */
+ * its reason: the diagnosis-code rule (needs the visit notes), Remind (needs the doctors' reminders) and Back to the MOH return
+ * (needs that page). */
 
 const PAGE_WIDE = 7
 const PAGE_COMPACT = 6
@@ -125,18 +125,18 @@ function useView(): View {
   return { rule, period, from: params.get("from") ?? undefined, fixed: params.get("fixed") ?? undefined }
 }
 
-/** Send list to reception on the API: the server builds the list from the rule and month. Not available: the Reception list link. */
+/** Send list to reception on the API: the server builds the list from the rule and month; View list opens it. */
 function useSend(rule: ApiMissingRule, period: string | undefined, from: string | undefined) {
   const t = useTranslations("records.missingView")
   const tl = useTranslations("records.missingView.live")
-  const ta = useTranslations("common.availability")
+  const router = useRouter()
   const [busy, setBusy] = React.useState(false)
   const run = React.useCallback(
     async function again(): Promise<void> {
       setBusy(true)
       try {
-        await sendToReception({ rule, period, from_return: from })
-        toast.success(t("sentToast"), { description: `${t("sentToastText")} · ${t("viewList")}: ${ta("notAvailable")}` })
+        const { id } = (await sendToReception({ rule, period, from_return: from })).data
+        toast.success(t("sentToast"), { description: t("sentToastText"), action: { label: t("viewList"), onClick: () => router.push(receptionHref(String(id))) } })
       } catch (e) {
         if (e instanceof ApiError && e.reason === "nothing_to_send") toast.warning(tl("nothingToSend"), { description: tl("nothingToSendText") })
         else if (e instanceof ApiError && e.reason === "list_too_large") toast.warning(tl("tooManyToSend"), { description: tl("tooManyToSendText") })
@@ -145,7 +145,7 @@ function useSend(rule: ApiMissingRule, period: string | undefined, from: string 
         setBusy(false)
       }
     },
-    [rule, period, from, t, tl, ta]
+    [rule, period, from, t, tl, router]
   )
   return { busy, run }
 }
@@ -251,7 +251,7 @@ export function LiveMissingPage() {
             groups={[
               [
                 !dx && { key: "send", icon: "send-2", label: t("send"), onSelect: () => void send.run(), disabled: !canSend || send.busy },
-                { key: "list", icon: "clipboard-text", label: `${t("openList")} · ${ta("notAvailable")}`, disabled: true },
+                { key: "list", icon: "clipboard-text", label: t("openList"), onSelect: () => router.push(receptionHref()) },
                 canExport && !dx && { key: "export", icon: "export", label: t("export"), onSelect: () => void exportList(), disabled: !data.rows?.length },
                 !!view.from && { key: "ret", icon: "arrow-left", label: `${t("backToMoh")} · ${ta("notAvailable")}`, disabled: true },
               ],

@@ -15,11 +15,13 @@ import { EmptyState } from "@/components/ds/states"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { PageTitle } from "@/components/shell/page-title"
+import { useAuthMode } from "@/components/shell/session"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { REC_NOW, type PatientKey } from "./data"
 import { RecordsFrame } from "./frame"
 import { VISITS_HREF, missingHref } from "./href"
+import { LiveReceptionPage } from "./live-reception"
 import { patientOf } from "./lookup"
 import { MissingMenu, returnLink, useExportMissing, useShortName } from "./missing"
 import { AddIdDialog, AddNationalityDialog } from "./nationality-dialog"
@@ -67,9 +69,14 @@ function useLines(task?: ReceptionTask): Line[] {
  * data · Sent by the records office 23 Nov 11:05 · finish by 9 Dec", progress ("1 of 21 patients done · 4 visits
  * filled"), filters All · To call · At next visit · No answer · Done, rows Patient · Missing · Mobile · Next visit ·
  * Status with the call icon (logs an unanswered call → `call-logged`) and Add (Add nationality / Add ID number). Done
- * rows are tinted green. Print list. Reception tasks live here only; there's no global inbox yet.
+ * rows are tinted green. Print list. Reception tasks live here only; there's no global inbox yet. On the API when signed in
+ * to it (live-reception.tsx), on the mock data otherwise.
  */
 export function ReceptionPage() {
+  return useAuthMode() === "api" ? <LiveReceptionPage /> : <MockReceptionPage />
+}
+
+function MockReceptionPage() {
   const t = useTranslations("records.reception")
   const tm = useTranslations("records.missingView")
   const tn = useTranslations("shell.nav")

@@ -1769,7 +1769,17 @@
     "pdfFailedText": "Nothing was downloaded. Try again.",
     "empty": "Nothing sent to reception yet",
     "emptyText": "Send a list from Visits · missing data and it shows up here.",
-    "openMissing": "Open visits without nationality"
+    "openMissing": "Open visits without nationality",
+    "live": {
+      "loadFailed": "Couldn't load the reception list",
+      "loadFailedText": "Check your connection and try again. Nothing was changed.",
+      "callFailed": "Couldn't log the call",
+      "callFailedText": "Nothing was changed. Try again.",
+      "alreadyDone": "This patient is already done",
+      "alreadyDoneText": "Someone added the details. The list is reloaded.",
+      "printTooLong": "The list is too long to print",
+      "printTooLongText": "Add some of the missing details first, then print the rest."
+    }
   },
   "flows": {
     "note": {

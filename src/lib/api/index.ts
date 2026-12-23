@@ -92,6 +92,9 @@ export type { ApiPatientEdit, ApiPatientSaved, UpdatePatientInput } from "./pati
 export { APPT_CHIPS, exportAppointmentList, listAppointments } from "./appointments-list.ts"
 export type { ApiApptChip, ApiApptKpis, ApiApptList, ApiApptListRow, ApiApptTabCounts } from "./appointments-list.ts"
 
+export { getWaitingRoom } from "./appointments-waiting.ts"
+export type { ApiWaitingBoard, ApiWaitingCard, ApiWaitingColumn } from "./appointments-waiting.ts"
+
 export { bookAppointment, getBookingOptions, getBookingSlots, searchBookingPatients } from "./appointments-new.ts"
 export type {
   ApiBookedAppointment,

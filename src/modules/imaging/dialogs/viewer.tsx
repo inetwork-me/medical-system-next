@@ -55,13 +55,13 @@ export function ViewerDialog({ exams, onOpenChange }: { exams: ImagingExam[]; on
       icon="gallery"
       width="sm:max-w-240"
       secondary={
-        <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <Button data-flow="im-v-close" variant="outline" onClick={() => onOpenChange(false)}>
           {t("close")}
         </Button>
       }
     >
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
-        <nav aria-label={t("series")} className="flex max-h-[420px] flex-col gap-3 overflow-y-auto">
+        <nav data-flow="im-v-series" aria-label={t("series")} className="flex max-h-[420px] flex-col gap-3 overflow-y-auto">
           {studies.map((s, ei) => (
             <div key={s.exam.id} className="flex flex-col gap-1.5">
               <span className="text-xs font-medium text-muted-foreground">{examName(s.exam)}</span>
@@ -106,7 +106,7 @@ export function ViewerDialog({ exams, onOpenChange }: { exams: ImagingExam[]; on
             <Button variant="outline" size="icon-sm" onClick={() => setSlice((s) => Math.max(0, s - 1))} disabled={!series || slice === 0} aria-label={t("prev")}>
               <Icon name="arrow-left" size={18} />
             </Button>
-            <Button variant="outline" size="icon-sm" onClick={() => setSlice((s) => Math.min(count - 1, s + 1))} disabled={!series || slice >= count - 1} aria-label={t("next")}>
+            <Button variant="outline" size="icon-sm" data-flow="im-v-next" onClick={() => setSlice((s) => Math.min(count - 1, s + 1))} disabled={!series || slice >= count - 1} aria-label={t("next")}>
               <Icon name="arrow-right" size={18} />
             </Button>
             <span className="flex-1" />
@@ -120,7 +120,7 @@ export function ViewerDialog({ exams, onOpenChange }: { exams: ImagingExam[]; on
               <Icon name="search-zoom-in" size={18} />
             </Button>
           </div>
-          <div className="-mx-1 overflow-x-auto px-1">
+          <div data-flow="im-v-window" className="-mx-1 overflow-x-auto px-1">
             <Segmented size="sm" value={win} onValueChange={setWin} aria-label={t("window")} className="w-max" options={WINDOWS.map((w) => ({ value: w, label: t(`win.${w}`) }))} />
           </div>
           {cur && (

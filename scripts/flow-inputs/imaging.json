@@ -1,0 +1,16 @@
+{
+ "imaging.checkIn.mrn": "MRN-13385",
+ "imaging.checkIn.search": "IMG-0132",
+ "imaging.report.call": { "skip": true },
+ "imaging.report.readBack": { "skip": true },
+ "imaging.report.saveCall": { "skip": true },
+ "imaging.addExam.nameEn": "CT knee",
+ "imaging.addExam.nameAr": "مقطعية للركبة",
+ "imaging.addExam.code": "CT-260",
+ "imaging.addExam.price": "700",
+ "imaging.addExam.search": "CT knee",
+ "imaging.newOrder.patient": { "clickFirst": ["[data-flow=\"im-no-patient-pick\"]", "[data-flow=\"im-no-patient-pick-opt-img:MRN-19022\"]"] },
+ "imaging.newOrder.exams": { "clickFirst": ["[data-flow=\"im-no-exam\"]", "[data-flow=\"im-no-exam-opt-CT-220\"]"] },
+ "imaging.newOrder.diagnosis": { "option": "R05" },
+ "imaging.examOnOff.search": "NM-801"
+}

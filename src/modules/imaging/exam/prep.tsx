@@ -46,12 +46,12 @@ export function ExamPrep() {
       actions={
         <>
           {scanned && imgCan("scan") && (
-            <Button variant="outline" onClick={() => open("rescan")}>
+            <Button data-flow="im-rescan" variant="outline" onClick={() => open("rescan")}>
               <Icon name="close-circle" size={24} />
               {te("rescan")}
             </Button>
           )}
-          <Button onClick={printForm}>
+          <Button data-flow="im-prep-print" onClick={printForm}>
             <Icon name="printer" size={24} />
             {t("print")}
           </Button>
@@ -62,11 +62,12 @@ export function ExamPrep() {
       <div className="grid grid-cols-1 items-start gap-4 md:gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4 md:gap-6">
           <ImgCard
+            flow="im-prep-scans"
             title={t("scans")}
             text={checkIn ? <bdi>{t("scansText", { n: ex.length, time: timeOf(checkIn.at), name: checkIn.by ? staffName(checkIn.by) : "—" })}</bdi> : t("scansNotIn", { n: ex.length })}
             action={
               ex.some((e) => e.series.length) && (
-                <Button variant="outline" size="sm" onClick={() => void cd()}>
+                <Button data-flow="im-cd" variant="outline" size="sm" onClick={() => void cd()}>
                   <Icon name="record-circle" size={20} />
                   {t("cd")}
                 </Button>
@@ -139,7 +140,7 @@ function SafetyTimeline() {
   ]
 
   return (
-    <ImgCard title={t("safety")} text={t("safetyText")}>
+    <ImgCard flow="im-prep-safety" title={t("safety")} text={t("safetyText")}>
       <ol className="flex flex-col">
         {events.map((e, i) => (
           <li key={`${e.kind}-${i}`} className="relative flex gap-3 pb-4 last:pb-0">

@@ -802,6 +802,10 @@
           "title": "Open the order",
           "text": "Open her order."
         },
+        "arrived": {
+          "title": "Her order",
+          "text": "Her order now shows Checked in on the steps. Press Next."
+        },
         "start": {
           "title": "Start the scan",
           "text": "Press Start scan when she's on the table."
@@ -997,6 +1001,282 @@
         "added": {
           "title": "Here's your exam",
           "text": "It's in the catalog with its code, prep and price, and its Active switch is on."
+        }
+      }
+    },
+    "newOrder": {
+      "title": "Order a scan",
+      "summary": "Pick the patient and the exams, set the priority and the diagnosis, then create the order for the scanner.",
+      "role": "Doctor",
+      "done": "The order is on Today's worklist as To scan, with its prep, price and report time. Reception checks the patient in when they arrive.",
+      "steps": {
+        "open": {
+          "title": "Start a new order",
+          "text": "Press New scan order at the top of the Worklist."
+        },
+        "patient": {
+          "title": "Pick the patient",
+          "text": "Search by name or MRN and pick them, for example Lina Haddad. Their age, MRN and insurer show on the card."
+        },
+        "exams": {
+          "title": "Add the exams",
+          "text": "Pick the type (CT, MRI, X-ray…), then search and pick each exam, for example CT chest. Each one shows its price."
+        },
+        "priority": {
+          "title": "Priority",
+          "text": "Routine, or STAT when the report is needed within 1 hour. STAT goes first on the scan and reading lists. Press Next."
+        },
+        "diagnosis": {
+          "title": "Diagnosis (ICD-10)",
+          "text": "It's required for insurance. Lina's comes from her last order; pick another one if it's changed, or press Next."
+        },
+        "scanner": {
+          "title": "Scanner",
+          "text": "The rooms for this type with their next free time, or the partner centre. Press Next to keep the one picked."
+        },
+        "summary": {
+          "title": "Check the summary",
+          "text": "Prep for the patient, the price, what the insurer covers and what the patient pays. Press Next."
+        },
+        "create": {
+          "title": "Create the order",
+          "text": "Press Create order. You're taken back to the Worklist."
+        },
+        "result": {
+          "title": "It's on the worklist",
+          "text": "The new order is at the top of Today's worklist, waiting for check-in."
+        }
+      }
+    },
+    "scanQueue": {
+      "title": "Scan the next patient in the queue",
+      "summary": "Call the next checked-in patient to the room, check their ID and safety, then start the scan.",
+      "role": "Technologist",
+      "done": "The patient was called to the room and their scan has started. They left the waiting queue, and the order shows Scanning with the time and the technologist.",
+      "steps": {
+        "queue": {
+          "title": "Waiting to scan",
+          "text": "Checked-in patients by ticket, STAT first, with their prep and how long they've waited. Press Next."
+        },
+        "call": {
+          "title": "Call the next patient",
+          "text": "Press Call next. The waiting room screen shows their ticket and the room."
+        },
+        "start": {
+          "title": "Start their scan",
+          "text": "Press Start next to the first patient, for example Omar Al-Harbi's STAT ultrasound."
+        },
+        "identify": {
+          "title": "Two identifiers",
+          "text": "Ask the name and check the MRN or date of birth on the wristband, then tick the box."
+        },
+        "tech": {
+          "title": "Technologist",
+          "text": "Who runs the scan. Press Next to keep the one shown."
+        },
+        "metal": {
+          "title": "Metal and implants",
+          "text": "Ask about metal, implants and pacemakers, then turn the switch on. It's a must for MRI."
+        },
+        "confirm": {
+          "title": "Start it",
+          "text": "Press Start scan at the bottom. The time and the technologist go on the order."
+        },
+        "result": {
+          "title": "Next in line",
+          "text": "The patient left the queue and the next one moves up. Their order shows Scanning."
+        }
+      }
+    },
+    "service": {
+      "title": "Check the scanners and book a service",
+      "summary": "See who's on each scanner today, book a service for one that's down, and print the day's schedule.",
+      "role": "Imaging admin · Technologist",
+      "done": "A service is booked for the scanner that's down and the engineer will call you. Today's schedule went to the printer.",
+      "steps": {
+        "today": {
+          "title": "Scanners today",
+          "text": "Each scanner with the patient on it, its model, start and end times and status: Ready, In use, Cleaning or Down. Press Next."
+        },
+        "book": {
+          "title": "Book a service",
+          "text": "Press Book service. It's booked for the scanner that's down, and the engineer calls you."
+        },
+        "print": {
+          "title": "Print the schedule",
+          "text": "Press Print schedule to hang the day's list in the rooms."
+        }
+      }
+    },
+    "rescan": {
+      "title": "Ask for a rescan",
+      "summary": "When the images aren't good enough, pick the reason and send the exam back to the scan queue. The doctor is told.",
+      "role": "Technologist · Radiologist",
+      "done": "Reem's ultrasound is back on the scan queue as Rescan with the reason on it. The old images stay in the file and Dr. Lama Al-Saud was told.",
+      "steps": {
+        "open": {
+          "title": "Ask to rescan",
+          "text": "On Reem Al-Mutairi's order, press Ask to rescan at the top."
+        },
+        "reason": {
+          "title": "Why rescan?",
+          "text": "Pick the reason, for example Patient moved (motion blur). It goes in the monthly repeat report."
+        },
+        "options": {
+          "title": "Now and who's told",
+          "text": "Rescan now puts her back on the queue with her ticket; Tell sends the ordering doctor a note. Press Next."
+        },
+        "confirm": {
+          "title": "Send it back",
+          "text": "Press Ask to rescan at the bottom."
+        },
+        "result": {
+          "title": "It's a rescan now",
+          "text": "The order shows Rescan and the exam waits on the Scanners tab."
+        }
+      }
+    },
+    "viewer": {
+      "title": "Look at the images",
+      "summary": "Open the study from PACS, go through the series and slices, and change the window.",
+      "role": "Radiologist · Doctor",
+      "done": "You went through Abdullah's CT in the viewer. Nothing changed on the order: viewing is read-only.",
+      "steps": {
+        "open": {
+          "title": "Open the viewer",
+          "text": "On Abdullah Al-Shammari's order, press Open viewer under Images."
+        },
+        "series": {
+          "title": "Series",
+          "text": "Every exam's series from PACS, with the number of images. Pick one to show it. Press Next."
+        },
+        "scroll": {
+          "title": "Go through the slices",
+          "text": "Press the next image arrow to move one slice on. The counter shows where you are."
+        },
+        "window": {
+          "title": "Window",
+          "text": "Switch the window (Brain, Bone, Soft tissue, Lung) to see the part you need. Press Next."
+        },
+        "close": {
+          "title": "Close it",
+          "text": "Press Close at the bottom when you're done."
+        }
+      }
+    },
+    "send": {
+      "title": "Send a signed report again",
+      "summary": "Send the signed report to the patient by SMS, WhatsApp, email or print, and to the ordering doctor.",
+      "role": "Radiologist · Reception",
+      "done": "The report went out again the way you picked, and the order's timeline shows when and how it was sent.",
+      "steps": {
+        "paper": {
+          "title": "The printed report",
+          "text": "This is what the patient and the doctor get: the findings, the impression, who signed it and the verify code. Press Next."
+        },
+        "open": {
+          "title": "Send it",
+          "text": "Press Send at the top."
+        },
+        "patient": {
+          "title": "Send to the patient",
+          "text": "Pick how it reaches the patient: SMS, WhatsApp, email or printed, plus the Nabdi app. A child's goes to the guardian. Press Next."
+        },
+        "channels": {
+          "title": "Doctor and images",
+          "text": "The ordering doctor's inbox and the image link (PACS). Turn off what you don't need. Press Next."
+        },
+        "confirm": {
+          "title": "Send",
+          "text": "Press Send at the bottom."
+        },
+        "result": {
+          "title": "Sent",
+          "text": "The steps show Sent with the time."
+        }
+      }
+    },
+    "pdf": {
+      "title": "Download the report as PDF",
+      "summary": "Get the signed report as an A4 PDF to print or attach.",
+      "role": "Reception · Doctor",
+      "done": "The report PDF is in your downloads, with the facility header, the findings, the signature and the verify code.",
+      "steps": {
+        "paper": {
+          "title": "The printed report",
+          "text": "The PDF is the same as this page. Press Next."
+        },
+        "download": {
+          "title": "Download it",
+          "text": "Press Download PDF at the top. It's saved as the order number."
+        }
+      }
+    },
+    "cd": {
+      "title": "Copy the images to a CD",
+      "summary": "Queue a CD copy of the study for the patient and check the safety checks on the order.",
+      "role": "Technologist · Reception",
+      "done": "A CD copy is queued from PACS and reception gets it; the timeline shows it. The prep sheet went to the printer.",
+      "steps": {
+        "scans": {
+          "title": "Scans",
+          "text": "Each exam with its barcode, images, dose and scanner. Press Next."
+        },
+        "cd": {
+          "title": "Copy to CD",
+          "text": "Press Copy to CD. PACS burns it and reception hands it to the patient."
+        },
+        "safety": {
+          "title": "Safety checks",
+          "text": "The order's timeline (check-in, metal, dose, contrast) and the standing checks. Press Next."
+        },
+        "print": {
+          "title": "Print the prep sheet",
+          "text": "Press Print prep sheet if the patient needs it on paper."
+        }
+      }
+    },
+    "examOnOff": {
+      "title": "Turn an exam on or off",
+      "summary": "Find an exam in the catalog, switch it on or off for ordering, and export the catalog.",
+      "role": "Imaging admin",
+      "done": "The Bone scan is on, so doctors can order it now. The catalog was exported to Excel with every exam's price and status.",
+      "steps": {
+        "search": {
+          "title": "Find the exam",
+          "text": "Type the exam or its code, for example NM-801 for the Bone scan. Press Next."
+        },
+        "toggle": {
+          "title": "Active",
+          "text": "Turn the Active switch on. An exam that's off can't be ordered, and its price stays."
+        },
+        "export": {
+          "title": "Export the catalog",
+          "text": "Press Export at the top for an Excel file of every exam."
+        }
+      }
+    },
+    "monthReport": {
+      "title": "Read the month's imaging report",
+      "summary": "Check this month's exams, report times, repeats and scanner use, then export it.",
+      "role": "Imaging admin",
+      "done": "You read this month's figures and exported them as an Excel workbook, one sheet per section.",
+      "steps": {
+        "month": {
+          "title": "This month",
+          "text": "Exams, routine report time, STAT within 1 h, repeat scans and critical calls on time, against last month and the targets. Press Next."
+        },
+        "repeats": {
+          "title": "Why scans were repeated",
+          "text": "The reasons behind this month's rescans. Moving patients are the biggest share. Press Next."
+        },
+        "use": {
+          "title": "Scanner use",
+          "text": "How busy each scanner was. Over 90% shows in amber. Press Next."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export at the top for the Excel workbook."
         }
       }
     }

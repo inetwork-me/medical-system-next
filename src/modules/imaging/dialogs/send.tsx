@@ -92,15 +92,17 @@ function SendForm({ o, onOpenChange }: { o: ImagingOrder; onOpenChange: (open: b
         </Button>
       }
       primary={
-        <Button onClick={confirm} disabled={!canSend}>
+        <Button data-flow="im-send-confirm" onClick={confirm} disabled={!canSend}>
           {t("confirm")}
         </Button>
       }
     >
       {!signed && <Notice tone="warning">{t("notSigned")}</Notice>}
-      <SendToPatient state={patient} />
-      {messages && <ChannelRow label={t("doctor")} hint={doctorName(o.orderedBy)} checked={on.doctor} onCheckedChange={set("doctor")} />}
-      <ChannelRow label={t("pacs")} hint={t("pacsHint")} checked={on.pacs} onCheckedChange={set("pacs")} />
+      <SendToPatient state={patient} flow="im-send-patient" />
+      <div data-flow="im-send-channels" className="flex flex-col gap-4">
+        {messages && <ChannelRow label={t("doctor")} hint={doctorName(o.orderedBy)} checked={on.doctor} onCheckedChange={set("doctor")} />}
+        <ChannelRow label={t("pacs")} hint={t("pacsHint")} checked={on.pacs} onCheckedChange={set("pacs")} />
+      </div>
       <Field label={t("language")}>
         {(p) => (
           <Select value={lang} onValueChange={(v) => setLang(v as Lang)}>

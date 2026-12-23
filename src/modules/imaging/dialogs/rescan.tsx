@@ -70,7 +70,7 @@ export function RescanDialog({ orderId, examId, onOpenChange }: { orderId: strin
         </Button>
       }
       primary={
-        <Button variant="destructive" onClick={confirm} disabled={!e || !imgCan("scan")}>
+        <Button data-flow="im-rs-confirm" variant="destructive" onClick={confirm} disabled={!e || !imgCan("scan")}>
           {t("confirm")}
         </Button>
       }
@@ -96,14 +96,14 @@ export function RescanDialog({ orderId, examId, onOpenChange }: { orderId: strin
       )}
       <Field label={t("reason")} required error={tried && !reason ? t("needReason") : undefined}>
         {() => (
-          <RadioGroup value={reason} onValueChange={(v) => setReason(v as RescanReason)} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <RadioGroup data-flow="im-rs-reason" value={reason} onValueChange={(v) => setReason(v as RescanReason)} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {RESCAN_REASONS.map((r) => (
               <RadioOption key={r} value={r} title={tr(r)} />
             ))}
           </RadioGroup>
         )}
       </Field>
-      <div className="flex flex-col gap-3">
+      <div data-flow="im-rs-options" className="flex flex-col gap-3">
         <label className="flex cursor-pointer items-center gap-2.5 text-sm">
           <Checkbox checked={now} onCheckedChange={(v) => setNow(v === true)} />
           <bdi>{t("now", { scanner: ltrRun(scanner) })}</bdi>

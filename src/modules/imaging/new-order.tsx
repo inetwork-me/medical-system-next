@@ -158,7 +158,7 @@ export function NewScanOrder() {
       <Button variant="outline" asChild>
         <Link href={IMAGING_HREF}>{t("cancel")}</Link>
       </Button>
-      <Button onClick={create} disabled={!imgCan("order")}>
+      <Button data-flow="im-no-create" onClick={create} disabled={!imgCan("order")}>
         <Icon name="tick-circle" size={24} />
         {t("create")}
       </Button>
@@ -192,9 +192,9 @@ export function NewScanOrder() {
           </div>
 
           <div className="flex min-w-0 flex-col gap-4 md:gap-6 xl:order-1">
-            <ImgCard title={t("patient")} text={t("patientText")} className="md:p-6">
+            <ImgCard flow="im-no-patient" title={t("patient")} text={t("patientText")} className="md:p-6">
               {picked ? (
-                <div className="flex items-center gap-3 rounded-lg border border-primary bg-accent p-3">
+                <div data-flow="im-no-patient-picked" className="flex items-center gap-3 rounded-lg border border-primary bg-accent p-3">
                   <Avatar>
                     <AvatarFallback>{picked.patient.initials}</AvatarFallback>
                   </Avatar>
@@ -213,6 +213,7 @@ export function NewScanOrder() {
                   {(p) => (
                     <Combobox
                       {...p}
+                      flow="im-no-patient-pick"
                       options={patients.map((x) => ({ value: x.value, label: x.label }))}
                       value={patientKey}
                       onChange={pickPatient}
@@ -226,7 +227,7 @@ export function NewScanOrder() {
               )}
             </ImgCard>
 
-            <ImgCard title={t("exams")} text={t("examsText")} className="md:p-6">
+            <ImgCard flow="im-no-exams" title={t("exams")} text={t("examsText")} className="md:p-6">
               <div className="flex flex-col gap-1.5">
                 <span id="img-type" className="text-xs font-medium text-foreground">
                   {t("type")}
@@ -252,6 +253,7 @@ export function NewScanOrder() {
                 </div>
               </div>
               <Combobox
+                flow="im-no-exam"
                 options={typeOptions.map((x) => ({ value: x.code, label: `${ar ? x.nameAr : x.nameEn} · ${x.code}` }))}
                 value=""
                 onChange={addExam}
@@ -263,7 +265,7 @@ export function NewScanOrder() {
               {exams.length === 0 ? (
                 <p className={cn("rounded-lg border border-dashed p-4 text-center text-xs", tried ? "border-destructive text-destructive" : "text-muted-foreground")}>{tried ? t("needExams") : t("noExams")}</p>
               ) : (
-                <ul className="flex flex-col overflow-hidden rounded-lg border">
+                <ul data-flow="im-no-picked" className="flex flex-col overflow-hidden rounded-lg border">
                   {exams.map((x) => (
                     <li key={x.code} className="flex items-center gap-2.5 border-b px-3 py-2.5 last:border-b-0">
                       <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-accent text-primary">
@@ -286,7 +288,7 @@ export function NewScanOrder() {
             </ImgCard>
 
             <ImgCard title={t("clinical")} text={t("clinicalText")} className="md:p-6">
-              <div className="flex flex-col gap-1.5">
+              <div data-flow="im-no-priority" className="flex flex-col gap-1.5">
                 <span id="img-priority" className="text-xs font-medium text-foreground">
                   {t("priority")}
                 </span>
@@ -304,6 +306,7 @@ export function NewScanOrder() {
                 {(p) => (
                   <Combobox
                     {...p}
+                    flow="im-no-diagnosis"
                     options={ICD10.map((x) => ({ value: x.code, label: `${x.code} · ${b(x.name)}` }))}
                     value={diagnosis}
                     onChange={setDiagnosis}
@@ -325,7 +328,7 @@ export function NewScanOrder() {
             </ImgCard>
 
             <ImgCard title={t("scanner")} text={t("scannerText")} className="md:p-6">
-              <div className="-mx-1 overflow-x-auto px-1">
+              <div data-flow="im-no-scanner" className="-mx-1 overflow-x-auto px-1">
                 <Segmented aria-label={t("scanner")} value={room} onValueChange={setScanner} options={scannerOptions} className="w-max *:whitespace-nowrap" />
               </div>
               {room === PARTNER && <Notice tone="info">{t("partnerNote")}</Notice>}
@@ -368,7 +371,7 @@ function Summary({
     ...(child ? [t("prepChild")] : []),
   ]
   return (
-    <ImgCard title={t("summary")} text={exams.length ? t("summaryText", { n: exams.length, priority: t(priority === "stat" ? "statShort" : "routine") }) : t("summaryEmpty")}>
+    <ImgCard flow="im-no-summary" title={t("summary")} text={exams.length ? t("summaryText", { n: exams.length, priority: t(priority === "stat" ? "statShort" : "routine") }) : t("summaryEmpty")}>
       <div className="flex flex-col gap-1.5">
         <span className="text-xs font-medium text-foreground">{t("prep")}</span>
         <ul className="flex flex-col gap-1">

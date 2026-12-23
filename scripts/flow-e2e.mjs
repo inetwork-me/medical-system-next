@@ -85,7 +85,14 @@ const key = async (k, code, vk, mods = 0) => {
 }
 const cardButton = (re) => ev(`const c=document.querySelector('[data-flow-card]'); if(!c) return null; const b=[...c.querySelectorAll('button')].find(b=>${re}.test(b.innerText.trim())&&!b.disabled); if(!b) return null; const r=b.getBoundingClientRect(); return {x:Math.round(r.left+r.width/2), y:Math.round(r.top+r.height/2)}`)
 const NEXT = "/^(Next|Finish|التالي|خلصت)$/"
-const pressNext = async () => { const b = await cardButton(NEXT); if (b) { await click(b.x, b.y); return true } return false }
+// Next/Finish: a tap; if the card moved under the tap (phones: the bar under it shows/hides), press the button directly.
+const pressNext = async () => {
+  const before = (await card())?.run
+  const b = await cardButton(NEXT); if (!b) return false
+  await click(b.x, b.y); await sleep(700)
+  if ((await card())?.run === before) await ev(`const c=document.querySelector('[data-flow-card]'); const b=c&&[...c.querySelectorAll('button')].find(b=>${NEXT}.test(b.innerText.trim())&&!b.disabled); if(b) b.click(); return true`)
+  return true
+}
 
 const waitMove = async (from, ms = 9000) => {
   const t0 = Date.now()

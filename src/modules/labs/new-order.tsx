@@ -172,7 +172,7 @@ export function NewLabOrder() {
       <Button variant="outline" asChild>
         <Link href="/lab">{t("cancel")}</Link>
       </Button>
-      <Button onClick={create} disabled={!labCan(role, "order")}>
+      <Button data-flow="lb-no-create" onClick={create} disabled={!labCan(role, "order")}>
         <Icon name="tick-circle" size={24} />
         {t("create")}
       </Button>
@@ -200,37 +200,40 @@ export function NewLabOrder() {
 
         <div className="flex min-w-0 flex-col gap-4 md:gap-6 xl:order-1">
           <LabCard title={t("patient")} text={t("patientText")} className="md:p-6">
-            {picked ? (
-              <div className="flex items-center gap-3 rounded-lg border border-primary bg-accent p-3">
-                <Avatar>
-                  <AvatarFallback>{picked.patient.initials}</AvatarFallback>
-                </Avatar>
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-sm font-medium text-foreground">{b(picked.patient.name)}</span>
-                  <span className="text-xs text-muted-foreground tabular-nums">
-                    <bdi>{patientLine}</bdi>
-                  </span>
+            <div data-flow="lb-no-patient">
+              {picked ? (
+                <div data-flow="lb-no-picked" className="flex items-center gap-3 rounded-lg border border-primary bg-accent p-3">
+                  <Avatar>
+                    <AvatarFallback>{picked.patient.initials}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="text-sm font-medium text-foreground">{b(picked.patient.name)}</span>
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      <bdi>{patientLine}</bdi>
+                    </span>
+                  </div>
+                  <Button variant="ghost" size="icon-sm" onClick={() => setPatientKey("")} aria-label={t("change")}>
+                    <Icon name="close-circle" size={24} />
+                  </Button>
                 </div>
-                <Button variant="ghost" size="icon-sm" onClick={() => setPatientKey("")} aria-label={t("change")}>
-                  <Icon name="close-circle" size={24} />
-                </Button>
-              </div>
-            ) : (
-              <Field label={t("patient")} required error={tried && errors.patient ? t("needPatient") : undefined} className="*:first:sr-only">
-                {(p) => (
-                  <Combobox
-                    {...p}
-                    options={patients.map((x) => ({ value: x.value, label: x.label }))}
-                    value={patientKey}
-                    onChange={pickPatient}
-                    placeholder={t("patientPick")}
-                    searchPlaceholder={t("patientSearch")}
-                    emptyText={t("patientEmpty")}
-                    aria-invalid={(tried && errors.patient) || undefined}
-                  />
-                )}
-              </Field>
-            )}
+              ) : (
+                <Field label={t("patient")} required error={tried && errors.patient ? t("needPatient") : undefined} className="*:first:sr-only">
+                  {(p) => (
+                    <Combobox
+                      {...p}
+                      options={patients.map((x) => ({ value: x.value, label: x.label }))}
+                      value={patientKey}
+                      onChange={pickPatient}
+                      flow="lb-no-pt"
+                      placeholder={t("patientPick")}
+                      searchPlaceholder={t("patientSearch")}
+                      emptyText={t("patientEmpty")}
+                      aria-invalid={(tried && errors.patient) || undefined}
+                    />
+                  )}
+                </Field>
+              )}
+            </div>
           </LabCard>
 
           <LabCard title={t("tests")} text={t("testsText")} className="md:p-6">
@@ -238,12 +241,13 @@ export function NewLabOrder() {
               options={catalog.filter((x) => x.active && !tests.includes(x.key)).map((x) => ({ value: x.key, label: `${b(x.name)} · ${x.code}` }))}
               value=""
               onChange={addTest}
+              flow="lb-no-test"
               placeholder={t("testSearch")}
               searchPlaceholder={t("testSearch")}
               emptyText={t("testEmpty")}
               aria-invalid={(tried && errors.tests) || undefined}
             />
-            <div className="flex flex-col gap-1.5">
+            <div data-flow="lb-no-panels" className="flex flex-col gap-1.5">
               <span className="text-xs font-medium text-foreground">{t("panels")}</span>
               <div className="flex flex-wrap gap-1.5">
                 {READY_PANELS.map((p) => {
@@ -252,6 +256,7 @@ export function NewLabOrder() {
                     <button
                       key={p.key}
                       type="button"
+                      data-flow={`lb-no-panel-${p.key}`}
                       aria-pressed={on}
                       onClick={() => togglePanel(p.key)}
                       className={cn(
@@ -270,7 +275,7 @@ export function NewLabOrder() {
                 {tried ? t("needTests") : t("noTests")}
               </p>
             ) : (
-              <ul className="flex flex-col overflow-hidden rounded-lg border">
+              <ul data-flow="lb-no-tests" className="flex flex-col overflow-hidden rounded-lg border">
                 {tests.map((k) => {
                   const x = testOf(k)!
                   return (
@@ -290,7 +295,7 @@ export function NewLabOrder() {
           </LabCard>
 
           <LabCard title={t("clinical")} text={t("clinicalText")} className="md:p-6">
-            <div className="flex flex-col gap-1.5">
+            <div data-flow="lb-no-priority" className="flex flex-col gap-1.5">
               <span id="lab-priority" className="text-xs font-medium text-foreground">
                 {t("priority")}
               </span>
@@ -311,6 +316,7 @@ export function NewLabOrder() {
                   options={ICD10.map((x) => ({ value: x.code, label: `${x.code} · ${b(x.name)}` }))}
                   value={diagnosis}
                   onChange={setDiagnosis}
+                  flow="lb-no-diagnosis"
                   placeholder={t("diagnosisPick")}
                   searchPlaceholder={t("diagnosisSearch")}
                   emptyText={t("diagnosisEmpty")}
@@ -323,12 +329,14 @@ export function NewLabOrder() {
           </LabCard>
 
           <LabCard title={t("collection")} text={t("collectionText")} className="md:p-6">
-            <Segmented
-              aria-label={t("collection")}
-              value={place}
-              onValueChange={setPlace}
-              options={(["room", "clinic", "home"] as CollectionPlace[]).map((p) => ({ value: p, label: t(`place.${p}`) }))}
-            />
+            <div data-flow="lb-no-place">
+              <Segmented
+                aria-label={t("collection")}
+                value={place}
+                onValueChange={setPlace}
+                options={(["room", "clinic", "home"] as CollectionPlace[]).map((p) => ({ value: p, label: t(`place.${p}`) }))}
+              />
+            </div>
           </LabCard>
         </div>
       </div>
@@ -360,7 +368,7 @@ export function Summary({
   const ts = useTranslations("labs.tubeShort")
   const tp = useTranslations("labs.priority")
   return (
-    <LabCard title={t("summary")} text={t("summaryText", { n: tests.length, priority: tp(priority) })}>
+    <LabCard title={t("summary")} text={t("summaryText", { n: tests.length, priority: tp(priority) })} flow="lb-no-summary">
       {tubes.length > 0 && (
         <div className="flex flex-col gap-2">
           <span className="text-xs font-medium text-foreground">{t("tubes")}</span>

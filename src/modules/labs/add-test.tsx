@@ -318,7 +318,17 @@ export function AddTestDialog({
           </Button>
         )
       }
-      primary={step === 1 ? <Button onClick={next}>{t("next")}</Button> : <Button onClick={add}>{t("add")}</Button>}
+      primary={
+        step === 1 ? (
+          <Button data-flow="lb-at-next" onClick={next}>
+            {t("next")}
+          </Button>
+        ) : (
+          <Button data-flow="lb-at-save" onClick={add}>
+            {t("add")}
+          </Button>
+        )
+      }
     >
       <Stepper step={step} />
       {step === 1 ? <DetailsStep f={f} set={set} setSection={setSection} errs={errs} /> : <ResultsStep f={f} set={set} errs={errs} />}
@@ -433,10 +443,10 @@ function DetailsStep({
       <Group icon="document-text" title={t("basics")}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label={t("nameEn")} required error={errs.nameEn}>
-            {(p) => <Input {...p} dir="ltr" value={f.nameEn} onChange={(e) => set("nameEn", e.target.value)} className="rtl:text-right" />}
+            {(p) => <Input {...p} data-flow="lb-at-name-en" dir="ltr" value={f.nameEn} onChange={(e) => set("nameEn", e.target.value)} className="rtl:text-right" />}
           </Field>
           <Field label={t("nameAr")} required error={errs.nameAr}>
-            {(p) => <Input {...p} dir="rtl" lang="ar" value={f.nameAr} onChange={(e) => set("nameAr", e.target.value)} />}
+            {(p) => <Input {...p} data-flow="lb-at-name-ar" dir="rtl" lang="ar" value={f.nameAr} onChange={(e) => set("nameAr", e.target.value)} />}
           </Field>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -444,6 +454,7 @@ function DetailsStep({
             {(p) => (
               <Input
                 {...p}
+                data-flow="lb-at-code"
                 dir="ltr"
                 inputMode="numeric"
                 value={f.code}
@@ -483,7 +494,7 @@ function DetailsStep({
               *
             </span>
           </span>
-          <div role="radiogroup" aria-labelledby="add-test-tube" aria-invalid={!!errs.tube || undefined} className="flex flex-wrap gap-2">
+          <div role="radiogroup" data-flow="lb-at-tube" aria-labelledby="add-test-tube" aria-invalid={!!errs.tube || undefined} className="flex flex-wrap gap-2">
             {TUBE_ORDER.slice(0, mobile ? MOBILE_TUBES : TUBE_ORDER.length).map((k) => {
               const on = f.tube === k
               return (
@@ -512,6 +523,7 @@ function DetailsStep({
             {(p) => (
               <Input
                 {...p}
+                data-flow="lb-at-volume"
                 dir="ltr"
                 inputMode="decimal"
                 value={f.volume}
@@ -554,6 +566,7 @@ function DetailsStep({
               ar ? (
                 <Input
                   {...p}
+                  data-flow="lb-at-price"
                   dir="rtl"
                   inputMode="decimal"
                   value={f.price}
@@ -564,6 +577,7 @@ function DetailsStep({
               ) : (
                 <Input
                   {...p}
+                  data-flow="lb-at-price"
                   dir="ltr"
                   inputMode="decimal"
                   value={f.price}
@@ -590,6 +604,7 @@ function ResultsStep({ f, set, errs }: { f: AddTestForm; set: <K extends keyof A
     <Input
       dir="ltr"
       inputMode="decimal"
+      data-flow={r.id === f.ranges[0]?.id ? `lb-at-${k}` : undefined}
       value={r[k]}
       onChange={(e) => setRange(r.id, { [k]: e.target.value.replace(/[^\d.,-]/g, "") })}
       aria-label={t(`col.${k}`)}
@@ -603,7 +618,7 @@ function ResultsStep({ f, set, errs }: { f: AddTestForm; set: <K extends keyof A
     <Group icon="ruler" title={t("results")} last>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field label={t("unit")} required error={errs.unit}>
-          {(p) => <Input {...p} dir="ltr" value={f.unit} onChange={(e) => set("unit", e.target.value)} className={latin} />}
+          {(p) => <Input {...p} data-flow="lb-at-unit" dir="ltr" value={f.unit} onChange={(e) => set("unit", e.target.value)} className={latin} />}
         </Field>
         <Field label={t("resultType")}>
           {(p) => <Pick p={p} value={f.resultType} onChange={(v) => set("resultType", v)} options={RESULT_TYPES.map((r) => ({ value: r, label: t(`resultOpt.${r}`) }))} />}
@@ -672,7 +687,7 @@ function ResultsStep({ f, set, errs }: { f: AddTestForm; set: <K extends keyof A
           {(p) => <Input {...p} dir="ltr" inputMode="decimal" value={f.critLow} onChange={(e) => set("critLow", e.target.value.replace(/[^\d.,-]/g, ""))} className={latin} />}
         </Field>
         <Field label={t("critHigh")} error={errs.critHigh} helper={unitHelp}>
-          {(p) => <Input {...p} dir="ltr" inputMode="decimal" value={f.critHigh} onChange={(e) => set("critHigh", e.target.value.replace(/[^\d.,-]/g, ""))} className={latin} />}
+          {(p) => <Input {...p} data-flow="lb-at-crit-high" dir="ltr" inputMode="decimal" value={f.critHigh} onChange={(e) => set("critHigh", e.target.value.replace(/[^\d.,-]/g, ""))} className={latin} />}
         </Field>
         <Field label={t("delta")} error={errs.delta} helper={t("deltaHelp")}>
           {(p) => <Input {...p} dir="ltr" inputMode="decimal" value={f.delta} onChange={(e) => set("delta", e.target.value.replace(/[^\d.,]/g, ""))} className={latin} />}
@@ -684,15 +699,15 @@ function ResultsStep({ f, set, errs }: { f: AddTestForm; set: <K extends keyof A
         {t("critInfo")}
       </p>
 
-      <ActiveSwitch label={t("active")} hint={t("activeHelp")} checked={f.active} onCheckedChange={(v) => set("active", v)} />
+      <ActiveSwitch flow="lb-at-active" label={t("active")} hint={t("activeHelp")} checked={f.active} onCheckedChange={(v) => set("active", v)} />
     </Group>
   )
 }
 
-function ActiveSwitch({ label, hint, checked, onCheckedChange }: { label: string; hint: string; checked: boolean; onCheckedChange: (v: boolean) => void }) {
+function ActiveSwitch({ label, hint, checked, onCheckedChange, flow }: { label: string; hint: string; checked: boolean; onCheckedChange: (v: boolean) => void; flow?: string }) {
   const id = React.useId()
   return (
-    <div className="flex items-center gap-3 rounded-lg border p-3">
+    <div data-flow={flow} className="flex items-center gap-3 rounded-lg border p-3">
       <label htmlFor={id} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5">
         <span className="text-sm font-medium">{label}</span>
         <span className="text-xs text-muted-foreground">{hint}</span>

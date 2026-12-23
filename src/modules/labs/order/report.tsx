@@ -83,6 +83,7 @@ export function PatientReport({ order: o, audience = "staff", className }: { ord
   return (
     <article
       data-lab-report
+      data-flow="lb-report"
       className={cn(
         "@container/rp mx-auto flex w-full max-w-[816px] flex-col gap-5 rounded-xl border bg-card p-4 md:rounded-lg md:p-10 md:shadow-md",
         className
@@ -222,12 +223,12 @@ export function OrderReport() {
     <OrderPage
       actions={
         <>
-          <Button variant="outline" onClick={() => void download()}>
+          <Button data-flow="lb-pdf" variant="outline" onClick={() => void download()}>
             <Icon name="document-download" size={24} />
             {t("download")}
           </Button>
           {labCan(role, "send") && (
-            <Button onClick={() => setSending(true)}>
+            <Button data-flow="lb-send" onClick={() => setSending(true)}>
               <Icon name="send-2" size={24} />
               {t("send")}
             </Button>

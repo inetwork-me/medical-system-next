@@ -106,13 +106,14 @@ export function CollectionQueue({ onCollect }: { onCollect: (no: string) => void
       text={t("text", { n: queue.length, rooms })}
       action={
         labCan(role, "collect") && (
-          <Button variant="outline" size="sm" onClick={callNext} disabled={!queue.length}>
+          <Button data-flow="lb-call-next" variant="outline" size="sm" onClick={callNext} disabled={!queue.length}>
             <Icon name="call-calling" size={24} />
             {t("callNext")}
           </Button>
         )
       }
       className="@container/q"
+      flow="lb-col-queue"
     >
       {queue.length === 0 ? (
         <p className="flex flex-col items-center gap-1 py-6 text-center">
@@ -154,7 +155,7 @@ export function CollectionQueue({ onCollect }: { onCollect: (no: string) => void
                   <span className={cn("text-sm font-medium tabular-nums", stat ? "text-destructive" : "text-foreground")}>{t("mins", { n: wait })}</span>
                 </div>
                 {labCan(role, "collect") && (
-                  <Button size="sm" variant={i === 0 ? "default" : "outline"} onClick={() => onCollect(o.no)}>
+                  <Button data-flow={i === 0 ? "lb-collect" : undefined} size="sm" variant={i === 0 ? "default" : "outline"} onClick={() => onCollect(o.no)}>
                     {t("collect")}
                   </Button>
                 )}

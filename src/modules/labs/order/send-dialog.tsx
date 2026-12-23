@@ -28,7 +28,7 @@ type Lang = "both" | "ar" | "en"
 function ChannelRow({ label, hint, checked, onCheckedChange, disabled }: { label: string; hint: React.ReactNode; checked: boolean; onCheckedChange: (v: boolean) => void; disabled?: boolean }) {
   const id = React.useId()
   return (
-    <div className={cn("flex items-center gap-3 rounded-lg border p-3", disabled && "opacity-70")}>
+    <div data-flow="lb-sd-doctor" className={cn("flex items-center gap-3 rounded-lg border p-3", disabled && "opacity-70")}>
       <label htmlFor={id} className={cn("flex min-w-0 flex-1 flex-col gap-0.5", !disabled && "cursor-pointer")}>
         <span className="text-sm font-medium">{label}</span>
         <span className="text-xs text-muted-foreground">{hint}</span>
@@ -89,7 +89,7 @@ function SendForm({ o, onOpenChange }: { o: LabOrder; onOpenChange: (open: boole
         </Button>
       }
       primary={
-        <Button onClick={confirm} disabled={!canSend}>
+        <Button data-flow="lb-sd-save" onClick={confirm} disabled={!canSend}>
           {t("confirm")}
         </Button>
       }
@@ -100,12 +100,12 @@ function SendForm({ o, onOpenChange }: { o: LabOrder; onOpenChange: (open: boole
           {t("notReleased")}
         </p>
       )}
-      <SendToPatient state={patient} />
+      <SendToPatient state={patient} flow="lb-sd" />
       <ChannelRow label={t("doctor")} hint={doctorName(o.doctorId)} checked={on.doctor} onCheckedChange={set("doctor")} />
       <Field label={t("language")}>
         {(p) => (
           <Select value={lang} onValueChange={(v) => setLang(v as Lang)}>
-            <SelectTrigger {...p} className="w-full">
+            <SelectTrigger {...p} data-flow="lb-sd-lang" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

@@ -235,7 +235,7 @@ function PendingTests({ order: o }: { order: LabOrder }) {
               </span>
             </div>
             {canEnter && (
-              <Button variant="outline" size="sm" asChild>
+              <Button data-flow="lb-enter" variant="outline" size="sm" asChild>
                 <Link href={orderHref(o.no, "entry", { test: p.test })}>{t("enter")}</Link>
               </Button>
             )}

@@ -80,7 +80,7 @@ export function RejectDialog({ orderNo, tubeNo, onOpenChange }: { orderNo: strin
         </Button>
       }
       primary={
-        <Button variant="destructive" onClick={confirm} disabled={!labCan(role, "reject")}>
+        <Button data-flow="lb-rj-save" variant="destructive" onClick={confirm} disabled={!labCan(role, "reject")}>
           {t("confirm")}
         </Button>
       }
@@ -95,18 +95,18 @@ export function RejectDialog({ orderNo, tubeNo, onOpenChange }: { orderNo: strin
         <span id="reject-reason" className="text-sm font-medium">
           {t("reason")}
         </span>
-        <RadioGroup value={reason} onValueChange={(v) => setReason(v as RejectReason)} aria-labelledby="reject-reason" className="gap-3">
+        <RadioGroup data-flow="lb-rj-reason" value={reason} onValueChange={(v) => setReason(v as RejectReason)} aria-labelledby="reject-reason" className="gap-3">
           {REASONS.map((r) => (
             <RadioOption key={r} value={r} className="items-center [&_.font-medium]:font-normal" title={tl(`reject.${r}`)} />
           ))}
         </RadioGroup>
       </div>
       <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-        <Checkbox checked={recollect} onCheckedChange={(v) => setRecollect(v === true)} />
+        <Checkbox data-flow="lb-rj-new" checked={recollect} onCheckedChange={(v) => setRecollect(v === true)} />
         {t("recollect")}
       </label>
       <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-        <Checkbox checked={tell} onCheckedChange={(v) => setTell(v === true)} />
+        <Checkbox data-flow="lb-rj-tell" checked={tell} onCheckedChange={(v) => setTell(v === true)} />
         {t("tell", { doctor })}
       </label>
     </ResponsiveDialog>

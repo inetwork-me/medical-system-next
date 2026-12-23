@@ -156,10 +156,10 @@ export function useResultEntry({
 
   const actions = (
     <>
-      <Button variant="outline" onClick={draft} disabled={!canEdit}>
+      <Button data-flow="lb-en-draft" variant="outline" onClick={draft} disabled={!canEdit}>
         {t("saveDraft")}
       </Button>
-      <Button onClick={send} disabled={!canSubmit}>
+      <Button data-flow="lb-en-submit" onClick={send} disabled={!canSubmit}>
         <Icon name="tick-circle" size={24} />
         {t("submit")}
       </Button>
@@ -175,6 +175,7 @@ export function useResultEntry({
         }}
         inputMode="decimal"
         dir="ltr"
+        data-flow={`lb-en-${analyte}`}
         value={values[analyte] ?? ""}
         onChange={(e) => setValues((v) => ({ ...v, [analyte]: e.target.value.replace(/[^\d.,-]/g, "") }))}
         placeholder={t("placeholder")}
@@ -209,7 +210,7 @@ export function useResultEntry({
         )}
       </header>
 
-      <p className="flex items-start gap-2 rounded-lg bg-info-soft p-3 text-xs font-medium text-info-soft-foreground">
+      <p data-flow="lb-en-strip" className="flex items-start gap-2 rounded-lg bg-info-soft p-3 text-xs font-medium text-info-soft-foreground">
         <Icon name="info-circle" size={18} className="shrink-0" />
         <bdi>{strip}</bdi>
       </p>
@@ -299,7 +300,7 @@ export function useResultEntry({
         </p>
       ))}
       {deltas.map(({ r, pct }) => (
-        <p key={r.analyte} role="status" className="flex items-start gap-2 rounded-lg bg-warning-soft p-3 text-xs font-medium text-warning-soft-foreground">
+        <p key={r.analyte} role="status" data-flow="lb-en-delta" className="flex items-start gap-2 rounded-lg bg-warning-soft p-3 text-xs font-medium text-warning-soft-foreground">
           <Icon name="warning-2" size={18} className="shrink-0" />
           <bdi>
             {r.previous?.date
@@ -309,7 +310,7 @@ export function useResultEntry({
         </p>
       ))}
 
-      <Field label={t("comment")}>{(p) => <Textarea {...p} rows={3} value={comment} onChange={(e) => setComment(e.target.value)} disabled={!canEdit} />}</Field>
+      <Field label={t("comment")}>{(p) => <Textarea {...p} data-flow="lb-en-comment" rows={3} value={comment} onChange={(e) => setComment(e.target.value)} disabled={!canEdit} />}</Field>
     </section>
   )
   return { card, actions }

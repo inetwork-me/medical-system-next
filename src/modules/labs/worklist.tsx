@@ -77,12 +77,12 @@ export function Worklist() {
     <LabFrame
       actions={
         <>
-          <Button variant="outline" onClick={exportList}>
+          <Button data-flow="lb-wl-export" variant="outline" onClick={exportList}>
             <Icon name="export" size={24} />
             {t("export")}
           </Button>
           {labCan(role, "order") && (
-            <Button asChild>
+            <Button data-flow="lb-new-order" asChild>
               <Link href={NEW_ORDER_HREF}>
                 <Icon name="add" size={24} />
                 {t("newOrder")}
@@ -92,7 +92,7 @@ export function Worklist() {
         </>
       }
     >
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+      <div data-flow="lb-wl-kpis" className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         <StatCard
           icon="glass"
           tile="accent"
@@ -169,7 +169,7 @@ export function TodaysOrders({ onCollect }: { onCollect: (no: string) => void })
     toast.success(tl("toast"), { description: tl("toastText", { n, printer: PRINTER }) })
   }
   return (
-    <section aria-labelledby="lab-today" className="@container/wl flex flex-col gap-4 rounded-xl border bg-card p-4 @4xl/wl:p-5">
+    <section aria-labelledby="lab-today" data-flow="lb-wl-list" className="@container/wl flex flex-col gap-4 rounded-xl border bg-card p-4 @4xl/wl:p-5">
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 id="lab-today" className="text-lg font-semibold text-foreground">

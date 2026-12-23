@@ -34,7 +34,7 @@ export function OrderResults() {
       actions={
         <>
           {canReject && (
-            <Button variant="outline" onClick={() => setOpen("reject")}>
+            <Button data-flow="lb-reject" variant="outline" onClick={() => setOpen("reject")}>
               <Icon name="close-circle" size={24} />
               {t("reject")}
             </Button>

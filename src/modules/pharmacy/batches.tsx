@@ -59,6 +59,12 @@ function BatchesScreen() {
   const fresh = useLastReceived()
   const freshBatch = fresh ? batches.find((x) => x.key === fresh && !x.closed) : undefined
   const [view, setView] = React.useState<View>(initialSupplier || (freshBatch && daysUntil(freshBatch.expiry, PHARMACY_TODAY) > 90) ? "all" : "in90")
+  // A batch received here (Receive batch on this tab) that ≤ 90 days wouldn't show: switch to All so its "Just received" row is on screen.
+  const [seenFresh, setSeenFresh] = React.useState(fresh)
+  if (fresh !== seenFresh) {
+    setSeenFresh(fresh)
+    if (freshBatch && daysUntil(freshBatch.expiry, PHARMACY_TODAY) > 90 && view === "in90") setView("all")
+  }
   const [branch, setBranch] = React.useState<"all" | BranchId>("all")
   const [sup, setSup] = React.useState(initialSupplier ?? "all")
   const [dlg, setDlg] = React.useState(false)
@@ -98,7 +104,7 @@ function BatchesScreen() {
             {t("actions.export")}
           </Button>
           {can("pharmacy", "create") && (
-            <Button onClick={() => setDlg(true)}>
+            <Button data-flow="ph-receive" onClick={() => setDlg(true)}>
               <Icon name="box-add" size={16} />
               {t("actions.receive")}
             </Button>
@@ -341,11 +347,11 @@ function RowAction({ x, all, onClose }: { x: PBatch; all: PBatch[]; onClose: (li
   if (!kind) kind = bucket === "in30" ? "return" : rec?.key === x.key && bucket === "in90" ? "sellFirst" : bucket === "in90" ? "discount" : null
   if (!kind) return null
   // A discount is applied once, from the batch's own price: after that the row shows the offer instead of the button.
-  if (x.onOffer) return <StatusBadge tone="info">{t("batches.onOffer", { price: money(x.sellPrice) })}</StatusBadge>
+  if (x.onOffer) return <StatusBadge data-flow="ph-offer" tone="info">{t("batches.onOffer", { price: money(x.sellPrice) })}</StatusBadge>
   if (kind === "sellFirst") return <StatusBadge tone="warning">{t("batches.sellFirst")}</StatusBadge>
   if (kind === "transfer") {
     return (
-      <Button variant="outline" size="sm" asChild>
+      <Button data-flow="ph-transfer" variant="outline" size="sm" asChild>
         <Link href="/stock/transfers">
           <Icon name="arrow-swap-horizontal" size={16} />
           {t("actions.transfer")}
@@ -362,6 +368,7 @@ function RowAction({ x, all, onClose }: { x: PBatch; all: PBatch[]; onClose: (li
   }
   return (
     <Button
+      data-flow="ph-discount"
       variant="outline"
       size="sm"
       onClick={() => {

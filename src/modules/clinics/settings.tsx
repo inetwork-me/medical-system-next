@@ -105,7 +105,7 @@ function formOf(c: Clinic, placeText: string): Form {
 
 /** The form of a clinic on the real session: the specialty, the head and the branch are ids (the lists of the form hold them). */
 function liveFormOf(c: Clinic, placeText: string, branch: string): Form {
-  return { ...formOf(c, placeText), specialty: c.live?.specialtyId ? String(c.live.specialtyId) : "", head: c.live?.headId ? String(c.live.headId) : "", branch }
+  return { ...formOf(c, placeText), specialty: c.live?.specialtyId ? String(c.live.specialtyId) : "", head: c.live?.pickedHeadId ? String(c.live.pickedHeadId) : "", branch }
 }
 
 type Errors = Partial<Record<keyof Form, string>>
@@ -358,7 +358,8 @@ export function ClinicSettingsPage() {
   const lists = useClinicFormLists()
   const holds = useClinicHolds()
   const applyClinic = useApplyClinic()
-  const onlyBranch = lists?.branches.length === 1 ? lists.branches[0].value : ""
+  // The page shows clinics of the session branch only, and a clinic keeps its branch.
+  const ownBranch = lists?.branch ?? ""
   const [startPlace] = React.useState(() => (c.floor ? place(c) : ""))
   const { form, set: setValue, setForm, tried, setTried } = useForm(() => (live ? liveFormOf(c, place(c), "") : formOf(c, place(c))))
   const [saving, setSaving] = React.useState(false)
@@ -370,8 +371,8 @@ export function ClinicSettingsPage() {
     setRefused((r) => (k in r ? Object.fromEntries(Object.entries(r).filter(([key]) => key !== k)) : r))
   }
   React.useEffect(() => {
-    if (live && onlyBranch) setForm((f) => (f.branch === onlyBranch ? f : { ...f, branch: onlyBranch }))
-  }, [live, onlyBranch, setForm])
+    if (live && ownBranch) setForm((f) => (f.branch === ownBranch ? f : { ...f, branch: ownBranch }))
+  }, [live, ownBranch, setForm])
   const errors: Errors = tried ? validate(form, t) : {}
   for (const [k, p] of Object.entries(refused) as [keyof Form, FieldProblem][]) {
     if (!errors[k]) errors[k] = p === "taken" ? tn("nameTaken") : tn("fieldInvalid")
@@ -385,7 +386,7 @@ export function ClinicSettingsPage() {
   const outcome = usePlanOutcome(c.key, refresh, getClinicPlanRun)
 
   const discard = () => {
-    setForm(live ? liveFormOf(c, place(c), onlyBranch) : formOf(c, place(c)))
+    setForm(live ? liveFormOf(c, place(c), ownBranch) : formOf(c, place(c)))
     setTried(false)
     setRefused({})
     setFailure(undefined)
@@ -841,7 +842,9 @@ export function NewClinicPage() {
   const tn = useTranslations("shell.nav")
   const clinics = useClinics()
   const router = useRouter()
-  const lists = useClinicFormLists()
+  // The branch picked on the real session; empty until the person changes it.
+  const [picked, setPicked] = React.useState("")
+  const lists = useClinicFormLists(picked)
   const empty = blankClinic("", {})
   const { form, setForm, set: setValue, tried, setTried } = useForm(() => ({ ...formOf(empty, ""), online: true, nabdi: true, walkIns: true, ages: "all" as Ages, head: "" }))
   const [saving, setSaving] = React.useState(false)
@@ -852,11 +855,20 @@ export function NewClinicPage() {
     setValue(k, v)
     setRefused((r) => (k in r ? Object.fromEntries(Object.entries(r).filter(([key]) => key !== k)) : r))
   }
-  // On the real session the branch box lists only the session branch and starts on it; the sample build starts on its sample branch.
-  const onlyBranch = lists?.branches.length === 1 ? lists.branches[0].value : undefined
+  // On the real session the doctors, and the names already taken, are those of the branch: picking another branch clears the head picked before.
+  const change: typeof setValue = (k, v) => {
+    if (lists && k === "branch" && v !== form.branch) {
+      setPicked(String(v))
+      setValue("head", "")
+      setRefused({})
+    }
+    set(k, v)
+  }
+  // On the real session the branch box lists the branches the person reaches and starts on the session branch; the sample build starts on its sample branch.
+  const branch = lists ? picked || lists.branch : ""
   React.useEffect(() => {
-    if (onlyBranch) setForm((f) => (f.branch === onlyBranch ? f : { ...f, branch: onlyBranch }))
-  }, [onlyBranch, setForm])
+    if (branch) setForm((f) => (f.branch === branch ? f : { ...f, branch }))
+  }, [branch, setForm])
   const errors: Errors = tried ? validate(form, ts) : {}
   for (const [k, p] of Object.entries(refused) as [keyof Form, FieldProblem][]) {
     if (!errors[k]) errors[k] = p === "taken" ? t("nameTaken") : t("fieldInvalid")
@@ -884,6 +896,7 @@ export function NewClinicPage() {
       const { floor, wing } = parsePlace(form.place)
       const ages = AGES[form.ages]
       const res = await saveClinic({
+        branch_id: Number(form.branch),
         name_en: form.nameEn.trim(),
         name_ar: form.nameAr.trim(),
         specialty_id: Number(form.specialty),
@@ -969,7 +982,7 @@ export function NewClinicPage() {
           <div className="flex flex-col gap-4 md:gap-6 @5xl/new:flex-row @5xl/new:items-start">
             <Checklist done={done} className="@5xl/new:order-2 @5xl/new:w-70 @5xl/new:shrink-0" />
             <div className="min-w-0 flex-1 @5xl/new:order-1">
-              <ClinicForm form={form} set={set} errors={errors} heads={heads} lists={lists} failure={failure} prefill />
+              <ClinicForm form={form} set={change} errors={errors} heads={heads} lists={lists} failure={failure} prefill />
             </div>
           </div>
         </div>

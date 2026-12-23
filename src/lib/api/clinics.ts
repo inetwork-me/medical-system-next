@@ -58,11 +58,14 @@ export const exportClinics = (q: ClinicQuery, locale: "en" | "ar") => api.blob("
 /** The lists of the form in one answer. `branches` holds only the session branch; `doctors` are its active doctors. */
 export type ApiClinicFormLists = {
   specialties: { id: number; name_en: string; name_ar: string }[]
+  /** The branches the user may create a clinic in, the session branch first. */
   branches: { id: number; name_en: string; name_ar: string }[]
+  /** The branch the doctors are of: the one asked for, by default the session branch. */
+  branch_id: number
   doctors: { id: number; name_en: string; name_ar: string; initials: string }[]
 }
 
-/** The body of POST /api/clinics. Empty optional fields are null; the branch is the session's, never sent. */
+/** The fields of a clinic, for POST /api/clinics and the Settings save. Empty optional fields are null. */
 export type NewClinicInput = {
   name_en: string
   name_ar: string
@@ -80,8 +83,11 @@ export type NewClinicInput = {
   dental_tool: boolean
 }
 
-export const getClinicFormLists = (signal?: AbortSignal) => api.get<{ data: ApiClinicFormLists }>("/api/lookups/clinic-form", { signal })
-export const createClinic = (body: NewClinicInput) => api.post<{ data: ApiClinicRow }>("/api/clinics", body)
+/** The lists of the form; `branchId` picks whose doctors to list (by default the session branch). */
+export const getClinicFormLists = (branchId?: string, signal?: AbortSignal) =>
+  api.get<{ data: ApiClinicFormLists }>(branchId ? `/api/lookups/clinic-form?branch_id=${encodeURIComponent(branchId)}` : "/api/lookups/clinic-form", { signal })
+/** `branch_id` is one of the branches of the form lists. */
+export const createClinic = (body: NewClinicInput & { branch_id: number }) => api.post<{ data: ApiClinicRow }>("/api/clinics", body)
 
 /* ---- Clinic page (CLN-03): GET /api/clinics/{id} and GET /api/clinics/{id}/overview ---- */
 
@@ -112,6 +118,8 @@ export type ApiClinicPage = {
   doctors: number
   rooms: number | null
   head: { id: number; name_en: string; name_ar: string; initials: string } | null
+  /** The doctor picked as head whose first day has not come, with that day. */
+  next_head: { id: number; name_en: string; name_ar: string; initials: string; starts_on: string } | null
   checklist: ApiClinicChecklist
   /** The settings form (CLN-04). */
   specialty_id: number | null

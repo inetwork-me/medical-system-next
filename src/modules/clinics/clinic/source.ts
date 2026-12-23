@@ -41,7 +41,7 @@ export function fromApi(a: ApiClinicPage): Clinic {
     doctorCount: a.doctors,
     roomCount: a.rooms ?? 0,
     isNew: a.is_new,
-    live: { checklist: a.checklist, doctors: a.doctors, rooms: a.rooms, headId: a.head?.id ?? null, specialtyId: a.specialty_id, floor: a.floor, wing: a.wing },
+    live: { checklist: a.checklist, doctors: a.doctors, rooms: a.rooms, headId: a.head?.id ?? null, pickedHeadId: a.head?.id ?? a.next_head?.id ?? null, specialtyId: a.specialty_id, floor: a.floor, wing: a.wing },
     whatsapp: a.whatsapp ?? "",
     specialtyTools: { eyes: a.eyes_tool, dental: a.dental_tool },
   })

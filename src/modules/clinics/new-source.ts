@@ -15,23 +15,33 @@ import type { Bi } from "@/lib/mock/bi"
 export type ClinicFormLists = {
   status: "loading" | "ready" | "failed"
   specialties: { value: string; label: Bi }[]
+  /** The branches the person reaches, the session branch first. */
   branches: { value: string; label: Bi }[]
+  /** The session branch. */
+  branch: string
+  /** The doctors of the branch asked for, by default the session branch. */
   doctors: { value: string; label: Bi; initials: string }[]
   reload: () => void
 }
 
 const bi = (en: string, ar: string): Bi => ({ en, ar })
 
+const doctorsOf = (a: ApiClinicFormLists): ClinicFormLists["doctors"] => a.doctors.map((d) => ({ value: String(d.id), label: bi(d.name_en, d.name_ar), initials: d.initials }))
+
 const toLists = (a: ApiClinicFormLists): Omit<ClinicFormLists, "status" | "reload"> => ({
   specialties: a.specialties.map((s) => ({ value: String(s.id), label: bi(s.name_en, s.name_ar) })),
   branches: a.branches.map((b) => ({ value: String(b.id), label: bi(b.name_en, b.name_ar) })),
-  doctors: a.doctors.map((d) => ({ value: String(d.id), label: bi(d.name_en, d.name_ar), initials: d.initials })),
+  branch: String(a.branch_id),
+  doctors: doctorsOf(a),
 })
 
-type Snap = { status: ClinicFormLists["status"]; lists: Omit<ClinicFormLists, "status" | "reload"> | null }
+type Doctors = { status: ClinicFormLists["status"]; doctors: ClinicFormLists["doctors"] }
+/** `others`: the doctors of the other branches picked on the form, by branch id. */
+type Snap = { status: ClinicFormLists["status"]; lists: Omit<ClinicFormLists, "status" | "reload"> | null; others: Record<string, Doctors> }
 
-const EMPTY = { specialties: [], branches: [], doctors: [] }
-let snap: Snap = { status: "loading", lists: null }
+const EMPTY = { specialties: [], branches: [], branch: "", doctors: [] }
+const START: Snap = { status: "loading", lists: null, others: {} }
+let snap: Snap = START
 let inflight: Promise<void> | null = null
 const watchers = new Set<() => void>()
 
@@ -44,16 +54,30 @@ const publish = (next: Snap) => {
 function load(force = false) {
   if (inflight) return inflight
   if (!force && snap.lists) return Promise.resolve()
-  if (snap.status !== "loading") publish({ status: "loading", lists: null })
+  if (snap.status !== "loading") publish(START)
   inflight = getClinicFormLists()
     .then(
-      (res) => publish({ status: "ready", lists: toLists(res.data) }),
-      () => publish({ status: "failed", lists: null })
+      (res) => publish({ status: "ready", lists: toLists(res.data), others: {} }),
+      () => publish({ ...START, status: "failed" })
     )
     .finally(() => {
       inflight = null
     })
   return inflight
+}
+
+/** The doctors of another branch, asked for once per session. An answer that comes after the session ended is dropped. */
+function loadDoctors(branch: string, force = false) {
+  if (!force && snap.others[branch]) return
+  const session = snap.lists
+  const put = (d: Doctors) => {
+    if (snap.lists === session) publish({ ...snap, others: { ...snap.others, [branch]: d } })
+  }
+  put({ status: "loading", doctors: [] })
+  getClinicFormLists(branch).then(
+    (res) => put({ status: "ready", doctors: doctorsOf(res.data) }),
+    () => put({ status: "failed", doctors: [] })
+  )
 }
 
 const subscribe = (l: () => void) => {
@@ -63,31 +87,43 @@ const subscribe = (l: () => void) => {
   }
 }
 
-/** The lists of the form on the real session; `undefined` in the sample build (the form then uses its sample lists). */
-export function useClinicFormLists(): ClinicFormLists | undefined {
+/**
+ * The lists of the form on the real session; `undefined` in the sample build (the form then uses its sample lists). `picked` is the branch
+ * whose doctors to list; empty is the session branch.
+ */
+export function useClinicFormLists(picked = ""): ClinicFormLists | undefined {
   const live = useAuthMode() === "api"
   const s = React.useSyncExternalStore(subscribe, () => snap, () => snap)
   React.useEffect(() => {
     if (!live) return
     void load()
-    return onSessionEnded(() => publish({ status: "loading", lists: null }))
+    return onSessionEnded(() => publish(START))
   }, [live])
-  const reload = React.useCallback(() => void load(true), [])
-  return React.useMemo(() => (live ? { status: s.status, ...(s.lists ?? EMPTY), reload } : undefined), [live, s, reload])
+  const other = !!s.lists && !!picked && picked !== s.lists.branch
+  React.useEffect(() => {
+    if (live && other) loadDoctors(picked)
+  }, [live, other, picked])
+  const reload = React.useCallback(() => (other ? loadDoctors(picked, true) : void load(true)), [other, picked])
+  return React.useMemo(() => {
+    if (!live) return undefined
+    const lists = { status: s.status, ...(s.lists ?? EMPTY), reload }
+    return other ? { ...lists, ...(s.others[picked] ?? { status: "loading" as const, doctors: [] }) } : lists
+  }, [live, s, other, picked, reload])
 }
 
 /** What a field can be wrong with after the save: the form shows its own text for each. */
 export type FieldProblem = "taken" | "invalid"
 export type SaveResult =
   | { ok: true; id: string }
-  | { ok: false; kind: "fields"; fields: Partial<Record<"nameEn" | "nameAr" | "specialty" | "head" | "ages" | "place" | "ext" | "whatsapp", FieldProblem>> }
+  | { ok: false; kind: "fields"; fields: Partial<Record<"nameEn" | "nameAr" | "specialty" | "branch" | "head" | "ages" | "place" | "ext" | "whatsapp", FieldProblem>> }
   | { ok: false; kind: "failed" }
 
 /** API field -> form field. */
-const FIELD: Record<string, "nameEn" | "nameAr" | "specialty" | "head" | "ages" | "place" | "ext" | "whatsapp"> = {
+const FIELD: Record<string, "nameEn" | "nameAr" | "specialty" | "branch" | "head" | "ages" | "place" | "ext" | "whatsapp"> = {
   name_en: "nameEn",
   name_ar: "nameAr",
   specialty_id: "specialty",
+  branch_id: "branch",
   head_doctor_id: "head",
   ages_from: "ages",
   ages_to: "ages",
@@ -109,7 +145,7 @@ function fieldProblems(e: unknown): Extract<SaveResult, { kind: "fields" }> | nu
 }
 
 /** Save the clinic. A 422 maps to the fields it names (a name used twice in the branch is `taken`); any other failure is `failed`. */
-export async function saveClinic(body: NewClinicInput): Promise<SaveResult> {
+export async function saveClinic(body: Parameters<typeof createClinic>[0]): Promise<SaveResult> {
   try {
     const res = await createClinic(body)
     return { ok: true, id: String(res.data.id) }

@@ -37,5 +37,6 @@ export type ApiWaitingBoard = {
   }
 }
 
-export const getWaitingRoom = (allDone: boolean, signal?: AbortSignal) =>
-  api.get<ApiWaitingBoard>("/api/appointments/waiting-room", { query: allDone ? { done: "all" } : {}, signal })
+/** `refresh` marks the reads the page repeats by itself: the server audits them less often than an opening (D242). */
+export const getWaitingRoom = (allDone: boolean, signal?: AbortSignal, refresh = false) =>
+  api.get<ApiWaitingBoard>("/api/appointments/waiting-room", { query: { ...(allDone ? { done: "all" } : {}), ...(refresh ? { refresh: 1 } : {}) }, signal })

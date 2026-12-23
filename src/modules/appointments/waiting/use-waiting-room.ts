@@ -29,6 +29,8 @@ export function useWaitingRoom(allDone: boolean): WaitingRoomState {
   const [now, setNow] = React.useState(0)
   const [tick, setTick] = React.useState(0)
   const lastFetch = React.useRef(0)
+  /** True when the next read is the page's own refresh, not an opening or the user's action. */
+  const byItself = React.useRef(false)
   /** Server clock minus the browser's clock. */
   const offset = React.useRef(0)
 
@@ -37,7 +39,9 @@ export function useWaitingRoom(allDone: boolean): WaitingRoomState {
   React.useEffect(() => {
     const ctl = new AbortController()
     lastFetch.current = Date.now()
-    getWaitingRoom(allDone, ctl.signal)
+    const refresh = byItself.current
+    byItself.current = false
+    getWaitingRoom(allDone, ctl.signal, refresh)
       .then((board) => {
         const server = Date.parse(board.meta.now)
         offset.current = server - Date.now()
@@ -57,6 +61,7 @@ export function useWaitingRoom(allDone: boolean): WaitingRoomState {
     const again = () => {
       if (document.visibilityState !== "visible") return
       if (Date.now() - lastFetch.current < QUIET_MS) return
+      byItself.current = true
       reload()
     }
     const refresh = window.setInterval(again, REFRESH_MS)

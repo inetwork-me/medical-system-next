@@ -250,7 +250,7 @@ export function DeactivateDialog({ user, onOpenChange }: { user: SetUser; onOpen
         </Button>
       }
       primary={
-        <Button onClick={go} disabled={lastAdmin}>
+        <Button data-flow="se-deact-confirm" onClick={go} disabled={lastAdmin}>
           {t("deactivate.confirm")}
         </Button>
       }
@@ -260,6 +260,7 @@ export function DeactivateDialog({ user, onOpenChange }: { user: SetUser; onOpen
       {lastAdmin && <Note tone="warning">{t("deactivate.lastAdmin")}</Note>}
       <KvRows
         boxed
+        className="se-deact-items"
         rows={[
           [t("deactivate.openItems"), items ? b(items.what) : t("deactivate.noItems"), items ? "warning" : undefined],
           [t("deactivate.access"), user.sharedAccess ? b(user.sharedAccess) : t("deactivate.noShared")],
@@ -269,7 +270,7 @@ export function DeactivateDialog({ user, onOpenChange }: { user: SetUser; onOpen
         <Field label={t("deactivate.moveTo", { g })} required error={tried ? error : undefined}>
           {(c) => (
             <Select value={to} onValueChange={setTo}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="se-deact-to" className="w-full">
                 <SelectValue placeholder={t("invite.pick")} />
               </SelectTrigger>
               <SelectContent>
@@ -332,7 +333,11 @@ export function ResetTwoStepDialog({ user, onOpenChange }: { user: SetUser; onOp
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={go}>{t("reset.confirm")}</Button>}
+      primary={
+        <Button data-flow="se-reset-confirm" onClick={go}>
+          {t("reset.confirm")}
+        </Button>
+      }
     >
       {tried && error && <Note tone="destructive" icon="danger">{t("invite.strip")}</Note>}
       <KvRows
@@ -344,6 +349,7 @@ export function ResetTwoStepDialog({ user, onOpenChange }: { user: SetUser; onOp
       />
       <Field label={t("reset.how", { g })} required error={tried ? error : undefined}>
         {(c) => (
+          <div data-flow="se-reset-how">
           <Segmented<CheckMethod | "">
             {...c}
             value={how}
@@ -354,6 +360,7 @@ export function ResetTwoStepDialog({ user, onOpenChange }: { user: SetUser; onOp
               { value: "nafath", label: t("reset.nafath") },
             ]}
           />
+          </div>
         )}
       </Field>
       <Note tone="warning">{t("reset.warn", { g })}</Note>

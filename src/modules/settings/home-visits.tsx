@@ -39,7 +39,7 @@ export function HomeVisitsCard() {
       sub={t("homeVisits.sub")}
       end={
         <Select value={branch} onValueChange={setBranch}>
-          <SelectTrigger className="w-40" aria-label={t("homeVisits.branch")}>
+          <SelectTrigger className="w-40" data-flow="se-hv-branch" aria-label={t("homeVisits.branch")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="end">
@@ -119,19 +119,19 @@ function HomeVisitsForm({ branch, branchName, saved, edit, l }: { branch: string
           <span className="text-sm font-medium">{t("homeVisits.enabled")}</span>
           <span className="text-xs text-muted-foreground">{t("homeVisits.enabledText")}</span>
         </span>
-        <Switch checked={enabled} onCheckedChange={setEnabled} disabled={dis} />
+        <Switch data-flow="se-hv-on" checked={enabled} onCheckedChange={setEnabled} disabled={dis} />
       </label>
       {enabled && (
         <>
           <div className="@container/hvs">
             <div className="grid gap-4 @min-[36rem]/hvs:grid-cols-3">
               <Field label={t("homeVisits.radius")} required error={tried ? errors.radius : undefined}>
-                <Input value={radius} onChange={(e) => setRadius(e.target.value)} inputMode="numeric" disabled={dis} />
+                <Input data-flow="se-hv-radius" value={radius} onChange={(e) => setRadius(e.target.value)} inputMode="numeric" disabled={dis} />
               </Field>
               <Field label={t("homeVisits.buffer")}>
                 {(p) => (
                   <Select value={buffer} onValueChange={setBuffer} disabled={dis}>
-                    <SelectTrigger {...p} className="w-full">
+                    <SelectTrigger {...p} data-flow="se-hv-buffer" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -147,7 +147,7 @@ function HomeVisitsForm({ branch, branchName, saved, edit, l }: { branch: string
               <Field label={t("homeVisits.arrival")}>
                 {(p) => (
                   <Select value={arrival} onValueChange={setArrival} disabled={dis}>
-                    <SelectTrigger {...p} className="w-full">
+                    <SelectTrigger {...p} data-flow="se-hv-arrival" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -162,7 +162,7 @@ function HomeVisitsForm({ branch, branchName, saved, edit, l }: { branch: string
               </Field>
             </div>
           </div>
-          <fieldset className="flex flex-col gap-2">
+          <fieldset data-flow="se-hv-bands" className="flex flex-col gap-2">
             <legend className="mb-2 text-sm font-medium">{t("homeVisits.bands")}</legend>
             {bands.map((x, i) => (
               <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-3">
@@ -197,7 +197,7 @@ function HomeVisitsForm({ branch, branchName, saved, edit, l }: { branch: string
             {tried && errors.cover && <p className="text-xs text-destructive">{errors.cover}</p>}
           </fieldset>
           <div className="grid items-stretch gap-4 md:grid-cols-2">
-            <fieldset className="flex flex-col gap-2 rounded-lg border p-3">
+            <fieldset data-flow="se-hv-staff" className="flex flex-col gap-2 rounded-lg border p-3">
               <legend className="px-1 text-sm font-medium">{t("homeVisits.staff")}</legend>
               {HOME_STAFF.map((d) => (
                 <label key={d.id} className="flex cursor-pointer items-center gap-2 text-sm">
@@ -225,7 +225,7 @@ function HomeVisitsForm({ branch, branchName, saved, edit, l }: { branch: string
       {tried && bad && <Note tone="destructive" icon="danger">{t("homeVisits.errors")}</Note>}
       {edit && (
         <div className="flex justify-end">
-          <Button onClick={save}>
+          <Button data-flow="se-hv-save" onClick={save}>
             <Icon name="tick-circle" size={20} />
             {t("homeVisits.save")}
           </Button>

@@ -79,17 +79,21 @@ export function PlanPage() {
 
   const actions = (
     <>
-      <Button variant="outline" onClick={() => void download(plan.invoices)}>
+      <Button variant="outline" data-flow="se-plan-download" onClick={() => void download(plan.invoices)}>
         <Icon name="document-download" size={20} />
         {t("plan.download")}
       </Button>
-      {edit && <Button onClick={() => setChanging(true)}>{t("plan.change")}</Button>}
+      {edit && (
+        <Button data-flow="se-plan-change" onClick={() => setChanging(true)}>
+          {t("plan.change")}
+        </Button>
+      )}
     </>
   )
 
   return (
     <SettingsFrame section="plan" actions={actions}>
-      <section className="flex flex-col gap-3 rounded-xl border bg-card p-4 md:flex-row md:items-center md:p-5">
+      <section data-flow="se-plan-card" className="flex flex-col gap-3 rounded-xl border bg-card p-4 md:flex-row md:items-center md:p-5">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
           <Icon name="card" size={24} />
         </span>
@@ -101,14 +105,14 @@ export function PlanPage() {
           <p className="text-xs text-muted-foreground">{t(plan.billing === "yearly" ? "plan.lineYearly" : "plan.lineMonthly", { price: sar(plan.def.monthly), date: l(dates.short(plan.renews).replace(/^0/, "")) })}</p>
         </div>
         {edit && (
-          <Button onClick={() => setChanging(true)} className="max-md:hidden">
+          <Button data-flow="se-plan-change" onClick={() => setChanging(true)} className="max-md:hidden">
             {t("plan.change")}
           </Button>
         )}
       </section>
 
       <SetCard title={t("plan.usage")} sub={t("plan.usageSub")}>
-        <div className="flex flex-col gap-4">
+        <div data-flow="se-plan-usage" className="flex flex-col gap-4">
           {bars.map(([label, used, max, text]) => {
             const warn = used / max > USAGE_WARN && label === t("plan.sms")
             return (
@@ -145,7 +149,7 @@ export function PlanPage() {
                   </IconChip>
                 ) : (
                   edit && (
-                    <Button variant="outline" size="sm" onClick={() => setBuying(a.id)}>
+                    <Button variant="outline" size="sm" data-flow={`se-plan-add-${a.id}`} onClick={() => setBuying(a.id)}>
                       {t("plan.add")}
                     </Button>
                   )
@@ -164,7 +168,7 @@ export function PlanPage() {
             [t("plan.vat"), l(org().vat)],
           ]}
         />
-        <ul className="flex flex-col divide-y rounded-lg border px-3">
+        <ul data-flow="se-plan-invoices" className="flex flex-col divide-y rounded-lg border px-3">
           {plan.invoices.map((i) => (
             <li key={i.no} className="flex items-center gap-3 py-2.5">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-foreground">
@@ -204,6 +208,7 @@ function AboutNabdi() {
   const ten = tenant()
   const name = tenantName(ten, locale)
   return (
+    <div data-flow="se-plan-about">
     <SetCard title={t("plan.about")} sub={t("plan.aboutSub", { tenant: name })} end={<NabdiLogo height={24} locale={locale} className="mt-0.5" />}>
       <KvRows
         rows={[
@@ -224,6 +229,7 @@ function AboutNabdi() {
       />
       <p className="text-xs text-muted-foreground">{t("plan.copyright", { tenant: name })}</p>
     </SetCard>
+    </div>
   )
 }
 
@@ -279,9 +285,14 @@ function ChangePlanDialog({ onOpenChange }: { onOpenChange: (o: boolean) => void
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={go}>{up ? t("plan.upgrade") : pick === plan.id ? t("plan.switch") : t("plan.downgrade")}</Button>}
+      primary={
+        <Button data-flow="se-cp-confirm" onClick={go}>
+          {up ? t("plan.upgrade") : pick === plan.id ? t("plan.switch") : t("plan.downgrade")}
+        </Button>
+      }
     >
       {tried && error && <Note tone="destructive" icon="danger">{error}</Note>}
+      <div data-flow="se-cp-choice">
       <ChoiceGroup value={pick} onValueChange={(v) => setPick(v as PlanId)} aria-label={t("plan.change")}>
         {(Object.keys(PLANS) as PlanId[]).map((id) => {
           const p = PLANS[id]
@@ -300,10 +311,11 @@ function ChangePlanDialog({ onOpenChange }: { onOpenChange: (o: boolean) => void
           )
         })}
       </ChoiceGroup>
+      </div>
       <Field label={t("plan.billing")}>
         {(c) => (
           <Select value={billing} onValueChange={(v) => setBilling(v as "yearly" | "monthly")}>
-            <SelectTrigger {...c} className="w-full">
+            <SelectTrigger {...c} data-flow="se-cp-billing" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -347,7 +359,11 @@ function AddonDialog({ id, onOpenChange }: { id: AddonId; onOpenChange: (o: bool
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={go}>{t("plan.add")}</Button>}
+      primary={
+        <Button data-flow="se-addon-confirm" onClick={go}>
+          {t("plan.add")}
+        </Button>
+      }
     >
       <Note>{t(`plan.addNote.${id}`, { email: x.l(PAYMENT.email) })}</Note>
     </ResponsiveDialog>

@@ -111,7 +111,7 @@ export function RolesPage() {
 
   const actions = edit ? (
     <>
-      <Button variant="outline" onClick={() => setNewRole(true)}>
+      <Button variant="outline" data-flow="se-roles-new" onClick={() => setNewRole(true)}>
         <Icon name="add" size={20} />
         {t("roles.new")}
       </Button>
@@ -150,14 +150,14 @@ export function RolesPage() {
             )
           })}
           {edit && (
-            <Button variant="outline" size="sm" className="mt-1" onClick={() => setNewRole(true)}>
+            <Button variant="outline" size="sm" className="mt-1" data-flow="se-roles-new" onClick={() => setNewRole(true)}>
               <Icon name="add" size={16} />
               {t("roles.new")}
             </Button>
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-4 p-6">
-          <header className="flex items-start gap-3">
+          <header data-flow="se-role-title" className="flex items-start gap-3">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <h2 className="text-lg font-semibold text-foreground">{b(role.name)}</h2>
               <p className="text-xs text-muted-foreground">
@@ -166,7 +166,7 @@ export function RolesPage() {
               </p>
             </div>
           </header>
-          <Matrix access={access} locked={locked} onChange={update} />
+          <Matrix access={access} locked={locked} onChange={update} onRow={setSheet} />
           {role.locked ? <Note tone="warning">{t("roles.lockedNote")}</Note> : <Note>{t("roles.note")}</Note>}
         </div>
       </section>
@@ -179,11 +179,12 @@ export function RolesPage() {
             <p className="text-xs text-muted-foreground">{t("status.roles", { count: roles.length })}</p>
           </div>
           {edit && (
-            <Button variant="outline" size="icon" aria-label={t("roles.new")} onClick={() => setNewRole(true)}>
+            <Button variant="outline" size="icon" aria-label={t("roles.new")} data-flow="se-roles-new" onClick={() => setNewRole(true)}>
               <Icon name="add" size={20} />
             </Button>
           )}
         </header>
+        <div data-flow="se-role-title">
         <Select value={role.id} onValueChange={pick}>
           <SelectTrigger className="w-full" data-flow={`se-role-${role.id}`} aria-label={t("roles.list")}>
             <span className="flex min-w-0 items-center gap-2">
@@ -201,6 +202,7 @@ export function RolesPage() {
             ))}
           </SelectContent>
         </Select>
+        </div>
         {dirty && <p className="-mt-2 text-xs text-warning">{t("roles.unsaved")}</p>}
         <ul className="flex flex-col divide-y">
           {[...ROW_MODULES, "settings" as const].map((m) => {
@@ -259,7 +261,8 @@ export function RolesPage() {
 
 /* ------------------------------------------------------------------ desktop matrix */
 
-function Matrix({ access, locked, onChange }: { access: Access; locked: boolean; onChange: (a: Access) => void }) {
+/** Desktop matrix. A module's name opens the same row sheet as on phones (one place to set the row, also used by the guide). */
+function Matrix({ access, locked, onChange, onRow }: { access: Access; locked: boolean; onChange: (a: Access) => void; onRow: (m: RowModule) => void }) {
   const { t } = useUserText()
   const [open, setOpen] = React.useState(false)
   const anySettings = SETTINGS_PERMS.some((s) => access.settings[s])
@@ -280,7 +283,15 @@ function Matrix({ access, locked, onChange }: { access: Access; locked: boolean;
         <tbody>
           {ROW_MODULES.map((m) => (
             <tr key={m} data-flow={`se-perm-${m}`} className="border-t">
-              <td className="px-4 py-2.5 text-foreground">{t(`modules.${m}`)}</td>
+              <td className="px-4 py-2.5 text-foreground">
+                {locked ? (
+                  t(`modules.${m}`)
+                ) : (
+                  <button type="button" data-flow={`se-mrow-${m}`} onClick={() => onRow(m)} className="cursor-pointer rounded-sm text-start outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                    {t(`modules.${m}`)}
+                  </button>
+                )}
+              </td>
               {PERM_ACTIONS.map((a) => (
                 <td key={a} className="px-2 py-1.5 text-center">
                   <Cell
@@ -479,16 +490,20 @@ function NewRoleDialog({ from, onOpenChange, onCreated }: { from: RoleKey; onOpe
           {t("actions.cancel")}
         </Button>
       }
-      primary={<Button onClick={create}>{t("roles.create")}</Button>}
+      primary={
+        <Button data-flow="se-nr-create" onClick={create}>
+          {t("roles.create")}
+        </Button>
+      }
     >
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
         <Field label={t("roles.name")} required error={tried ? error : undefined}>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("roles.namePh")} autoComplete="off" />
+          <Input data-flow="se-nr-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("roles.namePh")} autoComplete="off" />
         </Field>
         <Field label={t("roles.copyFrom")}>
           {(c) => (
             <Select value={copy} onValueChange={setCopy}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="se-nr-copy" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -503,7 +518,7 @@ function NewRoleDialog({ from, onOpenChange, onCreated }: { from: RoleKey; onOpe
         </Field>
       </div>
       <Field label={t("roles.about")}>
-        <Textarea value={about} onChange={(e) => setAbout(e.target.value)} rows={3} placeholder={t("roles.aboutPh")} />
+        <Textarea data-flow="se-nr-about" value={about} onChange={(e) => setAbout(e.target.value)} rows={3} placeholder={t("roles.aboutPh")} />
       </Field>
       <Note>{t("roles.newNote")}</Note>
     </ResponsiveDialog>

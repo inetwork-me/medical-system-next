@@ -111,14 +111,14 @@ export function IntegrationsPage() {
     <SettingsFrame
       section="integrations"
       actions={
-        <Button variant="outline" onClick={() => void run(testable, true)} disabled={busy.length > 0}>
+        <Button variant="outline" data-flow="se-int-testall" onClick={() => void run(testable, true)} disabled={busy.length > 0}>
           <Icon name="refresh" size={20} className={cn(busy.length > 1 && "animate-spin")} />
           {busy.length > 1 ? t("integrations.testing") : t("integrations.testAllBtn")}
         </Button>
       }
     >
       <SetCard title={t("pageTitles.integrations")} sub={t("integrations.sub")}>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div data-flow="se-int-cards" className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 xl:grid-cols-3">
           {cards.map((c) => (
             <div key={c.id} className={cn("flex flex-col gap-1 rounded-xl border bg-card p-4", c.warn && "border-warning")}>
               <div className="flex items-start justify-between gap-2 pb-2">
@@ -154,7 +154,7 @@ export function IntegrationsPage() {
                     <p className="py-1.5 text-center text-xs text-muted-foreground">{t("integrations.inMessagesOnly")}</p>
                   )
                 ) : (
-                  <Button size="sm" variant="outline" className="w-full" disabled={!edit || busy.includes(c.id)} onClick={() => void run([c.id])}>
+                  <Button size="sm" variant="outline" className="w-full" data-flow={`se-int-test-${c.id}`} disabled={!edit || busy.includes(c.id)} onClick={() => void run([c.id])}>
                     {busy.includes(c.id) ? t("integrations.testing") : t("integrations.test")}
                   </Button>
                 )}

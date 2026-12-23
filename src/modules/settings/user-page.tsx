@@ -82,18 +82,18 @@ function UserBody({ user }: { user: SetUser }) {
   const actions =
     !edit ? undefined : user.status === "active" ? (
       <>
-        <Button variant="outline" onClick={() => setDialog("reset")}>
+        <Button variant="outline" data-flow="se-user-reset" onClick={() => setDialog("reset")}>
           <Icon name="shield-tick" size={20} />
           {t("user.reset")}
         </Button>
-        <Button variant="outline" onClick={() => setDialog("deactivate")}>
+        <Button variant="outline" data-flow="se-user-deactivate" onClick={() => setDialog("deactivate")}>
           <Icon name="trash" size={20} />
           {t("user.deactivate")}
         </Button>
       </>
     ) : user.status === "invited" ? (
       <>
-        <Button variant="outline" onClick={resend}>
+        <Button variant="outline" data-flow="se-user-resend" onClick={resend}>
           <Icon name="send-2" size={20} />
           {t("user.resend")}
         </Button>
@@ -103,7 +103,7 @@ function UserBody({ user }: { user: SetUser }) {
         </Button>
       </>
     ) : (
-      <Button variant="outline" onClick={turnOn}>
+      <Button variant="outline" data-flow="se-user-turnon" onClick={turnOn}>
         <Icon name="refresh" size={20} />
         {t("user.turnOn")}
       </Button>
@@ -121,7 +121,7 @@ function UserBody({ user }: { user: SetUser }) {
   return (
     <SettingsFrame section="users" inner="user" title={b(user.name)} actions={actions} menu={menu}>
       {/* Header card */}
-      <section className="flex flex-col gap-3 rounded-xl border bg-card p-4 md:flex-row md:items-center md:p-6">
+      <section data-flow="se-user-head" className="flex flex-col gap-3 rounded-xl border bg-card p-4 md:flex-row md:items-center md:p-6">
         <div className="flex min-w-0 flex-1 items-start gap-4">
           <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-medium text-primary">{user.initials}</span>
           <div className="flex min-w-0 flex-col gap-0.5">
@@ -130,7 +130,7 @@ function UserBody({ user }: { user: SetUser }) {
             <p className="truncate text-xs text-muted-foreground">{l(user.email)}</p>
           </div>
         </div>
-        <div className="flex flex-wrap gap-1.5 md:justify-end">
+        <div data-flow="se-user-status" className="flex flex-wrap gap-1.5 md:justify-end">
           {user.status === "active" && (
             <IconChip tone="success" icon="tick-circle">
               {t("user.active")}
@@ -159,7 +159,7 @@ function UserBody({ user }: { user: SetUser }) {
       <SetCard
         title={t("user.roleTitle")}
         end={
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" size="sm" data-flow="se-user-changerole" asChild>
             <Link href={roleHref}>{t("user.changeRole")}</Link>
           </Button>
         }
@@ -174,9 +174,13 @@ function UserBody({ user }: { user: SetUser }) {
         />
       </SetCard>
 
-      <CanDo user={user} />
+      <div data-flow="se-user-cando">
+        <CanDo user={user} />
+      </div>
       {user.status !== "invited" && <Devices user={user} />}
-      <Activity user={user} />
+      <div data-flow="se-user-activity">
+        <Activity user={user} />
+      </div>
 
       {dialog === "reset" && <ResetTwoStepDialog user={user} onOpenChange={(o) => !o && setDialog(null)} />}
       {dialog === "deactivate" && <DeactivateDialog user={user} onOpenChange={(o) => !o && setDialog(null)} />}
@@ -244,7 +248,7 @@ function Devices({ user }: { user: SetUser }) {
         <p className="text-sm text-muted-foreground">{t("user.noDevices")}</p>
       ) : (
         <ul className="flex flex-col divide-y">
-          {list.map((d) => (
+          {list.map((d, i) => (
             <li key={d.id} className="flex items-center gap-3 py-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-foreground">
                 <Icon name={DEVICE_ICON[d.kind]} size={20} />
@@ -254,7 +258,7 @@ function Devices({ user }: { user: SetUser }) {
                 <span className="text-xs text-muted-foreground">{[d.browser ? b(d.browser) : "", x.agoInline(d.at), d.ip ? l(d.ip) : d.place ? b(d.place) : ""].filter(Boolean).join(" · ")}</span>
               </span>
               {edit && (
-                <Button variant="outline" size="sm" onClick={() => signOut(d)}>
+                <Button variant="outline" size="sm" data-flow={i === 0 ? "se-user-signout" : undefined} onClick={() => signOut(d)}>
                   {t("user.signOut")}
                 </Button>
               )}

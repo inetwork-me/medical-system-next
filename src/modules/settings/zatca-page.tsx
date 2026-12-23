@@ -81,7 +81,7 @@ export function ZatcaPage() {
       menu={menu}
       actions={
         <>
-          <Button variant="outline" onClick={() => void run(["zatca"])} disabled={busy.length > 0}>
+          <Button variant="outline" data-flow="se-zatca-test" onClick={() => void run(["zatca"])} disabled={busy.length > 0}>
             <Icon name="refresh" size={20} />
             {busy.length ? t("integrations.testing") : t("zatca.test")}
           </Button>
@@ -169,8 +169,18 @@ export function ZatcaPage() {
         )}
       </SetCard>
 
-      <SetCard title={t("zatca.warnings")} sub={t("zatca.warningsSub")}>
-        <ul className="flex flex-col divide-y">
+      {/* Export log sits on the card on every width (phones also have it in ⋯; desktop had no way to export). */}
+      <SetCard
+        title={t("zatca.warnings")}
+        sub={t("zatca.warningsSub")}
+        end={
+          <Button variant="outline" size="sm" data-flow="se-zatca-export" onClick={exportLog}>
+            <Icon name="export" size={16} />
+            {t("zatca.exportLog")}
+          </Button>
+        }
+      >
+        <ul data-flow="se-zatca-warnings" className="flex flex-col divide-y">
           {ZATCA_WARNINGS.map((w) => (
             <li key={w.invoice} className="flex items-center gap-3 py-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-warning-soft text-warning-soft-foreground">

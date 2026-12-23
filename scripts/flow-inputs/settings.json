@@ -1,0 +1,42 @@
+{
+ "settings.general.phone": "920012345",
+ "settings.account.title": "Medical director",
+ "settings.pin.current": "2580",
+ "settings.pin.new": "7391",
+ "settings.password.current": "Noor-Clinic-2026",
+ "settings.password.new": "Noor-Clinic-2027!",
+ "settings.password.again": "Noor-Clinic-2027!",
+ "settings.findUser.search": "Sami",
+ "settings.invite.name": "Reem Al-Qahtani",
+ "settings.invite.mobile": "0551234567",
+ "settings.invite.email": "reem.alqahtani@alnoor.sa",
+ "settings.newRole.name": "Nursing supervisor",
+ "settings.newRole.about": "Leads the nurses on each shift",
+ "settings.limits.value": "10",
+ "settings.addBranch.name": "Narjis",
+ "settings.addBranch.address": "Abu Bakr Rd",
+ "settings.addBranch.phone": "0112223344",
+ "settings.homeVisits.buffer": {
+  "option": "45"
+ },
+ "settings.zatca.otp": "604418",
+ "settings.signIn.idle": {
+  "option": "10"
+ },
+ "settings.network.name": "Diriyah branch",
+ "settings.network.range": "10.50.0.0/16",
+ "settings.numbering.digits": {
+  "option": "5"
+ },
+ "settings.audit.search": "Nora",
+ "settings.nabdi.backOn": {
+  "clickFirst": [
+   "[data-slot=\"toast\"] button[aria-label]"
+  ]
+ },
+ "settings.deactivate.turnOn": {
+  "clickFirst": [
+   "[data-slot=\"toast\"] button[aria-label]"
+  ]
+ }
+}

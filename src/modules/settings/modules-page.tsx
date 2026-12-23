@@ -91,6 +91,8 @@ export function ModulesPage() {
     toast.info(t("toasts.offCancelled"), { description: t("toasts.offCancelledText", { module: x.name(id), branch: bn }) })
   }
   const toggleTab = (m: ModuleId, key: string, on: boolean) => {
+    // Keep the module's tabs open after a change, so the same tab can be switched straight back.
+    setOpen((o) => ({ ...o, [m]: true }))
     setTab(branch, `${m}.${key}`, on)
     const tab = x.ts(`tabs.${m}.${key}` as "tabs.lab.samples")
     writeAudit({ what: { en: `Turned the ${m} › ${key} tab ${on ? "on" : "off"}`, ar: `${on ? "فعّل" : "قفل"} تبويب ${tab} في ${x.name(m)}` }, where: "modules" })
@@ -155,6 +157,7 @@ export function ModulesPage() {
                         ) : tabs.length > 1 ? (
                           <button
                             type="button"
+                            data-flow={`se-mod-tabs-${m!.id}`}
                             onClick={() => setOpen((o) => ({ ...o, [m!.id]: !showTabs }))}
                             aria-expanded={showTabs}
                             className="cursor-pointer rounded-sm outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -208,6 +211,7 @@ export function ModulesPage() {
                         >
                           <span className="min-w-0 flex-1 leading-tight">{label}</span>
                           <Switch
+                            data-flow={`se-tab-${m!.id}-${tb.key}`}
                             checked={tabOn}
                             disabled={!edit || last}
                             onCheckedChange={(v) => toggleTab(m!.id, tb.key, v)}
@@ -224,7 +228,7 @@ export function ModulesPage() {
         </ul>
         {/* v13.6: Nabdi (outside booking system) per branch, switched like the modules above. */}
         <ul className="flex flex-col rounded-lg border">
-          <li className={cn("flex items-center gap-3 px-4 py-3", !nabdiOn && "bg-muted/40")}>
+          <li data-flow="se-mod-nabdi-row" className={cn("flex items-center gap-3 px-4 py-3", !nabdiOn && "bg-muted/40")}>
             <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-md", nabdiOn ? "bg-accent text-primary" : "bg-muted text-muted-foreground")}>
               <Icon name="global" size={20} />
             </span>
@@ -239,7 +243,7 @@ export function ModulesPage() {
                 {t("mods.nabdiWhenOff")}
               </span>
             </div>
-            <Switch checked={nabdiOn} disabled={!edit} aria-label={t("mods.switch", { module: t("mods.nabdi"), branch: bn })} onCheckedChange={toggleNabdi} />
+            <Switch data-flow="se-mod-nabdi" checked={nabdiOn} disabled={!edit} aria-label={t("mods.switch", { module: t("mods.nabdi"), branch: bn })} onCheckedChange={toggleNabdi} />
           </li>
         </ul>
       </SetCard>

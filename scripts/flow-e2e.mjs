@@ -111,7 +111,6 @@ for (const id of ids.split(",")) {
     const pre = INPUTS[`${id}.${c.step}`]
     if (pre && pre.clickFirst && !pre._done) {
       pre._done = true
-      await closeToasts()
       for (const [n, what] of pre.clickFirst.entries()) {
         let q = await ev(`const W=${JSON.stringify(what)}; const e = W.startsWith("[") ? [...document.querySelectorAll(W)].find(x=>x.getBoundingClientRect().width>0) : [...document.querySelectorAll("button,a")].find(b=>new RegExp("^("+W+")$").test(b.innerText.trim())&&!b.closest("[data-flow-card]")); if(!e) return null; e.scrollIntoView({block:"center"}); await new Promise(r=>setTimeout(r,400)); const r=e.getBoundingClientRect(); return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)}`)
         // a list option that isn't there yet (popover still opening, or the opening click was lost): open again once

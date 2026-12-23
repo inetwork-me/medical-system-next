@@ -50,7 +50,7 @@ function DoctorsCard({ clinic: c }: { clinic: Clinic }) {
       description={t("text", { n: c.doctors.length })}
       className="gap-4 p-4 md:p-5"
       action={
-        <Button variant="outline" size="sm" className="shrink-0" onClick={() => setAdding(true)}>
+        <Button data-flow="cl-d-add" variant="outline" size="sm" className="shrink-0" onClick={() => setAdding(true)}>
           <Icon name="add" size={16} />
           {t("add")}
         </Button>
@@ -61,7 +61,7 @@ function DoctorsCard({ clinic: c }: { clinic: Clinic }) {
       ) : (
         <div className="@container/doc">
           {/* Wide: table */}
-          <div className="hidden overflow-hidden rounded-lg border @3xl/doc:block">
+          <div data-flow="cl-d-list" className="hidden overflow-hidden rounded-lg border @3xl/doc:block">
             <table className="w-full table-fixed text-sm">
               <thead className="bg-muted text-xs text-muted-foreground">
                 <tr className="h-10">
@@ -94,7 +94,7 @@ function DoctorsCard({ clinic: c }: { clinic: Clinic }) {
                       <bdi dir="ltr">★ {d.rating}</bdi>
                     </td>
                     <td className="pe-4 text-end">
-                      <RowMenu d={d} onRemove={() => remove(d)} />
+                      <RowMenu d={d} head={d.name.en === c.head.en} onRemove={() => remove(d)} />
                     </td>
                   </tr>
                 ))}
@@ -102,7 +102,7 @@ function DoctorsCard({ clinic: c }: { clinic: Clinic }) {
             </table>
           </div>
           {/* Compact: rows */}
-          <ul className="flex flex-col divide-y @3xl/doc:hidden">
+          <ul data-flow="cl-d-list" className="flex flex-col divide-y @3xl/doc:hidden">
             {c.doctors.map((d) => (
               <li key={d.name.en} className="flex items-start gap-2.5 py-3">
                 <Avatar size="sm">
@@ -115,7 +115,7 @@ function DoctorsCard({ clinic: c }: { clinic: Clinic }) {
                   </span>
                   <StatusBadge tone={d.today.tone}>{b(d.today.label)}</StatusBadge>
                 </div>
-                <RowMenu d={d} onRemove={() => remove(d)} />
+                <RowMenu d={d} head={d.name.en === c.head.en} onRemove={() => remove(d)} />
               </li>
             ))}
           </ul>
@@ -143,18 +143,19 @@ function Who({ d }: { d: ClinicDoctor }) {
   )
 }
 
-function RowMenu({ d, onRemove }: { d: ClinicDoctor; onRemove: () => void }) {
+/** Row ⋯ menu. The guided flow's hooks skip the head of clinic (the flow removes a doctor who left, not the head). */
+function RowMenu({ d, head, onRemove }: { d: ClinicDoctor; head?: boolean; onRemove: () => void }) {
   const t = useTranslations("clinics.doctors")
   const { b } = useClinicText()
   return (
     <ActionMenu
       title={b(d.name)}
       trigger={
-        <Button variant="ghost" size="icon-sm" aria-label={t("menu")}>
+        <Button data-flow={head ? undefined : "cl-d-menu"} variant="ghost" size="icon-sm" aria-label={t("menu")}>
           <Icon name="more" size={16} />
         </Button>
       }
-      groups={[[{ key: "remove", icon: "trash", label: t("remove"), destructive: true, onSelect: onRemove }]]}
+      groups={[[{ key: "remove", icon: "trash", label: t("remove"), destructive: true, onSelect: onRemove, flow: head ? undefined : "cl-d-remove" }]]}
     />
   )
 }
@@ -230,7 +231,7 @@ function AddDoctorDialog({ clinic: c, open, onOpenChange }: { clinic: Clinic; op
         </Button>
       }
       primary={
-        <Button onClick={confirm} disabled={!pick}>
+        <Button data-flow="cl-ad-confirm" onClick={confirm} disabled={!pick}>
           {t("confirm")}
         </Button>
       }
@@ -242,7 +243,7 @@ function AddDoctorDialog({ clinic: c, open, onOpenChange }: { clinic: Clinic; op
           <Field label={t("doctor")} required>
             {(p) => (
               <Select value={doctor} onValueChange={setDoctor}>
-                <SelectTrigger {...p} className="w-full">
+                <SelectTrigger {...p} data-flow="cl-ad-doctor" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -259,7 +260,7 @@ function AddDoctorDialog({ clinic: c, open, onOpenChange }: { clinic: Clinic; op
             <Field label={t("role")}>
               {(p) => (
                 <Select value={role} onValueChange={(v) => setRole(v as typeof role)}>
-                  <SelectTrigger {...p} className="w-full">
+                  <SelectTrigger {...p} data-flow="cl-ad-role" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -275,7 +276,7 @@ function AddDoctorDialog({ clinic: c, open, onOpenChange }: { clinic: Clinic; op
             <Field label={t("room")}>
               {(p) => (
                 <Select value={room || "none"} onValueChange={(v) => setRoom(v === "none" ? "" : v)}>
-                  <SelectTrigger {...p} className="w-full">
+                  <SelectTrigger {...p} data-flow="cl-ad-room" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -292,7 +293,7 @@ function AddDoctorDialog({ clinic: c, open, onOpenChange }: { clinic: Clinic; op
             <Field label={t("days")}>
               {(p) => (
                 <Select value={days} onValueChange={(v) => setDays(v as typeof days)}>
-                  <SelectTrigger {...p} className="w-full">
+                  <SelectTrigger {...p} data-flow="cl-ad-days" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -308,7 +309,7 @@ function AddDoctorDialog({ clinic: c, open, onOpenChange }: { clinic: Clinic; op
             <Field label={t("hours")}>
               {(p) => (
                 <Select value={hours} onValueChange={setHours}>
-                  <SelectTrigger {...p} className="w-full">
+                  <SelectTrigger {...p} data-flow="cl-ad-hours" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

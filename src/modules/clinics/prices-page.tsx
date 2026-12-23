@@ -15,7 +15,7 @@ export function AllPricesPage() {
   return (
     <ClinicsFrame
       actions={
-        <Button variant="outline" onClick={exportPrices}>
+        <Button data-flow="cl-pl-export" variant="outline" onClick={exportPrices}>
           <Icon name="export" size={24} />
           {t("export")}
         </Button>

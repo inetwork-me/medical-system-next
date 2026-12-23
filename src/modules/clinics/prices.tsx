@@ -72,7 +72,7 @@ export function PriceList({ clinic }: { clinic?: Clinic }) {
 
   const clinicSelect = all && (
     <Select value={only} onValueChange={setOnly}>
-      <SelectTrigger className="w-full @4xl/pl:w-45" aria-label={t("clinicFilter")}>
+      <SelectTrigger data-flow="cl-pl-clinic" className="w-full @4xl/pl:w-45" aria-label={t("clinicFilter")}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -92,7 +92,7 @@ export function PriceList({ clinic }: { clinic?: Clinic }) {
       description={t("text")}
       className="gap-4 p-4 md:p-5"
       action={
-        <Button variant="outline" size="sm" className="shrink-0" onClick={() => setAdding(true)}>
+        <Button data-flow="cl-sv-add" variant="outline" size="sm" className="shrink-0" onClick={() => setAdding(true)}>
           <Icon name="add" size={16} />
           {t("add")}
         </Button>
@@ -101,6 +101,7 @@ export function PriceList({ clinic }: { clinic?: Clinic }) {
       <div className="@container/pl flex flex-col gap-4">
         <div className="flex flex-col gap-2 @4xl/pl:flex-row @4xl/pl:items-center">
           <Input
+            data-flow="cl-sv-search"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -110,29 +111,33 @@ export function PriceList({ clinic }: { clinic?: Clinic }) {
             className="@4xl/pl:w-65"
           />
           {clinicSelect}
-          <Segmented
-            size="sm"
-            className="hidden @4xl/pl:ms-auto @4xl/pl:flex"
-            aria-label={t("payer")}
-            value={payer}
-            onValueChange={setPayer}
-            options={[{ value: "all" as PayerView, label: t("allPayers") }, ...PAYERS.map((p) => ({ value: p as PayerView, label: t(`payers.${p}`) }))]}
-          />
-          <Segmented
-            size="sm"
-            className="w-full @4xl/pl:hidden"
-            aria-label={t("payer")}
-            value={compactPayer}
-            onValueChange={setPayer}
-            options={PAYERS.map((p) => ({ value: p, label: t(`payers.${p}`) }))}
-          />
+          {/* Segmented drops unknown props: the guided-flow hook sits on a wrapper that takes its place in the row. */}
+          <div data-flow="cl-pl-payer" className="hidden @4xl/pl:ms-auto @4xl/pl:flex">
+            <Segmented
+              size="sm"
+              aria-label={t("payer")}
+              value={payer}
+              onValueChange={setPayer}
+              options={[{ value: "all" as PayerView, label: t("allPayers") }, ...PAYERS.map((p) => ({ value: p as PayerView, label: t(`payers.${p}`) }))]}
+            />
+          </div>
+          <div data-flow="cl-pl-payer" className="w-full @4xl/pl:hidden">
+            <Segmented
+              size="sm"
+              className="w-full"
+              aria-label={t("payer")}
+              value={compactPayer}
+              onValueChange={setPayer}
+              options={PAYERS.map((p) => ({ value: p, label: t(`payers.${p}`) }))}
+            />
+          </div>
         </div>
 
         {rows.length === 0 ? (
           <EmptyState icon="search-normal-1" title={t("empty")} description={t("emptyText")} className="py-10" />
         ) : (
           <>
-            <div className="hidden overflow-x-auto rounded-lg border @4xl/pl:block">
+            <div data-flow="cl-sv-list" className="hidden overflow-x-auto rounded-lg border @4xl/pl:block">
               <table className="w-full table-fixed text-sm">
                 <thead className="bg-muted text-xs text-muted-foreground">
                   <tr className="h-10">
@@ -171,7 +176,7 @@ export function PriceList({ clinic }: { clinic?: Clinic }) {
                           </td>
                         ))}
                         <td className="px-2">
-                          <Switch checked={r.s.active} onCheckedChange={(v) => toggle(r, v)} aria-label={t("activeToggle", { name: b(r.s.name) })} />
+                          <Switch data-flow="cl-sv-active" checked={r.s.active} onCheckedChange={(v) => toggle(r, v)} aria-label={t("activeToggle", { name: b(r.s.name) })} />
                         </td>
                         <td className="pe-4 text-end">
                           <Button data-flow="cl-price-edit" variant="ghost" size="icon-sm" aria-label={t("edit")} onClick={() => edit(r)}>
@@ -184,7 +189,7 @@ export function PriceList({ clinic }: { clinic?: Clinic }) {
                 </tbody>
               </table>
             </div>
-            <ul className="flex flex-col divide-y @4xl/pl:hidden">
+            <ul data-flow="cl-sv-list" className="flex flex-col divide-y @4xl/pl:hidden">
               {rows.map((r) => {
                 const p = pricesNow(r.s)
                 const second: Payer = compactPayer === "cash" ? "bupa" : "cash"
@@ -202,6 +207,8 @@ export function PriceList({ clinic }: { clinic?: Clinic }) {
                       <span className="text-sm font-medium tabular-nums">{amount(p[compactPayer])}</span>
                       <span className="text-xs text-muted-foreground tabular-nums">{t("other", { payer: t(`payers.${second}`), n: n(p[second]) })}</span>
                     </div>
+                    {/* v17.1 gap fill: phones had no way to turn a service off (the Active column is desktop only). */}
+                    <Switch data-flow="cl-sv-active" checked={r.s.active} onCheckedChange={(v) => toggle(r, v)} aria-label={t("activeToggle", { name: b(r.s.name) })} />
                     <Button data-flow="cl-price-edit" variant="ghost" size="icon-sm" aria-label={t("edit")} onClick={() => edit(r)}>
                       <Icon name="edit-2" size={20} />
                     </Button>
@@ -213,7 +220,7 @@ export function PriceList({ clinic }: { clinic?: Clinic }) {
         )}
       </div>
       {editing && <EditPricesDialog row={editing} onOpenChange={(o) => !o && setEditing(null)} />}
-      {adding && <AddServiceDialog clinic={clinic} defaultKey={only === "all" ? undefined : only} onOpenChange={setAdding} />}
+      {adding && <AddServiceDialog clinic={clinic} defaultKey={only === "all" ? undefined : only} onOpenChange={setAdding} onAdded={setEdited} />}
     </Widget>
   )
 }
@@ -321,7 +328,18 @@ const RATIO: Record<Payer, number> = { cash: 1, bupa: 0.88, tawuniya: 0.84, medg
 const round5 = (n: number) => Math.round(n / 5) * 5
 
 /** Overlay · Add service: [Clinic (all-clinics list)] · Service name* | Code · Length | Cash price · Same price for all insurers. */
-function AddServiceDialog({ clinic, defaultKey, onOpenChange }: { clinic?: Clinic; defaultKey?: string; onOpenChange: (o: boolean) => void }) {
+function AddServiceDialog({
+  clinic,
+  defaultKey,
+  onOpenChange,
+  onAdded,
+}: {
+  clinic?: Clinic
+  defaultKey?: string
+  onOpenChange: (o: boolean) => void
+  /** The new row's key (clinic + service id): the list marks it for the guided flow. */
+  onAdded?: (rowKey: string) => void
+}) {
   const t = useTranslations("clinics.addService")
   const { b, min } = useClinicText()
   const clinics = useClinics()
@@ -343,6 +361,7 @@ function AddServiceDialog({ clinic, defaultKey, onOpenChange }: { clinic?: Clini
     const text = name.trim()
     const s: Service = { id: `${where}-${Date.now()}`, name: { en: text, ar: text }, code: code.trim().toUpperCase() || "—", minutes: length, prices, active: true }
     updateClinic(where, (x) => ({ services: [...x.services, s] }))
+    onAdded?.(where + s.id)
     onOpenChange(false)
     toast.success(t("toast"), { description: t("toastText") })
   }
@@ -359,7 +378,11 @@ function AddServiceDialog({ clinic, defaultKey, onOpenChange }: { clinic?: Clini
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={confirm}>{t("confirm")}</Button>}
+      primary={
+        <Button data-flow="cl-as-confirm" onClick={confirm}>
+          {t("confirm")}
+        </Button>
+      }
     >
       {!fixed && (
         <Field label={t("clinic")} required>
@@ -381,15 +404,15 @@ function AddServiceDialog({ clinic, defaultKey, onOpenChange }: { clinic?: Clini
       )}
       <div className="grid gap-4 md:grid-cols-2 md:gap-3">
         <Field label={t("name")} required error={nameErr}>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePh")} />
+          <Input data-flow="cl-as-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePh")} />
         </Field>
         <Field label={t("code")}>
-          <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder={t("codePh")} dir="ltr" />
+          <Input data-flow="cl-as-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder={t("codePh")} dir="ltr" />
         </Field>
         <Field label={t("length")}>
           {(p) => (
             <Select value={String(length)} onValueChange={(v) => setLength(Number(v))}>
-              <SelectTrigger {...p} className="w-full">
+              <SelectTrigger {...p} data-flow="cl-as-length" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -403,10 +426,10 @@ function AddServiceDialog({ clinic, defaultKey, onOpenChange }: { clinic?: Clini
           )}
         </Field>
         <Field label={t("cash")} required error={cashErr}>
-          <Input inputMode="numeric" dir="ltr" value={cash} onChange={(e) => setCash(e.target.value.replace(/[^\d]/g, ""))} placeholder="0" />
+          <Input data-flow="cl-as-cash" inputMode="numeric" dir="ltr" value={cash} onChange={(e) => setCash(e.target.value.replace(/[^\d]/g, ""))} placeholder="0" />
         </Field>
       </div>
-      <SwitchCard label={t("same")} hint={same ? undefined : t("sameHint", { discount: 12 })} checked={same} onCheckedChange={setSame} />
+      <SwitchCard flow="cl-as-same" label={t("same")} hint={same ? undefined : t("sameHint", { discount: 12 })} checked={same} onCheckedChange={setSame} />
     </ResponsiveDialog>
   )
 }

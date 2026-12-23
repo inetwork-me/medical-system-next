@@ -595,19 +595,239 @@
         }
       }
     },
+    "find": {
+      "title": "Find a clinic and open it",
+      "summary": "Search the clinics list by clinic or doctor, narrow it by status and open the clinic's page.",
+      "role": "Reception · Admin",
+      "done": "You're on the clinic's page: its tabs hold the doctors, schedule, prices, rooms and settings.",
+      "steps": {
+        "search": {
+          "title": "Search",
+          "text": "Type a clinic or a doctor's name in Search clinics or doctors…, like Pediatrics."
+        },
+        "status": {
+          "title": "Status",
+          "text": "All, Open, Busy and Paused show how many clinics match. Pick one to narrow the list, or press Next."
+        },
+        "open": {
+          "title": "Open the clinic",
+          "text": "Press the clinic's name."
+        },
+        "header": {
+          "title": "The clinic",
+          "text": "Its status, floor, extension and how it takes bookings. Press Next."
+        }
+      }
+    },
+    "exportList": {
+      "title": "Export the clinics list",
+      "summary": "Download today's figures for the clinics you filtered as an Excel file.",
+      "role": "Admin",
+      "done": "The clinics list downloaded as Excel: each clinic's status, place, head, doctors, rooms and today's figures.",
+      "steps": {
+        "status": {
+          "title": "Pick the clinics",
+          "text": "Press a status, like Busy, to export only those. All exports every clinic."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export. The file has the clinics shown in the list."
+        }
+      }
+    },
+    "overview": {
+      "title": "Check a clinic's day",
+      "summary": "See who's waiting, which doctors are on duty and which rooms are free, then book a visit.",
+      "role": "Medical director · Reception",
+      "done": "You've seen the clinic's day, and Book visit opened New appointment with this clinic chosen.",
+      "steps": {
+        "header": {
+          "title": "The clinic",
+          "text": "Status, floor and wing, extension and booking channels at a glance. Press Next."
+        },
+        "queue": {
+          "title": "Next in line",
+          "text": "Patients waiting now and how long they've waited. Waiting room opens the full list. Press Next."
+        },
+        "duty": {
+          "title": "Doctors on duty",
+          "text": "Who's in today and what each one is doing. Press Next."
+        },
+        "rooms": {
+          "title": "Rooms now",
+          "text": "Which rooms are in use, free or being cleaned. Press Next."
+        },
+        "book": {
+          "title": "Book visit",
+          "text": "Press Book visit to book a patient into this clinic."
+        }
+      }
+    },
+    "addDoctor": {
+      "title": "Add a doctor to a clinic",
+      "summary": "Give a doctor on the branch's staff a role, room, days and hours in a clinic.",
+      "role": "Medical director · Admin",
+      "done": "The doctor joined the clinic and can be booked from tomorrow, on the days and hours you set.",
+      "steps": {
+        "add": {
+          "title": "Add doctor",
+          "text": "On Pediatrics & newborns › Doctors, press Add doctor."
+        },
+        "doctor": {
+          "title": "Doctor",
+          "text": "Doctors who aren't in a clinic yet, with their specialty. Pick one, or press Next."
+        },
+        "role": {
+          "title": "Role",
+          "text": "Pick Specialist, Consultant or Resident."
+        },
+        "room": {
+          "title": "Room",
+          "text": "The free room is set for you. Change it, or press Next."
+        },
+        "days": {
+          "title": "Days",
+          "text": "Pick the days they work here."
+        },
+        "hours": {
+          "title": "Hours",
+          "text": "Pick their hours, or press Next."
+        },
+        "confirm": {
+          "title": "Add",
+          "text": "Press Add doctor at the bottom."
+        },
+        "list": {
+          "title": "Clinic doctors",
+          "text": "They're in the list now, starting tomorrow. Press Next."
+        }
+      }
+    },
+    "removeDoctor": {
+      "title": "Remove a doctor from a clinic",
+      "summary": "Take a doctor who left off a clinic's list, so they can't be booked there.",
+      "role": "Medical director · Admin",
+      "done": "The doctor is off the clinic and can't be booked there. Undo on the message brings them back.",
+      "steps": {
+        "menu": {
+          "title": "Doctor menu",
+          "text": "Press ⋯ on the doctor's row."
+        },
+        "remove": {
+          "title": "Remove",
+          "text": "Press Remove from clinic."
+        },
+        "undo": {
+          "title": "Removed",
+          "text": "They're off the list. Removed the wrong one? Press Undo on the message. Press Next."
+        }
+      }
+    },
+    "hours": {
+      "title": "Set opening hours",
+      "summary": "Add a shift to a day, see closed days and copy one day's hours to the rest.",
+      "role": "Admin · Medical director",
+      "done": "Saturday now has a morning shift too. Patients can book in the new hours at once, in Appointments and online.",
+      "steps": {
+        "closed": {
+          "title": "Closed days",
+          "text": "Friday is closed. Its switch opens it with the usual shifts. Press Next."
+        },
+        "add": {
+          "title": "Add shift",
+          "text": "Saturday only has an evening shift. On Saturday, press Add shift."
+        },
+        "from": {
+          "title": "From",
+          "text": "The usual morning start, 08:00, is suggested. Pick another time, or press Next."
+        },
+        "to": {
+          "title": "To",
+          "text": "Pick when it ends, or press Next. It can't overlap another shift."
+        },
+        "confirm": {
+          "title": "Add",
+          "text": "Press Add."
+        },
+        "copy": {
+          "title": "Copy to all days",
+          "text": "Copy to all days gives every open day the first open day's shifts. Press Next."
+        }
+      }
+    },
+    "channels": {
+      "title": "Choose how patients book",
+      "summary": "Set the visit length and how far ahead people can book, and turn Online, Nabdi and walk-in booking on or off.",
+      "role": "Admin · Medical director",
+      "done": "The booking rules are saved and Appointments uses them right away: new slot lengths, and only the channels you left on.",
+      "steps": {
+        "visit": {
+          "title": "Visit length",
+          "text": "Pick how long one visit takes. With the gap, it sets the slot size."
+        },
+        "gap": {
+          "title": "Gap between visits",
+          "text": "Time between two visits. Change it, or press Next."
+        },
+        "ahead": {
+          "title": "Book up to",
+          "text": "How many days ahead patients can book. Press Next."
+        },
+        "online": {
+          "title": "Online booking",
+          "text": "Patients book from the app and WhatsApp. Press Next."
+        },
+        "nabdi": {
+          "title": "Book through Nabdi",
+          "text": "Patients find and book this clinic on Nabdi. It needs a Nabdi specialty. Press Next."
+        },
+        "walkIns": {
+          "title": "Walk-ins",
+          "text": "Turn Walk-ins on or off. On, the clinic takes a few extra patients an hour without a booking."
+        }
+      }
+    },
+    "closure": {
+      "title": "Add a closure or holiday",
+      "summary": "Block booking on a day the clinic is closed, or open it at noon only.",
+      "role": "Admin",
+      "done": "The day is on Closures & holidays and booking is blocked on it (from 12 PM for a half day).",
+      "steps": {
+        "add": {
+          "title": "Add",
+          "text": "Under Closures & holidays, press Add."
+        },
+        "date": {
+          "title": "Date",
+          "text": "Pick the day the clinic is closed."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "Why, like Staff training. Press Next to skip it."
+        },
+        "type": {
+          "title": "Type",
+          "text": "Whole day, or Half day · opens at 12 PM."
+        },
+        "confirm": {
+          "title": "Add closure",
+          "text": "Press Add closure."
+        },
+        "list": {
+          "title": "Closures & holidays",
+          "text": "The day is on the list now. Press Next."
+        }
+      }
+    },
     "prices": {
       "title": "Change service prices",
       "summary": "Open a clinic's Services & prices and set new cash and insurer prices from a date.",
       "role": "Finance",
       "done": "The new prices are saved. If they start later, the row shows New prices from that date and bookings until then keep the old price; from today, they apply now.",
       "steps": {
-        "open": {
-          "title": "Open a clinic",
-          "text": "Press a clinic's name."
-        },
         "services": {
           "title": "Services & prices",
-          "text": "Open the Services & prices tab."
+          "text": "On Pediatrics & newborns, open the Services & prices tab."
         },
         "edit": {
           "title": "Edit price",
@@ -635,19 +855,143 @@
         }
       }
     },
+    "addService": {
+      "title": "Add a service",
+      "summary": "Add a service to a clinic with its code, length and cash price; insurer prices fill in for you.",
+      "role": "Finance · Admin",
+      "done": "The service is in the clinic's price list and can be booked now, with its cash and insurer prices on invoices.",
+      "steps": {
+        "add": {
+          "title": "Add service",
+          "text": "On Pediatrics & newborns › Services & prices, press Add service."
+        },
+        "name": {
+          "title": "Service name",
+          "text": "Type the name patients see, like Allergy test."
+        },
+        "code": {
+          "title": "Code",
+          "text": "The CPT or SBS code for claims. Press Next to skip it."
+        },
+        "length": {
+          "title": "Length",
+          "text": "How long it takes. Change it, or press Next."
+        },
+        "cash": {
+          "title": "Cash price",
+          "text": "Type the Cash price (SAR)."
+        },
+        "same": {
+          "title": "Insurer prices",
+          "text": "Insurers pay 12% less than cash unless you turn on Same price for all insurers. Press Next."
+        },
+        "confirm": {
+          "title": "Add",
+          "text": "Press Add service at the bottom."
+        },
+        "result": {
+          "title": "Added",
+          "text": "Here's the new service with its prices. Press Next."
+        }
+      }
+    },
+    "serviceActive": {
+      "title": "Turn a service off or on",
+      "summary": "Stop a service from being booked for a while without deleting its prices.",
+      "role": "Finance · Admin",
+      "done": "The service is off: it can't be booked in this clinic until you switch it back on, and its prices stay.",
+      "steps": {
+        "search": {
+          "title": "Find it",
+          "text": "Type the service or its code in Search service or code…, like 94640."
+        },
+        "toggle": {
+          "title": "Active",
+          "text": "Press its Active switch to turn it off, or on again."
+        },
+        "result": {
+          "title": "Done",
+          "text": "An off service shows greyed out. Press Next."
+        }
+      }
+    },
+    "addRoom": {
+      "title": "Add a room",
+      "summary": "Add an exam room to a clinic with its type and equipment, so it shows on the rooms board.",
+      "role": "Admin",
+      "done": "The room is added as free, on the clinic's Rooms tab and on the rooms board.",
+      "steps": {
+        "add": {
+          "title": "Add room",
+          "text": "On Pediatrics & newborns › Rooms, press Add room."
+        },
+        "number": {
+          "title": "Room number",
+          "text": "The next free number is set. Change it, or press Next."
+        },
+        "type": {
+          "title": "Type",
+          "text": "Pick what the room is for, like Procedures."
+        },
+        "equipment": {
+          "title": "Equipment",
+          "text": "List what's in it, split by commas. Press Next to skip it."
+        },
+        "confirm": {
+          "title": "Add",
+          "text": "Press Add room at the bottom."
+        },
+        "result": {
+          "title": "The new room",
+          "text": "Here it is, free and ready. Press Next."
+        }
+      }
+    },
+    "editSettings": {
+      "title": "Update a clinic's details",
+      "summary": "Change the head of clinic, where it is, its extension and booking, from the clinic's Settings.",
+      "role": "Admin",
+      "done": "The changes are saved and patients see them right away, in booking and on Nabdi.",
+      "steps": {
+        "specialty": {
+          "title": "Nabdi specialty",
+          "text": "The specialty from Nabdi's list, so the clinic shows up there in the right place. Change it only if the clinic's work changed. Press Next."
+        },
+        "head": {
+          "title": "Head of clinic",
+          "text": "Pick the doctor who heads it, or press Next."
+        },
+        "place": {
+          "title": "Floor & wing",
+          "text": "Where patients find it, like Floor 1 · Wing A. Press Next."
+        },
+        "ext": {
+          "title": "Extension",
+          "text": "The clinic's 4-digit extension. Press Next."
+        },
+        "booking": {
+          "title": "Booking",
+          "text": "Show in online booking, Book through Nabdi, Accept walk-ins and Offers home visits. Press Next."
+        },
+        "tools": {
+          "title": "Specialty tools",
+          "text": "Eye exam and Dental chart add tabs to the patient file for this clinic. Press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save changes."
+        }
+      }
+    },
     "pause": {
       "title": "Pause a clinic",
       "summary": "Close a clinic for some days, decide what happens to its bookings and tell the patients.",
       "role": "Admin",
       "done": "The clinic is paused for those days: no new bookings, its bookings moved the way you chose, and patients got an SMS. Resume clinic brings it back early.",
       "steps": {
-        "open": {
-          "title": "Open a clinic",
-          "text": "Press a clinic's name."
-        },
         "settings": {
           "title": "Settings",
-          "text": "Open the Settings tab."
+          "text": "On Pediatrics & newborns, open the Settings tab."
         },
         "pause": {
           "title": "Pause clinic",
@@ -676,6 +1020,98 @@
         "result": {
           "title": "Paused",
           "text": "The clinic is paused, and Resume clinic is here if you need it back early."
+        }
+      }
+    },
+    "resume": {
+      "title": "Resume a paused clinic",
+      "summary": "Open a paused clinic for booking again before its pause ends.",
+      "role": "Admin",
+      "done": "The clinic takes bookings again, and it's back on Nabdi if Book through Nabdi is on.",
+      "steps": {
+        "resume": {
+          "title": "Resume clinic",
+          "text": "Nose, ear & throat is paused. Under Pause or archive, press Resume clinic."
+        },
+        "result": {
+          "title": "Open again",
+          "text": "Pause clinic is back here for next time. Press Next."
+        }
+      }
+    },
+    "archive": {
+      "title": "Archive a clinic",
+      "summary": "Hide a clinic that closed from the list and from booking. Past visits and invoices stay.",
+      "role": "Admin",
+      "done": "The clinic is archived: gone from the list and from booking. Undo on the message brings it back.",
+      "steps": {
+        "archive": {
+          "title": "Archive clinic",
+          "text": "On the clinic's Settings, under Pause or archive, press Archive clinic."
+        },
+        "confirm": {
+          "title": "Confirm",
+          "text": "Press Archive clinic at the bottom."
+        }
+      }
+    },
+    "exportPrices": {
+      "title": "Check and export the price list",
+      "summary": "Compare service prices across clinics and payers, then download the full price list.",
+      "role": "Finance",
+      "done": "The price list downloaded as Excel: every clinic's services with the cash and insurer prices that apply today.",
+      "steps": {
+        "clinic": {
+          "title": "Clinic",
+          "text": "Pick a clinic to see only its services."
+        },
+        "payer": {
+          "title": "Payer",
+          "text": "All payers shows every column; Cash, Bupa, Tawuniya or MedGulf shows one. Press Next."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export price list. It has every clinic, whatever the filter."
+        }
+      }
+    },
+    "roomsBoard": {
+      "title": "Find a free room",
+      "summary": "See every clinic's rooms by floor, live, and open a clinic's rooms from a tile.",
+      "role": "Reception · Nursing",
+      "done": "You're on that clinic's Rooms tab, with each room's status and equipment.",
+      "steps": {
+        "legend": {
+          "title": "Colours",
+          "text": "In use, Free, Cleaning and Closed each have a colour. The board updates every minute. Press Next."
+        },
+        "room": {
+          "title": "A room",
+          "text": "Press a room tile to open its clinic's rooms."
+        },
+        "result": {
+          "title": "The clinic's rooms",
+          "text": "Each room with who's in it and its equipment. Press Next."
+        }
+      }
+    },
+    "report": {
+      "title": "Compare clinics this month",
+      "summary": "See visits by clinic, compare use, waits, no-shows and revenue, and export the table.",
+      "role": "Medical director · Finance",
+      "done": "The clinics report downloaded as Excel, sorted by visits, with use, wait, no-show and revenue per clinic.",
+      "steps": {
+        "chart": {
+          "title": "Visits by clinic",
+          "text": "This month so far; the busiest clinic is highlighted. Press Next."
+        },
+        "table": {
+          "title": "Clinic comparison",
+          "text": "Use under 60% and waits over 20 min show in orange. Press Next."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export."
         }
       }
     }

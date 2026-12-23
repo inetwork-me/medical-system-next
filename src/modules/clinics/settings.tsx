@@ -262,9 +262,10 @@ function ClinicForm({
       )}
       <div data-flow="cl-f-booking">
         <Widget title={t("booking")} description={t("bookingText")} className="gap-4 p-4 md:p-6">
-          <SwitchCard label={t("online")} hint={t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
+          <SwitchCard flow="cl-f-online" label={t("online")} hint={t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
           {nabdiOn && (
             <SwitchCard
+              flow="cl-f-nabdi"
               label={t("nabdi")}
               hint={onNabdi ? t("nabdiText") : t("nabdiNeedsSpecialty")}
               checked={form.nabdi && onNabdi}
@@ -272,15 +273,17 @@ function ClinicForm({
               onCheckedChange={(v) => set("nabdi", v)}
             />
           )}
-          <SwitchCard label={t("walkIns")} checked={form.walkIns} onCheckedChange={(v) => set("walkIns", v)} />
-          <SwitchCard label={t("home")} hint={t("homeText")} checked={form.home} onCheckedChange={(v) => set("home", v)} />
+          <SwitchCard flow="cl-f-walkIns" label={t("walkIns")} checked={form.walkIns} onCheckedChange={(v) => set("walkIns", v)} />
+          <SwitchCard flow="cl-f-home" label={t("home")} hint={t("homeText")} checked={form.home} onCheckedChange={(v) => set("home", v)} />
         </Widget>
       </div>
       {isModuleEnabled("patients") && (eyesOn || dentalOn) && (
-        <Widget title={t("tools")} description={t("toolsText")} className="gap-4 p-4 md:p-6">
-          {eyesOn && <SwitchCard label={t("eyes")} hint={t("eyesText")} checked={form.eyes} onCheckedChange={(v) => set("eyes", v)} />}
-          {dentalOn && <SwitchCard label={t("dental")} hint={t("dentalText")} checked={form.dental} onCheckedChange={(v) => set("dental", v)} />}
-        </Widget>
+        <div data-flow="cl-f-tools">
+          <Widget title={t("tools")} description={t("toolsText")} className="gap-4 p-4 md:p-6">
+            {eyesOn && <SwitchCard label={t("eyes")} hint={t("eyesText")} checked={form.eyes} onCheckedChange={(v) => set("eyes", v)} />}
+            {dentalOn && <SwitchCard label={t("dental")} hint={t("dentalText")} checked={form.dental} onCheckedChange={(v) => set("dental", v)} />}
+          </Widget>
+        </div>
       )}
       {danger}
     </div>
@@ -336,7 +339,7 @@ export function ClinicSettingsPage() {
       <Button variant="outline" onClick={discard}>
         {t("discard")}
       </Button>
-      <Button onClick={save}>
+      <Button data-flow="cl-s-save" onClick={save}>
         <Icon name="tick-circle" size={24} />
         {t("save")}
       </Button>
@@ -347,7 +350,7 @@ export function ClinicSettingsPage() {
       <Widget title={t("danger")} description={t("dangerText")} className="gap-4 p-4 md:p-6">
         <ButtonGroup stack="md">
           {paused ? (
-            <Button variant="outline" onClick={resume}>
+            <Button data-flow="cl-resume" variant="outline" onClick={resume}>
               <Icon name="refresh" size={24} />
               {t("resume")}
             </Button>
@@ -357,7 +360,7 @@ export function ClinicSettingsPage() {
               {t("pause")}
             </Button>
           )}
-          <Button variant="destructive" onClick={() => setDialog("archive")}>
+          <Button data-flow="cl-archive" variant="destructive" onClick={() => setDialog("archive")}>
             <Icon name="archive" size={24} />
             {t("archive")}
           </Button>
@@ -384,7 +387,7 @@ export function ClinicSettingsPage() {
           <Button variant="outline" className="max-md:hidden" onClick={discard}>
             {t("discard")}
           </Button>
-          <Button className="max-md:hidden" onClick={save}>
+          <Button data-flow="cl-s-save" className="max-md:hidden" onClick={save}>
             <Icon name="tick-circle" size={24} />
             {t("save")}
           </Button>
@@ -617,7 +620,7 @@ function ArchiveDialog({ clinic: c, onOpenChange }: { clinic: Clinic; onOpenChan
         </Button>
       }
       primary={
-        <Button variant="destructive" onClick={confirm}>
+        <Button data-flow="cl-a-confirm" variant="destructive" onClick={confirm}>
           {t("confirm")}
         </Button>
       }

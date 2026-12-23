@@ -69,7 +69,7 @@ export function ClinicHeader({ clinic: c }: { clinic: Clinic }) {
     isNabdiEnabled() && c.rules.nabdi ? t("nabdiOn") : null,
   ]
   return (
-    <section className="@container/hd rounded-xl border bg-card p-5">
+    <section data-flow="cl-header" className="@container/hd rounded-xl border bg-card p-5">
       <div className="flex flex-col gap-4 @4xl/hd:flex-row @4xl/hd:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-3.5">
           <ClinicTile icon={c.icon} tone={c.tone} size={52} />
@@ -166,7 +166,7 @@ function OnDuty({ clinic: c, className }: { clinic: Clinic; className?: string }
       {c.doctors.length === 0 ? (
         <EmptyState icon="people" title={t("empty")} className="py-6" />
       ) : (
-        <ul className="flex flex-col divide-y">
+        <ul data-flow="cl-duty" className="flex flex-col divide-y">
           {c.doctors.map((d) => (
             <li key={d.initials + d.name.en} className="flex items-center gap-2.5 py-2.5">
               <Avatar size="sm">
@@ -212,7 +212,7 @@ function Queue({ clinic: c, className }: { clinic: Clinic; className?: string })
       {list.length === 0 ? (
         <EmptyState icon="profile-2user" title={t("empty")} className="py-6" />
       ) : (
-        <ul className="flex flex-col divide-y">
+        <ul data-flow="cl-queue" className="flex flex-col divide-y">
           {list.map((q) => (
             <li key={q.time + q.patient.en} className="flex items-center gap-3 py-2.5">
               <span className="w-11 shrink-0 text-xs font-medium text-muted-foreground tabular-nums">{q.time}</span>
@@ -248,7 +248,7 @@ function RoomsNow({ clinic: c, className }: { clinic: Clinic; className?: string
       description={t("summary", { inUse: count("inUse"), free: count("free"), cleaning: count("cleaning") })}
       className={cn("gap-4 p-5", className)}
     >
-      <ul className="grid grid-cols-2 gap-2 @xl/widget:grid-cols-4">
+      <ul data-flow="cl-rooms-now" className="grid grid-cols-2 gap-2 @xl/widget:grid-cols-4">
         {c.rooms.map((r) => (
           <li key={r.number} className={cn("flex flex-col gap-0.5 rounded-lg p-2.5", ROOM_BOX[r.status])}>
             <span className="text-sm font-medium text-foreground tabular-nums">{r.number}</span>

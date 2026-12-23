@@ -294,7 +294,17 @@
     "bouncedTag": "Bounced · fix or remove",
     "stillBounced": "Remove the address that bounced, or add the right one, to save.",
     "paused": "It's paused. Saving turns it back on.",
-    "pausedQuarterly": "It's paused, and it went every 3 months. Pick how often it goes now; saving turns it back on."
+    "pausedQuarterly": "It's paused, and it went every 3 months. Pick how often it goes now; saving turns it back on.",
+    "live": {
+      "loadFailed": "We couldn't load this schedule",
+      "failed": "The schedule wasn't saved",
+      "failedText": "Check your connection and try again. What you typed is still here.",
+      "searchFailed": "We couldn't search for people",
+      "noMatch": "No one matches",
+      "staffOnly": "Only staff with an account can be added",
+      "taken": "This report already has a schedule. Change it from the list.",
+      "gone": "Someone on the list no longer has an active account. Remove them, then save."
+    }
   },
   "library": {
     "title": "Report library",
@@ -615,7 +625,21 @@
     "sent": "Sent now",
     "sentText": "By email to everyone on the schedule",
     "empty": "Nothing is sent on a schedule yet",
-    "emptyText": "Schedule a report or a dashboard and it shows here."
+    "emptyText": "Schedule a report or a dashboard and it shows here.",
+    "live": {
+      "loading": "Loading the scheduled reports",
+      "error": "We couldn't load the scheduled reports",
+      "errorText": "Check your connection and try again.",
+      "moreFailed": "We couldn't load more scheduled reports",
+      "sendFailed": "The report wasn't sent",
+      "notActive": "This schedule isn't active any more",
+      "notActiveText": "Open it and save it to send it again.",
+      "failure": {
+        "bounced": "Email bounced · 1 address",
+        "no_access": "No one on the list can open this report",
+        "build_failed": "The file couldn't be made"
+      }
+    }
   },
   "returns": {
     "title": "Official returns",

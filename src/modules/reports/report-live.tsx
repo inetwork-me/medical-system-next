@@ -29,6 +29,7 @@ import { useChange, useNumbers, usePeriodText } from "./parts"
 import { failureOf } from "./report-failure"
 import { Kv, SideCard, Tile, drillHrefOf } from "./report-page"
 import { groupOfRole, reportIdOf } from "./saved-report-live"
+import { LiveScheduleDialog } from "./schedule-live-dialog"
 import { LiveShareDialog } from "./share-live"
 import { openFilters, useFilters, useFiltersPicked } from "./store"
 
@@ -330,7 +331,7 @@ function shareName(s: ApiSavedShare, locale: string): string {
   return label(s.name, locale)
 }
 
-function LiveSide({ d, onShare }: { d: ApiSavedReportPage; onShare?: () => void }) {
+function LiveSide({ d, onShare, onSchedule }: { d: ApiSavedReportPage; onShare?: () => void; onSchedule?: () => void }) {
   const t = useTranslations("reports.viewer")
   const tl = useTranslations("reports.viewer.live")
   const ts = useTranslations("reports.share")
@@ -360,17 +361,32 @@ function LiveSide({ d, onShare }: { d: ApiSavedReportPage; onShare?: () => void 
       <SideCard
         id="rv-email"
         title={t("email")}
-        text={sending ?? t("notScheduled")}
+        // The time and the people are for those who may see the schedules; everyone else reads "Every Sunday".
+        text={sending ? (d.schedule?.time ? t("emailWhen", { when: sending, time: d.schedule.time, format: d.schedule.format === "xlsx" ? "Excel" : "PDF" }) : sending) : t("notScheduled")}
         end={
-          // Scheduled sends wait for the Schedules page (REP-09): the button stays, switched off.
-          <UnavailableTip>
-            <Button variant="outline" size="sm" disabled>
+          onSchedule && (
+            <Button variant="outline" size="sm" onClick={onSchedule}>
               <Icon name={sending ? "edit-2" : "add"} size={18} />
               {sending ? t("edit") : t("scheduleShort")}
             </Button>
-          </UnavailableTip>
+          )
         }
       >
+        {!!d.schedule?.recipients?.length && (
+          <ul className="flex flex-col gap-3">
+            {d.schedule.recipients.map((x) => (
+              <li key={x.id} className="flex items-center gap-3">
+                <span aria-hidden dir="ltr" className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-xs text-accent-foreground">
+                  {x.initials}
+                </span>
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-sm text-foreground">{x.name}</span>
+                  {x.role && <span className="truncate text-xs text-muted-foreground">{label(x.role, locale)}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
         <p className="text-xs text-muted-foreground">{tu("thirdParty")}</p>
       </SideCard>
       <SideCard
@@ -421,12 +437,11 @@ function Loading() {
 
 /**
  * Report on the real session (REP-07): the saved report from the API for the Filters bar's values. Edit opens the builder (REP-08);
- * Schedule waits for the Schedules page (REP-09), so it stays on screen switched off. Edit, Share and Export follow the API's `can`.
+ * Schedule opens the schedule dialog (REP-09). Edit, Share, Export and Schedule follow the API's `can`.
  */
 export function LiveReportPage() {
   const t = useTranslations("reports.viewer")
   const tl = useTranslations("reports.viewer.live")
-  const tu = useTranslations("common.availability")
   const tc = useTranslations("common.actions")
   const tn = useTranslations("shell.nav")
   const tt = useTranslations("shell.tabs.reports")
@@ -438,7 +453,7 @@ export function LiveReportPage() {
   const f = useFilters(scope)
   const picked = useFiltersPicked(scope)
   const live = useSavedReport(id, scope, picked ? f : null)
-  const [dlg, setDlg] = React.useState<"export" | "share" | null>(null)
+  const [dlg, setDlg] = React.useState<"export" | "share" | "schedule" | null>(null)
   const close = (o: boolean) => !o && setDlg(null)
   const d = live.data
 
@@ -534,7 +549,7 @@ export function LiveReportPage() {
               <Icon name="more" size={20} />
             </Button>
           }
-          groups={[[{ key: "schedule", icon: "calendar-2", label: `${t("scheduleIt")} · ${tu("notAvailable")}`, disabled: true }, { key: "print", icon: "printer", label: t("print"), onSelect: () => window.print() }]]}
+          groups={[[...(d?.can.schedule ? [{ key: "schedule", icon: "calendar-2" as const, label: t("scheduleIt"), onSelect: () => setDlg("schedule") }] : []), { key: "print", icon: "printer", label: t("print"), onSelect: () => window.print() }]]}
         />
       </div>
       <PageContainer className="@container/rp">
@@ -553,12 +568,13 @@ export function LiveReportPage() {
         ) : (
           <div className={cn("grid gap-4 @[66rem]/rp:grid-cols-[minmax(0,1fr)_360px] @[66rem]/rp:items-start @[66rem]/rp:gap-6", live.state === "loading" && "opacity-60")} aria-busy={live.state === "loading"}>
             <LiveViewer d={d} f={f} />
-            <LiveSide d={d} onShare={d.can.share ? () => setDlg("share") : undefined} />
+            <LiveSide d={d} onShare={d.can.share ? () => setDlg("share") : undefined} onSchedule={d.can.schedule ? () => setDlg("schedule") : undefined} />
           </div>
         )}
       </PageContainer>
       {dlg === "export" && d && <ExportDialog content={content} onOpenChange={close} />}
       {dlg === "share" && d && <LiveShareDialog page={d} onOpenChange={close} onSaved={live.reload} />}
+      {dlg === "schedule" && d && <LiveScheduleDialog target={`report:${d.report.id}`} targetName={d.report.name} onOpenChange={close} onSaved={live.reload} />}
     </>
   )
 }

@@ -14,14 +14,14 @@ import { AreaCards, ComingUp, Favourites, OverviewKpis } from "./overview"
 import { ClinicalDashboard, DoctorsDashboard, FinanceDashboard, OperationsDashboard } from "./dashboards"
 import { ExportDialog, useDashboardExport, useOverviewExport, type ExportContent } from "./export-dialog"
 import { ScheduleDialog } from "./schedule-dialog"
+import { LiveScheduleDialog } from "./schedule-live-dialog"
 import { LibraryList } from "./library-list"
 import { SchedulesList } from "./schedules"
+import { LiveSchedulesList } from "./schedules-live-list"
 import { ReturnsList } from "./returns"
 import { useRepAccess } from "./access"
 import { isLiveScope } from "./operations-range"
 import { OverviewProvider } from "./overview-source"
-import { repCan } from "./roles"
-import { useRepRole } from "./store"
 import { builderHref } from "./href"
 
 /*
@@ -82,26 +82,15 @@ function ScheduleButton({ area }: { area: string }) {
   const t = useTranslations("reports.actions")
   const [open, setOpen] = React.useState(false)
   const access = useRepAccess()
-  const role = useRepRole()
-  // Scheduled sends wait for the schedules page (REP-09): on the real session the button stays and is switched off.
-  if (access.live) {
-    return (
-      <UnavailableTip>
-        <Button variant="outline" disabled>
-          <Icon name="calendar-2" size={18} />
-          {t("schedule")}
-        </Button>
-      </UnavailableTip>
-    )
-  }
-  if (!repCan(role, "schedule")) return null
+  if (!access.can("schedule")) return null
+  const Dialog = access.live ? LiveScheduleDialog : ScheduleDialog
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>
         <Icon name="calendar-2" size={18} />
         {t("schedule")}
       </Button>
-      {open && <ScheduleDialog target={`dash:${area}`} targetName={AREA_NAME[area]} onOpenChange={setOpen} />}
+      {open && <Dialog target={`dash:${area}`} targetName={AREA_NAME[area]} onOpenChange={setOpen} />}
     </>
   )
 }
@@ -181,13 +170,21 @@ export function SchedulesTab() {
   const t = useTranslations("reports.actions")
   const ts = useTranslations("reports.schedules")
   const tn = useTranslations("shell.nav")
+  const access = useRepAccess()
   const [open, setOpen] = React.useState(false)
+  // The schedule saved last: the list on the real session reads the API again and marks it.
+  const [saved, setSaved] = React.useState<number | null>(null)
+  const [version, setVersion] = React.useState(0)
+  const onSaved = (id: number) => {
+    setSaved(id)
+    setVersion((n) => n + 1)
+  }
   usePageTitle({ title: ts("title"), mobileTitle: true, crumbs: [{ label: tn("reports"), href: "/reports" }] })
   return (
     <ReportsFrame
       tab="schedules"
       actions={
-        repCan(useRepRole(), "schedule") && (
+        access.can("schedule") && (
           <Button data-flow="rp-new-schedule" onClick={() => setOpen(true)}>
             <Icon name="add" size={18} />
             {t("newSchedule")}
@@ -195,8 +192,8 @@ export function SchedulesTab() {
         )
       }
     >
-      <SchedulesList />
-      {open && <ScheduleDialog onOpenChange={setOpen} />}
+      {access.live ? <LiveSchedulesList key={version} saved={saved} onSaved={onSaved} /> : <SchedulesList />}
+      {open && (access.live ? <LiveScheduleDialog onOpenChange={setOpen} onSaved={onSaved} /> : <ScheduleDialog onOpenChange={setOpen} />)}
     </ReportsFrame>
   )
 }

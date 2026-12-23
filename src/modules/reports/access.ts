@@ -11,7 +11,8 @@ import { useRepRole } from "./store"
  * What the signed-in user may open and do in Reports. On the real session (REP-01) it follows the API's named permissions:
  * `reports.dashboard.view` opens the page, `reports.operations.view` the Operations, Clinical and Doctors areas,
  * `reports.finance.view` the Finance area, `reports.report.create` New report, `reports.report.export` Export and
- * `reports.return.view` the Official returns tab and `reports.report.view` the Library tab. The API is the control; this only hides what would be refused. In the sample build
+ * `reports.return.view` the Official returns tab, `reports.report.view` the Library tab, `reports.schedule.view` the Schedules tab and
+ * `reports.schedule.create` Schedule, New schedule, Edit, Fix and Send now. The API is the control; this only hides what would be refused. In the sample build
  * the demo role and the permission matrix decide, as before.
  */
 const useHolds = (name: string) =>
@@ -33,6 +34,8 @@ export function useRepAccess(): RepAccess {
   const exp = useHolds("reports.report.export")
   const returns = useHolds("reports.return.view")
   const library = useHolds("reports.report.view")
+  const schedules = useHolds("reports.schedule.view")
+  const schedule = useHolds("reports.schedule.create")
 
   return React.useMemo<RepAccess>(() => {
     if (!live) return { live, tabs: repTabs(role), can: (a) => repCan(role, a) }
@@ -42,12 +45,12 @@ export function useRepAccess(): RepAccess {
     if (finance) tabs.push("finance")
     if (operations) tabs.push("clinical", "doctors")
     if (library) tabs.push("library")
-    if (dashboard) tabs.push("schedules")
+    if (schedules) tabs.push("schedules")
     if (returns) tabs.push("returns")
     return {
       live,
       tabs,
-      can: (a) => (a === "build" ? create : a === "export" ? exp : a === "returns" ? returns : repCan(role, a)),
+      can: (a) => (a === "build" ? create : a === "export" ? exp : a === "returns" ? returns : a === "schedule" ? schedule : repCan(role, a)),
     }
-  }, [live, role, dashboard, operations, finance, create, exp, returns, library])
+  }, [live, role, dashboard, operations, finance, create, exp, returns, library, schedules, schedule])
 }

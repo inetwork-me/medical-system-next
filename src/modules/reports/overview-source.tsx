@@ -139,14 +139,24 @@ export function useCompareMonth(from: string | null): string | null {
 const COUNTS_SECONDS = 60
 let counts: { at: number; value: ApiReportTabCounts } | null = null
 
-/** A report was added: the Library badge is asked again on the next page. */
+const countReaders = new Set<() => void>()
+
+/** A report or a schedule was added: the badges are asked again, on this page too. */
 export function forgetTabCounts() {
   counts = null
+  countReaders.forEach((read) => read())
 }
 
 /** The Library, Schedules and Official returns badges from the API; kept for a minute so changing tabs asks once. Null until it answers. */
 export function useLiveTabCounts(enabled: boolean): ApiReportTabCounts | null {
   const [value, setValue] = React.useState<ApiReportTabCounts | null>(() => (counts && Date.now() - counts.at < COUNTS_SECONDS * 1000 ? counts.value : null))
+  const [round, setRound] = React.useState(0)
+
+  React.useEffect(() => {
+    const read = () => setRound((n) => n + 1)
+    countReaders.add(read)
+    return () => void countReaders.delete(read)
+  }, [])
 
   React.useEffect(() => {
     if (!enabled || (counts && Date.now() - counts.at < COUNTS_SECONDS * 1000)) return
@@ -159,7 +169,7 @@ export function useLiveTabCounts(enabled: boolean): ApiReportTabCounts | null {
       () => {}
     )
     return () => ctl.abort()
-  }, [enabled])
+  }, [enabled, round])
 
   return enabled ? value : null
 }

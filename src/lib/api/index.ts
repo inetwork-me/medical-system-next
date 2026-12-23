@@ -143,6 +143,8 @@ export { getBillingStatement, recordBillingStatementExport } from "./billing-sta
 export type { ApiStatement, ApiStatementFilter, ApiStatementInsurer, ApiStatementKind, ApiStatementRow, ApiStatementWhat } from "./billing-statement.ts"
 export { decideBillingRefund, getBillingCreditNote, getBillingRefundLimit, issueBillingCreditNote } from "./billing-credit-note.ts"
 export type { ApiApprovalStatus, ApiCreditEventKind, ApiCreditNote, ApiCreditReason, ApiCreditSplit, ApiCreditStatus, ApiRefundLimit, ApiRefundMethod, IssueCreditNoteInput } from "./billing-credit-note.ts"
+export { listBillingInsurers } from "./billing-insurers.ts"
+export type { ApiInsurerCard, ApiInsurerList, ApiInsurerStatus } from "./billing-insurers.ts"
 export { INVOICE_FILTERS, listBillingInvoices, exportBillingInvoices } from "./billing-invoices.ts"
 export type { ApiExportPeriod, ApiInvoiceCounts, ApiInvoiceFilter, ApiInvoiceList, ApiInvoiceQuery, ApiInvoiceRow, ExportInvoicesInput } from "./billing-invoices.ts"
 export { ADDENDUM_REASONS, NOTE_FOLLOW_UPS, NOTE_OUTCOMES, addNoteAddendum, addNoteDiagnosis, getVisitNote, removeNoteDiagnosis, saveNoteDraft, searchIcd10, signVisitNote } from "./records-note.ts"

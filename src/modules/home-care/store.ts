@@ -18,7 +18,7 @@ import type { Ambulance, Clock, HcPatient, UnitState, Visit } from "./types"
  * every opening of a tracking link. Kept in sessionStorage like the other module stores.
  */
 
-export type SendKind = "link" | "assigned" | "reorder" | "delay" | "request"
+export type SendKind = "link" | "assigned" | "reorder" | "delay" | "request" | "cancel"
 export type SendLog = {
   visitId: string
   kind: SendKind
@@ -248,6 +248,17 @@ export function arriveAt(visitId: string, unitId: string, at: Clock, where: LatL
 export function finishVisit(visitId: string, unitId: string, at: Clock) {
   const s = read()
   commit({ ...patch(s, visitId, { status: "done", doneAt: at }), units: { ...s.units, [unitId]: "available" } })
+}
+
+/**
+ * Cancel a visit that hasn't started (waiting or assigned, v17.1): it leaves the unit's queue and today's work, keeps
+ * its reason, and shows in History as cancelled. The caller tells the patient.
+ */
+export function cancelVisit(visitId: string, reason: Visit["cancelReason"], sent?: SendLog) {
+  const s = read()
+  let next = patch(s, visitId, { status: "cancelled", cancelReason: reason })
+  if (sent) next = { ...next, sends: [...next.sends, sent] }
+  commit(next)
 }
 
 /** New request (call centre / desk): waiting to assign. */

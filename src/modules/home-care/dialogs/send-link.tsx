@@ -60,7 +60,7 @@ export function SendLinkDialog({ visitId, onOpenChange }: { visitId: string; onO
         </Button>
       }
       primary={
-        <Button onClick={send} disabled={!ok}>
+        <Button onClick={send} disabled={!ok} data-flow="hc-sl-send">
           <Icon name="routing-2" size={20} />
           {t("send.confirm")}
         </Button>
@@ -68,6 +68,7 @@ export function SendLinkDialog({ visitId, onOpenChange }: { visitId: string; onO
     >
       <SendToPatient
         state={state}
+        flow="hc-sl"
         disabled={{ printed: t("send.noPrinted") }}
         expiryLabel={t("send.stops")}
         fixedExpiry={t("send.whenEnds")}

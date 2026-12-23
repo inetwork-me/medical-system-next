@@ -102,7 +102,7 @@ function MapCard({ rows, followed }: { rows: UnitRow[]; followed?: string }) {
   }
   const onDuty = rows.filter((r) => r.status !== "maintenance").length
   return (
-    <section aria-labelledby="hc-map" className="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card">
+    <section aria-labelledby="hc-map" data-flow="hc-map" className="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card">
       <header className="flex flex-wrap items-start gap-3 p-4 md:p-5">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 id="hc-map" className="text-lg font-semibold text-foreground">
@@ -110,16 +110,17 @@ function MapCard({ rows, followed }: { rows: UnitRow[]; followed?: string }) {
           </h2>
           <p className="text-xs text-muted-foreground">{t("map.text", { n: onDuty })}</p>
         </div>
-        <Segmented
-          value={filter}
-          onValueChange={setFilter}
-          aria-label={t("map.filter")}
-          className="shrink-0"
-          options={[
-            { value: "all", label: t("map.all") },
-            { value: "onTheWay", label: <span className="whitespace-nowrap">{t("unitStatus.onTheWay")}</span> },
-          ]}
-        />
+        <div className="shrink-0" data-flow="hc-map-filter">
+          <Segmented
+            value={filter}
+            onValueChange={setFilter}
+            aria-label={t("map.filter")}
+            options={[
+              { value: "all", label: t("map.all") },
+              { value: "onTheWay", label: <span className="whitespace-nowrap">{t("unitStatus.onTheWay")}</span> },
+            ]}
+          />
+        </div>
       </header>
       <LiveMap label={t("map.title")} pins={pins} paths={paths} view={mobile ? { x: 30, y: 10, w: 560, h: 460 } : undefined} gps={t("map.gpsLive", { n: TICK_MS / 1000 })} className="flex-1 border-y" />
       <ul className="flex flex-wrap gap-x-5 gap-y-1 px-4 py-3 text-xs text-muted-foreground md:px-5">
@@ -162,6 +163,7 @@ function UnitsCard({ rows, followed, onFollow }: { rows: UnitRow[]; followed?: s
   const lines = useUnitLines()
   return (
     <HcCard
+      flow="hc-units"
       title={t("units.title")}
       text={t("units.text", { n: rows.length })}
       action={
@@ -182,6 +184,7 @@ function UnitsCard({ rows, followed, onFollow }: { rows: UnitRow[]; followed?: s
               <button
                 type="button"
                 aria-pressed={sel}
+                data-flow={`hc-follow-${r.u.id}`}
                 title={sel ? t("units.open", { unit: r.u.id }) : t("units.follow", { unit: r.u.id })}
                 onClick={() => (sel ? router.push(ambulanceHref(r.u.id)) : onFollow(r.u.id))}
                 className={cn(
@@ -221,7 +224,7 @@ function WaitingCard({ waiting }: { waiting: Visit[] }) {
   const units = useUnits()
   const { visits, rows, now } = useUnitRows()
   return (
-    <HcCard title={t("waiting.title")} text={t("waiting.text", { n: waiting.length })}>
+    <HcCard flow="hc-waiting" title={t("waiting.title")} text={t("waiting.text", { n: waiting.length })}>
       {waiting.length === 0 ? (
         <EmptyState icon="tick-circle" title={t("waiting.none")} description={t("waiting.noneText")} className="py-6" />
       ) : (
@@ -255,7 +258,7 @@ function WaitingCard({ waiting }: { waiting: Visit[] }) {
 function AlertsCard({ alerts, rows }: { alerts: Alert[]; rows: UnitRow[] }) {
   const { t, b, first, time } = useHc()
   return (
-    <HcCard title={t("alerts.title")} text={t("alerts.text")}>
+    <HcCard flow="hc-alerts" title={t("alerts.title")} text={t("alerts.text")}>
       {alerts.length === 0 ? (
         <EmptyState icon="shield-tick" title={t("alerts.none")} className="py-6" />
       ) : (

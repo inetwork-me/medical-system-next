@@ -34,7 +34,7 @@ export function HomeCareAmbulances() {
   return (
     <HomeCareFrame
       actions={
-        <Button onClick={add}>
+        <Button onClick={add} data-flow="hc-am-add">
           <Icon name="add" size={24} />
           {t("ambulances.add")}
         </Button>
@@ -56,7 +56,7 @@ function Body({ onAdd }: { onAdd: () => void }) {
   return (
     <>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" data-flow="hc-am-filter">
           <Segmented
             value={filter}
             onValueChange={setFilter}
@@ -66,7 +66,7 @@ function Body({ onAdd }: { onAdd: () => void }) {
           />
         </div>
         <Select value={base} onValueChange={setBase}>
-          <SelectTrigger aria-label={t("ambulances.base")} className="w-full sm:ms-auto sm:w-48">
+          <SelectTrigger aria-label={t("ambulances.base")} data-flow="hc-am-base" className="w-full sm:ms-auto sm:w-48">
             <span className="flex min-w-0 flex-1 items-center gap-2">
               <Icon name="buildings" size={18} className="text-muted-foreground" />
               <SelectValue />
@@ -149,7 +149,7 @@ function UnitCard({ r }: { r: UnitRow }) {
       : [t("ambulances.visits", { n: r.total }), t("ambulances.done", { n: r.done }), ...(r.next && nextPlan ? [t("ambulances.next", { time: ltrRun(time(nextPlan.eta)), area: b(r.next.area) })] : [])].join(" · ")
 
   return (
-    <article className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4">
+    <article className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4" data-flow={`hc-unit-${u.id}`}>
       <header className="flex items-start gap-3">
         <UnitTile status={r.status} size={40} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -188,7 +188,7 @@ function UnitCard({ r }: { r: UnitRow }) {
         </span>
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2" data-flow={`hc-unit-crew-${u.id}`}>
         <span className="text-xs text-muted-foreground">{t("ambulances.crew")}</span>
         {u.crew.length ? (
           <span className="flex items-center gap-2">
@@ -204,7 +204,7 @@ function UnitCard({ r }: { r: UnitRow }) {
         )}
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2" data-flow={`hc-unit-services-${u.id}`}>
         <span className="text-xs text-muted-foreground">{t("ambulances.services")}</span>
         <span className="flex flex-wrap gap-1.5">
           {u.services.map((s) => (
@@ -230,6 +230,7 @@ function UnitCard({ r }: { r: UnitRow }) {
         {r.status === "maintenance" ? (
           <Button
             variant="outline"
+            data-flow={`hc-unit-log-${u.id}`}
             onClick={() => toast.message(t("ambulances.serviceLog"), { description: <bdi>{`${u.maintenance ? b(u.maintenance.what) : ""} · ${u.maintenance ? b(u.maintenance.where) : ""} · ${t("unit.backAt", { time: ltrRun(time(u.maintenance?.backAt)) })}`}</bdi> })}
           >
             <Icon name="setting-2" size={20} />

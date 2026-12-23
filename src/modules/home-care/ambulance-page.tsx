@@ -71,7 +71,7 @@ function Page({ id }: { id: string }) {
           <>
             {lead ? (
               <Button variant="outline" asChild>
-                <a href={`tel:${lead.phone.replace(/\s/g, "")}`}>
+                <a href={`tel:${lead.phone.replace(/\s/g, "")}`} data-flow="hc-call-crew">
                   <Icon name="call" size={24} />
                   {t("callCrew")}
                 </a>
@@ -83,7 +83,7 @@ function Page({ id }: { id: string }) {
                 {t("callCrew")}
               </Button>
             )}
-            <Button onClick={() => sendable && open({ kind: "send", visitId: sendable.id })} disabled={!sendable}>
+            <Button onClick={() => sendable && open({ kind: "send", visitId: sendable.id })} disabled={!sendable} data-flow="hc-send-link">
               <Icon name="routing-2" size={24} />
               {t("sendLink")}
             </Button>
@@ -196,7 +196,7 @@ function StatusCard({ r }: { r: UnitRow }) {
       {note}
       {stop && (
         <ButtonGroup className="*:flex-1">
-          <Button variant="outline" onClick={() => open({ kind: "send", visitId: stop.id })}>
+          <Button variant="outline" onClick={() => open({ kind: "send", visitId: stop.id })} data-flow="hc-resend">
             <Icon name="refresh" size={20} />
             {sent || seeded ? t("status.resend") : t("sendLink")}
           </Button>
@@ -415,7 +415,7 @@ function CrewCard({ r }: { r: UnitRow }) {
   const oxygen = u.services.find((s) => s.key === "oxygen")
   const rest = u.services.filter((s) => s.key !== "oxygen")
   return (
-    <HcCard title={t("crew.title")} text={u.checkedAt !== undefined && u.checkedBy ? t("crew.checked", { time: ltrRun(time(u.checkedAt)), name: b(u.checkedBy) }) : undefined} className="h-full">
+    <HcCard flow="hc-crew" title={t("crew.title")} text={u.checkedAt !== undefined && u.checkedBy ? t("crew.checked", { time: ltrRun(time(u.checkedAt)), name: b(u.checkedBy) }) : undefined} className="h-full">
       {u.crew.length ? (
         <ul className="flex flex-col rounded-lg border">
           {u.crew.map((c) => (
@@ -437,7 +437,7 @@ function CrewCard({ r }: { r: UnitRow }) {
         <p className="text-sm text-muted-foreground">{t("ambulances.noCrew")}</p>
       )}
       {oxygen && (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2" data-flow="hc-oxygen">
           <div className="flex items-baseline text-sm">
             <span className="text-foreground">{t("equipment.oxygen")}</span>
             <span className={cn("ms-auto font-semibold tabular-nums", oxygen.level !== undefined && oxygen.level < OXYGEN_MIN ? "text-destructive" : "text-foreground")}>
@@ -447,7 +447,7 @@ function CrewCard({ r }: { r: UnitRow }) {
           <Progress value={oxygen.level ?? 0} tone={oxygen.level !== undefined && oxygen.level < OXYGEN_MIN ? "destructive" : "success"} aria-label={t("equipment.oxygen")} />
         </div>
       )}
-      <ul className="flex flex-col">
+      <ul className="flex flex-col" data-flow="hc-equipment">
         {rest.map((s) => (
           <li key={s.key} className="flex items-center gap-2 border-b py-2.5 text-sm last:border-b-0">
             <Icon name={s.state === "inService" ? "warning-2" : "tick-circle"} size={18} className={s.state === "inService" ? "text-warning" : "text-success"} />

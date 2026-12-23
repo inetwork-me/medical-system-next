@@ -1,7 +1,8 @@
 import type { FlowDef } from "@/components/flows/logic"
 
 /*
- * Home care guided workflows (v17.0 rollout): the dispatcher's day, step by step. Copy: messages/<locale>/homeCare.json ›
+ * Home care guided workflows (v17.0 rollout, every task v17.1): the coordinator's day, step by step. Destructive flows
+ * (the visit's progress, cancelling) come last, so a headless run keeps its demo data. Copy: messages/<locale>/homeCare.json ›
  * flows.<key>. Targets are `data-flow` hooks on the Home care screens and dialogs (`hc-…`). See docs/flows.md.
  */
 export const HOME_CARE_FLOWS: FlowDef[] = [
@@ -49,6 +50,26 @@ export const HOME_CARE_FLOWS: FlowDef[] = [
     ],
   },
   {
+    id: "homeCare.liveMap",
+    ns: "homeCare",
+    key: "liveMap",
+    module: "homeCare",
+    tab: "map",
+    perm: "view",
+    minutes: 2,
+    articles: ["hc-delay"],
+    steps: [
+      { key: "filter", route: "/home-care", target: '[data-flow="hc-map-filter"] [value="onTheWay"]', advance: { on: "click" } },
+      { key: "map", target: "hc-map", advance: { on: "next" } },
+      { key: "waiting", target: "hc-waiting", advance: { on: "next" } },
+      { key: "alerts", target: "hc-alerts", advance: { on: "next" } },
+      // Tap a unit once to follow it on the map, tap it again to open its page.
+      { key: "follow", target: "hc-follow-AMB-03", advance: { on: "click" } },
+      { key: "open", target: "hc-follow-AMB-03", advance: { on: "route", path: "/home-care/ambulances/ambulance?id=AMB-03" } },
+      { key: "status", target: "hc-status", advance: { on: "next" } },
+    ],
+  },
+  {
     id: "homeCare.reorder",
     ns: "homeCare",
     key: "reorder",
@@ -64,6 +85,60 @@ export const HOME_CARE_FLOWS: FlowDef[] = [
       { key: "move", target: '[data-flow="hc-queue"] [data-handle]', advance: { on: "next" }, avoid: "hc-queue" },
       { key: "told", target: "hc-queue", advance: { on: "next" } },
       { key: "status", target: "hc-status", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "homeCare.sendLink",
+    ns: "homeCare",
+    key: "sendLink",
+    module: "homeCare",
+    tab: "ambulances",
+    perm: "edit",
+    minutes: 2,
+    articles: ["hc-send-link"],
+    steps: [
+      // AMB-02 is on its way to Sara: the link goes to the visit in hand.
+      { key: "open", route: "/home-care/ambulances/ambulance?id=AMB-02", target: "hc-send-link", advance: { on: "click" } },
+      { key: "channel", target: "hc-sl-channel", advance: { on: "next" } },
+      { key: "to", target: "hc-sl-to", advance: { on: "next" } },
+      { key: "app", target: "hc-sl-app", advance: { on: "next" }, optional: true },
+      { key: "send", target: "hc-sl-send", advance: { on: "gone" } },
+      { key: "note", target: "hc-link-note", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "homeCare.services",
+    ns: "homeCare",
+    key: "services",
+    module: "homeCare",
+    tab: "ambulances",
+    perm: "view",
+    minutes: 2,
+    steps: [
+      { key: "chips", route: "/home-care/ambulances", target: "hc-unit-services-AMB-01", advance: { on: "next" } },
+      { key: "crew", target: "hc-unit-crew-AMB-01", advance: { on: "next" } },
+      { key: "track", target: "hc-unit-track-AMB-01", advance: { on: "click" } },
+      { key: "card", target: "hc-crew", advance: { on: "next" } },
+      { key: "oxygen", target: "hc-oxygen", advance: { on: "next" } },
+      { key: "equipment", target: "hc-equipment", advance: { on: "next" } },
+      { key: "call", target: "hc-call-crew", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "homeCare.fleet",
+    ns: "homeCare",
+    key: "fleet",
+    module: "homeCare",
+    tab: "ambulances",
+    perm: "view",
+    minutes: 2,
+    steps: [
+      // Add first: on phones the toasts that follow sit over the header button.
+      { key: "add", route: "/home-care/ambulances", target: "hc-am-add", advance: { on: "click" } },
+      { key: "maintenance", target: '[data-flow="hc-am-filter"] [value="maintenance"]', advance: { on: "click" } },
+      { key: "log", target: "hc-unit-log-AMB-05", advance: { on: "click" } },
+      { key: "all", target: '[data-flow="hc-am-filter"] [value="all"]', advance: { on: "click" } },
+      { key: "base", target: "hc-am-base", advance: { on: "next" } },
     ],
   },
   {
@@ -84,6 +159,40 @@ export const HOME_CARE_FLOWS: FlowDef[] = [
       { key: "arrive", target: "hc-progress", advance: { on: "click" } },
       { key: "done", target: "hc-progress", advance: { on: "click" } },
       { key: "after", target: "hc-queue", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "homeCare.history",
+    ns: "homeCare",
+    key: "history",
+    module: "homeCare",
+    tab: "history",
+    perm: "view",
+    minutes: 2,
+    steps: [
+      { key: "unit", route: "/home-care/history", target: "hc-h-unit", advance: { on: "input" } },
+      { key: "dates", target: "hc-h-dates", advance: { on: "next" } },
+      { key: "list", target: "hc-history", advance: { on: "next" } },
+      { key: "export", target: "hc-h-export", advance: { on: "click" } },
+    ],
+  },
+  {
+    id: "homeCare.cancel",
+    ns: "homeCare",
+    key: "cancel",
+    module: "homeCare",
+    tab: "requests",
+    perm: "edit",
+    minutes: 2,
+    steps: [
+      { key: "waiting", route: "/home-care/requests", target: '[data-flow="hc-filter"] [value="waiting"]', advance: { on: "click" } },
+      { key: "more", target: "hc-more", advance: { on: "click" } },
+      { key: "menu", target: "hc-cancel", advance: { on: "click" } },
+      { key: "reason", target: "hc-cx-reason", advance: { on: "input" } },
+      { key: "tell", target: "hc-cx-tell", advance: { on: "next" } },
+      { key: "confirm", target: "hc-cx-confirm", advance: { on: "gone" } },
+      // Today's cancelled visits are in History, with the reason.
+      { key: "history", route: "/home-care/history", target: "hc-history", advance: { on: "next" } },
     ],
   },
 ]

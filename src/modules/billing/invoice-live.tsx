@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
+import { isTabEnabled } from "@/lib/modules"
 import { holdsPermission } from "@/lib/permissions"
 import { ApiError, getBillingInvoice, type ApiInvoice, type ApiInvoiceEvent } from "@/lib/api"
 import { Unavailable } from "@/components/auth/parts"
@@ -17,7 +18,7 @@ import { EmptyState, LoadingState } from "@/components/ds/states"
 import { PageContainer, PageHeader } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
-import { INVOICES_HREF } from "./href"
+import { INVOICES_HREF, claimsHref } from "./href"
 import { useMoney } from "./money"
 import { ClaimStatusBadge, InvoiceStatusBadge, Latin, ltrRun } from "./parts"
 import { RecordPaymentLive } from "./payment-live"
@@ -336,11 +337,11 @@ function Side({ inv, onRecord }: { inv: ApiInvoice; onRecord: () => void }) {
             </div>
             {claim.status && <ClaimStatusBadge status={claim.status} />}
           </div>
-          <Unavailable reason="notAvailable">
-            <Button variant="outline" size="sm" className="w-full" disabled>
-              {t("claim.open")}
+          {isTabEnabled("billing", "claims") && holdsPermission("billing.claims.view") && (
+            <Button variant="outline" size="sm" className="w-full" asChild>
+              <Link href={claimsHref({ q: claim.no })}>{t("claim.open")}</Link>
             </Button>
-          </Unavailable>
+          )}
         </Card>
       )}
 

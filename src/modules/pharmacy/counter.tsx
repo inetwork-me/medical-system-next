@@ -55,6 +55,7 @@ function useHeldItems(onResume: (productId?: string) => void): ActionItem[] {
   return held.map((h) => ({
     key: h.saleId,
     icon: "receipt-2",
+    flow: "ph-held-item",
     label: <bdi>{t("heldItem", { id: h.saleId, n: h.lines.length, time: h.at.slice(11, 16) })}</bdi>,
     onSelect: () => {
       resumeSale(h.saleId)
@@ -91,14 +92,14 @@ export function PharmacyCounter() {
             <ActionMenu
               title={t("counter.heldTitle")}
               trigger={
-                <Button variant="outline" className="max-xl:hidden">
+                <Button data-flow="ph-held" variant="outline" className="max-xl:hidden">
                   <Icon name="timer-1" size={16} />
                   {t("actions.heldSales", { n: held.length })}
                 </Button>
               }
               groups={[heldItems]}
             />
-            <Button variant="outline" onClick={() => setDlg({ kind: "receive" })}>
+            <Button data-flow="ph-receive" variant="outline" onClick={() => setDlg({ kind: "receive" })}>
               <Icon name="box-add" size={16} />
               {t("actions.receive")}
             </Button>
@@ -110,7 +111,8 @@ export function PharmacyCounter() {
         ) : undefined
       }
     >
-      <div className="grid gap-4 md:gap-6 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start">
+      {/* Toasts sit bottom-end from tablet up: the bottom space lets Hold / Take payment scroll clear of them. */}
+      <div className="grid gap-4 md:gap-6 md:pb-28 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start">
         <div className="flex min-w-0 flex-col gap-4 md:gap-6">
           <FindProduct
             onAdded={setSelected}
@@ -127,7 +129,7 @@ export function PharmacyCounter() {
               <ActionMenu
                 title={t("counter.heldTitle")}
                 trigger={
-                  <Button variant="outline" size="icon-sm" className="xl:hidden" aria-label={t("actions.heldSales", { n: held.length })}>
+                  <Button data-flow="ph-held" variant="outline" size="icon-sm" className="xl:hidden" aria-label={t("actions.heldSales", { n: held.length })}>
                     <Icon name="timer-1" size={16} />
                   </Button>
                 }
@@ -287,6 +289,7 @@ function CurrentSale({ selected, onSelect, onChange, heldMenu }: { selected?: st
   })
   return (
     <Card
+      flow="ph-sale"
       title={t("saleTitle", { id: cart.saleId })}
       description={t("saleText", { n: cart.lines.length })}
       action={
@@ -574,6 +577,7 @@ function Payment() {
       {rxMissing > 0 && <Note tone="warning">{t("rxMissing", { n: rxMissing })}</Note>}
       <ButtonGroup className="*:flex-1">
         <Button
+          data-flow="ph-hold"
           variant="outline"
           disabled={!cart.lines.length}
           onClick={() => {

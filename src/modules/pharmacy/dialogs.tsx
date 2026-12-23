@@ -113,7 +113,8 @@ export function ReceiveBatchDialog({ productId: initial, onOpenChange }: { produ
   const [qty, setQty] = React.useState("")
   const [br, setBr] = React.useState<BranchId>(PHARMACY_BRANCH)
   const [cost, setCost] = React.useState(fixed(last?.unitCost ?? main?.cost ?? NaN))
-  const [price, setPrice] = React.useState(fixed(p?.prices.counter ?? NaN))
+  // A product added without a price (no first batch) has counter price 0: leave the field empty rather than suggest 0.00.
+  const [price, setPrice] = React.useState(fixed(p?.prices.counter || NaN))
   const [tried, setTried] = React.useState(false)
   const pick = (id: string) => {
     setProductId(id)
@@ -122,7 +123,7 @@ export function ReceiveBatchDialog({ productId: initial, onOpenChange }: { produ
     const nl = batches.filter((x) => x.productId === id).sort((x, y) => (y.receivedAt ?? "").localeCompare(x.receivedAt ?? ""))[0]
     setSupplierId(nm?.supplierId ?? "")
     setCost(fixed(nl?.unitCost ?? nm?.cost ?? NaN))
-    setPrice(fixed(np?.prices.counter ?? NaN))
+    setPrice(fixed(np?.prices.counter || NaN))
   }
   const n = parseNum(qty)
   const c = parseNum(cost)
@@ -191,7 +192,7 @@ export function ReceiveBatchDialog({ productId: initial, onOpenChange }: { produ
       <div className="grid gap-4 sm:grid-cols-2">
         <SupplierSelect label={t("supplier")} value={supplierId} onChange={setSupplierId} error={e("supplier")} flow="ph-r-supplier" />
         <Field label={t("invoice")}>
-          <Input dir="ltr" value={invoice} onChange={(ev) => setInvoice(ev.target.value)} />
+          <Input data-flow="ph-r-invoice" dir="ltr" value={invoice} onChange={(ev) => setInvoice(ev.target.value)} />
         </Field>
         <Field label={t("batchNo")} required error={e("batchNo")}>
           <Input data-flow="ph-r-batch" dir="ltr" value={batchNo} onChange={(ev) => setBatchNo(ev.target.value)} startIcon={<Icon name="scan-barcode" size={16} />} />
@@ -207,7 +208,7 @@ export function ReceiveBatchDialog({ productId: initial, onOpenChange }: { produ
         <Field label={t("receivedAt")} required helper={t("today", { date: longDay(PHARMACY_TODAY) })}>
           {(ctl) => (
             <Select value={br} onValueChange={(v) => setBr(v as BranchId)}>
-              <SelectTrigger {...ctl} className="w-full">
+              <SelectTrigger {...ctl} data-flow="ph-r-branch" className="w-full">
                 <SelectValue>{t("branchOpt", { branch: branch(br) })}</SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -238,7 +239,11 @@ export function ReceiveBatchDialog({ productId: initial, onOpenChange }: { produ
           <MoneyInput data-flow="ph-r-price" value={price} onChange={setPrice} />
         </Field>
       </div>
-      {orderNote && <Note>{orderNote}</Note>}
+      {orderNote && (
+        <div data-flow="ph-r-order">
+          <Note>{orderNote}</Note>
+        </div>
+      )}
       {tried && invalid && <Note tone="destructive">{t("errors.summary")}</Note>}
     </ResponsiveDialog>
   )
@@ -334,7 +339,7 @@ export function AddProductDialog({ edit, onOpenChange, onAdded }: { edit?: Produ
     }
     onOpenChange(false)
   }
-  const a = useActions({ onCancel: () => onOpenChange(false), primary: save, label: edit ? t("save") : t("submit"), icon: edit ? undefined : "add", flow: edit ? undefined : "ph-p-save" })
+  const a = useActions({ onCancel: () => onOpenChange(false), primary: save, label: edit ? t("save") : t("submit"), icon: edit ? undefined : "add", flow: "ph-p-save" })
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon={edit ? "edit-2" : "add"} title={edit ? t("editTitle") : t("title")} description={t("text")} width="sm:max-w-140" {...a}>
       <Field label={t("name")} required error={tried ? errs.name : undefined}>

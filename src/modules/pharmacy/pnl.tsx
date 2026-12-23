@@ -114,7 +114,7 @@ export function PharmacyPnl() {
       tab="pnl"
       actions={
         <>
-          <Button variant="outline" onClick={exportRows}>
+          <Button data-flow="ph-pnl-export" variant="outline" onClick={exportRows}>
             <Icon name="export" size={16} />
             {t("actions.export")}
           </Button>
@@ -204,12 +204,13 @@ export function PharmacyPnl() {
       </div>
 
       <Card
+        flow="ph-pnl-batches"
         title={tp("batch.title")}
         description={tp("batch.text")}
         action={
           <div className="flex items-center gap-2">
             <Select value={branch} onValueChange={(v) => setBranch(v as "all" | BranchId)}>
-              <SelectTrigger size="sm" className="w-40" aria-label={tp("allBranches")}>
+              <SelectTrigger data-flow="ph-pnl-branch" size="sm" className="w-40" aria-label={tp("allBranches")}>
                 <Icon name="building-4" size={16} className="text-muted-foreground" />
                 <SelectValue>{branch === "all" ? tp("allBranches") : tp("branchOpt", { branch: branchName(branch) })}</SelectValue>
               </SelectTrigger>
@@ -223,7 +224,7 @@ export function PharmacyPnl() {
               </SelectContent>
             </Select>
             {!all && (
-              <Button variant="outline" size="sm" onClick={() => setAll(true)}>
+              <Button data-flow="ph-pnl-all" variant="outline" size="sm" onClick={() => setAll(true)}>
                 {tp("batch.seeAll", { n: fig.batchesAll })}
                 <Icon name="arrow-right-1" size={16} />
               </Button>

@@ -80,13 +80,13 @@ export function ProductPage() {
                 {t("actions.export")}
               </Button>
               {canEdit && (
-                <Button variant="outline" onClick={() => setDlg("edit")}>
+                <Button data-flow="ph-edit-product" variant="outline" onClick={() => setDlg("edit")}>
                   <Icon name="edit-2" size={16} />
                   {t("actions.editProduct")}
                 </Button>
               )}
               {canAdd && (
-                <Button onClick={() => setDlg("receive")}>
+                <Button data-flow="ph-receive" onClick={() => setDlg("receive")}>
                   <Icon name="box-add" size={16} />
                   {t("actions.receive")}
                 </Button>
@@ -143,7 +143,7 @@ function Body({ productId }: { productId: string }) {
     <>
       <div className="grid gap-4 md:gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         {/* Head card */}
-        <Card>
+        <Card flow="ph-pp-head">
           <div className="flex items-start gap-4">
             <IconTile icon="pill" className="size-12" />
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -176,6 +176,7 @@ function Body({ productId }: { productId: string }) {
 
       {/* Batches */}
       <Card
+        flow="ph-pp-batches"
         title={tp("batches.title")}
         description={tp("batches.text", { n: listed.length, open: order.length })}
         action={
@@ -275,7 +276,7 @@ function Body({ productId }: { productId: string }) {
       </Card>
 
       <div className="grid auto-rows-fr gap-4 md:gap-6 xl:grid-cols-2">
-        <Card title={tp("pnl.title")} description={tp("pnl.text")}>
+        <Card flow="ph-pp-pnl" title={tp("pnl.title")} description={tp("pnl.text")}>
           <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-3">
             <MiniStat label={tp("pnl.revenue")} value={money(total.revenue)} caption={tp("pnl.packs", { n: total.qty })} />
             <MiniStat label={tp("pnl.cost")} value={money(total.cost)} caption={tp("pnl.byCost")} />
@@ -309,7 +310,7 @@ function SellNext({ order }: { order: PBatch[] }) {
   const oldest = [...order].sort((x, y) => (x.receivedAt ?? "9").localeCompare(y.receivedAt ?? "9"))[0]
   const share = first.receivedQty ? first.qty / first.receivedQty : 0
   return (
-    <Card title={tp("next.title")} description={tp("next.text")}>
+    <Card flow="ph-pp-next" title={tp("next.title")} description={tp("next.text")}>
       <div className="flex items-center gap-2">
         <Latin className="min-w-0 flex-1 text-xl font-semibold text-foreground">{first.batchNo}</Latin>
         <StatusBadge tone={bucket === "later" ? "success" : expiryTone(bucket)}>{tp("next.sellFirst")}</StatusBadge>
@@ -371,7 +372,7 @@ function SupplierCard({ product: p, batches }: { product: Product; batches: PBat
               : tp("sup.closedNoWo", { n: theirs.length, cost: latest ? money(latest.unitCost) : "—" })
           return (
             <li key={sid} className="border-b last:border-b-0">
-              <Link href={batchesBySupplierHref(sid)} aria-label={tp("sup.view", { supplier: supplier(sid) })} className="flex items-center gap-3 px-3.5 py-3 outline-none hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50">
+              <Link href={batchesBySupplierHref(sid)} data-flow="ph-pp-sup" aria-label={tp("sup.view", { supplier: supplier(sid) })} className="flex items-center gap-3 px-3.5 py-3 outline-none hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-sm font-medium text-foreground">{supplier(sid)}</span>
                   <span className="text-xs text-muted-foreground">{line}</span>

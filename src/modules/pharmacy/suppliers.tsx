@@ -65,7 +65,7 @@ export function PharmacySuppliers() {
       tab="suppliers"
       actions={
         can("pharmacy", "create") ? (
-          <Button onClick={() => setDlg(true)}>
+          <Button data-flow="ph-receive" onClick={() => setDlg(true)}>
             <Icon name="box-add" size={16} />
             {t("actions.receive")}
           </Button>

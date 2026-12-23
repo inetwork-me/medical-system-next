@@ -711,6 +711,10 @@
         "inOrder": {
           "title": "Here's your new batch",
           "text": "It's marked Just received and sits in the selling order by its expiry: batches that expire sooner sell before it."
+        },
+        "order": {
+          "title": "Where it sells",
+          "text": "The note says where the batch sells in the order: soonest expiry first, then the oldest received. Close the calendar if it's open, then press Next."
         }
       }
     },
@@ -803,6 +807,422 @@
         "batches": {
           "title": "Their batches",
           "text": "Only their batches show, soonest expiry first. Return the ones close to expiry before they're lost."
+        }
+      }
+    },
+    "changeBatch": {
+      "title": "Sell from another batch",
+      "summary": "The counter picks the batch that expires first. When the pack in your hand is from another batch, switch the line and say why.",
+      "role": "Pharmacist · Cashier",
+      "done": "The line now sells from the batch you picked. The reason is saved in the sale log, and the skipped batch stays first in line for the next sale.",
+      "steps": {
+        "newSale": {
+          "title": "Start a new sale",
+          "text": "Press New sale. Anything on the counter now waits in Held sales."
+        },
+        "search": {
+          "title": "Find the product",
+          "text": "Type its name, for example Panadol, or scan the pack. Press Next when it shows in the list."
+        },
+        "add": {
+          "title": "Add it to the sale",
+          "text": "Press Add next to the product. The line gets the batch that expires first."
+        },
+        "pick": {
+          "title": "Pick another batch",
+          "text": "Recommended batches lists the product's batches in selling order. Pick one that isn't the first."
+        },
+        "options": {
+          "title": "Check the batch",
+          "text": "Pick a batch opens with the batch you chose. The first one is the batch we'd normally sell. Press Next."
+        },
+        "reason": {
+          "title": "Say why",
+          "text": "Pick the reason, for example the pack the patient handed you. It goes in the sale log."
+        },
+        "save": {
+          "title": "Use this batch",
+          "text": "Press the button at the bottom (Use and the batch number)."
+        },
+        "line": {
+          "title": "The line shows the batch",
+          "text": "The batch on the line changed, and so did its price. Press it again any time to change it back."
+        }
+      }
+    },
+    "holdSale": {
+      "title": "Hold a sale and pick it up later",
+      "summary": "Put a sale aside while the patient fetches a prescription, serve the next one, then bring it back.",
+      "role": "Pharmacist · Cashier",
+      "done": "The sale is back on the counter with its lines and batches, ready to take payment. Nothing was lost while it waited.",
+      "steps": {
+        "newSale": {
+          "title": "Start a new sale",
+          "text": "Press New sale."
+        },
+        "search": {
+          "title": "Find the product",
+          "text": "Type its name, for example Panadol. Press Next when it shows in the list."
+        },
+        "add": {
+          "title": "Add it to the sale",
+          "text": "Press Add next to the product."
+        },
+        "hold": {
+          "title": "Hold the sale",
+          "text": "Press Hold. The sale waits in Held sales and the counter starts a new one."
+        },
+        "held": {
+          "title": "Open Held sales",
+          "text": "Press Held sales to see every sale that's waiting."
+        },
+        "pick": {
+          "title": "Pick the sale",
+          "text": "Each one shows its number, items and the time it was held. Pick the one to bring back."
+        },
+        "back": {
+          "title": "It's back on the counter",
+          "text": "Current sale shows the held sale again, with the same lines and batches."
+        }
+      }
+    },
+    "exportProducts": {
+      "title": "Export product data",
+      "summary": "Download the catalogue with prices, stock and reorder levels, with each product's batches if you want them.",
+      "role": "Pharmacist · Pharmacy manager",
+      "done": "The file is downloaded: every product with its prices, stock, main supplier and reorder point, and its batches next to it.",
+      "steps": {
+        "open": {
+          "title": "Open Export",
+          "text": "Press Export at the top of Products."
+        },
+        "scope": {
+          "title": "Pick what goes in the file",
+          "text": "What the list shows takes the products after your search and filters. Pick All products for the whole catalogue."
+        },
+        "option": {
+          "title": "Their batches too",
+          "text": "Include their batches is ticked: the file gets every product's batches with expiry, cost and price. Untick it for products only, then press Next."
+        },
+        "format": {
+          "title": "Pick the format",
+          "text": "Excel is picked: products and batches go on two sheets. PDF is ready to print, CSV suits other systems. Press Next."
+        },
+        "confirm": {
+          "title": "Export",
+          "text": "Press Export. The file downloads straight away."
+        }
+      }
+    },
+    "editProduct": {
+      "title": "Edit a product",
+      "summary": "Fix a product's name, barcode, category, storage, prescription rule or reorder level.",
+      "role": "Pharmacist",
+      "done": "Saved. Stock and Sales read the same product, so they show the change too. The reorder level decides when the product shows as low.",
+      "steps": {
+        "open": {
+          "title": "Open Edit product",
+          "text": "This is Amlodipine 5 mg's page. Press Edit product."
+        },
+        "name": {
+          "title": "Check the name",
+          "text": "Keep the strength and pack in the name, as on the box. Press Next if it's right."
+        },
+        "reorder": {
+          "title": "Set the reorder level",
+          "text": "Type the packs left that should flag the product as low, for example 25."
+        },
+        "rx": {
+          "title": "Prescription rule",
+          "text": "Needs a prescription stops a walk-in sale of this product at the counter. Leave it ticked for prescription medicines, then press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save changes."
+        },
+        "head": {
+          "title": "Check the product",
+          "text": "The product page shows the new details. Reorder reads the new level for this branch."
+        }
+      }
+    },
+    "productBatches": {
+      "title": "Check a product's batches and profit",
+      "summary": "See which batch sells next, what's left in each one, what each made and who supplied it.",
+      "role": "Pharmacist · Pharmacy manager",
+      "done": "You've seen the product batch by batch: the selling order, stock left, cost, real prices and profit, and the batches from one supplier.",
+      "steps": {
+        "next": {
+          "title": "The batch that sells next",
+          "text": "Sell next shows the batch the counter picks first, then the order the rest sell in."
+        },
+        "batches": {
+          "title": "Every batch",
+          "text": "Batches lists each batch with its supplier, expiry, packs left, cost, average sold and profit. The last row is the weighted total."
+        },
+        "pnl": {
+          "title": "Profit for the product",
+          "text": "Profit & loss · all batches adds up revenue, cost, write-offs and profit for every batch."
+        },
+        "supplier": {
+          "title": "Open a supplier's batches",
+          "text": "Press a supplier in Suppliers. Batches & expiry opens filtered on them."
+        },
+        "list": {
+          "title": "That supplier's batches",
+          "text": "These are the batches from that supplier, in selling order, with the action each one needs."
+        }
+      }
+    },
+    "exportProduct": {
+      "title": "Export one product",
+      "summary": "Download one product's details, prices and stock, with its batches, from its page.",
+      "role": "Pharmacist · Pharmacy manager",
+      "done": "The file is downloaded with this product's details, prices, stock and reorder point, and its batches.",
+      "steps": {
+        "open": {
+          "title": "Open Export",
+          "text": "This is Amlodipine 5 mg's page. Press Export."
+        },
+        "scope": {
+          "title": "This product",
+          "text": "This product is picked already. Pick All products to take the whole catalogue instead. Press Next."
+        },
+        "option": {
+          "title": "Its batches too",
+          "text": "Include their batches is ticked, so the file lists its batches too. Press Next."
+        },
+        "format": {
+          "title": "Pick the format",
+          "text": "Pick PDF for a one-product fact sheet, or Excel or CSV."
+        },
+        "confirm": {
+          "title": "Export",
+          "text": "Press Export. The file downloads straight away."
+        }
+      }
+    },
+    "receiveBatch": {
+      "title": "Receive a batch",
+      "summary": "Log a delivery: batch number and expiry as printed, packs, branch, cost and price. It joins the selling order by itself.",
+      "role": "Pharmacist · Storekeeper",
+      "done": "The batch is in stock at the branch and in the selling order by its expiry. Stock and Sales see it too, and it's marked Just received.",
+      "steps": {
+        "open": {
+          "title": "Open Receive batch",
+          "text": "Press Receive batch."
+        },
+        "product": {
+          "title": "Pick the product",
+          "text": "Pick the product on the delivery, for example Amlodipine 5 mg."
+        },
+        "supplier": {
+          "title": "Supplier",
+          "text": "The product's main supplier is filled in. Change it if another one delivered, or press Next."
+        },
+        "invoice": {
+          "title": "Supplier invoice",
+          "text": "Type the invoice number from the delivery note, for example GPD-78120. It stays with the batch."
+        },
+        "batchNo": {
+          "title": "Batch number",
+          "text": "Type or scan the batch number printed on the pack."
+        },
+        "expiry": {
+          "title": "Expiry date",
+          "text": "Type the expiry printed on the pack, day/month/year. It's Gregorian, as printed."
+        },
+        "qty": {
+          "title": "Quantity",
+          "text": "Type how many packs came."
+        },
+        "branch": {
+          "title": "Received at",
+          "text": "The batch goes to the branch you're at, today. Pick another branch if it went there. Press Next."
+        },
+        "cost": {
+          "title": "Cost price per pack",
+          "text": "The last batch's cost is filled in. Type the cost on this invoice, or press Next."
+        },
+        "price": {
+          "title": "Selling price per pack",
+          "text": "The counter price is filled in. Under it you see the margin. Press Next."
+        },
+        "save": {
+          "title": "Receive it",
+          "text": "Press Receive batch at the bottom."
+        },
+        "fresh": {
+          "title": "It's on the list",
+          "text": "The new batch is marked Just received, in its place in the selling order."
+        },
+        "order": {
+          "title": "Where it sells",
+          "text": "The note says where the batch sells in the order: soonest expiry first, then the oldest received. Close the calendar if it's open, then press Next."
+        }
+      }
+    },
+    "exportReceived": {
+      "title": "Export a batch you just received",
+      "summary": "Receive a batch, then download its record straight from the message that confirms it.",
+      "role": "Pharmacist · Storekeeper",
+      "done": "The batch is in stock and its file is downloaded: product, supplier, expiry, packs, cost and price, ready to file with the invoice.",
+      "steps": {
+        "open": {
+          "title": "Open Receive batch",
+          "text": "Press Receive batch."
+        },
+        "product": {
+          "title": "Pick the product",
+          "text": "Pick the product on the delivery, for example Amlodipine 5 mg."
+        },
+        "batchNo": {
+          "title": "Batch number",
+          "text": "Type or scan the batch number printed on the pack."
+        },
+        "expiry": {
+          "title": "Expiry date",
+          "text": "Type the expiry printed on the pack, day/month/year."
+        },
+        "qty": {
+          "title": "Quantity",
+          "text": "Type how many packs came."
+        },
+        "save": {
+          "title": "Receive it",
+          "text": "Press Receive batch at the bottom."
+        },
+        "fromToast": {
+          "title": "Export it from the message",
+          "text": "Press Export batch on the message that just popped up. Export opens on This batch. Press Next."
+        },
+        "format": {
+          "title": "Pick the format",
+          "text": "Pick PDF for a one-page record, or Excel or CSV."
+        },
+        "confirm": {
+          "title": "Export",
+          "text": "Press Export. The file downloads straight away."
+        },
+        "row": {
+          "title": "It's on the list",
+          "text": "The batch is marked Just received. Its row has its own export icon too, for later."
+        },
+        "order": {
+          "title": "Where it sells",
+          "text": "The note says where the batch sells in the order: soonest expiry first, then the oldest received. Close the calendar if it's open, then press Next."
+        }
+      }
+    },
+    "exportBatches": {
+      "title": "Export the batches list",
+      "summary": "Filter the batches, then download what the list shows, or every batch in the system.",
+      "role": "Pharmacist · Pharmacy manager",
+      "done": "The file is downloaded with the batches you picked: product, batch, supplier, expiry, branches, packs, cost, price, status and profit so far.",
+      "steps": {
+        "filter": {
+          "title": "Filter the list",
+          "text": "Press Expired to list the batches past their date, for example to send to the supplier or the accountant."
+        },
+        "open": {
+          "title": "Open Export",
+          "text": "Press Export at the top."
+        },
+        "scope": {
+          "title": "What goes in the file",
+          "text": "What the list shows is picked: the batches on screen now. Pick All batches in the system for every one. Press Next."
+        },
+        "format": {
+          "title": "Pick the format",
+          "text": "Pick Excel, PDF or CSV."
+        },
+        "option": {
+          "title": "One row per branch",
+          "text": "Tick One row per branch to split a batch held at more than one branch. Press Next."
+        },
+        "confirm": {
+          "title": "Export",
+          "text": "Press Export. The file downloads straight away."
+        }
+      }
+    },
+    "exportBatch": {
+      "title": "Export one batch",
+      "summary": "Download one batch's record from its row: supplier, invoice, expiry, packs, cost, price and profit so far.",
+      "role": "Pharmacist · Pharmacy manager",
+      "done": "The file is downloaded with that batch's record, ready for the supplier, a recall or the auditor.",
+      "steps": {
+        "icon": {
+          "title": "Press the batch's export icon",
+          "text": "Every row has an export icon at the end. Press it on the first batch."
+        },
+        "scope": {
+          "title": "This batch",
+          "text": "This batch is picked, with its product and expiry under it. Press Next."
+        },
+        "format": {
+          "title": "Pick the format",
+          "text": "Pick PDF for a one-page record, or Excel or CSV."
+        },
+        "option": {
+          "title": "One row per branch",
+          "text": "Tick One row per branch if the batch sits at more than one branch. Press Next."
+        },
+        "confirm": {
+          "title": "Export",
+          "text": "Press Export. The file downloads straight away."
+        }
+      }
+    },
+    "discount": {
+      "title": "Move batches that expire soon",
+      "summary": "Put a 20% offer on a batch that's close to expiry, and send another one to a branch that sells it faster.",
+      "role": "Pharmacist · Pharmacy manager",
+      "done": "The offer is on the batch's price at the counter until it's sold, and Transfers in Stock is open so the batch can move to the branch that needs it.",
+      "steps": {
+        "discount": {
+          "title": "Put it on offer",
+          "text": "Batches that expire within 90 days show what to do. Press Discount on the first one."
+        },
+        "offer": {
+          "title": "It's on offer",
+          "text": "The row shows On offer with the new price. The counter sells it at that price until the batch is gone."
+        },
+        "transfer": {
+          "title": "Transfer a batch",
+          "text": "Press Transfer on a batch another branch sells faster. Transfers opens in Stock."
+        }
+      }
+    },
+    "batchPnl": {
+      "title": "Read profit by batch",
+      "summary": "See revenue, cost, write-offs and profit for a period, then batch by batch, for one branch or all.",
+      "role": "Pharmacy manager",
+      "done": "You've read profit by batch, each at its own cost and the prices it really sold at, and downloaded the rows as an Excel file.",
+      "steps": {
+        "range": {
+          "title": "Pick the period",
+          "text": "Pick This month, Last 30 days or This year. The cards and By batch follow it."
+        },
+        "kpis": {
+          "title": "The period's figures",
+          "text": "Revenue, cost of sold at each batch's own cost, write-offs and profit."
+        },
+        "byBatch": {
+          "title": "Profit by batch",
+          "text": "By batch lists the batches with their packs sold, average price, cost, write-offs and profit. The total is weighted."
+        },
+        "branch": {
+          "title": "Pick a branch",
+          "text": "Pick a branch to see only the batches it holds. The total then adds up just those rows."
+        },
+        "all": {
+          "title": "See every batch",
+          "text": "Press See all to list every batch that sold or lost something in the period."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export to download these rows as an Excel file."
         }
       }
     }

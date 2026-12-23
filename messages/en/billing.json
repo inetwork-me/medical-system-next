@@ -367,7 +367,13 @@
     "approved": "{pct} of claims approved",
     "open": "Open",
     "add": "Add an insurer",
-    "addText": "Starts a provider agreement"
+    "addText": "Starts a provider agreement",
+    "live": {
+      "subtitle": "{n, plural, one {# provider agreement} other {# provider agreements}}",
+      "errorTitle": "Could not load the insurers",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again"
+    }
   },
   "insurer": {
     "back": "Back to insurers",

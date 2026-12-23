@@ -396,5 +396,21 @@ function build(): JournalEntry[] {
 
 export const SEED_ENTRIES: JournalEntry[] = build()
 
+/**
+ * v17.1 · One manual entry waiting for the finance manager when the session starts: Nawaf's accrual for lab reagents that
+ * came in on 30 November with the supplier's invoice still to follow. Not on the ledger until approved (it never touches
+ * 1101, so the Figma numbers stay); it gives "Approve a journal entry" something real to approve.
+ */
+export const SEED_PENDING: Omit<JournalEntry, "id"> = {
+  date: "2026-11-30",
+  period: "2026-11",
+  source: { type: "manual" },
+  description: b("Accrued lab reagents · invoice to follow", "استحقاق كواشف مختبر · الفاتورة بعدين"),
+  lines: [L("5104", 1850, 0, "lab"), L("2101", 0, 1850, "lab")],
+  status: "pending",
+  createdBy: "nawaf",
+  manualType: "accrual",
+}
+
 /** The export the Figma print shows (page 1 of the November ledger for 1101), so "Verify a printed copy" finds LG-7K4-Q2M. */
 export const SEED_EXPORT: Omit<LedgerExport, "hash"> = { code: "LG-7K4-Q2M", accounts: ["1101"], period: "2026-11", format: "pdf", language: "en", by: "nawaf", at: "2026-12-02 12:40" }

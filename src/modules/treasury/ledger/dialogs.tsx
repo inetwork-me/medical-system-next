@@ -404,11 +404,11 @@ export function EntryDialog({ id, open, onOpenChange }: Open & { id: string }) {
       width={WIDTH}
       secondary={
         pending ? (
-          <Button variant="outline" onClick={reject}>
+          <Button data-flow="tr-ev-reject" variant="outline" onClick={reject}>
             {t("reject")}
           </Button>
         ) : canReverse && treasuryCan("edit") ? (
-          <Button variant="outline" onClick={reverse}>
+          <Button data-flow="tr-ev-reverse" variant="outline" onClick={reverse}>
             {t("reverse")}
           </Button>
         ) : (
@@ -419,18 +419,22 @@ export function EntryDialog({ id, open, onOpenChange }: Open & { id: string }) {
       }
       primary={
         pending ? (
-          <Button onClick={approve}>{t("approve")}</Button>
+          <Button data-flow="tr-ev-approve" onClick={approve}>
+            {t("approve")}
+          </Button>
         ) : (
-          <Button onClick={print} disabled={busy}>
+          <Button data-flow="tr-ev-print" onClick={print} disabled={busy}>
             {t("print")}
           </Button>
         )
       }
     >
-      <KvRows boxed rows={rows} />
+      <div data-flow="tr-ev-lines">
+        <KvRows boxed rows={rows} />
+      </div>
       {(pending || canReverse) && (
         <Field label={pending ? t("rejectReason") : t("reason")} error={tried && !reason.trim() ? (pending ? t("rejectErr") : t("reasonErr")) : undefined}>
-          <Input value={reason} onChange={(x) => (setReason(x.target.value), setError(null))} placeholder={pending ? t("rejectPh") : t("reasonPh")} dir="auto" />
+          <Input data-flow="tr-ev-reason" value={reason} onChange={(x) => (setReason(x.target.value), setError(null))} placeholder={pending ? t("rejectPh") : t("reasonPh")} dir="auto" />
         </Field>
       )}
       {error ? <Note tone="destructive">{error}</Note> : pending ? <Note>{t("pendingNote")}</Note> : e.reversedBy ? <Note>{t("reversedNote", { id: e.reversedBy })}</Note> : null}
@@ -461,17 +465,17 @@ export function VerifyDialog({ open, onOpenChange }: Open) {
         </Button>
       }
       primary={
-        <Button onClick={check} disabled={!code.trim()}>
+        <Button data-flow="tr-vf-check" onClick={check} disabled={!code.trim()}>
           {t("check")}
         </Button>
       }
     >
       <Field label={t("code")}>
-        <Input value={code} onChange={(e) => (setCode(e.target.value), setResult(null))} onKeyDown={(e) => e.key === "Enter" && check()} placeholder="LG-7K4-Q2M" dir="ltr" className={cn("uppercase tabular-nums", ar && "text-end")} />
+        <Input data-flow="tr-vf-code" value={code} onChange={(e) => (setCode(e.target.value), setResult(null))} onKeyDown={(e) => e.key === "Enter" && check()} placeholder="LG-7K4-Q2M" dir="ltr" className={cn("uppercase tabular-nums", ar && "text-end")} />
       </Field>
       {result && !result.found && <Note tone="destructive">{t("none")}</Note>}
       {result?.found && (
-        <>
+        <div data-flow="tr-vf-result" className="flex flex-col gap-4">
           <Note tone={result.matches ? "info" : "warning"} icon={result.matches ? "tick-circle" : undefined}>
             {result.matches ? t("ok") : t("changed")}
           </Note>
@@ -485,7 +489,7 @@ export function VerifyDialog({ open, onOpenChange }: Open) {
               [t("at"), `${dates.dayMonth(result.x.at.slice(0, 10))} ${dates.year(result.x.at.slice(0, 10))} · ${result.x.at.slice(11)}`],
             ]}
           />
-        </>
+        </div>
       )}
     </ResponsiveDialog>
   )
@@ -515,9 +519,15 @@ export function ClosePeriodDialog({ open, onOpenChange, period }: Open & { perio
           {tl("dlg.export.cancel")}
         </Button>
       }
-      primary={<Button onClick={confirm}>{tl("dlg.close.confirm")}</Button>}
+      primary={
+        <Button data-flow="tr-cl-confirm" onClick={confirm}>
+          {tl("dlg.close.confirm")}
+        </Button>
+      }
     >
-      <Note tone="warning">{tl("dlg.close.note", { month: p.month })}</Note>
+      <div data-flow="tr-cl-note">
+        <Note tone="warning">{tl("dlg.close.note", { month: p.month })}</Note>
+      </div>
     </ResponsiveDialog>
   )
 }

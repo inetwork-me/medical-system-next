@@ -20,7 +20,7 @@ import { TODAY, TREASURER, TREASURIES, shiftExpected, type PersonId, type Treasu
 import { custodyLeft, voucherApprover } from "./rules"
 import { openShiftOf, useShifts } from "./store"
 import { BANKS, RECENT_FILES, STAFF, bank, type BankId, type VoucherType } from "./cash-data"
-import { approveVoucher, confirmDeposit, giveCustody, recordDeposit, rejectVoucher, sendVoucher, settleCustody, useCashSeq, useCustody, useDeposits, useVouchers, who } from "./cash-store"
+import { approveVoucher, confirmDeposit, custodyStatus, giveCustody, recordDeposit, rejectVoucher, remindCustody, sendVoucher, settleCustody, useCashSeq, useCustody, useDeposits, useVouchers, who } from "./cash-store"
 import { CodeLine, KvRows, Note, usePicker, useTreasuryText } from "./parts"
 
 /* Treasury cash dialogs (Figma "Treasury · Overlays"): desktop / tablet = centred dialog (560), mobile = bottom sheet. Every
@@ -46,16 +46,17 @@ function useText() {
   return { ...x, inSentence }
 }
 
-function Footer({ onCancel, primary, label, secondaryLabel, onSecondary, disabled }: { onCancel: () => void; primary?: () => void; label?: string; secondaryLabel?: string; onSecondary?: () => void; disabled?: boolean }) {
+/** Dialog footer buttons; `flow` / `secondaryFlow` are the guided-workflow hooks (`data-flow`) on them. */
+function Footer({ onCancel, primary, label, secondaryLabel, onSecondary, disabled, flow, secondaryFlow }: { onCancel: () => void; primary?: () => void; label?: string; secondaryLabel?: string; onSecondary?: () => void; disabled?: boolean; flow?: string; secondaryFlow?: string }) {
   const t = useTranslations("treasury.actions")
   return {
     secondary: (
-      <Button variant="outline" onClick={onSecondary ?? onCancel}>
+      <Button data-flow={secondaryFlow} variant="outline" onClick={onSecondary ?? onCancel}>
         {secondaryLabel ?? t("cancel")}
       </Button>
     ),
     primary: primary ? (
-      <Button onClick={primary} disabled={disabled}>
+      <Button data-flow={flow} onClick={primary} disabled={disabled}>
         {label}
       </Button>
     ) : undefined,
@@ -97,14 +98,14 @@ function FilePick({ value, onChange, placeholder, accept, id, ...aria }: { value
   )
 }
 
-function TreasurySelect({ value, onChange, label, only }: { value: TreasuryId; onChange: (v: TreasuryId) => void; label: string; only?: TreasuryId[] }) {
+function TreasurySelect({ value, onChange, label, only, flow }: { value: TreasuryId; onChange: (v: TreasuryId) => void; label: string; only?: TreasuryId[]; flow?: string }) {
   const { b } = useTreasuryText()
   const list = TREASURIES.filter((t) => !only || only.includes(t.id))
   return (
     <Field label={label} required>
       {(c) => (
         <Select value={value} onValueChange={(v) => onChange(v as TreasuryId)}>
-          <SelectTrigger {...c} className="w-full">
+          <SelectTrigger {...c} data-flow={flow} className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -168,41 +169,43 @@ export function NewVoucherDialog({ open, onOpenChange }: Open) {
     else toast.success(tt("receiptRecorded", { id: r.id }), { description: tt("receiptIn", { amount: money(n, { whole: Number.isInteger(n) }), treasury: inSentence(tr) }) })
     onOpenChange(false)
   }
-  const a = Footer({ onCancel: () => onOpenChange(false), primary: submit, label: isPay ? t("send") : t("record") })
+  const a = Footer({ onCancel: () => onOpenChange(false), primary: submit, label: isPay ? t("send") : t("record"), flow: "tr-nv-save" })
   const over = n > 0 && voucherApprover(n) === "financeManager"
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange} icon="receipt-text" title={t("title")} description={treasuryFull(tr)} width={WIDTH} {...a}>
       <Field label={t("type")} required>
         {() => (
-          <Segmented
-            aria-label={t("type")}
-            value={type}
-            onValueChange={(v) => (setType(v), setNoShift(false))}
-            options={[
-              { value: "payment" as VoucherType, label: t("payment") },
-              { value: "receipt" as VoucherType, label: t("receipt") },
-            ]}
-            className="w-full *:flex-1"
-          />
+          <div data-flow="tr-nv-type">
+            <Segmented
+              aria-label={t("type")}
+              value={type}
+              onValueChange={(v) => (setType(v), setNoShift(false))}
+              options={[
+                { value: "payment" as VoucherType, label: t("payment") },
+                { value: "receipt" as VoucherType, label: t("receipt") },
+              ]}
+              className="w-full *:flex-1"
+            />
+          </div>
         )}
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("amount")} required error={tried ? errs.amount : undefined}>
-          <Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={ar ? "0 ر.س" : "SAR 0"} />
+          <Input data-flow="tr-nv-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={ar ? "0 ر.س" : "SAR 0"} />
         </Field>
-        <TreasurySelect label={t("treasury")} value={tr} onChange={(v) => (setTr(v), setNoShift(false))} />
+        <TreasurySelect flow="tr-nv-treasury" label={t("treasury")} value={tr} onChange={(v) => (setTr(v), setNoShift(false))} />
       </div>
       <Field label={t("reason")} required error={tried ? errs.reason : undefined}>
-        <Input value={reason} onChange={(e) => setReason(e.target.value)} />
+        <Input data-flow="tr-nv-reason" value={reason} onChange={(e) => setReason(e.target.value)} />
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={isPay ? t("paidTo") : t("receivedFrom")} required error={tried ? errs.party : undefined}>
-          <Input value={party} onChange={(e) => setParty(e.target.value)} />
+          <Input data-flow="tr-nv-party" value={party} onChange={(e) => setParty(e.target.value)} />
         </Field>
         <Field label={t("attachment")}>
           {(c) => (
             <Select value={file ?? "__none"} onValueChange={(v) => setFile(v === "__none" ? undefined : v)}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="tr-nv-file" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -267,7 +270,7 @@ export function VoucherDialog({ id, open, onOpenChange }: Open & { id: string })
     onOpenChange(false)
   }
   const a = pending
-    ? Footer({ onCancel: () => onOpenChange(false), primary: approve, label: v.type === "payment" ? t("approvePay") : t("approve"), secondaryLabel: t("reject"), onSecondary: reject })
+    ? Footer({ onCancel: () => onOpenChange(false), primary: approve, label: v.type === "payment" ? t("approvePay") : t("approve"), secondaryLabel: t("reject"), onSecondary: reject, flow: "tr-va-approve", secondaryFlow: "tr-va-reject" })
     : Footer({ onCancel: () => onOpenChange(false), secondaryLabel: td("close") })
   const rows: [React.ReactNode, React.ReactNode, ("warning" | "success")?][] = [
     [t("reason"), b(v.reason)],
@@ -291,10 +294,12 @@ export function VoucherDialog({ id, open, onOpenChange }: Open & { id: string })
       width={WIDTH}
       {...a}
     >
-      <KvRows boxed rows={rows} />
+      <div data-flow="tr-va-summary">
+        <KvRows boxed rows={rows} />
+      </div>
       {pending && (
         <Field label={td("yourNote")} error={tried && !note.trim() ? t("errReject", { name: b(asker.first) }) : undefined}>
-          <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={td("optional")} />
+          <Input data-flow="tr-va-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder={td("optional")} />
         </Field>
       )}
       {noShift && <Note tone="destructive">{td("noShift", { treasury: treasury(v.treasury) })}</Note>}
@@ -341,29 +346,31 @@ export function RecordDepositDialog({ depositId, open, onOpenChange }: Open & { 
     toast.success(tt("depositRecorded"), { description: tt("inTransitTo", { amount: money(value, { whole: Number.isInteger(value) }), bank: ar ? toAr(bankName) : bankName }) })
     onOpenChange(false)
   }
-  const a = Footer({ onCancel: () => onOpenChange(false), primary: submit, label: t("record") })
+  const a = Footer({ onCancel: () => onOpenChange(false), primary: submit, label: t("record"), flow: "tr-rd-save" })
   const rows: [React.ReactNode, React.ReactNode][] = [[t("cash"), money(value > 0 ? value : 0, { whole: true })]]
   if (due?.countedBy) rows.push([t("countedBy"), `${name(due.countedBy)} · ${due.countedAt}`])
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange} icon="bank" title={t("title")} description={<CodeLine code={id}>{treasuryShort(from)}</CodeLine>} width={WIDTH} {...a}>
       {due ? (
         <>
-          <KvRows boxed rows={rows} />
+          <div data-flow="tr-rd-summary">
+            <KvRows boxed rows={rows} />
+          </div>
           {tried && errs.amount && <Note tone="destructive">{errs.amount}</Note>}
         </>
       ) : (
         <Field label={t("amount")} required error={tried ? errs.amount : undefined}>
-          <Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={ar ? "0 ر.س" : "SAR 0"} />
+          <Input data-flow="tr-rd-summary" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={ar ? "0 ر.س" : "SAR 0"} />
         </Field>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("slipNo")} required error={tried ? errs.slip : undefined}>
-          <Input inputMode="numeric" dir="ltr" value={slip} onChange={(e) => setSlip(e.target.value)} />
+          <Input data-flow="tr-rd-slip" inputMode="numeric" dir="ltr" value={slip} onChange={(e) => setSlip(e.target.value)} />
         </Field>
         <Field label={t("account")} required>
           {(c) => (
             <Select value={acct} onValueChange={(v) => setAcct(v as BankId)}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="tr-rd-account" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -377,7 +384,9 @@ export function RecordDepositDialog({ depositId, open, onOpenChange }: Open & { 
           )}
         </Field>
       </div>
-      <Field label={t("photo")}>{(c) => <FilePick {...c} value={photo} onChange={setPhoto} placeholder={t("upload")} accept="image/*,application/pdf" />}</Field>
+      <div data-flow="tr-rd-photo">
+        <Field label={t("photo")}>{(c) => <FilePick {...c} value={photo} onChange={setPhoto} placeholder={t("upload")} accept="image/*,application/pdf" />}</Field>
+      </div>
       {tried && invalid ? <Note tone="destructive">{td("newVoucher.fix")}</Note> : noShift ? <Note tone="destructive">{td("noShift", { treasury: treasury(from) })}</Note> : <Note>{t("note")}</Note>}
     </ResponsiveDialog>
   )
@@ -403,7 +412,7 @@ export function DepositDialog({ id, open, onOpenChange }: Open & { id: string })
     toast.success(tt("depositConfirmed"), { description: tt("depositConfirmedText", { id: d.id, ref: ref.trim() }) })
     onOpenChange(false)
   }
-  const a = transit ? Footer({ onCancel: () => onOpenChange(false), primary: confirm, label: t("confirm"), secondaryLabel: td("close") }) : Footer({ onCancel: () => onOpenChange(false), secondaryLabel: td("close") })
+  const a = transit ? Footer({ onCancel: () => onOpenChange(false), primary: confirm, label: t("confirm"), secondaryLabel: td("close"), flow: "tr-dd-confirm" }) : Footer({ onCancel: () => onOpenChange(false), secondaryLabel: td("close") })
   const bk = bank(d.bank)
   const rows: [React.ReactNode, React.ReactNode, ("warning" | "success")?][] = [
     [tl("col.amount"), money(d.amount, { whole: true })],
@@ -415,11 +424,13 @@ export function DepositDialog({ id, open, onOpenChange }: Open & { id: string })
   if (d.bankRef) rows.push([t("bankRef"), <bdi key="r">{d.bankRef}</bdi>])
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange} icon="bank" title={t("viewTitle")} description={<CodeLine code={d.id}>{weekday(d.day)}</CodeLine>} width={WIDTH} {...a}>
-      <KvRows boxed rows={rows} />
+      <div data-flow="tr-dd-summary">
+        <KvRows boxed rows={rows} />
+      </div>
       {transit && (
         <>
           <Field label={t("bankRef")} required error={tried ? err : undefined}>
-            <Input inputMode="numeric" dir="ltr" value={ref} onChange={(e) => setRef(e.target.value)} />
+            <Input data-flow="tr-dd-ref" inputMode="numeric" dir="ltr" value={ref} onChange={(e) => setRef(e.target.value)} />
           </Field>
           <Note>{t("confirmNote")}</Note>
         </>
@@ -457,17 +468,17 @@ export function GiveCustodyDialog({ open, onOpenChange }: Open) {
     toast.success(tt("custodyGiven", { id }), { description: tt("givenText", { name: b(who(personId).name), amount: money(n, { whole: Number.isInteger(n) }), day: weekday(due) }) })
     onOpenChange(false)
   }
-  const a = Footer({ onCancel: () => onOpenChange(false), primary: submit, label: t("give") })
+  const a = Footer({ onCancel: () => onOpenChange(false), primary: submit, label: t("give"), flow: "tr-gc-save" })
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange} icon="user-tick" title={t("title")} description={treasuryFull(from)} width={WIDTH} {...a}>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("amount")} required error={tried ? errs.amount : undefined}>
-          <Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={ar ? "0 ر.س" : "SAR 0"} />
+          <Input data-flow="tr-gc-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={ar ? "0 ر.س" : "SAR 0"} />
         </Field>
         <Field label={t("person")} required>
           {(c) => (
             <Select value={personId} onValueChange={setPerson}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="tr-gc-person" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -482,17 +493,21 @@ export function GiveCustodyDialog({ open, onOpenChange }: Open) {
         </Field>
       </div>
       <Field label={t("purpose")} required error={tried ? errs.purpose : undefined}>
-        <Input value={purpose} onChange={(e) => setPurpose(e.target.value)} />
+        <Input data-flow="tr-gc-purpose" value={purpose} onChange={(e) => setPurpose(e.target.value)} />
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t("settleBy")} required error={tried ? errs.due : undefined}>
-          {(c) => <DatePicker {...c} value={toDate(due)} onChange={(d) => setDue(fromDate(d))} placeholder={weekday(due || TODAY)} className="w-full" />}
-        </Field>
-        <TreasurySelect label={t("from")} value={from} onChange={(v) => (setFrom(v), setNoShift(false))} />
+        <div data-flow="tr-gc-due">
+          <Field label={t("settleBy")} required error={tried ? errs.due : undefined}>
+            {(c) => <DatePicker {...c} value={toDate(due)} onChange={(d) => setDue(fromDate(d))} placeholder={weekday(due || TODAY)} className="w-full" />}
+          </Field>
+        </div>
+        <TreasurySelect flow="tr-gc-from" label={t("from")} value={from} onChange={(v) => (setFrom(v), setNoShift(false))} />
       </div>
-      <CheckRow checked={ask} onChange={setAsk}>
-        {t("askReceipts")}
-      </CheckRow>
+      <div data-flow="tr-gc-ask">
+        <CheckRow checked={ask} onChange={setAsk}>
+          {t("askReceipts")}
+        </CheckRow>
+      </div>
       {tried && invalid ? <Note tone="destructive">{td("newVoucher.fix")}</Note> : noShift ? <Note tone="destructive">{td("noShift", { treasury: treasury(from) })}</Note> : null}
     </ResponsiveDialog>
   )
@@ -506,6 +521,7 @@ export function CustodyDialog({ id, open, onOpenChange }: Open & { id: string })
   const t = useTranslations("treasuryCash.dialog.settle")
   const td = useTranslations("treasuryCash.dialog")
   const tt = useTranslations("treasuryCash.toast")
+  const tc = useTranslations("treasuryCash.custody")
   const { b, money, inSentence, treasury, weekday, date, ar } = useText()
   const c = useCustody().find((x) => x.id === id)
   const [left, setLeft] = React.useState<"returned" | "keep">("returned")
@@ -517,6 +533,13 @@ export function CustodyDialog({ id, open, onOpenChange }: Open & { id: string })
   const rest = custodyLeft(c.amount, c.spent)
   const restText = money(rest, { whole: Number.isInteger(rest) })
   const open_ = !c.settled
+  // Overdue: the desktop table reminds from the row; phones open this sheet, so Remind is here too.
+  const overdue = open_ && custodyStatus(c) === "overdue"
+  const remind = () => {
+    remindCustody(c.id)
+    toast.success(tt("reminded", { name: b(person.first) }), { description: tt("remindText", { g, name: b(person.first), id: c.id }) })
+    onOpenChange(false)
+  }
   const settle = () => {
     if (!settleCustody(c.id, left, note.trim() ? { en: note.trim(), ar: note.trim() } : undefined)) return setNoShift(true)
     const description =
@@ -528,7 +551,7 @@ export function CustodyDialog({ id, open, onOpenChange }: Open & { id: string })
     toast.success(tt("custodySettled"), { description })
     onOpenChange(false)
   }
-  const a = open_ ? Footer({ onCancel: () => onOpenChange(false), primary: settle, label: t("settle") }) : Footer({ onCancel: () => onOpenChange(false), secondaryLabel: td("close") })
+  const a = open_ ? Footer({ onCancel: () => onOpenChange(false), primary: settle, label: t("settle"), flow: "tr-cs-save" }) : Footer({ onCancel: () => onOpenChange(false), secondaryLabel: td("close") })
   const rows: [React.ReactNode, React.ReactNode, ("warning" | "success")?][] = [
     [t("given", { g }), money(c.amount, { whole: Number.isInteger(c.amount) })],
     [t("receipts"), t("receiptsVal", { amount: money(c.spent, { whole: Number.isInteger(c.spent) }), n: c.receipts })],
@@ -548,10 +571,13 @@ export function CustodyDialog({ id, open, onOpenChange }: Open & { id: string })
       width={WIDTH}
       {...a}
     >
-      <KvRows boxed rows={rows} />
+      <div data-flow="tr-cs-summary">
+        <KvRows boxed rows={rows} />
+      </div>
       {open_ && rest > 0 && (
         <Field label={t("leftQ", { amount: restText })} required>
           {() => (
+            <div data-flow="tr-cs-left">
             <Segmented
               aria-label={t("leftQ", { amount: restText })}
               value={left}
@@ -562,13 +588,20 @@ export function CustodyDialog({ id, open, onOpenChange }: Open & { id: string })
               ]}
               className="w-full *:flex-1"
             />
+            </div>
           )}
         </Field>
       )}
       {open_ && (
         <Field label={td("yourNote")}>
-          <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={td("optional")} />
+          <Input data-flow="tr-cs-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder={td("optional")} />
         </Field>
+      )}
+      {overdue && (
+        <Button data-flow="tr-cs-remind" variant="outline" className="w-full" onClick={remind}>
+          <Icon name="notification" size={16} />
+          {tc("remind", { g })}
+        </Button>
       )}
       {noShift && <Note tone="destructive">{td("noShift", { treasury: treasury(c.from) })}</Note>}
     </ResponsiveDialog>

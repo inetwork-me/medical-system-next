@@ -282,14 +282,18 @@ export function AcceptHandoverDialog({ onOpenChange, shiftId }: Open & { shiftId
       description={<bdi>{`${treasury(sh.treasury)} · ${signed(diff)}`}</bdi>}
       icon="tick-circle"
       width={W}
-      primary={<Button onClick={save}>{t("submit")}</Button>}
+      primary={
+        <Button data-flow="tr-ac-save" onClick={save}>
+          {t("submit")}
+        </Button>
+      }
       secondary={
         <Button variant="outline" onClick={() => onOpenChange(false)}>
           {ta("cancel")}
         </Button>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div data-flow="tr-ac-counted" className="grid gap-3 sm:grid-cols-2">
         <Shown label={t("counted")}>
           <bdi>{m(counted, { whole: true })}</bdi>
         </Shown>
@@ -305,7 +309,7 @@ export function AcceptHandoverDialog({ onOpenChange, shiftId }: Open & { shiftId
       {diff !== 0 && (
         <Field label={t(diff < 0 ? "shortfall" : "overage")} required error={tried ? errDecision : undefined}>
           {(c) => (
-            <div role="radiogroup" aria-describedby={c["aria-describedby"]} className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
+            <div data-flow="tr-ac-decision" role="radiogroup" aria-describedby={c["aria-describedby"]} className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
               {options.map((o) => (
                 <button
                   key={o}
@@ -323,7 +327,7 @@ export function AcceptHandoverDialog({ onOpenChange, shiftId }: Open & { shiftId
         </Field>
       )}
       <Field label={t("note")} labelEnd={<span className="text-xs text-muted-foreground">{t("optional")}</span>}>
-        <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
+        <Textarea data-flow="tr-ac-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
       {tried && errDecision && <Note tone="destructive">{errDecision}</Note>}
     </ResponsiveDialog>
@@ -359,7 +363,11 @@ export function ReturnHandoverDialog({ onOpenChange, shiftId, recount }: Open & 
       description={`${treasury(sh.treasury)} · ${name(sh.cashier)}`}
       icon="arrow-swap-horizontal"
       width={W}
-      primary={<Button onClick={save}>{t("submit")}</Button>}
+      primary={
+        <Button data-flow="tr-rt-save" onClick={save}>
+          {t("submit")}
+        </Button>
+      }
       secondary={
         <Button variant="outline" onClick={() => onOpenChange(false)}>
           {ta("cancel")}
@@ -367,11 +375,13 @@ export function ReturnHandoverDialog({ onOpenChange, shiftId, recount }: Open & 
       }
     >
       <Field label={t("fix")} required error={tried ? errFix : undefined}>
-        <Textarea rows={3} placeholder={t("fixPh")} value={fix} onChange={(e) => setFix(e.target.value)} />
+        <Textarea data-flow="tr-rt-fix" rows={3} placeholder={t("fixPh")} value={fix} onChange={(e) => setFix(e.target.value)} />
       </Field>
-      <CheckRow checked={sms} onChange={setSms}>
-        {t("sms", { name: first(sh.cashier) })}
-      </CheckRow>
+      <div data-flow="tr-rt-sms">
+        <CheckRow checked={sms} onChange={setSms}>
+          {t("sms", { name: first(sh.cashier) })}
+        </CheckRow>
+      </div>
       {tried && errFix && <Note tone="destructive">{errFix}</Note>}
     </ResponsiveDialog>
   )

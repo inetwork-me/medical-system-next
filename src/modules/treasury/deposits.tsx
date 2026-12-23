@@ -37,7 +37,7 @@ function Kpis({ list }: { list: Deposit[] }) {
   const transitAmount = transit.reduce((n, d) => n + d.amount, 0)
   const oldestTransit = transit.reduce<string | undefined>((m, d) => (!m || d.day < m ? d.day : m), undefined)
   return (
-    <div className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
+    <div data-flow="tr-dp-kpis" className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
       <StatCard
         icon="bank"
         label={t("due")}
@@ -102,7 +102,7 @@ export function DepositsTab() {
             </Button>
           )}
           {treasuryCan("create") && (
-            <Button onClick={() => setDlg({ kind: "record" })}>
+            <Button data-flow="tr-dp-new" onClick={() => setDlg({ kind: "record" })}>
               <Icon name="add" size={18} />
               {t("newDeposit")}
             </Button>
@@ -115,7 +115,7 @@ export function DepositsTab() {
       <Card title={t("title")} description={t("sub")}>
         <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
           <Input type="search" value={q} onChange={(e) => (setQ(e.target.value), setExtra(0))} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="xl:w-64" />
-          <div className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
+          <div data-flow="tr-dp-filters" className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
             <Segmented size="sm" value={filter} onValueChange={(v) => (setFilter(v), setExtra(0))} aria-label={t("filterLabel")} className="*:h-6 max-xl:min-w-max" options={FILTERS.map((f) => ({ value: f, label: label(f) }))} />
           </div>
         </div>
@@ -155,7 +155,7 @@ export function DepositsTab() {
                       </div>
                     </td>
                     <td className={cn(TD, "text-end")}>
-                      <Button variant="outline" size="sm" onClick={() => open(d)}>
+                      <Button data-flow={d.status === "due" ? "tr-dp-deposit" : d.status === "inTransit" ? "tr-dp-view" : undefined} variant="outline" size="sm" onClick={() => open(d)}>
                         {d.status === "due" ? t("deposit") : ta("view")}
                       </Button>
                     </td>
@@ -173,6 +173,7 @@ export function DepositsTab() {
                   badge={<DepositStatusBadge status={d.status} />}
                   onClick={() => open(d)}
                   label={d.id}
+                  flow={d.status === "due" ? "tr-dp-deposit" : d.status === "inTransit" ? "tr-dp-view" : undefined}
                 />
               ))}
             </MobileList>

@@ -1,12 +1,35 @@
 import type { FlowDef } from "@/components/flows/logic"
 
 /*
- * Treasury guided workflows (v17.0 rollout): the cashier's shift, the treasurer's approvals and the accountant's ledger,
- * step by step. Copy: messages/<locale>/treasury.json › flows.<key>. Targets are `data-flow` hooks on the Treasury screens
- * and dialogs (`tr-…`), plus raw selectors scoped inside a hooked container (filters, a mobile list's rows). See docs/flows.md.
+ * Treasury guided workflows (v17.0 rollout, v17.1 every task): the cashier's shift, the treasurer's day (handovers,
+ * vouchers, deposits, custody, card machines, requests) and the accountant's ledger, step by step. Copy:
+ * messages/<locale>/treasury.json › flows.<key>. Targets are `data-flow` hooks on the Treasury screens and dialogs (`tr-…`),
+ * plus raw selectors scoped inside a hooked container (filters, a KPI tile, a mobile list's rows). See docs/flows.md.
+ *
+ * Demo data the flows lean on: the due deposit DP-2612-004 (SAR 41,200, all the main treasury's cash, so it goes before
+ * cash leaves the main treasury), the handed-over shifts SH-2612-030 / -027, the vouchers waiting for approval, the
+ * custody due this week, the card machine with a difference, and Nawaf's accrual waiting for the finance manager.
  */
 
 export const TREASURY_FLOWS: FlowDef[] = [
+  /* ------------------------------------------------------------------ Overview */
+  {
+    id: "treasury.dayCheck",
+    ns: "treasury",
+    key: "dayCheck",
+    module: "treasury",
+    tab: "overview",
+    perm: "export",
+    minutes: 2,
+    steps: [
+      { key: "kpis", route: "/treasury", target: "tr-ov-kpis", advance: { on: "next" } },
+      { key: "waiting", target: "tr-ov-waiting", advance: { on: "next" } },
+      { key: "unpaid", target: '[data-flow="tr-ov-filters"] [value="unpaid"]', advance: { on: "click" } },
+      { key: "export", target: "tr-ov-export", advance: { on: "click" } },
+    ],
+  },
+
+  /* ------------------------------------------------------------------ Shifts */
   {
     id: "treasury.openShift",
     ns: "treasury",
@@ -18,6 +41,7 @@ export const TREASURY_FLOWS: FlowDef[] = [
     articles: ["open-shift"],
     steps: [
       { key: "open", route: "/treasury/shifts", target: "tr-open-shift", advance: { on: "click" } },
+      // Shows only when more than one counter is free (the demo has one: Counter 2).
       { key: "treasury", target: "tr-os-treasury", advance: { on: "input" }, optional: true, waitMs: 1500 },
       { key: "float", target: "tr-os-float", advance: { on: "input", match: "^[\\d,.]+$" } },
       { key: "cashier", target: "tr-os-cashier", advance: { on: "input" } },
@@ -42,7 +66,8 @@ export const TREASURY_FLOWS: FlowDef[] = [
       { key: "adds", target: "tr-ho-adds", advance: { on: "next" } },
       { key: "hand", target: "tr-hand", advance: { on: "click" } },
       { key: "expected", target: "tr-hd-expected", advance: { on: "next" } },
-      { key: "count", target: "tr-hd-notes", advance: { on: "next" } },
+      // The first box is the SAR 500 notes; the count can start with any note, so Next works before that box is filled.
+      { key: "count", target: "tr-hd-notes", advance: { on: "input", match: "^\\d+$" }, optional: true },
       { key: "counted", target: "tr-hd-counted", advance: { on: "next" } },
       { key: "note", target: "tr-hd-note", advance: { on: "input" }, optional: true },
       { key: "save", target: "tr-hd-save", advance: { on: "gone" } },
@@ -50,6 +75,217 @@ export const TREASURY_FLOWS: FlowDef[] = [
       { key: "result", target: '[data-flow="tr-ho-kpis"] > :nth-child(3)', avoid: '[data-flow="tr-ho-kpis"] > :nth-child(2)', advance: { on: "next" } },
     ],
   },
+  {
+    id: "treasury.acceptHandover",
+    ns: "treasury",
+    key: "acceptHandover",
+    module: "treasury",
+    tab: "shifts",
+    perm: "approve",
+    minutes: 2,
+    steps: [
+      { key: "filter", route: "/treasury/shifts", target: '[data-flow="tr-sh-filters"] [value="review"]', advance: { on: "click" } },
+      { key: "open", target: "tr-shift-review", advance: { on: "route", path: "/treasury/shifts/shift" } },
+      { key: "diff", target: '[data-flow="tr-ho-kpis"] > :nth-child(3)', advance: { on: "next" } },
+      { key: "accept", target: "tr-accept", advance: { on: "click" } },
+      { key: "counted", target: "tr-ac-counted", advance: { on: "next" } },
+      { key: "decision", target: "tr-ac-decision", advance: { on: "click" } },
+      { key: "note", target: "tr-ac-note", advance: { on: "input" }, optional: true },
+      { key: "save", target: "tr-ac-save", advance: { on: "gone" } },
+      { key: "state", target: "tr-ho-state", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "treasury.returnHandover",
+    ns: "treasury",
+    key: "returnHandover",
+    module: "treasury",
+    tab: "shifts",
+    perm: "approve",
+    minutes: 2,
+    steps: [
+      { key: "filter", route: "/treasury/shifts", target: '[data-flow="tr-sh-filters"] [value="review"]', advance: { on: "click" } },
+      { key: "open", target: "tr-shift-review", advance: { on: "route", path: "/treasury/shifts/shift" } },
+      { key: "return", target: "tr-return", advance: { on: "click" } },
+      { key: "fix", target: "tr-rt-fix", advance: { on: "input" } },
+      { key: "sms", target: "tr-rt-sms", advance: { on: "next" } },
+      { key: "save", target: "tr-rt-save", advance: { on: "gone" } },
+      { key: "state", target: "tr-ho-state", advance: { on: "next" } },
+    ],
+  },
+
+  /* ------------------------------------------------------------------ Vouchers */
+  {
+    id: "treasury.newVoucher",
+    ns: "treasury",
+    key: "newVoucher",
+    module: "treasury",
+    tab: "vouchers",
+    perm: "create",
+    minutes: 2,
+    steps: [
+      { key: "open", route: "/treasury/vouchers", target: "tr-vo-new", advance: { on: "click" } },
+      { key: "type", target: "tr-nv-type", advance: { on: "next" } },
+      { key: "amount", target: "tr-nv-amount", advance: { on: "input", match: "^[\\d,.]+$" } },
+      { key: "treasury", target: "tr-nv-treasury", advance: { on: "next" } },
+      { key: "reason", target: "tr-nv-reason", advance: { on: "input" } },
+      { key: "party", target: "tr-nv-party", advance: { on: "input" } },
+      { key: "file", target: "tr-nv-file", advance: { on: "input" }, optional: true },
+      { key: "save", target: "tr-nv-save", advance: { on: "gone" } },
+      { key: "waiting", target: '[data-flow="tr-vo-kpis"] > :nth-child(3)', advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "treasury.recordReceipt",
+    ns: "treasury",
+    key: "recordReceipt",
+    module: "treasury",
+    tab: "vouchers",
+    perm: "create",
+    minutes: 2,
+    steps: [
+      { key: "open", route: "/treasury/vouchers", target: "tr-vo-new", advance: { on: "click" } },
+      { key: "type", target: '[data-flow="tr-nv-type"] [value="receipt"]', advance: { on: "click" } },
+      { key: "amount", target: "tr-nv-amount", advance: { on: "input", match: "^[\\d,.]+$" } },
+      { key: "treasury", target: "tr-nv-treasury", advance: { on: "next" } },
+      { key: "reason", target: "tr-nv-reason", advance: { on: "input" } },
+      { key: "party", target: "tr-nv-party", advance: { on: "input" } },
+      { key: "save", target: "tr-nv-save", advance: { on: "gone" } },
+      { key: "received", target: '[data-flow="tr-vo-kpis"] > :first-child', advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "treasury.approveVoucher",
+    ns: "treasury",
+    key: "approveVoucher",
+    module: "treasury",
+    tab: "vouchers",
+    perm: "approve",
+    minutes: 2,
+    steps: [
+      { key: "filter", route: "/treasury/vouchers", target: '[data-flow="tr-vo-filters"] [value="toApprove"]', advance: { on: "click" } },
+      { key: "review", target: "tr-vo-review", advance: { on: "click" } },
+      { key: "summary", target: "tr-va-summary", advance: { on: "next" } },
+      { key: "note", target: "tr-va-note", advance: { on: "input" }, optional: true },
+      { key: "approve", target: "tr-va-approve", advance: { on: "gone" } },
+      { key: "paid", target: '[data-flow="tr-vo-kpis"] > :nth-child(2)', advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "treasury.rejectVoucher",
+    ns: "treasury",
+    key: "rejectVoucher",
+    module: "treasury",
+    tab: "vouchers",
+    perm: "approve",
+    minutes: 2,
+    steps: [
+      { key: "filter", route: "/treasury/vouchers", target: '[data-flow="tr-vo-filters"] [value="toApprove"]', advance: { on: "click" } },
+      { key: "review", target: "tr-vo-review", advance: { on: "click" } },
+      { key: "summary", target: "tr-va-summary", advance: { on: "next" } },
+      { key: "note", target: "tr-va-note", advance: { on: "input" } },
+      { key: "reject", target: "tr-va-reject", advance: { on: "gone" } },
+      { key: "rejected", target: '[data-flow="tr-vo-kpis"] > :last-child', advance: { on: "next" } },
+    ],
+  },
+
+  /* ------------------------------------------------------------------ Deposits */
+  {
+    id: "treasury.recordDeposit",
+    ns: "treasury",
+    key: "recordDeposit",
+    module: "treasury",
+    tab: "deposits",
+    perm: "create",
+    minutes: 2,
+    steps: [
+      { key: "due", route: "/treasury/deposits", target: "tr-dp-deposit", advance: { on: "click" } },
+      { key: "summary", target: "tr-rd-summary", advance: { on: "next" } },
+      { key: "slip", target: "tr-rd-slip", advance: { on: "input", match: "^\\d{4,12}$" } },
+      { key: "account", target: "tr-rd-account", advance: { on: "next" } },
+      { key: "photo", target: "tr-rd-photo", advance: { on: "next" } },
+      { key: "save", target: "tr-rd-save", advance: { on: "gone" } },
+      { key: "transit", target: '[data-flow="tr-dp-kpis"] > :nth-child(3)', advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "treasury.confirmDeposit",
+    ns: "treasury",
+    key: "confirmDeposit",
+    module: "treasury",
+    tab: "deposits",
+    perm: "create",
+    minutes: 2,
+    steps: [
+      { key: "filter", route: "/treasury/deposits", target: '[data-flow="tr-dp-filters"] [value="inTransit"]', advance: { on: "click" } },
+      { key: "view", target: "tr-dp-view", advance: { on: "click" } },
+      { key: "summary", target: "tr-dd-summary", advance: { on: "next" } },
+      { key: "ref", target: "tr-dd-ref", advance: { on: "input", match: "^\\d{5,12}$" } },
+      { key: "confirm", target: "tr-dd-confirm", advance: { on: "gone" } },
+      { key: "week", target: '[data-flow="tr-dp-kpis"] > :nth-child(2)', advance: { on: "next" } },
+    ],
+  },
+
+  /* ------------------------------------------------------------------ Custody */
+  {
+    id: "treasury.giveCustody",
+    ns: "treasury",
+    key: "giveCustody",
+    module: "treasury",
+    tab: "custody",
+    perm: "create",
+    minutes: 2,
+    steps: [
+      { key: "open", route: "/treasury/custody", target: "tr-cu-give", advance: { on: "click" } },
+      { key: "amount", target: "tr-gc-amount", advance: { on: "input", match: "^[\\d,.]+$" } },
+      { key: "person", target: "tr-gc-person", advance: { on: "next" } },
+      { key: "purpose", target: "tr-gc-purpose", advance: { on: "input" } },
+      { key: "due", target: "tr-gc-due", advance: { on: "next" } },
+      { key: "from", target: "tr-gc-from", advance: { on: "next" } },
+      { key: "ask", target: "tr-gc-ask", advance: { on: "next" } },
+      { key: "save", target: "tr-gc-save", advance: { on: "gone" } },
+      { key: "openTile", target: '[data-flow="tr-cu-kpis"] > :first-child', advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "treasury.settleCustody",
+    ns: "treasury",
+    key: "settleCustody",
+    module: "treasury",
+    tab: "custody",
+    perm: "edit",
+    minutes: 2,
+    steps: [
+      { key: "settle", route: "/treasury/custody", target: "tr-cu-settle", advance: { on: "click" } },
+      { key: "summary", target: "tr-cs-summary", advance: { on: "next" } },
+      { key: "left", target: "tr-cs-left", advance: { on: "next" } },
+      { key: "note", target: "tr-cs-note", advance: { on: "input" }, optional: true },
+      { key: "save", target: "tr-cs-save", advance: { on: "gone" } },
+      { key: "settled", target: '[data-flow="tr-cu-kpis"] > :last-child', advance: { on: "next" } },
+    ],
+  },
+
+  /* ------------------------------------------------------------------ Reconciliation */
+  {
+    id: "treasury.reconcile",
+    ns: "treasury",
+    key: "reconcile",
+    module: "treasury",
+    tab: "reconciliation",
+    perm: "edit",
+    minutes: 3,
+    steps: [
+      { key: "match", route: "/treasury/reconciliation", target: "tr-rc-match", advance: { on: "click" } },
+      { key: "diffs", target: '[data-flow="tr-rc-filters"] [value="diffs"]', advance: { on: "click" } },
+      { key: "check", target: "tr-rc-check", advance: { on: "click" } },
+      { key: "summary", target: "tr-df-summary", advance: { on: "next" } },
+      { key: "what", target: "tr-df-what", advance: { on: "click" } },
+      { key: "save", target: "tr-df-save", advance: { on: "gone" } },
+      { key: "kpi", target: '[data-flow="tr-rc-kpis"] > :nth-child(3)', advance: { on: "next" } },
+    ],
+  },
+
+  /* ------------------------------------------------------------------ Requests */
   {
     id: "treasury.approveDiscount",
     ns: "treasury",
@@ -72,6 +308,25 @@ export const TREASURY_FLOWS: FlowDef[] = [
     ],
   },
   {
+    id: "treasury.cancelReceipt",
+    ns: "treasury",
+    key: "cancelReceipt",
+    module: "treasury",
+    tab: "requests",
+    perm: "approve",
+    minutes: 2,
+    steps: [
+      { key: "filter", route: "/treasury/requests", target: '[data-flow="tr-rq-filters"] [value="cancellations"]', advance: { on: "click" } },
+      { key: "review", target: '[data-flow="tr-rq-cancel"], [data-flow="tr-rq-mlist"] li :is(a, button)', advance: { on: "click" } },
+      { key: "summary", target: "tr-cr-summary", advance: { on: "next" } },
+      { key: "note", target: "tr-cr-note", advance: { on: "next" } },
+      { key: "confirm", target: "tr-cr-confirm", advance: { on: "gone" } },
+      { key: "done", target: '[data-flow="tr-rq-kpis"] > :last-child', advance: { on: "next" } },
+    ],
+  },
+
+  /* ------------------------------------------------------------------ Ledger «دفتر الأستاذ» */
+  {
     id: "treasury.journalEntry",
     ns: "treasury",
     key: "journalEntry",
@@ -87,6 +342,36 @@ export const TREASURY_FLOWS: FlowDef[] = [
       { key: "balance", target: "tr-je-balance", advance: { on: "next" } },
       { key: "send", target: "tr-je-send", advance: { on: "gone" } },
       { key: "pending", target: "tr-lg-pending", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "treasury.approveEntry",
+    ns: "treasury",
+    key: "approveEntry",
+    module: "treasury",
+    tab: "ledger",
+    perm: "approve",
+    minutes: 2,
+    steps: [
+      { key: "review", route: "/treasury/ledger", target: "tr-lg-review", advance: { on: "click" } },
+      { key: "lines", target: "tr-ev-lines", advance: { on: "next" } },
+      { key: "approve", target: "tr-ev-approve", advance: { on: "gone" } },
+      { key: "find", target: "tr-lg-find", advance: { on: "input" } },
+      { key: "posted", target: "tr-lg-kpis", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "treasury.printEntry",
+    ns: "treasury",
+    key: "printEntry",
+    module: "treasury",
+    tab: "ledger",
+    perm: "view",
+    minutes: 1,
+    steps: [
+      { key: "view", route: "/treasury/ledger", target: "tr-lg-view", advance: { on: "click" } },
+      { key: "lines", target: "tr-ev-lines", advance: { on: "next" } },
+      { key: "print", target: "tr-ev-print", advance: { on: "click" } },
     ],
   },
   {
@@ -109,6 +394,70 @@ export const TREASURY_FLOWS: FlowDef[] = [
       { key: "lang", target: "tr-ex-lang", advance: { on: "input" } },
       { key: "run", target: "tr-ex-run", advance: { on: "gone" } },
       { key: "verify", target: "tr-lg-more", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "treasury.verifyCopy",
+    ns: "treasury",
+    key: "verifyCopy",
+    module: "treasury",
+    tab: "ledger",
+    perm: "view",
+    minutes: 1,
+    steps: [
+      { key: "more", route: "/treasury/ledger", target: "tr-lg-more", advance: { on: "click" } },
+      { key: "verify", target: "tr-lg-verify", advance: { on: "click" } },
+      { key: "code", target: "tr-vf-code", advance: { on: "input" } },
+      { key: "check", target: "tr-vf-check", advance: { on: "click" } },
+      { key: "result", target: "tr-vf-result", advance: { on: "next" } },
+    ],
+  },
+  // These two change the books, so they come last.
+  {
+    id: "treasury.reverseEntry",
+    ns: "treasury",
+    key: "reverseEntry",
+    module: "treasury",
+    tab: "ledger",
+    perm: "edit",
+    minutes: 2,
+    steps: [
+      { key: "view", route: "/treasury/ledger", target: "tr-lg-view", advance: { on: "click" } },
+      { key: "lines", target: "tr-ev-lines", advance: { on: "next" } },
+      { key: "reason", target: "tr-ev-reason", advance: { on: "input" } },
+      { key: "reverse", target: "tr-ev-reverse", advance: { on: "gone" } },
+      { key: "period", target: "tr-lg-period", advance: { on: "next" } },
+    ],
+  },
+  {
+    id: "treasury.closeMonth",
+    ns: "treasury",
+    key: "closeMonth",
+    module: "treasury",
+    tab: "ledger",
+    perm: "approve",
+    minutes: 1,
+    steps: [
+      { key: "more", route: "/treasury/ledger", target: "tr-lg-more", advance: { on: "click" } },
+      { key: "close", target: "tr-lg-close", advance: { on: "click" } },
+      { key: "note", target: "tr-cl-note", advance: { on: "next" } },
+      { key: "confirm", target: "tr-cl-confirm", advance: { on: "gone" } },
+      { key: "period", target: "tr-lg-period", advance: { on: "next" } },
+    ],
+  },
+
+  /* ------------------------------------------------------------------ Reports */
+  {
+    id: "treasury.runReport",
+    ns: "treasury",
+    key: "runReport",
+    module: "treasury",
+    tab: "reports",
+    perm: "view",
+    minutes: 1,
+    steps: [
+      { key: "search", route: "/treasury/reports", target: "tr-rp-search", advance: { on: "input" } },
+      { key: "open", target: "tr-rp-open", advance: { on: "click" } },
     ],
   },
 ]

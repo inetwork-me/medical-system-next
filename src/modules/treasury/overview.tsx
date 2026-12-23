@@ -57,7 +57,7 @@ function MoneyRow() {
   const out = usePaidOutToday()
   const disc = useDiscountsToday()
   return (
-    <div className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
+    <div data-flow="tr-ov-kpis" className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
       <StatCard icon="strongbox" tile="accent" label={t("cash")} value={money(cash.amount, { whole: true })} delta={t("cashOpen", { n: cash.open })} deltaTone="neutral" caption={t("cashSub")} />
       <StatCard icon="money-recive" tile="success" label={t("collected")} value={money(collected, { whole: true })} delta={t("up", { n: COLLECTED_CHANGE })} deltaTone="success" caption={t("vsLast")} />
       <StatCard icon="money-send" tile="accent" label={t("paidOut")} value={money(out.amount, { whole: true })} delta={t("vouchersN", { n: out.vouchers })} deltaTone="neutral" caption={t("pettyCash")} />
@@ -312,7 +312,7 @@ function Invoices() {
     <Card title={t("title")} description={t("sub")}>
       <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
         <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="xl:w-64" />
-        <div className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
+        <div data-flow="tr-ov-filters" className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
           <Segmented size="sm" value={filter} onValueChange={setFilter} aria-label={t("filter")} className="*:h-6 max-xl:min-w-max" options={filters} />
         </div>
       </div>
@@ -398,7 +398,7 @@ export function OverviewTab() {
       actions={
         <>
           {treasuryCan("export") && (
-            <Button variant="outline" className="min-w-0 max-md:gap-1.5 max-md:px-2.5!" onClick={exportCsv}>
+            <Button data-flow="tr-ov-export" variant="outline" className="min-w-0 max-md:gap-1.5 max-md:px-2.5!" onClick={exportCsv}>
               <Icon name="export" size={18} />
               {ta("export")}
             </Button>
@@ -414,10 +414,10 @@ export function OverviewTab() {
     >
       <Toolbar />
       <MoneyRow />
-      <div className="hidden xl:block">
+      <div data-flow="tr-ov-waiting" className="hidden xl:block">
         <WaitingTiles />
       </div>
-      <div className="xl:hidden">
+      <div data-flow="tr-ov-waiting" className="xl:hidden">
         <WaitingList />
       </div>
       <div className="grid gap-4 xl:grid-cols-2 xl:gap-6">

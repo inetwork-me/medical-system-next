@@ -77,7 +77,7 @@ export function ReportsTab() {
     <TreasuryFrame
       actions={
         reportsOn && (
-          <Button asChild>
+          <Button data-flow="tr-rp-new" asChild>
             <Link href={builderHref()}>
               <Icon name="add" size={18} />
               {t("newReport")}
@@ -88,7 +88,7 @@ export function ReportsTab() {
     >
       <Card title={t("title")} description={t("sub")}>
         <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
-          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="xl:w-64" />
+          <Input data-flow="tr-rp-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="xl:w-64" />
           <div className="-mx-1 overflow-x-auto px-1 xl:ms-auto">
             <Segmented
               size="sm"
@@ -117,7 +117,7 @@ export function ReportsTab() {
                   <td className={cn(TD, "whitespace-nowrap tabular-nums text-muted-foreground")}>{lastRun(r)}</td>
                   <td className={TD}>{scheduleBadge(r)}</td>
                   <td className={cn(TD, "text-end")}>
-                    <Button variant="outline" size="sm" onClick={() => open(r)}>
+                    <Button data-flow="tr-rp-open" variant="outline" size="sm" onClick={() => open(r)}>
                       {t("open")}
                     </Button>
                   </td>
@@ -139,6 +139,7 @@ export function ReportsTab() {
                   }
                   onClick={() => open(r)}
                   label={b(r.name)}
+                  flow="tr-rp-open"
                 />
               ))}
             </MobileList>

@@ -155,6 +155,7 @@ export function LedgerTab() {
               [
                 {
                   key: "verify",
+                  flow: "tr-lg-verify",
                   icon: "shield-tick",
                   label: t("actions.verify"),
                   onSelect: () => setDlg({ kind: "verify" }),
@@ -162,6 +163,7 @@ export function LedgerTab() {
                 treasuryCan("approve") &&
                   current?.status === "open" && {
                     key: "close",
+                    flow: "tr-lg-close",
                     icon: "lock",
                     label: t("actions.close", { month: p.month }),
                     onSelect: () => setDlg({ kind: "close" }),
@@ -218,6 +220,7 @@ export function LedgerTab() {
             emptyText={t("noAccount")}
             className="h-9 min-w-0 flex-1 md:w-52 md:flex-none"
             aria-label={t("findAccount")}
+            flow="tr-lg-find"
           />
           <ActionMenu
             title={t("periodTitle")}
@@ -284,7 +287,7 @@ export function LedgerTab() {
                     amount: amount2(e.lines.reduce((n, l) => n + l.debit, 0)),
                   })}
                 </span>
-                <Button size="sm" variant="outline" onClick={() => setDlg({ kind: "entry", id: e.id })}>
+                <Button data-flow="tr-lg-review" size="sm" variant="outline" onClick={() => setDlg({ kind: "entry", id: e.id })}>
                   {t("pending.review")}
                 </Button>
               </span>
@@ -398,7 +401,7 @@ export function LedgerTab() {
                     </div>
                   </td>
                   <td className={cn(TD, "text-end")}>
-                    <Button variant="outline" size="sm" onClick={() => setDlg({ kind: "entry", id: r.entry.id })}>
+                    <Button data-flow="tr-lg-view" variant="outline" size="sm" onClick={() => setDlg({ kind: "entry", id: r.entry.id })}>
                       {t("view")}
                     </Button>
                   </td>
@@ -438,6 +441,7 @@ export function LedgerTab() {
                   }
                   onClick={() => setDlg({ kind: "entry", id: r.entry.id })}
                   label={`${r.entry.id} · ${t("view")}`}
+                  flow="tr-lg-view"
                 />
               ))}
             </MobileList>

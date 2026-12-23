@@ -625,6 +625,30 @@
     }
   },
   "flows": {
+    "dayCheck": {
+      "title": "Check the day's cash",
+      "summary": "See the cash in every treasury, what's waiting for you and today's unpaid invoices, then export them.",
+      "role": "Treasurer",
+      "done": "You've seen the day at a glance and the invoices list is in your downloads as a CSV file. Nothing changed in the treasury.",
+      "steps": {
+        "kpis": {
+          "title": "Today in numbers",
+          "text": "Cash in the treasuries, what came in, what was paid out and the discounts given. Press Next."
+        },
+        "waiting": {
+          "title": "Waiting for you",
+          "text": "Handovers to review, requests and vouchers to approve, and the deposit due today. Press Next."
+        },
+        "unpaid": {
+          "title": "Unpaid invoices",
+          "text": "Press Unpaid to see the invoices nobody has paid yet."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export to download today's invoices as a CSV file."
+        }
+      }
+    },
     "openShift": {
       "title": "Open a shift",
       "summary": "Open a cashier's shift on a free counter with its opening float.",
@@ -709,6 +733,414 @@
         }
       }
     },
+    "acceptHandover": {
+      "title": "Accept a handover",
+      "summary": "Check a cashier's count, decide what happens to a difference and take the cash into the main treasury.",
+      "role": "Treasurer",
+      "done": "The handover is accepted and the counted cash moved into the main treasury. The difference went where you chose: charged to the cashier, written off or kept open to look into.",
+      "steps": {
+        "filter": {
+          "title": "To review",
+          "text": "Press To review to list the drawers handed over to you."
+        },
+        "open": {
+          "title": "Open one",
+          "text": "Press Review on a handed-over shift."
+        },
+        "diff": {
+          "title": "The difference",
+          "text": "Counted against expected. Short or over shows here in red or amber. Press Next."
+        },
+        "accept": {
+          "title": "Accept it",
+          "text": "Press Accept handover."
+        },
+        "counted": {
+          "title": "Counted and difference",
+          "text": "What the cashier counted and how far it is from the system. Press Next."
+        },
+        "decision": {
+          "title": "What happens to it",
+          "text": "Pick one: Charge to cashier, Write off or Look into it."
+        },
+        "note": {
+          "title": "Your note",
+          "text": "Optional: a line that stays with the shift. Press Next."
+        },
+        "save": {
+          "title": "Accept",
+          "text": "Press Accept handover at the bottom."
+        },
+        "state": {
+          "title": "Accepted",
+          "text": "The shift shows who accepted it and when, and what you decided."
+        }
+      }
+    },
+    "returnHandover": {
+      "title": "Return a handover to the cashier",
+      "summary": "Send a drawer count back to the cashier to fix it, with an SMS.",
+      "role": "Treasurer",
+      "done": "The shift is back with the cashier as returned, with your note on what to fix. They got an SMS if you left it ticked, and they count and hand over again.",
+      "steps": {
+        "filter": {
+          "title": "To review",
+          "text": "Press To review to list the drawers handed over to you."
+        },
+        "open": {
+          "title": "Open one",
+          "text": "Press Review on a handed-over shift."
+        },
+        "return": {
+          "title": "Return it",
+          "text": "Press Return to cashier."
+        },
+        "fix": {
+          "title": "What to fix",
+          "text": "Write what the cashier should fix, like recounting the 50s. Press Next."
+        },
+        "sms": {
+          "title": "Tell them",
+          "text": "Leave the box ticked to send your note by SMS. Press Next."
+        },
+        "save": {
+          "title": "Return",
+          "text": "Press Return at the bottom."
+        },
+        "state": {
+          "title": "Returned",
+          "text": "The shift shows it's back with the cashier and what to fix."
+        }
+      }
+    },
+    "newVoucher": {
+      "title": "Pay out petty cash",
+      "summary": "Write a payment voucher for an expense and send it for approval.",
+      "role": "Treasurer · Cashier",
+      "done": "The payment voucher is waiting for approval: the branch manager up to SAR 1,000, the finance manager over that. No cash leaves the treasury until it's approved.",
+      "steps": {
+        "open": {
+          "title": "New voucher",
+          "text": "Press New voucher."
+        },
+        "type": {
+          "title": "Payment",
+          "text": "Payment is picked: money going out. Press Next."
+        },
+        "amount": {
+          "title": "Amount",
+          "text": "Type how much is paid out. Press Next."
+        },
+        "treasury": {
+          "title": "From which treasury",
+          "text": "The cash comes out of this treasury. Change it if you need to, then press Next."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "Write what it's for. Press Next."
+        },
+        "party": {
+          "title": "Paid to",
+          "text": "Write who gets the money. Press Next."
+        },
+        "file": {
+          "title": "Attachment",
+          "text": "Pick the invoice or receipt if you have it. Press Next."
+        },
+        "save": {
+          "title": "Send for approval",
+          "text": "Press Send for approval at the bottom."
+        },
+        "waiting": {
+          "title": "Waiting",
+          "text": "To approve counts your voucher now."
+        }
+      }
+    },
+    "recordReceipt": {
+      "title": "Record a cash receipt",
+      "summary": "Take cash into a treasury that isn't from an invoice, with a receipt voucher.",
+      "role": "Treasurer · Cashier",
+      "done": "The receipt voucher is recorded and the cash is in the treasury now. Receipts don't need approval.",
+      "steps": {
+        "open": {
+          "title": "New voucher",
+          "text": "Press New voucher."
+        },
+        "type": {
+          "title": "Receipt",
+          "text": "Press Receipt: money coming in."
+        },
+        "amount": {
+          "title": "Amount",
+          "text": "Type how much you received. Press Next."
+        },
+        "treasury": {
+          "title": "Into which treasury",
+          "text": "The cash goes into this treasury. It needs an open shift. Press Next."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "Write what the money is for. Press Next."
+        },
+        "party": {
+          "title": "Received from",
+          "text": "Write who paid it. Press Next."
+        },
+        "save": {
+          "title": "Record",
+          "text": "Press Record voucher at the bottom."
+        },
+        "received": {
+          "title": "Received today",
+          "text": "Your receipt is in Received today."
+        }
+      }
+    },
+    "approveVoucher": {
+      "title": "Approve a payment voucher",
+      "summary": "Check a payment voucher and pay it out of its treasury.",
+      "role": "Branch manager · Finance manager",
+      "done": "The voucher is approved and paid: the cash left its treasury and Paid out today went up. It also posted to the ledger.",
+      "steps": {
+        "filter": {
+          "title": "To approve",
+          "text": "Press To approve to list the vouchers waiting for you."
+        },
+        "review": {
+          "title": "Review one",
+          "text": "Press Review on a voucher."
+        },
+        "summary": {
+          "title": "Check it",
+          "text": "The reason, who gets it, who asked and the attachment. Press Next."
+        },
+        "note": {
+          "title": "Your note",
+          "text": "Optional: a line kept with your decision. Press Next."
+        },
+        "approve": {
+          "title": "Approve and pay",
+          "text": "Press Approve and pay at the bottom."
+        },
+        "paid": {
+          "title": "Paid out",
+          "text": "Paid out today counts it now."
+        }
+      }
+    },
+    "rejectVoucher": {
+      "title": "Reject a payment voucher",
+      "summary": "Send a voucher back to whoever asked, with what to fix.",
+      "role": "Branch manager · Finance manager",
+      "done": "The voucher is rejected with your note as the reason, and it's back with whoever asked for it. No cash moved.",
+      "steps": {
+        "filter": {
+          "title": "To approve",
+          "text": "Press To approve to list the vouchers waiting for you."
+        },
+        "review": {
+          "title": "Review one",
+          "text": "Press Review on a voucher."
+        },
+        "summary": {
+          "title": "Check it",
+          "text": "The reason, who gets it, who asked and the attachment. Press Next."
+        },
+        "note": {
+          "title": "Why",
+          "text": "Write why you're rejecting it, so they can fix it. Press Next."
+        },
+        "reject": {
+          "title": "Reject",
+          "text": "Press Reject at the bottom."
+        },
+        "rejected": {
+          "title": "Rejected",
+          "text": "Rejected this week counts it now."
+        }
+      }
+    },
+    "recordDeposit": {
+      "title": "Record a bank deposit",
+      "summary": "Record the cash going to the bank with the slip number.",
+      "role": "Treasurer",
+      "done": "The deposit is recorded: the cash left the main treasury and shows in transit until the bank confirms it with its reference.",
+      "steps": {
+        "due": {
+          "title": "Due today",
+          "text": "Press Deposit on the deposit due today."
+        },
+        "summary": {
+          "title": "The cash",
+          "text": "How much goes to the bank and who counted it. Press Next."
+        },
+        "slip": {
+          "title": "Slip number",
+          "text": "Type the number on the bank's deposit slip. Press Next."
+        },
+        "account": {
+          "title": "Bank account",
+          "text": "The account it goes into. Change it if you need to, then press Next."
+        },
+        "photo": {
+          "title": "Slip photo",
+          "text": "Optional: upload a photo of the slip. Press Next."
+        },
+        "save": {
+          "title": "Record",
+          "text": "Press Record deposit at the bottom."
+        },
+        "transit": {
+          "title": "In transit",
+          "text": "In transit counts it until the bank confirms it."
+        }
+      }
+    },
+    "confirmDeposit": {
+      "title": "Confirm a deposit",
+      "summary": "Match a deposit in transit to the bank statement with the bank's reference.",
+      "role": "Treasurer · Accountant",
+      "done": "The deposit is confirmed with the bank's reference and left In transit. It counts in Deposited this week.",
+      "steps": {
+        "filter": {
+          "title": "In transit",
+          "text": "Press In transit to list the deposits the bank hasn't confirmed."
+        },
+        "view": {
+          "title": "Open one",
+          "text": "Press View on a deposit."
+        },
+        "summary": {
+          "title": "The deposit",
+          "text": "The account, amount, slip and status. Press Next."
+        },
+        "ref": {
+          "title": "Bank reference",
+          "text": "Type the reference from the bank statement. Press Next."
+        },
+        "confirm": {
+          "title": "Confirm",
+          "text": "Press Confirm deposit at the bottom."
+        },
+        "week": {
+          "title": "Deposited",
+          "text": "Deposited this week counts it now."
+        }
+      }
+    },
+    "giveCustody": {
+      "title": "Give custody",
+      "summary": "Give a staff member cash to spend, to settle later with receipts.",
+      "role": "Treasurer",
+      "done": "The custody is given: the cash left the treasury and the person holds it until they settle it with receipts by the date you set.",
+      "steps": {
+        "open": {
+          "title": "Give custody",
+          "text": "Press Give custody."
+        },
+        "amount": {
+          "title": "Amount",
+          "text": "Type how much you're giving. Press Next."
+        },
+        "person": {
+          "title": "Person",
+          "text": "Who gets the cash. Change it if you need to, then press Next."
+        },
+        "purpose": {
+          "title": "Purpose",
+          "text": "Write what it's for. Press Next."
+        },
+        "due": {
+          "title": "Settle by",
+          "text": "The day they bring the receipts. It must be after today. Press Next."
+        },
+        "from": {
+          "title": "From",
+          "text": "The treasury the cash comes out of. Press Next."
+        },
+        "ask": {
+          "title": "Receipts in the app",
+          "text": "Leave it ticked and they're asked for photos of the receipts. Press Next."
+        },
+        "save": {
+          "title": "Give",
+          "text": "Press Give custody at the bottom."
+        },
+        "openTile": {
+          "title": "Open custody",
+          "text": "Open custody counts it now."
+        }
+      }
+    },
+    "settleCustody": {
+      "title": "Settle custody",
+      "summary": "Close a custody against its receipts and take back what's left.",
+      "role": "Treasurer",
+      "done": "The custody is settled. What was left went back into the treasury in cash, or stays with them for next week if you chose that.",
+      "steps": {
+        "settle": {
+          "title": "Due this week",
+          "text": "Press Settle on a custody due this week."
+        },
+        "summary": {
+          "title": "Given and spent",
+          "text": "What they took, the receipts and what's left. Press Next."
+        },
+        "left": {
+          "title": "What's left",
+          "text": "Pick Returned in cash or Keep for next week. Press Next."
+        },
+        "note": {
+          "title": "Your note",
+          "text": "Optional: a line kept with the custody. Press Next."
+        },
+        "save": {
+          "title": "Settle",
+          "text": "Press Settle at the bottom."
+        },
+        "settled": {
+          "title": "Settled",
+          "text": "Settled this month counts it now."
+        }
+      }
+    },
+    "reconcile": {
+      "title": "Match the card machines",
+      "summary": "Match each card machine against the bank's settlement file and explain any difference.",
+      "role": "Treasurer · Accountant",
+      "done": "The machines are matched and the difference is explained. A payment declined or charged twice goes to the desk to fix; Ask the bank keeps it open with the bank.",
+      "steps": {
+        "match": {
+          "title": "Match now",
+          "text": "Press Match now to check every machine against the bank's file."
+        },
+        "diffs": {
+          "title": "Differences",
+          "text": "Press Differences to see the machines that don't match."
+        },
+        "check": {
+          "title": "Check one",
+          "text": "Press Check on a machine with a difference."
+        },
+        "summary": {
+          "title": "System and bank",
+          "text": "The payments in the system against the bank, and the one missing. Press Next."
+        },
+        "what": {
+          "title": "What happened",
+          "text": "Pick one: Declined at the machine, Charged twice or Ask the bank."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save at the bottom."
+        },
+        "kpi": {
+          "title": "Differences",
+          "text": "Differences shows what's still open."
+        }
+      }
+    },
     "approveDiscount": {
       "title": "Approve a discount",
       "summary": "Decide a discount a cashier asked for, within your limit.",
@@ -749,6 +1181,38 @@
         }
       }
     },
+    "cancelReceipt": {
+      "title": "Cancel a receipt",
+      "summary": "Approve a cashier's request to cancel a receipt taken by mistake.",
+      "role": "Treasurer",
+      "done": "The receipt is cancelled and stays in the log marked cancelled. Cash stays in the drawer for the right patient; a mada payment goes back to the card.",
+      "steps": {
+        "filter": {
+          "title": "Cancellations",
+          "text": "Press Cancellations to list the ones waiting for you."
+        },
+        "review": {
+          "title": "Review one",
+          "text": "Press Review on a cancellation request."
+        },
+        "summary": {
+          "title": "Check it",
+          "text": "The patient, the amount and how it was paid, the reason and who asked. Press Next."
+        },
+        "note": {
+          "title": "What happens",
+          "text": "Read what happens to the receipt and the money. Press Next."
+        },
+        "confirm": {
+          "title": "Cancel it",
+          "text": "Press Cancel receipt at the bottom."
+        },
+        "done": {
+          "title": "Decided",
+          "text": "Done today counts it, and the request left the waiting list."
+        }
+      }
+    },
     "journalEntry": {
       "title": "Post a journal entry",
       "summary": "Make a manual journal entry and send it for approval.",
@@ -782,6 +1246,54 @@
         "pending": {
           "title": "Waiting for approval",
           "text": "Your entry is in the list waiting for the finance manager."
+        }
+      }
+    },
+    "approveEntry": {
+      "title": "Approve a journal entry",
+      "summary": "Check a manual journal entry an accountant sent and post it to the ledger.",
+      "role": "Finance manager",
+      "done": "The entry is approved and posted to the ledger. Its accounts' balances changed, and posted entries are never edited: a correction is a reversal.",
+      "steps": {
+        "review": {
+          "title": "Waiting for you",
+          "text": "Press Review on an entry waiting for the finance manager."
+        },
+        "lines": {
+          "title": "Check the lines",
+          "text": "Each account with its debit or credit, and who created it. Press Next."
+        },
+        "approve": {
+          "title": "Approve",
+          "text": "Press Approve and post at the bottom."
+        },
+        "find": {
+          "title": "Find the account",
+          "text": "Pick an account from the entry in Find an account."
+        },
+        "posted": {
+          "title": "Posted",
+          "text": "The account's totals include the entry now."
+        }
+      }
+    },
+    "printEntry": {
+      "title": "Print a journal entry",
+      "summary": "Open an entry on the ledger and print it as a PDF.",
+      "role": "Accountant",
+      "done": "The journal entry is in your downloads as a PDF, with its lines, who posted it and when.",
+      "steps": {
+        "view": {
+          "title": "Open an entry",
+          "text": "Press View on an entry."
+        },
+        "lines": {
+          "title": "The entry",
+          "text": "Its lines, who posted it and when. Press Next."
+        },
+        "print": {
+          "title": "Print",
+          "text": "Press Print entry at the bottom."
         }
       }
     },
@@ -830,6 +1342,106 @@
         "verify": {
           "title": "Check a printed copy",
           "text": "Later, More › Verify a printed copy checks a page's code against the system."
+        }
+      }
+    },
+    "verifyCopy": {
+      "title": "Verify a printed ledger",
+      "summary": "Check a printed ledger copy is genuine with its verification code.",
+      "role": "Accountant · Finance manager",
+      "done": "You checked the code: it shows which accounts and month were printed, by whom and when, and whether the entries changed after it was printed.",
+      "steps": {
+        "more": {
+          "title": "More",
+          "text": "Press the ⋯ button next to Export."
+        },
+        "verify": {
+          "title": "Verify",
+          "text": "Press Verify a printed copy."
+        },
+        "code": {
+          "title": "The code",
+          "text": "Type the code printed at the top and bottom of every page, like LG-7K4-Q2M. Press Next."
+        },
+        "check": {
+          "title": "Check",
+          "text": "Press Check."
+        },
+        "result": {
+          "title": "The result",
+          "text": "Genuine or changed, with the accounts, period and who printed it."
+        }
+      }
+    },
+    "reverseEntry": {
+      "title": "Reverse a journal entry",
+      "summary": "Undo a posted entry with a reversal, keeping both on the ledger.",
+      "role": "Accountant · Finance manager",
+      "done": "A reversal entry is posted today with your reason, and the original is marked reversed. Both stay on the ledger; nothing was deleted.",
+      "steps": {
+        "view": {
+          "title": "Open an entry",
+          "text": "Press View on the entry to undo."
+        },
+        "lines": {
+          "title": "The entry",
+          "text": "Its lines, who posted it and when. Press Next."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "Write why you're reversing it. Press Next."
+        },
+        "reverse": {
+          "title": "Reverse",
+          "text": "Press Reverse entry at the bottom."
+        },
+        "period": {
+          "title": "Posted today",
+          "text": "The reversal is dated today, so it's in this month's period."
+        }
+      }
+    },
+    "closeMonth": {
+      "title": "Close a month",
+      "summary": "Close an accounting month so nothing more posts into it.",
+      "role": "Finance manager",
+      "done": "The month is closed. Nothing posts into it now; documents that arrive late post to the next open month with a note.",
+      "steps": {
+        "more": {
+          "title": "More",
+          "text": "Press the ⋯ button next to Export."
+        },
+        "close": {
+          "title": "Close the month",
+          "text": "Press Close and the month's name."
+        },
+        "note": {
+          "title": "Before you close",
+          "text": "After this nothing posts into the month. Press Next."
+        },
+        "confirm": {
+          "title": "Close it",
+          "text": "Press Close the month at the bottom."
+        },
+        "period": {
+          "title": "Closed",
+          "text": "In the period list the month shows a lock now."
+        }
+      }
+    },
+    "runReport": {
+      "title": "Run a treasury report",
+      "summary": "Find a treasury report and download it for today.",
+      "role": "Treasurer · Accountant",
+      "done": "The report ran for today and it's in your downloads. Scheduled ones also run on their own.",
+      "steps": {
+        "search": {
+          "title": "Find a report",
+          "text": "Type part of its name, like Deposits. Press Next."
+        },
+        "open": {
+          "title": "Open it",
+          "text": "Press Open on the report."
         }
       }
     }

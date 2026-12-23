@@ -1,0 +1,21 @@
+{
+ "treasury.openShift.treasury": { "skip": true },
+ "treasury.handOver.count": "7",
+ "treasury.acceptHandover.note": "Counted with Faisal",
+ "treasury.returnHandover.fix": "Recount the 50s and the coins",
+ "treasury.newVoucher.amount": "350",
+ "treasury.newVoucher.reason": "Printer toner",
+ "treasury.newVoucher.party": "Jarir Bookstore",
+ "treasury.recordReceipt.amount": "1500",
+ "treasury.recordReceipt.reason": "Home visit fees",
+ "treasury.recordReceipt.party": "Home care team",
+ "treasury.rejectVoucher.note": "Attach the invoice and send it again",
+ "treasury.recordDeposit.slip": "40512",
+ "treasury.confirmDeposit.ref": "889231",
+ "treasury.giveCustody.amount": "300",
+ "treasury.giveCustody.purpose": "Parking and fuel for home visits",
+ "treasury.approveEntry.find": { "option": "5104" },
+ "treasury.verifyCopy.code": "LG-7K4-Q2M",
+ "treasury.reverseEntry.reason": "Posted twice by mistake",
+ "treasury.runReport.search": "Deposits"
+}

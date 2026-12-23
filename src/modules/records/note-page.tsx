@@ -105,7 +105,7 @@ export function PatientBanner({ patientKey, flags }: { patientKey: string; flags
   const last = PAST_VISITS[patientKey]?.[0]
   const chip = "inline-flex h-[22px] items-center rounded-full px-2.5 text-xs whitespace-nowrap"
   return (
-    <section aria-label={t("label")} className="@container/ban rounded-xl border bg-card">
+    <section aria-label={t("label")} data-flow="rc-banner" className="@container/ban rounded-xl border bg-card">
       <div className="flex flex-col gap-3 p-4 @2xl/ban:flex-row @2xl/ban:items-center @2xl/ban:px-5">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <InitialsAvatar initials={p.initials} size={48} />
@@ -153,6 +153,7 @@ function Card({
   children,
   className,
   labelledBy,
+  flow,
 }: {
   title: React.ReactNode
   subtitle?: React.ReactNode
@@ -160,9 +161,11 @@ function Card({
   children?: React.ReactNode
   className?: string
   labelledBy: string
+  /** Guided-workflow hook (`data-flow`). */
+  flow?: string
 }) {
   return (
-    <section aria-labelledby={labelledBy} className={cn("flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
+    <section aria-labelledby={labelledBy} data-flow={flow} className={cn("flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 id={labelledBy} className="text-lg font-semibold text-foreground">
@@ -480,7 +483,7 @@ function AddendaCard({ n }: { n: VisitNote }) {
   const dates = useDates()
   if (!n.addenda.length) return null
   return (
-    <Card title={t("addenda")} labelledBy="rec-addenda">
+    <Card title={t("addenda")} labelledBy="rec-addenda" flow="rc-n-addenda">
       <ul className="flex flex-col gap-3">
         {n.addenda.map((a, i) => (
           <li key={i} className="flex flex-col gap-1 rounded-lg border-s-2 border-info bg-info-soft/40 px-3 py-2">
@@ -717,7 +720,9 @@ export function VisitNotePage() {
                 <Button variant="outline" asChild>
                   <Link href={NOTES_HREF}>{t("backToList")}</Link>
                 </Button>
-                <Button onClick={() => setUnlocking(true)}>{t("restrictedOpen")}</Button>
+                <Button data-flow="rc-unlock" onClick={() => setUnlocking(true)}>
+                  {t("restrictedOpen")}
+                </Button>
               </>
             }
           />
@@ -757,7 +762,7 @@ export function VisitNotePage() {
   const actions = (
     <>
       {editable && (
-        <Button variant="outline" onClick={save}>
+        <Button data-flow="rc-n-save" variant="outline" onClick={save}>
           {t("save")}
         </Button>
       )}
@@ -768,7 +773,7 @@ export function VisitNotePage() {
         </Button>
       )}
       {canAdd && (
-        <Button onClick={() => setAddendum(true)}>
+        <Button data-flow="rc-n-addendum" onClick={() => setAddendum(true)}>
           <Icon name="add" size={20} />
           {t("addAddendum")}
         </Button>

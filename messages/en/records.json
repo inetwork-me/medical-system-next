@@ -1598,8 +1598,12 @@
           "text": "Tick the box once you've checked his allergies and current medicines."
         },
         "pin": {
-          "title": "Your PIN, then sign",
-          "text": "Type your 4-digit PIN from your profile, then press Sign and lock at the bottom."
+          "title": "Your PIN",
+          "text": "Type your 4-digit PIN from your profile, then press Next."
+        },
+        "confirm": {
+          "title": "Sign and lock",
+          "text": "Press Sign and lock at the bottom."
         },
         "signed": {
           "title": "Signed and locked",
@@ -1748,6 +1752,454 @@
         "released": {
           "title": "Released",
           "text": "Every step is ticked, with who released it and when."
+        }
+      }
+    },
+    "newNote": {
+      "title": "Start a visit note",
+      "summary": "Start a note for a patient you're seeing, write the complaint and save the draft.",
+      "role": "Doctor",
+      "done": "Today's visit and its draft note are in Visit notes under your name. Finish the plan and sign it before the 48-hour deadline.",
+      "steps": {
+        "open": {
+          "title": "New visit note",
+          "text": "Press New visit note."
+        },
+        "patient": {
+          "title": "Patient",
+          "text": "Search by name or MRN and pick the patient."
+        },
+        "kind": {
+          "title": "Visit",
+          "text": "Pick the kind of visit: Follow-up, New patient or Echo review."
+        },
+        "create": {
+          "title": "Start the note",
+          "text": "Press Start the note at the bottom. The draft opens."
+        },
+        "complaint": {
+          "title": "What the patient says",
+          "text": "Write the complaint and history in the patient's words, then press Next."
+        },
+        "save": {
+          "title": "Save draft",
+          "text": "Press Save draft. Only you can see and change the draft."
+        },
+        "sign": {
+          "title": "Sign when ready",
+          "text": "Add the diagnosis and plan, then press Sign note. A note not signed in 48 hours shows as overdue."
+        }
+      }
+    },
+    "addendum": {
+      "title": "Add to a signed note",
+      "summary": "Add a late result or a correction under a signed note, without changing what was signed.",
+      "role": "Doctor",
+      "done": "The addendum shows under the signed note with your name, the time and the reason. The signed text stays as it was.",
+      "steps": {
+        "open": {
+          "title": "Add addendum",
+          "text": "This note is signed and locked. Press Add addendum."
+        },
+        "why": {
+          "title": "Why",
+          "text": "Pick the reason, for example New result came in."
+        },
+        "text": {
+          "title": "The addendum",
+          "text": "Write what's new, for example the result and what it changes. Press Next."
+        },
+        "add": {
+          "title": "Add it",
+          "text": "Press Add addendum at the bottom."
+        },
+        "list": {
+          "title": "Addenda",
+          "text": "It's listed under the note with who wrote it, when and why."
+        }
+      }
+    },
+    "referral": {
+      "title": "Refer the patient",
+      "summary": "Send a referral from the visit to another clinic at Al Noor or to another hospital.",
+      "role": "Doctor",
+      "done": "The referral is sent with today's note attached and waits for a reply in Documents. The other clinic sees it in their list.",
+      "steps": {
+        "open": {
+          "title": "Referral",
+          "text": "Under Create for this visit, press Referral."
+        },
+        "to": {
+          "title": "To",
+          "text": "Inside Al Noor is picked. Pick Another hospital to send it outside. Press Next."
+        },
+        "clinic": {
+          "title": "Clinic",
+          "text": "Pick the clinic you're sending him to."
+        },
+        "doctor": {
+          "title": "Doctor",
+          "text": "Pick a doctor, or press Next to leave it to Any doctor."
+        },
+        "soon": {
+          "title": "How soon",
+          "text": "Pick Routine, Within a week or Urgent."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "Say what you want them to look at, then press Next."
+        },
+        "attach": {
+          "title": "Attachments",
+          "text": "Today's note goes with the referral, and the ECG when there is one. Press Next."
+        },
+        "send": {
+          "title": "Send referral",
+          "text": "Press Send referral at the bottom."
+        },
+        "sent": {
+          "title": "In Documents",
+          "text": "The referral is at the top, waiting for a reply."
+        }
+      }
+    },
+    "report": {
+      "title": "Write a medical report",
+      "summary": "Draft a medical report from the visit note, check it, then sign it and send it to the patient.",
+      "role": "Doctor",
+      "done": "The report is signed and sent to the patient by SMS with a link. Its history shows when it went out, and it's in Documents.",
+      "steps": {
+        "open": {
+          "title": "Medical report",
+          "text": "Under Create for this visit, press Medical report. It's drafted from the note."
+        },
+        "paper": {
+          "title": "The report",
+          "text": "The diagnosis and examination come from the visit note. Check them. Press Next."
+        },
+        "shared": {
+          "title": "Shared with",
+          "text": "Nobody has it yet. Signing sends it to the patient. Press Next."
+        },
+        "send": {
+          "title": "Sign and send",
+          "text": "Press Sign and send."
+        },
+        "history": {
+          "title": "History",
+          "text": "It says when it was signed and sent to the patient."
+        }
+      }
+    },
+    "breakGlass": {
+      "title": "Open a restricted file",
+      "summary": "Open a VIP or staff file outside your care team in an emergency, with a logged reason.",
+      "role": "Doctor",
+      "done": "You can open the file for 4 hours. The access is logged and flagged, and the privacy officer reviews it.",
+      "steps": {
+        "open": {
+          "title": "Restricted file",
+          "text": "This patient isn't in your care team. Press Give a reason."
+        },
+        "why": {
+          "title": "Why do you need it",
+          "text": "Pick the reason, for example Emergency care."
+        },
+        "details": {
+          "title": "Details",
+          "text": "Say what's happening, for example chest pain in the ER. Press Next."
+        },
+        "confirm": {
+          "title": "Open the file",
+          "text": "Press Open the file at the bottom."
+        },
+        "opened": {
+          "title": "The file is open",
+          "text": "You can read it now. Every page you open is in the access log."
+        }
+      }
+    },
+    "visit": {
+      "title": "Review a visit",
+      "summary": "Go through a visit from check-in to check-out, check its data for official returns and open its note.",
+      "role": "Doctor · Records officer",
+      "done": "You've checked the visit: how it went, what was done and what the official returns need. The note is open.",
+      "steps": {
+        "open": {
+          "title": "The patient",
+          "text": "The visit's patient, with allergies and risky medicines flagged. Press Next."
+        },
+        "went": {
+          "title": "How the visit went",
+          "text": "Booked, checked in, vitals, with the doctor and checked out, with the times. Press Next."
+        },
+        "linked": {
+          "title": "What happened in this visit",
+          "text": "The note, orders, prescriptions and documents of this visit. Press Next."
+        },
+        "returns": {
+          "title": "For official returns",
+          "text": "Nationality, ID, main diagnosis, visit type and payer. Anything missing has an Add button. Press Next."
+        },
+        "print": {
+          "title": "Print summary",
+          "text": "Prints a one-page summary of the visit. Press Next."
+        },
+        "note": {
+          "title": "Open visit note",
+          "text": "Press Open visit note to read the doctor's note."
+        }
+      }
+    },
+    "nationality": {
+      "title": "Add a missing nationality",
+      "summary": "Fill a patient's nationality and ID so their visits count in the official returns.",
+      "role": "Records officer · Reception",
+      "done": "The nationality and ID are on the patient's file and fill every visit of theirs this month. The missing count went down.",
+      "steps": {
+        "fix": {
+          "title": "Fix now",
+          "text": "Visits are missing nationality for the official returns. Press Fix now."
+        },
+        "add": {
+          "title": "Add nationality",
+          "text": "Press Add nationality on the first patient (Add on phones)."
+        },
+        "nationality": {
+          "title": "Nationality",
+          "text": "Pick the patient's nationality."
+        },
+        "idType": {
+          "title": "ID type",
+          "text": "National ID for Saudis, Iqama for residents. Press Next to keep the one shown."
+        },
+        "number": {
+          "title": "ID number",
+          "text": "Type the number from the ID. One on file is filled in already. Press Next."
+        },
+        "yakeen": {
+          "title": "Yakeen",
+          "text": "We check the number with Yakeen when you save. Press Next."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save at the bottom."
+        },
+        "saved": {
+          "title": "Saved",
+          "text": "The strip says who was fixed and how many visits are left."
+        }
+      }
+    },
+    "reception": {
+      "title": "Send the missing list to reception",
+      "summary": "Send reception the patients with missing nationality, so they call them and fill it.",
+      "role": "Records officer · Reception",
+      "done": "Reception has the list. Each call is logged, and every patient they fill drops off the missing count.",
+      "steps": {
+        "fix": {
+          "title": "Fix now",
+          "text": "Press Fix now to see the visits without nationality."
+        },
+        "send": {
+          "title": "Send list to reception",
+          "text": "Press Send list to reception."
+        },
+        "list": {
+          "title": "Reception list",
+          "text": "Reception works from this list. The bar shows how many are done. Press Next."
+        },
+        "call": {
+          "title": "Call the patient",
+          "text": "Press the call button next to a patient. The call is logged on the list."
+        },
+        "print": {
+          "title": "Print list",
+          "text": "Print the list for the desk if you need it on paper. Press Next."
+        }
+      }
+    },
+    "exportVisits": {
+      "title": "Export the visits list",
+      "summary": "Pick the visits you need and export them to a CSV file.",
+      "role": "Records officer",
+      "done": "The visits shown are in a CSV file in your downloads. The export is written in the access log.",
+      "steps": {
+        "filter": {
+          "title": "Pick the visits",
+          "text": "Pick which visits to show, for example This month."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export. The list as shown goes to a CSV file."
+        }
+      }
+    },
+    "sendAgain": {
+      "title": "Send a document again",
+      "summary": "Open a document you issued, download it, or send it to the patient again.",
+      "role": "Doctor",
+      "done": "The patient got the link again by SMS, and the document's history shows when it went out.",
+      "steps": {
+        "open": {
+          "title": "The document",
+          "text": "The medical report as the patient gets it, with its verification code. Press Next."
+        },
+        "shared": {
+          "title": "Shared with",
+          "text": "Who has it, and whether they opened it. Press Next."
+        },
+        "download": {
+          "title": "Download PDF",
+          "text": "Press Download PDF any time to keep a copy. Press Next."
+        },
+        "send": {
+          "title": "Send again",
+          "text": "Lost the SMS? Press Send again."
+        },
+        "history": {
+          "title": "History",
+          "text": "Every send is listed with its time."
+        }
+      }
+    },
+    "newRequest": {
+      "title": "Log a request for records",
+      "summary": "Log a request for a copy of a file, with who's asking, what they need and their papers.",
+      "role": "Records officer",
+      "done": "The request is logged with a due date. It opens on its progress, ready for consent, preparing and release.",
+      "steps": {
+        "open": {
+          "title": "New request",
+          "text": "Press New request."
+        },
+        "from": {
+          "title": "Who's asking",
+          "text": "Patient is picked. Pick Insurer, Court or Hospital if they're asking. Press Next."
+        },
+        "patient": {
+          "title": "Patient",
+          "text": "Search by name or MRN and pick the patient."
+        },
+        "asked": {
+          "title": "Asked by",
+          "text": "Who handed in the request, then press Next."
+        },
+        "parts": {
+          "title": "What they need",
+          "text": "Tick each part they asked for, for example Visit notes."
+        },
+        "period": {
+          "title": "Period",
+          "text": "How far back the copy goes. Press Next to keep it."
+        },
+        "purpose": {
+          "title": "Purpose",
+          "text": "Why they need it. Press Next to keep it."
+        },
+        "file": {
+          "title": "Their papers",
+          "text": "Attach the ID or the letter they brought."
+        },
+        "save": {
+          "title": "Save request",
+          "text": "Press Save request at the bottom."
+        },
+        "saved": {
+          "title": "Progress",
+          "text": "The request is received. Next come identity, consent and preparing the copy."
+        }
+      }
+    },
+    "remind": {
+      "title": "Remind doctors to finish charts",
+      "summary": "See which charts are missing a signed note or a code, and remind the doctors.",
+      "role": "Records officer",
+      "done": "The doctor got an app notification and an SMS about the chart. The row shows Reminded.",
+      "steps": {
+        "tiles": {
+          "title": "Chart completion",
+          "text": "Charts not complete, those over 48 hours and how many were on time. Press Next."
+        },
+        "remind": {
+          "title": "Remind",
+          "text": "Press Remind on a chart. The doctor is told right away."
+        },
+        "all": {
+          "title": "Remind all",
+          "text": "Remind all reminds every doctor with open charts at once. Press Next."
+        }
+      }
+    },
+    "reviewAccess": {
+      "title": "Review a flagged access",
+      "summary": "Check a flagged opening of a file and record whether it was justified.",
+      "role": "Privacy officer",
+      "done": "Your review is saved beside the log entry. The entry itself never changes, and the flag is cleared.",
+      "steps": {
+        "open": {
+          "title": "Review",
+          "text": "Flagged rows show first. Press Review on one."
+        },
+        "summary": {
+          "title": "Who and why",
+          "text": "Who opened which file, what they did and why it was flagged. Press Next."
+        },
+        "outcome": {
+          "title": "Outcome",
+          "text": "Pick Justified, ask them why, or Report a breach."
+        },
+        "note": {
+          "title": "Note",
+          "text": "Optional. Add what you checked, then press Next."
+        },
+        "save": {
+          "title": "Save review",
+          "text": "Press Save review at the bottom."
+        }
+      }
+    },
+    "exportLog": {
+      "title": "Export the access log",
+      "summary": "Pick the entries you need and export them for an audit.",
+      "role": "Privacy officer",
+      "done": "The entries shown are in a CSV file in your downloads, and the export itself is logged.",
+      "steps": {
+        "filter": {
+          "title": "Pick the entries",
+          "text": "Pick which entries to show, for example Restricted files."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export. The log as shown goes to a CSV file."
+        }
+      }
+    },
+    "merge": {
+      "title": "Merge duplicate files",
+      "summary": "Merge two files of the same patient into one, keeping the older file number.",
+      "role": "Records officer",
+      "done": "The files are merged: visits, results, documents and invoices moved to the file kept. The old MRN points to it, and you can undo for 30 days.",
+      "steps": {
+        "open": {
+          "title": "Possible duplicate file",
+          "text": "Under Needs attention, press Merge."
+        },
+        "why": {
+          "title": "Why they match",
+          "text": "Same name, birth date and mobile. Press Next."
+        },
+        "keep": {
+          "title": "Keep",
+          "text": "The file with more visits is kept. Pick the other one if it's the right file. Press Next."
+        },
+        "move": {
+          "title": "Move everything",
+          "text": "Visits, results, documents and invoices move to the file kept. Press Next."
+        },
+        "merge": {
+          "title": "Merge files",
+          "text": "Press Merge files at the bottom."
         }
       }
     }

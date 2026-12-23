@@ -92,6 +92,13 @@ export function CompletionList() {
   const c = completionCounts(items, notes, encounters)
   const rows = items.filter((x) => completionOpen(x, notes))
   const canAct = recCan(role, "remind")
+  // The guide's Remind step: the first row the user can remind (another doctor's, not reminded yet).
+  const firstRemind = canAct
+    ? rows.find((x) => {
+        const e = encounters.find((y) => y.id === x.encounter)
+        return e && !(e.doctor === ME && x.note) && !x.remindedAt
+      })?.id
+    : undefined
   const visit = (e: Encounter) => `${b(e.kind)} · ${e.at.slice(0, 10) === REC_TODAY ? t("today") : dates.dayMonth(e.at)}`
 
   const action = (x: CompletionItem, e: Encounter, size: "sm" = "sm") => {
@@ -110,7 +117,7 @@ export function CompletionList() {
         </Button>
       )
     return (
-      <Button size={size} variant="outline" onClick={() => void remind([x])}>
+      <Button data-flow={x.id === firstRemind ? "rc-cc-remind" : undefined} size={size} variant="outline" onClick={() => void remind([x])}>
         {t("remind")}
       </Button>
     )
@@ -124,7 +131,7 @@ export function CompletionList() {
         </h2>
         <p className="text-xs text-muted-foreground">{t("subtitle", { h: CHART_RED_HOURS })}</p>
       </header>
-      <div className="grid grid-cols-2 gap-3 @4xl/cc:grid-cols-4">
+      <div data-flow="rc-cc-tiles" className="grid grid-cols-2 gap-3 @4xl/cc:grid-cols-4">
         <Tile icon="note-2" label={t("tiles.open")} value={String(c.open)} sub={t("tiles.doctors", { n: c.doctors })} />
         <Tile icon="timer-1" label={t("tiles.over")} value={String(c.over48)} sub={c.over48 ? t("tiles.remindToday") : t("tiles.noneOver")} tone={c.over48 ? "destructive" : undefined} />
         <Tile icon="tick-circle" label={t("tiles.done")} value={String(c.done)} sub={t("tiles.doneText")} />

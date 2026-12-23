@@ -266,7 +266,7 @@ export function ReferralDialog({
         </Button>
       }
       primary={
-        <Button onClick={() => void sendIt()} disabled={busy || !allowed}>
+        <Button data-flow="rc-rf-send" onClick={() => void sendIt()} disabled={busy || !allowed}>
           {busy ? t("sending") : t("send")}
         </Button>
       }
@@ -276,7 +276,7 @@ export function ReferralDialog({
           {t("notYours")}
         </Strip>
       )}
-      <div className="flex flex-col gap-1.5">
+      <div data-flow="rc-rf-to" className="flex flex-col gap-1.5">
         <span id={`${id}-to`} className="text-xs font-medium text-foreground">
           {t("to")}
           <span aria-hidden className="text-destructive">
@@ -304,7 +304,7 @@ export function ReferralDialog({
                   setDoctor("")
                 }}
               >
-                <SelectTrigger {...fp} className="w-full">
+                <SelectTrigger {...fp} data-flow="rc-rf-clinic" className="w-full">
                   <SelectValue placeholder={t("choose")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -320,7 +320,7 @@ export function ReferralDialog({
           <Field label={t("doctor")}>
             {(fp) => (
               <Select value={doctor} onValueChange={setDoctor} disabled={!c}>
-                <SelectTrigger {...fp} className="w-full">
+                <SelectTrigger {...fp} data-flow="rc-rf-doctor" className="w-full">
                   <SelectValue placeholder={t("anyDoctor")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -352,7 +352,7 @@ export function ReferralDialog({
           )}
         </Field>
       )}
-      <div className="flex flex-col gap-1.5">
+      <div data-flow="rc-rf-soon" className="flex flex-col gap-1.5">
         <span id={`${id}-soon`} className="text-xs font-medium text-foreground">
           {t("howSoon")}
           <span aria-hidden className="text-destructive">
@@ -362,9 +362,9 @@ export function ReferralDialog({
         <Segmented value={soon} onValueChange={setSoon} aria-labelledby={`${id}-soon`} options={SOONS.map((s) => ({ value: s, label: t(`soon.${s}`) }))} />
       </div>
       <Field label={t("reason")}>
-        <Textarea rows={3} value={reason} onChange={(ev) => setReason(ev.target.value)} placeholder={t("reasonPlaceholder")} />
+        <Textarea data-flow="rc-rf-reason" rows={3} value={reason} onChange={(ev) => setReason(ev.target.value)} placeholder={t("reasonPlaceholder")} />
       </Field>
-      <label htmlFor={`${id}-attach`} className="flex cursor-pointer items-center gap-2 text-sm">
+      <label htmlFor={`${id}-attach`} data-flow="rc-rf-attach" className="flex cursor-pointer items-center gap-2 text-sm">
         <Checkbox id={`${id}-attach`} checked={attach} onCheckedChange={(v) => setAttach(v === true)} />
         {t(ecg ? "attach" : "attachNote")}
       </label>

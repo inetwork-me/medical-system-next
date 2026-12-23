@@ -133,7 +133,7 @@ export function AddNationalityDialog({
         </Button>
       }
       primary={
-        <Button onClick={save} disabled={busy}>
+        <Button data-flow="rc-an-save" onClick={save} disabled={busy}>
           {busy ? t("checking") : t("save")}
         </Button>
       }
@@ -158,7 +158,7 @@ export function AddNationalityDialog({
         <Field label={t("nationality")} required error={tried ? errors.nationality : undefined}>
           {(fp) => (
             <Select value={nationality} onValueChange={(v) => setNationality(v)}>
-              <SelectTrigger id={fp.id} aria-describedby={fp["aria-describedby"]} aria-invalid={fp["aria-invalid"]} className="w-full">
+              <SelectTrigger data-flow="rc-an-nationality" id={fp.id} aria-describedby={fp["aria-describedby"]} aria-invalid={fp["aria-invalid"]} className="w-full">
                 <SelectValue placeholder={t("nationalityPlaceholder")} />
               </SelectTrigger>
               <SelectContent>
@@ -180,7 +180,7 @@ export function AddNationalityDialog({
                 setNoMatch(false)
               }}
             >
-              <SelectTrigger id={fp.id} aria-describedby={fp["aria-describedby"]} aria-invalid={fp["aria-invalid"]} className="w-full">
+              <SelectTrigger data-flow="rc-an-idtype" id={fp.id} aria-describedby={fp["aria-describedby"]} aria-invalid={fp["aria-invalid"]} className="w-full">
                 <SelectValue placeholder={t("idTypePlaceholder")} />
               </SelectTrigger>
               <SelectContent>
@@ -198,6 +198,7 @@ export function AddNationalityDialog({
         {(fp) => (
           <Input
             {...fp}
+            data-flow="rc-an-number"
             value={idNumber}
             onChange={(e) => {
               setIdNumber(idType === "passport" ? e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 9) : e.target.value.replace(/\D/g, "").slice(0, 15))
@@ -209,7 +210,7 @@ export function AddNationalityDialog({
           />
         )}
       </Field>
-      <label className="flex cursor-pointer items-center gap-2 text-sm">
+      <label data-flow="rc-an-yakeen" className="flex cursor-pointer items-center gap-2 text-sm">
         <Checkbox checked={check && yakeenable} disabled={!yakeenable} onCheckedChange={(v) => setCheck(v === true)} />
         {yakeenable || !idType ? t("yakeen") : t("yakeenPassport")}
       </label>

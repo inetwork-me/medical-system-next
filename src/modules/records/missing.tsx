@@ -215,7 +215,7 @@ export function MissingPage() {
       </Button>
     ) : (
       canFix && (
-        <Button variant="outline" onClick={sendNow} disabled={!rows.length}>
+        <Button data-flow="rc-ms-send" variant="outline" onClick={sendNow} disabled={!rows.length}>
           <Icon name="send-2" size={18} />
           {t("send")}
         </Button>
@@ -360,6 +360,7 @@ function MissingList({
         </p>
       </header>
       <div
+        data-flow="rc-ms-strip"
         className={cn(
           "flex flex-col gap-3 rounded-lg p-3 @4xl/mis:flex-row @4xl/mis:items-center",
           fixedStrip ? "bg-success-soft text-success-soft-foreground" : "bg-info-soft text-info-soft-foreground"
@@ -561,7 +562,7 @@ function MissingTable({ rule, rows, ctx, month, onAdd }: { rule: MissingRule; ro
                   <StatusBadge tone="warning">{idRule ? t("missingId") : t("missing")}</StatusBadge>
                 </td>
                 <td className={cn(td, "text-end")}>
-                  <Button size="sm" variant={i === 0 ? "default" : "outline"} onClick={() => onAdd(r.patient)} aria-label={t(`addLabel.${idRule ? "id" : "nationality"}`, { name: b(p.name) })}>
+                  <Button data-flow="rc-ms-add" size="sm" variant={i === 0 ? "default" : "outline"} onClick={() => onAdd(r.patient)} aria-label={t(`addLabel.${idRule ? "id" : "nationality"}`, { name: b(p.name) })}>
                     {t(`addAction.${idRule ? "id" : "nationality"}`)}
                   </Button>
                 </td>
@@ -591,7 +592,7 @@ function MissingCards({ rule, rows, ctx, onAdd }: { rule: MissingRule; rows: Mis
               <span className="truncate text-sm text-foreground">{b(p.name)}</span>
               <span className="text-xs text-muted-foreground">{t("cardLine", { n: r.visits.length, clinic: b(CLINICS[r.clinic]), id: second })}</span>
             </div>
-            <Button size="sm" variant="outline" onClick={() => onAdd(r.patient)} aria-label={t(`addLabel.${rule === "id" ? "id" : "nationality"}`, { name: b(p.name) })}>
+            <Button data-flow="rc-ms-add" size="sm" variant="outline" onClick={() => onAdd(r.patient)} aria-label={t(`addLabel.${rule === "id" ? "id" : "nationality"}`, { name: b(p.name) })}>
               {t("add")}
             </Button>
           </li>

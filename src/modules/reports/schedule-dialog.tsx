@@ -7,20 +7,17 @@ import { useDates } from "@/i18n/dates"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
-import { Segmented } from "@/components/ds/segmented"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import type { Bi } from "@/lib/mock/bi"
 import { PEOPLE, REP_NOW, nextSend, type Frequency, type Recipient, type Schedule } from "./data"
 import { ltrRun, useB } from "./parts"
+import { AsFields, WhenFields } from "./schedule-fields"
 import { saveSchedule, useLibrary, useSchedules } from "./store"
 import { Strip } from "./strip"
 
-const FREQS = ["daily", "weekly", "monthly"] as const
-const TIMES = Array.from({ length: 15 }, (_, i) => `${String(6 + i).padStart(2, "0")}:00`)
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** The design's recipients for a new schedule (medical director, front office lead, dental clinic manager). */
@@ -32,7 +29,8 @@ const DEFAULT_RECIPIENTS: Recipient[] = ["ghamdi", "fahad", "harthi"].map((id) =
 /**
  * Overlay · Send it on a schedule (Schedule, Edit, Fix, New schedule). Every day / week / month, the day, the time
  * (Riyadh), recipients (remove in place; Add someone by name or email), PDF / Excel, skip the email when nothing
- * changed. Save schedule → schedule-saved ("Next send Sunday 29 Nov at 08:00").
+ * changed. Save schedule → schedule-saved ("Next send Sunday 29 Nov at 08:00"). The sample build only: the real session uses
+ * LiveScheduleDialog (REP-09).
  */
 export function ScheduleDialog({
   target,
@@ -69,8 +67,6 @@ export function ScheduleDialog({
   const [query, setQuery] = React.useState("")
   const [addError, setAddError] = React.useState("")
   const [tried, setTried] = React.useState(initial?.tried ?? false)
-  const id = React.useId()
-  const weekday = (i: number) => new Intl.DateTimeFormat(locale === "ar" ? "ar" : "en-GB", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 10, 22 + i, 12)))
 
   const q = query.trim().toLowerCase()
   const matches = q ? PEOPLE.filter((p) => !recipients.some((r) => r.email === p.email) && (p.name.en.toLowerCase().includes(q) || p.name.ar.includes(query.trim()) || p.email.includes(q))) : []
@@ -162,65 +158,7 @@ export function ScheduleDialog({
           )}
         </Field>
       )}
-      <div data-flow="rp-sc-freq" className="flex flex-col gap-1.5">
-        <span id={`${id}-s`} className="text-xs font-medium text-foreground">
-          {t("send")}
-          <span aria-hidden className="text-destructive">
-            *
-          </span>
-        </span>
-        <Segmented
-          value={frequency}
-          onValueChange={(v) => {
-            setFrequency(v)
-            setDay(v === "monthly" ? 1 : 0)
-          }}
-          aria-labelledby={`${id}-s`}
-          options={FREQS.map((f) => ({ value: f, label: t(`freq.${f}`) }))}
-        />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {frequency !== "daily" && (
-          <Field label={t("day")}>
-            {(fp) => (
-              <Select value={String(day)} onValueChange={(v) => setDay(Number(v))}>
-                <SelectTrigger {...fp} data-flow="rp-sc-day" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {frequency === "weekly"
-                    ? [0, 1, 2, 3, 4, 5, 6].map((d) => (
-                        <SelectItem key={d} value={String(d)}>
-                          {weekday(d)}
-                        </SelectItem>
-                      ))
-                    : Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
-                        <SelectItem key={d} value={String(d)}>
-                          {t("dayOfMonth", { n: d })}
-                        </SelectItem>
-                      ))}
-                </SelectContent>
-              </Select>
-            )}
-          </Field>
-        )}
-        <Field label={t("time")} className={frequency === "daily" ? "sm:col-span-2" : undefined}>
-          {(fp) => (
-            <Select value={time} onValueChange={setTime}>
-              <SelectTrigger {...fp} data-flow="rp-sc-time" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TIMES.map((x) => (
-                  <SelectItem key={x} value={x}>
-                    {t("timeValue", { time: x })}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        </Field>
-      </div>
+      <WhenFields frequency={frequency} day={day} time={time} onFrequency={setFrequency} onDay={setDay} onTime={setTime} />
       {recipients.length > 0 ? (
         <ul className="flex flex-col rounded-lg border px-3" aria-label={t("recipients")}>
           {recipients.map((r) => (
@@ -282,24 +220,7 @@ export function ScheduleDialog({
           </ul>
         )}
       </div>
-      <div data-flow="rp-sc-as" className="flex flex-col gap-1.5">
-        <span id={`${id}-as`} className="text-xs font-medium text-foreground">
-          {t("as")}
-        </span>
-        <Segmented
-          value={format}
-          onValueChange={setFormat}
-          aria-labelledby={`${id}-as`}
-          options={[
-            { value: "pdf", label: "PDF" },
-            { value: "xlsx", label: "Excel" },
-          ]}
-        />
-      </div>
-      <label htmlFor={`${id}-skip`} className="flex cursor-pointer items-center gap-2 text-sm">
-        <Checkbox id={`${id}-skip`} checked={skip} onCheckedChange={(v) => setSkip(v === true)} />
-        {t("skip")}
-      </label>
+      <AsFields format={format} skip={skip} onFormat={setFormat} onSkip={setSkip} />
     </ResponsiveDialog>
   )
 }

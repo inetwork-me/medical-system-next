@@ -154,7 +154,7 @@ export function ExportListDialog({ what: from, onOpenChange }: { what: What; onO
       <div className="flex flex-col gap-3">
         <label htmlFor={ids.only} className="flex cursor-pointer items-center gap-2 text-sm">
           <Checkbox id={ids.only} checked={onlyFilter} onCheckedChange={(v) => setOnlyFilter(v === true)} />
-          {t("onlyFilter", { filter: t(`filterName.${what}.${filter}`) })}
+          {t("onlyFilter", { filter: t(what === "claims" ? `filterName.claims.${filter as ApiClaimFilter}` : `filterName.invoices.${filter as ApiInvoiceFilter}`) })}
         </label>
         {what === "invoices" && (
           <label htmlFor={ids.vat} className="flex cursor-pointer items-center gap-2 text-sm">

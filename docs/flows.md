@@ -136,7 +136,7 @@ All copy goes in the module's own namespace, so modules never touch each other's
    - steps have targets;
    - the copy exists in **en and ar** (title, summary, role, done, and every step's title and text).
 2. Run the flow by hand in EN and AR at 1440 and 390. You must reach the completion card.
-   - Headless: `node scripts/flow-e2e.mjs <outdir> <width> <locale> <ids,…> scripts/flow-e2e.inputs.json` with the dev server running (`FLOW_BASE` for another port). It reads the guide card's test attributes (`data-flow-run` = `<id>:<step index>:<status>`, `data-flow-step`, `data-flow-target`, `data-flow-advance`), does what each step asks with a real mouse and keyboard, and prints PASS or where it stuck, with a screenshot per flow.
+   - Headless: `node scripts/flow-e2e.mjs <outdir> <width> <locale> <ids,…> scripts/flow-inputs/<module>.json` with the dev server running (`FLOW_BASE` for another port). It reads the guide card's test attributes (`data-flow-run` = `<id>:<step index>:<status>`, `data-flow-step`, `data-flow-target`, `data-flow-advance`), does what each step asks with a real mouse and keyboard, and prints PASS or where it stuck, with a screenshot per flow.
    - Inputs: `{ "<flowId>.<stepKey>": "text" | {"option": "text in option"} | {"skip": true} }`. Text steps type "Test note" by default; a picker that opens from a field gets typed into and Applied; a file drop zone gets a small PDF.
    - It can't long-press, so phone steps that start with a long press (Patients › bulk) fail there; check those by hand.
 3. Check "This step isn't available here": set a run on a step whose target isn't on the page (`{ setRun: { id, i, status: "active" } }`) and wait 6 s.

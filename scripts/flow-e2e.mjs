@@ -1,5 +1,5 @@
 // Drives guided flows end to end through CDP with real mouse and keyboard.
-// usage: node scripts/flow-e2e.mjs <outdir> <width> <locale> <flowId>[,<flowId>...] [scripts/flow-e2e.inputs.json]  (env FLOW_BASE, CHROME)
+// usage: node scripts/flow-e2e.mjs <outdir> <width> <locale> <flowId>[,<flowId>...] [scripts/flow-inputs/<module>.json]  (env FLOW_BASE, CHROME)
 // inputs.json: { "<flowId>.<stepKey>": "text to type" | {"option": "text in option"} | {"skip": true} }
 // For each flow: starts it from /dashboard, then per step reads the guide card (data-flow-run/-target/-advance),
 // does what the step asks, and waits for the guide to move on. Ends at the done card (pass) or reports where it stuck.

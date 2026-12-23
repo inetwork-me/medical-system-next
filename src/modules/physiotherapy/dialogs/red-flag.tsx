@@ -78,7 +78,7 @@ export function RedFlagDialog({ sessionId, onOpenChange }: { sessionId: string; 
         </Button>
       }
       primary={
-        <Button variant="destructive" onClick={save} disabled={!ok} data-flow="pt-rf-confirm">
+        <Button variant="destructive" onClick={save} disabled={!ok} data-flow="py-rf-confirm">
           {t("confirm")}
         </Button>
       }
@@ -86,7 +86,7 @@ export function RedFlagDialog({ sessionId, onOpenChange }: { sessionId: string; 
       <Field label={t("finding")}>
         {(f) => (
           <Select value={finding} onValueChange={(v) => setFinding(v as FindingKey)}>
-            <SelectTrigger {...f} data-flow="pt-rf-finding" className="w-full">
+            <SelectTrigger {...f} data-flow="py-rf-finding" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -110,15 +110,15 @@ export function RedFlagDialog({ sessionId, onOpenChange }: { sessionId: string; 
       </dl>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label={t("found")} required>
-          {(f) => <TimeInput {...f} data-flow="pt-rf-found" value={found} onChange={setFound} />}
+          {(f) => <TimeInput {...f} data-flow="py-rf-found" value={found} onChange={setFound} />}
         </Field>
         <Field label={t("time")} required>
-          {(f) => <TimeInput {...f} data-flow="pt-rf-time" value={time} onChange={setTime} />}
+          {(f) => <TimeInput {...f} data-flow="py-rf-time" value={time} onChange={setTime} />}
         </Field>
         <Field label={t("spokeTo")} required>
           {(f) => (
             <Select value={spokeTo} onValueChange={setSpokeTo}>
-              <SelectTrigger {...f} data-flow="pt-rf-spoke" className="w-full">
+              <SelectTrigger {...f} data-flow="py-rf-spoke" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -134,7 +134,7 @@ export function RedFlagDialog({ sessionId, onOpenChange }: { sessionId: string; 
         <Field label={t("how")}>
           {(f) => (
             <Select value={how} onValueChange={(v) => setHow(v as How)}>
-              <SelectTrigger {...f} data-flow="pt-rf-how" className="w-full">
+              <SelectTrigger {...f} data-flow="py-rf-how" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -148,11 +148,11 @@ export function RedFlagDialog({ sessionId, onOpenChange }: { sessionId: string; 
           )}
         </Field>
       </div>
-      <label data-flow="pt-rf-readback" className="flex cursor-pointer items-center gap-2.5 text-sm">
+      <label data-flow="py-rf-readback" className="flex cursor-pointer items-center gap-2.5 text-sm">
         <Checkbox checked={readBack} onCheckedChange={(v) => setReadBack(v === true)} />
         {t("readBack")}
       </label>
-      <Field label={t("instruction")}>{(f) => <Textarea {...f} data-flow="pt-rf-instruction" rows={3} value={instruction} onChange={(e) => setInstruction(e.target.value)} placeholder={t("instructionHint")} />}</Field>
+      <Field label={t("instruction")}>{(f) => <Textarea {...f} data-flow="py-rf-instruction" rows={3} value={instruction} onChange={(e) => setInstruction(e.target.value)} placeholder={t("instructionHint")} />}</Field>
     </ResponsiveDialog>
   )
 }

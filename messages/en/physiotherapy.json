@@ -1093,6 +1093,478 @@
           "text": "The program says how it was sent. The patient opens it at home and ticks each day they do it."
         }
       }
+    },
+    "newPlan": {
+      "title": "Create a plan of care from a referral",
+      "summary": "Turn a doctor's referral into a plan: the program, goals, sessions a week and the therapist, with the first sessions booked.",
+      "role": "Doctor · Therapist",
+      "done": "The plan is created at the Assessment step and the first two sessions are booked with the therapist. The patient sees the goals, and the plan shows on Today and Plans of care.",
+      "steps": {
+        "open": {
+          "title": "Start a new plan",
+          "text": "Press New plan at the top of Today."
+        },
+        "patient": {
+          "title": "The patient",
+          "text": "Khalid Al-Subaie is picked from the referral. Press the ✕ on his card to pick someone else, or press Next."
+        },
+        "area": {
+          "title": "Pick the area",
+          "text": "Under Area, pick where the problem is. The starter treatments and the ICD-10 diagnosis follow the area."
+        },
+        "week": {
+          "title": "Sessions a week",
+          "text": "Under Sessions, pick 2 or 3 a week. The plan runs for 4 weeks."
+        },
+        "diagnosis": {
+          "title": "The diagnosis",
+          "text": "Diagnosis (ICD-10) is filled from the area and you can't create the plan without it. Change it if the referral says something else, or press Next."
+        },
+        "goals": {
+          "title": "Goals",
+          "text": "Goals (shown to the patient) has a sample. Write the patient's own goals, then press Next."
+        },
+        "therapist": {
+          "title": "Pick the therapist",
+          "text": "Under Therapist, pick who sees the patient. Each one shows their next free slot. Then press Next."
+        },
+        "summary": {
+          "title": "Check the summary",
+          "text": "Plan summary says what the patient brings and, while Billing is on, the price, the insurer's share and what the patient pays. Press Next."
+        },
+        "create": {
+          "title": "Create the plan",
+          "text": "Press Create plan. The first two sessions are booked and the plan opens."
+        },
+        "plan": {
+          "title": "The new plan",
+          "text": "The plan starts at Assessed: the first session is the assessment. Press Next to finish."
+        }
+      }
+    },
+    "checkIn": {
+      "title": "Check in a patient",
+      "summary": "Check in a physio patient at reception with the app QR, the wristband or the MRN.",
+      "role": "Reception",
+      "done": "The patient is checked in: their row on Today shows Checked in with a ticket, and they're in the Waiting room for the therapist.",
+      "steps": {
+        "open": {
+          "title": "Open Check in",
+          "text": "On Today's sessions, press Check in."
+        },
+        "mrn": {
+          "title": "Scan or type the MRN",
+          "text": "Scan the app QR or the wristband, or type the MRN, for example MRN-23001 for Reem Al-Mutairi. Press Next."
+        },
+        "add": {
+          "title": "Check them in",
+          "text": "Press Check in next to the field. They're checked in the moment it's read."
+        },
+        "list": {
+          "title": "Scanned now",
+          "text": "The patient shows under Scanned now with the time. Scan the next one, or press Next."
+        },
+        "done": {
+          "title": "Finish",
+          "text": "Press the button at the bottom. It says how many you checked in."
+        }
+      }
+    },
+    "approval": {
+      "title": "Check in a patient whose approval ran out",
+      "summary": "When the insurer approved fewer sessions than today's, request approval and start the session from Check in.",
+      "role": "Reception · Therapist",
+      "done": "Approval for the extra sessions is requested from the insurer and the session is started. The plan shows the request, so nobody asks twice.",
+      "steps": {
+        "open": {
+          "title": "Open Check in",
+          "text": "On Today's sessions, press Check in."
+        },
+        "mrn": {
+          "title": "Scan or type the MRN",
+          "text": "Type MRN-21877 for Nawal Al-Shehri: she's on session 7 and Bupa approved 6. Press Next."
+        },
+        "add": {
+          "title": "Check her in",
+          "text": "Press Check in next to the field."
+        },
+        "warn": {
+          "title": "Check this patient before the session",
+          "text": "The check stops here: it shows what to bring and how many sessions the insurer approved. Press Next."
+        },
+        "approve": {
+          "title": "Request approval",
+          "text": "Press Request approval and start the session. The request goes to the insurer and the session opens."
+        },
+        "ids": {
+          "title": "Check the patient's ID",
+          "text": "Ask for two identifiers, name and MRN or date of birth, then tick the box."
+        },
+        "confirm": {
+          "title": "Start the session",
+          "text": "Press Start session at the bottom."
+        }
+      }
+    },
+    "writeNote": {
+      "title": "Write a note for a finished session",
+      "summary": "Finish the SOAP note for a session that ended without one, and sign it.",
+      "role": "Therapist",
+      "done": "The note is signed and the session moves to Done. It no longer counts in Notes to write on Today.",
+      "steps": {
+        "open": {
+          "title": "Open the note to write",
+          "text": "Sessions that ended without a note show Write note. Press it on the first one."
+        },
+        "subjective": {
+          "title": "What the patient says",
+          "text": "Under Subjective, type what the patient told you. Press Next."
+        },
+        "objective": {
+          "title": "What you found",
+          "text": "Under Objective, type what you measured or saw. Press Next, or skip it if nothing's new."
+        },
+        "treatment": {
+          "title": "What you did",
+          "text": "Under Treatment, type what you did in the session. Press Next, or skip it."
+        },
+        "plan": {
+          "title": "The plan",
+          "text": "Under Plan, type what comes next session. The note can't be signed without it."
+        },
+        "sign": {
+          "title": "Sign the note",
+          "text": "Press Sign note at the top."
+        },
+        "signed": {
+          "title": "Signed",
+          "text": "The note shows who signed it and when. It's locked now; any change is added on top."
+        }
+      }
+    },
+    "rebook": {
+      "title": "Rebook a missed session",
+      "summary": "Offer a patient who didn't come the next free slot.",
+      "role": "Reception",
+      "done": "The patient is booked on the next free slot and, while Messages is on, gets an SMS with the new time.",
+      "steps": {
+        "rebook": {
+          "title": "Rebook the missed session",
+          "text": "Mona Al-Qahtani missed her 10:20 session. Press Rebook on her row: she's booked on the next free slot."
+        }
+      }
+    },
+    "nextPatient": {
+      "title": "Call the next patient and start the session",
+      "summary": "From the Waiting room: call the next ticket, then start their session.",
+      "role": "Therapist",
+      "done": "The patient was called to the room and their session started. The board shows the therapist In session, and the patient left the Waiting room.",
+      "steps": {
+        "waiting": {
+          "title": "The Waiting room",
+          "text": "It lists who's checked in, by ticket, with how long they've waited. The first one is next. Press Next."
+        },
+        "call": {
+          "title": "Call the next patient",
+          "text": "Press Call next. The ticket and the room are called out."
+        },
+        "next": {
+          "title": "Start their session",
+          "text": "Press Next patient at the top. It opens the session of the first ticket."
+        },
+        "ids": {
+          "title": "Check the patient's ID",
+          "text": "Ask for two identifiers, name and MRN or date of birth, then tick the box."
+        },
+        "confirm": {
+          "title": "Start the session",
+          "text": "Press Start session at the bottom."
+        },
+        "board": {
+          "title": "Therapists today",
+          "text": "The board shows who's in session, free, on a break or on leave, with when each session ends. Press Next to finish."
+        }
+      }
+    },
+    "assessment": {
+      "title": "Do the first assessment",
+      "summary": "Start a new plan's first session, the assessment, and sign its note.",
+      "role": "Therapist",
+      "done": "The assessment is done and signed: the plan moves past Assessed to the sessions, and the measures you wrote are the start point for the progress report.",
+      "steps": {
+        "plan": {
+          "title": "A plan waiting for its assessment",
+          "text": "Khalid Al-Subaie's plan PT-0243 is at Assessed: the first session is the assessment. Press Next."
+        },
+        "start": {
+          "title": "Start the session",
+          "text": "Khalid is checked in. Press Start session at the top."
+        },
+        "ids": {
+          "title": "Check the patient's ID",
+          "text": "Ask for two identifiers, name and MRN or date of birth, then tick the box."
+        },
+        "confirm": {
+          "title": "Start it",
+          "text": "Press Start session at the bottom."
+        },
+        "write": {
+          "title": "Write the assessment",
+          "text": "Press Write note at the top."
+        },
+        "subjective": {
+          "title": "What the patient says",
+          "text": "Under Subjective, type the history: when it started, what makes it worse and their goal. Press Next."
+        },
+        "objective": {
+          "title": "What you found",
+          "text": "Under Objective, type the start measures, for example range of motion, strength and balance. Press Next."
+        },
+        "plan2": {
+          "title": "The plan",
+          "text": "Under Plan, type the plan for the next sessions. The note can't be signed without it."
+        },
+        "sign": {
+          "title": "Sign the note",
+          "text": "Press Sign note at the top."
+        },
+        "signed": {
+          "title": "Signed",
+          "text": "The assessment note shows who signed it and when. Press Next to finish."
+        }
+      }
+    },
+    "pausePlan": {
+      "title": "Pause and resume a plan",
+      "summary": "Pause a plan while the patient can't come, then resume it.",
+      "role": "Therapist",
+      "done": "The plan was paused and resumed. While it's paused, no session can start and the plan shows Paused everywhere.",
+      "steps": {
+        "pause": {
+          "title": "Pause the plan",
+          "text": "On Fahad Al-Dosari's plan PT-0236, press Pause plan at the top."
+        },
+        "paused": {
+          "title": "Paused",
+          "text": "The plan shows Paused, and Start session is off until you resume it. Press Next."
+        },
+        "resume": {
+          "title": "Resume the plan",
+          "text": "When the patient's back, press Resume plan in the same place."
+        }
+      }
+    },
+    "reportPdf": {
+      "title": "Download a progress report as PDF",
+      "summary": "Save the plan's progress report as an A4 PDF to print or attach.",
+      "role": "Therapist",
+      "done": "The report is saved as an A4 PDF with the facility's header, the measures and who signed it.",
+      "steps": {
+        "paper": {
+          "title": "The progress report",
+          "text": "Fahad Al-Otaibi's report PT-0242 shows the measures against the goals. Press Next."
+        },
+        "download": {
+          "title": "Download it",
+          "text": "Press Download PDF at the top. The file is named after the plan."
+        }
+      }
+    },
+    "foodPlan": {
+      "title": "Give a food plan and send it to the patient",
+      "summary": "Start a patient's food plan from a template, have the dietitian sign it, and send it to them.",
+      "role": "Dietitian · Therapist",
+      "done": "The food plan is in the plan with its meals and daily targets, signed by the dietitian and sent to the patient by their channel and the Nabdi app.",
+      "steps": {
+        "template": {
+          "title": "Pick a template",
+          "text": "Saad Al-Harbi's plan PT-0240 has no food plan yet. Under Start from a template, pick one that fits."
+        },
+        "apply": {
+          "title": "Use the template",
+          "text": "Press Use template. The meals and the daily targets are filled from it."
+        },
+        "meals": {
+          "title": "The daily meal plan",
+          "text": "Each meal shows its calories and protein. Press Next."
+        },
+        "sign": {
+          "title": "Sign it",
+          "text": "Only the dietitian signs a food plan. Press Sign."
+        },
+        "send": {
+          "title": "Send it to the patient",
+          "text": "Press Send to patient."
+        },
+        "channel": {
+          "title": "How it goes",
+          "text": "Pick SMS, WhatsApp, email or printed. The Nabdi app gets it too when they use it. Press Next."
+        },
+        "confirm": {
+          "title": "Send",
+          "text": "Press Send at the bottom."
+        },
+        "sent": {
+          "title": "Sent",
+          "text": "The meal plan card says how it was sent. Press Next to finish."
+        }
+      }
+    },
+    "addExercise": {
+      "title": "Add an exercise to the library",
+      "summary": "Add a new exercise with its dose, stage and who can do it, so therapists can prescribe it.",
+      "role": "Senior therapist",
+      "done": "The exercise is in the library with its own EX code. Therapists can prescribe it in home programs right away.",
+      "steps": {
+        "open": {
+          "title": "Add an exercise",
+          "text": "On the Exercises tab, press Add exercise."
+        },
+        "nameAr": {
+          "title": "Name in Arabic",
+          "text": "Type the name patients see in Arabic. There's a sample; press Next to keep it."
+        },
+        "nameEn": {
+          "title": "Name in English",
+          "text": "Type the English name, or press Next to keep the sample."
+        },
+        "area": {
+          "title": "Area",
+          "text": "Pick the area. The code moves to the next free code for that area."
+        },
+        "dose": {
+          "title": "The default dose",
+          "text": "Sets and Reps are the dose it's prescribed with. Change them if needed, then press Next."
+        },
+        "next": {
+          "title": "Go to step 2",
+          "text": "Press Next at the bottom."
+        },
+        "stage": {
+          "title": "Stage",
+          "text": "Under Stage, type when it can start, for example Week 2–6. It's required."
+        },
+        "save": {
+          "title": "Add it",
+          "text": "Press Add exercise at the bottom."
+        }
+      }
+    },
+    "exerciseOnOff": {
+      "title": "Turn an exercise on or off",
+      "summary": "Switch an exercise off so nobody prescribes it, or back on.",
+      "role": "Senior therapist",
+      "done": "The exercise's switch changed. Exercises that are off stay in the library but can't be prescribed.",
+      "steps": {
+        "search": {
+          "title": "Find the exercise",
+          "text": "Search by name or code, for example EX-505 for Sit to stand. Press Next."
+        },
+        "toggle": {
+          "title": "Switch it",
+          "text": "Press the switch on its row. It's on when it can be prescribed."
+        }
+      }
+    },
+    "addFoodPlan": {
+      "title": "Add a food plan template",
+      "summary": "Add a food plan template that the dietitian and therapists can give patients.",
+      "role": "Dietitian",
+      "done": "The template is in Food plans with the next FP code. Therapists can pick it under Start from a template on any plan.",
+      "steps": {
+        "open": {
+          "title": "Add a food plan",
+          "text": "On the Food plans tab, press Add food plan."
+        },
+        "nameAr": {
+          "title": "Name in Arabic",
+          "text": "Type the name patients see in Arabic, for example a soft diet after surgery."
+        },
+        "nameEn": {
+          "title": "Name in English",
+          "text": "Type the English name, for example Soft diet after surgery."
+        },
+        "goal": {
+          "title": "Goal",
+          "text": "Pick what the plan is for."
+        },
+        "kcal": {
+          "title": "Calories a day",
+          "text": "Type the calories a day, from 800 to 4,000 kcal. Press Next to keep 2000."
+        },
+        "protein": {
+          "title": "Protein a day",
+          "text": "Type the protein a day in grams, from 20 to 250. Press Next to keep 100."
+        },
+        "save": {
+          "title": "Add it",
+          "text": "Press Add food plan at the bottom."
+        }
+      }
+    },
+    "exportToday": {
+      "title": "Export today's sessions",
+      "summary": "Save today's sessions as an Excel file.",
+      "role": "Supervisor",
+      "done": "Today's sessions are saved as an Excel file: plan, patient, program, therapist, type and status.",
+      "steps": {
+        "export": {
+          "title": "Export",
+          "text": "On Today, press Export at the top."
+        }
+      }
+    },
+    "exportPlans": {
+      "title": "Export the plans of care",
+      "summary": "Save the active plans of care as an Excel file.",
+      "role": "Supervisor",
+      "done": "The active plans are saved as an Excel file with progress, sessions used and the next session.",
+      "steps": {
+        "export": {
+          "title": "Export",
+          "text": "On Plans of care, press Export at the top."
+        }
+      }
+    },
+    "exportReports": {
+      "title": "Export the department report",
+      "summary": "Save this month's physiotherapy figures as an Excel workbook.",
+      "role": "Supervisor",
+      "done": "The workbook is saved with a sheet each for the month's figures, sessions per day, top conditions and why sessions were missed.",
+      "steps": {
+        "month": {
+          "title": "This month",
+          "text": "Sessions done, attendance, notes signed the same day, missed sessions and plans reaching their goals. Press Next."
+        },
+        "export": {
+          "title": "Export",
+          "text": "Press Export at the top."
+        }
+      }
+    },
+    "exportExercises": {
+      "title": "Export the exercise library",
+      "summary": "Save the exercise library as an Excel file.",
+      "role": "Senior therapist",
+      "done": "The exercise library is saved as an Excel file with each exercise's code, area, equipment, dose, level and whether it's on.",
+      "steps": {
+        "export": {
+          "title": "Export",
+          "text": "On Exercises, press Export at the top."
+        }
+      }
+    },
+    "exportFoodPlans": {
+      "title": "Export the food plan templates",
+      "summary": "Save the food plan templates as an Excel file.",
+      "role": "Dietitian",
+      "done": "The food plan templates are saved as an Excel file with their goal, calories, protein and how many patients use each.",
+      "steps": {
+        "export": {
+          "title": "Export",
+          "text": "On Food plans, press Export at the top."
+        }
+      }
     }
   }
 }

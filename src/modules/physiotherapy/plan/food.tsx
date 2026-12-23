@@ -68,7 +68,7 @@ export function PlanFood() {
   const actions = (
     <>
       {ptCan("prescribe") && (
-        <Button variant="outline" onClick={() => setEditing((v) => !v)} aria-pressed={editing}>
+        <Button variant="outline" onClick={() => setEditing((v) => !v)} aria-pressed={editing} data-flow="py-fd-edit">
           <Icon name={editing ? "tick-circle" : "edit-2"} size={24} />
           {t(editing ? "done" : "edit")}
         </Button>
@@ -117,7 +117,7 @@ function TemplatePicker({ food, onDone }: { food?: FoodPlan; onDone: () => void 
       <Field label={t("fromTemplate")} className="flex-1">
         {(f) => (
           <Select value={code} onValueChange={setCode}>
-            <SelectTrigger {...f} className="w-full">
+            <SelectTrigger {...f} data-flow="py-fd-template" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -130,7 +130,7 @@ function TemplatePicker({ food, onDone }: { food?: FoodPlan; onDone: () => void 
           </Select>
         )}
       </Field>
-      <Button onClick={apply} disabled={!code}>
+      <Button onClick={apply} disabled={!code} data-flow="py-fd-apply">
         {t("apply")}
       </Button>
     </section>
@@ -157,17 +157,18 @@ function MealsCard({ food }: { food: FoodPlan }) {
   }
   return (
     <PtCard
+      flow="py-fd-meals"
       title={t("meals")}
       text={<bdi>{`${t("mealsText", { kcal: fmt(food.kcal), protein: food.proteinG, name: staffName(food.dietitianId) })}${food.sent ? ` · ${words.sentBy(food.sent)}` : ""}`}</bdi>}
       action={
         <div className="flex flex-wrap justify-end gap-2">
           {canSign && (
-            <Button variant="outline" size="sm" onClick={sign}>
+            <Button variant="outline" size="sm" onClick={sign} data-flow="py-fd-sign">
               <Icon name="tick-circle" size={20} />
               {t("sign")}
             </Button>
           )}
-          <Button variant="outline" size="sm" onClick={() => setSending(true)}>
+          <Button variant="outline" size="sm" onClick={() => setSending(true)} data-flow="py-fd-send">
             <Icon name="send-2" size={20} />
             {t("send")}
           </Button>
@@ -195,7 +196,7 @@ function MealsCard({ food }: { food: FoodPlan }) {
       ) : (
         <Notice tone="info">{ptCan("foodSign") ? t("unsigned") : t("unsignedNoDietitian")}</Notice>
       )}
-      {sending && <SendToPatientDialog title={tt("food.title")} description={<bdi>{`${b(p.patient.name)} · ${t("kcal", { n: fmt(food.kcal) })}`}</bdi>} reach={reach} no={p.id} where="physiotherapy" onSent={sent} onOpenChange={setSending} />}
+      {sending && <SendToPatientDialog title={tt("food.title")} description={<bdi>{`${b(p.patient.name)} · ${t("kcal", { n: fmt(food.kcal) })}`}</bdi>} reach={reach} no={p.id} where="physiotherapy" onSent={sent} onOpenChange={setSending} flow="py-fd-sendto" />}
     </PtCard>
   )
 }

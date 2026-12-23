@@ -113,7 +113,7 @@ export function CheckInDialog({ onOpenChange, onStart }: { onOpenChange: (open: 
         </Button>
       }
       primary={
-        <Button onClick={finish} disabled={!done}>
+        <Button onClick={finish} disabled={!done} data-flow="py-ci-done">
           {t("done", { n: done })}
         </Button>
       }
@@ -133,11 +133,12 @@ export function CheckInDialog({ onOpenChange, onStart }: { onOpenChange: (open: 
               onChange={(e) => setMrn(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && add()}
               placeholder="MRN-…"
+              data-flow="py-ci-mrn"
               dir="ltr"
               className="flex-1 tabular-nums rtl:text-right"
               disabled={!can}
             />
-            <Button variant="outline" onClick={add} disabled={!can || !mrn.trim()}>
+            <Button variant="outline" onClick={add} disabled={!can || !mrn.trim()} data-flow="py-ci-add">
               {t("add")}
             </Button>
           </div>
@@ -145,7 +146,7 @@ export function CheckInDialog({ onOpenChange, onStart }: { onOpenChange: (open: 
       </Field>
 
       {heldSession && heldPlan && (
-        <section className="flex flex-col gap-3 rounded-lg border border-warning/40 bg-warning-soft p-3 text-warning-soft-foreground" aria-live="polite">
+        <section data-flow="py-ci-warn" className="flex flex-col gap-3 rounded-lg border border-warning/40 bg-warning-soft p-3 text-warning-soft-foreground" aria-live="polite">
           <div className="flex items-start gap-2.5">
             <Icon name="warning-2" size={20} className="mt-px shrink-0" />
             <div className="flex min-w-0 flex-col gap-0.5">
@@ -168,16 +169,18 @@ export function CheckInDialog({ onOpenChange, onStart }: { onOpenChange: (open: 
             </KvRow>
           </dl>
           <ButtonGroup stack="sm">
-            <Button variant="outline" onClick={missed}>
+            <Button variant="outline" onClick={missed} data-flow="py-ci-missed">
               {t("markMissed")}
             </Button>
-            <Button onClick={approveStart}>{t("approveStart")}</Button>
+            <Button onClick={approveStart} data-flow="py-ci-approve">
+              {t("approveStart")}
+            </Button>
           </ButtonGroup>
         </section>
       )}
 
       {list.length > 0 && (
-        <section className="flex flex-col gap-2">
+        <section data-flow="py-ci-list" className="flex flex-col gap-2">
           <h3 className="text-xs font-medium text-foreground">{t("scannedNow", { n: list.length })}</h3>
           <ul className="flex flex-col overflow-hidden rounded-lg border">
             {list.map((x) => {

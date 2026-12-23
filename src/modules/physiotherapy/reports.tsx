@@ -75,7 +75,7 @@ export function PhysioReports() {
     <PhysioFrame
       actions={
         ptCan("export") && (
-          <Button variant="outline" onClick={exportBook}>
+          <Button variant="outline" onClick={exportBook} data-flow="py-rp-export">
             <Icon name="export" size={24} />
             {t("export")}
           </Button>
@@ -84,7 +84,7 @@ export function PhysioReports() {
     >
       <PageTitle title={tt("reports")} crumbs={[{ label: tn("physiotherapy"), href: PHYSIO_HREF }]} />
       <div className="@container/pr flex min-w-0 flex-col gap-4 md:gap-6">
-        <PtCard title={t("month")} text={<bdi>{t("monthText", { range: ltrRun(range), prev })}</bdi>}>
+        <PtCard flow="py-rp-month" title={t("month")} text={<bdi>{t("monthText", { range: ltrRun(range), prev })}</bdi>}>
           <dl className="grid grid-cols-2 gap-3 @4xl/pr:grid-cols-5">
             {tiles.map((x, i) => (
               <div key={x.label} className={cn("flex flex-col gap-1 rounded-lg bg-muted p-3", i === 4 && "col-span-2 @4xl/pr:col-span-1")}>

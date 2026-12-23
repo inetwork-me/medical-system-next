@@ -68,7 +68,7 @@ export function Therapists() {
             {t("print")}
           </Button>
           {ptCan("session") && (
-            <Button onClick={() => queue[0] && setStarting(queue[0].id)} disabled={!queue.length}>
+            <Button onClick={() => queue[0] && setStarting(queue[0].id)} disabled={!queue.length} data-flow="py-th-next">
               <Icon name="activity" size={24} />
               {t("next")}
             </Button>
@@ -123,11 +123,12 @@ function WaitingRoom({ queue, onStart, onCall }: { queue: Session[]; onStart: (i
   const plans = usePlans()
   return (
     <PtCard
+      flow="py-th-waiting"
       title={t("waiting")}
       text={t("waitingText", { n: queue.length })}
       action={
         queue.length > 0 && (
-          <Button variant="outline" size="sm" onClick={onCall}>
+          <Button variant="outline" size="sm" onClick={onCall} data-flow="py-th-call">
             <Icon name="call-calling" size={20} />
             {t("callNext")}
           </Button>
@@ -212,10 +213,11 @@ function Board() {
   const td = "px-2 py-2.5 align-middle first:ps-4 last:pe-4"
   return (
     <PtCard
+      flow="py-th-board"
       title={t("today")}
       text={t("todayText", { n: rows.length, busy: inSession, leave })}
       action={
-        <Button variant="outline" size="sm" onClick={() => toast.message(t("schedule"), { description: t("scheduleText") })}>
+        <Button variant="outline" size="sm" data-flow="py-th-schedule" onClick={() => toast.message(t("schedule"), { description: t("scheduleText") })}>
           <Icon name="calendar-edit" size={20} />
           {t("schedule")}
         </Button>

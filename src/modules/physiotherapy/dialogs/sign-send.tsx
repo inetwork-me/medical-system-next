@@ -84,7 +84,7 @@ function SignSendForm({ p, r, onOpenChange }: { p: PlanOfCare; r: ProgressReport
         </Button>
       }
       primary={
-        <Button onClick={sign} disabled={!ptCan("sign") || !patient.valid} data-flow="pt-sign-confirm">
+        <Button onClick={sign} disabled={!ptCan("sign") || !patient.valid} data-flow="py-sign-confirm">
           {t("confirm")}
         </Button>
       }
@@ -94,7 +94,7 @@ function SignSendForm({ p, r, onOpenChange }: { p: PlanOfCare; r: ProgressReport
           <bdi>{insurer && p.approvedSessions !== undefined ? t("warn", { n: below, payer: insurer, from: p.sessionsUsed + 1, to: p.sessionsPlanned }) : t("warnShort", { n: below })}</bdi>
         </Notice>
       )}
-      <ul data-flow="pt-sign-trends" className="flex flex-col overflow-hidden rounded-lg border">
+      <ul data-flow="py-sign-trends" className="flex flex-col overflow-hidden rounded-lg border">
         {GROUPS.filter((g) => measures.some((m) => m.group === g)).map((g) => (
           <li key={g} className="flex items-center gap-3 border-b px-3 py-2.5 text-sm last:border-b-0">
             <span className="min-w-0 flex-1">{tg(g)}</span>
@@ -108,8 +108,8 @@ function SignSendForm({ p, r, onOpenChange }: { p: PlanOfCare; r: ProgressReport
           </li>
         )}
       </ul>
-      <SendToPatient state={patient} flow="pt-sign-patient" />
-      <Field label={t("note")}>{(f) => <Textarea {...f} data-flow="pt-sign-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={r.request ? t("noteHint", { n: r.request.extraSessions, w: r.request.perWeek }) : undefined} />}</Field>
+      <SendToPatient state={patient} flow="py-sign-patient" />
+      <Field label={t("note")}>{(f) => <Textarea {...f} data-flow="py-sign-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={r.request ? t("noteHint", { n: r.request.extraSessions, w: r.request.perWeek }) : undefined} />}</Field>
     </ResponsiveDialog>
   )
 }

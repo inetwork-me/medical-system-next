@@ -59,17 +59,17 @@ export function AddFoodPlanDialog({ onOpenChange }: { onOpenChange: (open: boole
         </Button>
       }
       primary={
-        <Button onClick={save} disabled={!ptCan("library")}>
+        <Button onClick={save} disabled={!ptCan("library")} data-flow="py-af-save">
           {t("save")}
         </Button>
       }
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label={t("nameAr")} required error={tried && errs.nameAr ? t("need") : undefined}>
-          {(p) => <Input {...p} dir="rtl" value={f.nameAr} onChange={(e) => set("nameAr", e.target.value)} placeholder="أكل لين بعد العملية" />}
+          {(p) => <Input {...p} data-flow="py-af-nameAr" dir="rtl" value={f.nameAr} onChange={(e) => set("nameAr", e.target.value)} placeholder="أكل لين بعد العملية" />}
         </Field>
         <Field label={t("nameEn")} required error={tried && errs.nameEn ? t("need") : undefined}>
-          {(p) => <Input {...p} dir="ltr" value={f.nameEn} onChange={(e) => set("nameEn", e.target.value)} placeholder="Soft diet after surgery" className="rtl:text-right" />}
+          {(p) => <Input {...p} data-flow="py-af-nameEn" dir="ltr" value={f.nameEn} onChange={(e) => set("nameEn", e.target.value)} placeholder="Soft diet after surgery" className="rtl:text-right" />}
         </Field>
         <Field label={t("code")} helper={t("codeHint")}>
           {(p) => <Input {...p} dir="ltr" value={code} readOnly className="tabular-nums rtl:text-right" />}
@@ -77,7 +77,7 @@ export function AddFoodPlanDialog({ onOpenChange }: { onOpenChange: (open: boole
         <Field label={t("goal")}>
           {(p) => (
             <Select value={f.goal} onValueChange={(v) => set("goal", v as FoodGoal)}>
-              <SelectTrigger {...p} className="w-full">
+              <SelectTrigger {...p} data-flow="py-af-goal" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -91,10 +91,10 @@ export function AddFoodPlanDialog({ onOpenChange }: { onOpenChange: (open: boole
           )}
         </Field>
         <Field label={t("kcal")} required error={tried && errs.kcal ? t("kcalRange") : undefined}>
-          {(p) => <Input {...p} inputMode="numeric" dir="ltr" value={f.kcal} onChange={(e) => set("kcal", e.target.value.replace(/\D/g, ""))} className="tabular-nums rtl:text-right" />}
+          {(p) => <Input {...p} inputMode="numeric" dir="ltr" value={f.kcal} data-flow="py-af-kcal" onChange={(e) => set("kcal", e.target.value.replace(/\D/g, ""))} className="tabular-nums rtl:text-right" />}
         </Field>
         <Field label={t("protein")} required error={tried && errs.protein ? t("proteinRange") : undefined}>
-          {(p) => <Input {...p} inputMode="numeric" dir="ltr" value={f.protein} onChange={(e) => set("protein", e.target.value.replace(/\D/g, ""))} className="tabular-nums rtl:text-right" />}
+          {(p) => <Input {...p} inputMode="numeric" dir="ltr" value={f.protein} data-flow="py-af-protein" onChange={(e) => set("protein", e.target.value.replace(/\D/g, ""))} className="tabular-nums rtl:text-right" />}
         </Field>
       </div>
       <label className="flex cursor-pointer items-center gap-3 rounded-lg border p-3">

@@ -63,7 +63,7 @@ export function FoodPlans() {
     <PhysioFrame
       actions={
         ptCan("export") && (
-          <Button variant="outline" onClick={exportList}>
+          <Button variant="outline" onClick={exportList} data-flow="py-fp-export">
             <Icon name="export" size={24} />
             {t("export")}
           </Button>
@@ -80,7 +80,7 @@ export function FoodPlans() {
             <p className="text-xs text-muted-foreground">{t("text", { n: list.length, patients, name: staffName(DIETITIAN.key) })}</p>
           </div>
           {ptCan("library") && (
-            <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
+            <Button variant="outline" size="sm" onClick={() => setAdding(true)} data-flow="py-fp-add">
               <Icon name="add" size={20} />
               {t("add")}
             </Button>

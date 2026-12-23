@@ -70,7 +70,7 @@ export function Exercises() {
     <PhysioFrame
       actions={
         ptCan("export") && (
-          <Button variant="outline" onClick={exportList}>
+          <Button variant="outline" onClick={exportList} data-flow="py-ex-export">
             <Icon name="export" size={24} />
             {t("export")}
           </Button>
@@ -87,14 +87,14 @@ export function Exercises() {
             <p className="text-xs text-muted-foreground">{t("text", { n: all, areas: AREA_COUNT })}</p>
           </div>
           {ptCan("library") && (
-            <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
+            <Button variant="outline" size="sm" onClick={() => setAdding(true)} data-flow="py-ex-add">
               <Icon name="add" size={20} />
               {t("add")}
             </Button>
           )}
         </header>
         <div className="flex flex-col gap-2 @4xl/ex:flex-row @4xl/ex:items-center">
-          <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="@4xl/ex:w-75" />
+          <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} aria-label={t("search")} startIcon={<Icon name="search-normal-1" size={16} />} className="@4xl/ex:w-75" data-flow="py-ex-search" />
           <div className="-mx-1 overflow-x-auto px-1 @4xl/ex:ms-auto">
             <Segmented size="sm" value={filter} onValueChange={setFilter} aria-label={t("filter")} className="w-max *:h-6" options={FILTERS.map((f) => ({ value: f, label: f === "all" ? t("all") : f === "other" ? t("other") : ta(f) }))} />
           </div>
@@ -142,7 +142,7 @@ export function Exercises() {
                       </td>
                       <td className="px-2 py-2.5">{t(`level.${e.level}`)}</td>
                       <td className="px-2 py-2.5 pe-4">
-                        <Switch checked={e.active} onCheckedChange={(v) => toggle(e, v)} disabled={!ptCan("library")} aria-label={t("activeFor", { name: name(e) })} />
+                        <Switch checked={e.active} onCheckedChange={(v) => toggle(e, v)} disabled={!ptCan("library")} aria-label={t("activeFor", { name: name(e) })} data-flow="py-ex-active" />
                       </td>
                     </tr>
                   ))}
@@ -160,7 +160,7 @@ export function Exercises() {
                       </bdi>
                     </span>
                   </div>
-                  <Switch checked={e.active} onCheckedChange={(v) => toggle(e, v)} disabled={!ptCan("library")} aria-label={t("activeFor", { name: name(e) })} />
+                  <Switch checked={e.active} onCheckedChange={(v) => toggle(e, v)} disabled={!ptCan("library")} aria-label={t("activeFor", { name: name(e) })} data-flow="py-ex-active" />
                 </li>
               ))}
             </ul>

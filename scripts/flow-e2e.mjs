@@ -99,6 +99,17 @@ for (const id of ids.split(",")) {
     if (status === "done") { ok = true; break }
     if (status === "missing") { why = `step ${i} (${c.step}) not available`; break }
     await skipTour()
+    // {"clickFirst": ["Button text regex" | "[css selector]", …]} on a step: press those first (a toast action, then its dialog), one shot each.
+    const pre = INPUTS[`${id}.${c.step}`]
+    if (pre && pre.clickFirst && !pre._done) {
+      pre._done = true
+      for (const [n, what] of pre.clickFirst.entries()) {
+        const q = await ev(`const W=${JSON.stringify(what)}; const e = W.startsWith("[") ? document.querySelector(W) : [...document.querySelectorAll("button,a")].find(b=>new RegExp("^("+W+")$").test(b.innerText.trim())&&!b.closest("[data-flow-card]")); if(!e) return null; const r=e.getBoundingClientRect(); return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)}`)
+        if (!q) { why = `step ${i} (${c.step}) clickFirst not found: ${what}`; break }
+        await click(q.x, q.y); await sleep(1500); await shot(`${id}-${locale}-${W}-pre${n}`)
+      }
+      if (why) break
+    }
     // wait for the target to show
     let p = null
     for (let k = 0; k < 40 && c.target; k++) { p = await point(c.target); if (p && !p.err) break; await sleep(300) }

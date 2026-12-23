@@ -6,6 +6,7 @@ import * as React from "react"
 import { EmptyState } from "@/components/ds/states"
 import { usePageTitle } from "@/components/shell/page-title"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
+import { PharmacyExportHost } from "./export"
 import { PHARMACY_HREF } from "./href"
 
 export type PharmacyTab = "counter" | "products" | "batches" | "pnl" | "suppliers"
@@ -34,6 +35,7 @@ export function PharmacyFrame({
     <PageContainer>
       <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="pharmacy" counts={counts} />} actions={actions} />
       {children}
+      <PharmacyExportHost />
     </PageContainer>
   )
 }

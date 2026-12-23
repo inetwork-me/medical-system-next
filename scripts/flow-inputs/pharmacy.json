@@ -1,0 +1,10 @@
+{
+ "pharmacy.addProduct.name": "Zinc 50 mg · 30 tabs",
+ "pharmacy.addProduct.reorder": "10",
+ "pharmacy.addProduct.batchNo": "Z-5001",
+ "pharmacy.addProduct.expiry": "28/02/2028",
+ "pharmacy.addProduct.qty": "40",
+ "pharmacy.addProduct.cost": "12",
+ "pharmacy.addProduct.price": "19",
+ "pharmacy.addProduct.toBatches": { "clickFirst": ["Export batch|صدّر التشغيلة", "[data-flow=\"ph-x-confirm\"]"] }
+}

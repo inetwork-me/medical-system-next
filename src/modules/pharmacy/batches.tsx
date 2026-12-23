@@ -7,7 +7,6 @@ import { useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { can } from "@/lib/permissions"
 import { isTabEnabled } from "@/lib/modules"
-import { saveBlob, xlsxBlob } from "@/lib/export/files"
 import { Link } from "@/i18n/navigation"
 import { ButtonGroup } from "@/components/ds/button-group"
 import { Icon } from "@/components/ds/icon"
@@ -16,6 +15,7 @@ import { StatCard } from "@/components/ds/stat-card"
 import { EmptyState } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
+import { PharmacyExportDialog, type ExportRequest } from "./export"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { BRANCHES, type BranchId } from "@/modules/stock/data"
@@ -47,8 +47,7 @@ export function PharmacyBatches() {
 function BatchesScreen() {
   const t = useTranslations("pharmacy")
   const tb = useTranslations("pharmacy.batches")
-  const tt = useTranslations("pharmacy.toast")
-  const { money, pct, b, supplier, pack, ar, branch: branchName } = usePharmacyText()
+  const { money, pct, b, supplier, pack, branch: branchName } = usePharmacyText()
   const fig = usePharmacyFigures()
   const p30 = usePnl30()
   const batches = usePharmacyBatches()
@@ -82,19 +81,19 @@ function BatchesScreen() {
   const expired = batches.filter((x) => !x.closed && x.qty > 0 && isExpired(x, PHARMACY_TODAY)).sort(sellOrderCompare)
   const writeOffAll = () => ask(expired, "expired")
   const returnAll = () => ask(expired, "returned")
-  const exportRows = () => {
-    const head = [tb("col.product"), tb("col.batch"), tb("col.supplier"), tb("col.expires"), tb("col.left"), tb("col.cost"), tb("col.pnl")]
-    const body = list.map((x) => [name(x.productId), x.batchNo, supplier(x.supplierId), pack(x.expiry), String(x.qty), x.unitCost.toFixed(2), batchPnl(x.key, lines, writeOffs).profit.toFixed(2)])
-    const file = `pharmacy-batches-${PHARMACY_TODAY}.xlsx`
-    saveBlob(xlsxBlob(head, body, { sheet: tb("title"), rtl: ar }), file)
-    toast.success(tt("exported", { file }), { description: tt("exportedText") })
-  }
+  // Export: the list as filtered, everything, or one batch (its row icon).
+  const [exp, setExp] = React.useState<ExportRequest | null>(null)
+  const exportRows = () => setExp({ kind: "batches", shown: list.map((x) => x.key) })
+  const exportOne = (x: PBatch) => setExp({ kind: "batches", one: x.key, shown: list.map((y) => y.key) })
   return (
     <PharmacyFrame
       tab="batches"
       actions={
         <>
-          <Button variant="outline" className="max-xl:hidden" onClick={exportRows}>
+          <Button data-flow="ph-export" variant="outline" size="icon" className="hidden md:inline-flex xl:hidden" aria-label={t("actions.export")} onClick={exportRows}>
+            <Icon name="export" size={16} />
+          </Button>
+          <Button data-flow="ph-export" variant="outline" className="md:max-xl:hidden" onClick={exportRows}>
             <Icon name="export" size={16} />
             {t("actions.export")}
           </Button>
@@ -171,9 +170,9 @@ function BatchesScreen() {
         ) : (
           <>
             <Table
-              head={[tb("col.n"), tb("col.product"), tb("col.batch"), tb("col.supplier"), tb("col.expires"), tb("col.left"), tb("col.cost"), tb("col.pnl"), tb("col.action")]}
+              head={[tb("col.n"), tb("col.product"), tb("col.batch"), tb("col.supplier"), tb("col.expires"), tb("col.left"), tb("col.cost"), tb("col.pnl"), tb("col.action"), <span key="x" className="sr-only">{t("actions.export")}</span>]}
               from="md"
-              cols={["w-[4%] xl", "w-[15%]", "w-[15%] xl", "w-[14%] xl", "w-[11%]", "w-[5%] num", "w-[6%] num xl", "w-[9%] num xl", "w-[15%]"]}
+              cols={["w-[4%] xl", "w-[15%]", "w-[15%] xl", "w-[14%] xl", "w-[11%]", "w-[5%] num", "w-[6%] num xl", "w-[9%] num xl", "w-[15%]", "w-[6%]"]}
             >
               {list.map((x, i) => (
                 <tr key={x.key} data-flow={x.key === fresh ? "ph-new-batch" : undefined} className={cn(x.key === fresh && "bg-accent/50")}>
@@ -207,6 +206,9 @@ function BatchesScreen() {
                     <SoFar p={batchPnl(x.key, lines, writeOffs)} />
                   </td>
                   <td className={TD}>{canAct ? <RowAction x={x} all={batches} onClose={ask} /> : null}</td>
+                  <td className={TD}>
+                    <ExportIcon x={x} onClick={() => exportOne(x)} />
+                  </td>
                 </tr>
               ))}
             </Table>
@@ -221,7 +223,10 @@ function BatchesScreen() {
                       {x.closed ? pack(x.expiry) : `${pack(x.expiry)} · ${daysUntil(x.expiry, PHARMACY_TODAY) < 0 ? t("expiry.expired") : t("expiry.inDays", { n: daysUntil(x.expiry, PHARMACY_TODAY) })}`}
                     </StatusBadge>
                   </div>
-                  {canAct && <RowAction x={x} all={batches} onClose={ask} />}
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    {canAct && <RowAction x={x} all={batches} onClose={ask} />}
+                    <ExportIcon x={x} onClick={() => exportOne(x)} />
+                  </div>
                 </li>
               ))}
             </ul>
@@ -282,8 +287,19 @@ function BatchesScreen() {
         </Card>
       </div>
       {dlg && <ReceiveBatchDialog onOpenChange={(o) => !o && setDlg(false)} />}
+      {exp && <PharmacyExportDialog {...exp} onOpenChange={(o) => !o && setExp(null)} />}
       {confirm && <CloseBatchesDialog batches={confirm.batches} kind={confirm.kind} onOpenChange={(o) => !o && setConfirm(null)} />}
     </PharmacyFrame>
+  )
+}
+
+/** A batch row's own export (any batch, closed ones too). */
+function ExportIcon({ x, onClick }: { x: PBatch; onClick: () => void }) {
+  const t = useTranslations("pharmacy.export")
+  return (
+    <Button data-flow="ph-b-export" variant="outline" size="icon-sm" className="shrink-0" aria-label={t("batchIcon", { batch: x.batchNo })} onClick={onClick}>
+      <Icon name="export" size={16} />
+    </Button>
   )
 }
 

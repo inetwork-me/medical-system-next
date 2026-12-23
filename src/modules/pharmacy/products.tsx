@@ -5,13 +5,12 @@ import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import { can } from "@/lib/permissions"
-import { saveBlob, xlsxBlob } from "@/lib/export/files"
 import { Link, useRouter } from "@/i18n/navigation"
 import { Icon } from "@/components/ds/icon"
 import { Segmented } from "@/components/ds/segmented"
 import { StatCard } from "@/components/ds/stat-card"
 import { EmptyState } from "@/components/ds/states"
-import { toast } from "@/components/ds/toast"
+import { PharmacyExportDialog, type ExportRequest } from "./export"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -84,8 +83,7 @@ type Rx = "all" | "rx" | "otc"
 export function PharmacyProducts() {
   const t = useTranslations("pharmacy")
   const tp = useTranslations("pharmacy.products")
-  const tt = useTranslations("pharmacy.toast")
-  const { b, money, pct, n2, supplier, packMonth, ar } = usePharmacyText()
+  const { b, money, pct, n2, supplier, packMonth } = usePharmacyText()
   const router = useRouter()
   const rows = useProductRows()
   const fig = usePharmacyFigures()
@@ -114,19 +112,17 @@ export function PharmacyProducts() {
     const c = p.sub ? b(p.sub) : t(`category.${p.category}`)
     return tp("sub", { cat: c, rx: p.coldChain ? tp("fridge") : p.rxOnly ? tp("rxWord") : tp("otcWord") })
   }
-  const exportRows = () => {
-    const head = [tp("col.product"), tp("col.supplier"), tp("col.batches"), tp("col.stock"), tp("col.avgCost"), tp("col.price"), tp("col.avgSold"), tp("col.pnl"), tp("col.next")]
-    const body = shown.map((r) => [b(r.p.name), supplier(r.supplierId), String(r.open.length), String(r.stock), r.avgCost ? r.avgCost.toFixed(2) : "", r.p.prices.counter.toFixed(2), r.pnl30.avgSold ? r.pnl30.avgSold.toFixed(2) : "", r.pnl30.profit.toFixed(2), r.next?.batchNo ?? ""])
-    const file = `pharmacy-products-${PHARMACY_TODAY}.xlsx`
-    saveBlob(xlsxBlob(head, body, { sheet: tp("title"), rtl: ar }), file)
-    toast.success(tt("exported", { file }), { description: tt("exportedText") })
-  }
+  const [exp, setExp] = React.useState<ExportRequest | null>(null)
+  const exportRows = () => setExp({ kind: "products", shown: shown.map((r) => r.p.id) })
   return (
     <PharmacyFrame
       tab="products"
       actions={
         <>
-          <Button variant="outline" className="max-xl:hidden" onClick={exportRows}>
+          <Button data-flow="ph-export" variant="outline" size="icon" className="hidden md:inline-flex xl:hidden" aria-label={t("actions.export")} onClick={exportRows}>
+            <Icon name="export" size={16} />
+          </Button>
+          <Button data-flow="ph-export" variant="outline" className="md:max-xl:hidden" onClick={exportRows}>
             <Icon name="export" size={16} />
             {t("actions.export")}
           </Button>
@@ -286,6 +282,7 @@ export function PharmacyProducts() {
       </Card>
       {dlg === "receive" && <ReceiveBatchDialog productId={added} onOpenChange={(o) => !o && setDlg(null)} />}
       {dlg === "add" && <AddProductDialog onAdded={setAdded} onOpenChange={(o) => !o && setDlg(null)} />}
+      {exp && <PharmacyExportDialog {...exp} onOpenChange={(o) => !o && setExp(null)} />}
     </PharmacyFrame>
   )
 }

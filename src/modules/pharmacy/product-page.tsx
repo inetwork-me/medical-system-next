@@ -16,6 +16,7 @@ import { PageContainer, PageHeader } from "@/components/shell/page"
 import { Button } from "@/components/ui/button"
 import type { Product } from "@/modules/stock/data"
 import { useSuppliers } from "@/modules/stock/store"
+import { PharmacyExportDialog, PharmacyExportHost } from "./export"
 import { MAX_PER_RX, PHARMACY_BRANCH, PHARMACY_TODAY, WINDOW_DAYS } from "./data"
 import { AddProductDialog, ReceiveBatchDialog } from "./dialogs"
 import { PHARMACY_HREF, batchesBySupplierHref } from "./href"
@@ -29,7 +30,7 @@ import { useLedger, usePharmacyBatches, usePharmacyProducts } from "./store"
  * average sold and P&L (weighted "All batches" row), P&L · all batches and the product's suppliers.
  */
 
-type Dlg = "receive" | "edit" | null
+type Dlg = "receive" | "edit" | "export" | null
 
 export function ProductPage() {
   const t = useTranslations("pharmacy")
@@ -74,6 +75,10 @@ export function ProductPage() {
         <PageHeader
           actions={
             <>
+              <Button data-flow="ph-p-export" variant="outline" onClick={() => setDlg("export")}>
+                <Icon name="export" size={16} />
+                {t("actions.export")}
+              </Button>
               {canEdit && (
                 <Button variant="outline" onClick={() => setDlg("edit")}>
                   <Icon name="edit-2" size={16} />
@@ -93,6 +98,8 @@ export function ProductPage() {
       </PageContainer>
       {dlg === "receive" && <ReceiveBatchDialog productId={p.id} onOpenChange={(o) => !o && setDlg(null)} />}
       {dlg === "edit" && <AddProductDialog edit={p} onOpenChange={(o) => !o && setDlg(null)} />}
+      {dlg === "export" && <PharmacyExportDialog kind="products" one={p.id} onOpenChange={(o) => !o && setDlg(null)} />}
+      <PharmacyExportHost />
     </>
   )
 }

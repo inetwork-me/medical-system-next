@@ -20,6 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { BRANCHES, type BranchId, type Product } from "@/modules/stock/data"
 import { useSuppliers } from "@/modules/stock/store"
 import { ADD_CATEGORIES, OVERRIDE_REASONS, PHARMACY_BRANCH, PHARMACY_TODAY, type CartLine } from "./data"
+import { openPharmacyExport } from "./export"
 import { productHref } from "./href"
 import { Chip, Note, PackExpiryField, usePharmacyText } from "./parts"
 import { checkBatchPick, daysUntil, expiryBucket, marginOf, recommendedBatch, sellOrder, sellsAfter, type PBatch } from "./rules"
@@ -163,6 +164,7 @@ export function ReceiveBatchDialog({ productId: initial, onOpenChange }: { produ
     receiveBatch(nb)
     toast.success(tt("received", { batch: no, qty: n }), {
       action: { label: ta("view"), onClick: () => router.push(productHref(productId)) },
+      secondaryAction: { label: tt("exportBatch"), onClick: () => openPharmacyExport({ kind: "batches", one: `${productId}:${no}` }) },
       description: after ? tt("receivedText", { branch: branch(br), after: after.batchNo, month: packMonth(expiry) }) : tt("receivedFirst", { branch: branch(br), month: packMonth(expiry) }),
     })
     onOpenChange(false)

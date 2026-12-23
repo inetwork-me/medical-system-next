@@ -47,7 +47,7 @@ const LOOK: Record<ApptStatus | "break", { box: string; bar: string; sub: string
 }
 
 /** One appointment (or lunch break) on a board column: 3px status bar + time / name / reason. */
-function Block({ start, duration, name, reason, status, telehealth, home, label, onOpen, fresh }: {
+function Block({ start, duration, name, reason, status, telehealth, home, homeDue, label, onOpen, fresh }: {
   start: number
   duration: number
   name: string
@@ -56,6 +56,8 @@ function Block({ start, duration, name, reason, status, telehealth, home, label,
   telehealth?: boolean
   /** v13.0: "Home visit · {district}" — house icon + sub-line. */
   home?: string
+  /** A home vaccination nobody has set off for yet (the home-visit guide points at it). */
+  homeDue?: boolean
   label?: string
   onOpen?: () => void
   /** Booked or moved last in this session: ringed, and the guided flows point at it. */
@@ -73,7 +75,7 @@ function Block({ start, duration, name, reason, status, telehealth, home, label,
       onClick={onOpen}
       role={label ? "listitem" : undefined}
       aria-label={label}
-      data-flow={fresh ? "ap-fresh" : status === "booked" || status === "confirmed" ? "ap-booked" : undefined}
+      data-flow={fresh ? "ap-fresh" : homeDue ? "ap-home-due" : status === "booked" || status === "confirmed" ? "ap-booked" : status === "noShow" ? "ap-noshow" : undefined}
       className={cn(
         "absolute inset-x-1 flex overflow-hidden rounded-lg text-start text-xs leading-4",
         fresh && "ring-2 ring-primary",
@@ -225,6 +227,7 @@ export function DayBoard({ date, doctors }: { date: string; doctors: DoctorId[] 
                     status={a.status}
                     telehealth={a.telehealth}
                     home={text.home(a)}
+                    homeDue={a.home?.kind === "vaccine" && a.home.status === "booked" && a.status !== "cancelled"}
                     label={text.label(a)}
                     onOpen={() => overlay.open("details", a)}
                     fresh={a.id === fresh}

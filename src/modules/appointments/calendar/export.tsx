@@ -103,7 +103,7 @@ export function ExportDialog({
         </Button>
       }
       primary={
-        <Button onClick={run} loading={busy} disabled={!list.length}>
+        <Button data-flow="ap-x-confirm" onClick={run} loading={busy} disabled={!list.length}>
           {!busy && <Icon name="export" size={20} />}
           {tx("confirm")}
         </Button>
@@ -111,7 +111,7 @@ export function ExportDialog({
     >
       <div className="flex flex-col gap-2">
         <p className="text-xs font-medium">{tx("format")}</p>
-        <RadioGroup value={fmt} onValueChange={(v) => setFmt(v as typeof fmt)} className="gap-2">
+        <RadioGroup data-flow="ap-x-format" value={fmt} onValueChange={(v) => setFmt(v as typeof fmt)} className="gap-2">
           <RadioOption value="excel" title={tp("excel")} description={tx("excelHint")} />
           <RadioOption value="pdf" title={tp("pdf")} description={tx("pdfHint")} />
           <RadioOption value="csv" title={tp("csv")} />

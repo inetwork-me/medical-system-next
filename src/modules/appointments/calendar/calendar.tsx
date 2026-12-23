@@ -75,13 +75,13 @@ export function CalendarScreen({ initialView, initialDate }: { initialView: Cale
           {title}
         </h2>
         <div className="order-2 flex items-center gap-2 md:order-1">
-          <Button variant="outline" size="sm" className="h-10 px-3 md:h-8" onClick={() => setDate(TODAY)}>
+          <Button data-flow="ap-today" variant="outline" size="sm" className="h-10 px-3 md:h-8" onClick={() => setDate(TODAY)}>
             {t("today")}
           </Button>
           <Button variant="outline" size="icon-sm" className="size-10 md:size-8" aria-label={prevLabel} onClick={() => step(-1)}>
             <Icon name="arrow-left-1" size={24} />
           </Button>
-          <Button variant="outline" size="icon-sm" className="size-10 md:size-8" aria-label={nextLabel} onClick={() => step(1)}>
+          <Button variant="outline" size="icon-sm" className="size-10 md:size-8" data-flow="ap-next" aria-label={nextLabel} onClick={() => step(1)}>
             <Icon name="arrow-right-1" size={24} />
           </Button>
           {/* Mobile: Day · Month only (design) */}
@@ -108,10 +108,10 @@ export function CalendarScreen({ initialView, initialDate }: { initialView: Cale
           ) : (
             <>
               {/* Mobile: week strip + agenda (also for ?view=week, which mobile doesn't offer) */}
-              <div className="md:hidden">
+              <div data-flow="ap-day" className="md:hidden">
                 <Agenda key={date} date={date} doctors={doctors} onPick={setDate} />
               </div>
-              <div className="hidden md:block">{shown === "week" ? <WeekBoard sunday={sunday} doctor={weekDoctor} /> : <DayBoard date={date} doctors={doctors} />}</div>
+              <div data-flow="ap-day" className="hidden md:block">{shown === "week" ? <WeekBoard sunday={sunday} doctor={weekDoctor} /> : <DayBoard date={date} doctors={doctors} />}</div>
             </>
           )}
         </div>
@@ -140,6 +140,7 @@ function ViewSwitch({ views, value, onChange, className }: { views: CalendarView
         <button
           key={v}
           type="button"
+          data-flow={`ap-view-${v}`}
           role="radio"
           aria-checked={v === value}
           onClick={() => onChange(v)}

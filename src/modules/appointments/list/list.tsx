@@ -76,13 +76,13 @@ export function AppointmentsList() {
             title={t("title")}
             align="end"
             trigger={
-              <Button variant="ghost" size="icon-sm" aria-label={t("more")}>
+              <Button data-flow="ap-l-more" variant="ghost" size="icon-sm" aria-label={t("more")}>
                 <Icon name="more" size={16} />
               </Button>
             }
             groups={[
               [
-                { key: "export", icon: "export", label: t("exportToday"), onSelect: () => setExporting(true) },
+                { key: "export", icon: "export", label: t("exportToday"), flow: "ap-l-export", onSelect: () => setExporting(true) },
                 { key: "print", icon: "printer", label: t("print"), onSelect: () => window.print() },
               ],
             ]}
@@ -91,7 +91,7 @@ export function AppointmentsList() {
 
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("col.status")}>
           {CHIPS.map((c) => (
-            <FilterChip key={c} selected={chip === c} count={list.filter((a) => match(c, a.status)).length} onClick={() => pick(c)}>
+            <FilterChip key={c} data-flow={`ap-l-chip-${c}`} selected={chip === c} count={list.filter((a) => match(c, a.status)).length} onClick={() => pick(c)}>
               {t(`chips.${c}`)}
             </FilterChip>
           ))}
@@ -103,7 +103,7 @@ export function AppointmentsList() {
               setAll(false)
             }}
           >
-            <SelectTrigger size="sm" className="ms-auto h-8 w-auto min-w-40" aria-label={t("visitFilter.label")}>
+            <SelectTrigger data-flow="ap-l-visit" size="sm" className="ms-auto h-8 w-auto min-w-40" aria-label={t("visitFilter.label")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="end">
@@ -207,6 +207,10 @@ export function Kpis({ list, className }: { list: LiveAppointment[]; className?:
   )
 }
 
+/** Guided-flow hooks on a row's menu trigger (the ⋯ button and the compact row): a clinic visit still to come, a no-show. */
+const rowFlow = (a: LiveAppointment) =>
+  a.home ? undefined : a.status === "booked" || a.status === "confirmed" ? "ap-l-row-open" : a.status === "noShow" ? "ap-l-row-noShow" : undefined
+
 function useRowText(a: LiveAppointment) {
   const t = useTranslations("appointments")
   const locale = useLocale()
@@ -286,7 +290,7 @@ function TableRow({ a }: { a: LiveAppointment }) {
         <RowMenu
           a={a}
           trigger={
-            <Button variant="ghost" size="icon-sm" aria-label={t("menu.label", { name: x.name })}>
+            <Button data-flow={rowFlow(a)} variant="ghost" size="icon-sm" aria-label={t("menu.label", { name: x.name })}>
               <Icon name="more" size={16} />
             </Button>
           }
@@ -306,6 +310,7 @@ function CompactRow({ a }: { a: LiveAppointment }) {
         trigger={
           <button
             type="button"
+            data-flow={rowFlow(a)}
             aria-label={t("list.menu.label", { name: x.name })}
             className="flex w-full cursor-pointer items-start gap-3 py-3 text-start outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
@@ -369,24 +374,26 @@ function RowMenu({ a, trigger }: { a: LiveAppointment; trigger: React.ReactEleme
   const th = useTranslations("appointments.home")
   const items: (ActionItem | false)[][] = [
     [
-      { key: "details", icon: "document-text", label: t("menu.details"), onSelect: () => overlay.open("details", a) },
-      open && !home && { key: "checkIn", icon: "tick-circle", label: t("menu.checkIn"), onSelect: () => overlay.open("checkIn", a) },
-      a.status === "arrived" && !home && { key: "callIn", icon: "people", label: t("menu.callIn"), onSelect: () => move("withDoctor", t("toast.calledIn"), t("toast.calledInText", vars)) },
-      a.status === "withDoctor" && { key: "finish", icon: "tick-square", label: t("menu.finish"), onSelect: () => move("completed", t("toast.finished"), t("toast.finishedText", vars)) },
-      { key: "day", icon: "calendar-2", label: t("menu.openDay"), onSelect: () => router.push(a.date === TODAY ? "/appointments" : `/appointments?date=${a.date}`) },
+      { key: "details", flow: "ap-l-m-details", icon: "document-text", label: t("menu.details"), onSelect: () => overlay.open("details", a) },
+      open && !home && { key: "checkIn", flow: "ap-l-m-checkIn", icon: "tick-circle", label: t("menu.checkIn"), onSelect: () => overlay.open("checkIn", a) },
+      a.status === "arrived" && !home && { key: "callIn", flow: "ap-l-m-callIn", icon: "people", label: t("menu.callIn"), onSelect: () => move("withDoctor", t("toast.calledIn"), t("toast.calledInText", vars)) },
+      a.status === "withDoctor" && { key: "finish", flow: "ap-l-m-finish", icon: "tick-square", label: t("menu.finish"), onSelect: () => move("completed", t("toast.finished"), t("toast.finishedText", vars)) },
+      { key: "day", flow: "ap-l-m-day", icon: "calendar-2", label: t("menu.openDay"), onSelect: () => router.push(a.date === TODAY ? "/appointments" : `/appointments?date=${a.date}`) },
     ],
     [
       open && {
         key: "remind",
+        flow: "ap-l-m-remind",
         icon: "sms",
         label: t("menu.remind"),
         onSelect: () => overlay.open("sms", a),
       },
-      (open || a.status === "arrived") && { key: "reschedule", icon: "calendar-add", label: t("menu.reschedule"), onSelect: () => overlay.open("reschedule", a) },
+      (open || a.status === "arrived") && { key: "reschedule", flow: "ap-l-m-reschedule", icon: "calendar-add", label: t("menu.reschedule"), onSelect: () => overlay.open("reschedule", a) },
     ],
     [
       (open || a.status === "arrived") && {
         key: "noShow",
+        flow: "ap-l-m-noShow",
         icon: "close-circle",
         label: home ? th("details.notHome") : t("menu.noShow"),
         destructive: true,
@@ -394,6 +401,7 @@ function RowMenu({ a, trigger }: { a: LiveAppointment; trigger: React.ReactEleme
       },
       (open || a.status === "arrived") && {
         key: "cancel",
+        flow: "ap-l-m-cancel",
         icon: "trash",
         label: t("menu.cancel"),
         destructive: true,

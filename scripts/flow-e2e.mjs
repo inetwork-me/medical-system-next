@@ -111,8 +111,11 @@ for (const id of ids.split(",")) {
     const pre = INPUTS[`${id}.${c.step}`]
     if (pre && pre.clickFirst && !pre._done) {
       pre._done = true
+      await closeToasts()
       for (const [n, what] of pre.clickFirst.entries()) {
-        const q = await ev(`const W=${JSON.stringify(what)}; const e = W.startsWith("[") ? document.querySelector(W) : [...document.querySelectorAll("button,a")].find(b=>new RegExp("^("+W+")$").test(b.innerText.trim())&&!b.closest("[data-flow-card]")); if(!e) return null; const r=e.getBoundingClientRect(); return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)}`)
+        let q = await ev(`const W=${JSON.stringify(what)}; const e = W.startsWith("[") ? [...document.querySelectorAll(W)].find(x=>x.getBoundingClientRect().width>0) : [...document.querySelectorAll("button,a")].find(b=>new RegExp("^("+W+")$").test(b.innerText.trim())&&!b.closest("[data-flow-card]")); if(!e) return null; e.scrollIntoView({block:"center"}); await new Promise(r=>setTimeout(r,400)); const r=e.getBoundingClientRect(); return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)}`)
+        // a list option that isn't there yet (popover still opening, or the opening click was lost): open again once
+        if (!q && n > 0) { await sleep(1200); q = await ev(`const W=${JSON.stringify(what)}; const e=document.querySelector(W); if(!e) return null; e.scrollIntoView({block:"center"}); const r=e.getBoundingClientRect(); return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)}`) }
         if (!q) { why = `step ${i} (${c.step}) clickFirst not found: ${what}`; break }
         await click(q.x, q.y); await sleep(1500); await shot(`${id}-${locale}-${W}-pre${n}`)
       }

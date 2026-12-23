@@ -398,7 +398,7 @@ function TypeCards({ f, set, role }: { f: ContractForm; set: (k: ContractKind) =
   const t = useTranslations("billing.newContract")
   const kinds = KINDS.filter((k) => canDraft(role, k))
   return (
-    <Card title={t("type")} description={t("typeText")}>
+    <Card flow="bl-nc-type" title={t("type")} description={t("typeText")}>
       <RadioGroupPrimitive.Root value={f.kind} onValueChange={(v) => set(v as ContractKind)} className={cn("grid gap-2.5", kinds.length > 2 ? "@3xl/nc:grid-cols-3" : "@xl/nc:grid-cols-2")} aria-label={t("type")}>
         {kinds.map((k) => (
           <RadioGroupPrimitive.Item
@@ -444,7 +444,7 @@ function PartySection({ f, patch, errors }: { f: ContractForm; patch: (p: Partia
     })
   }
   return (
-    <Card title={t(`party.${f.kind}`)} description={t(`partySearch.${f.kind}`)}>
+    <Card flow="bl-nc-party" title={t(`party.${f.kind}`)} description={t(`partySearch.${f.kind}`)}>
       {p ? (
         <div className="flex items-center gap-3 rounded-[10px] border border-primary bg-accent p-3">
           <InitialsTile initials={p.initials} className="bg-card" />
@@ -464,6 +464,7 @@ function PartySection({ f, patch, errors }: { f: ContractForm; patch: (p: Partia
             <button
               type="button"
               {...fp}
+              data-flow="bl-nc-party-pick"
               onClick={() => setChoosing(true)}
               className="flex h-9 w-full items-center gap-2 rounded-md border border-input bg-card px-3 text-start text-sm text-muted-foreground shadow-xs outline-none hover:bg-muted/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive"
             >
@@ -479,10 +480,10 @@ function PartySection({ f, patch, errors }: { f: ContractForm; patch: (p: Partia
       ) : (
         <Row>
           <Field label={t("contact")} required error={errors.contact ? te("contact") : undefined}>
-            <Input value={contactText(f, b)} onChange={(e) => patch({ contactName: e.target.value })} />
+            <Input data-flow="bl-nc-contact" value={contactText(f, b)} onChange={(e) => patch({ contactName: e.target.value })} />
           </Field>
           <Field label={t("mobile")} required error={errors.mobile ? te("mobile") : undefined}>
-            <Input dir="ltr" inputMode="tel" value={f.mobile} onChange={(e) => patch({ mobile: e.target.value })} startIcon={<Icon name="call" size={20} className="text-muted-foreground" />} />
+            <Input data-flow="bl-nc-mobile" dir="ltr" inputMode="tel" value={f.mobile} onChange={(e) => patch({ mobile: e.target.value })} startIcon={<Icon name="call" size={20} className="text-muted-foreground" />} />
           </Field>
         </Row>
       )}
@@ -523,7 +524,7 @@ function TermsSection({ f, patch, errors }: { f: ContractForm; patch: (p: Partia
   )
 
   return (
-    <Card title={t("terms")} description={description}>
+    <Card flow="bl-nc-terms" title={t("terms")} description={description}>
       {f.kind === "staff" && <StaffTermsFields f={f} patch={patch} errors={errors} template={template} />}
 
       {f.kind === "partner" && (
@@ -584,7 +585,7 @@ function ShareSection({ f, patch, errors }: { f: ContractForm; patch: (p: Partia
   const { b } = useBillText()
   const cls = CLASS_OPTIONS.find((c) => c.key === f.classes)
   return (
-    <Card title={t("shareTitle")} description={t("shareText")}>
+    <Card flow="bl-nc-share" title={t("shareTitle")} description={t("shareText")}>
       <Row>
         <Field label={t("copayPct")} required error={errors.copay ? te("percent") : undefined}>
           <NumberInput value={f.copay} onChange={(v) => patch({ copay: v })} />
@@ -628,6 +629,7 @@ function ClausesSection({ f, patch }: { f: ContractForm; patch: (p: Partial<Cont
   }
   return (
     <Card
+      flow="bl-nc-clauses"
       title={t("clauses")}
       description={t("clausesText", { n: on, total: f.clauses.length })}
       action={
@@ -700,7 +702,7 @@ function PapersSection({ f, patch }: { f: ContractForm; patch: (p: Partial<Contr
   const endsOn = (iso: string) => t("paperEnds", { date: date(iso).replace(/^\d+\s/, "") })
   const description = f.kind === "insurer" && p ? t("papersInsurer", { insurer: b(p.short ?? p.name) }) : t(f.kind === "staff" ? "papersStaff" : "papersText")
   return (
-    <Card title={t("papers")} description={description}>
+    <Card flow="bl-nc-papers" title={t("papers")} description={description}>
       {f.papers.length > 0 && (
         <ul className="flex flex-col">
           {f.papers.map((d, i) => (
@@ -778,6 +780,7 @@ function SignersSection({ f, patch, errors }: { f: ContractForm; patch: (p: Part
   const copies = f.extras.filter((x) => x.does === "copy")
   return (
     <Card
+      flow="bl-nc-signers"
       title={t("signers")}
       description={t("signersText")}
       action={
@@ -938,7 +941,7 @@ export function ContractSummary({ f, className }: { f: ContractForm; className?:
   })()
 
   return (
-    <section className={cn("flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
+    <section data-flow="bl-nc-summary" className={cn("flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
       <header className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold text-foreground">{t("title")}</h2>
         <p className="text-xs text-muted-foreground">{t(`kind.${f.kind}`)}</p>
@@ -1072,7 +1075,7 @@ export function NewContractPage() {
       <Button variant="outline" onClick={save} disabled={!allowed}>
         {t("saveDraft")}
       </Button>
-      <Button onClick={send} disabled={!allowed}>
+      <Button data-flow="bl-nc-send" onClick={send} disabled={!allowed}>
         <Icon name="send-2" size={24} />
         {t("send")}
       </Button>

@@ -131,12 +131,12 @@ export function ApproveRefundDialog({ cnNo, onOpenChange, initialNote = "" }: { 
         </Button>
       }
       primary={
-        <Button onClick={() => decide(true)} disabled={!allowed}>
+        <Button data-flow="bl-ra-approve" onClick={() => decide(true)} disabled={!allowed}>
           {t("approve")}
         </Button>
       }
     >
-      <div className="rounded-lg border px-3">
+      <div data-flow="bl-ra-summary" className="rounded-lg border px-3">
         {rows.map(([k, v]) => (
           <div key={k} className="flex items-center gap-3 border-b py-2.5 last:border-b-0">
             <span className="w-[140px] shrink-0 text-xs text-muted-foreground">{k}</span>
@@ -145,7 +145,7 @@ export function ApproveRefundDialog({ cnNo, onOpenChange, initialNote = "" }: { 
         ))}
       </div>
       <Field label={t("note")} error={tried && !note.trim() ? t("noteError", { name: firstName(b(c.approval.askedBy)) }) : undefined}>
-        <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} />
+        <Textarea data-flow="bl-ra-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} />
       </Field>
       <p className="flex items-start gap-2 rounded-lg bg-info-soft p-3 text-xs text-info-soft-foreground">
         <Icon name="info-circle" size={18} className="shrink-0" />

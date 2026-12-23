@@ -78,7 +78,7 @@ export function TemplatesLibrary({ selected, onSelect }: { selected?: string; on
   )
 
   return (
-    <section aria-labelledby="bill-templates" className="@container/tl flex flex-col gap-4 rounded-xl border bg-card p-4 @2xl/tl:p-5">
+    <section aria-labelledby="bill-templates" data-flow="bl-tp-library" className="@container/tl flex flex-col gap-4 rounded-xl border bg-card p-4 @2xl/tl:p-5">
       <header className="flex flex-col gap-1">
         <h2 id="bill-templates" className="text-lg font-semibold text-foreground">
           {t("title")}
@@ -211,9 +211,9 @@ export function TemplatesLibrary({ selected, onSelect }: { selected?: string; on
 
 /* ------------------------------------------------------------------ preview */
 
-function Card({ title, description, children }: { title?: string; description?: string; children: React.ReactNode }) {
+function Card({ title, description, children, flow }: { title?: string; description?: string; children: React.ReactNode; flow?: string }) {
   return (
-    <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-5">
+    <section data-flow={flow} className="flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-5">
       {title && (
         <header className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold text-foreground">{title}</h2>
@@ -282,7 +282,7 @@ export function TemplatePreview({ rowKey }: { rowKey: string }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-5">
+      <section data-flow="bl-tp-preview" className="flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-5">
         <header className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold text-foreground">{b(tpl.name)}</h2>
           <p className="text-xs text-muted-foreground">
@@ -306,7 +306,7 @@ export function TemplatePreview({ rowKey }: { rowKey: string }) {
                 </Link>
               </Button>
             )}
-            <Button size="sm" variant="outline" onClick={makeVersion}>
+            <Button data-flow="bl-tp-new-version" size="sm" variant="outline" onClick={makeVersion}>
               <Icon name="edit-2" size={18} />
               {t("newVersion")}
             </Button>
@@ -346,7 +346,7 @@ export function TemplatePreview({ rowKey }: { rowKey: string }) {
         </Card>
       )}
 
-      <Card title={t("versions")}>
+      <Card flow="bl-tp-versions" title={t("versions")}>
         <ul className="flex flex-col">
           {[...tpl.versions]
             .sort((a, z) => z.version - a.version)
@@ -413,13 +413,18 @@ export function NewTemplateDialog({ onOpenChange, onCreated }: { onOpenChange: (
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={create}>{t("create")}</Button>}
+      primary={
+        <Button data-flow="bl-nt-create" onClick={create}>
+          {t("create")}
+        </Button>
+      }
     >
       <Field label={t("name")} required error={tried && !name.trim() ? t("nameError") : undefined}>
-        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePh")} autoFocus />
+        <Input data-flow="bl-nt-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePh")} autoFocus />
       </Field>
       <Field label={t("type")} required>
         {(fp) => (
+          <div data-flow="bl-nt-type">
           <Segmented
             {...fp}
             value={kind}
@@ -431,12 +436,13 @@ export function NewTemplateDialog({ onOpenChange, onCreated }: { onOpenChange: (
             className="w-full *:flex-1"
             options={kinds.map((k) => ({ value: k, label: tk(k) }))}
           />
+          </div>
         )}
       </Field>
       <Field label={t("from")}>
         {(fp) => (
           <Select value={from} onValueChange={setFrom}>
-            <SelectTrigger {...fp} className="w-full">
+            <SelectTrigger {...fp} data-flow="bl-nt-from" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -507,7 +513,7 @@ export function TemplatesPage() {
         </Button>
         <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{t("pageTitle")}</h1>
         {canCreate && (
-          <Button variant="ghost" size="icon" onClick={() => setCreating(true)} aria-label={t("newTemplate")}>
+          <Button data-flow="bl-tp-new" variant="ghost" size="icon" onClick={() => setCreating(true)} aria-label={t("newTemplate")}>
             <Icon name="add" size={24} />
           </Button>
         )}
@@ -517,7 +523,7 @@ export function TemplatesPage() {
           className="max-md:hidden"
           actions={
             canCreate ? (
-              <Button onClick={() => setCreating(true)}>
+              <Button data-flow="bl-tp-new" onClick={() => setCreating(true)}>
                 <Icon name="add" size={18} />
                 {t("newTemplate")}
               </Button>

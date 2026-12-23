@@ -369,21 +369,21 @@ export function InvoiceSide({ inv, onRecord, onRequest }: { inv: Invoice; onReco
           <div className="flex flex-col gap-2">
             {billCan(role, "collect") && (
               <>
-                <Button variant="outline" className="w-full" onClick={() => onRequest("discount")} disabled={!!rq.discountWaiting || rq.patientPays <= 0}>
+                <Button data-flow="bl-inv-discount" variant="outline" className="w-full" onClick={() => onRequest("discount")} disabled={!!rq.discountWaiting || rq.patientPays <= 0}>
                   <Icon name="receipt-discount" size={18} />
                   {tr("askDiscount")}
                 </Button>
-                <Button variant="outline" className="w-full" onClick={() => onRequest("reprint")} disabled={!inv.payments.length}>
+                <Button data-flow="bl-inv-reprint" variant="outline" className="w-full" onClick={() => onRequest("reprint")} disabled={!inv.payments.length}>
                   <Icon name="printer" size={18} />
                   {tr("reprintReceipt")}
                 </Button>
-                <Button variant="outline" className="w-full" onClick={() => onRequest("cancel")} disabled={!inv.payments.some((_, i) => !rq.cancelledReceipts.has(rq.receipts[i]) && !rq.cancelWaiting.has(rq.receipts[i]))}>
+                <Button data-flow="bl-inv-cancel-pay" variant="outline" className="w-full" onClick={() => onRequest("cancel")} disabled={!inv.payments.some((_, i) => !rq.cancelledReceipts.has(rq.receipts[i]) && !rq.cancelWaiting.has(rq.receipts[i]))}>
                   <Icon name="receipt-minus" size={18} />
                   {tr("cancelPayment")}
                 </Button>
               </>
             )}
-            <Button variant="outline" className="w-full" asChild>
+            <Button data-flow="bl-inv-statement" variant="outline" className="w-full" asChild>
               <Link href={statementHref(inv.patient)}>
                 <Icon name="receipt-text" size={18} />
                 {tr("statement")}
@@ -484,13 +484,13 @@ function MobileBar({ inv, onCredit }: { inv: Invoice; onCredit?: () => void }) {
       <ActionMenu
         title={inv.no}
         trigger={
-          <Button variant="ghost" size="icon" aria-label={t("more")}>
+          <Button data-flow="bl-inv-more" variant="ghost" size="icon" aria-label={t("more")}>
             <Icon name="more" size={20} />
           </Button>
         }
         groups={[
           [
-            ...(onCredit ? [{ key: "credit", icon: "receipt-minus" as const, label: t("creditNote"), onSelect: onCredit }] : []),
+            ...(onCredit ? [{ key: "credit", icon: "receipt-minus" as const, label: t("creditNote"), onSelect: onCredit, flow: "bl-inv-credit" }] : []),
             {
               key: "print",
               icon: "printer",
@@ -564,7 +564,7 @@ export function InvoicePage() {
             <>
               {/* Phones: Credit note sits in the ⋯ menu (MobileBar), so the three actions never run off the screen in Arabic. */}
               {credit && (
-                <Button variant="outline" className="max-md:hidden" onClick={() => setCrediting(true)}>
+                <Button data-flow="bl-inv-credit" variant="outline" className="max-md:hidden" onClick={() => setCrediting(true)}>
                   <Icon name="receipt-minus" size={24} />
                   {t("creditNote")}
                 </Button>

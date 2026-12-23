@@ -106,7 +106,7 @@ export function ChoosePartyDialog({
         </Button>
       }
       primary={
-        <Button onClick={use} disabled={!value}>
+        <Button data-flow="bl-ch-use" onClick={use} disabled={!value}>
           {t(`use.${kind}`)}
         </Button>
       }
@@ -121,6 +121,7 @@ export function ChoosePartyDialog({
       </Field>
       {results.length ? (
         <RadioGroupPrimitive.Root
+          data-flow="bl-ch-list"
           value={value ?? ""}
           onValueChange={setPicked}
           className={cn("flex flex-col gap-2", kind === "staff" && "-m-1 max-h-[244px] overflow-y-auto p-1")}

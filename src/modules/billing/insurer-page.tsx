@@ -38,9 +38,9 @@ function useClassList() {
   }
 }
 
-function Card({ title, description, action, children, className }: { title: string; description?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
+function Card({ title, description, action, children, className, flow }: { title: string; description?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string; flow?: string }) {
   return (
-    <section className={cn("flex flex-col gap-4 rounded-xl border bg-card p-4 @3xl/ins:p-5", className)}>
+    <section data-flow={flow} className={cn("flex flex-col gap-4 rounded-xl border bg-card p-4 @3xl/ins:p-5", className)}>
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="text-lg font-semibold text-foreground">{title}</h2>
@@ -193,7 +193,7 @@ export function InsurerTerms({ ins, onUpload }: { ins: Insurer; onUpload?: () =>
 
   return (
     <div className="flex flex-col gap-4 @3xl/ins:gap-6">
-      <Card title={t("terms.title")} description={t("terms.text", { insurer: insurerShort(ins.id) })}>
+      <Card flow="bl-ins-terms" title={t("terms.title")} description={t("terms.text", { insurer: insurerShort(ins.id) })}>
         <div className="flex flex-col">
           <FactRow label={t("terms.discount")}>
             <bdi>{pct(ins.discountPct)}</bdi>
@@ -215,6 +215,7 @@ export function InsurerTerms({ ins, onUpload }: { ins: Insurer; onUpload?: () =>
       </Card>
 
       <Card
+        flow="bl-ins-papers"
         title={t("papers.title")}
         description={t("papers.text", { n: ins.documents.length })}
         action={
@@ -231,7 +232,7 @@ export function InsurerTerms({ ins, onUpload }: { ins: Insurer; onUpload?: () =>
         ) : (
           <ul className="flex flex-col">
             {ins.documents.map((d) => (
-              <li key={d.id} className="flex items-center gap-3 border-b py-3 first:pt-0 last:border-b-0 last:pb-0">
+              <li key={d.id} data-flow={d.status === "checking" ? "bl-ins-checking" : undefined} className="flex items-center gap-3 border-b py-3 first:pt-0 last:border-b-0 last:pb-0">
                 <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
                   <Icon name="document-text" size={20} />
                 </span>
@@ -430,7 +431,6 @@ export function InsurerPage() {
         back={INSURERS_HREF}
       />
       <MobileBar ins={ins} onUpload={canUpload ? upload.open : undefined} onDownload={download} />
-      {upload.field}
       <PageContainer className="@container/ins">
         <PageHeader
           actions={
@@ -439,11 +439,15 @@ export function InsurerPage() {
                 <Icon name="document-download" size={24} />
                 <span className="truncate">{t("download")}</span>
               </Button>
+              {/* The file input sits with Upload, so the guide (and its tests) find it inside the highlighted control. */}
               {canUpload && (
-                <Button className="min-w-0 max-md:gap-1.5 max-md:px-2.5!" onClick={upload.open}>
-                  <Icon name="document-upload" size={24} />
-                  <span className="truncate">{t("upload")}</span>
-                </Button>
+                <span data-flow="bl-ins-upload" className="flex min-w-0 flex-1 md:flex-none">
+                  <Button className="h-10 min-w-0 flex-1 px-4 max-md:gap-1.5 max-md:px-2.5! md:h-9" onClick={upload.open}>
+                    <Icon name="document-upload" size={24} />
+                    <span className="truncate">{t("upload")}</span>
+                  </Button>
+                  {upload.field}
+                </span>
               )}
             </>
           }

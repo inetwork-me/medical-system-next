@@ -39,7 +39,7 @@ function ExportButton({ what }: { what: ExportWhat }) {
   if (!billCan(useBillRole(), "export")) return null
   return (
     <>
-      <Button variant="outline" onClick={() => setOpen(true)}>
+      <Button data-flow="bl-export" variant="outline" onClick={() => setOpen(true)}>
         <Icon name="export" size={18} />
         {t("export")}
       </Button>
@@ -77,7 +77,7 @@ function NewContractButton({ label = "newContract" }: { label?: "newContract" | 
   if (!kind) return null
   if (!isTabEnabled("billing", "contracts")) return null
   return (
-    <Button asChild>
+    <Button asChild data-flow={label === "newAgreement" ? "bl-new-agreement" : "bl-new-contract"}>
       <Link href={newContractHref(kind)}>
         <Icon name="add" size={18} />
         {t(label)}

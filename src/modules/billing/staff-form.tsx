@@ -250,7 +250,7 @@ export function PaySection({ f, patch, errors }: { f: FormLike; patch: Patch; er
   const total = staffPay(f)
   const unit = <span className="shrink-0 text-sm text-foreground ltr:-me-1 rtl:-ms-1">{ar ? "ر.س" : "SAR"}</span>
   return (
-    <Card title={t("payTitle")} description={t("payText")}>
+    <Card flow="bl-nc-pay" title={t("payTitle")} description={t("payText")}>
       <Row>
         <Field label={t("basic")} required error={errors.basic ? te("basic") : undefined}>
           <NumberInput value={f.basic} onChange={(v) => patch({ basic: v })} currency />

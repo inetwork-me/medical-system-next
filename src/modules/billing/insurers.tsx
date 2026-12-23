@@ -70,7 +70,7 @@ function InsurerCard({ ins }: { ins: Insurer }) {
           </div>
         </div>
       )}
-      <Button variant="outline" size="sm" className="mt-auto w-full" asChild>
+      <Button data-flow="bl-ins-open" variant="outline" size="sm" className="mt-auto w-full" asChild>
         <Link href={insurerHref(ins.id)}>{t("open")}</Link>
       </Button>
     </article>

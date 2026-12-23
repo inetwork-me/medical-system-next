@@ -22,6 +22,8 @@ export type { ApiDiagnosis, ApiLabOrderCreated, ApiLabOrderPatient, ApiLabOrderT
 export type { ApiLabRange, ApiLabResultType, ApiLabSampleType, ApiLabSection, ApiLabTestRow, ApiLabTube, LabCatalogMeta, LabTestList, LabTestOne, LabTestQuery, NewLabTestInput } from "./lab-tests.ts"
 export { collectSample, exportWorklist, getWorklistSummary, listWorklist } from "./lab-worklist.ts"
 export type { ApiCollected, ApiWorklistFilter, ApiWorklistLine, ApiWorklistOrder, ApiWorklistPage, ApiWorklistStatus, ApiWorklistSummary, ApiWorklistTube, CollectInput, WorklistQuery } from "./lab-worklist.ts"
+export { getLabOrderPage } from "./lab-order-page.ts"
+export type { ApiOrderClinical, ApiOrderPage, ApiOrderPageTest, ApiOrderPageTube, ApiOrderResult, ApiOrderStep, ApiOrderTestState, ApiPreviousOrder, ApiResultFlag } from "./lab-order-page.ts"
 export { getNumbering, putNumberFormat, putPreferences } from "./numbering.ts"
 export type { ApiDatePart, ApiDocKey, ApiNumberFormat, ApiNumberingDoc, ApiPreferences, ApiReset, NumberFormatInput, NumberingDocOne, NumberingPage, PreferencesOne } from "./numbering.ts"
 export { archiveClinic, getClinicPausePreview, getClinicPlanRun, pauseClinic, resumeClinic, saveClinicSettings, unarchiveClinic } from "./clinics.ts"

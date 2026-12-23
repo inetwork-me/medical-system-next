@@ -114,7 +114,7 @@ function HeadingActions({ patient }: { patient: Patient }) {
     <div className="hidden items-center gap-2 md:flex">
       <ButtonGroup>
         <Button variant="outline" asChild>
-          <Link href={patientHref(patient.id, "edit")}>
+          <Link data-flow="pt-edit" href={patientHref(patient.id, "edit")}>
             <Icon name="edit-2" size={20} />
             {t("edit")}
           </Link>
@@ -139,6 +139,11 @@ function MobileProfileBar({ patient }: { patient: Patient }) {
         </Link>
       </Button>
       <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{t("mobileTitle")}</h1>
+      <Button variant="ghost" size="icon" asChild>
+        <Link data-flow="pt-edit" href={patientHref(patient.id, "edit")} aria-label={t("edit")}>
+          <Icon name="edit-2" size={24} />
+        </Link>
+      </Button>
       <MoreActions patient={patient} variant="ghost" />
     </div>
   )
@@ -166,7 +171,7 @@ function MoreActions({ patient, variant = "outline" }: { patient: Patient; varia
         title={t("page.more")}
         width="w-60"
         trigger={
-          <Button variant={variant} size="icon" aria-label={t("page.more")}>
+          <Button data-flow="pt-more" variant={variant} size="icon" aria-label={t("page.more")}>
             <Icon name="more" size={20} />
           </Button>
         }
@@ -180,12 +185,13 @@ function MoreActions({ patient, variant = "outline" }: { patient: Patient; varia
               disabled: !data || exports.busy,
               onSelect: () => data && void exports.summaryPdf(data.patient, data.record),
             },
-            { key: "sms", icon: "sms", label: t("page.menu.sms"), onSelect: () => overlay.open({ kind: "sms" }) },
+            { key: "sms", icon: "sms", label: t("page.menu.sms"), flow: "pt-more-sms", onSelect: () => overlay.open({ kind: "sms" }) },
           ],
           [
             {
               key: "vip",
               icon: "star-1",
+              flow: "pt-more-vip",
               label: isVip ? t("rowMenu.unvip") : t("rowMenu.vip"),
               onSelect: () => {
                 setTags(patient.id, toggleTag(patient.tags, "vip", !isVip))
@@ -200,7 +206,7 @@ function MoreActions({ patient, variant = "outline" }: { patient: Patient; varia
             },
           ],
           [
-            !patient.tags.includes("banned") && { key: "ban", icon: "lock", label: t("rowMenu.ban"), destructive: true, onSelect: () => setDialog("ban") },
+            !patient.tags.includes("banned") && { key: "ban", icon: "lock", label: t("rowMenu.ban"), destructive: true, flow: "pt-more-ban", onSelect: () => setDialog("ban") },
             { key: "archive", icon: "trash", label: t("rowMenu.archive"), destructive: true, onSelect: () => setDialog("archive") },
           ],
         ]}
@@ -255,7 +261,7 @@ function PatientTabs({ active, id, counts }: { active: PatientTab; id: string; c
 function BookButton({ label }: { label: string }) {
   const overlay = useOverlay()
   return (
-    <Button onClick={() => overlay.open({ kind: "book" })}>
+    <Button data-flow="pt-book" onClick={() => overlay.open({ kind: "book" })}>
       <Icon name="calendar-add" size={20} />
       {label}
     </Button>

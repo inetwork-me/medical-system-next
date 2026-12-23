@@ -91,7 +91,7 @@ export function ProfileCard({ className }: { className?: string }) {
           <Tooltip key={icon}>
             <TooltipTrigger asChild>
               {icon === "sms" ? (
-                <Button variant="outline" size="icon-sm" aria-label={label} onClick={() => overlay.open({ kind: "sms" })}>
+                <Button data-flow="pt-sms" variant="outline" size="icon-sm" aria-label={label} onClick={() => overlay.open({ kind: "sms" })}>
                   <Icon name={icon} size={20} />
                 </Button>
               ) : href ? (

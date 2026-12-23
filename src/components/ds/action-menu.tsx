@@ -17,6 +17,8 @@ export type ActionItem = {
   onSelect?: () => void
   destructive?: boolean
   disabled?: boolean
+  /** Guided-flow hook (data-flow) on the item, desktop and mobile. */
+  flow?: string
 }
 
 /**
@@ -64,7 +66,7 @@ export function ActionMenu({
                   return (
                     <li key={it.key} className={cn(gi > 0 && i === 0 && "mt-1 border-t pt-1")}>
                       {it.href && !it.disabled ? (
-                        <Link href={it.href} onClick={close} className={cls}>
+                        <Link href={it.href} onClick={close} className={cls} data-flow={it.flow}>
                           {icon}
                           {it.label}
                         </Link>
@@ -77,6 +79,7 @@ export function ActionMenu({
                             it.onSelect?.()
                           }}
                           className={cls}
+                          data-flow={it.flow}
                         >
                           {icon}
                           {it.label}
@@ -102,14 +105,14 @@ export function ActionMenu({
             {gi > 0 && <DropdownMenuSeparator />}
             {g.map((it) =>
               it.href ? (
-                <DropdownMenuItem key={it.key} asChild disabled={it.disabled} variant={it.destructive ? "destructive" : "default"}>
+                <DropdownMenuItem key={it.key} asChild disabled={it.disabled} variant={it.destructive ? "destructive" : "default"} data-flow={it.flow}>
                   <Link href={it.href}>
                     <Icon name={it.icon} size={16} />
                     {it.label}
                   </Link>
                 </DropdownMenuItem>
               ) : (
-                <DropdownMenuItem key={it.key} disabled={it.disabled} variant={it.destructive ? "destructive" : "default"} onSelect={it.onSelect}>
+                <DropdownMenuItem key={it.key} disabled={it.disabled} variant={it.destructive ? "destructive" : "default"} onSelect={it.onSelect} data-flow={it.flow}>
                   <Icon name={it.icon} size={16} />
                   {it.label}
                 </DropdownMenuItem>

@@ -97,6 +97,7 @@ Keep it to one import and one spread per module. Parallel agents then only touch
   - `Combobox flow="x"`: `x` on the trigger, `x-list` on the options list, `x-opt-<value>` on each option.
   - `SendToPatient flow="x"` / `SendToPatientDialog flow="x"`: `x` on the block, `x-channel`, `x-to`, `x-app` on its parts, and `x-send` on the dialog's Send button.
   - Imaging/Physio `Notice` and `ImgCard` (`PtCard`), Pharmacy's `Card` and `KpiGrid`.
+  - `ActionMenu` items (`ActionItem.flow`): the hook goes on the menu item, desktop and mobile. Put a hook on the menu trigger too.
 - Components that drop unknown props (`Segmented`, `Field`, other module cards) need a wrapping `<div data-flow="…">`, or a `flow` prop. Don't use `display: contents` on the wrapper: it has no box, so it can't be highlighted.
 - If a control is drawn twice (a desktop table and a mobile list), put the same hook on both. Only the visible one is used.
 - Dialog Save buttons: Pharmacy's `useActions({ …, flow: "ph-r-save" })` puts the hook on the primary button. Follow that pattern.
@@ -135,10 +136,9 @@ All copy goes in the module's own namespace, so modules never touch each other's
    - steps have targets;
    - the copy exists in **en and ar** (title, summary, role, done, and every step's title and text).
 2. Run the flow by hand in EN and AR at 1440 and 390. You must reach the completion card.
-   - Headless: in the scratchpad, `flow-e2e.mjs` drives real mouse and typing through CDP. Actions:
-     - `{click}`, `{type}`, `{next}`, `{expectStep}`, `{shot}`;
-     - `{start: "<flow id>"}`, `{setRun: {...}}`.
-   - It waits until a click point really hits the target, because a toast or the card can sit on it.
+   - Headless: `node scripts/flow-e2e.mjs <outdir> <width> <locale> <ids,…> scripts/flow-e2e.inputs.json` with the dev server running (`FLOW_BASE` for another port). It reads the guide card's test attributes (`data-flow-run` = `<id>:<step index>:<status>`, `data-flow-step`, `data-flow-target`, `data-flow-advance`), does what each step asks with a real mouse and keyboard, and prints PASS or where it stuck, with a screenshot per flow.
+   - Inputs: `{ "<flowId>.<stepKey>": "text" | {"option": "text in option"} | {"skip": true} }`. Text steps type "Test note" by default; a picker that opens from a field gets typed into and Applied; a file drop zone gets a small PDF.
+   - It can't long-press, so phone steps that start with a long press (Patients › bulk) fail there; check those by hand.
 3. Check "This step isn't available here": set a run on a step whose target isn't on the page (`{ setRun: { id, i, status: "active" } }`) and wait 6 s.
 
 ## Gotchas (from the pilot)
@@ -158,7 +158,7 @@ All copy goes in the module's own namespace, so modules never touch each other's
 
 ## Checklist for a module
 
-- [ ] `src/modules/<m>/flows.ts`: 2–5 flows for the module's main jobs. Each has a role, minutes, a tab (if any), `perm` and `articles`.
+- [ ] `src/modules/<m>/flows.ts`: a flow for **every main task** on each tab and inner page (record pages too: open a fixed demo record in the first step's route, e.g. `/patients/file?id=004891`). Quick tour in the user menu lists them per page. Each has a role, minutes, a tab (if any), `perm` and `articles`.
 - [ ] The first step of each flow has a `route`. Every step has a target, unless it's a route or Next step.
 - [ ] `data-flow` hooks:
   - [ ] use the module prefix;

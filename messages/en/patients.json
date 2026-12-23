@@ -1655,6 +1655,302 @@
           "text": "Check what moves over, then press Merge files."
         }
       }
+    },
+    "editDetails": {
+      "title": "Complete and update patient details",
+      "summary": "Fill what a file is missing, fix the mobile or allergies, and save.",
+      "role": "Reception · Doctor",
+      "done": "The file is complete, shows the new details, and the change is in the Activity tab.",
+      "steps": {
+        "open": {
+          "title": "Edit",
+          "text": "On the patient's file, press Edit. The page lists anything the file is missing at the top."
+        },
+        "idNumber": {
+          "title": "ID number",
+          "text": "Type the national ID or iqama number. We check it against other files."
+        },
+        "street": {
+          "title": "Street & building",
+          "text": "Type the street and building number."
+        },
+        "mobile": {
+          "title": "Mobile",
+          "text": "Fix the mobile number if it changed. Reminders and results go to this number."
+        },
+        "allergies": {
+          "title": "Allergies",
+          "text": "Type an allergy and press Enter to add it. Doctors see it before they prescribe."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save changes. A missing field shows its error here first."
+        }
+      }
+    },
+    "addNote": {
+      "title": "Add a clinical note",
+      "summary": "Write a note on the patient's file that the care team sees on their next visit.",
+      "role": "Doctor · Nurse",
+      "done": "The note is on the Overview, with your name and today's date.",
+      "steps": {
+        "open": {
+          "title": "Add note",
+          "text": "Press Add note on the Clinical notes card."
+        },
+        "type": {
+          "title": "Note type",
+          "text": "Pick Clinical, Nursing or Follow-up."
+        },
+        "text": {
+          "title": "Write the note",
+          "text": "Write what the care team should know."
+        },
+        "shared": {
+          "title": "Who sees it",
+          "text": "Leave this on so all doctors in this branch can read it."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save note."
+        }
+      }
+    },
+    "prescribe": {
+      "title": "Write a prescription",
+      "summary": "Add a medicine with its dose and how often, with an allergy check.",
+      "role": "Doctor",
+      "done": "The medicine is on the Medications list as Active. If the patient is allergic, the guide stops you before you add it.",
+      "steps": {
+        "tab": {
+          "title": "Medical",
+          "text": "Open the Medical tab."
+        },
+        "open": {
+          "title": "Prescribe",
+          "text": "Press Prescribe on the Medications card. The patient's allergies show at the top."
+        },
+        "med": {
+          "title": "Medicine",
+          "text": "Search and pick the medicine."
+        },
+        "dose": {
+          "title": "Dose",
+          "text": "Type the dose, for example 1 tablet."
+        },
+        "freq": {
+          "title": "How often",
+          "text": "Pick how often and for how long."
+        },
+        "confirm": {
+          "title": "Add",
+          "text": "Press Add to prescription."
+        }
+      }
+    },
+    "reschedule": {
+      "title": "Move an appointment",
+      "summary": "Pick the booked day on the patient's calendar and move it to a new time.",
+      "role": "Reception",
+      "done": "The appointment moved and the patient gets an SMS with the new time.",
+      "steps": {
+        "day": {
+          "title": "Booked day",
+          "text": "Press a highlighted day on the Appointments calendar."
+        },
+        "menu": {
+          "title": "Reschedule",
+          "text": "Press Reschedule."
+        },
+        "current": {
+          "title": "Current time",
+          "text": "This is the time the patient has now."
+        },
+        "newDay": {
+          "title": "New day",
+          "text": "Pick the new day."
+        },
+        "time": {
+          "title": "New time",
+          "text": "Pick a free time."
+        },
+        "notify": {
+          "title": "Tell the patient",
+          "text": "Leave this on to send the patient an SMS."
+        },
+        "confirm": {
+          "title": "Confirm",
+          "text": "Press Confirm new time."
+        }
+      }
+    },
+    "cancelAppt": {
+      "title": "Cancel an appointment",
+      "summary": "Cancel a booked visit from the patient's file and record why.",
+      "role": "Reception",
+      "done": "The appointment is cancelled, the slot is free again and the reason is in the Activity tab.",
+      "steps": {
+        "day": {
+          "title": "Booked day",
+          "text": "Press a highlighted day on the Appointments calendar."
+        },
+        "menu": {
+          "title": "Cancel appointment",
+          "text": "Press Cancel appointment."
+        },
+        "reason": {
+          "title": "Reason",
+          "text": "Pick why the visit is cancelled."
+        },
+        "confirm": {
+          "title": "Confirm",
+          "text": "Press Cancel appointment to confirm."
+        }
+      }
+    },
+    "uploadFile": {
+      "title": "Upload a file",
+      "summary": "Add a lab result, scan or document to the patient's file.",
+      "role": "Reception · Doctor",
+      "done": "The file is in Patient files under its category, and doctors can open it from any visit.",
+      "steps": {
+        "tab": {
+          "title": "Files",
+          "text": "Open the Files tab."
+        },
+        "drop": {
+          "title": "Add files",
+          "text": "Drag files here, or press browse files to pick them."
+        },
+        "category": {
+          "title": "Category",
+          "text": "Check the category so the file lands in the right group."
+        },
+        "save": {
+          "title": "Save",
+          "text": "Press Save to upload."
+        },
+        "list": {
+          "title": "Patient files",
+          "text": "Your file is at the top of the list."
+        }
+      }
+    },
+    "viewFile": {
+      "title": "Open a patient file",
+      "summary": "Find a lab result or document on the file, view it, then download or print it.",
+      "role": "Doctor · Nurse",
+      "done": "You can open any file the same way, from here or from a visit.",
+      "steps": {
+        "tab": {
+          "title": "Files",
+          "text": "Open the Files tab."
+        },
+        "chip": {
+          "title": "Lab results",
+          "text": "Press Lab results to show only lab files."
+        },
+        "open": {
+          "title": "Open",
+          "text": "Press a file to open it."
+        },
+        "page": {
+          "title": "Preview",
+          "text": "The file opens here. Scroll to read all pages."
+        },
+        "download": {
+          "title": "Download or print",
+          "text": "Use Download or Print if you need a copy."
+        },
+        "close": {
+          "title": "Close",
+          "text": "Press Close when you're done."
+        }
+      }
+    },
+    "sms": {
+      "title": "Send the patient an SMS",
+      "summary": "Send a reminder, results note or custom message to the patient or guardian.",
+      "role": "Reception",
+      "done": "The message is sent and logged in the Activity tab.",
+      "steps": {
+        "open": {
+          "title": "SMS",
+          "text": "Press the SMS button next to the mobile number."
+        },
+        "to": {
+          "title": "To",
+          "text": "Send to the patient, or to the guardian if they have one."
+        },
+        "template": {
+          "title": "Template",
+          "text": "Pick a template. Custom message lets you write your own."
+        },
+        "text": {
+          "title": "Message",
+          "text": "Check the text. The counter shows how many SMS it takes."
+        },
+        "send": {
+          "title": "Send",
+          "text": "Press Send."
+        }
+      }
+    },
+    "collect": {
+      "title": "Collect a payment",
+      "summary": "Take what the patient owes, then find the receipt and account statement.",
+      "role": "Cashier · Reception",
+      "done": "The balance is updated and the receipt is on the payments list.",
+      "steps": {
+        "tab": {
+          "title": "Payments",
+          "text": "Open the Payments tab."
+        },
+        "collect": {
+          "title": "Collect",
+          "text": "Press Collect on the amount due."
+        },
+        "amount": {
+          "title": "Amount",
+          "text": "The full amount due is filled in. Lower it for a part payment."
+        },
+        "method": {
+          "title": "Payment method",
+          "text": "Pick how the patient pays."
+        },
+        "confirm": {
+          "title": "Collect",
+          "text": "Press Collect to take the payment."
+        },
+        "done": {
+          "title": "Received",
+          "text": "Press Done."
+        },
+        "receipt": {
+          "title": "Receipt",
+          "text": "Press View receipt on any payment to open or print it."
+        },
+        "statement": {
+          "title": "Statement",
+          "text": "Press Statement for the whole account on one page."
+        }
+      }
+    },
+    "flags": {
+      "title": "Mark a patient as VIP",
+      "summary": "Flag a patient as VIP so the team sees it on their file and list.",
+      "role": "Reception · Admin",
+      "done": "The VIP tag shows on the file and in the patients list. Use the same menu to remove it or ban a patient.",
+      "steps": {
+        "more": {
+          "title": "More actions",
+          "text": "Press More actions next to Edit."
+        },
+        "vip": {
+          "title": "Mark as VIP",
+          "text": "Press Mark as VIP."
+        }
+      }
     }
   }
 }

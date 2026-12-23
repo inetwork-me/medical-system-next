@@ -403,7 +403,7 @@ export function Notes({ className }: { className?: string }) {
       title={t("title")}
       description={notes.length ? t("description") : undefined}
       action={
-        <Button variant="outline" size="sm" onClick={() => overlay.open({ kind: "note" })}>
+        <Button data-flow="pt-note-add" variant="outline" size="sm" onClick={() => overlay.open({ kind: "note" })}>
           <Icon name="add" size={16} />
           {t("add")}
         </Button>
@@ -563,16 +563,16 @@ function DayCell({
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <button type="button" aria-label={label} className={cn(cls, "cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50")}>
+        <button type="button" data-flow={mark === "booked" ? "pt-appt-day" : undefined} aria-label={label} className={cn(cls, "cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50")}>
           {day}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="center" className="w-48">
-        <DropdownMenuItem onSelect={() => overlay.open({ kind: "reschedule", date: iso })}>
+        <DropdownMenuItem data-flow="pt-appt-reschedule" onSelect={() => overlay.open({ kind: "reschedule", date: iso })}>
           <Icon name="calendar-2" size={16} />
           {t("visit.reschedule")}
         </DropdownMenuItem>
-        <DropdownMenuItem variant="destructive" onSelect={() => overlay.open({ kind: "cancel", date: iso })}>
+        <DropdownMenuItem data-flow="pt-appt-cancel" variant="destructive" onSelect={() => overlay.open({ kind: "cancel", date: iso })}>
           <Icon name="close-circle" size={16} />
           {t("visit.cancelAppt")}
         </DropdownMenuItem>

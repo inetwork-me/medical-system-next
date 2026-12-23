@@ -140,7 +140,7 @@ export function CollectFlow({
           </Button>
         }
         primary={
-          <Button onClick={confirm}>
+          <Button data-flow="pt-pay-confirm" onClick={confirm}>
             <Icon name="tick-circle" size={20} />
             {t("collect.confirm", { amount: Number.isFinite(value) && value > 0 ? new Intl.NumberFormat("en-US").format(value) : "0" })}
           </Button>
@@ -155,6 +155,7 @@ export function CollectFlow({
         />
         <Field label={t("collect.amount")} required error={tried && error ? error : undefined}>
           <Input
+            data-flow="pt-pay-amount"
             dir="ltr"
             inputMode="decimal"
             value={amount}
@@ -164,7 +165,7 @@ export function CollectFlow({
         </Field>
         <div className="flex flex-col gap-2">
           <p className="text-xs font-medium">{t("collect.method")}</p>
-          <RadioGroup value={method} onValueChange={(v) => setMethod(v as Collection["method"])} className="gap-2" aria-label={t("collect.method")}>
+          <RadioGroup data-flow="pt-pay-method" value={method} onValueChange={(v) => setMethod(v as Collection["method"])} className="gap-2" aria-label={t("collect.method")}>
             {METHODS.map((m) => (
               <RadioOption key={m} value={m} title={t(`collect.${m}`)} description={m === "mada" ? t("collect.madaHint") : undefined} />
             ))}
@@ -192,7 +193,11 @@ export function CollectFlow({
             {t("received.print")}
           </Button>
         }
-        primary={<Button onClick={() => setDone(null)}>{t("received.done")}</Button>}
+        primary={
+          <Button data-flow="pt-pay-done" onClick={() => setDone(null)}>
+            {t("received.done")}
+          </Button>
+        }
       >
         {done && (
           <KV

@@ -240,7 +240,7 @@ function AddNote({ patient, record, onClose }: { patient: Patient; record: Patie
       description={`${b(patient.name)} · MRN ${patient.mrn}`}
       secondary={<Cancel onClick={onClose} />}
       primary={
-        <Button onClick={save}>
+        <Button data-flow="pt-note-save" onClick={save}>
           <Icon name="tick-circle" size={20} />
           {t("save")}
         </Button>
@@ -250,7 +250,7 @@ function AddNote({ patient, record, onClose }: { patient: Patient; record: Patie
         <Field label={t("type")}>
           {(c) => (
             <Select value={type} onValueChange={(v) => setType(v as typeof type)}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="pt-note-type" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -282,9 +282,9 @@ function AddNote({ patient, record, onClose }: { patient: Patient; record: Patie
         </Field>
       </div>
       <Field label={t("text")} required helper={`${text.length} / 1000`} error={tried && !text.trim() ? t("required") : undefined}>
-        <Textarea value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} placeholder={t("placeholder")} className="min-h-28" />
+        <Textarea data-flow="pt-note-text" value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} placeholder={t("placeholder")} className="min-h-28" />
       </Field>
-      <label className="flex cursor-pointer items-center gap-2 text-sm">
+      <label data-flow="pt-note-shared" className="flex cursor-pointer items-center gap-2 text-sm">
         <Checkbox checked={shared} onCheckedChange={(v) => setShared(v === true)} />
         {t("shared")}
       </label>
@@ -468,16 +468,18 @@ function Reschedule({ patient, record, date, onClose }: { patient: Patient; reco
       description={t("text")}
       secondary={<Cancel onClick={onClose} />}
       primary={
-        <Button onClick={confirm}>
+        <Button data-flow="pt-rs-confirm" onClick={confirm}>
           <Icon name="tick-circle" size={20} />
           {t("confirm")}
         </Button>
       }
     >
-      <ApptBox a={a} />
+      <div data-flow="pt-rs-current">
+        <ApptBox a={a} />
+      </div>
       <SlotPicker day={d} setDay={setD} time={time} setTime={setTime} appts={record.appointments} heading={d ? t("times", { day: day(d) }) : null}>
         {tried && (!d || !time) && <p className="text-xs text-destructive">{t("pick")}</p>}
-        <label className="flex cursor-pointer items-center gap-2 text-sm">
+        <label data-flow="pt-rs-notify" className="flex cursor-pointer items-center gap-2 text-sm">
           <Checkbox checked={sendSms} onCheckedChange={(v) => setSendSms(v === true)} />
           {patient.age < 18 ? t("notifyGuardian") : t("notify")}
         </label>
@@ -521,13 +523,13 @@ function CancelAppt({ patient, record, date, onClose }: { patient: Patient; reco
       description={t("text")}
       secondary={<Cancel onClick={onClose} label={t("keep")} />}
       primary={
-        <Button variant="destructive" onClick={confirm}>
+        <Button data-flow="pt-ca-confirm" variant="destructive" onClick={confirm}>
           {t("confirm")}
         </Button>
       }
     >
       <ApptBox a={a} />
-      <RadioGroup value={reason} onValueChange={setReason} className="gap-2" aria-label={t("reason")}>
+      <RadioGroup data-flow="pt-ca-reason" value={reason} onValueChange={setReason} className="gap-2" aria-label={t("reason")}>
         {(["patient", "doctor", "mistake"] as const).map((k) => (
           <RadioOption key={k} value={k} title={t(`reasons.${k}`)} />
         ))}
@@ -763,7 +765,7 @@ function Prescribe({ patient, record, onClose }: { patient: Patient; record: Pat
       description={t("meta", { name: b(patient.name), age: tp("years", { n: patient.age }), weight: weight ? tp("medical.kg", { v: weight }) : "—" })}
       secondary={<Cancel onClick={onClose} />}
       primary={
-        <Button onClick={confirm}>
+        <Button data-flow="pt-rx-confirm" onClick={confirm}>
           <Icon name="tick-circle" size={20} />
           {t("confirm")}
         </Button>
@@ -783,6 +785,7 @@ function Prescribe({ patient, record, onClose }: { patient: Patient; record: Pat
         {(c) => (
           <Combobox
             {...c}
+            flow="pt-rx-med"
             value={med}
             onChange={setMed}
             options={MEDICINES.map((x) => ({ value: x.name.en, label: b(x.name) }))}
@@ -794,12 +797,12 @@ function Prescribe({ patient, record, onClose }: { patient: Patient; record: Pat
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("dose")} required error={tried && !dose.trim() ? t("required") : undefined}>
-          <Input value={dose} onChange={(e) => setDose(e.target.value)} placeholder={b({ en: "1 tablet", ar: "حبة وحدة" })} />
+          <Input data-flow="pt-rx-dose" value={dose} onChange={(e) => setDose(e.target.value)} placeholder={b({ en: "1 tablet", ar: "حبة وحدة" })} />
         </Field>
         <Field label={t("frequency")} required>
           {(c) => (
             <Select value={freq} onValueChange={(v) => setFreq(v as typeof freq)}>
-              <SelectTrigger {...c} className="w-full">
+              <SelectTrigger {...c} data-flow="pt-rx-freq" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -920,7 +923,7 @@ function Upload({ patient, initial, onClose }: { patient: Patient; initial?: Fil
       description={t("text")}
       secondary={<Cancel onClick={onClose} />}
       primary={
-        <Button onClick={save} disabled={!ready.length}>
+        <Button data-flow="pt-up-save" onClick={save} disabled={!ready.length}>
           <Icon name="tick-circle" size={20} />
           {t("confirm", { count: ready.length })}
         </Button>
@@ -929,7 +932,7 @@ function Upload({ patient, initial, onClose }: { patient: Patient; initial?: Fil
       <Field label={t("category")} required>
         {(c) => (
           <Select value={category} onValueChange={(v) => setCategory(v as FileCategory)}>
-            <SelectTrigger {...c} className="w-full">
+            <SelectTrigger {...c} data-flow="pt-up-category" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -972,9 +975,10 @@ function Viewer({ record, name, onClose }: { record: PatientRecord; name: string
   const data = usePatient()
   const title = file?.name ?? "lab-results.pdf"
   const meta = t("meta", { category: file ? tf(`files.category.${file.category}`) : tf("files.category.lab"), size: file?.size ?? "412 KB", page, pages })
-  const icon = (n: Parameters<typeof Icon>[0]["name"], label: string, onClick: () => void) => (
+  const icon = (n: Parameters<typeof Icon>[0]["name"], label: string, onClick: () => void, flow?: string) => (
     <button
       type="button"
+      data-flow={flow}
       onClick={onClick}
       aria-label={label}
       className="flex size-8 cursor-pointer items-center justify-center rounded-md bg-zinc-700 text-white outline-none hover:bg-zinc-600 focus-visible:ring-[3px] focus-visible:ring-white/40"
@@ -998,12 +1002,12 @@ function Viewer({ record, name, onClose }: { record: PatientRecord; name: string
           {icon("document-download", t("download"), () => {
             const target = file ?? record.files.find((f) => f.category === "lab")
             if (target) void save(target)
-          })}
-          {icon("printer", t("print"), printArea)}
-          {icon("close-circle", t("close"), onClose)}
+          }, "pt-vw-download")}
+          {icon("printer", t("print"), printArea, "pt-vw-print")}
+          {icon("close-circle", t("close"), onClose, "pt-vw-close")}
         </div>
         <div className="flex flex-1 items-center justify-center overflow-auto p-6">
-          <div data-print-area className="flex w-full max-w-120 flex-col gap-2.5 bg-white p-6 text-zinc-950 shadow-lg">
+          <div data-print-area data-flow="pt-vw-page" className="flex w-full max-w-120 flex-col gap-2.5 bg-white p-6 text-zinc-950 shadow-lg">
             {isLab && record.labs && page === 1 ? (
               <>
                 <h2 className="text-lg font-semibold">{t("report")}</h2>
@@ -1117,7 +1121,7 @@ function Sms({ patient, record, onClose }: { patient: Patient; record: PatientRe
       title={t("title")}
       secondary={<Cancel onClick={onClose} />}
       primary={
-        <Button onClick={send} disabled={!phone || !text.trim()}>
+        <Button data-flow="pt-sms-send" onClick={send} disabled={!phone || !text.trim()}>
           <Icon name="sms" size={20} />
           {t("send")}
         </Button>
@@ -1130,7 +1134,7 @@ function Sms({ patient, record, onClose }: { patient: Patient; record: PatientRe
           <Field label={t("to")}>
             {(c) => (
               <Select value={to} onValueChange={setTo}>
-                <SelectTrigger {...c} className="w-full">
+                <SelectTrigger {...c} data-flow="pt-sms-to" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1152,7 +1156,7 @@ function Sms({ patient, record, onClose }: { patient: Patient; record: PatientRe
                   setText(body(v))
                 }}
               >
-                <SelectTrigger {...c} className="w-full">
+                <SelectTrigger {...c} data-flow="pt-sms-tpl" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1168,7 +1172,7 @@ function Sms({ patient, record, onClose }: { patient: Patient; record: PatientRe
         </div>
       )}
       <Field label={t("message")} helper={t("counter", { n: text.length, sms: parts })}>
-        <Textarea value={text} onChange={(e) => setText(e.target.value)} className="min-h-28" disabled={!recipients.length} />
+        <Textarea data-flow="pt-sms-text" value={text} onChange={(e) => setText(e.target.value)} className="min-h-28" disabled={!recipients.length} />
       </Field>
     </ResponsiveDialog>
   )

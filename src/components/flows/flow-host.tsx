@@ -518,6 +518,11 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
       aria-labelledby={titleId}
       aria-describedby={bodyId}
       data-flow-card=""
+      // Read by the headless flow checks (scratchpad flow-e2e): which step is up, what it points at and how it ends.
+      data-flow-run={`${flow.id}:${run.i}:${run.status}`}
+      data-flow-step={step.key}
+      data-flow-target={step.target ? targetSelector(step.target) : ""}
+      data-flow-advance={step.advance.on}
       className={cn(
         "pointer-events-auto absolute text-card-foreground shadow-lg outline-none",
         pill ? "flex max-w-[calc(100vw-24px)] items-center gap-2 rounded-full border bg-card py-1.5 ps-3 pe-1.5" : "flex flex-col gap-3 rounded-xl border bg-card p-5",

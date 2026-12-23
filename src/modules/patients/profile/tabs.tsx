@@ -301,6 +301,7 @@ export function PaymentsTab() {
             </p>
           </div>
           <Button
+            data-flow="pt-pay-collect"
             size="sm"
             onClick={() => {
               setCollecting({ invoice: pending, due: money.due })
@@ -319,7 +320,7 @@ export function PaymentsTab() {
           date: dates.monthYear(patient.registered),
         })}
         action={
-          <Button variant="outline" size="sm" onClick={() => setDialog("statement")}>
+          <Button data-flow="pt-pay-statement" variant="outline" size="sm" onClick={() => setDialog("statement")}>
             <Icon name="printer" size={16} />
             {t("payments.statement")}
           </Button>
@@ -356,6 +357,7 @@ export function PaymentsTab() {
                   <Sar amount={inv.share} className="font-medium" />
                   <StatusBadge tone={INVOICE_TONE[inv.status]}>{t(`status.${inv.status}`)}</StatusBadge>
                   <Button
+                    data-flow="pt-pay-receipt"
                     variant="ghost"
                     size="icon-sm"
                     aria-label={t("payments.receipt")}
@@ -372,6 +374,7 @@ export function PaymentsTab() {
                 <li key={inv.no} className="border-b last:border-0">
                   <button
                     type="button"
+                    data-flow="pt-pay-receipt"
                     disabled={inv.status === "void"}
                     onClick={() => setDialog({ receipt: inv })}
                     className="flex w-full cursor-pointer items-start gap-3 py-3 text-start disabled:cursor-default"
@@ -515,7 +518,7 @@ export function MedicalTab() {
             : undefined
         }
         action={
-          <Button variant="outline" size="sm" onClick={() => overlay.open({ kind: "rx" })}>
+          <Button data-flow="pt-rx-add" variant="outline" size="sm" onClick={() => overlay.open({ kind: "rx" })}>
             <Icon name="note-2" size={16} />
             {t("medical.prescribe")}
           </Button>
@@ -646,7 +649,7 @@ export function FilesTab() {
           description={t("emptyText")}
           className="py-16"
           actions={
-            <Button onClick={() => overlay.open({ kind: "upload" })}>
+            <Button data-flow="pt-upload" onClick={() => overlay.open({ kind: "upload" })}>
               <Icon name="document-upload" size={20} />
               {t("upload")}
             </Button>
@@ -660,7 +663,9 @@ export function FilesTab() {
   const shown = files.filter((f) => group === "all" || FILE_GROUP[f.category] === group)
   return (
     <>
-      <DropZone onFiles={onFiles} />
+      <div data-flow="pt-drop">
+        <DropZone onFiles={onFiles} />
+      </div>
       <PCard
         className="@min-[45rem]/tab:p-6"
         title={t("title")}
@@ -671,12 +676,12 @@ export function FilesTab() {
       >
         <div className="flex flex-wrap gap-2">
           {groups.map((g) => (
-            <FilterChip key={g} selected={group === g} count={count(g)} onClick={() => setGroup(g)}>
+            <FilterChip key={g} data-flow={`pt-fchip-${g}`} selected={group === g} count={count(g)} onClick={() => setGroup(g)}>
               {t(g)}
             </FilterChip>
           ))}
         </div>
-        <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 @min-[45rem]/tab:grid-cols-2">
+        <ul data-flow="pt-files" className="grid grid-cols-[minmax(0,1fr)] gap-3 @min-[45rem]/tab:grid-cols-2">
           {shown.map((f) => (
             <li key={f.name} className="flex items-center gap-3 rounded-xl border bg-card p-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-primary">
@@ -684,6 +689,7 @@ export function FilesTab() {
               </span>
               <button
                 type="button"
+                data-flow="pt-file-open"
                 onClick={() => overlay.open({ kind: "viewer", file: f.name })}
                 className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 rounded-sm"
               >

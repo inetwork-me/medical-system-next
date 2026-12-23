@@ -247,7 +247,7 @@ function EditForm_({ patient: p, record }: { patient: Patient; record: Data["rec
       </PageContainer>
 
       <MobileActionBar>
-        <Button size="lg" onClick={onSave}>
+        <Button data-flow="pt-e-save" size="lg" onClick={onSave}>
           <Icon name="tick-circle" size={20} />
           {t("save")}
         </Button>
@@ -275,7 +275,7 @@ function Heading({ onCancel, onSave }: { onCancel: () => void; onSave: () => voi
           <Icon name="close-circle" size={20} />
           {t("edit.cancel")}
         </Button>
-        <Button onClick={onSave}>
+        <Button data-flow="pt-e-save" onClick={onSave}>
           <Icon name="tick-circle" size={20} />
           {t("edit.save")}
         </Button>

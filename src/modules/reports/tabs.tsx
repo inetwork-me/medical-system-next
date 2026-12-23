@@ -32,7 +32,7 @@ function ExportButton({ content, primary }: { content: ExportContent; primary?: 
   if (!repCan(useRepRole(), "export")) return null
   return (
     <>
-      <Button variant={primary ? "default" : "outline"} onClick={() => setOpen(true)}>
+      <Button data-flow="rp-export" variant={primary ? "default" : "outline"} onClick={() => setOpen(true)}>
         <Icon name="export" size={18} />
         {t("export")}
       </Button>
@@ -67,7 +67,7 @@ function ScheduleButton({ area }: { area: string }) {
   if (!repCan(useRepRole(), "schedule")) return null
   return (
     <>
-      <Button variant="outline" onClick={() => setOpen(true)}>
+      <Button data-flow="rp-dash-schedule" variant="outline" onClick={() => setOpen(true)}>
         <Icon name="calendar-2" size={18} />
         {t("schedule")}
       </Button>

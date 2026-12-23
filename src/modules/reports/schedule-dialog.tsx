@@ -237,7 +237,14 @@ export function ScheduleDialog({
                 )}
               </span>
               {/* Removing someone takes the row away in place: no toast, the dialog stays open. */}
-              <Button variant="ghost" size="icon" className="size-8" onClick={() => setRecipients((xs) => xs.filter((x) => x.email !== r.email))} aria-label={t("remove", { name: r.name ? b(r.name) : r.email })}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8"
+                data-flow={r.email === bounced ? "rp-sc-bounced" : undefined}
+                onClick={() => setRecipients((xs) => xs.filter((x) => x.email !== r.email))}
+                aria-label={t("remove", { name: r.name ? b(r.name) : r.email })}
+              >
                 <Icon name="close" size={18} />
               </Button>
             </li>

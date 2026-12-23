@@ -175,7 +175,7 @@ export function BuilderSteps({
         <Field label={t("thenBy")}>
           {(fp) => (
             <Select value={cfg.thenBy} onValueChange={(v) => onChange({ ...cfg, thenBy: v as GroupBy | "none" })}>
-              <SelectTrigger {...fp} className="w-full">
+              <SelectTrigger {...fp} data-flow="rp-b-then" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -226,18 +226,18 @@ export function BuilderSteps({
         {statusOff ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="w-fit">
+              <Button data-flow="rp-b-add-filter" variant="outline" size="sm" className="w-fit">
                 <Icon name="add" size={16} />
                 {t("filter.add")}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <DropdownMenuItem onSelect={onFilters}>{t("filter.more")}</DropdownMenuItem>
+              <DropdownMenuItem data-flow="rp-b-filter-more" onSelect={onFilters}>{t("filter.more")}</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => onChange({ ...cfg, status: true })}>{t("filter.status")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (
-          <Button variant="outline" size="sm" className="w-fit" onClick={onFilters}>
+          <Button data-flow="rp-b-add-filter" variant="outline" size="sm" className="w-fit" onClick={onFilters}>
             <Icon name="add" size={16} />
             {t("filter.add")}
           </Button>

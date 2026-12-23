@@ -164,12 +164,12 @@ export function ExportDialog({ content, onOpenChange, initial }: { content: Expo
         </Button>
       }
       primary={
-        <Button onClick={() => void download()} disabled={nothing || busy}>
+        <Button data-flow="rp-x-download" onClick={() => void download()} disabled={nothing || busy}>
           {busy ? t("making") : t("download")}
         </Button>
       }
     >
-      <div className="flex flex-col gap-1.5">
+      <div data-flow="rp-x-format" className="flex flex-col gap-1.5">
         <span id={`${id}-f`} className="text-xs font-medium text-foreground">
           {t("format")}
           <span aria-hidden className="text-destructive">

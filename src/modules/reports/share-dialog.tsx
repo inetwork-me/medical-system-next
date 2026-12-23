@@ -67,18 +67,22 @@ export function ShareDialog({ report, onOpenChange }: { report: SavedReport; onO
           {t("cancel")}
         </Button>
       }
-      primary={<Button onClick={share}>{t("share")}</Button>}
+      primary={
+        <Button data-flow="rp-sh-save" onClick={share}>
+          {t("share")}
+        </Button>
+      }
     >
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-q`} className="text-xs font-medium text-foreground">
           {t("add")}
         </label>
-        <Input id={`${id}-q`} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("addPlaceholder")} startIcon={<Icon name="search-normal-1" size={18} />} />
+        <Input id={`${id}-q`} data-flow="rp-sh-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("addPlaceholder")} startIcon={<Icon name="search-normal-1" size={18} />} />
         {(roleHits.length > 0 || personHits.length > 0) && (
           <ul className="flex flex-col rounded-lg border bg-card">
             {roleHits.map((r) => (
               <li key={r.id}>
-                <button type="button" onClick={() => add({ kind: "role", id: r.id, access: "view" })} className="flex w-full items-center gap-2 px-3 py-2 text-start text-sm outline-none hover:bg-muted focus-visible:bg-muted">
+                <button type="button" data-flow="rp-sh-hit" onClick={() => add({ kind: "role", id: r.id, access: "view" })} className="flex w-full items-center gap-2 px-3 py-2 text-start text-sm outline-none hover:bg-muted focus-visible:bg-muted">
                   <span className="flex-1 text-foreground">{b(r.name)}</span>
                   <span className="text-xs text-muted-foreground">{t("roleOf", { n: r.people })}</span>
                 </button>
@@ -86,7 +90,7 @@ export function ShareDialog({ report, onOpenChange }: { report: SavedReport; onO
             ))}
             {personHits.slice(0, 4).map((p) => (
               <li key={p.id}>
-                <button type="button" onClick={() => add({ kind: "person", id: p.id, access: "view" })} className="flex w-full items-center gap-2 px-3 py-2 text-start text-sm outline-none hover:bg-muted focus-visible:bg-muted">
+                <button type="button" data-flow="rp-sh-hit" onClick={() => add({ kind: "person", id: p.id, access: "view" })} className="flex w-full items-center gap-2 px-3 py-2 text-start text-sm outline-none hover:bg-muted focus-visible:bg-muted">
                   <span className="flex-1 text-foreground">{b(p.name)}</span>
                   <span className="text-xs text-muted-foreground">{b(p.role)}</span>
                 </button>

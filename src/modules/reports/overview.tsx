@@ -97,6 +97,7 @@ export function AreaCards() {
         <Link
           key={a.id}
           href={AREA_HREF[a.id]}
+          data-flow={`rp-ov-area-${a.id}`}
           className="group flex flex-col gap-4 rounded-xl border bg-card p-5 outline-none transition-colors hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <span className="flex items-center gap-3">
@@ -131,9 +132,9 @@ export function AreaCards() {
   )
 }
 
-function SideCard({ id, title, text, end, children }: { id: string; title: string; text: string; end?: React.ReactNode; children: React.ReactNode }) {
+function SideCard({ id, title, text, end, flow, children }: { id: string; title: string; text: string; end?: React.ReactNode; flow?: string; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+    <section data-flow={flow} aria-labelledby={id} className="flex flex-col gap-3 rounded-xl border bg-card p-5">
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 id={id} className="text-lg font-semibold text-foreground">
@@ -186,6 +187,7 @@ export function Favourites() {
   return (
     <SideCard
       id="rep-fav"
+      flow="rp-ov-fav"
       title={t("favTitle")}
       text={t("favText")}
       end={

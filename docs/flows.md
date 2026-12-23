@@ -137,8 +137,11 @@ All copy goes in the module's own namespace, so modules never touch each other's
    - the copy exists in **en and ar** (title, summary, role, done, and every step's title and text).
 2. Run the flow by hand in EN and AR at 1440 and 390. You must reach the completion card.
    - Headless: `node scripts/flow-e2e.mjs <outdir> <width> <locale> <ids,…> scripts/flow-inputs/<module>.json` with the dev server running (`FLOW_BASE` for another port). It reads the guide card's test attributes (`data-flow-run` = `<id>:<step index>:<status>`, `data-flow-step`, `data-flow-target`, `data-flow-advance`), does what each step asks with a real mouse and keyboard, and prints PASS or where it stuck, with a screenshot per flow.
-   - Inputs: `{ "<flowId>.<stepKey>": "text" | {"option": "text in option"} | {"skip": true} }`. Text steps type "Test note" by default; a picker that opens from a field gets typed into and Applied; a file drop zone gets a small PDF.
-   - It can't long-press, so phone steps that start with a long press (Patients › bulk) fail there; check those by hand.
+   - Inputs: `{ "<flowId>.<stepKey>": "text" | {"option": "text in option"} | {"skip": true} | {"longPress": true} | {"clickFirst": ["Button text regex" | "[css selector]", …]} }`. Text steps type "Test note" by default; a picker that opens from a field gets typed into and Applied; a file drop zone gets a small PDF.
+     - `longPress` holds the press 800 ms (phones start picking on a long press, Patients › bulk; on wide screens it's a plain click).
+     - `clickFirst` presses those things once before the step (a toast's action, then the dialog it opens; closing a toast or calendar on phones).
+   - It waits for the guide to leave /dashboard before the first step, follows the guide past skipped optional steps, closes toasts that cover a tap, and presses Next directly if the card moved under the tap.
+   - Order matters: one run is one browser session, and the demo state carries from flow to flow (sessionStorage). Run a module's flows in registry order; put flows that use up demo data (write-offs, cancels, the call that clears a critical banner) where the later flows still work.
 3. Check "This step isn't available here": set a run on a step whose target isn't on the page (`{ setRun: { id, i, status: "active" } }`) and wait 6 s.
 
 ## Gotchas (from the pilot)

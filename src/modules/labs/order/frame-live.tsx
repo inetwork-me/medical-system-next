@@ -43,7 +43,7 @@ function useOrderPage(no: string, wanted: boolean) {
   const current = data?.key === key ? data : null
   /** Put the answer of a saved draft into the order, without asking for it again. */
   const patch = (code: string, change: (t: ApiOrderPageTest) => ApiOrderPageTest) =>
-    setData((d) => (d?.order ? { ...d, order: { ...d.order, tests: d.order.tests.map((t) => (t.code === code ? change(t) : t)) } } : d))
+    setData((d) => (d?.key === key && d.order ? { ...d, order: { ...d.order, tests: d.order.tests.map((t) => (t.code === code ? change(t) : t)) } } : d))
   return { order: current?.order ?? null, problem: no ? (current?.problem ?? null) : ("missing" as const), retry: () => setAttempt((n) => n + 1), patch }
 }
 

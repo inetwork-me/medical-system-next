@@ -19,6 +19,7 @@ import { LibraryList } from "./library-list"
 import { SchedulesList } from "./schedules"
 import { LiveSchedulesList } from "./schedules-live-list"
 import { ReturnsList } from "./returns"
+import { LiveReturnsList } from "./returns-live-list"
 import { useRepAccess } from "./access"
 import { isLiveScope } from "./operations-range"
 import { OverviewProvider } from "./overview-source"
@@ -200,9 +201,10 @@ export function SchedulesTab() {
 
 /** Official returns: header "Reports" over "Official returns"; the list. */
 export function ReturnsTab() {
+  const { live } = useRepAccess()
   return (
     <ReportsFrame tab="returns">
-      <ReturnsList />
+      {live ? <LiveReturnsList /> : <ReturnsList />}
     </ReportsFrame>
   )
 }

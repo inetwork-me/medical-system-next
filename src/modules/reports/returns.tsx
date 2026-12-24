@@ -14,9 +14,10 @@ import { ActionMenu } from "@/components/ds/action-menu"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
-import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
+import { type StatusTone } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { PageTitle } from "@/components/shell/page-title"
+import { useAuthMode } from "@/components/shell/session"
 import { PageContainer, PageHeader } from "@/components/shell/page"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -25,6 +26,7 @@ import { PEOPLE, REP_NOW, REP_TODAY, addDays, daysBetween } from "./data"
 import { RETURNS_HREF, returnHref } from "./href"
 import { ltrRun, useB } from "./parts"
 import { Kv, SideCard } from "./report-page"
+import { ReturnsView } from "./returns-view"
 import { AUTHORITY, FACILITY_CODE, RETURNS, type Check, type OfficialReturn, type ReturnStatus } from "./returns-data"
 import { missingHref } from "@/modules/records/href"
 import { inPeriod, missingCounts } from "@/modules/records/visit-rules"
@@ -185,85 +187,22 @@ export function ReturnsList() {
   }
 
   return (
-    <section aria-labelledby="rep-ret" className="@container/rt flex flex-col gap-4 rounded-xl border bg-card p-4 @4xl/rt:p-5">
-      <header className="flex flex-col gap-1">
-        <h2 id="rep-ret" className="text-lg font-semibold text-foreground">
-          {t("title")}
-        </h2>
-        <p className="text-xs text-muted-foreground">{t("text")}</p>
-      </header>
-      <div className="hidden overflow-hidden rounded-lg border @4xl/rt:block">
-        <table className="w-full table-fixed border-collapse text-sm">
-          <colgroup>
-            <col />
-            <col className="w-[132px]" />
-            <col className="w-[202px]" />
-            <col className="w-[122px]" />
-            <col className="w-[196px]" />
-            <col className="w-[110px]" />
-          </colgroup>
-          <thead className="bg-muted">
-            <tr>
-              {(["return", "to", "period", "due", "status"] as const).map((c) => (
-                <th key={c} className="h-10 px-2 text-start text-xs font-normal text-muted-foreground first:ps-4">
-                  {t(`col.${c}`)}
-                </th>
-              ))}
-              <th className="h-10 pe-4">
-                <span className="sr-only">{t("col.action")}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {list.map((r) => {
-              const d = due(r)
-              const s = status(r)
-              return (
-                <tr key={r.id} className={cn("border-t", d.soon && "bg-warning-soft/50")}>
-                  <td className="px-2 py-3 ps-4">
-                    <Link href={returnHref(r.id)} data-flow={r.id === moh ? "rp-ret-moh" : undefined} className="rounded-sm text-foreground outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                      {b(r.name)}
-                    </Link>
-                  </td>
-                  <td className="px-2 py-3">
-                    <span className="inline-flex h-[22px] items-center rounded-full bg-accent px-2.5 text-xs text-primary">{b(AUTHORITY[r.authority].name)}</span>
-                  </td>
-                  <td className="px-2 py-3 text-muted-foreground">{b(r.period)}</td>
-                  <td className={cn("px-2 py-3", d.urgent ? "text-destructive" : "text-foreground")}>{d.text}</td>
-                  <td className="px-2 py-3">
-                    <StatusBadge tone={s.tone}>{s.text}</StatusBadge>
-                  </td>
-                  <td className="py-2 pe-4 text-end">{action(r)}</td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-      <ul className="flex flex-col @4xl/rt:hidden">
-        {list.map((r) => {
-          const s = status(r)
-          return (
-            <li key={r.id} className="border-b last:border-b-0">
-              <Link href={returnHref(r.id)} data-flow={r.id === moh ? "rp-ret-moh" : undefined} className="flex items-start gap-3 rounded-sm py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
-                  <Icon name="document-text" size={20} />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="text-sm text-foreground">{b(r.name)}</span>
-                  <span className="text-xs text-muted-foreground">{t("line", { to: b(AUTHORITY[r.authority].name), period: b(r.period), due: dueLine(r) })}</span>
-                  <StatusBadge tone={s.tone} className="w-fit">
-                    {s.text}
-                  </StatusBadge>
-                </span>
-                <Icon name="arrow-right-1" size={24} className="mt-2 shrink-0 text-foreground" />
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
+    <ReturnsView
+      rows={list.map((r) => ({
+        id: r.id,
+        name: b(r.name),
+        href: returnHref(r.id),
+        flow: r.id === moh ? "rp-ret-moh" : undefined,
+        to: b(AUTHORITY[r.authority].name),
+        period: b(r.period),
+        due: due(r),
+        dueLine: dueLine(r),
+        status: status(r),
+        action: action(r),
+      }))}
+    >
       {submit && <SubmitReturnDialog r={submit} onOpenChange={(o) => !o && setSubmit(null)} />}
-    </section>
+    </ReturnsView>
   )
 }
 
@@ -504,6 +443,32 @@ export function ReturnSide({ r }: { r: ReturnView }) {
  * Checks and What goes in beside the side cards; mobile: Back · "MOH return" · ⋯, the side cards first.
  */
 export function ReturnPage() {
+  return useAuthMode() === "api" ? <ReturnNotAvailable /> : <SampleReturnPage />
+}
+
+/** One return is not on the API yet (REP-11): the real session never shows the sample one (D49). */
+function ReturnNotAvailable() {
+  const t = useTranslations("reports.ret")
+  const tu = useTranslations("common.availability")
+  return (
+    <PageContainer>
+      <div className="rounded-xl border bg-card">
+        <EmptyState
+          icon="document-text"
+          title={tu("notAvailable")}
+          className="py-16"
+          actions={
+            <Button variant="outline" asChild>
+              <Link href={RETURNS_HREF}>{t("backToList")}</Link>
+            </Button>
+          }
+        />
+      </div>
+    </PageContainer>
+  )
+}
+
+function SampleReturnPage() {
   const t = useTranslations("reports.ret")
   const tn = useTranslations("shell.nav")
   const tt = useTranslations("shell.tabs.reports")

@@ -3,7 +3,7 @@ import { Suspense } from "react"
 
 import { PageContainer } from "@/components/shell/page"
 import { SkeletonCard } from "@/components/ds/states"
-import { OrderFrame } from "@/modules/labs/order/frame"
+import { OrderFrameSwitch } from "@/modules/labs/order/frame-switch"
 
 /**
  * Lab order page routes (`/lab/order[/sample|/report|/entry]?no=LAB-0142`): the order comes from the query string,
@@ -19,7 +19,7 @@ export default async function OrderLayout({ children, params }: { children: Reac
         </PageContainer>
       }
     >
-      <OrderFrame>{children}</OrderFrame>
+      <OrderFrameSwitch>{children}</OrderFrameSwitch>
     </Suspense>
   )
 }

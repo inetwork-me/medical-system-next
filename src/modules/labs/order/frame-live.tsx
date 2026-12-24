@@ -6,16 +6,17 @@ import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
-import { ApiError, getLabOrderPage, type ApiOrderPage } from "@/lib/api"
+import { ApiError, getLabOrderPage, type ApiOrderPage, type ApiOrderPageTest } from "@/lib/api"
 import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState, SkeletonCard } from "@/components/ds/states"
-import { PageContainer, PageHeader } from "@/components/shell/page"
+import { MobileActionBar, PageContainer, PageHeader } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Button } from "@/components/ui/button"
 import { orderHref } from "../href"
 import { useLabText } from "../text"
+import { EntryLive } from "./entry-live"
 import { OrderActionsLive, OrderResultsLive } from "./results-live"
 
 const TABS = ["results", "sample", "report"] as const
@@ -40,12 +41,15 @@ function useOrderPage(no: string, wanted: boolean) {
     return () => ctl.abort()
   }, [no, wanted, key])
   const current = data?.key === key ? data : null
-  return { order: current?.order ?? null, problem: no ? (current?.problem ?? null) : ("missing" as const), retry: () => setAttempt((n) => n + 1) }
+  /** Put the answer of a saved draft into the order, without asking for it again. */
+  const patch = (code: string, change: (t: ApiOrderPageTest) => ApiOrderPageTest) =>
+    setData((d) => (d?.order ? { ...d, order: { ...d.order, tests: d.order.tests.map((t) => (t.code === code ? change(t) : t)) } } : d))
+  return { order: current?.order ?? null, problem: no ? (current?.problem ?? null) : ("missing" as const), retry: () => setAttempt((n) => n + 1), patch }
 }
 
 /**
- * Lab order page frame on the real API (`/lab/order?no=LAB-261116-0142`): one call gives the whole Results page. Sample, Report
- * and Enter results are not on the API yet: their tabs are switched off, and their own address says so.
+ * Lab order page frame on the real API (`/lab/order?no=LAB-261116-0142`): one call gives the Results page and the form of Enter
+ * results (`/lab/order/entry`). Sample and Report are not on the API yet: their tabs are switched off, and their own address says so.
  */
 export function OrderFrameLive() {
   const t = useTranslations("labs.order")
@@ -56,7 +60,8 @@ export function OrderFrameLive() {
   const { ar } = useLabText()
   const no = useSearchParams().get("no") ?? ""
   const segment = useSelectedLayoutSegment()
-  const { order, problem, retry } = useOrderPage(no, !segment)
+  const entry = segment === "entry"
+  const { order, problem, retry, patch } = useOrderPage(no, !segment || entry)
 
   const title = (text: string) => <PageTitle title={text} crumbs={[{ label: tn("lab"), href: "/lab" }]} back="/lab" />
   const backToList = (
@@ -78,7 +83,7 @@ export function OrderFrameLive() {
     )
   }
 
-  if (segment) {
+  if (segment && !entry) {
     const tab = (TABS as readonly string[]).includes(segment) ? (segment as OrderTab) : null
     return (
       <>
@@ -126,6 +131,29 @@ export function OrderFrameLive() {
           </div>
         </PageContainer>
       </>
+    )
+  }
+
+  if (entry && order) {
+    return (
+      <EntryLive order={order} onDrafted={patch} onLeave={retry}>
+        {(body, actions) => (
+          <>
+            {title(t("title", { no: order.no, name: ar ? order.patient.name_ar : order.patient.name_en }))}
+            <MobileBarLive no={no} />
+            <PageContainer className={actions ? "max-md:pb-24" : undefined}>
+              <PageHeader
+                mobileTabsFirst
+                className="md:flex-row md:items-center md:*:last:ms-auto"
+                tabs={<OrderTabsLive active="results" no={no} />}
+                actions={actions && <div className="hidden gap-2 md:flex">{actions}</div>}
+              />
+              {body}
+              {actions && <MobileActionBar>{actions}</MobileActionBar>}
+            </PageContainer>
+          </>
+        )}
+      </EntryLive>
     )
   }
 

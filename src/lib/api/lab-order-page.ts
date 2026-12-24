@@ -23,6 +23,28 @@ export type ApiOrderResult = {
   trend: "up" | "down" | null
 }
 
+/** One field of the entry form (LAB-08): the limits and the previous value are for this patient, so the flag can be shown while typing. */
+export type ApiEntryAnalyte = {
+  key: string
+  name_en: string
+  name_ar: string
+  unit: string | null
+  decimals: number
+  ref_low: number | null
+  ref_high: number | null
+  crit_low: number | null
+  crit_high: number | null
+  /** A change over this percent from the previous value is a delta. */
+  delta_pct: number | null
+  previous: { value: number; date: string | null } | null
+  value: number | null
+  manual: boolean
+  instrument: string | null
+}
+
+/** No analytes: the test has a text or a positive/negative result, which has no field on the screen yet. */
+export type ApiOrderEntry = { tube: { no: number; type: ApiLabTube; barcode: string }; comment: string | null; analytes: ApiEntryAnalyte[] }
+
 export type ApiOrderPageTest = {
   code: string
   name_en: string
@@ -36,6 +58,8 @@ export type ApiOrderPageTest = {
   resulted_at: string | null
   instrument: string | null
   results: ApiOrderResult[]
+  /** The form with its draft, only while the test can take values and only for the lab; else null. */
+  entry: ApiOrderEntry | null
 }
 
 export type ApiOrderPageTube = { no: number; type: ApiLabTube; state: string; recollect_of: number | null; collected_at: string | null; received_at: string | null }
@@ -76,3 +100,12 @@ export type ApiOrderPage = {
 }
 
 export const getLabOrderPage = (no: string, signal?: AbortSignal) => api.get<{ data: ApiOrderPage }>(`/api/lab/orders/${encodeURIComponent(no)}`, { signal })
+
+export type ApiEntryBody = { values: { key: string; value: number | null }[]; comment: string | null }
+export type ApiEntrySaved = { no: string; order_status: ApiWorklistStatus; code: string; state: ApiOrderTestState; resulted_at: string | null; missing: number }
+
+const testPath = (no: string, code: string) => `/api/lab/orders/${encodeURIComponent(no)}/tests/${encodeURIComponent(code)}`
+
+/** Lab > Order > Enter results (LAB-08): docs/api/lab-result-entry.md in the API repo. The server works out the flags itself. */
+export const saveLabResultDraft = (no: string, code: string, body: ApiEntryBody) => api.put<{ data: ApiEntrySaved }>(`${testPath(no, code)}/results`, body)
+export const submitLabResults = (no: string, code: string, body: ApiEntryBody) => api.post<{ data: ApiEntrySaved }>(`${testPath(no, code)}/submit`, body)

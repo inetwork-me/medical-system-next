@@ -428,7 +428,11 @@
     "importedToastText": "{analyzer} · {n} of {total}",
     "nothing": "No test on this order is waiting for results.",
     "noAnalytes": "The fields for this test aren't designed yet.",
-    "back": "Back to results"
+    "back": "Back to results",
+    "failed": "The results weren't saved",
+    "failedText": "Nothing was saved. Try again.",
+    "closed": "This test isn't open for results any more",
+    "closedText": "Nothing was saved. Check the order."
   },
   "sample": {
     "printLabels": "Print labels",

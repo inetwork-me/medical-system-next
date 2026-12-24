@@ -1036,6 +1036,19 @@
     "copy": "(copy)",
     "createdToast": "Template draft created",
     "createdToastText": "Add its clauses, then publish it",
+    "live": {
+      "errorTitle": "Could not load the templates",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "previewFailed": "Could not load this template",
+      "moreFailed": "Could not load more templates.",
+      "showing": "Showing {shown} of {total} templates",
+      "showMore": "Show more",
+      "sourcesFailed": "Could not load the templates to copy. Close this window and open it again, or start blank.",
+      "saveFailed": "Could not save the template",
+      "versionFailed": "Could not create the version",
+      "duplicateFailed": "Could not copy the template"
+    },
     "dialog": {
       "title": "New template",
       "text": "Contract templates",

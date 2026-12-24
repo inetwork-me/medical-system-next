@@ -91,9 +91,9 @@ export function Kpis({ items }: { items: Kpi[] }) {
 
 /* ================================================================== cards + tables */
 
-export function ReportCard({ title, description, className, children }: { title: React.ReactNode; description?: React.ReactNode; className?: string; children: React.ReactNode }) {
+export function ReportCard({ title, description, className, onRefresh, children }: { title: React.ReactNode; description?: React.ReactNode; className?: string; onRefresh?: () => void; children: React.ReactNode }) {
   return (
-    <Widget className={cn("@container/rpt min-w-0 p-4 lg:p-6", className)} title={title} description={description} action={<WidgetMenu />}>
+    <Widget className={cn("@container/rpt min-w-0 p-4 lg:p-6", className)} title={title} description={description} action={<WidgetMenu onRefresh={onRefresh} />}>
       {children}
     </Widget>
   )

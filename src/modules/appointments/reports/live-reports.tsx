@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
+import { Link } from "@/i18n/navigation"
 import { Icon } from "@/components/ds/icon"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -19,11 +20,10 @@ function riyadhToday(): string {
 
 /**
  * Appointments · Reports on the API: the six fixed cards need no data. The module tab numbers are the only read. Export is the
- * server CSV of today's list (D33). "Open report" is switched off until the report pages exist (D49).
+ * server CSV of today's list (D33). "Open report" opens the report on the API (APT-07).
  */
 export function LiveAppointmentsReportsIndex() {
   const t = useTranslations("appointments.reports")
-  const tc = useTranslations("common")
   const tabs = useTabCounts(true)
   const [exporting, setExporting] = React.useState(false)
   const day = riyadhToday()
@@ -43,12 +43,13 @@ export function LiveAppointmentsReportsIndex() {
             <p className="flex-1 text-sm text-muted-foreground">{t(`cards.${r.key}.desc`)}</p>
             <div className="flex items-center gap-2">
               <span className="flex-1 text-xs text-muted-foreground">{t("metaLive")}</span>
-              <Button variant="outline" size="sm" disabled title={tc("availability.notAvailable")}>
-                {t("open")}
-                <Icon name="arrow-right-1" size={16} />
+              <Button variant="outline" size="sm" asChild>
+                <Link href={`/appointments/reports/${r.key}`}>
+                  {t("open")}
+                  <Icon name="arrow-right-1" size={16} />
+                </Link>
               </Button>
             </div>
-            <p className="-mt-2 text-xs text-muted-foreground">{tc("availability.notAvailable")}</p>
           </article>
         ))}
       </div>

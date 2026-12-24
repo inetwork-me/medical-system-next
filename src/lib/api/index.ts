@@ -185,3 +185,5 @@ export { createReportSchedule, getReportsToSchedule, getTargetSchedule, listRepo
 export type { ApiReportScheduleRow, ApiScheduleDetail, ApiScheduleFailure, ApiScheduleFrequency, ApiScheduleInput, ApiSchedulePerson, ApiScheduleRecipient, ApiReportSchedulesPage, ApiScheduleStatus } from "./reports-schedules.ts"
 export { createReport, getBuilderCatalog, getBuilderReport, previewReport, updateReport } from "./reports-builder.ts"
 export type { ApiBuilderCatalog, ApiBuilderMeasure, ApiBuilderPreview, ApiBuilderReport, ApiBuilderSource, ApiReportDefinition, ApiReportSaved, ApiReportSaveInput, ApiReportVisibility } from "./reports-builder.ts"
+export { getAppointmentReport } from "./appointment-report.ts"
+export type { ApiAppointmentCancelReason, ApiAppointmentLeadBucket, ApiAppointmentLongWait, ApiAppointmentReport, ApiAppointmentReportFigures, ApiAppointmentReportFilters, ApiAppointmentReportKey, ApiAppointmentReportName, ApiAppointmentReportPeriodKey, ApiAppointmentUtilisationRow, ApiAppointmentVolumeRow } from "./appointment-report.ts"

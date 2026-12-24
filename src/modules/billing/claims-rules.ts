@@ -23,6 +23,9 @@ export function claimDetail(c: ApiClaimRow): ClaimDetail | null {
   }
 }
 
+/** The invoice page opens for who reads invoices, and for the Claims role, which opens an invoice from its claim only (D247). */
+export const mayReadInvoice = (holds: (permission: string) => boolean) => holds("billing.invoices.view") || holds("billing.invoices.view_from_claim")
+
 /** The one action of a row. Cards on a phone (`compact`) hold Fix & resend only, as in the design. */
 export function claimAction(c: ApiClaimRow, may: { edit: boolean; openInvoice: boolean; compact: boolean }): "fix" | "ask" | "view" | null {
   if (c.status === "rejected" && may.edit) return "fix"

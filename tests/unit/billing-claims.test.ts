@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { afterEach, describe, it } from "node:test"
 
 import { exportBillingClaims, getBillingClaimsSummary, listBillingClaims, type ApiClaimRow } from "../../src/lib/api/billing-claims.ts"
-import { claimAction, claimDetail, claimFilterOf } from "../../src/modules/billing/claims-rules.ts"
+import { claimAction, claimDetail, claimFilterOf, mayReadInvoice } from "../../src/modules/billing/claims-rules.ts"
 
 const realFetch = globalThis.fetch
 afterEach(() => {
@@ -78,10 +78,17 @@ describe("claims page (BIL-05)", () => {
     assert.equal(claimAction(claim({ status: "needsPreauth" }), all), "ask")
     assert.equal(claimAction(claim({ status: "needsPreauth", preauth_requested_at: "2026-11-15T09:00:00+03:00" }), all), "view")
     assert.equal(claimAction(claim(), all), "view")
-    // Finance reads claims and invoices, and may not fix one. The claims role may fix, and opens no invoice.
+    // Finance reads claims and invoices, and may not fix one. The claims role may fix, and opens the invoice from the claim (D247).
     assert.equal(claimAction(claim({ status: "rejected" }), { ...all, edit: false }), "view")
     assert.equal(claimAction(claim(), { ...all, openInvoice: false }), null)
     assert.equal(claimAction(claim({ status: "rejected" }), { ...all, compact: true }), "fix")
     assert.equal(claimAction(claim({ status: "needsPreauth" }), { ...all, compact: true }), null)
+  })
+
+  it("opens the invoice for who reads invoices and for the claims role, not for others", () => {
+    const holding = (...names: string[]) => (p: string) => names.includes(p)
+    assert.equal(mayReadInvoice(holding("billing.invoices.view")), true)
+    assert.equal(mayReadInvoice(holding("billing.claims.view", "billing.invoices.view_from_claim")), true)
+    assert.equal(mayReadInvoice(holding("billing.claims.view")), false)
   })
 })

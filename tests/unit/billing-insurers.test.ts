@@ -46,6 +46,8 @@ describe("insurers page (BIL-06)", () => {
 
   it("opens the Insurers tab on its own permission, not on the invoice one", () => {
     const tabs = (...held: string[]) => billingTabs((p) => held.includes(p), true)
+    // The claims role opens an invoice from its claim, and still sees neither Overview nor Invoices (D247).
+    assert.deepEqual(tabs("billing.claims.view", "billing.invoices.view_from_claim"), ["claims", "contracts"])
     assert.deepEqual(tabs("billing.invoices.view"), ["overview", "invoices", "contracts"])
     assert.deepEqual(tabs("billing.invoices.view", "billing.claims.view", "billing.insurers.view"), ["overview", "invoices", "claims", "insurers", "contracts"])
     assert.deepEqual(tabs("billing.claims.view"), ["claims", "contracts"])

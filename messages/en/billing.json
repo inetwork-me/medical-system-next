@@ -233,6 +233,7 @@
     "creditNote": "Credit note",
     "openCredit": "Open credit note {cn}",
     "live": {
+      "backToClaims": "Back to claims",
       "loading": "Loading the invoice",
       "errorTitle": "We couldn't load this invoice",
       "errorText": "Check your connection and try again.",

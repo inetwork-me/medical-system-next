@@ -18,7 +18,7 @@ import { usePageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
-import { claimAction, claimDetail, claimFilterOf } from "./claims-rules"
+import { claimAction, claimDetail, claimFilterOf, mayReadInvoice } from "./claims-rules"
 import { ExportListDialog } from "./export-live"
 import { BillingFrame } from "./frame"
 import { invoiceHref } from "./href"
@@ -41,7 +41,7 @@ const initialsOf = (name: string) =>
     .toUpperCase()
 
 /** The claim number opens its invoice for who may read invoices, at a branch where the Invoices tab is on. */
-const mayOpenInvoice = () => isTabEnabled("billing", "invoices") && holdsPermission("billing.invoices.view")
+const mayOpenInvoice = () => isTabEnabled("billing", "invoices") && mayReadInvoice(holdsPermission)
 
 /* ------------------------------------------------------------------ summary */
 

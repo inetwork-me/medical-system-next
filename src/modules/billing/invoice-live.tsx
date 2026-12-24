@@ -18,12 +18,15 @@ import { EmptyState, LoadingState } from "@/components/ds/states"
 import { PageContainer, PageHeader } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
-import { INVOICES_HREF, claimsHref } from "./href"
+import { CLAIMS_HREF, INVOICES_HREF, claimsHref } from "./href"
 import { useMoney } from "./money"
 import { ClaimStatusBadge, InvoiceStatusBadge, Latin, ltrRun } from "./parts"
 import { RecordPaymentLive } from "./payment-live"
 import { CreditNoteDialogLive } from "./credit-dialog-live"
 import { creditedPositions } from "./credit-preview"
+
+/** The Claims role opens this page from a claim and nothing else of Invoices: it goes back to Claims, and has no statement (D247). */
+const readsInvoices = () => holdsPermission("billing.invoices.view")
 
 const timeOf = (iso: string) => iso.slice(11, 16)
 const pctRun = (n: number) => ltrRun(`${n}%`)
@@ -314,12 +317,14 @@ function Side({ inv, onRecord }: { inv: ApiInvoice; onRecord: () => void }) {
               </Button>
             </Unavailable>
           ))}
-          <Button variant="outline" className="w-full" asChild>
-            <Link href={`/billing/invoices/statement?${new URLSearchParams({ id: String(inv.patient.id) })}`}>
-              <Icon name="receipt-text" size={18} />
-              {tr("statement")}
-            </Link>
-          </Button>
+          {readsInvoices() && (
+            <Button variant="outline" className="w-full" asChild>
+              <Link href={`/billing/invoices/statement?${new URLSearchParams({ id: String(inv.patient.id) })}`}>
+                <Icon name="receipt-text" size={18} />
+                {tr("statement")}
+              </Link>
+            </Button>
+          )}
         </div>
       </Card>
 
@@ -366,7 +371,7 @@ function MobileBar({ inv }: { inv: ApiInvoice }) {
   return (
     <div data-mobile-page-bar className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-card px-3 md:hidden">
       <Button variant="ghost" size="icon" asChild>
-        <Link href={INVOICES_HREF} aria-label={t("back")}>
+        <Link href={readsInvoices() ? INVOICES_HREF : CLAIMS_HREF} aria-label={readsInvoices() ? t("back") : t("live.backToClaims")}>
           <Icon name="arrow-left" size={24} />
         </Link>
       </Button>
@@ -424,9 +429,9 @@ export function InvoicePageLive() {
               <>
                 {!missing && <Button onClick={retry}>{tl("retry")}</Button>}
                 <Button variant="outline" asChild>
-                  <Link href={INVOICES_HREF}>
+                  <Link href={readsInvoices() ? INVOICES_HREF : CLAIMS_HREF}>
                     <Icon name="arrow-left" size={16} />
-                    {t("backToList")}
+                    {readsInvoices() ? t("backToList") : tl("backToClaims")}
                   </Link>
                 </Button>
               </>
@@ -445,11 +450,15 @@ export function InvoicePageLive() {
     <>
       <PageTitle
         title={t("title", { no: inv.no, name: named(inv.patient, locale) })}
-        crumbs={[
-          { label: tn("billing"), href: "/billing" },
-          { label: tt("invoices"), href: INVOICES_HREF },
-        ]}
-        back={INVOICES_HREF}
+        crumbs={
+          readsInvoices()
+            ? [
+                { label: tn("billing"), href: "/billing" },
+                { label: tt("invoices"), href: INVOICES_HREF },
+              ]
+            : [{ label: tt("claims"), href: CLAIMS_HREF }]
+        }
+        back={readsInvoices() ? INVOICES_HREF : CLAIMS_HREF}
       />
       <MobileBar inv={inv} />
       <PageContainer className="@container/ip">

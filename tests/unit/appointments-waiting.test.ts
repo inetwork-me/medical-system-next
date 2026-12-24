@@ -19,6 +19,10 @@ describe("waiting room api", () => {
     await getWaitingRoom(false)
     await getWaitingRoom(true)
     assert.deepEqual(urls, ["/api/appointments/waiting-room", "/api/appointments/waiting-room?done=all"])
+    // The page's own refresh says so; an opening never does (D242).
+    await getWaitingRoom(false, undefined, true)
+    await getWaitingRoom(true, undefined, true)
+    assert.deepEqual(urls.slice(2), ["/api/appointments/waiting-room?refresh=1", "/api/appointments/waiting-room?done=all&refresh=1"])
   })
 })
 

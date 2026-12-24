@@ -399,6 +399,7 @@
     "title": "Enter results · {panel}",
     "text": "{tube} {barcode} · fasting {h} h",
     "textNoFast": "{tube} {barcode}",
+    "fastNoHours": "fasting — h",
     "import": "Import from analyzer",
     "imported": "{n} of {total} values imported from {analyzer} at {time}. Type the missing one.",
     "importedMany": "{n} of {total} values imported from {analyzer} at {time}. Type the missing ones.",

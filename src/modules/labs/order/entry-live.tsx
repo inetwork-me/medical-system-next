@@ -211,6 +211,13 @@ function EntryFormLive({ order: o, test, onDrafted, onLeave, children }: EntryPr
               <h2 className="text-lg font-semibold text-foreground">{t("title", { panel: title })}</h2>
               <p className="text-xs text-muted-foreground tabular-nums">
                 <bdi>{t("textNoFast", { tube: capFirst(b(TUBES[tube.type].the)), barcode: ltrRun(tube.barcode) })}</bdi>
+                {/* The hours of fasting are not recorded anywhere yet. */}
+                {o.fasting && (
+                  <>
+                    {" · "}
+                    <bdi>{t("fastNoHours")}</bdi> ({tav("notAvailable")})
+                  </>
+                )}
               </p>
             </div>
             {canEdit && (

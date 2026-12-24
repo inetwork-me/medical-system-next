@@ -399,6 +399,7 @@
     "title": "إدخال النتائج · {panel}",
     "text": "{tube} {barcode} · صايم {h, plural, one {ساعة} two {ساعتين} few {# ساعات} other {# ساعة}}",
     "textNoFast": "{tube} {barcode}",
+    "fastNoHours": "صايم — ساعة",
     "import": "اسحب من الجهاز",
     "imported": "انسحبت {n} من {total} قيم من {analyzer} الساعة {time}. اكتب الباقية.",
     "importedMany": "انسحبت {n} من {total} قيم من {analyzer} الساعة {time}. اكتب الباقي.",

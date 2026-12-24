@@ -39,11 +39,11 @@ async function fetchReturn(id: number, lang: "en" | "ar", alive: () => boolean) 
   throw new Error("return file not ready")
 }
 
-type Got = { rows: ApiOfficialReturn[]; page: number; last: number }
+type Got = { rows: ApiOfficialReturn[]; page: number; last: number; total: number }
 
 /**
- * Widget / Rep Official on the real session (REP-10). The API sends a page at a time; the design has no pager, so the next page is read
- * when the end of the list comes into view. Submitting waits for the authorities' connections and one return is not on the API yet
+ * Widget / Rep Official on the real session (REP-10). The API sends a page at a time; the design has no pager, so "Show more" adds
+ * the next one (D84). Submitting waits for the authorities' connections and one return is not on the API yet
  * (REP-11): both stay visible and switched off (D49).
  */
 export function LiveReturnsList() {
@@ -60,6 +60,7 @@ export function LiveReturnsList() {
   const [failed, setFailed] = React.useState(false)
   const [attempt, setAttempt] = React.useState(0)
   const [moreFailed, setMoreFailed] = React.useState(false)
+  const [adding, setAdding] = React.useState(false)
   const [making, setMaking] = React.useState<number | null>(null)
   const mounted = React.useRef(true)
   React.useEffect(() => {
@@ -72,7 +73,7 @@ export function LiveReturnsList() {
   React.useEffect(() => {
     const ctl = new AbortController()
     listOfficialReturns(1, ctl.signal).then(
-      (res) => setGot({ rows: res.data, page: 1, last: res.meta.last_page }),
+      (res) => setGot({ rows: res.data, page: 1, last: res.meta.last_page, total: res.meta.total }),
       () => {
         if (!ctl.signal.aborted) setFailed(true)
       }
@@ -86,34 +87,25 @@ export function LiveReturnsList() {
     setAttempt((n) => n + 1)
   }
 
-  // The next page, when the end of the list is near the screen.
-  const end = React.useRef<HTMLDivElement>(null)
-  const page = got?.page ?? 0
-  const more = !!got && page < got.last && !moreFailed
-  React.useEffect(() => {
-    const el = end.current
-    if (!more || !el) return
-    const ctl = new AbortController()
-    let asked = false
-    const seen = new IntersectionObserver(
-      (entries) => {
-        if (asked || !entries.some((e) => e.isIntersecting)) return
-        asked = true
-        listOfficialReturns(page + 1, ctl.signal).then(
-          (res) => setGot((g) => g && { rows: appendReturns(g.rows, res.data), page: page + 1, last: res.meta.last_page }),
-          () => {
-            if (!ctl.signal.aborted) setMoreFailed(true)
-          }
-        )
-      },
-      { rootMargin: "400px" }
-    )
-    seen.observe(el)
-    return () => {
-      seen.disconnect()
-      ctl.abort()
-    }
-  }, [more, page])
+  const rest = !!got && got.page < got.last
+  const showMore = () => {
+    if (!got || adding) return
+    const page = got.page + 1
+    setMoreFailed(false)
+    setAdding(true)
+    listOfficialReturns(page)
+      .then(
+        (res) => {
+          if (mounted.current) setGot((g) => g && { rows: appendReturns(g.rows, res.data), page, last: res.meta.last_page, total: res.meta.total })
+        },
+        () => {
+          if (mounted.current) setMoreFailed(true)
+        }
+      )
+      .finally(() => {
+        if (mounted.current) setAdding(false)
+      })
+  }
 
   const download = async (r: ApiOfficialReturn) => {
     if (making !== null) return
@@ -186,18 +178,17 @@ export function LiveReturnsList() {
 
   return (
     <ReturnsView rows={(got?.rows ?? []).map(row)} note={got?.rows.some((r) => r.can_sign) ? `${t("submit")}: ${ta("thirdParty")}` : undefined} body={body}>
-      {more && (
-        <div ref={end} role="status" aria-label={tl("loading")}>
-          <SkeletonRow cells={[90, 110, 80, 110, 72]} />
-        </div>
-      )}
-      {moreFailed && (
-        <div role="alert" className="flex items-center gap-2 text-xs text-muted-foreground">
-          {tl("moreFailed")}
-          <Button size="sm" variant="outline" onClick={() => setMoreFailed(false)}>
-            {tc("tryAgain")}
-          </Button>
-        </div>
+      {got && got.rows.length > 0 && (
+        <footer className="flex flex-wrap items-center justify-between gap-3">
+          <p role="status" className="text-xs text-muted-foreground tabular-nums">
+            {moreFailed ? tl("moreFailed") : tl("showing", { shown: got.rows.length, total: Math.max(got.total, got.rows.length) })}
+          </p>
+          {rest && (
+            <Button variant="outline" size="sm" onClick={showMore} loading={adding} disabled={adding}>
+              {tl("showMore")}
+            </Button>
+          )}
+        </footer>
       )}
       <span role="status" className="sr-only">
         {making !== null ? tl("preparing") : ""}

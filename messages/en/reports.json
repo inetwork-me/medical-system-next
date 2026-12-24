@@ -679,6 +679,8 @@
       "empty": "No returns",
       "emptyText": "Each return shows here when its period starts.",
       "moreFailed": "We couldn't load more returns",
+      "showing": "Showing {shown} of {total} returns",
+      "showMore": "Show more",
       "preparing": "Preparing the PDF",
       "failed": "The PDF wasn't downloaded",
       "cases": "{n, plural, one {# case} other {# cases}}",

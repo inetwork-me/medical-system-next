@@ -120,7 +120,7 @@ function DoctorsCard({ clinic: c }: { clinic: Clinic }) {
     })
   }
   const menu = !live || canEdit
-  // A head from another clinic is not a member here, so there is nothing to remove (D249).
+  // A head with another main clinic, or none, is not a member here, so there is nothing to remove (D249, D253).
   const removable = (r: Row) => menu && !r.api?.visiting_head
   return (
     <Widget

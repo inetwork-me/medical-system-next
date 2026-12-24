@@ -284,7 +284,7 @@ export type ApiClinicDoctorDays = "sun_tue_thu" | "sun_thu" | "sat_wed" | "mon_w
 export type ApiClinicDoctorHours = "16:00-22:00" | "08:00-16:00" | "14:00-22:00" | "08:00-14:00"
 
 /** `today`, `month_visits` and `rating` are null until their sources exist; `days`/`hours` are null for a doctor linked before these were picked.
- * `visiting_head` is the head of this clinic whose main clinic is another one (D249): their room, days and hours are null here, and they cannot be removed. */
+ * `visiting_head` is the head of this clinic who has another main clinic or none (D249, D253): their room, days and hours are null here, and they cannot be removed. */
 export type ApiClinicDoctor = {
   id: number
   name_en: string

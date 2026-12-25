@@ -50,6 +50,8 @@ export { approveLeave, createLeave, declineLeave, getLeaveCard, getLeavePreview,
 export type { ApiLeaveCard, ApiAwayKind, ApiAwayRow, ApiCoverage, ApiCoverCandidate, ApiLeaveMove, ApiLeavePreview, ApiLeaveRequest, ApiLeaveType, LeaveRequestPage, NewLeaveInput } from "./doctor-leave.ts"
 export { addTrustedNetwork, getSecurity, putSecurity, removeTrustedNetwork } from "./security.ts"
 export type { ApiNetwork, ApiPolicy, ApiSecurityPage, ApiSecurityRole, NetworkInput, NetworkOne, SecurityInput, SecurityPageAnswer } from "./security.ts"
+export { getIntegrations } from "./integrations.ts"
+export type { ApiIntegrationFacts, ApiIntegrationId, ApiIntegrationsPage, ApiIntegrationStatus } from "./integrations.ts"
 export { getNotificationRules, putNotificationRule, putQuietHours } from "./notifications.ts"
 export type { ApiChannel, ApiEventKey, ApiNotificationRule, ApiQuietHours, ApiRecipient, NotificationRuleInput, NotificationRuleOne, NotificationRulesPage, QuietHoursOne } from "./notifications.ts"
 export { buyAddon, changePlan, getPlan, invoicesPdf } from "./plan.ts"

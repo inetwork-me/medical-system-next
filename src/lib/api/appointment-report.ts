@@ -1,11 +1,13 @@
 import { api } from "./client.ts"
 
-/** Appointments > Reports > one report (APT-07): shapes and call of /api/appointments/reports/{report} (docs/api/appointments-report.md in the API repo). */
+/** Appointments > Reports > one report (APT-07): shapes and calls of /api/appointments/reports/{report} (docs/api/appointments-report.md in the API repo). */
 
 export type ApiAppointmentReportKey = "volume" | "no-shows" | "utilisation" | "waiting-time" | "channels" | "reminders"
 export type ApiAppointmentReportPeriodKey = "latest" | "previous" | "earliest"
 /** A clinic and a doctor are an id as text, or "all". */
 export type ApiAppointmentReportFilters = { period: ApiAppointmentReportPeriodKey; clinic: string; doctor: string }
+/** The reports whose table can be saved as a CSV file. */
+export type ApiAppointmentReportFile = Exclude<ApiAppointmentReportKey, "channels" | "reminders">
 export type ApiAppointmentReportPeriod = { key: ApiAppointmentReportPeriodKey; from: string; to: string; compare_from: string; compare_to: string }
 export type ApiAppointmentReportName = { name_en: string; name_ar: string }
 export type ApiAppointmentReportClinic = ApiAppointmentReportName & { id: number }
@@ -27,6 +29,10 @@ export type ApiAppointmentLongWait = ApiAppointmentReportName & {
   checked_in_at: string
   called_in_at: string | null
 }
+/** A patient with two or more no-shows this year; `blocked` from the third. */
+export type ApiAppointmentRepeatNoShow = ApiAppointmentReportName & { patient_id: number; mobile: string | null; no_shows: number; last_at: string; status: "one_more" | "blocked" }
+/** `sent_at` is null while no SMS service is connected. */
+export type ApiAppointmentNoShowWarning = { id: number; patient_id: number; no_shows: number; created_at: string; sent_at: string | null }
 export type ApiAppointmentLeadBucket = "same" | "one" | "two" | "four" | "eight" | "fifteen"
 export type ApiAppointmentCancelReason = "patient" | "rescheduled" | "doctor" | "mistake" | "none"
 
@@ -54,6 +60,8 @@ export type ApiAppointmentReportFigures = {
     /** Sunday to Saturday. */
     by_weekday: (number | null)[]
     reasons: Record<ApiAppointmentCancelReason, number>
+    /** One page of the patients who keep missing visits this year, whatever the period. */
+    repeat: { rows: ApiAppointmentRepeatNoShow[]; page: number; per_page: number; total: number; last_page: number }
   }
   utilisation: {
     kpis: {
@@ -101,5 +109,11 @@ export type ApiAppointmentReport<K extends ApiAppointmentReportKey = ApiAppointm
   figures: ApiAppointmentReportFigures[K] | null
 }
 
-export const getAppointmentReport = <K extends ApiAppointmentReportKey>(report: K, f: ApiAppointmentReportFilters, signal?: AbortSignal) =>
-  api.get<{ data: ApiAppointmentReport<K> }>(`/api/appointments/reports/${report}`, { query: { period: f.period, clinic_id: f.clinic, doctor_id: f.doctor }, signal })
+export const getAppointmentReport = <K extends ApiAppointmentReportKey>(report: K, f: ApiAppointmentReportFilters & { page?: number }, signal?: AbortSignal) =>
+  api.get<{ data: ApiAppointmentReport<K> }>(`/api/appointments/reports/${report}`, { query: { period: f.period, clinic_id: f.clinic, doctor_id: f.doctor, ...(f.page && f.page > 1 ? { page: f.page } : {}) }, signal })
+
+/** The table of a report as a CSV file, with the filters on screen. */
+export const exportAppointmentReport = (report: ApiAppointmentReportFile, f: ApiAppointmentReportFilters, locale: "en" | "ar") =>
+  api.blob(`/api/appointments/reports/${report}/export`, { query: { period: f.period, clinic_id: f.clinic, doctor_id: f.doctor, locale } })
+
+export const warnRepeatNoShow = (patient: number) => api.post<{ data: ApiAppointmentNoShowWarning }>("/api/appointments/reports/no-shows/warnings", { patient_id: patient })

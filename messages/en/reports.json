@@ -671,7 +671,37 @@
     "dueLine": "due {date}",
     "dueTomorrow": "due tomorrow",
     "downloaded": "Downloaded",
-    "downloadedText": "The download is logged"
+    "downloadedText": "The download is logged",
+    "live": {
+      "loading": "Loading the official returns",
+      "error": "We couldn't load the official returns",
+      "errorText": "Check your connection and try again.",
+      "empty": "No returns",
+      "emptyText": "Each return shows here when its period starts.",
+      "moreFailed": "We couldn't load more returns",
+      "showing": "Showing {shown} of {total} returns",
+      "showMore": "Show more",
+      "preparing": "Preparing the PDF",
+      "failed": "The PDF wasn't downloaded",
+      "cases": "{n, plural, one {# case} other {# cases}}",
+      "dueToday": "due today",
+      "name": {
+        "MOH": "Monthly statistics",
+        "HESN": "Notifiable diseases",
+        "ZATCA": "VAT return",
+        "CCHI": "Claims summary"
+      },
+      "title": {
+        "MOH": "MOH monthly statistics · {period}",
+        "HESN": "HESN notifiable diseases · {period}",
+        "ZATCA": "ZATCA VAT return · {period}",
+        "CCHI": "CCHI claims summary · {period}"
+      },
+      "week": "Week {n}",
+      "quarter": "Q{n} · {from} to {to}",
+      "labelPeriod": "{period} {year} · {where}",
+      "allBranches": "all branches"
+    }
   },
   "ret": {
     "back": "Back to official returns",

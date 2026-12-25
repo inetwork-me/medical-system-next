@@ -6,10 +6,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 /**
  * A shell control that does not work yet (D49): it stays visible and switched off, and says "Not available yet" as a tooltip
- * (mouse and keyboard focus). The header has no room for small text under a control, so the same text is also its accessible
+ * (mouse and keyboard focus), or with `reason="thirdParty"` that it waits for an outside service. The header has no room for small text under a control, so the same text is also its accessible
  * description. Put the disabled control inside.
  */
-export function UnavailableTip({ children, className }: { children: React.ReactNode; className?: string }) {
+export function UnavailableTip({ children, className, reason = "notAvailable" }: { children: React.ReactNode; className?: string; reason?: "notAvailable" | "thirdParty" }) {
   const t = useTranslations("common.availability")
   return (
     <Tooltip>
@@ -18,7 +18,7 @@ export function UnavailableTip({ children, className }: { children: React.ReactN
           {children}
         </span>
       </TooltipTrigger>
-      <TooltipContent>{t("notAvailable")}</TooltipContent>
+      <TooltipContent>{t(reason)}</TooltipContent>
     </Tooltip>
   )
 }

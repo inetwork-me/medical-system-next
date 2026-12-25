@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { CustomerLogo } from "@/components/brand/customer-logo"
 import { NabdiLogo } from "@/components/brand/nabdi-logo"
 import { tenant, tenantName } from "@/lib/tenant"
+import { UnavailableTip } from "./unavailable-tip"
 import { useNav } from "./use-shell"
 
 /**
@@ -24,7 +25,7 @@ import { useNav } from "./use-shell"
  */
 export function SidebarPanel({ onNavigate }: { onNavigate?: () => void }) {
   const { current, t, inSettings, inHelp } = useNav()
-  // D99: Help is off on the API until its first page runs on it.
+  // D222: Help stays visible and switched off on a real session until it runs on the API.
   const sample = useSampleData()
   const mods = visibleModules()
 
@@ -46,7 +47,11 @@ export function SidebarPanel({ onNavigate }: { onNavigate?: () => void }) {
         })}
       </nav>
       <div className="flex flex-col gap-0.5">
-        {sample && <NavRow href="/help" icon="message-question" label={t("nav.help")} active={inHelp} onNavigate={onNavigate} />}
+        {sample ? (
+          <NavRow href="/help" icon="message-question" label={t("nav.help")} active={inHelp} onNavigate={onNavigate} />
+        ) : (
+          <NavRowOff icon="message-question" label={t("nav.help")} />
+        )}
         <NavRow href="/settings" icon="setting-2" label={t("nav.settings")} active={inSettings} onNavigate={onNavigate} />
         <NavRow href="/logout" icon="logout" label={t("nav.logout")} onNavigate={onNavigate} destructive />
       </div>
@@ -126,6 +131,19 @@ function NavRow({
       <span className="min-w-0 flex-1 truncate">{label}</span>
       <CountPill count={count} active={active} />
     </Link>
+  )
+}
+
+/** A nav row that doesn't work yet (D49): visible, switched off, "Not available yet" as its tooltip and in its name. */
+function NavRowOff({ icon, label }: { icon: IconName; label: string }) {
+  const ta = useTranslations("common.availability")
+  return (
+    <UnavailableTip className="flex cursor-not-allowed rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-sidebar-ring/50">
+      <button type="button" disabled aria-label={`${label} · ${ta("notAvailable")}`} className={cn(rowBase, "pointer-events-none opacity-50")}>
+        <Icon name={icon} size={20} />
+        <span className="min-w-0 flex-1 truncate text-start">{label}</span>
+      </button>
+    </UnavailableTip>
   )
 }
 

@@ -1,9 +1,11 @@
 import { expect, test, type Page } from "@playwright/test"
 
 import ar from "../messages/ar/common.json"
+import arShell from "../messages/ar/shell.json"
 import en from "../messages/en/common.json"
 import enAuth from "../messages/en/auth.json"
 import enDash from "../messages/en/dashboard.json"
+import enShell from "../messages/en/shell.json"
 
 /**
  * The app shell and the entry route on the real session (DASH-01, DASH-02). Skipped unless E2E_API=1 and E2E_BASE_URL are set
@@ -99,3 +101,21 @@ test("the language button keeps the page and the query, and saves the language o
   expect((await save).status()).toBe(200)
   await expect(page).toHaveURL(/\/ar\/dashboard\?x=1$/)
 })
+
+for (const [locale, t, help] of [
+  ["en", en, enShell.nav.help],
+  ["ar", ar, arShell.nav.help],
+] as const) {
+  test(`Help stays visible and switched off, and /profile opens My account (${locale})`, async ({ page }) => {
+    await signIn(page)
+    await page.goto(`/${locale}/profile`)
+    await expect(page).toHaveURL(new RegExp(`/${locale}/settings/account$`))
+    const off = `${help} · ${t.availability.notAvailable}`
+    await expect(page.locator("aside").getByRole("button", { name: off, exact: true })).toBeDisabled()
+    await expect(page.locator('a[href$="/help"]')).toHaveCount(0)
+    await page.locator("header button[aria-haspopup=menu]").last().click()
+    const item = page.getByRole("menuitem", { name: new RegExp(help) })
+    await expect(item).toHaveAttribute("aria-disabled", "true")
+    await expect(item).toContainText(t.availability.notAvailable)
+  })
+}

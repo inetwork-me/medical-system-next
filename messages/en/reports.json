@@ -658,7 +658,8 @@
       "ready": "Ready",
       "draft": "Draft",
       "collecting": "Collecting",
-      "submitted": "Submitted {date}"
+      "submitted": "Submitted {date}",
+      "signed": "Signed off, not submitted"
     },
     "withDetail": "{status} · {detail}",
     "submit": "Submit",
@@ -700,7 +701,10 @@
       "week": "Week {n}",
       "quarter": "Q{n} · {from} to {to}",
       "labelPeriod": "{period} {year} · {where}",
-      "allBranches": "all branches"
+      "allBranches": "all branches",
+      "periodYear": "{period} {year}",
+      "quarterShort": "Q{n} {year}",
+      "quarterLong": "Q{n} {year} · {from} to {to}"
     }
   },
   "ret": {
@@ -776,7 +780,70 @@
     },
     "cantSign": "Only the {role} signs off this return.",
     "collectingBlock": "It can be signed off once the quarter closes and the figures are in.",
-    "done": "Submitted {date} · reference {ref}"
+    "done": "Submitted {date} · reference {ref}",
+    "live": {
+      "short": {
+        "MOH": "MOH return",
+        "HESN": "HESN return",
+        "ZATCA": "VAT return",
+        "CCHI": "CCHI return"
+      },
+      "kind": {
+        "MOH": "MOH · monthly statistics",
+        "HESN": "HESN · notifiable diseases",
+        "ZATCA": "ZATCA · VAT return",
+        "CCHI": "CCHI · claims summary"
+      },
+      "loading": "Loading the return",
+      "error": "We couldn't load this return",
+      "soFar": "{range} so far",
+      "section": {
+        "outpatient": "Outpatient visits",
+        "new": "New patients",
+        "nationality": "Visits by nationality",
+        "urgent": "Urgent care visits",
+        "lab": "Lab tests",
+        "radiology": "Radiology exams",
+        "dental": "Dental procedures",
+        "hesn": "Notifiable diseases sent to HESN",
+        "flu": "Influenza, lab-confirmed",
+        "brucella": "Brucellosis",
+        "measles": "Measles",
+        "total": "Cases this week",
+        "sales": "Standard-rated sales",
+        "exempt": "Exempt medical services",
+        "vatSales": "VAT on sales",
+        "vatBuy": "VAT on purchases",
+        "claims": "Claims sent",
+        "paid": "Claims paid",
+        "rejected": "Rejection rate"
+      },
+      "saudi": "{pct} Saudi",
+      "higher": "{name}: {pct} higher than {period}",
+      "lower": "{name}: {pct} lower than {period}",
+      "show": "Show visits",
+      "collecting": {
+        "week": "Figures so far; the return fills when the week closes.",
+        "month": "Figures so far; the return fills when the month closes.",
+        "quarter": "Figures so far; the return fills when the quarter closes."
+      },
+      "block": {
+        "week": "It can be signed off once the week closes and the figures are in.",
+        "month": "It can be signed off once the month closes and the figures are in.",
+        "quarter": "It can be signed off once the quarter closes and the figures are in."
+      },
+      "dueToday": "{date} · today",
+      "system": "The system",
+      "facility": "Facility code: {code}",
+      "reference": "Reference: {ref}",
+      "pastLine": "Submitted {date} · reference: {ref}",
+      "done": "Submitted {date} · reference: {ref}",
+      "signedStrip": "Signed off {date} by {name} · waiting to be submitted",
+      "signedNoName": "Signed off {date} · waiting to be submitted",
+      "noteFailed": "The note wasn't saved",
+      "moved": "The return has changed",
+      "movedText": "We loaded it again. Check it before you go on."
+    }
   },
   "submit": {
     "title": "Sign off and submit",
@@ -812,7 +879,16 @@
     "toastText": "Reference {ref} · copy saved in history",
     "portalDown": "The portal didn't answer",
     "portalDownText": "Nothing was sent. Try again.",
-    "explainFirst": "{n, plural, =1 {Explain the warning on the return before signing off.} =2 {Explain both warnings on the return before signing off.} other {Explain the # warnings on the return before signing off.}}"
+    "explainFirst": "{n, plural, =1 {Explain the warning on the return before signing off.} =2 {Explain both warnings on the return before signing off.} other {Explain the # warnings on the return before signing off.}}",
+    "live": {
+      "signOff": "Sign off",
+      "signing": "Signing off…",
+      "filled": "{filled} of {n} filled",
+      "missing": "Fill in what's missing to sign off.",
+      "failed": "The return wasn't signed off",
+      "signed": "Signed off",
+      "signedText": "It waits to be submitted to the authority"
+    }
   },
   "flows": {
     "build": {

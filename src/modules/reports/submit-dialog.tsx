@@ -3,20 +3,15 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { Field } from "@/components/ds/field"
-import { Icon } from "@/components/ds/icon"
-import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { REP_NOW } from "./data"
 import { useB } from "./parts"
-import { PIN_LENGTH, PORTALS, validPin, verifySigningPin } from "./portal"
+import { PORTALS, validPin, verifySigningPin } from "./portal"
+import { ReturnSignView, capital } from "./return-views"
 import { AUTHORITY, FACILITY_CODE, type OfficialReturn } from "./returns-data"
 import { logReport, markSubmitted, useReturnNotes } from "./store"
-import { Strip } from "./strip"
 
 const ME = "mansour"
 
@@ -46,7 +41,6 @@ export function SubmitReturnDialog({
   const [tried, setTried] = React.useState(initial?.tried ?? false)
   const [wrong, setWrong] = React.useState(initial?.wrong ?? false)
   const [busy, setBusy] = React.useState(false)
-  const id = React.useId()
   const warnings = r.checks.length
   const explained = r.checks.filter((c) => notes[c.id]).length
   const allExplained = explained === warnings
@@ -80,83 +74,38 @@ export function SubmitReturnDialog({
   const missing = tried && (!checked || !validPin(pin))
 
   return (
-    <ResponsiveDialog
-      open
+    <ReturnSignView
+      name={b(r.title)}
+      problem={tried && !allExplained ? t("explainFirst", { n: warnings }) : missing ? t("missing") : undefined}
+      facts={[
+        [t("return"), name],
+        [t("period"), r.span ? `${b(r.periodLong)} · ${b(r.span)}` : b(r.periodLong)],
+        [t("sections"), <span key="s" className="text-success">{t("sectionsValue", { n: r.sections.length })}</span>],
+        [
+          t("warnings"),
+          <span key="w" className={cn(warnings ? "text-warning" : "text-foreground")}>
+            {allExplained ? t("warningsAll", { n: warnings }) : t("warningsSome", { n: warnings, explained })}
+          </span>,
+        ],
+      ]}
+      confirm={{ label: t("confirm", { n: warnings }), checked, onChange: setChecked, error: tried && !checked }}
+      pin={{
+        value: pin,
+        onChange: (v) => {
+          setPin(v)
+          setWrong(false)
+        },
+        hint: t("pinHint", { role: capital(role) }),
+        error: pinError,
+      }}
+      portal={t("portal", { portal: b(AUTHORITY[r.authority].portal), code: FACILITY_CODE })}
+      busy={busy}
       onOpenChange={onOpenChange}
-      title={t("title")}
-      description={b(r.title)}
-      icon="send-2"
-      width="sm:max-w-140"
-      secondary={
-        <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
-          {t("cancel")}
-        </Button>
-      }
       primary={
         <Button data-flow="rp-sub-send" onClick={submit} disabled={busy}>
           {busy ? t("submitting") : t(`to.${r.authority}`)}
         </Button>
       }
-    >
-      {tried && !allExplained && (
-        <Strip tone="destructive" icon="info-circle">
-          {t("explainFirst", { n: warnings })}
-        </Strip>
-      )}
-      {missing && allExplained && (
-        <Strip tone="destructive" icon="info-circle">
-          {t("missing")}
-        </Strip>
-      )}
-      <dl className="flex flex-col rounded-lg border px-3">
-        {(
-          [
-            [t("return"), name],
-            [t("period"), r.span ? `${b(r.periodLong)} · ${b(r.span)}` : b(r.periodLong)],
-            [t("sections"), <span key="s" className="text-success">{t("sectionsValue", { n: r.sections.length })}</span>],
-            [
-              t("warnings"),
-              <span key="w" className={cn(warnings ? "text-warning" : "text-foreground")}>
-                {allExplained ? t("warningsAll", { n: warnings }) : t("warningsSome", { n: warnings, explained })}
-              </span>,
-            ],
-          ] as [string, React.ReactNode][]
-        ).map(([k, v]) => (
-          <div key={k} className="flex items-start gap-3 border-b py-2.5 last:border-b-0">
-            <dt className="w-[130px] shrink-0 text-xs text-muted-foreground">{k}</dt>
-            <dd className="min-w-0 flex-1 text-sm text-foreground">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="flex flex-col gap-1">
-        <label htmlFor={`${id}-c`} className="flex cursor-pointer items-center gap-2 text-sm">
-          <Checkbox data-flow="rp-sub-check" id={`${id}-c`} checked={checked} onCheckedChange={(v) => setChecked(v === true)} aria-invalid={tried && !checked ? true : undefined} />
-          {t("confirm", { n: warnings })}
-        </label>
-        {tried && !checked && <p className="text-xs text-destructive">{t("confirmError")}</p>}
-      </div>
-      <Field label={t("pin")} required helper={t("pinHint", { role: role.charAt(0).toUpperCase() + role.slice(1) })} error={pinError}>
-        {(fp) => (
-          <Input
-            {...fp}
-            data-flow="rp-sub-pin"
-            type="password"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={PIN_LENGTH}
-            value={pin}
-            onChange={(e) => {
-              setPin(e.target.value.replace(/\D/g, "").slice(0, PIN_LENGTH))
-              setWrong(false)
-            }}
-            startIcon={<Icon name="lock" size={20} className="text-muted-foreground" />}
-            dir="ltr"
-          />
-        )}
-      </Field>
-      <Strip tone="info" icon="info-circle">
-        {t("portal", { portal: b(AUTHORITY[r.authority].portal), code: FACILITY_CODE })}
-      </Strip>
-    </ResponsiveDialog>
+    />
   )
 }

@@ -1,4 +1,4 @@
-import type { ApiOrderPage, ApiOrderPageTest, ApiOrderResult, ApiOrderStep } from "@/lib/api"
+import type { ApiEntryAnalyte, ApiOrderEntry, ApiOrderPage, ApiOrderPageTest, ApiOrderResult, ApiOrderStep, ApiResultFlag } from "@/lib/api"
 
 /* Lab order page on the API: pure helpers over the order the API sends. */
 
@@ -34,8 +34,37 @@ export function pendingState(t: Pick<ApiOrderPageTest, "state" | "waiting_sample
   return t.state === "draft" || t.state === "analyzer" ? t.state : "waiting"
 }
 
-/** Values can be entered: on the analyzer or a draft, with its sample in. */
-export const canEnterFor = (t: Pick<ApiOrderPageTest, "state" | "waiting_sample">) => (t.state === "analyzer" || t.state === "draft") && !t.waiting_sample
+/** Values can be entered now: the API sends the form with the test. */
+export const canEnterFor = (t: Pick<ApiOrderPageTest, "entry">) => t.entry !== null
+
+/** The test of the entry page: the one of the address when it is open, else the first one with fields, else any open one. */
+export function entryTest<T extends Pick<ApiOrderPageTest, "code" | "entry">>(tests: T[], want: string | null): (T & { entry: ApiOrderEntry }) | null {
+  const open = tests.filter((t): t is T & { entry: ApiOrderEntry } => t.entry !== null)
+  return open.find((t) => t.code === want) ?? open.find((t) => t.entry.analytes.length > 0) ?? open[0] ?? null
+}
+
+/** What was typed: null when empty, "bad" when it is not a number the API takes (up to four decimals). A comma reads as the decimal point. */
+export function parseEntry(v: string): number | null | "bad" {
+  const s = v.trim().replace(",", ".")
+  if (!s) return null
+  return /^-?(\d{1,9}(\.\d{0,4})?|\.\d{1,4})$/.test(s) ? Number(s) : "bad"
+}
+
+/** The flag while typing, by the rule of the API: critical first, then low or high. The limits themselves are normal. */
+export function entryFlag(a: Pick<ApiEntryAnalyte, "ref_low" | "ref_high" | "crit_low" | "crit_high">, v: number | null): ApiResultFlag | null {
+  if (v === null) return null
+  if ((a.crit_low !== null && v < a.crit_low) || (a.crit_high !== null && v > a.crit_high)) return "C"
+  if (a.ref_low !== null && v < a.ref_low) return "L"
+  return a.ref_high !== null && v > a.ref_high ? "H" : null
+}
+
+/** The change from the previous value in whole percent, only when it is over the limit of the analyte. */
+export function entryDelta(a: Pick<ApiEntryAnalyte, "previous" | "delta_pct">, v: number | null): number | null {
+  if (v === null || !a.previous || a.previous.value === 0 || !a.delta_pct) return null
+  // Six decimals, as the API: 6.6 after 5 is 32%, not 31.99…%.
+  const pct = Number((((v - a.previous.value) / a.previous.value) * 100).toFixed(6))
+  return Math.abs(pct) > a.delta_pct ? Math.trunc(pct) : null
+}
 
 export const criticalCount = (o: Pick<ApiOrderPage, "tests">) => cardTests(o).reduce((n, t) => n + t.results.filter((r) => r.flag === "C").length, 0)
 

@@ -1,12 +1,16 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
-import { canEnterFor, cardTests, criticalCount, firstCritical, hemolysisSensitive, numText, pendingState, pendingTests, rangeText, shownTrend, stepsOf } from "../../src/modules/labs/order/live.ts"
+import type { ApiOrderEntry } from "../../src/lib/api/lab-order-page.ts"
+import { canEnterFor, cardTests, criticalCount, entryDelta, entryFlag, entryTest, firstCritical, hemolysisSensitive, numText, parseEntry, pendingState, pendingTests, rangeText, shownTrend, stepsOf } from "../../src/modules/labs/order/live.ts"
 
 const result = (over = {}) => ({ key: "k", name_en: "K", name_ar: "ك", value: 5, unit: "u", decimals: 1, ref_low: 4, ref_high: 5.6, flag: null as "H" | "L" | "C" | null, delta_pct: null, previous: null, trend: null, ...over })
 const test = (state: "waiting" | "analyzer" | "draft" | "validate" | "released" | "cancelled", over = {}) => ({
-  code: state, name_en: state, name_ar: state, state, due_at: null, waiting_sample: false, withheld: false, resulted_at: "2026-11-16T10:00:00+03:00", instrument: null, results: [result()], ...over,
+  code: state, name_en: state, name_ar: state, state, due_at: null, waiting_sample: false, withheld: false, resulted_at: "2026-11-16T10:00:00+03:00", instrument: null, results: [result()], entry: null as ApiOrderEntry | null, ...over,
 })
+
+const field = { key: "k", name_en: "K", name_ar: "ك", unit: "u", decimals: 1, ref_low: 4, ref_high: 5.6, crit_low: 2.5, crit_high: 15, delta_pct: 30, previous: null, value: null, manual: false, instrument: null }
+const form = (fields = 1): ApiOrderEntry => ({ tube: { no: 1, type: "gold", barcode: "S2611160001-01" }, comment: null, analytes: Array.from({ length: fields }, () => field) })
 
 describe("Lab order results", () => {
   it("writes values and ranges with the decimals of the analyte", () => {
@@ -42,7 +46,31 @@ describe("Lab order results", () => {
     const status = test("released", { withheld: true, results: [] })
     assert.deepEqual([cardTests({ tests: [status] }).length, pendingTests({ tests: [status] }).length, pendingState(status)], [0, 1, "released"])
     assert.equal(criticalCount({ tests: [status] }), 0)
-    assert.deepEqual([canEnterFor(test("draft")), canEnterFor(test("waiting")), canEnterFor(test("analyzer", { waiting_sample: true }))], [true, false, false])
+    assert.deepEqual([canEnterFor(test("draft")), canEnterFor(test("waiting", { entry: form() }))], [false, true])
+  })
+
+  it("opens the test of the address, else the first one with fields", () => {
+    const tests = [test("waiting", { code: "TXT", entry: form(0) }), test("draft", { code: "A", entry: form() }), test("analyzer", { code: "B", entry: form() }), test("validate", { code: "C" })]
+    assert.equal(entryTest(tests, "B")?.code, "B")
+    assert.equal(entryTest(tests, "TXT")?.code, "TXT")
+    // Submitted already, unknown or not named.
+    assert.deepEqual([entryTest(tests, "C")?.code, entryTest(tests, null)?.code], ["A", "A"])
+    assert.equal(entryTest(tests.slice(0, 1), null)?.code, "TXT")
+    assert.equal(entryTest([test("released")], "released"), null)
+  })
+
+  it("reads a typed value and refuses what is not a number", () => {
+    assert.deepEqual(["182", " 7,4 ", "-1.5", ".5", "5.", "0", ""].map(parseEntry), [182, 7.4, -1.5, 0.5, 5, 0, null])
+    assert.deepEqual(["1.2.3", "1,234.5", "-", ".", "5-6", "1.23456", "12345678901"].map(parseEntry), ["bad", "bad", "bad", "bad", "bad", "bad", "bad"])
+  })
+
+  it("flags a value while typing as the API does", () => {
+    const a = { ref_low: 4, ref_high: 5.6, crit_low: 2.5, crit_high: 15 }
+    assert.deepEqual([2.4, 2.5, 3.9, 4, 5.6, 5.7, 15, 15.1, null].map((v) => entryFlag(a, v)), ["C", "L", "L", null, null, "H", "H", "C", null])
+    assert.equal(entryFlag({ ...a, ref_low: null, ref_high: null }, 14), null)
+    const d = { previous: { value: 5, date: null }, delta_pct: 30 }
+    assert.deepEqual([8, 6.5, 6.6, 3.1, null].map((v) => entryDelta(d, v)), [60, null, 32, -38, null])
+    assert.deepEqual([entryDelta({ ...d, delta_pct: null }, 9), entryDelta({ ...d, previous: null }, 9), entryDelta({ ...d, previous: { value: 0, date: null } }, 9)], [null, null, null])
   })
 
   it("asks for a call within 30 minutes of the first critical value that is not released", () => {

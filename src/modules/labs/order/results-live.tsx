@@ -15,6 +15,7 @@ import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { patientHref } from "@/modules/patients/href"
+import { orderHref } from "../href"
 import { FLAG_TEXT, FlagChip, LabStatusBadge, Latin, PriorityChip, TrendIcon, ltrRun } from "../parts"
 import { useLabText } from "../text"
 import { riyadhTime, riyadhToday, useHolds } from "../worklist-source"
@@ -22,7 +23,7 @@ import { canEnterFor, cardTests, criticalCount, firstCritical, hemolysisSensitiv
 import { OrderSideLive } from "./side-live"
 
 /** The name in the language of the screen. */
-function useName() {
+export function useName() {
   const { ar } = useLabText()
   return (v: { name_en: string; name_ar: string }) => (ar ? v.name_ar : v.name_en)
 }
@@ -86,7 +87,7 @@ export function OrderResultsLive({ order: o }: { order: ApiOrderPage }) {
 
 /* ------------------------------------------------------------------ header */
 
-function HeaderLive({ order: o }: { order: ApiOrderPage }) {
+export function HeaderLive({ order: o }: { order: ApiOrderPage }) {
   const t = useTranslations("labs.order")
   const ts = useTranslations("labs.step")
   const { age } = useLabText()
@@ -323,7 +324,8 @@ function PendingLive({ order: o }: { order: ApiOrderPage }) {
   const tav = useTranslations("common.availability")
   const nameOf = useName()
   const dates = useDates()
-  const mayEnter = useHolds("lab.results.enter")
+  const enters = useHolds("lab.results.enter")
+  const submits = useHolds("lab.results.submit")
   const pending = pendingTests(o)
   if (!pending.length) return null
   // The time alone means today; another day comes with its date.
@@ -345,12 +347,10 @@ function PendingLive({ order: o }: { order: ApiOrderPage }) {
               {/* The analyzer is an outside device: its results do not come in by themselves yet. */}
               {state === "analyzer" && <span className="text-xs text-muted-foreground">{tav("thirdParty")}</span>}
             </div>
-            {canEnterFor(x) && mayEnter && (
-              <UnavailableTip>
-                <Button variant="outline" size="sm" disabled>
-                  {t("enter")}
-                </Button>
-              </UnavailableTip>
+            {canEnterFor(x) && (enters || submits) && (
+              <Button variant="outline" size="sm" asChild>
+                <Link href={orderHref(o.no, "entry", { test: x.code })}>{t("enter")}</Link>
+              </Button>
             )}
           </li>
         )

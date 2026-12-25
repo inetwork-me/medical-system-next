@@ -399,6 +399,7 @@
     "title": "إدخال النتائج · {panel}",
     "text": "{tube} {barcode} · صايم {h, plural, one {ساعة} two {ساعتين} few {# ساعات} other {# ساعة}}",
     "textNoFast": "{tube} {barcode}",
+    "fastNoHours": "صايم — ساعة",
     "import": "اسحب من الجهاز",
     "imported": "انسحبت {n} من {total} قيم من {analyzer} الساعة {time}. اكتب الباقية.",
     "importedMany": "انسحبت {n} من {total} قيم من {analyzer} الساعة {time}. اكتب الباقي.",
@@ -428,7 +429,11 @@
     "importedToastText": "{analyzer} · {n} من {total}",
     "nothing": "ما فيه تحليل في هالطلب ينتظر نتائج.",
     "noAnalytes": "حقول هالتحليل لسه ما تصممت.",
-    "back": "ارجع للنتائج"
+    "back": "ارجع للنتائج",
+    "failed": "ما انحفظت النتائج",
+    "failedText": "ما انحفظ شي. حاول مرة ثانية.",
+    "closed": "هالتحليل ما عاد ينتظر نتائج",
+    "closedText": "ما انحفظ شي. راجع الطلب."
   },
   "sample": {
     "printLabels": "اطبع الملصقات",

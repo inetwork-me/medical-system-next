@@ -120,7 +120,7 @@ export function LiveSignOffDialog({
       onOpenChange={onOpenChange}
       primary={
         <>
-          <UnavailableTip reason="thirdParty">
+          <UnavailableTip reason="thirdParty" className="inline-flex cursor-not-allowed rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 max-md:w-full max-md:[&>button]:w-full">
             <Button variant="outline" disabled>
               {t(`to.${authority}`)}
             </Button>

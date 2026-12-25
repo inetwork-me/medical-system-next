@@ -1,10 +1,10 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
-import type { ApiOrderEntry } from "../../src/lib/api/lab-order-page.ts"
-import { canEnterFor, cardTests, criticalCount, entryDelta, entryFlag, entryTest, firstCritical, hemolysisSensitive, numText, parseEntry, pendingState, pendingTests, rangeText, shownTrend, stepsOf } from "../../src/modules/labs/order/live.ts"
+import type { ApiOrderEntry, ApiOrderPageTube } from "../../src/lib/api/lab-order-page.ts"
+import { canEnterFor, cardTests, countFlags, criticalCount, entryDelta, entryFlag, entryTest, firstCritical, hemolysisSensitive, numText, parseEntry, pendingState, pendingTests, raisedIn, rangeText, rejectTubeOf, releaseParts, shownTrend, stepsOf, uncalledCriticals } from "../../src/modules/labs/order/live.ts"
 
-const result = (over = {}) => ({ key: "k", name_en: "K", name_ar: "ك", value: 5, unit: "u", decimals: 1, ref_low: 4, ref_high: 5.6, flag: null as "H" | "L" | "C" | null, delta_pct: null, previous: null, trend: null, ...over })
+const result = (over = {}) => ({ key: "k", name_en: "K", name_ar: "ك", value: 5, unit: "u", decimals: 1, ref_low: 4, ref_high: 5.6, flag: null as "H" | "L" | "C" | null, delta_pct: null, previous: null, called_at: null as string | null, trend: null, ...over })
 const test = (state: "waiting" | "analyzer" | "draft" | "validate" | "released" | "cancelled", over = {}) => ({
   code: state, name_en: state, name_ar: state, state, due_at: null, waiting_sample: false, withheld: false, resulted_at: "2026-11-16T10:00:00+03:00", instrument: null, results: [result()], entry: null as ApiOrderEntry | null, ...over,
 })
@@ -73,7 +73,7 @@ describe("Lab order results", () => {
     assert.deepEqual([entryDelta({ ...d, delta_pct: null }, 9), entryDelta({ ...d, previous: null }, 9), entryDelta({ ...d, previous: { value: 0, date: null } }, 9)], [null, null, null])
   })
 
-  it("asks for a call within 30 minutes of the first critical value that is not released", () => {
+  it("asks for a call within 30 minutes of the first critical value nobody has called in", () => {
     const critical = [result({ flag: "C" })]
     const at = (iso: string) => new Date(iso).getTime()
     const o = { tests: [test("released", { results: critical }), test("validate", { results: critical })] }
@@ -83,6 +83,32 @@ describe("Lab order results", () => {
     assert.equal(firstCritical(o, at("2026-11-16T10:30:01+03:00"))?.overdue, true)
     assert.equal(firstCritical({ tests: [test("released", { results: critical })] }, 0), null)
     assert.equal(firstCritical({ tests: [test("validate")] }, 0), null)
+  })
+
+  it("moves the banner to the next critical value after a call", () => {
+    const o = (first: string | null, second: string | null) => ({ tests: [test("validate", { results: [result({ key: "a", flag: "C", called_at: first }), result({ key: "h", flag: "H" }), result({ key: "b", flag: "C", called_at: second })] })] })
+    const at = "2026-11-16T10:12:00+03:00"
+    assert.deepEqual(uncalledCriticals(o(null, null)).map((x) => x.result.key), ["a", "b"])
+    assert.equal(firstCritical(o(at, null), 0)?.result.key, "b")
+    assert.equal(firstCritical(o(at, at), 0), null)
+  })
+
+  it("splits an order into what is released now and later", () => {
+    const o = { tests: [test("validate"), test("released"), test("analyzer"), test("waiting"), test("cancelled")] }
+    const p = releaseParts(o)
+    assert.deepEqual([p.ready.map((t) => t.state), p.later.map((t) => t.state), p.done, p.total], [["validate"], ["analyzer", "waiting"], 2, 4])
+    assert.deepEqual(countFlags([test("validate", { results: [result({ flag: "C" }), result({ flag: "H" }), result({ flag: "H" }), result()] })]), { C: 1, H: 2, L: 0 })
+  })
+
+  it("rejects the tube with the raised potassium, else the first one in the lab", () => {
+    const tube = (no: number, state: ApiOrderPageTube["state"], tests: string[]): ApiOrderPageTube => ({ no, type: "gold", state, recollect_of: null, barcode: `S2611160101-0${no}`, tests, collected_at: null, received_at: null })
+    const tests = (flag: "C" | "H" | "L", value: number) => [test("validate", { code: "CBC" }), test("validate", { code: "K", results: [result({ name_en: "Potassium", flag, value })] })]
+    const tubes = [tube(1, "rejected", ["K"]), tube(2, "received", ["CBC"]), tube(3, "received", ["K"])]
+    assert.equal(rejectTubeOf({ tests: tests("C", 7), tubes })?.no, 3)
+    assert.equal(raisedIn({ tests: tests("H", 6) }, tubes[2])?.name_en, "Potassium")
+    // A low potassium is not from a damaged sample.
+    assert.equal(rejectTubeOf({ tests: tests("C", 2), tubes })?.no, 2)
+    assert.equal(rejectTubeOf({ tests: [], tubes: tubes.slice(0, 1) }), null)
   })
 
   it("suggests a new sample for potassium only", () => {

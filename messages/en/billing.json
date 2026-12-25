@@ -488,7 +488,13 @@
     "showMoreN": "Show {n} more",
     "empty": "No contracts match",
     "emptyText": "Try another name or contract no., or clear the filter.",
-    "clear": "Clear search and filter"
+    "clear": "Clear search and filter",
+    "live": {
+      "errorTitle": "Could not load the contracts",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more contracts."
+    }
   },
   "contract": {
     "title": "{no} · {name}",
@@ -1565,6 +1571,7 @@
       },
       "contracts": {
         "all": "All",
+        "staff": "Staff",
         "partner": "Partners",
         "insurer": "Insurers",
         "toSign": "To sign"
@@ -1605,6 +1612,7 @@
     "live": {
       "tooBig": "Too many invoices to export",
       "tooBigClaims": "Too many claims to export",
+      "tooBigContracts": "Too many contracts to export",
       "tooBigText": "Narrow the period or the filter and try again.",
       "csvOnly": "CSV only for now"
     }

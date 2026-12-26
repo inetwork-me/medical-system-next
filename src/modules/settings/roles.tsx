@@ -20,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { canEditSection } from "./access"
 import { SettingsFrame } from "./frame"
 import { ApprovalLimits } from "./limits"
+import { useLimitSource } from "./limits-source"
 import { ActionChip, Note, useUserText } from "./parts"
 import { ROW_MODULES, SETTINGS_PERMS, type RoleDef, type RoleKey, type SettingsPerm } from "./roles-data"
 import { useRoleSource, type RoleSource } from "./roles-source"
@@ -78,6 +79,7 @@ export function RolesPage() {
   const tc = useTranslations("common.actions")
   const source = useRoleSource()
   const { roles, saved, state } = source
+  const limits = useLimitSource()
   const edit = canEditSection("roles")
   // ?role=<id>; an unknown or missing id opens Reception.
   const [selected, setSelected] = React.useState<RoleKey>(() => params.get("role") ?? "reception")
@@ -144,6 +146,7 @@ export function RolesPage() {
             ))}
           </div>
         )}
+        {state === "loading" && <ApprovalLimits source={limits} />}
       </SettingsFrame>
     )
   }
@@ -268,7 +271,7 @@ export function RolesPage() {
         {role.locked ? <Note tone="warning">{t("roles.lockedNote")}</Note> : <Note>{t("roles.note")}</Note>}
       </section>
 
-      <ApprovalLimits live={source.live} />
+      <ApprovalLimits source={limits} />
 
       {sheet && <RowSheet row={sheet} role={role} access={access} onChange={update} onOpenChange={(o) => !o && setSheet(null)} />}
       {newRole && (

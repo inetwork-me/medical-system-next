@@ -35,6 +35,7 @@ export function RecordPaymentLive({ inv, madaNote = false, onOpenChange, onSaved
   const tm = useTranslations("billing")
   const tp = useTranslations("billing.invoice.pay")
   const tc = useTranslations("common.availability")
+  const tr = useTranslations("treasury.pay")
   const locale = useLocale()
   const ar = locale === "ar"
   const mobile = useIsMobile()
@@ -47,7 +48,7 @@ export function RecordPaymentLive({ inv, madaNote = false, onOpenChange, onSaved
   const [approval, setApproval] = React.useState("")
   const [tried, setTried] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
-  const [serverProblem, setServerProblem] = React.useState<Problem | "closed" | null>(null)
+  const [serverProblem, setServerProblem] = React.useState<Problem | "closed" | "noShift" | null>(null)
   const smsId = React.useId()
   const mobileNo = inv.patient.mobile
   const card = isCard(method)
@@ -68,7 +69,7 @@ export function RecordPaymentLive({ inv, madaNote = false, onOpenChange, onSaved
   const problem: Problem | null =
     !Number.isFinite(value) || value <= 0 ? "amount" : round2(value) > balance ? "overBalance" : card && approval.trim() !== "" && !/^\d{6}$/.test(approval.trim()) ? "approval" : null
   const shown = serverProblem ?? (tried ? problem : null)
-  const errorText = (p: Problem | "closed") => (p === "closed" ? t("error.closed") : t(`error.${p}`, { amount: formatMoney(balance, locale) }))
+  const errorText = (p: Problem | "closed" | "noShift") => (p === "closed" ? t("error.closed") : p === "noShift" ? tr("noShift") : t(`error.${p}`, { amount: formatMoney(balance, locale) }))
 
   const save = () => {
     setTried(true)
@@ -94,6 +95,11 @@ export function RecordPaymentLive({ inv, madaNote = false, onOpenChange, onSaved
         setSaving(false)
         if (e instanceof ApiError && (e.code === "over_balance" || e.code === "invoice_closed")) {
           setServerProblem(e.code === "over_balance" ? "overBalance" : "closed")
+          return
+        }
+        // Treasury is on at the branch and the person has no open shift: a cash payment waits for one, a card or a transfer does not.
+        if (e instanceof ApiError && e.code === "no_open_shift") {
+          setServerProblem("noShift")
           return
         }
         toast.error(tl("payErrorTitle"), { description: tl("payErrorText"), retry: save })
@@ -140,7 +146,7 @@ export function RecordPaymentLive({ inv, madaNote = false, onOpenChange, onSaved
       <Field label={t("paidBy")} required helper={madaNote && method === "mada" ? tc("thirdParty") : undefined}>
         {(fp) => (
           <div data-flow="bl-pay-method">
-            <Segmented {...fp} value={method} onValueChange={setMethod} aria-label={t("paidBy")} className="w-full *:flex-1" options={options} />
+            <Segmented {...fp} value={method} onValueChange={(m) => (setMethod(m), setServerProblem((p) => (p === "noShift" ? null : p)))} aria-label={t("paidBy")} className="w-full *:flex-1" options={options} />
           </div>
         )}
       </Field>

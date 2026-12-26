@@ -42,20 +42,20 @@ export function DoctorsList() {
   const [query, setQuery] = React.useState("")
   const [chip, setChip] = React.useState<Chip>("all")
   const [clinic, setClinic] = React.useState("all")
-  // v13.2: nurses and therapists share the roster; filter by role (sample build only: the API has no staff roles yet).
+  // v13.2: nurses and therapists share the roster; filter by role.
   const [role, setRole] = React.useState<"all" | StaffRole>("all")
   const [expanded, setExpanded] = React.useState(false)
 
   const src = useDoctorsSource(query, chip, clinic, role)
-  const act = useDoctorActions(query, clinic)
+  const act = useDoctorActions(query, clinic, role)
   const clinics = useClinicOptions()
   const live = src.live
   const k = src.kpi
   const rows = src.cards
   const shown = mobile && !expanded ? rows.slice(0, MOBILE_FIRST) : rows
 
-  // A new search, clinic or chip closes the phone's expanded list again.
-  const filterKey = `${query.trim()}|${chip}|${clinic}`
+  // A new search, clinic, role or chip closes the phone's expanded list again.
+  const filterKey = `${query.trim()}|${chip}|${clinic}|${role}`
   const [seenKey, setSeenKey] = React.useState(filterKey)
   if (seenKey !== filterKey) {
     setSeenKey(filterKey)
@@ -191,8 +191,8 @@ export function DoctorsList() {
             ))}
           </SelectContent>
         </Select>
-        <Select value={role} onValueChange={(v) => setRole(v as "all" | StaffRole)} disabled={live}>
-          <SelectTrigger className="hidden w-40 md:flex" aria-label={t("filters.role")} title={live ? na : undefined}>
+        <Select value={role} onValueChange={(v) => setRole(v as "all" | StaffRole)}>
+          <SelectTrigger className="hidden w-40 md:flex" aria-label={t("filters.role")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

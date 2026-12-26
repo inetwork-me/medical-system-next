@@ -170,7 +170,7 @@ function LiveTimeOffDialog({ today, onClose, onSaved, onUndone }: { today: strin
   const [doctorId, setDoctorId] = React.useState<number | null>(null)
   React.useEffect(() => {
     const ctl = new AbortController()
-    loadTimeOffDoctors((n) => listDoctors({ search: "", clinicId: null }, n, 100, ctl.signal), canApprove).then(
+    loadTimeOffDoctors((n) => listDoctors({ search: "", clinicId: null, staffRole: "doctor" }, n, 100, ctl.signal), canApprove).then(
       (rows) => {
         setOptions(rows)
         setDoctorId((id) => id ?? rows[0]?.id ?? null)

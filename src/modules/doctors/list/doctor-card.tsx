@@ -30,7 +30,7 @@ export function DoctorCard({ doctor: d }: { doctor: CardDoctor }) {
   const expired = !!d.alert && d.alert.days < 0
   const alertId = `doctor-${d.key}-alert`
   const away = d.status === "off" || d.status === "leave"
-  const place = d.clinic ? t("place", { clinic: b(d.clinic), room: d.room ?? "–" }) : (d.room ?? "–")
+  const place = d.clinic || d.room ? t("place", { clinic: d.clinic ? b(d.clinic) : "–", room: d.room ?? "–" }) : "–"
   // A figure with no source yet (the real session): the label of D49 in its place, never a number.
   const unknown = d.status === null
   return (
@@ -126,6 +126,13 @@ export function DoctorCard({ doctor: d }: { doctor: CardDoctor }) {
               <Icon name="calendar-add" size={16} />
               {t("book")}
             </Button>
+          ) : d.bookHref === null ? (
+            <UnavailableTip>
+              <Button variant="outline" size="sm" disabled>
+                <Icon name="calendar-add" size={16} />
+                {t("book")}
+              </Button>
+            </UnavailableTip>
           ) : (
             <Button variant="outline" size="sm" asChild>
               <Link href={d.bookHref}>

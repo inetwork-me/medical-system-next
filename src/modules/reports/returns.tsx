@@ -4,14 +4,12 @@ import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
 
-import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
 import { pdfDocument, type PdfBlock } from "@/lib/export/pdf"
 import { saveBlob } from "@/lib/export/files"
 import { ActionMenu } from "@/components/ds/action-menu"
-import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { type StatusTone } from "@/components/ds/status-badge"
@@ -20,12 +18,12 @@ import { PageTitle } from "@/components/shell/page-title"
 import { useAuthMode } from "@/components/shell/session"
 import { PageContainer, PageHeader } from "@/components/shell/page"
 import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
 import type { Bi } from "@/lib/mock/bi"
 import { PEOPLE, REP_NOW, REP_TODAY, addDays, daysBetween } from "./data"
 import { RETURNS_HREF, returnHref } from "./href"
 import { ltrRun, useB } from "./parts"
-import { Kv, SideCard } from "./report-page"
+import { ReturnChecksView, ReturnProgressView, ReturnSectionsView, ReturnSideView, capital, nb } from "./return-views"
+import { LiveReturnPage } from "./return-live"
 import { ReturnsView } from "./returns-view"
 import { AUTHORITY, FACILITY_CODE, RETURNS, type Check, type OfficialReturn, type ReturnStatus } from "./returns-data"
 import { missingHref } from "@/modules/records/href"
@@ -208,189 +206,67 @@ export function ReturnsList() {
 
 /* ------------------------------------------------------------------ return page */
 
-type StepState = "done" | "current" | "todo"
-
-/** Widget / Rep Return · Progress: Collected → Checked → Signed off → Submitted, "2 of 4 done · due 10 Dec". */
+/** Progress of a sample return: "2 of 4 done · due 10 Dec". */
 export function ReturnProgress({ r }: { r: ReturnView }) {
   const t = useTranslations("reports.ret.progress")
   const tr = useTranslations("reports.ret")
   const b = useB()
   const dates = useDates()
   const at = (iso: string) => `${dates.dayMonth(iso.slice(0, 10))} ${iso.slice(11, 16)}`
-  const done = r.state === "submitted" ? 4 : r.state === "collecting" ? 0 : 2
   const signer = personName(r.signer)
-  const steps: { key: string; label: string; sub: string }[] = [
-    { key: "collected", label: t("collected"), sub: r.collected && r.state !== "collecting" ? at(r.collected) : t("collecting") },
-    { key: "checked", label: t("checked"), sub: r.state === "collecting" ? t("notChecked") : t("warnings", { n: r.checks.length }) },
-    {
-      key: "signed",
-      label: t("signed"),
-      sub: r.state === "submitted" && signer ? `${b(signer.name)}` : capital(tr(`role.${AUTHORITY[r.authority].signer}`)),
-    },
-    { key: "submitted", label: t("submitted"), sub: r.state === "submitted" ? r.submitted!.ref : b(AUTHORITY[r.authority].portal) },
-  ]
-  const state = (i: number): StepState => (i < done ? "done" : i === done ? "current" : "todo")
   return (
-    <section aria-labelledby="ret-progress" className="@container/pg flex flex-col gap-4 rounded-xl border bg-card p-5">
-      <header className="flex flex-col gap-1">
-        <h2 id="ret-progress" className="text-lg font-semibold text-foreground">
-          {t("title")}
-        </h2>
-        <p className="text-xs text-muted-foreground">{t("text", { done, date: dates.dayMonth(r.due) })}</p>
-      </header>
-      <ol className="grid gap-3 @xl/pg:grid-cols-4">
-        {steps.map((s, i) => {
-          const st = state(i)
-          return (
-            <li key={s.key} className="flex items-start gap-2.5" aria-current={st === "current" ? "step" : undefined}>
-              {st === "done" ? (
-                <Icon name="tick-circle" size={26} variant="bold" className="shrink-0 text-success" />
-              ) : (
-                <span
-                  className={cn(
-                    "inline-flex size-6 shrink-0 items-center justify-center rounded-full text-xs",
-                    st === "current" ? "border border-primary text-primary" : "bg-muted text-muted-foreground"
-                  )}
-                >
-                  {i + 1}
-                </span>
-              )}
-              <span className="flex min-w-0 flex-col">
-                <span className="text-sm text-foreground">{s.label}</span>
-                <bdi className="truncate text-xs text-muted-foreground">{s.sub}</bdi>
-              </span>
-            </li>
-          )
-        })}
-      </ol>
-    </section>
+    <ReturnProgressView
+      done={r.state === "submitted" ? 4 : r.state === "collecting" ? 0 : 2}
+      due={dates.dayMonth(r.due)}
+      steps={[
+        { key: "collected", label: t("collected"), sub: r.collected && r.state !== "collecting" ? at(r.collected) : t("collecting") },
+        { key: "checked", label: t("checked"), sub: r.state === "collecting" ? t("notChecked") : t("warnings", { n: r.checks.length }) },
+        { key: "signed", label: t("signed"), sub: r.state === "submitted" && signer ? `${b(signer.name)}` : capital(tr(`role.${AUTHORITY[r.authority].signer}`)) },
+        { key: "submitted", label: t("submitted"), sub: r.state === "submitted" ? r.submitted!.ref : b(AUTHORITY[r.authority].portal) },
+      ]}
+    />
   )
 }
-/** Codes and references never break at their hyphens. */
-const nb = (s: string) => s.replace(/-/g, "‑")
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-/** Widget / Rep Return · Checks: amber rows to fix (→ the module list) or explain (a note that goes with the return). */
 export function ReturnChecks({ r }: { r: ReturnView }) {
-  const t = useTranslations("reports.ret.checks")
   const b = useB()
   const checkText = useCheckText()
   const notes = useReturnNotes(r.id)
-  const [editing, setEditing] = React.useState<string | null>(null)
-  const [text, setText] = React.useState("")
-  const [tried, setTried] = React.useState(false)
-  const locked = r.state === "submitted"
-  const open = (id: string) => {
-    setEditing(id)
-    setText(notes[id] ?? "")
-    setTried(false)
-  }
-  const save = (id: string) => {
-    if (!text.trim()) return setTried(true)
-    addReturnNote(r.id, id, text.trim())
-    setEditing(null)
-    toast.success(t("noteToast"), { description: t("noteToastText") })
-  }
   return (
-    <section data-flow="rp-ret-checks" aria-labelledby="ret-checks" className="@container/ck flex flex-col gap-4 rounded-xl border bg-card p-5">
-      <header className="flex flex-col gap-1">
-        <h2 id="ret-checks" className="text-lg font-semibold text-foreground">
-          {t("title")}
-        </h2>
-        <p className="text-xs text-muted-foreground">{t("text")}</p>
-      </header>
-      {r.checks.length === 0 ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Icon name="tick-circle" size={18} className="text-success" />
-          {t("none")}
-        </p>
-      ) : (
-        <ul className="flex flex-col gap-4">
-          {r.checks.map((c) => {
-            const note = notes[c.id]
-            return (
-              <li key={c.id} className="flex flex-col gap-3 rounded-lg bg-warning-soft p-3 text-warning-soft-foreground">
-                <div className="flex flex-col gap-2 @lg/ck:flex-row @lg/ck:items-center">
-                  <span className="flex min-w-0 flex-1 items-start gap-2 text-sm">
-                    <Icon name="warning-2" size={18} className="mt-0.5 shrink-0" />
-                    <span className="flex min-w-0 flex-col gap-1">
-                      <span>{checkText(c)}</span>
-                      {note && editing !== c.id && <span className="text-xs text-foreground">{t("explained", { note })}</span>}
-                    </span>
-                  </span>
-                  {!locked && editing !== c.id && (
-                    <span className="flex shrink-0 flex-wrap gap-2 ps-6 @lg/ck:ps-0">
-                      {checkFixOn(c) && (
-                        <Button size="sm" variant="outline" className="bg-card" asChild>
-                          <Link href={checkHref(r, c)}>{b(c.fix!.label)}</Link>
-                        </Button>
-                      )}
-                      {c.explain && (
-                        <Button size="sm" variant="outline" className="bg-card" data-flow={note ? undefined : "rp-note-add"} onClick={() => open(c.id)}>
-                          {note ? t("editNote") : t("addNote")}
-                        </Button>
-                      )}
-                    </span>
-                  )}
-                </div>
-                {editing === c.id && (
-                  <div className="flex flex-col gap-2 ps-6">
-                    <Field label={t("noteLabel", { check: checkText(c) })} error={tried && !text.trim() ? t("noteError") : undefined}>
-                      {(fp) => <Textarea {...fp} data-flow="rp-note" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("notePlaceholder")} className="min-h-[72px] text-foreground" maxLength={400} autoFocus />}
-                    </Field>
-                    <span className="flex gap-2">
-                      <Button size="sm" data-flow="rp-note-save" onClick={() => save(c.id)}>
-                        {t("save")}
-                      </Button>
-                      <Button size="sm" variant="outline" className="bg-card" onClick={() => setEditing(null)}>
-                        {t("cancel")}
-                      </Button>
-                    </span>
-                  </div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </section>
+    <ReturnChecksView
+      checks={r.checks.map((c) => ({
+        id: c.id,
+        text: checkText(c),
+        note: notes[c.id],
+        explain: c.explain,
+        fix: checkFixOn(c) && (
+          <Button size="sm" variant="outline" className="bg-card" asChild>
+            <Link href={checkHref(r, c)}>{b(c.fix!.label)}</Link>
+          </Button>
+        ),
+      }))}
+      locked={r.state === "submitted"}
+      onSave={(id, note) => {
+        addReturnNote(r.id, id, note)
+        return true
+      }}
+    />
   )
 }
 
-/** Widget / Rep Return · What goes in: each line with its value, change vs last month and an ok / warning icon. */
 export function ReturnSections({ r }: { r: ReturnView }) {
   const t = useTranslations("reports.ret.goes")
   const b = useB()
   return (
-    <section aria-labelledby="ret-goes" className="@container/gs flex flex-col gap-4 rounded-xl border bg-card p-5">
-      <header className="flex flex-col gap-1">
-        <h2 id="ret-goes" className="text-lg font-semibold text-foreground">
-          {t("title")}
-        </h2>
-        <p className="text-xs text-muted-foreground">{b(r.scope)}</p>
-        {/* MOH monthly: the official Gregorian month, with the Hijri span it covers as a muted line (v13.5.1). */}
-        {r.span && <p className="text-xs text-muted-foreground">{b(r.span)}</p>}
-      </header>
-      {r.state === "collecting" && (
-        <Strip tone="info" icon="info-circle">
-          {t("collecting")}
-        </Strip>
-      )}
-      <ul className="flex flex-col">
-        {r.sections.map((s) => (
-          <li key={s.id} className="flex items-center gap-2.5 border-b py-2.5 last:border-b-0">
-            <Icon name={s.warn ? "warning-2" : "tick-circle"} size={20} className={cn("shrink-0", s.warn ? "text-warning" : "text-success")} />
-            <span className="min-w-0 flex-1 text-sm text-foreground">{b(s.name)}</span>
-            <bdi className="text-sm text-foreground tabular-nums">{b(s.value)}</bdi>
-            {r.vs && s.change && <span className="hidden w-[88px] text-xs text-muted-foreground @lg/gs:block">{t("vs", { change: ltrRun(s.change), month: b(r.vs) })}</span>}
-          </li>
-        ))}
-      </ul>
-    </section>
+    <ReturnSectionsView
+      scope={b(r.scope)}
+      span={r.span && b(r.span)}
+      collecting={r.state === "collecting" ? t("collecting") : undefined}
+      rows={r.sections.map((s) => ({ id: s.id, name: b(s.name), value: b(s.value), warn: s.warn, vs: r.vs && s.change ? t("vs", { change: ltrRun(s.change), month: b(r.vs) }) : undefined }))}
+    />
   )
 }
 
-/** Widget / Rep Return Side: Return (due, prepared by, who signs off, sent through) and Past returns with download. */
 export function ReturnSide({ r }: { r: ReturnView }) {
   const t = useTranslations("reports.ret")
   const b = useB()
@@ -407,33 +283,11 @@ export function ReturnSide({ r }: { r: ReturnView }) {
   ]
   if (r.submitted) rows.push([t("side.submitted"), t("side.submittedValue", { date: dates.dayMonth(r.submitted.at.slice(0, 10)), ref: nb(r.submitted.ref) })])
   return (
-    <div className="flex flex-col gap-4">
-      <SideCard id="ret-side" title={t("side.title")} text={b(r.kind)}>
-        <Kv rows={rows} />
-      </SideCard>
-      <SideCard id="ret-past" title={t("past.title")}>
-        {r.past.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("past.none")}</p>
-        ) : (
-          <ul className="flex flex-col">
-            {r.past.map((p) => (
-              <li key={p.ref} className="flex items-center gap-3 border-b py-3 last:border-b-0">
-                <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
-                  <Icon name="document-text" size={20} />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-sm text-foreground">{b(p.period)}</span>
-                  <span className="text-xs text-muted-foreground">{t("past.line", { date: dates.dayMonth(p.submitted), ref: nb(p.ref) })}</span>
-                </span>
-                <Button variant="ghost" size="icon" className="size-9 shrink-0" onClick={() => download(r, p)} aria-label={t("past.download", { period: b(p.period) })}>
-                  <Icon name="document-download" size={24} />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </SideCard>
-    </div>
+    <ReturnSideView
+      kind={b(r.kind)}
+      rows={rows}
+      past={r.past.map((p) => ({ id: p.ref, period: b(p.period), line: t("past.line", { date: dates.dayMonth(p.submitted), ref: nb(p.ref) }), onDownload: () => void download(r, p) }))}
+    />
   )
 }
 
@@ -443,29 +297,7 @@ export function ReturnSide({ r }: { r: ReturnView }) {
  * Checks and What goes in beside the side cards; mobile: Back · "MOH return" · ⋯, the side cards first.
  */
 export function ReturnPage() {
-  return useAuthMode() === "api" ? <ReturnNotAvailable /> : <SampleReturnPage />
-}
-
-/** One return is not on the API yet (REP-11): the real session never shows the sample one (D49). */
-function ReturnNotAvailable() {
-  const t = useTranslations("reports.ret")
-  const tu = useTranslations("common.availability")
-  return (
-    <PageContainer>
-      <div className="rounded-xl border bg-card">
-        <EmptyState
-          icon="document-text"
-          title={tu("notAvailable")}
-          className="py-16"
-          actions={
-            <Button variant="outline" asChild>
-              <Link href={RETURNS_HREF}>{t("backToList")}</Link>
-            </Button>
-          }
-        />
-      </div>
-    </PageContainer>
-  )
+  return useAuthMode() === "api" ? <LiveReturnPage /> : <SampleReturnPage />
 }
 
 function SampleReturnPage() {

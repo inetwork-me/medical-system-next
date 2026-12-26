@@ -20,7 +20,7 @@ import { patientThreadHref, templatesHref } from "./href"
 import { LoadFailed, Off } from "./inbox-live-parts"
 import { ChannelIcon, DeliveryBadge, PersonAvatar } from "./parts"
 import { LiveMessagePatientDialog } from "./patient-live-dialog"
-import { mergeFirstPage, riyadhIso, signOfThread } from "./patient-live-rules"
+import { firstName, mergeFirstPage, riyadhIso, signOfThread } from "./patient-live-rules"
 import { keepPatientMsgSender, usePatientMsgCounts } from "./patient-live-store"
 import { CHIPS, CHIP_LABEL, usePatientDate } from "./patient-msgs"
 
@@ -407,7 +407,7 @@ export function LivePatientPane({ th, fill, head = true }: { th: ApiPatientThrea
   }, [fill, last])
 
   const name = personName(th.patient)
-  const first = name.split(" ")[0]
+  const first = l(firstName(th.patient, locale === "ar" ? "ar" : "en"))
   const fileHref = livePatientFileHref(th.patient.id)
   const off = tc("availability.thirdParty")
   const days = th.messages.map((m) => riyadhIso(m.at).slice(0, 10))

@@ -13,7 +13,7 @@ export function riyadhIso(at: string): string {
 /** "+966 50 318 6604" -> "0503186604" (Saudi numbers are shown local, no spaces). */
 export const localNumber = (mobile: string | null) => (mobile ?? "").replace(/\s+/g, "").replace(/^\+966/, "0")
 
-const firstName = (p: { name_en: string; name_ar: string }, lang: "ar" | "en") => ((lang === "ar" ? p.name_ar : p.name_en) || p.name_en || p.name_ar).split(" ")[0]
+export const firstName = (p: { name_en: string; name_ar: string }, lang: "ar" | "en") => ((lang === "ar" ? p.name_ar : p.name_en) || p.name_en || p.name_ar).split(" ")[0]
 
 /**
  * A patient template in the patient's language, filled from the next appointment. Without an appointment the clinic and the doctor are

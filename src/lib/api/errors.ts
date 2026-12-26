@@ -60,6 +60,7 @@ export type ApiErrorCode =
   | "colleague_not_available"
   | "nothing_to_undo"
   | "allergy_clash"
+  | "barcode_taken"
   | "invoice_closed"
   | "over_balance"
   | "visit_billed"
@@ -127,6 +128,7 @@ const KNOWN: readonly string[] = [
   "colleague_not_available",
   "nothing_to_undo",
   "allergy_clash",
+  "barcode_taken",
   "invoice_closed",
   "over_balance",
   "visit_billed",
@@ -173,8 +175,10 @@ export class ApiError extends Error {
   readonly refusal?: ApiSettingsRefusal
   /** The recorded allergy a medicine clashes with (422 allergy_clash). */
   readonly allergy?: string
+  /** The record that already uses the number or the name (422 barcode_taken). */
+  readonly takenBy?: { name_en: string; name_ar: string }
 
-  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; allergy?: string } = {}) {
+  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; allergy?: string; takenBy?: ApiError["takenBy"] } = {}) {
     // The message is for developers and logs: the code, never text from the API.
     super(`API error ${status} ${code}`)
     this.name = "ApiError"
@@ -194,6 +198,7 @@ export class ApiError extends Error {
     this.refusal = extra.refusal
     this.reason = extra.reason
     this.allergy = extra.allergy
+    this.takenBy = extra.takenBy
   }
 }
 
@@ -236,7 +241,10 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
       : undefined
   const allergyBody = b?.allergy && typeof b.allergy === "object" ? (b.allergy as Record<string, unknown>) : null
   const allergy = code === "allergy_clash" && typeof allergyBody?.name === "string" ? allergyBody.name : undefined
-  return new ApiError(status, code, { allergy, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
+  const takenBody = code === "barcode_taken" && b?.taken_by && typeof b.taken_by === "object" ? (b.taken_by as Record<string, unknown>) : null
+  const takenBy =
+    typeof takenBody?.name_en === "string" ? { name_en: takenBody.name_en, name_ar: typeof takenBody.name_ar === "string" ? takenBody.name_ar : takenBody.name_en } : undefined
+  return new ApiError(status, code, { allergy, takenBy, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
 }
 
 export const networkError = () => new ApiError(0, "network")

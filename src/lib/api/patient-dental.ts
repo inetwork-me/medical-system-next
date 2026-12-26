@@ -96,7 +96,7 @@ export const getPatientDental = (patient: string, signal?: AbortSignal) => api.g
 export const getDentalProcedures = (signal?: AbortSignal) => api.get<{ data: ApiDentalProcedure[] }>("/api/lookups/dental-procedures", { signal })
 
 /** "Update plan" on one tooth; the answer is the whole chart. */
-export const updateDentalTooth = (patient: string, fdi: number, body: DentalToothInput) => api.put<{ data: ApiDentalChart }>(`${base(patient)}/teeth/${fdi}`, { body })
+export const updateDentalTooth = (patient: string, fdi: number, body: DentalToothInput) => api.put<{ data: ApiDentalChart }>(`${base(patient)}/teeth/${fdi}`, body)
 
 export function uploadDentalXrays(patient: string, fdi: number, files: File[]) {
   const form = new FormData()

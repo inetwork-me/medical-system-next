@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl"
 import type { Bi } from "@/lib/mock/bi"
 import { bi } from "@/lib/mock/bi"
 import { can } from "@/lib/permissions"
+import { cn } from "@/lib/utils"
 import { isModuleEnabled } from "@/lib/modules"
 import { useRouter } from "@/i18n/navigation"
 import { ActionMenu } from "@/components/ds/action-menu"
@@ -17,6 +18,7 @@ import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { RadioGroup } from "@/components/ui/radio-group"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
@@ -83,12 +85,13 @@ export function BulkActions({
   const [dialog, setDialog] = React.useState<null | "message" | "export" | "archive" | "ban">(null)
   const n = patients.length
   const ids = patients.map((p) => p.id)
+  const visits = patients.reduce((s, p) => s + (UPCOMING[p.id] ?? 0), 0)
 
   const canMessage = isModuleEnabled("messages")
   const canExport = can("patients", "export")
   const canEdit = can("patients", "edit")
-  // Archive and Ban are patients-admin actions (Settings › Roles: Patients · Approve).
-  const canAdmin = can("patients", "approve")
+  // The same rights as the single actions (D109): Archive and Ban with edit, Merge with approve.
+  const canMerge = can("patients", "approve")
 
   /** Undo: put the files back as they were, and log that it was undone. */
   const undoable = (snap: ReturnType<typeof store.snapshot>, what: Bi) => ({
@@ -139,7 +142,7 @@ export function BulkActions({
         [
           canEdit && { key: "vip", icon: "star-1", label: t("menu.vip"), onSelect: markVip },
           { key: "print", icon: "printer", label: t("menu.print"), onSelect: print },
-          canEdit && {
+          canMerge && {
             key: "merge",
             icon: "people",
             label: n === 2 ? t("menu.merge") : t("menu.mergeHint"),
@@ -151,8 +154,8 @@ export function BulkActions({
           },
         ],
         [
-          canAdmin && { key: "archive", icon: "trash", label: t("menu.archive", { n }), destructive: true, onSelect: () => setDialog("archive") },
-          canAdmin && { key: "ban", icon: "lock", label: t("menu.ban", { n }), destructive: true, onSelect: () => setDialog("ban") },
+          canEdit && { key: "archive", icon: "trash", label: t("menu.archive", { n }), destructive: true, onSelect: () => setDialog("archive") },
+          canEdit && { key: "ban", icon: "lock", label: t("menu.ban", { n }), destructive: true, onSelect: () => setDialog("ban") },
         ],
       ]}
     />
@@ -228,9 +231,10 @@ export function BulkActions({
       />
       {dialog === "archive" && (
         <BulkArchiveDialog
-          patients={patients}
+          n={n}
+          summary={{ names: patients.map(name), visits, hasVisits: 0, balance: patients.reduce((s, p) => s + (BALANCE[p.id] ?? 0), 0) }}
           onOpenChange={(o) => !o && setDialog(null)}
-          onArchived={(visits) => {
+          onArchived={() => {
             const snap = store.snapshot(ids)
             for (const id of ids) store.archive(id)
             const what = { en: "File archived", ar: "انأرشف الملف" }
@@ -243,9 +247,10 @@ export function BulkActions({
       )}
       {dialog === "ban" && (
         <BulkBanDialog
-          patients={patients}
+          n={n}
           onOpenChange={(o) => !o && setDialog(null)}
-          onBanned={(reason, notified) => {
+          onBanned={(key, notified) => {
+            const reason = BAN_REASONS[key]
             const snap = store.snapshot(ids)
             for (const p of patients) store.setTags(p.id, toggleTag(p.tags, "banned", true))
             const what = { en: `Banned · ${reason.en}`, ar: `انحظر · ${reason.ar}` }
@@ -388,20 +393,43 @@ function BulkMessageDialog({
 
 /* ------------------------------------------------------------------ Archive */
 
-/** Overlay · Archive 3 files?: patients, upcoming visits (cancelled), balance due, the required "I understand…". */
-function BulkArchiveDialog({ patients, onOpenChange, onArchived }: { patients: Patient[]; onOpenChange: (o: boolean) => void; onArchived: (visits: number) => void }) {
+/** What the Archive dialog shows: the sample build counts it from the mock, the real session asks the API. */
+export type ArchiveSummary = {
+  names: string[]
+  /** Upcoming visits that will be cancelled. */
+  visits: number
+  /** Patients who will not be archived: they have visits this person may not cancel. */
+  hasVisits: number
+  balance: number
+}
+
+/** Overlay · Archive 3 files?: the patients, their upcoming visits, the balance due and the acknowledgement. */
+export function BulkArchiveDialog({
+  n,
+  summary,
+  onRetry,
+  onOpenChange,
+  onArchived,
+}: {
+  n: number
+  summary: ArchiveSummary | "loading" | "error"
+  onRetry?: () => void
+  onOpenChange: (o: boolean) => void
+  onArchived: () => void
+}) {
   const t = useTranslations("patients.bulk.archive")
   const tb = useTranslations("patients.bulk")
   const tc = useTranslations("common.actions")
   const ts = useTranslations("patients.sheet")
-  const { name, locale } = usePeople()
+  const tl = useTranslations("patients.list")
+  const locale = useLocale()
   const [ok, setOk] = React.useState(false)
-  const visits = patients.reduce((s, p) => s + (UPCOMING[p.id] ?? 0), 0)
-  const balance = patients.reduce((s, p) => s + (BALANCE[p.id] ?? 0), 0)
+  const ready = typeof summary === "object" ? summary : null
+  const value = (v: (s: ArchiveSummary) => React.ReactNode, wide?: boolean) => (ready ? v(ready) : summary === "loading" ? <Skeleton className={wide ? "ms-auto h-4 w-40" : "ms-auto h-4 w-16"} /> : "—")
   const rows: [string, React.ReactNode][] = [
-    [t("patients"), patients.map(name).join(locale === "ar" ? "، " : ", ")],
-    [t("upcoming"), t("upcomingValue", { n: visits })],
-    [t("balance"), ts("sar", { amount: balance })],
+    [t("patients"), value((s) => s.names.join(locale === "ar" ? "، " : ", "), true)],
+    [t("upcoming"), value((s) => t("upcomingValue", { n: s.visits }))],
+    [t("balance"), value((s) => ts("sar", { amount: s.balance }))],
   ]
   return (
     <ResponsiveDialog
@@ -409,7 +437,7 @@ function BulkArchiveDialog({ patients, onOpenChange, onArchived }: { patients: P
       onOpenChange={onOpenChange}
       icon="trash"
       tone="destructive"
-      title={t("title", { n: patients.length })}
+      title={t("title", { n })}
       description={t("description")}
       secondary={
         <Button variant="outline" onClick={() => onOpenChange(false)}>
@@ -417,19 +445,28 @@ function BulkArchiveDialog({ patients, onOpenChange, onArchived }: { patients: P
         </Button>
       }
       primary={
-        <Button variant="destructive" onClick={() => onArchived(visits)} disabled={!ok}>
-          {tb("menu.archive", { n: patients.length })}
+        <Button variant="destructive" onClick={onArchived} disabled={!ok || !ready}>
+          {tb("menu.archive", { n })}
         </Button>
       }
     >
-      <dl className="overflow-hidden rounded-lg bg-muted">
+      <dl className="overflow-hidden rounded-lg bg-muted" aria-busy={summary === "loading"}>
         {rows.map(([k, v]) => (
           <div key={k} className="flex items-start gap-3 border-b px-3 py-2.5 text-xs last:border-0">
             <dt className="shrink-0 text-muted-foreground">{k}</dt>
-            <dd className="min-w-0 flex-1 text-end font-medium tabular-nums">{v}</dd>
+            <dd className="max-h-32 min-w-0 flex-1 overflow-y-auto text-end font-medium tabular-nums">{v}</dd>
           </div>
         ))}
       </dl>
+      {summary === "error" && (
+        <p role="alert" className="flex items-center justify-between gap-2 text-xs text-destructive">
+          {tl("loadFailed")}
+          <Button variant="outline" size="sm" onClick={onRetry}>
+            {tc("tryAgain")}
+          </Button>
+        </p>
+      )}
+      {ready && ready.hasVisits > 0 && <p className="text-xs text-warning-soft-foreground">{tb("hasVisits", { n: ready.hasVisits })}</p>}
       <label className="flex cursor-pointer items-center gap-2 text-sm">
         <Checkbox checked={ok} onCheckedChange={(v) => setOk(v === true)} />
         {t("understand")}
@@ -440,27 +477,33 @@ function BulkArchiveDialog({ patients, onOpenChange, onArchived }: { patients: P
 
 /* ------------------------------------------------------------------ Ban */
 
-/** Overlay · Ban 3 patients?: one reason for all (radio cards) and "Notify the patients by SMS". */
-function BulkBanDialog({ patients, onOpenChange, onBanned }: { patients: Patient[]; onOpenChange: (o: boolean) => void; onBanned: (reason: Bi, notified: boolean) => void }) {
+type BanKey = "noShows" | "unpaid" | "abusive" | "other"
+const BAN_REASONS: Record<BanKey, Bi> = {
+  noShows: { en: "Repeated no-shows", ar: "غياب متكرر" },
+  unpaid: { en: "Unpaid balance", ar: "مبالغ ما انسددت" },
+  abusive: { en: "Abusive behaviour", ar: "سلوك مسيء" },
+  other: { en: "Other", ar: "سبب ثاني" },
+}
+
+/**
+ * Overlay · Ban 3 patients?: one reason for all (radio cards) and "Notify the patients by SMS". On the real session (`live`) SMS is not
+ * connected, so the switch is off and says so (D49).
+ */
+export function BulkBanDialog({ n, live = false, onOpenChange, onBanned }: { n: number; live?: boolean; onOpenChange: (o: boolean) => void; onBanned: (reason: BanKey, notified: boolean) => void }) {
   const t = useTranslations("patients.bulk.ban")
   const tb = useTranslations("patients.bulk")
   const tr = useTranslations("patients.ban")
   const tc = useTranslations("common.actions")
-  const [reason, setReason] = React.useState<"noShows" | "unpaid" | "abusive" | "other">("noShows")
+  const ta = useTranslations("common.availability")
+  const [reason, setReason] = React.useState<BanKey>("noShows")
   const [notify, setNotify] = React.useState(true)
-  const REASONS: Record<typeof reason, Bi> = {
-    noShows: { en: "Repeated no-shows", ar: "غياب متكرر" },
-    unpaid: { en: "Unpaid balance", ar: "مبالغ ما انسددت" },
-    abusive: { en: "Abusive behaviour", ar: "سلوك مسيء" },
-    other: { en: "Other", ar: "سبب ثاني" },
-  }
   return (
     <ResponsiveDialog
       open
       onOpenChange={onOpenChange}
       icon="lock"
       tone="destructive"
-      title={t("title", { n: patients.length })}
+      title={t("title", { n })}
       description={t("description")}
       secondary={
         <Button variant="outline" onClick={() => onOpenChange(false)}>
@@ -468,23 +511,26 @@ function BulkBanDialog({ patients, onOpenChange, onBanned }: { patients: Patient
         </Button>
       }
       primary={
-        <Button variant="destructive" onClick={() => onBanned(REASONS[reason], notify)}>
-          {tb("menu.ban", { n: patients.length })}
+        <Button variant="destructive" onClick={() => onBanned(reason, notify && !live)}>
+          {tb("menu.ban", { n })}
         </Button>
       }
     >
       <div className="flex flex-col gap-2">
         <p className="text-xs font-medium">{t("reason")}</p>
-        <RadioGroup value={reason} onValueChange={(v) => setReason(v as typeof reason)} className="gap-2">
+        <RadioGroup value={reason} onValueChange={(v) => setReason(v as BanKey)} className="gap-2">
           <RadioOption value="noShows" title={tr("noShows")} />
           <RadioOption value="unpaid" title={tr("unpaid")} />
           <RadioOption value="abusive" title={tr("abusive")} />
           <RadioOption value="other" title={tr("other")} />
         </RadioGroup>
       </div>
-      <label className="flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm font-medium">
-        <span className="flex-1">{t("notify")}</span>
-        <Switch checked={notify} onCheckedChange={setNotify} />
+      <label className={cn("flex items-center gap-3 rounded-lg border p-3 text-sm font-medium", live ? "opacity-70" : "cursor-pointer")}>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span>{t("notify")}</span>
+          {live && <span className="text-xs font-normal text-muted-foreground">{ta("thirdParty")}</span>}
+        </span>
+        <Switch checked={live ? false : notify} onCheckedChange={setNotify} disabled={live} />
       </label>
     </ResponsiveDialog>
   )

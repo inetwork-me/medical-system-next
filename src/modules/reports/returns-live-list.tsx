@@ -1,50 +1,28 @@
 "use client"
 
 import * as React from "react"
-import { useLocale, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 
 import { useDates } from "@/i18n/dates"
-import { downloadReturnFile, getReturnFile, listOfficialReturns, type ApiOfficialReturn } from "@/lib/api"
-import { saveBlob } from "@/lib/export/files"
+import { listOfficialReturns, type ApiOfficialReturn } from "@/lib/api"
 import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import type { StatusTone } from "@/components/ds/status-badge"
-import { toast } from "@/components/ds/toast"
 import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Button } from "@/components/ui/button"
+import { Link } from "@/i18n/navigation"
 import { riyadhDay } from "./library-live"
+import { returnHref } from "./href"
 import { useB } from "./parts"
+import { useReturnFile, useReturnPeriod } from "./return-live-parts"
 import { AUTHORITY } from "./returns-data"
-import { appendReturns, dueOf, periodNumber, periodYear } from "./returns-live"
+import { appendReturns, dueOf, periodYear } from "./returns-live"
 import { ReturnsView, type ReturnRow } from "./returns-view"
-
-/** "Week 47" / "November" / "Q4 · Oct to Dec". A return's months are Gregorian, the authorities' reporting period. */
-function usePeriodText() {
-  const t = useTranslations("reports.returns.live")
-  const dates = useDates()
-  return ({ kind, code, from, to }: ApiOfficialReturn["period"]) => {
-    if (kind === "month") return dates.g.monthName(from)
-    if (kind === "week") return t("week", { n: periodNumber(code) })
-    return t("quarter", { n: periodNumber(code), from: dates.g.month(from), to: dates.g.month(to) })
-  }
-}
-
-/** Asks for the PDF until the queue has made it (about 90 seconds at most), then saves it. The server logs the download. */
-async function fetchReturn(id: number, lang: "en" | "ar", alive: () => boolean) {
-  for (let i = 0; i < 60 && alive(); i++) {
-    const { data } = await getReturnFile(id, lang)
-    if (data.status === "ready" && data.url) return { blob: await downloadReturnFile(data.url), name: data.file_name ?? `return-${id}.pdf` }
-    if (data.status === "failed") break
-    await new Promise((r) => setTimeout(r, i < 5 ? 500 : 1500))
-  }
-  throw new Error("return file not ready")
-}
 
 type Got = { rows: ApiOfficialReturn[]; page: number; last: number; total: number }
 
 /**
  * Widget / Rep Official on the real session (REP-10). The API sends a page at a time; the design has no pager, so "Show more" adds
- * the next one (D84). Submitting waits for the authorities' connections and one return is not on the API yet
- * (REP-11): both stay visible and switched off (D49).
+ * the next one (D84). Submitting waits for the authorities' connections: it stays visible and switched off (D49). A return opens from its name (REP-11).
  */
 export function LiveReturnsList() {
   const t = useTranslations("reports.returns")
@@ -52,16 +30,15 @@ export function LiveReturnsList() {
   const tw = useTranslations("reports.ret.checks.rule")
   const ta = useTranslations("common.availability")
   const tc = useTranslations("common.actions")
-  const lang = useLocale() === "ar" ? "ar" : "en"
   const b = useB()
   const dates = useDates()
-  const period = usePeriodText()
+  const period = useReturnPeriod().short
+  const { making, download } = useReturnFile()
   const [got, setGot] = React.useState<Got | null>(null)
   const [failed, setFailed] = React.useState(false)
   const [attempt, setAttempt] = React.useState(0)
   const [moreFailed, setMoreFailed] = React.useState(false)
   const [adding, setAdding] = React.useState(false)
-  const [making, setMaking] = React.useState<number | null>(null)
   const mounted = React.useRef(true)
   React.useEffect(() => {
     mounted.current = true
@@ -107,21 +84,6 @@ export function LiveReturnsList() {
       })
   }
 
-  const download = async (r: ApiOfficialReturn) => {
-    if (making !== null) return
-    setMaking(r.id)
-    try {
-      const { blob, name } = await fetchReturn(r.id, lang, () => mounted.current)
-      if (!mounted.current) return
-      saveBlob(blob, name)
-      toast.success(t("downloaded"), { description: t("downloadedText") })
-    } catch {
-      if (mounted.current) toast.error(tl("failed"), { description: tl("errorText"), retry: () => void download(r) })
-    } finally {
-      if (mounted.current) setMaking(null)
-    }
-  }
-
   const status = (r: ApiOfficialReturn): { text: string; tone: StatusTone } => {
     if (r.status === "submitted") return { text: t("status.submitted", { date: r.submitted_at ? dates.dayMonth(riyadhDay(new Date(r.submitted_at))) : "" }).trim(), tone: "success" }
     const base = t(`status.${r.status}`)
@@ -129,6 +91,8 @@ export function LiveReturnsList() {
     return { text: detail ? t("withDetail", { status: base, detail }) : base, tone: r.status === "collecting" ? "info" : "warning" }
   }
 
+  // The MOH return still to sign off (the guided workflow opens it).
+  const moh = got?.rows.find((r) => r.authority === "MOH" && r.status !== "submitted")?.id
   const row = (r: ApiOfficialReturn): ReturnRow => {
     const when = dueOf(r)
     const date = dates.dayMonth(r.due_date)
@@ -138,6 +102,8 @@ export function LiveReturnsList() {
     return {
       id: r.id,
       name: tl(`name.${r.authority}`),
+      href: returnHref(String(r.id)),
+      flow: r.id === moh ? "rp-ret-moh" : undefined,
       to: b(AUTHORITY[r.authority].name),
       period: period(r.period),
       due: { text: when === "date" ? date : t(when), urgent: when !== "date", soon: when !== "date" },
@@ -145,7 +111,7 @@ export function LiveReturnsList() {
       status: status(r),
       action:
         r.status === "submitted" ? (
-          <Button size="sm" variant="outline" onClick={() => void download(r)} loading={making === r.id} disabled={making !== null} aria-label={t("downloadLabel", { name: label })}>
+          <Button size="sm" variant="outline" onClick={() => void download(r.id)} loading={making === r.id} disabled={making !== null} aria-label={t("downloadLabel", { name: label })}>
             {t("download")}
           </Button>
         ) : r.can_sign ? (
@@ -155,11 +121,11 @@ export function LiveReturnsList() {
             </Button>
           </UnavailableTip>
         ) : (
-          <UnavailableTip>
-            <Button size="sm" variant="outline" disabled aria-label={t("openLabel", { name: label })}>
+          <Button size="sm" variant="outline" asChild>
+            <Link href={returnHref(String(r.id))} aria-label={t("openLabel", { name: label })}>
               {t("open")}
-            </Button>
-          </UnavailableTip>
+            </Link>
+          </Button>
         ),
     }
   }

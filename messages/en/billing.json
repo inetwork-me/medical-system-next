@@ -983,6 +983,14 @@
       "renewLabel": "Renew {name}",
       "none": "Nothing to renew in the next year",
       "renewalsText": "Next {n} contracts to end"
+    },
+    "live": {
+      "errorTitle": "Could not load the overview",
+      "errorText": "Check your connection and try again.",
+      "partFailed": "Could not load these figures.",
+      "retry": "Try again",
+      "refundFailed": "Could not open the refund",
+      "refundGone": "This refund is no longer waiting."
     }
   },
   "templates": {

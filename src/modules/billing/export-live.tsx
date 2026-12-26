@@ -37,18 +37,20 @@ const MAY: Record<What, string> = { invoices: "billing.invoices.export", claims:
 const TOO_BIG = { invoices: "live.tooBig", claims: "live.tooBigClaims", contracts: "live.tooBigContracts" } as const
 
 /**
- * Overlay · Export for the Invoices, Claims and Contracts tabs, on the real API: What (the lists this session may export), Period, Format, "Only what the
+ * Overlay · Export for the Overview (it starts on the summary), Invoices, Claims and Contracts tabs, on the real API: What (the lists this session may export), Period, Format, "Only what the
  * filter shows", "VAT on its own column" (invoices only) and "Patient names" (off by default, PDPL). The server builds the CSV, leaves the names out unless asked, and logs the export (who, what, period,
  * rows, names). A contract holds no
  * patient, so it has no names choice. The summary is not on the API yet; Excel and PDF are not built (D33): both stay on screen, switched off.
  */
-export function ExportListDialog({ what: from, onOpenChange }: { what: What; onOpenChange: (open: boolean) => void }) {
+export function ExportListDialog({ what: from, onOpenChange }: { what: What | "summary"; onOpenChange: (open: boolean) => void }) {
   const t = useTranslations("billing.export")
   const tc = useTranslations("common.availability")
   const locale = useLocale()
   const ar = locale === "ar"
-  const [what, setWhat] = React.useState<What>(from)
-  const view = useListView(what)
+  const [what, setWhat] = React.useState<What | "summary">(from)
+  // The summary has no file yet: it can only be looked at until another list is picked.
+  const list = what === "summary" ? null : what
+  const view = useListView(list ?? "invoices")
   const filter = view?.filter ?? "all"
   const [period, setPeriod] = React.useState<Period>("thisMonth")
   const [onlyFilter, setOnlyFilter] = React.useState(true)
@@ -63,13 +65,13 @@ export function ExportListDialog({ what: from, onOpenChange }: { what: What; onO
   }
 
   const download = async () => {
-    if (busy) return
+    if (busy || list === null) return
     setBusy(true)
     try {
       const common = { period: PERIOD[period], only_filter: onlyFilter, q: view?.query ?? "", locale: ar ? ("ar" as const) : ("en" as const) }
-      const file = await (what === "contracts"
+      const file = await (list === "contracts"
         ? exportBillingContracts({ ...common, filter: filter as ApiContractFilter })
-        : what === "claims"
+        : list === "claims"
           ? exportBillingClaims({ ...common, names, filter: filter as ApiClaimFilter })
           : exportBillingInvoices({ ...common, names, status: filter as ApiInvoiceFilter, vat_column: vat }))
       const name = `billing-${what}-${range(period)[0].slice(0, 7)}.csv`
@@ -78,7 +80,7 @@ export function ExportListDialog({ what: from, onOpenChange }: { what: What; onO
       toast.success(t("readyToast"), { description: <bdi>{t("readyToastText", { file: name })}</bdi> })
     } catch (e) {
       const big = e instanceof ApiError && e.code === "export_too_large"
-      toast.error(big ? t(TOO_BIG[what]) : t("failed"), { description: big ? t("live.tooBigText") : t("failedText"), retry: () => void download() })
+      toast.error(big ? t(TOO_BIG[list]) : t("failed"), { description: big ? t("live.tooBigText") : t("failedText"), retry: () => void download() })
     } finally {
       setBusy(false)
     }
@@ -101,7 +103,7 @@ export function ExportListDialog({ what: from, onOpenChange }: { what: What; onO
         </Button>
       }
       primary={
-        <Button onClick={() => void download()} disabled={busy}>
+        <Button onClick={() => void download()} disabled={busy || list === null}>
           {t("download")}
         </Button>
       }
@@ -158,17 +160,19 @@ export function ExportListDialog({ what: from, onOpenChange }: { what: What; onO
         )}
       </Field>
       <div className="flex flex-col gap-3">
-        <label htmlFor={ids.only} className="flex cursor-pointer items-center gap-2 text-sm">
-          <Checkbox id={ids.only} checked={onlyFilter} onCheckedChange={(v) => setOnlyFilter(v === true)} />
-          {t("onlyFilter", { filter: t(what === "contracts" ? `filterName.contracts.${filter as ApiContractFilter}` : what === "claims" ? `filterName.claims.${filter as ApiClaimFilter}` : `filterName.invoices.${filter as ApiInvoiceFilter}`) })}
-        </label>
-        {what === "invoices" && (
+        {list && (
+          <label htmlFor={ids.only} className="flex cursor-pointer items-center gap-2 text-sm">
+            <Checkbox id={ids.only} checked={onlyFilter} onCheckedChange={(v) => setOnlyFilter(v === true)} />
+            {t("onlyFilter", { filter: t(list === "contracts" ? `filterName.contracts.${filter as ApiContractFilter}` : list === "claims" ? `filterName.claims.${filter as ApiClaimFilter}` : `filterName.invoices.${filter as ApiInvoiceFilter}`) })}
+          </label>
+        )}
+        {list === "invoices" && (
           <label htmlFor={ids.vat} className="flex cursor-pointer items-center gap-2 text-sm">
             <Checkbox id={ids.vat} checked={vat} onCheckedChange={(v) => setVat(v === true)} />
             {t("vatColumn")}
           </label>
         )}
-        {what !== "contracts" && (
+        {(list === "invoices" || list === "claims") && (
           <label htmlFor={ids.names} className="flex cursor-pointer items-center gap-2 text-sm">
             <Checkbox id={ids.names} checked={names} onCheckedChange={(v) => setNames(v === true)} />
             {t("names")}
@@ -177,7 +181,7 @@ export function ExportListDialog({ what: from, onOpenChange }: { what: What; onO
       </div>
       <p className="flex items-start gap-2 rounded-lg bg-info-soft p-3 text-xs text-info-soft-foreground">
         <Icon name="info-circle" size={18} className="shrink-0" />
-        <span>{t(what === "contracts" ? "noteLogged" : "note")}</span>
+        <span>{t(list === "contracts" || list === null ? "noteLogged" : "note")}</span>
       </p>
     </ResponsiveDialog>
   )

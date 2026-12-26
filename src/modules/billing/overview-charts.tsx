@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { useTranslations } from "next-intl"
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts"
 
@@ -13,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { BILL_TODAY, MONEY_IN_DAYS, MONEY_IN_PREVIOUS, MONEY_IN_TODAY_PATIENTS, MONTH_PAID_TOTAL, PATIENTS_PAID_SHARE, CONTRACT_ENDING_DAYS, daysBetween, type Contract } from "./data"
 import { CONTRACTS_HREF, newContractHref } from "./href"
 import { formatMoney, round2 } from "./money"
+import { Card } from "./overview-card"
 import { InitialsTile, ltrRun } from "./parts"
 import { canDraft } from "./roles"
 import { contractStatus } from "./rules"
@@ -25,24 +25,6 @@ import { COLLECTED } from "./data"
  * Widget / Bill Payer Mix (who paid this month, donut), Widget / Bill Contracts Status (split bar + counts) and
  * Widget / Bill Renewals (next contracts to end) — v9.6.1 split the old Contracts glance in two.
  */
-
-/** Card shell shared by the three widgets. */
-function Card({ id, title, text, action, children, className }: { id: string; title: string; text: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
-  return (
-    <section aria-labelledby={id} className={cn("flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 md:p-5", className)}>
-      <header className="flex items-start gap-3">
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h2 id={id} className="text-lg font-semibold text-foreground">
-            {title}
-          </h2>
-          <p className="text-xs text-muted-foreground">{text}</p>
-        </div>
-        {action}
-      </header>
-      {children}
-    </section>
-  )
-}
 
 /* ------------------------------------------------------------------ Money in */
 

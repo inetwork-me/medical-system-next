@@ -81,6 +81,17 @@ export type ApiErrorCode =
   | "unknown_treasury"
   | "unknown_cashier"
   | "main_closed"
+  | "not_your_shift"
+  | "no_limit"
+  | "own_shift"
+  | "own_count"
+  | "not_open"
+  | "already_decided"
+  | "expected_changed"
+  | "count_changed"
+  | "count_empty"
+  | "outcome_required"
+  | "outcome_invalid"
   | "network"
   | "server"
   | "unknown"
@@ -156,6 +167,17 @@ const KNOWN: readonly string[] = [
   "unknown_treasury",
   "unknown_cashier",
   "main_closed",
+  "not_your_shift",
+  "no_limit",
+  "own_shift",
+  "own_count",
+  "not_open",
+  "already_decided",
+  "expected_changed",
+  "count_changed",
+  "count_empty",
+  "outcome_required",
+  "outcome_invalid",
 ]
 
 export class ApiError extends Error {
@@ -191,8 +213,10 @@ export class ApiError extends Error {
   readonly allergy?: string
   /** What the main treasury holds, in halalas (422 not_enough_cash). */
   readonly cash?: { available: number; name_en: string; name_ar: string }
+  /** The expected cash of the shift now, in halalas (409 expected_changed). */
+  readonly expected?: number
 
-  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; allergy?: string; cash?: ApiError["cash"] } = {}) {
+  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; allergy?: string; cash?: ApiError["cash"]; expected?: number } = {}) {
     // The message is for developers and logs: the code, never text from the API.
     super(`API error ${status} ${code}`)
     this.name = "ApiError"
@@ -213,6 +237,7 @@ export class ApiError extends Error {
     this.reason = extra.reason
     this.allergy = extra.allergy
     this.cash = extra.cash
+    this.expected = extra.expected
   }
 }
 
@@ -260,7 +285,7 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
     code === "not_enough_cash" && available !== undefined && typeof b?.name_en === "string"
       ? { available, name_en: b.name_en, name_ar: typeof b.name_ar === "string" ? b.name_ar : b.name_en }
       : undefined
-  return new ApiError(status, code, { allergy, cash, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
+  return new ApiError(status, code, { allergy, cash, expected: code === "expected_changed" ? num(b?.expected) : undefined, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
 }
 
 export const networkError = () => new ApiError(0, "network")

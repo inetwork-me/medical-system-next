@@ -251,7 +251,25 @@
     "received": "{id} · Received by {name}",
     "requested": "{id} · Waiting for {from} to send",
     "empty": "No transfers yet",
-    "emptyText": "Move stock between branches with New transfer."
+    "emptyText": "Move stock between branches with New transfer.",
+    "live": {
+      "sentOn": "{id} · Sent {date}",
+      "sentTodayBox": "{id} · Cold box · Sent today",
+      "sentOnBox": "{id} · Cold box · Sent {date}",
+      "errorTitle": "Could not load the transfers",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more transfers.",
+      "alreadyReceived": "{id} was already received",
+      "changed": "{id} was changed by someone else",
+      "sendFailed": "The transfer was not sent",
+      "receiveFailed": "The arrival was not confirmed",
+      "saveFailed": "The transfer was not sent. Try again.",
+      "stockChanged": "The stock changed. Check the batch and the quantity, then send again.",
+      "productSearch": "Search name, SKU or barcode…",
+      "productLoading": "Searching…",
+      "productEmpty": "No products match"
+    }
   },
   "count": {
     "headerTitle": "Count · {branch}",

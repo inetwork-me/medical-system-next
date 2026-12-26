@@ -26,8 +26,9 @@ import { Card, KvRows, Latin, MiniStat, MobileList, MobileRow, StatGrid, Table, 
 const AdjustLive = dynamic(() => import("./product-dialogs-live").then((m) => m.AdjustLive), { ssr: false })
 const PricesLive = dynamic(() => import("./product-dialogs-live").then((m) => m.PricesLive), { ssr: false })
 const ReorderLive = dynamic(() => import("./product-dialogs-live").then((m) => m.ReorderLive), { ssr: false })
+const TransferDialogLive = dynamic(() => import("./transfer-dialog-live").then((m) => m.TransferDialogLive), { ssr: false })
 
-type Dlg = "adjust" | "prices" | "reorder" | null
+type Dlg = "adjust" | "prices" | "reorder" | "move" | null
 /** Null while the product loads: a card then shows its heading over grey bars. */
 type Loaded = { p: ApiStockProductPage | null }
 
@@ -360,10 +361,10 @@ function ProductLive({ id }: { id: string }) {
   const canEdit = stockCan("edit")
   const everyBranch = holdsPermission("stock.edit")
   const here = p?.branches.find((b) => b.id === p.session_branch_id)
-  // Orders and transfers do not run on the API yet: switched off, and gone where the hospital turned the tab off itself.
+  // Orders do not run on the API yet: switched off, and gone where the hospital turned the tab off itself.
   const hidden = readSignedIn()?.modules?.hiddenTabs ?? []
   const canOrder = stockCan("create") && !hidden.includes("stock.purchasing")
-  const canMove = stockCan("create") && !hidden.includes("stock.transfers")
+  const canMove = stockCan("create") && isTabEnabled("stock", "transfers")
 
   return (
     <>
@@ -381,7 +382,7 @@ function ProductLive({ id }: { id: string }) {
         items={[
           canEdit && { key: "adjust", icon: "box" as const, label: ta("adjust"), disabled: !here, onSelect: () => setDlg("adjust") },
           canOrder && { key: "order", icon: "truck" as const, label: <OffLabel>{ta("orderMore")}</OffLabel>, disabled: true },
-          canMove && { key: "move", icon: "arrow-swap-horizontal" as const, label: <OffLabel>{ta("moveBranch")}</OffLabel>, disabled: true },
+          canMove && { key: "move", icon: "arrow-swap-horizontal" as const, label: ta("moveBranch"), disabled: !p, onSelect: () => setDlg("move") },
         ].filter((x): x is Exclude<typeof x, false> => !!x)}
       />
       <PageContainer>
@@ -416,6 +417,7 @@ function ProductLive({ id }: { id: string }) {
         </div>
       </PageContainer>
       {p && here && dlg === "adjust" && <AdjustLive p={p} branch={here} onOpenChange={close} onSaved={setP} onStale={refresh} />}
+      {p && dlg === "move" && <TransferDialogLive product={{ id: p.id, name: side(ar, p) }} onOpenChange={close} onSent={refresh} />}
       {p && dlg === "prices" && <PricesLive p={p} onOpenChange={close} onSaved={setP} />}
       {p && dlg === "reorder" && <ReorderLive p={p} branches={everyBranch ? p.branches : p.branches.filter((b) => b.id === p.session_branch_id)} onOpenChange={close} onSaved={setP} />}
     </>

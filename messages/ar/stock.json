@@ -251,7 +251,25 @@
     "received": "استلمها {name} · {id}",
     "requested": "ننتظر {from} يرسل · {id}",
     "empty": "ما فيه نقل للحين",
-    "emptyText": "انقل المخزون بين الفروع من نقل جديد."
+    "emptyText": "انقل المخزون بين الفروع من نقل جديد.",
+    "live": {
+      "sentOn": "انرسل {date} · {id}",
+      "sentTodayBox": "صندوق تبريد · انرسل اليوم · {id}",
+      "sentOnBox": "صندوق تبريد · انرسل {date} · {id}",
+      "errorTitle": "تعذر تحميل النقل",
+      "errorText": "تحقق من الاتصال ثم حاول مرة أخرى.",
+      "retry": "حاول مرة أخرى",
+      "moreFailed": "تعذر تحميل المزيد من النقل.",
+      "alreadyReceived": "{id} انستلم من قبل",
+      "changed": "{id} عدّله شخص ثاني",
+      "sendFailed": "ما انرسل النقل",
+      "receiveFailed": "ما تأكد الاستلام",
+      "saveFailed": "ما انرسل النقل. حاول مرة أخرى.",
+      "stockChanged": "المخزون تغيّر. راجع التشغيلة والكمية ثم أرسل من جديد.",
+      "productSearch": "دوّر بالاسم أو الرمز أو الباركود…",
+      "productLoading": "جاري البحث…",
+      "productEmpty": "ما فيه منتجات مطابقة"
+    }
   },
   "count": {
     "headerTitle": "الجرد · {branch}",

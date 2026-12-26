@@ -7,8 +7,8 @@ import { useLocale, useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import { exportStockExpiry, listStockExpiry, type ApiStockExpiryList, type ApiStockExpiryRow } from "@/lib/api"
 import { saveBlob } from "@/lib/export/files"
-import { holdsPermission, readSignedIn } from "@/lib/permissions"
-import { Unavailable } from "@/components/auth/parts"
+import { isTabEnabled } from "@/lib/modules"
+import { holdsPermission } from "@/lib/permissions"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
@@ -20,8 +20,9 @@ import { StockFrame, stockCan } from "./frame"
 import { Card, EXPIRY_TONE, Latin, MiniStat, MobileList, MobileRow, StatGrid, Table, TD, num } from "./parts"
 import { usePaged } from "./use-paged"
 
-/** The Write off dialog, loaded when a row asks for it. */
+/* The dialogs, loaded when a row asks for one. */
 const WriteOffLive = dynamic(() => import("./write-off-live").then((m) => m.WriteOffLive), { ssr: false })
+const TransferDialogLive = dynamic(() => import("./transfer-dialog-live").then((m) => m.TransferDialogLive), { ssr: false })
 
 const COLS = [undefined, "w-[9%]", "w-[9%]", "w-[9%]", "w-[7%]", "w-[17%]", "w-[132px]"]
 const SKELETON_ROWS = 7
@@ -79,6 +80,7 @@ export function BatchesTabLive() {
   const load = React.useCallback((page: number, signal: AbortSignal) => listStockExpiry(page, signal), [])
   const { rows, meta, phase, more, moreFailed, showMore, reload } = usePaged<ApiStockExpiryRow, ApiStockExpiryList>(load, 0)
   const [writeOff, setWriteOff] = React.useState<ApiStockExpiryRow | null>(null)
+  const [move, setMove] = React.useState<ApiStockExpiryRow | null>(null)
 
   const loading = phase === "loading"
   const tiles = meta?.tiles
@@ -91,8 +93,8 @@ export function BatchesTabLive() {
   // An own-branch grant writes off at the branch of the session only.
   const canWriteOff = stockCan("edit")
   const everyBranch = holdsPermission("stock.edit")
-  // Transfers do not run on the API yet: switched off, and gone where the hospital turned the tab off itself.
-  const canMove = stockCan("create") && !(readSignedIn()?.modules?.hiddenTabs ?? []).includes("stock.transfers")
+  // Stock is sent from the branch of the session only, and only where the hospital uses transfers.
+  const canMove = stockCan("create") && isTabEnabled("stock", "transfers")
   const action = (x: ApiStockExpiryRow) => {
     if (x.state === "expired") {
       return (
@@ -105,12 +107,11 @@ export function BatchesTabLive() {
       )
     }
     return (
-      canMove && (
-        <Unavailable reason="notAvailable">
-          <Button variant="outline" size="sm" disabled>
-            {ta("move")}
-          </Button>
-        </Unavailable>
+      canMove &&
+      x.branch_id === meta?.session_branch_id && (
+        <Button variant="outline" size="sm" onClick={() => setMove(x)}>
+          {ta("move")}
+        </Button>
       )
     )
   }
@@ -226,6 +227,7 @@ export function BatchesTabLive() {
         )}
       </Card>
       {writeOff && <WriteOffLive row={writeOff} onOpenChange={(o) => !o && setWriteOff(null)} onDone={reload} />}
+      {move && <TransferDialogLive product={{ id: move.product_id, name: name(move) }} batchId={move.id} onOpenChange={(o) => !o && setMove(null)} onSent={reload} />}
     </StockFrame>
   )
 }

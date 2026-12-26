@@ -300,7 +300,21 @@
     "showing": "Showing {shown} of {total} food plans",
     "showMore": "Show more",
     "export": "Export",
-    "exported": "Food plans exported"
+    "exported": "Food plans exported",
+    "emptyAll": "No food plans yet",
+    "noMeals": "No meals yet",
+    "byMany": "{n} dietitians",
+    "live": {
+      "text": "{n} templates · {patients} patients on a plan",
+      "clear": "Clear search",
+      "loading": "Loading the food plans",
+      "loadFailed": "The food plans didn't load",
+      "loadFailedText": "Check your connection and try again.",
+      "switchFailed": "{name} wasn't changed",
+      "switchFailedText": "Nothing was saved. Try again.",
+      "exportFailed": "The food plans didn't export",
+      "exportFailedText": "Nothing was downloaded. Try again."
+    }
   },
   "reports": {
     "month": "This month",
@@ -430,7 +444,8 @@
     "activeText": "The dietitian fills the meals the first time it's used",
     "cancel": "Cancel",
     "save": "Add food plan",
-    "added": "Food plan added"
+    "added": "Food plan added",
+    "saveFailed": "The food plan wasn't added. Everything you typed is kept; try again."
   },
   "plan": {
     "title": "{no} · {name}",

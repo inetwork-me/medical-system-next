@@ -115,7 +115,7 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
     modules: { patients: g("v"), appointments: g("vce"), physiotherapy: g("vceax"), records: g("v"), messages: g("VCE") },
     settings: {},
   },
-  // The Dietitian job (D386): the same desk.
+  // The Dietitian job (D386): the same desk, plus the food plan templates on the API (physiotherapy.food_templates.edit).
   dietitian: {
     modules: { patients: g("v"), appointments: g("vce"), physiotherapy: g("vceax"), records: g("v"), messages: g("VCE") },
     settings: {},

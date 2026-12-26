@@ -73,6 +73,11 @@ export type ApiErrorCode =
   | "transfer_not_enough"
   | "transfer_state"
   | "transfer_received"
+  | "order_changed"
+  | "order_empty"
+  | "order_state"
+  | "order_took_part"
+  | "order_other_branch"
   | "count_running"
   | "count_empty"
   | "count_state"
@@ -164,6 +169,11 @@ const KNOWN: readonly string[] = [
   "transfer_not_enough",
   "transfer_state",
   "transfer_received",
+  "order_changed",
+  "order_empty",
+  "order_state",
+  "order_took_part",
+  "order_other_branch",
   "count_running",
   "count_empty",
   "count_state",

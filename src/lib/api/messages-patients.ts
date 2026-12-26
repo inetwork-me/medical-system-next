@@ -1,0 +1,62 @@
+import { api } from "./client.ts"
+
+/**
+ * Messages > Patient messages (MSG-11): shapes and calls (docs/api/messages-patients.md in the API repo). Reading only: there is no call
+ * that sends, because the SMS and WhatsApp service is not connected yet.
+ */
+
+export type ApiPatientMsgFilter = "all" | "replies" | "failed"
+export type ApiPatientMsgChannel = "sms" | "whatsapp"
+export type ApiPatientMsgState = "sent" | "delivered" | "read" | "replied" | "failed"
+export type ApiPatientMsgPerson = { id: number; mrn: string; name_en: string; name_ar: string; sex: "m" | "f" | null }
+
+export type ApiPatientThreadRow = {
+  id: number
+  patient: ApiPatientMsgPerson
+  channel: ApiPatientMsgChannel
+  last_text: string
+  /** ISO 8601 with its offset. */
+  last_at: string
+  last_state: ApiPatientMsgState
+  /** The patient replied and nobody dealt with it yet. */
+  needs_action: boolean
+}
+
+export type ApiPatientMsg = {
+  id: number
+  dir: "in" | "out"
+  at: string
+  channel: ApiPatientMsgChannel
+  text: string
+  auto: boolean
+  /** Null for a message of the patient. */
+  state: Exclude<ApiPatientMsgState, "replied"> | null
+  /** Went by SMS because WhatsApp didn't go through. */
+  fallback: boolean
+  reason: string | null
+  by: { id: number; name_en: string; name_ar: string; me: boolean } | null
+}
+
+/** The newest messages, oldest first. */
+export type ApiPatientThread = Omit<ApiPatientThreadRow, "patient"> & { patient: ApiPatientMsgPerson & { mobile: string | null }; language: "ar" | "en"; messages: ApiPatientMsg[] }
+
+/** The numbers of the filter buttons; they do not follow the search. */
+export type ApiPatientMsgCounts = { replies: number; failed: number }
+export type ApiPatientThreadPage = { data: ApiPatientThreadRow[]; meta: { next_cursor: string | null; counts: ApiPatientMsgCounts; sender: string | null } }
+
+export type ApiPatientMsgAppointment = { at: string; clinic_en: string | null; clinic_ar: string | null; doctor_en: string | null; doctor_ar: string | null }
+
+/** A patient to message, with the language to write in and the next appointment a template is filled from. */
+export type ApiPatientMsgHit = ApiPatientMsgPerson & { mobile: string | null; language: "ar" | "en"; appointment: ApiPatientMsgAppointment | null }
+
+const base = "/api/messages"
+
+export const listPatientThreads = (query: { filter: ApiPatientMsgFilter; q?: string; cursor?: string | null; limit: number }, signal?: AbortSignal) =>
+  api.get<ApiPatientThreadPage>(`${base}/patient-threads`, { query: { filter: query.filter, q: query.q || undefined, cursor: query.cursor || undefined, limit: query.limit }, signal })
+
+/** For the tab badge; `latest` is when the newest conversation last changed. */
+export const getPatientMsgCounts = () => api.get<{ data: ApiPatientMsgCounts & { latest: string | null } }>(`${base}/patient-threads/counts`)
+
+export const openPatientThread = (id: number, signal?: AbortSignal) => api.get<{ data: ApiPatientThread }>(`${base}/patient-threads/${id}`, { signal })
+
+export const searchPatientsToMessage = (q: string, signal?: AbortSignal) => api.get<{ data: ApiPatientMsgHit[] }>(`${base}/patient-search`, { query: { q }, signal })

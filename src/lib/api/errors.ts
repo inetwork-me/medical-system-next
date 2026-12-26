@@ -71,6 +71,7 @@ export type ApiErrorCode =
   | "card_not_paid"
   | "not_pending"
   | "own_request"
+  | "over_limit"
   | "note_required"
   | "network"
   | "server"
@@ -137,6 +138,7 @@ const KNOWN: readonly string[] = [
   "card_not_paid",
   "not_pending",
   "own_request",
+  "over_limit",
   "note_required",
 ]
 

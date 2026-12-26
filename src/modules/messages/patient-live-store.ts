@@ -37,6 +37,11 @@ async function reload(): Promise<void> {
   }
 }
 
+/** After a message was written or tried again: the badge and the list follow at once, not at the next poll. */
+export function patientMsgsChanged() {
+  if (users > 0) void reload()
+}
+
 export function keepPatientMsgSender(sender: string | null) {
   if (sender !== snap.sender) set({ ...snap, sender })
 }

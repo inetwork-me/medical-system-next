@@ -1,13 +1,14 @@
 import { api } from "./client.ts"
 
 /**
- * Messages > Patient messages (MSG-11): shapes and calls (docs/api/messages-patients.md in the API repo). Reading only: there is no call
- * that sends, because the SMS and WhatsApp service is not connected yet.
+ * Messages > Patient messages (MSG-11) and one conversation (MSG-12): shapes and calls (docs/api/messages-patients.md in the API repo). The
+ * SMS and WhatsApp service is not connected yet: a message is stored as `queued` and stays in the system.
  */
 
 export type ApiPatientMsgFilter = "all" | "replies" | "failed"
 export type ApiPatientMsgChannel = "sms" | "whatsapp"
-export type ApiPatientMsgState = "sent" | "delivered" | "read" | "replied" | "failed"
+/** `queued`: stored, waiting for the service. */
+export type ApiPatientMsgState = "queued" | "sent" | "delivered" | "read" | "replied" | "failed"
 export type ApiPatientMsgPerson = { id: number; mrn: string; name_en: string; name_ar: string; sex: "m" | "f" | null }
 
 export type ApiPatientThreadRow = {
@@ -34,11 +35,34 @@ export type ApiPatientMsg = {
   /** Went by SMS because WhatsApp didn't go through. */
   fallback: boolean
   reason: string | null
+  /** False once Try again was pressed three times. */
+  can_retry: boolean
   by: { id: number; name_en: string; name_ar: string; me: boolean } | null
 }
 
-/** The newest messages, oldest first. */
-export type ApiPatientThread = Omit<ApiPatientThreadRow, "patient"> & { patient: ApiPatientMsgPerson & { mobile: string | null }; language: "ar" | "en"; messages: ApiPatientMsg[] }
+/** What the patient agreed to; `whatsapp` also covers SMS when WhatsApp fails. */
+export type ApiPatientMsgConsent = { reminders: boolean; whatsapp: boolean; signed_at: string | null }
+export type ApiPatientMsgSwitch = "reminders" | "whatsapp"
+/** The quick buttons that fill a template of the centre. */
+export type ApiPatientMsgChip = "reminder" | "late" | "directions"
+export type ApiPatientMsgChipTemplate = { id: number; text_en: string; text_ar: string; whatsapp_approved: boolean }
+
+/** One conversation: its newest messages, oldest first, and what the side cards and the message box need. */
+export type ApiPatientThread = Omit<ApiPatientThreadRow, "patient"> & {
+  patient: ApiPatientMsgPerson & { mobile: string | null }
+  language: "ar" | "en"
+  messages: ApiPatientMsg[]
+  has_older: boolean
+  consent: ApiPatientMsgConsent
+  /** Until when WhatsApp takes free text; null when it does not now. */
+  whatsapp_until: string | null
+  appointment: (ApiPatientMsgAppointment & { id: number; status: "booked" | "confirmed" }) | null
+  /** The next free time of that appointment's doctor, when the patient wrote last. */
+  opening: string | null
+  chips: Record<ApiPatientMsgChip, ApiPatientMsgChipTemplate | null>
+}
+/** After Send or Try again: the message, and the row of the list as it is now. */
+export type ApiPatientMsgSaved = { message: ApiPatientMsg; thread: ApiPatientThreadRow }
 
 /** The numbers of the filter buttons; they do not follow the search. */
 export type ApiPatientMsgCounts = { replies: number; failed: number }
@@ -58,5 +82,17 @@ export const listPatientThreads = (query: { filter: ApiPatientMsgFilter; q?: str
 export const getPatientMsgCounts = () => api.get<{ data: ApiPatientMsgCounts & { latest: string | null } }>(`${base}/patient-threads/counts`)
 
 export const openPatientThread = (id: number, signal?: AbortSignal) => api.get<{ data: ApiPatientThread }>(`${base}/patient-threads/${id}`, { signal })
+
+/** The messages before one of the conversation, oldest first. */
+export const olderPatientMessages = (id: number, before: number) => api.get<{ data: { messages: ApiPatientMsg[]; has_older: boolean } }>(`${base}/patient-threads/${id}`, { query: { before } })
+
+/** `send_key` is one for a message: the same key again returns the first message. */
+export const sendPatientMessage = (id: number, body: { text: string; template_id: number | null; send_key: string }) =>
+  api.post<{ data: ApiPatientMsgSaved }>(`${base}/patient-threads/${id}/messages`, body)
+
+export const retryPatientMessage = (messageId: number) => api.post<{ data: ApiPatientMsgSaved }>(`${base}/patient-messages/${messageId}/retry`)
+
+export const savePatientMsgConsent = (patientId: number, body: { switch: ApiPatientMsgSwitch; value: boolean }) =>
+  api.put<{ data: ApiPatientMsgConsent }>(`${base}/patients/${patientId}/consent`, body)
 
 export const searchPatientsToMessage = (q: string, signal?: AbortSignal) => api.get<{ data: ApiPatientMsgHit[] }>(`${base}/patient-search`, { query: { q }, signal })

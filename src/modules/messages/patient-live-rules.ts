@@ -1,4 +1,5 @@
-import type { ApiPatientMsgAppointment, ApiPatientMsgHit, ApiPatientThreadRow } from "@/lib/api"
+import type { ApiPatientMsgAppointment, ApiPatientMsgChipTemplate, ApiPatientMsgHit, ApiPatientThread, ApiPatientThreadRow } from "@/lib/api"
+import { clinicalContent } from "./services/patient-gateway.ts"
 
 /* Pure rules of Patient messages on the API (MSG-11); times are Asia/Riyadh whatever the computer's zone. */
 
@@ -54,3 +55,38 @@ export const signOfThread = (t: Pick<ApiPatientThreadRow, "last_at" | "last_stat
 export type DialogErrors = { patient: boolean; message: boolean }
 /** The two required fields of "Message a patient". */
 export const dialogErrors = (patient: unknown, text: string): DialogErrors => ({ patient: !patient, message: !text.trim() })
+
+/** The longest message the API takes. */
+export const MESSAGE_MAX = 1000
+
+/**
+ * Is `text` this template with its fields filled? A field holds up to 60 characters of one line. The same rule as the API
+ * (PatientConversation::filledFrom), so the note under the box says what will happen.
+ */
+export function filledFrom(text: string, template: Pick<ApiPatientMsgChipTemplate, "text_en" | "text_ar">): boolean {
+  return [template.text_ar, template.text_en].some((body) => {
+    const parts = body.trim().split(/\{[a-z_]+\}/).map((p) => p.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&"))
+    return body.trim() !== "" && new RegExp(`^${parts.join("[^\\n]{0,60}")}$`, "u").test(text.trim())
+  })
+}
+
+export type MessagePlan = { error?: "empty" | "clinical" | "no_consent" | "no_mobile"; note?: "noWhatsapp" | "waTemplateOnly" }
+
+/** What stops this message, or why a WhatsApp conversation goes on by SMS. The API decides again. */
+export function planMessage(text: string, th: Pick<ApiPatientThread, "channel" | "consent" | "whatsapp_until"> & { patient: { mobile: string | null } }, template: ApiPatientMsgChipTemplate | null, now: number): MessagePlan {
+  if (!text.trim()) return { error: "empty" }
+  if (clinicalContent(text)) return { error: "clinical" }
+  if (!th.consent.reminders) return { error: "no_consent" }
+  if (!th.patient.mobile) return { error: "no_mobile" }
+  if (th.channel !== "whatsapp") return {}
+  if (!th.consent.whatsapp) return { note: "noWhatsapp" }
+  const open = th.whatsapp_until !== null && Date.parse(th.whatsapp_until) > now
+  return open || (template?.whatsapp_approved && filledFrom(text, template)) ? {} : { note: "waTemplateOnly" }
+}
+
+/** The conversation read again: the older messages already on the screen stay above the new copy when the two still meet. */
+export function mergeConversation(shown: ApiPatientThread | null, fresh: ApiPatientThread): ApiPatientThread {
+  const first = fresh.messages[0]?.id
+  const at = shown ? shown.messages.findIndex((m) => m.id === first) : -1
+  return shown && at > 0 ? { ...fresh, messages: [...shown.messages.slice(0, at), ...fresh.messages], has_older: shown.has_older } : fresh
+}

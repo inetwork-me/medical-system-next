@@ -22,8 +22,6 @@ export function useReturnPeriod() {
     short: (p: ApiReturnPeriod) => (p.kind === "month" ? dates.g.monthName(p.from) : p.kind === "week" ? week(p) : t("quarter", quarter(p))),
     /** "Week 47" / "November 2026" / "Q4 2026": the page title. */
     title: (p: ApiReturnPeriod) => (p.kind === "month" ? dates.g.monthLong(p.from) : p.kind === "week" ? week(p) : t("quarterShort", quarter(p))),
-    /** "Week 47 · 16–22 Nov 2026" / "November 2026" / "Q4 2026 · Oct to Dec": the dialog. */
-    long: (p: ApiReturnPeriod) => (p.kind === "month" ? dates.g.monthLong(p.from) : p.kind === "week" ? `${week(p)} · ${dates.dayRange(p.from, p.to)}` : t("quarterLong", quarter(p))),
   }
 }
 

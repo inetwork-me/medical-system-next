@@ -22,7 +22,7 @@ type Got = { rows: ApiOfficialReturn[]; page: number; last: number; total: numbe
 
 /**
  * Widget / Rep Official on the real session (REP-10). The API sends a page at a time; the design has no pager, so "Show more" adds
- * the next one (D84). Submitting waits for the authorities' connections: it stays visible and switched off (D49). A return opens from its name, where it is signed off (REP-11).
+ * the next one (D84). Submitting waits for the authorities' connections: it stays visible and switched off (D49). A return opens from its name (REP-11).
  */
 export function LiveReturnsList() {
   const t = useTranslations("reports.returns")
@@ -88,11 +88,11 @@ export function LiveReturnsList() {
     if (r.status === "submitted") return { text: t("status.submitted", { date: r.submitted_at ? dates.dayMonth(riyadhDay(new Date(r.submitted_at))) : "" }).trim(), tone: "success" }
     const base = t(`status.${r.status}`)
     const detail = r.status === "draft" && r.warnings > 0 ? tw("detail", { n: r.warnings }) : r.status === "ready" && r.cases !== null ? tl("cases", { n: r.cases }) : ""
-    return { text: detail ? t("withDetail", { status: base, detail }) : base, tone: r.status === "collecting" ? "info" : r.status === "signed" ? "success" : "warning" }
+    return { text: detail ? t("withDetail", { status: base, detail }) : base, tone: r.status === "collecting" ? "info" : "warning" }
   }
 
   // The MOH return still to sign off (the guided workflow opens it).
-  const moh = got?.rows.find((r) => r.authority === "MOH" && r.status !== "submitted" && r.status !== "signed")?.id
+  const moh = got?.rows.find((r) => r.authority === "MOH" && r.status !== "submitted")?.id
   const row = (r: ApiOfficialReturn): ReturnRow => {
     const when = dueOf(r)
     const date = dates.dayMonth(r.due_date)

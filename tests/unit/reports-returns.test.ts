@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
 import type { ApiOfficialReturn } from "../../src/lib/api/reports-returns.ts"
-import { appendReturns, daysLeft, dueOf, explainedOf, filledOf, periodNumber, periodYear, returnFrom, signedPercent, stepsDone } from "../../src/modules/reports/returns-live.ts"
+import { appendReturns, daysLeft, dueOf, periodNumber, periodYear, returnFrom, signedPercent, stepsDone } from "../../src/modules/reports/returns-live.ts"
 
 describe("official returns: due day", () => {
   // 23 November 2026, 12:00 in Riyadh.
@@ -35,8 +35,8 @@ describe("official returns: periods and further pages", () => {
 })
 
 describe("one official return", () => {
-  it("counts a signed return as three steps: it still waits to be submitted", () => {
-    assert.deepEqual((["collecting", "draft", "ready", "signed", "submitted"] as const).map(stepsDone), [0, 2, 2, 3, 4])
+  it("counts the steps done by status", () => {
+    assert.deepEqual((["collecting", "draft", "ready", "submitted"] as const).map(stepsDone), [0, 2, 2, 4])
   })
 
   it("counts the days left in Riyadh, below zero once the due day has passed", () => {
@@ -47,11 +47,6 @@ describe("one official return", () => {
 
   it("prints a change with its sign and no decimals", () => {
     assert.deepEqual([6.2, -2, 0.3, -31.5].map(signedPercent), ["+6%", "−2%", "0%", "−31%"])
-  })
-
-  it("counts a zero as a filled figure and a missing one as not", () => {
-    assert.equal(filledOf([{ value: 0 }, { value: null }, { value: 8412 }]), 2)
-    assert.equal(explainedOf([{ note: "Flu season" }, { note: null }]), 1)
   })
 
   it("goes back only to a return the API knows by number", () => {

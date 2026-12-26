@@ -1,4 +1,4 @@
-import type { ApiOfficialReturn, ApiReturnPage, ApiReturnSection, ApiReturnStatus } from "../../lib/api/reports-returns.ts"
+import type { ApiOfficialReturn, ApiReturnStatus } from "../../lib/api/reports-returns.ts"
 import { riyadhDay } from "./library-live.ts"
 
 /*
@@ -26,7 +26,7 @@ export function appendReturns(have: ApiOfficialReturn[], more: ApiOfficialReturn
 }
 
 /** Steps done of Collected, Checked, Signed off, Submitted. */
-export const stepsDone = (status: ApiReturnStatus): number => (status === "submitted" ? 4 : status === "signed" ? 3 : status === "collecting" ? 0 : 2)
+export const stepsDone = (status: ApiReturnStatus): number => (status === "submitted" ? 4 : status === "collecting" ? 0 : 2)
 
 /** Whole Saudi days until the due day; negative once it has passed. */
 export const daysLeft = (due: string, now: Date = new Date()): number => Math.round((Date.parse(due) - Date.parse(riyadhDay(now))) / 86_400_000)
@@ -37,11 +37,5 @@ export function signedPercent(pct: number): string {
   return n === 0 ? "0%" : `${n > 0 ? "+" : "−"}${Math.abs(n)}%`
 }
 
-/** How many figures have a value. */
-export const filledOf = (sections: Pick<ApiReturnSection, "value">[]): number => sections.filter((s) => s.value !== null).length
-
 /** The return a Medical records page was opened from (`?from=12`), or null (a sample id, nothing). */
 export const returnFrom = (raw: string | null | undefined): number | null => (raw && /^[1-9]\d{0,9}$/.test(raw) ? Number(raw) : null)
-
-/** How many warnings are explained. */
-export const explainedOf = (checks: Pick<ApiReturnPage["checks"][number], "note">[]): number => checks.filter((c) => c.note).length

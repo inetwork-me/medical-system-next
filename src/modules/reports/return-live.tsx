@@ -22,7 +22,6 @@ import { RETURNS_HREF } from "./href"
 import { lastRunOf, riyadhDay } from "./library-live"
 import { ltrRun, useB, useNumbers } from "./parts"
 import { failureOf } from "./report-failure"
-import { LiveSignOffDialog } from "./return-live-dialog"
 import { useReturnFile, useReturnPeriod } from "./return-live-parts"
 import { ReturnChecksView, ReturnProgressView, ReturnSectionsView, ReturnSideView, capital, nb } from "./return-views"
 import { AUTHORITY, hijriSpanOf } from "./returns-data"
@@ -58,7 +57,6 @@ function useReturn(id: number | null) {
       setGot((g) => (g && "failed" in g ? null : g))
       setAttempt((n) => n + 1)
     },
-    set: (data: ApiReturnPage) => setGot({ id: data.id, data }),
     note: (check: string, note: string) =>
       setGot((g) => (g && "data" in g ? { ...g, data: { ...g.data, checks: g.data.checks.map((c) => (c.id === check ? { ...c, note } : c)) } } : g)),
   }
@@ -88,7 +86,7 @@ function Progress({ r }: { r: ApiReturnPage }) {
       steps={[
         { key: "collected", label: t("collected"), sub: r.collected_at && !collecting ? `${day(r.collected_at)} ${lastRunOf(r.collected_at).time}` : t("collecting") },
         { key: "checked", label: t("checked"), sub: collecting ? t("notChecked") : t("warnings", { n: r.checks.length }) },
-        { key: "signed", label: t("signed"), sub: r.signed?.by ?? capital(tr(`role.${AUTHORITY[r.authority].signer}`)) },
+        { key: "signed", label: t("signed"), sub: capital(tr(`role.${AUTHORITY[r.authority].signer}`)) },
         {
           key: "submitted",
           label: t("submitted"),
@@ -138,7 +136,7 @@ function Checks({ r, onNote, onMoved }: { r: ApiReturnPage; onNote: (check: stri
   }
   return (
     <ReturnChecksView
-      locked={r.status === "signed" || r.status === "submitted"}
+      locked={r.status === "submitted"}
       onSave={save}
       checks={r.checks.map((c) => ({
         id: c.id,
@@ -217,7 +215,7 @@ function Side({ r, making, onDownload }: { r: ApiReturnPage; making: number | nu
     [t("side.due"), due],
     // The nightly job fills it; no person prepares a return.
     [t("side.prepared"), tl("system")],
-    [t("side.signs"), r.signed?.by ? t("side.signsValue", { name: r.signed.by, role }) : capital(role)],
+    [t("side.signs"), capital(role)],
     [
       t("side.through"),
       <span key="t" className="flex flex-col gap-1">
@@ -263,8 +261,8 @@ function Loading({ label }: { label: string }) {
 }
 
 /**
- * Return on the real session (REP-11). Signing off is ours; submitting to the authority waits for its connection, so after the sign-off the
- * button turns into "Submit to MOH", switched off (D49). A role that signs nothing does not see it.
+ * Return on the real session (REP-11). "Sign off and submit" waits for the authority's connection: it stays visible and switched off (D49,
+ * D273). A role that signs nothing does not see it.
  */
 export function LiveReturnPage() {
   const t = useTranslations("reports.ret")
@@ -272,16 +270,14 @@ export function LiveReturnPage() {
   const tn = useTranslations("shell.nav")
   const tt = useTranslations("shell.tabs.reports")
   const tr = useTranslations("reports.returns.live")
-  const ts = useTranslations("reports.submit")
   const tf = useTranslations("reports.frame")
   const ta = useTranslations("common.availability")
   const tc = useTranslations("common.actions")
   const day = useDay()
   const period = useReturnPeriod()
   const id = reportIdOf(useSearchParams().get("id"))
-  const { data: r, failed, reload, set, note } = useReturn(id)
+  const { data: r, failed, reload, note } = useReturn(id)
   const { making, download } = useReturnFile()
-  const [open, setOpen] = React.useState(false)
   const signsMedical = useHolds("reports.return.sign")
   const signsFinance = useHolds("reports.return.sign_finance")
 
@@ -312,28 +308,25 @@ export function LiveReturnPage() {
 
   const title = r ? tr(`title.${r.authority}`, { period: period.title(r.period) }) : ""
   const signable = r?.status === "ready" || r?.status === "draft"
+  const mine = r && (AUTHORITY[r.authority].signer === "finance" ? signsFinance : signsMedical)
   const actions = r && (
     <>
       <Button variant="outline" onClick={() => void download(r.id)} loading={making === r.id} disabled={making !== null}>
         <Icon name="document-download" size={20} />
         {t("download")}
       </Button>
-      {r.status === "signed"
-        ? r.sign.allowed && (
-            <UnavailableTip reason="thirdParty">
-              <Button disabled>
-                <Icon name="send-2" size={20} />
-                {ts(`to.${r.authority}`)}
-              </Button>
-            </UnavailableTip>
-          )
-        : r.status !== "submitted" &&
-          (signsMedical || signsFinance) && (
-            <Button data-flow="rp-sign" onClick={() => setOpen(true)} disabled={!signable || !r.sign.allowed}>
-              <Icon name="send-2" size={20} />
-              {t("signOff")}
-            </Button>
-          )}
+      {r.status !== "submitted" && (signsMedical || signsFinance) && (
+        <UnavailableTip
+          reason="thirdParty"
+          // Sized as the drawn button: the header sizes only the buttons right under it.
+          className="inline-flex cursor-not-allowed rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 max-md:flex-1 [&>button]:h-10 [&>button]:flex-1 [&>button]:px-4 md:[&>button]:h-9 md:[&>button]:flex-none"
+        >
+          <Button data-flow="rp-sign" disabled>
+            <Icon name="send-2" size={20} />
+            {t("signOff")}
+          </Button>
+        </UnavailableTip>
+      )}
     </>
   )
 
@@ -379,12 +372,7 @@ export function LiveReturnPage() {
                 </Strip>
               </div>
             )}
-            {r.status === "signed" && r.signed && (
-              <Strip tone="success" icon="tick-circle">
-                {r.signed.by ? tl("signedStrip", { date: day(r.signed.at), name: r.signed.by }) : tl("signedNoName", { date: day(r.signed.at) })}
-              </Strip>
-            )}
-            {signable && !r.sign.allowed && (
+            {signable && !mine && (
               <Strip tone="info" icon="info-circle">
                 {t("cantSign", { role: t(`role.${AUTHORITY[r.authority].signer}`) })}
               </Strip>
@@ -410,7 +398,6 @@ export function LiveReturnPage() {
           {making !== null ? tr("preparing") : ""}
         </span>
       </PageContainer>
-      {open && r && <LiveSignOffDialog r={r} onOpenChange={setOpen} onSigned={set} onMoved={reload} />}
     </>
   )
 }

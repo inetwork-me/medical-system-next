@@ -658,8 +658,7 @@
       "ready": "Ready",
       "draft": "Draft",
       "collecting": "Collecting",
-      "submitted": "Submitted {date}",
-      "signed": "Signed off, not submitted"
+      "submitted": "Submitted {date}"
     },
     "withDetail": "{status} · {detail}",
     "submit": "Submit",
@@ -702,9 +701,7 @@
       "quarter": "Q{n} · {from} to {to}",
       "labelPeriod": "{period} {year} · {where}",
       "allBranches": "all branches",
-      "periodYear": "{period} {year}",
-      "quarterShort": "Q{n} {year}",
-      "quarterLong": "Q{n} {year} · {from} to {to}"
+      "quarterShort": "Q{n} {year}"
     }
   },
   "ret": {
@@ -838,8 +835,6 @@
       "reference": "Reference: {ref}",
       "pastLine": "Submitted {date} · reference: {ref}",
       "done": "Submitted {date} · reference: {ref}",
-      "signedStrip": "Signed off {date} by {name} · waiting to be submitted",
-      "signedNoName": "Signed off {date} · waiting to be submitted",
       "noteFailed": "The note wasn't saved",
       "moved": "The return has changed",
       "movedText": "We loaded it again. Check it before you go on."
@@ -879,16 +874,7 @@
     "toastText": "Reference {ref} · copy saved in history",
     "portalDown": "The portal didn't answer",
     "portalDownText": "Nothing was sent. Try again.",
-    "explainFirst": "{n, plural, =1 {Explain the warning on the return before signing off.} =2 {Explain both warnings on the return before signing off.} other {Explain the # warnings on the return before signing off.}}",
-    "live": {
-      "signOff": "Sign off",
-      "signing": "Signing off…",
-      "filled": "{filled} of {n} filled",
-      "missing": "Fill in what's missing to sign off.",
-      "failed": "The return wasn't signed off",
-      "signed": "Signed off",
-      "signedText": "It waits to be submitted to the authority"
-    }
+    "explainFirst": "{n, plural, =1 {Explain the warning on the return before signing off.} =2 {Explain both warnings on the return before signing off.} other {Explain the # warnings on the return before signing off.}}"
   },
   "flows": {
     "build": {

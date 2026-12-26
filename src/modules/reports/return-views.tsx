@@ -6,17 +6,13 @@ import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
-import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { PIN_LENGTH } from "./portal"
 import { Kv, SideCard } from "./report-page"
 import { Strip } from "./strip"
 
-/* The cards of one official return and its sign-off dialog, as drawn. The sample page and the real one fill the same views. */
+/* The cards of one official return, as drawn. The sample page and the real one fill the same views. */
 
 type StepState = "done" | "current" | "todo"
 
@@ -231,90 +227,6 @@ export function ReturnSideView({ kind, rows, past }: { kind: string; rows: [stri
         )}
       </SideCard>
     </div>
-  )
-}
-
-/** Overlay · Sign off and submit: what is signed, the confirmation box, the signing PIN (when asked) and where the return goes. */
-export function ReturnSignView({
-  name,
-  problem,
-  facts,
-  confirm,
-  pin,
-  portal,
-  busy,
-  onOpenChange,
-  primary,
-}: {
-  name: string
-  problem?: string
-  facts: [string, React.ReactNode][]
-  confirm: { label: string; checked: boolean; onChange: (v: boolean) => void; error: boolean }
-  pin?: { value: string; onChange: (v: string) => void; hint: string; error?: string }
-  portal: React.ReactNode
-  busy: boolean
-  onOpenChange: (open: boolean) => void
-  primary: React.ReactNode
-}) {
-  const t = useTranslations("reports.submit")
-  const id = React.useId()
-  return (
-    <ResponsiveDialog
-      open
-      onOpenChange={onOpenChange}
-      title={t("title")}
-      description={name}
-      icon="send-2"
-      width="sm:max-w-140"
-      secondary={
-        <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
-          {t("cancel")}
-        </Button>
-      }
-      primary={primary}
-    >
-      {problem && (
-        <Strip tone="destructive" icon="info-circle">
-          {problem}
-        </Strip>
-      )}
-      <dl className="flex flex-col rounded-lg border px-3">
-        {facts.map(([k, v]) => (
-          <div key={k} className="flex items-start gap-3 border-b py-2.5 last:border-b-0">
-            <dt className="w-[130px] shrink-0 text-xs text-muted-foreground">{k}</dt>
-            <dd className="min-w-0 flex-1 text-sm text-foreground">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="flex flex-col gap-1">
-        <label htmlFor={`${id}-c`} className="flex cursor-pointer items-center gap-2 text-sm">
-          <Checkbox data-flow="rp-sub-check" id={`${id}-c`} checked={confirm.checked} onCheckedChange={(v) => confirm.onChange(v === true)} aria-invalid={confirm.error ? true : undefined} />
-          {confirm.label}
-        </label>
-        {confirm.error && <p className="text-xs text-destructive">{t("confirmError")}</p>}
-      </div>
-      {pin && (
-        <Field label={t("pin")} required helper={pin.hint} error={pin.error}>
-          {(fp) => (
-            <Input
-              {...fp}
-              data-flow="rp-sub-pin"
-              type="password"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={PIN_LENGTH}
-              value={pin.value}
-              onChange={(e) => pin.onChange(e.target.value.replace(/\D/g, "").slice(0, PIN_LENGTH))}
-              startIcon={<Icon name="lock" size={20} className="text-muted-foreground" />}
-              dir="ltr"
-            />
-          )}
-        </Field>
-      )}
-      <Strip tone="info" icon="info-circle">
-        {portal}
-      </Strip>
-    </ResponsiveDialog>
   )
 }
 

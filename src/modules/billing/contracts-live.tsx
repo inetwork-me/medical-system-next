@@ -19,10 +19,10 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { appendContractRows, contractAction, mayReadContracts } from "./contracts-rules"
 import { ExportListDialog } from "./export-live"
 import { BillingFrame } from "./frame"
-import { TEMPLATES_HREF } from "./href"
+import { TEMPLATES_HREF, newContractHref } from "./href"
 import { usePublishListView } from "./list-view"
 import { ContractStatusBadge, InitialsAvatar, KindChip, Latin, SignatureDots, ltrRun } from "./parts"
-import { draftableKinds } from "./templates-rules"
+import { contractKinds } from "./templates-rules"
 
 const PAGE_WIDE = 11
 const PAGE_COMPACT = 6
@@ -341,14 +341,14 @@ function ContractsListLive({ onToSign }: { onToSign: (n: number | undefined) => 
 
 /**
  * Billing > Contracts on the real API, for who holds `billing.contracts.view` (or `.own`, a doctor); anyone else sees the no-access state and no request is
- * sent. One request a view: the rows, the filter counts and the tab's count come together. New contract shows to who drafts a type, switched off until its
- * page is on the API.
+ * sent. One request a view: the rows, the filter counts and the tab's count come together. New contract shows to who drafts a type.
  */
 export function ContractsTabLive() {
   const t = useTranslations("billing.actions")
   const allowed = mayReadContracts(holdsPermission)
   const [toSign, setToSign] = React.useState<number | undefined>(undefined)
   const [exporting, setExporting] = React.useState(false)
+  const kinds = contractKinds(holdsPermission)
   return (
     <BillingFrame
       tab="contracts"
@@ -363,13 +363,13 @@ export function ContractsTabLive() {
                 {t("export")}
               </Button>
             )}
-            {draftableKinds(holdsPermission).length > 0 && (
-              <Unavailable reason="notAvailable" className="max-md:flex-1">
-                <Button disabled className="max-md:w-full">
+            {kinds.length > 0 && (
+              <Button asChild className="max-md:flex-1">
+                <Link href={newContractHref(kinds.includes("partner") ? "partner" : kinds[0])}>
                   <Icon name="add" size={18} />
                   {t("newContract")}
-                </Button>
-              </Unavailable>
+                </Link>
+              </Button>
             )}
           </>
         ) : undefined

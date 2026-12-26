@@ -15,6 +15,10 @@ export function parseTemplateKey(key: string | null | undefined): { id: number; 
 export const draftableKinds = (holds: (permission: string) => boolean): ApiContractTemplateKind[] =>
   holds("billing.templates.create") ? KINDS.filter((k) => holds(`billing.templates.draft_${k}`)) : []
 
+/** The types this session may draft and send a contract of. */
+export const contractKinds = (holds: (permission: string) => boolean): ApiContractTemplateKind[] =>
+  holds("billing.contracts.create") ? KINDS.filter((k) => holds(`billing.templates.draft_${k}`)) : []
+
 /** The next page under the rows already shown; a row that moved between the two reads is not shown twice. */
 export function appendTemplateRows(shown: ApiContractTemplateRow[], next: ApiContractTemplateRow[]): ApiContractTemplateRow[] {
   const have = new Set(shown.map((r) => templateKey(r.id, r.version)))

@@ -891,7 +891,13 @@
     "renewBtn": "جدّد",
     "renewing": "يجدّد…",
     "errOtp": "اكتب الرمز من 6 أرقام",
-    "errOtpRejected": "فاتورة ما قبلت الرمز · يمكن انتهى، خذ رمز جديد"
+    "errOtpRejected": "فاتورة ما قبلت الرمز · يمكن انتهى، خذ رمز جديد",
+    "metaLive": "المرحلة {phase} · {environment, select, production {بيئة التشغيل} other {بيئة المحاكاة}} · {n, plural, one {فرع واحد} two {فرعين} few {# فروع} other {# فرع}}",
+    "metaBranches": "{n, plural, one {فرع واحد} two {فرعين} few {# فروع} other {# فرع}}",
+    "noteExpired": "شهادة {branch} انتهت {date}. التجديد ياخذ دقيقتين برمز من بوابة فاتورة.",
+    "loading": "جارٍ تحميل زاتكا",
+    "errExport": "ما قدرنا نصدّر سجل زاتكا. جرّب مرة ثانية.",
+    "loadError": "ما قدرنا نحمّل صفحة زاتكا"
   },
   "notify": {
     "sub": "مين يوصله وش، وكيف",

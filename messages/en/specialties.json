@@ -405,7 +405,14 @@
     },
     "viewOnly": "View only on phones. Open the chart on a tablet or computer to make changes.",
     "emptyTitle": "No dental records yet",
-    "emptyText": "This patient has no dental chart yet."
+    "emptyText": "This patient has no dental chart yet.",
+    "loadFailedTitle": "Couldn't open the dental chart",
+    "loadFailedText": "The chart did not load. Try again.",
+    "saveFailed": "Couldn't save the chart",
+    "saveFailedText": "The chart was not marked as saved. Try again.",
+    "printFailed": "Couldn't print the chart",
+    "printFailedText": "Nothing was printed. Try again.",
+    "historyFailed": "Couldn't load the dental history."
   },
   "tooth": {
     "panelLabel": "Tooth {n}",
@@ -465,7 +472,14 @@
     "updated": "Tooth {n} updated",
     "needTreatment": "Choose a treatment",
     "needTreatmentText": "Planned or done work needs a treatment code.",
-    "selfPay": "Not insured · patient pays {pays}"
+    "selfPay": "Not insured · patient pays {pays}",
+    "updateFailed": "Couldn't update tooth {n}",
+    "updateFailedText": "Nothing was saved. Try again.",
+    "treatmentsFailed": "Couldn't load the treatments.",
+    "uploadFailed": "Couldn't add the x-rays",
+    "uploadFailedText": "Nothing was added. JPEG or PNG, up to 10 at a time and 10 MB each.",
+    "openFailed": "Couldn't open the x-ray",
+    "openFailedText": "The image did not load. Try again."
   },
   "ins": {
     "title": "Insurance & approvals",

@@ -9,7 +9,7 @@ import { StatusBadge } from "@/components/ds/status-badge"
 import { Button } from "@/components/ui/button"
 import { PCard } from "../profile/side"
 import { useText } from "../profile/use-patient"
-import { dentalSummary, patientShare, type DentalRecord } from "./data"
+import { dentalSummary, patientShare, type DentalChartRecord } from "./data"
 import { INS_TONE, useSarFn } from "./dental-tab"
 
 /**
@@ -24,7 +24,7 @@ export function PlanTable({
   onAdd,
   className,
 }: {
-  rec: DentalRecord
+  rec: DentalChartRecord
   selected?: number | null
   onSelect?: (fdi: number) => void
   onAdd?: () => void

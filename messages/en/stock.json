@@ -146,7 +146,17 @@
     "empty": "No products match",
     "emptyText": "Try another name, SKU, barcode or SFDA code.",
     "clear": "Clear search",
-    "open": "Open {name}"
+    "open": "Open {name}",
+    "live": {
+      "sub": "{n} products · stock is {branches}",
+      "stock": "Stock ({initials})",
+      "more": "+{n}",
+      "errorTitle": "Could not load the products",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more products.",
+      "saveFailed": "The product was not saved. Try again."
+    }
   },
   "product": {
     "rxOnly": "prescription only",
@@ -189,7 +199,13 @@
     "main": "main",
     "notFound": "This product isn't in the catalogue",
     "notFoundText": "It may have been removed. Search the product list.",
-    "back": "Products"
+    "back": "Products",
+    "live": {
+      "errorTitle": "Could not load the product",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "saveFailed": "The change was not saved. Try again."
+    }
   },
   "batches": {
     "title": "Batches and expiry",
@@ -212,7 +228,18 @@
     },
     "rowSub": "{batch} · {branch} · exp {date} · qty {n}",
     "empty": "No batches expire in the next 90 days",
-    "emptyText": "Batches show up here 90 days before they expire."
+    "emptyText": "Batches show up here 90 days before they expire.",
+    "live": {
+      "more": "+{n}",
+      "errorTitle": "Could not load the batches",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more batches.",
+      "saveFailed": "The batch was not written off. Try again.",
+      "notExpired": "This batch has not expired, so it was not written off.",
+      "empty": "This batch has no stock left. Someone else wrote it off.",
+      "exportFailed": "The export failed"
+    }
   },
   "transfers": {
     "title": "Transfers between branches",
@@ -313,7 +340,17 @@
       "weOwe": "We owe"
     },
     "about": "{about} · {n} products",
-    "rowSub": "{days} · fill rate {rate}% · we owe {owed}"
+    "rowSub": "{days} · fill rate {rate}% · we owe {owed}",
+    "live": {
+      "products": "{n} products",
+      "rate": "{rate}%",
+      "rowSub": "{days} · fill rate {rate} · we owe {owed}",
+      "errorTitle": "Could not load the suppliers",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more suppliers.",
+      "saveFailed": "The supplier was not saved. Try again."
+    }
   },
   "dialog": {
     "transfer": {
@@ -349,7 +386,9 @@
       "errBelow": "{branch} has only {n}",
       "errSign": "{reason} takes stock away: use a minus",
       "errSignUp": "Found adds stock: use a number above 0",
-      "errFix": "Fix the fields marked in red to save."
+      "errFix": "Fix the fields marked in red to save.",
+      "changed": "The stock changed while you were typing. Check the new number and save again.",
+      "noBatch": "This branch has no batch of this product. Receive a delivery first."
     },
     "writeOff": {
       "title": "Write off expired stock?",

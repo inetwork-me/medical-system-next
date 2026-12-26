@@ -1,4 +1,8 @@
-import type { ApiInsurerCard } from "../../lib/api/billing-insurers.ts"
+import type { ApiInsurerCard, ApiInsurerStatus } from "../../lib/api/billing-insurers.ts"
+import type { InsurerStatus } from "./data.ts"
+
+/** The badge of each status the API gives. */
+export const INSURER_BADGE: Record<ApiInsurerStatus, InsurerStatus> = { active: "active", ending: "ending", unsigned: "awaitingSignature", ended: "ended" }
 
 /** Cards in name order, in the language on the screen. */
 export function sortInsurers(rows: ApiInsurerCard[], locale: string): ApiInsurerCard[] {

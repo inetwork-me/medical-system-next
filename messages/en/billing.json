@@ -426,7 +426,11 @@
       "payment": "They pay within",
       "paymentValue": "{n} days of the claim",
       "notice": "Notice to end",
-      "noticeValue": "{n} days in writing"
+      "noticeValue": "{n} days in writing",
+      "preauthDental": "All dental",
+      "preauthAmountDental": "Above {amount}, and all dental",
+      "preauthImagingDental": "All imaging, and all dental",
+      "preauthAll": "Above {amount}, all imaging and all dental"
     },
     "papers": {
       "title": "Papers",
@@ -454,7 +458,23 @@
     },
     "noData": "—",
     "uploaded": "Document uploaded",
-    "uploadedText": "Waiting for a manager to check it"
+    "uploadedText": "Waiting for a manager to check it",
+    "classesOnly": "Classes {list}",
+    "live": {
+      "loading": "Loading the insurer",
+      "errorTitle": "Could not load the insurer",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "badType": "This file type can't be kept here",
+      "badTypeText": "Use a PDF, Excel, Word, JPG or PNG file.",
+      "tooBig": "The file is too big",
+      "tooBigText": "A paper can be up to 10 MB.",
+      "uploadFailed": "Couldn't upload the document",
+      "uploadFailedText": "Nothing was saved. Try again.",
+      "downloadFailed": "Couldn't download the document",
+      "downloadFailedText": "Nothing was saved. Try again.",
+      "downloaded": "Document downloaded"
+    }
   },
   "contracts": {
     "title": "Contracts",

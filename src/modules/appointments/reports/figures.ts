@@ -51,3 +51,9 @@ export function topWeekdays(values: (number | null)[]): number[] {
 
 /** The clock time in Riyadh of an ISO time, or a dash. */
 export const riyadhTime = (iso: string | null): string => (iso ? new Date(Date.parse(iso) + 3 * 3600_000).toISOString().slice(11, 16) : "—")
+
+/** The rows of a CSV text under its header. A line break inside a quoted cell does not start a new row. */
+export function csvRows(text: string): number {
+  const lines = text.replace(/"[^"]*"/g, "").split(/\r?\n/).filter((l) => l !== "")
+  return Math.max(0, lines.length - 1)
+}

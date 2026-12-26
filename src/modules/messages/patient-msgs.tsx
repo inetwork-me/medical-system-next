@@ -266,8 +266,8 @@ export function PatientsBody() {
 
 /* ------------------------------------------------------------------ conversation */
 
-const CHIPS = ["tpl-reminder", "tpl-results", "tpl-late", "tpl-directions"] as const
-const CHIP_LABEL: Record<(typeof CHIPS)[number], Bi> = {
+export const CHIPS = ["tpl-reminder", "tpl-results", "tpl-late", "tpl-directions"] as const
+export const CHIP_LABEL: Record<(typeof CHIPS)[number], Bi> = {
   "tpl-reminder": { en: "Reminder", ar: "تذكير" },
   "tpl-results": { en: "Results ready", ar: "النتائج جاهزة" },
   "tpl-late": { en: "Running late", ar: "الطبيب متأخر" },

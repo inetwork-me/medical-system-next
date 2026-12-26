@@ -4,9 +4,10 @@ import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
-import { isNabdiEnabled } from "@/lib/integrations/nabdi"
-import { foldSearch, nabdiGroups, nabdiSpecialty, searchNabdi } from "@/lib/data/nabdi-specialties"
+import { showNabdiCatalogue } from "@/lib/integrations/nabdi"
+import { foldSearch, nabdiGroups, nabdiSpecialty, searchNabdi, type NabdiSpecialty } from "@/lib/data/nabdi-specialties"
 import { Icon } from "@/components/ds/icon"
+import { Spinner } from "@/components/ds/spinner"
 import { Command, CommandCheck, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -24,7 +25,8 @@ type ControlProps = { id?: string; "aria-invalid"?: boolean; "aria-describedby"?
  * 24 Medicine rows render (scrolling list; Figma's "+ 20 more" stands for them). Search matches EN and AR, ignoring
  * Arabic diacritics and hamza forms. Mobile: the same content in a bottom sheet.
  *
- * `value` is a specialty code, NOT_ON_NABDI, or "" (not chosen yet).
+ * `value` is a specialty code, NOT_ON_NABDI, or "" (not chosen yet). `list` is the catalogue of the real session (CLN-12);
+ * without it the picker shows the sample catalogue. `loading` and `disabled` cover the wait for that list and its failure.
  */
 export function NabdiSpecialtySelect({
   value,
@@ -32,6 +34,9 @@ export function NabdiSpecialtySelect({
   placeholder,
   label,
   control,
+  list: catalogue,
+  loading = false,
+  disabled = false,
 }: {
   value: string
   onChange: (code: string) => void
@@ -39,23 +44,26 @@ export function NabdiSpecialtySelect({
   /** Sheet title on mobile (the field label). */
   label: string
   control?: ControlProps
+  list?: NabdiSpecialty[]
+  loading?: boolean
+  disabled?: boolean
 }) {
   const t = useTranslations("clinics.settings")
   const locale = useLocale()
   const ar = locale === "ar"
   const mobile = useIsMobile()
-  const nabdiOn = isNabdiEnabled()
+  const nabdiOn = showNabdiCatalogue()
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState("")
   const listId = React.useId()
 
-  const picked = nabdiSpecialty(value)
+  const picked = catalogue?.find((s) => s.code === value) ?? nabdiSpecialty(value)
   const noneLabel = nabdiOn ? t("notOnNabdi") : t("other")
   // Branch with Nabdi off: the word "Nabdi" is hidden; the list is still the clinic specialty list.
   const search = nabdiOn ? t("nabdiSearch") : t("specialtySearch")
   const shown = value === NOT_ON_NABDI ? noneLabel : picked ? (ar ? picked.nameAr : picked.nameEn) : ""
-  const groups = nabdiGroups(searchNabdi(query))
-  const total = (key: string) => nabdiGroups().find((g) => g.key === key)?.items.length ?? 0
+  const groups = nabdiGroups(searchNabdi(query, catalogue))
+  const total = (key: string) => nabdiGroups(catalogue).find((g) => g.key === key)?.items.length ?? 0
   const q = foldSearch(query)
   const showNone = !q || foldSearch(`${t("notOnNabdi")} ${t("other")} ${t("notOnNabdiHint")}`).includes(q)
 
@@ -78,11 +86,13 @@ export function NabdiSpecialtySelect({
       aria-haspopup="listbox"
       {...control}
       data-placeholder={shown ? undefined : ""}
+      disabled={loading || disabled}
+      aria-busy={loading || undefined}
       onClick={mobile ? () => setOpen(true) : undefined}
-      className="flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-card px-3 text-start text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 data-[state=open]:border-ring"
+      className="flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-card px-3 text-start text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 data-[state=open]:border-ring disabled:cursor-not-allowed disabled:opacity-50"
     >
-      <span className={cn("min-w-0 flex-1 truncate", !shown && "text-muted-foreground")}>{shown || placeholder}</span>
-      <Icon name="arrow-down" size={16} className="shrink-0 text-muted-foreground" />
+      <span className={cn("min-w-0 flex-1 truncate", (loading || !shown) && "text-muted-foreground")}>{loading ? t("specialtiesLoading") : shown || placeholder}</span>
+      {loading ? <Spinner size="sm" /> : <Icon name="arrow-down" size={16} className="shrink-0 text-muted-foreground" />}
     </button>
   )
 

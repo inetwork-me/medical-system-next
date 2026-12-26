@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { ApiError, createClinic, getClinicFormLists, onSessionEnded, saveClinicSettings, type ApiClinicFormLists, type ApiClinicPage, type NewClinicInput } from "@/lib/api"
 import { useAuthMode } from "@/components/shell/session"
+import { nabdiFromApi, type NabdiSpecialty } from "@/lib/data/nabdi-specialties"
 import type { Bi } from "@/lib/mock/bi"
 
 /**
@@ -11,10 +12,11 @@ import type { Bi } from "@/lib/mock/bi"
  * lists and the session store, so this file only serves `api` mode.
  */
 
-/** The lists of the form as the select boxes use them. Values are ids. */
+/** The lists of the form as the select boxes use them. Branch and doctor values are ids. */
 export type ClinicFormLists = {
   status: "loading" | "ready" | "failed"
-  specialties: { value: string; label: Bi }[]
+  /** The Nabdi catalogue (CLN-12); the form keeps the code. */
+  specialties: NabdiSpecialty[]
   /** The branches the person reaches, the session branch first. */
   branches: { value: string; label: Bi }[]
   /** The session branch. */
@@ -29,7 +31,7 @@ const bi = (en: string, ar: string): Bi => ({ en, ar })
 const doctorsOf = (a: ApiClinicFormLists): ClinicFormLists["doctors"] => a.doctors.map((d) => ({ value: String(d.id), label: bi(d.name_en, d.name_ar), initials: d.initials }))
 
 const toLists = (a: ApiClinicFormLists): Omit<ClinicFormLists, "status" | "reload"> => ({
-  specialties: a.specialties.map((s) => ({ value: String(s.id), label: bi(s.name_en, s.name_ar) })),
+  specialties: nabdiFromApi(a.specialties),
   branches: a.branches.map((b) => ({ value: String(b.id), label: bi(b.name_en, b.name_ar) })),
   branch: String(a.branch_id),
   doctors: doctorsOf(a),
@@ -122,7 +124,7 @@ export type SaveResult =
 const FIELD: Record<string, "nameEn" | "nameAr" | "specialty" | "branch" | "head" | "ages" | "place" | "ext" | "whatsapp"> = {
   name_en: "nameEn",
   name_ar: "nameAr",
-  specialty_id: "specialty",
+  specialty_code: "specialty",
   branch_id: "branch",
   head_doctor_id: "head",
   ages_from: "ages",

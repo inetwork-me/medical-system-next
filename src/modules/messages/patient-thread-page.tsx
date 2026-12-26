@@ -8,12 +8,14 @@ import { ActionMenu } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
+import { useAuthMode } from "@/components/shell/session"
 import { usePageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
 import { MessagesInner } from "./frame"
 import { patientsHref } from "./href"
 import { KvRows, MsgCard, SwitchRow, useMsgText } from "./parts"
 import { MessagePatientDialog } from "./patient-dialogs"
+import { LivePatientThreadPage } from "./patient-live-thread-page"
 import { PatientPane, appointmentHref, localMobile, patientFileHref, recPatients, usePatientDate } from "./patient-msgs"
 import { setConsent, useConsent, usePatientThreads } from "./store"
 import type { Consent, PatientThread } from "./types"
@@ -25,6 +27,10 @@ import type { Consent, PatientThread } from "./types"
  * Next appointment (when, clinic, status · Open appointment). Mobile: Back · name · ⋯.
  */
 export function PatientThreadPage() {
+  return useAuthMode() === "api" ? <LivePatientThreadPage /> : <MockPatientThreadPage />
+}
+
+function MockPatientThreadPage() {
   const { t, b, l } = useMsgText()
   const id = useSearchParams().get("id") ?? ""
   const th = usePatientThreads().find((x) => x.id === id)

@@ -6,12 +6,16 @@ import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import {
   ApiError,
+  exportAppointmentReport,
   getAppointmentReport,
+  warnRepeatNoShow,
   type ApiAppointmentCancelReason,
   type ApiAppointmentLeadBucket,
   type ApiAppointmentLongWait,
+  type ApiAppointmentRepeatNoShow,
   type ApiAppointmentReport,
   type ApiAppointmentReportFigures,
+  type ApiAppointmentReportFile,
   type ApiAppointmentReportFilters,
   type ApiAppointmentReportKey,
   type ApiAppointmentReportName,
@@ -19,19 +23,24 @@ import {
   type ApiAppointmentUtilisationRow,
   type ApiAppointmentVolumeRow,
 } from "@/lib/api"
+import { saveBlob, stamp } from "@/lib/export/files"
+import { can } from "@/lib/permissions"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { HBars, Kpis, ReportCard, ReportFilters, ReportTable, VBars, type Column, type Kpi } from "@/components/reports/parts"
 import { Icon, type IconName } from "@/components/ds/icon"
+import { Pagination } from "@/components/ds/module-controls"
 import { EmptyState, SkeletonCard } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
+import { toast } from "@/components/ds/toast"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { IfCan, NoAccessCard } from "@/components/shell/permissions"
 import { Button } from "@/components/ui/button"
 import { useTabCounts } from "../calendar/data"
+import { withNotConnected } from "../calendar/notes"
 import { CompletionBar, Grid2, Heatmap, Item, UTIL_BAR, useWeekday, utilTone, WEEKDAYS } from "./bits"
-import { axisOf, hoursOf, peak, percent, percentChange, riyadhTime, signedDiff, topWeekdays, trend } from "./figures"
+import { axisOf, csvRows, hoursOf, peak, percent, percentChange, riyadhTime, signedDiff, topWeekdays, trend } from "./figures"
 
 /* ================================================================== data */
 
@@ -39,22 +48,25 @@ const POLL_MS = 2000
 /** About a minute: the first summary of a branch takes seconds, so a longer wait is a failure the user should see. */
 const POLLS = 30
 
+/** `page` is the page of the repeat no-shows table. */
+type Filters = ApiAppointmentReportFilters & { page: number }
+
 type Load<K extends ApiAppointmentReportKey> = { data: ApiAppointmentReport<K> | null; loading: boolean; failed: boolean; forbidden: boolean }
 
 /**
  * One report from the API. The last answer stays on screen while the next one loads, so a filter change never blanks the page. While
  * the first summary of a branch is being made the API says `building`, and the page asks again.
  */
-function useReport<K extends ApiAppointmentReportKey>(report: K, filters: ApiAppointmentReportFilters): Load<K> & { retry: () => void } {
+function useReport<K extends ApiAppointmentReportKey>(report: K, filters: Filters): Load<K> & { retry: () => void } {
   const [state, setState] = React.useState<Load<K>>({ data: null, loading: true, failed: false, forbidden: false })
   const [tick, setTick] = React.useState(0)
-  const { period, clinic, doctor } = filters
+  const { period, clinic, doctor, page } = filters
 
   React.useEffect(() => {
     const ctl = new AbortController()
     let timer = 0
     const read = (left: number) => {
-      getAppointmentReport(report, { period, clinic, doctor }, ctl.signal)
+      getAppointmentReport(report, { period, clinic, doctor, page }, ctl.signal)
         .then(({ data }) => {
           if (ctl.signal.aborted) return
           const waiting = data.building && left > 0
@@ -74,7 +86,7 @@ function useReport<K extends ApiAppointmentReportKey>(report: K, filters: ApiApp
       ctl.abort()
       window.clearTimeout(timer)
     }
-  }, [report, period, clinic, doctor, tick])
+  }, [report, period, clinic, doctor, page, tick])
 
   return { ...state, retry: () => setTick((n) => n + 1) }
 }
@@ -110,13 +122,12 @@ function DoctorCell({ row }: { row: { name_en: string; name_ar: string; clinic_e
 
 /* ================================================================== shell */
 
-const FRESH: ApiAppointmentReportFilters = { period: "latest", clinic: "all", doctor: "all" }
+const FRESH: Filters = { period: "latest", clinic: "all", doctor: "all", page: 1 }
 
-type BodyProps<K extends ApiAppointmentReportKey> = { figures: ApiAppointmentReportFigures[K]; range: string; onRefresh: () => void }
+type BodyProps<K extends ApiAppointmentReportKey> = { figures: ApiAppointmentReportFigures[K]; range: string; onRefresh: () => void; onPage: (page: number) => void }
 
 /**
  * One appointment report on the API (APT-07): the same header, tabs, filters and cards as the sample page, with the server's figures.
- * Export waits for its own story, so it is switched off and says so.
  */
 export function LiveAppointmentReport({ report }: { report: ApiAppointmentReportKey }) {
   switch (report) {
@@ -138,11 +149,10 @@ export function LiveAppointmentReport({ report }: { report: ApiAppointmentReport
 function Shell<K extends ApiAppointmentReportKey>({ report, children }: { report: K; children: (body: BodyProps<K>) => React.ReactNode }) {
   const t = useTranslations("appointments.reports")
   const tn = useTranslations("shell.nav")
-  const na = useNotAvailable()
   const dates = useDates()
   const name = useName()
   const tabs = useTabCounts(true)
-  const [f, setF] = React.useState<ApiAppointmentReportFilters>(FRESH)
+  const [f, setF] = React.useState<Filters>(FRESH)
   const load = useReport(report, f)
   const { data } = load
   const doctors = (data?.doctors ?? []).filter((d) => f.clinic === "all" || String(d.clinic_id) === f.clinic)
@@ -172,12 +182,7 @@ function Shell<K extends ApiAppointmentReportKey>({ report, children }: { report
               {t("print")}
             </Button>
             <IfCan module="appointments" action="export">
-              <span title={na} className="inline-flex">
-                <Button disabled aria-label={`${t("export")} · ${na}`}>
-                  <Icon name="export" size={20} />
-                  {t("export")}
-                </Button>
-              </span>
+              <ExportButton report={report} filters={f} ready={!load.failed && !!data?.figures} />
             </IfCan>
           </>
         }
@@ -198,13 +203,13 @@ function Shell<K extends ApiAppointmentReportKey>({ report, children }: { report
               {
                 label: t("filter.clinic"),
                 value: f.clinic,
-                onChange: (v) => setF((s) => ({ ...s, clinic: v, doctor: "all" })),
+                onChange: (v) => setF((s) => ({ ...s, clinic: v, doctor: "all", page: 1 })),
                 options: [{ value: "all", label: t("filter.allClinics") }, ...(data?.clinics ?? []).map((c) => ({ value: String(c.id), label: name(c.name_en, c.name_ar) }))],
               },
               {
                 label: t("filter.doctor"),
                 value: f.doctor,
-                onChange: (v) => setF((s) => ({ ...s, doctor: v })),
+                onChange: (v) => setF((s) => ({ ...s, doctor: v, page: 1 })),
                 options: [{ value: "all", label: t("filter.allDoctors") }, ...doctors.map((d) => ({ value: String(d.id), label: name(d.name_en, d.name_ar) }))],
               },
             ]}
@@ -215,12 +220,57 @@ function Shell<K extends ApiAppointmentReportKey>({ report, children }: { report
             <Skeleton />
           ) : (
             <div className={cn("flex flex-col gap-4 transition-opacity md:gap-6", load.loading && "opacity-60")} aria-busy={load.loading}>
-              {children({ figures: data.figures, range: dates.dayRange(data.period.from, data.period.to), onRefresh: load.retry })}
+              {children({ figures: data.figures, range: dates.dayRange(data.period.from, data.period.to), onRefresh: load.retry, onPage: (page) => setF((s) => ({ ...s, page })) })}
             </div>
           )}
         </>
       )}
     </PageContainer>
+  )
+}
+
+/** The name of the file of each report. Booking channels and Reminders have no table with data yet, so they have none. */
+const FILES: Record<ApiAppointmentReportFile, string> = { volume: "appointment-volume", "no-shows": "repeat-no-shows", utilisation: "doctor-utilisation", "waiting-time": "longest-waits" }
+
+/** Export: the table of the report as a CSV file from the server, with the filters on screen. */
+function ExportButton({ report, filters, ready }: { report: ApiAppointmentReportKey; filters: Filters; ready: boolean }) {
+  const t = useTranslations("appointments.reports")
+  const tx = useTranslations("appointments.exportDialog")
+  const ta = useTranslations("common.availability")
+  const locale = useLocale()
+  const [busy, setBusy] = React.useState(false)
+  if (report === "channels" || report === "reminders") {
+    const why = ta(report === "reminders" ? "thirdParty" : "notAvailable")
+    return (
+      <span title={why} className="inline-flex">
+        <Button disabled aria-label={`${t("export")} · ${why}`}>
+          <Icon name="export" size={20} />
+          {t("export")}
+        </Button>
+      </span>
+    )
+  }
+
+  const run = async () => {
+    setBusy(true)
+    try {
+      const file = await exportAppointmentReport(report, filters, locale === "ar" ? "ar" : "en")
+      const count = csvRows(await file.text())
+      saveBlob(file, `${FILES[report]}-${stamp()}.csv`)
+      toast.success(t("exported"), { description: t("exportedText", { count }) })
+    } catch (e) {
+      // The server's text names what is too many and what to narrow.
+      if (e instanceof ApiError && e.code === "export_too_large") toast.warning(tx("tooLarge"), { description: e.message })
+      else toast.error(tx("failed"), { description: tx("failedText"), retry: () => void run() })
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Button onClick={() => void run()} loading={busy} disabled={!ready}>
+      {!busy && <Icon name="export" size={20} />}
+      {t("export")}
+    </Button>
   )
 }
 
@@ -330,9 +380,8 @@ function points(t: ReturnType<typeof useTranslations<"appointments.reports">>, n
 
 const REASONS: ApiAppointmentCancelReason[] = ["patient", "rescheduled", "doctor", "mistake", "none"]
 
-function NoShowsBody({ figures: g, onRefresh }: BodyProps<"no-shows">) {
+function NoShowsBody({ figures: g, onRefresh, onPage }: BodyProps<"no-shows">) {
   const t = useTranslations("appointments.reports")
-  const na = useNotAvailable()
   const format = useFormatter()
   const n = useInt()
   const wday = useWeekday()
@@ -362,20 +411,88 @@ function NoShowsBody({ figures: g, onRefresh }: BodyProps<"no-shows">) {
           <HBars rows={REASONS.map((k, i) => ({ key: k, label: t(`noShows.reason.${k}`), value: n(g.reasons[k]), amount: g.reasons[k], color: i === 0 ? "bg-warning" : "bg-chart-1" }))} vmax={reasonMax * 1.03} />
         </ReportCard>
       </Grid2>
-      {/* The list of patients and the warning wait for their own story. */}
       <ReportCard title={t("noShows.repeat")} description={t("noShows.repeatSub")} onRefresh={onRefresh}>
-        <EmptyState
-          icon="profile-2user"
-          title={na}
-          actions={
-            <Button variant="outline" size="sm" disabled aria-label={`${t("noShows.warn")} · ${na}`}>
-              <Icon name="sms" size={20} />
-              {t("noShows.warn")}
-            </Button>
-          }
-        />
+        <RepeatNoShows repeat={g.repeat} onPage={onPage} />
       </ReportCard>
     </>
+  )
+}
+
+/** The patients who keep missing visits this year, one page of the server's list, and Send warning for who may edit appointments. */
+function RepeatNoShows({ repeat, onPage }: { repeat: ApiAppointmentReportFigures["no-shows"]["repeat"]; onPage: (page: number) => void }) {
+  const t = useTranslations("appointments.reports")
+  const tc = useTranslations("common")
+  const na = useNotAvailable()
+  const n = useInt()
+  const name = useName()
+  const dates = useDates()
+  const { rows, page, per_page, total, last_page } = repeat
+  // Online booking is not built, so nobody is really blocked yet: the status keeps its words and says so.
+  const status = (r: ApiAppointmentRepeatNoShow) => (
+    <span className="flex flex-col items-start gap-0.5">
+      <StatusBadge tone={r.status === "blocked" ? "destructive" : "warning"}>{t(r.status === "blocked" ? "noShows.blocked" : "noShows.oneMore")}</StatusBadge>
+      <span className="text-xs text-muted-foreground">{na}</span>
+    </span>
+  )
+  const cols: Column<ApiAppointmentRepeatNoShow>[] = [
+    { key: "patient", head: t("col.patient"), width: "minmax(0,1.6fr)", cell: (r) => name(r.name_en, r.name_ar) },
+    { key: "mobile", head: t("noShows.mobile"), width: "minmax(0,1.2fr)", cell: (r) => <bdi dir="ltr" className="tabular-nums">{r.mobile ?? "—"}</bdi> },
+    { key: "count", head: t("noShows.count"), width: "minmax(0,0.8fr)", cell: (r) => <span className={cn("tabular-nums", r.status === "blocked" && "text-destructive")}>{n(r.no_shows)}</span> },
+    { key: "last", head: t("noShows.last"), cell: (r) => dates.short(new Date(r.last_at)) },
+    { key: "status", head: t("noShows.status"), width: "minmax(0,1.5fr)", cell: status },
+  ]
+  if (can("appointments", "edit")) {
+    cols.push({ key: "act", head: <span className="sr-only">{t("noShows.warn")}</span>, width: "9rem", cell: (r) => <WarnButton patient={r.patient_id} name={name(r.name_en, r.name_ar)} /> })
+  }
+  return (
+    <div className="flex flex-col gap-4">
+      <ReportTable
+        rows={rows}
+        columns={cols}
+        pageSize={per_page}
+        rowKey={(r) => String(r.patient_id)}
+        item={(r) => (
+          <div className="flex items-center gap-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="truncate text-sm font-medium">{name(r.name_en, r.name_ar)}</span>
+              <span className="text-xs text-muted-foreground">{t("noShows.lastItem", { date: dates.short(new Date(r.last_at)) })}</span>
+            </div>
+            <div className="flex flex-col items-end gap-1">
+              <span className={cn("text-sm font-medium tabular-nums", r.status === "blocked" && "text-destructive")}>{n(r.no_shows)}</span>
+              {status(r)}
+            </div>
+          </div>
+        )}
+      />
+      {last_page > 1 && (
+        <Pagination
+          page={page}
+          pageCount={last_page}
+          onPage={onPage}
+          info={tc("pagination.showing", { from: n((page - 1) * per_page + 1), to: n(Math.min(total, page * per_page)), total: n(total) })}
+        />
+      )}
+    </div>
+  )
+}
+
+/** Records the warning. No SMS service is connected, so the button and the toast say that nothing goes out yet. */
+function WarnButton({ patient, name }: { patient: number; name: string }) {
+  const t = useTranslations("appointments.reports")
+  const third = useTranslations("common.availability")("thirdParty")
+  const [busy, setBusy] = React.useState(false)
+  const send = () => {
+    setBusy(true)
+    warnRepeatNoShow(patient)
+      .then(({ data }) => toast.success(t("noShows.warned"), { description: withNotConnected(t("noShows.warnedText", { name }), data.sent_at === null, third) }))
+      .catch(() => toast.error(t("noShows.warnFailed"), { description: t("noShows.warnFailedText"), retry: send }))
+      .finally(() => setBusy(false))
+  }
+  return (
+    <Button variant="outline" size="sm" onClick={send} loading={busy} title={third}>
+      {!busy && <Icon name="sms" size={20} />}
+      {t("noShows.warn")}
+    </Button>
   )
 }
 

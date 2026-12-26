@@ -1055,6 +1055,14 @@
     "footer": "Branch footer",
     "footerSub": "Set by IT · added to all outside mail"
   },
+  "pmLive": {
+    "loadFailed": "Couldn't load the conversations",
+    "moreFailed": "Couldn't load more conversations",
+    "openFailed": "Couldn't open this conversation",
+    "searchFailed": "Couldn't search the patients",
+    "noPatient": "No patient matches",
+    "templatesFailed": "Couldn't load the templates"
+  },
   "inboxLive": {
     "loadFailed": "Couldn't load your mail",
     "openFailed": "Couldn't open this email",

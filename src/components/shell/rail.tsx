@@ -26,6 +26,7 @@ import { useNav } from "./use-shell"
 export function Rail() {
   const user = useSessionUser()
   const { current, t, inSettings, inHelp } = useNav()
+  // D222: Help stays visible and switched off on a real session until it runs on the API.
   const sample = useSampleData()
   const mods = visibleModules()
   const locale = useLocale()
@@ -57,7 +58,7 @@ export function Rail() {
         ))}
       </nav>
       <div className="flex flex-col gap-1">
-        {sample && <RailLink href="/help" icon="message-question" label={t("nav.help")} active={inHelp} />}
+        {sample ? <RailLink href="/help" icon="message-question" label={t("nav.help")} active={inHelp} /> : <RailItemOff icon="message-question" label={t("nav.help")} />}
         <RailLink href="/settings" icon="setting-2" label={t("nav.settings")} active={inSettings} />
         <RailLink href="/logout" icon="logout" label={t("nav.logout")} destructive />
       </div>
@@ -91,6 +92,25 @@ function RailLink({ href, icon, label, active, dot, destructive }: { href: strin
         </Link>
       </TooltipTrigger>
       <TooltipContent side={side}>{label}</TooltipContent>
+    </Tooltip>
+  )
+}
+
+/** A rail item that doesn't work yet (D49): visible, switched off; the tooltip names it and says "Not available yet". */
+function RailItemOff({ icon, label }: { icon: IconName; label: string }) {
+  const side = useEndSide()
+  const ta = useTranslations("common.availability")
+  const text = `${label} · ${ta("notAvailable")}`
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span tabIndex={0} data-unavailable className="inline-flex cursor-not-allowed rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-sidebar-ring/50">
+          <button type="button" disabled aria-label={text} className={cn(railItem, "pointer-events-none opacity-50")}>
+            <Icon name={icon} size={20} />
+          </button>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side={side}>{text}</TooltipContent>
     </Tooltip>
   )
 }

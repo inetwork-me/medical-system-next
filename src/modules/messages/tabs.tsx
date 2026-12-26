@@ -9,6 +9,7 @@ import { useAuthMode } from "@/components/shell/session"
 import { ChatActions, ChatBody } from "./chat"
 import { InboxActions, InboxBody } from "./inbox"
 import { PatientActions, PatientsBody } from "./patient-msgs"
+import { LivePatientActions, LivePatientsBody } from "./patient-live"
 import { PartnersActions, PartnersBody } from "./partners"
 import { TemplatesActions, TemplatesBody, useTemplatesScreen } from "./templates"
 import { LiveTemplatesTab } from "./templates-live"
@@ -49,12 +50,7 @@ export function MsgTabPage({ tab }: { tab: Exclude<MsgTab, "inbox"> }) {
         <PartnersBody />
       </MessagesFrame>
     )
-  if (tab === "patients")
-    return (
-      <MessagesFrame tab="patients" actions={<PatientActions />}>
-        <PatientsBody />
-      </MessagesFrame>
-    )
+  if (tab === "patients") return <PatientsTab />
   if (tab === "chat")
     return (
       <MessagesFrame tab="chat" actions={<ChatActions />}>
@@ -79,6 +75,16 @@ function MockTemplatesTab() {
     <MessagesFrame tab="templates" actions={<TemplatesActions open={open} />}>
       <TemplatesBody open={open} />
       {dialogs}
+    </MessagesFrame>
+  )
+}
+
+/** Patient messages: Message a patient · Templates; the list and the open conversation (step 6). */
+function PatientsTab() {
+  const live = useAuthMode() === "api"
+  return (
+    <MessagesFrame tab="patients" actions={live ? <LivePatientActions /> : <PatientActions />}>
+      {live ? <LivePatientsBody /> : <PatientsBody />}
     </MessagesFrame>
   )
 }

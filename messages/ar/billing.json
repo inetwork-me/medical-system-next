@@ -426,7 +426,11 @@
       "payment": "يدفعون خلال",
       "paymentValue": "{n} يوم من المطالبة",
       "notice": "مدة إشعار الإنهاء",
-      "noticeValue": "{n} يوم كتابياً"
+      "noticeValue": "{n} يوم كتابياً",
+      "preauthDental": "كل الأسنان",
+      "preauthAmountDental": "فوق {amount}، وكل الأسنان",
+      "preauthImagingDental": "كل الأشعة، وكل الأسنان",
+      "preauthAll": "فوق {amount}، وكل الأشعة وكل الأسنان"
     },
     "papers": {
       "title": "الأوراق",
@@ -454,7 +458,23 @@
     },
     "noData": "—",
     "uploaded": "انرفع المستند",
-    "uploadedText": "بانتظار المدير يراجعه"
+    "uploadedText": "بانتظار المدير يراجعه",
+    "classesOnly": "الفئات {list}",
+    "live": {
+      "loading": "جاري تحميل شركة التأمين",
+      "errorTitle": "تعذر تحميل شركة التأمين",
+      "errorText": "تحقق من الاتصال ثم حاول مرة أخرى.",
+      "retry": "حاول مرة أخرى",
+      "badType": "نوع الملف هذا ما ينحفظ هنا",
+      "badTypeText": "استخدم ملف PDF أو Excel أو Word أو JPG أو PNG.",
+      "tooBig": "الملف كبير",
+      "tooBigText": "أقصى حجم للورقة 10 ميجابايت.",
+      "uploadFailed": "تعذر رفع المستند",
+      "uploadFailedText": "ما انحفظ شي. حاول مرة أخرى.",
+      "downloadFailed": "تعذر تحميل المستند",
+      "downloadFailedText": "ما انحفظ شي. حاول مرة أخرى.",
+      "downloaded": "نزل المستند"
+    }
   },
   "contracts": {
     "title": "العقود",
@@ -488,7 +508,13 @@
     "showMoreN": "اعرض {n} زيادة",
     "empty": "ما فيه عقود تطابق",
     "emptyText": "جرّب اسم أو رقم عقد ثاني، أو امسح الفلتر.",
-    "clear": "امسح البحث والفلتر"
+    "clear": "امسح البحث والفلتر",
+    "live": {
+      "errorTitle": "تعذر تحميل العقود",
+      "errorText": "تحقق من الاتصال ثم حاول مرة أخرى.",
+      "retry": "حاول مرة أخرى",
+      "moreFailed": "تعذر تحميل المزيد من العقود."
+    }
   },
   "contract": {
     "title": "{name} · {no}",
@@ -1565,6 +1591,7 @@
       },
       "contracts": {
         "all": "الكل",
+        "staff": "الموظفين",
         "partner": "الشركاء",
         "insurer": "التأمين",
         "toSign": "للتوقيع"
@@ -1605,6 +1632,7 @@
     "live": {
       "tooBig": "عدد الفواتير أكبر من أن يُصدَّر",
       "tooBigClaims": "عدد المطالبات أكبر من أن يُصدَّر",
+      "tooBigContracts": "عدد العقود أكبر من أن يُصدَّر",
       "tooBigText": "قلّص الفترة أو التصفية وحاول مرة أخرى.",
       "csvOnly": "CSV فقط حالياً"
     }

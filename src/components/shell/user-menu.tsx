@@ -15,20 +15,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { useSessionUser } from "./session"
+import { useSampleData, useSessionUser } from "./session"
 import { useLocaleSwitch } from "./use-shell"
 
-type Item = { icon: IconName; label: string; href?: string; onSelect?: () => void; destructive?: boolean; lang?: string }
+type Item = { icon: IconName; label: string; href?: string; onSelect?: () => void; destructive?: boolean; lang?: string; /** Switched off, with this text next to it (D49). */ off?: string }
 
 function useItems(): Item[] {
   const t = useTranslations("shell.nav")
   const tc = useTranslations("common.language")
+  const ta = useTranslations("common.availability")
   const { other, switchLocale } = useLocaleSwitch()
+  // D222: Help stays visible and switched off on a real session until it runs on the API.
+  const sample = useSampleData()
   return [
     { icon: "profile-circle", label: t("profile"), href: "/settings/account" },
     { icon: "setting-2", label: t("settings"), href: "/settings" },
     { icon: "language-square", label: tc("other"), onSelect: switchLocale, lang: other },
-    { icon: "message-question", label: t("help"), href: "/help" },
+    { icon: "message-question", label: t("help"), ...(sample ? { href: "/help" } : { off: ta("notAvailable") }) },
     { icon: "logout", label: t("logout"), href: "/logout", destructive: true },
   ]
 }
@@ -79,6 +82,7 @@ function MenuEntry({ it }: { it: Item }) {
     <>
       <Icon name={it.icon} size={16} />
       <span lang={it.lang}>{it.label}</span>
+      {it.off && <span className="ms-auto text-xs">{it.off}</span>}
     </>
   )
   return (
@@ -89,7 +93,7 @@ function MenuEntry({ it }: { it: Item }) {
           <Link href={it.href} prefetch={it.href === "/logout" ? false : undefined}>{inner}</Link>
         </DropdownMenuItem>
       ) : (
-        <DropdownMenuItem onSelect={it.onSelect} className={cls}>
+        <DropdownMenuItem disabled={!!it.off} onSelect={it.onSelect} className={cls}>
           {inner}
         </DropdownMenuItem>
       )}
@@ -126,9 +130,10 @@ export function MobileUserMenu({ open, onOpenChange }: { open: boolean; onOpenCh
                     {it.label}
                   </Link>
                 ) : (
-                  <button type="button" onClick={() => { close(); it.onSelect?.() }} className={cls} lang={it.lang}>
+                  <button type="button" disabled={!!it.off} onClick={() => { close(); it.onSelect?.() }} className={cn(cls, it.off && "cursor-not-allowed opacity-50 hover:bg-transparent")} lang={it.lang}>
                     <Icon name={it.icon} size={20} />
                     {it.label}
+                    {it.off && <span className="ms-auto text-xs">{it.off}</span>}
                   </button>
                 )}
               </li>

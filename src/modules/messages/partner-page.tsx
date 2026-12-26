@@ -2,16 +2,19 @@
 
 import * as React from "react"
 import { useSearchParams } from "next/navigation"
+import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
+import { Unavailable } from "@/components/auth/parts"
 import { ActionMenu } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { Segmented } from "@/components/ds/segmented"
 import { toast } from "@/components/ds/toast"
 import { usePageTitle } from "@/components/shell/page-title"
+import { useAuthMode } from "@/components/shell/session"
 import { Button } from "@/components/ui/button"
 import { INSURERS } from "@/modules/billing/data"
 import { claimsHref, contractHref, insurerHref } from "@/modules/billing/href"
@@ -45,6 +48,9 @@ const TEAM: Record<string, { en: string; ar: string }> = {
  */
 export function PartnerPage() {
   const { t, b } = useMsgText()
+  const tc = useTranslations("common")
+  // The insurer page runs on the API (BIL-07) and knows insurers by their number, not this sample key: off until Partners runs on the API (D49).
+  const live = useAuthMode() === "api"
   const id = useSearchParams().get("id") ?? ""
   const p = PARTNERS.find((x) => x.id === id)
   const [dlg, setDlg] = React.useState(false)
@@ -96,7 +102,10 @@ export function PartnerPage() {
             [
               canCompose && { key: "new", icon: "sms", label: t("actions.newMessage"), href: composeHref({ partner: p.id }) },
               { key: "contact", icon: "user-add", label: t("actions.addContact"), onSelect: () => setDlg(true) },
-              !!ins && { key: "ins", icon: "buildings", label: t("actions.insurerDetails"), href: insurerHref(ins.id) },
+              !!ins &&
+                (live
+                  ? { key: "ins", icon: "buildings", label: `${t("actions.insurerDetails")} · ${tc("availability.notAvailable")}`, disabled: true }
+                  : { key: "ins", icon: "buildings", label: t("actions.insurerDetails"), href: insurerHref(ins.id) }),
             ],
           ]}
         />
@@ -137,6 +146,7 @@ export function PartnerPage() {
 
 function Banner({ p }: { p: Partner }) {
   const { t, b, l, dates } = useMsgText()
+  const live = useAuthMode() === "api"
   const ins = p.billingInsurer ? INSURERS.find((i) => i.id === p.billingInsurer) : undefined
   const active = ins?.signed && ins.validTo && ins.validTo >= MSG_TODAY
   const ending = active && ins!.validTo! <= "2027-03-31"
@@ -166,11 +176,19 @@ function Banner({ p }: { p: Partner }) {
           </MiniChip>
         )}
       </div>
-      {ins && isModuleEnabled("billing") && (
-        <Button variant="outline" asChild className="max-md:hidden">
-          <Link href={insurerHref(ins.id)}>{t("actions.insurerDetails")}</Link>
-        </Button>
-      )}
+      {ins &&
+        isModuleEnabled("billing") &&
+        (live ? (
+          <Unavailable reason="notAvailable" className="max-md:hidden">
+            <Button variant="outline" disabled>
+              {t("actions.insurerDetails")}
+            </Button>
+          </Unavailable>
+        ) : (
+          <Button variant="outline" asChild className="max-md:hidden">
+            <Link href={insurerHref(ins.id)}>{t("actions.insurerDetails")}</Link>
+          </Button>
+        ))}
     </section>
   )
 }

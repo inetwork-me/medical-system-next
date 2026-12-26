@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 import { getClinic, getClinicPlanRun, resumeClinic, type ApiClinicWriteResult } from "@/lib/api"
 import { Link, useRouter } from "@/i18n/navigation"
 import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
-import { isNabdiEnabled, showNabdiSwitch, syncNabdi } from "@/lib/integrations/nabdi"
+import { isNabdiEnabled, showNabdiCatalogue, showNabdiSwitch, syncNabdi } from "@/lib/integrations/nabdi"
 import type { Bi } from "@/lib/mock/bi"
 import { Icon } from "@/components/ds/icon"
 import { Field } from "@/components/ds/field"
@@ -103,9 +103,9 @@ function formOf(c: Clinic, placeText: string): Form {
   }
 }
 
-/** The form of a clinic on the real session: the specialty, the head and the branch are ids (the lists of the form hold them). */
+/** The form of a clinic on the real session: the head and the branch are ids (the lists of the form hold them). */
 function liveFormOf(c: Clinic, placeText: string, branch: string): Form {
-  return { ...formOf(c, placeText), specialty: c.live?.specialtyId ? String(c.live.specialtyId) : "", head: c.live?.pickedHeadId ? String(c.live.pickedHeadId) : "", branch }
+  return { ...formOf(c, placeText), head: c.live?.pickedHeadId ? String(c.live.pickedHeadId) : "", branch }
 }
 
 type Errors = Partial<Record<keyof Form, string>>
@@ -179,13 +179,13 @@ function ClinicForm({
   const t = useTranslations("clinics.settings")
   const tn = useTranslations("clinics.newClinic")
   const tc = useTranslations("common")
-  const nabdiOn = isNabdiEnabled()
-  // On the real session the specialty is one of the API's own (a list in `lists`); the Nabdi catalogue picker is the sample build's (D107).
+  const nabdiOn = showNabdiCatalogue()
+  // On the real session the picker lists the catalogue of the API (`lists`, CLN-12); the sample build has its own copy.
   const api = !!lists
   const onNabdi = !!nabdiSpecialty(form.specialty)
   const pickSpecialty = (code: string) => {
     set("specialty", code)
-    const s = nabdiSpecialty(code)
+    const s = lists ? lists.specialties.find((x) => x.code === code) : nabdiSpecialty(code)
     if (prefill && s) {
       set("nameEn", s.nameEn)
       set("nameAr", s.nameAr)
@@ -196,7 +196,7 @@ function ClinicForm({
   const { b } = useClinicText()
   const eyesOn = isTabEnabled("patients", "eyes")
   const dentalOn = isTabEnabled("patients", "dental")
-  const select = (k: "specialty" | "head" | "ages" | "branch", label: string, options: { value: string; label: string }[], opts: { required?: boolean; ph?: string; wide?: boolean; disabled?: boolean } = {}) => (
+  const select = (k: "head" | "ages" | "branch", label: string, options: { value: string; label: string }[], opts: { required?: boolean; ph?: string; wide?: boolean; disabled?: boolean } = {}) => (
     <Field label={label} required={opts.required} error={errors[k]} className={cn(opts.wide && "@xl/form:col-span-2")}>
       {(p) => (
         <Select value={form[k] || undefined} onValueChange={(v) => set(k, v as never)} disabled={opts.disabled}>
@@ -253,35 +253,35 @@ function ClinicForm({
       )}
       {section(
         t("basics"),
-        nabdiOn && !api ? t("basicsTextNabdi") : t("basicsText"),
+        nabdiOn ? t("basicsTextNabdi") : t("basicsText"),
         <>
           {text("nameEn", t("nameEn"), { required: true, ph: t("nameEnPh"), dir: "ltr" })}
           {text("nameAr", t("nameAr"), { required: true, ph: t("nameArPh"), dir: "rtl" })}
-          {lists ? (
-            select("specialty", t("specialty"), lists.specialties.map((sp) => ({ value: sp.value, label: b(sp.label) })), { required: true, ph: t("specialtyPh") })
-          ) : (
-            <div className="flex flex-col gap-1.5">
-              <Field label={nabdiOn ? t("nabdiSpecialty") : t("specialty")} required error={errors.specialty}>
-                {(p) => (
-                  <div data-flow="cl-f-specialty">
-                    <NabdiSpecialtySelect
-                      value={form.specialty}
-                      onChange={pickSpecialty}
-                      placeholder={nabdiOn ? t("nabdiSpecialtyPh") : t("specialtyPh")}
-                      label={nabdiOn ? t("nabdiSpecialty") : t("specialty")}
-                      control={p}
-                    />
-                  </div>
-                )}
-              </Field>
-              {nabdiOn && (
-                <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-                  <Icon name="info-circle" size={16} className="shrink-0" />
-                  {t("nabdiNote")}
-                </p>
+          <div className="flex flex-col gap-1.5">
+            <Field label={nabdiOn ? t("nabdiSpecialty") : t("specialty")} required error={errors.specialty}>
+              {(p) => (
+                <div data-flow="cl-f-specialty">
+                  <NabdiSpecialtySelect
+                    value={form.specialty}
+                    onChange={pickSpecialty}
+                    placeholder={nabdiOn ? t("nabdiSpecialtyPh") : t("specialtyPh")}
+                    label={nabdiOn ? t("nabdiSpecialty") : t("specialty")}
+                    control={p}
+                    list={lists?.specialties}
+                    loading={lists?.status === "loading"}
+                    disabled={lists?.status === "failed"}
+                  />
+                </div>
               )}
-            </div>
-          )}
+            </Field>
+            {nabdiOn && (
+              <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                <Icon name="info-circle" size={16} className="shrink-0" />
+                {/* D49: the text says the clinic shows up on Nabdi, which is not connected yet. */}
+                {api ? `${t("nabdiNote")} · ${tc("availability.thirdParty")}` : t("nabdiNote")}
+              </p>
+            )}
+          </div>
           {select("head", t("head"), lists ? lists.doctors.map((d) => ({ value: d.value, label: b(d.label) })) : heads.map((d) => ({ value: d.name.en, label: b(d.name) })), { ph: t("headPh") })}
           {select("ages", t("ages"), (["all", "kids", "teens", "adults"] as const).map((a) => ({ value: a, label: t(`ageOptions.${a}`) })), { wide: true })}
         </>
@@ -412,7 +412,7 @@ export function ClinicSettingsPage() {
     const res = await saveSettings(c.key, {
       name_en: form.nameEn.trim(),
       name_ar: form.nameAr.trim(),
-      specialty_id: Number(form.specialty),
+      specialty_code: form.specialty,
       head_doctor_id: form.head ? Number(form.head) : null,
       ages_from: ages ? ages[0] : null,
       ages_to: ages ? ages[1] : null,
@@ -899,7 +899,7 @@ export function NewClinicPage() {
         branch_id: Number(form.branch),
         name_en: form.nameEn.trim(),
         name_ar: form.nameAr.trim(),
-        specialty_id: Number(form.specialty),
+        specialty_code: form.specialty,
         head_doctor_id: form.head ? Number(form.head) : null,
         ages_from: ages ? ages[0] : null,
         ages_to: ages ? ages[1] : null,

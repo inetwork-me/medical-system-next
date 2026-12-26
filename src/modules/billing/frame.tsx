@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl"
 import { EmptyState } from "@/components/ds/states"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
 import { useSampleData } from "@/components/shell/session"
-import { can, holdsPermission } from "@/lib/permissions"
+import { holdsPermission } from "@/lib/permissions"
 import { invoiceCounts, claimCounts, contractCounts } from "./counts"
 import { billingTabs } from "./insurers-rules"
 import { roleTabs } from "./roles"
@@ -21,7 +21,7 @@ export function useTabCounts() {
 }
 
 /** The tabs the signed-in session may open, from the permissions it holds. */
-const sessionTabs = () => billingTabs(holdsPermission, can("billing", "view"))
+const sessionTabs = () => billingTabs(holdsPermission)
 
 /**
  * Billing module frame (every module tab): tabs Overview · Invoices 9 · Claims 8 · Insurers · Contracts 4 with the
@@ -36,6 +36,7 @@ export function BillingFrame({
   children,
   invoicesCount,
   claimsCount,
+  contractsCount,
   denied,
 }: {
   tab: string
@@ -45,13 +46,15 @@ export function BillingFrame({
   invoicesCount?: number
   /** The real count of claims to fix, from the Claims tab. */
   claimsCount?: number
+  /** The real count of contracts that wait for a signature, from the Contracts tab. */
+  contractsCount?: number
   /** The session lacks the permission for this tab (API sessions): show the "no access" state. */
   denied?: boolean
 }) {
   const t = useTranslations("billing.frame")
   const sampleMode = useSampleData()
   const sample = useTabCounts()
-  const real = { ...(invoicesCount === undefined ? {} : { invoices: invoicesCount }), ...(claimsCount === undefined ? {} : { claims: claimsCount }) }
+  const real = { ...(invoicesCount === undefined ? {} : { invoices: invoicesCount }), ...(claimsCount === undefined ? {} : { claims: claimsCount }), ...(contractsCount === undefined ? {} : { contracts: contractsCount }) }
   const counts = sampleMode ? { ...sample, ...real } : Object.keys(real).length > 0 ? real : undefined
   const role = useBillRole()
   const allowed = sampleMode ? roleTabs(role) : sessionTabs()

@@ -26,6 +26,7 @@ export function fromApi(a: ApiClinicPage): Clinic {
     name: { en: a.name_en, ar: a.name_ar },
     short: { en: a.name_en, ar: a.name_ar },
     specialty: a.specialty ? { en: a.specialty.name_en, ar: a.specialty.name_ar } : { en: "", ar: "" },
+    specialtyCode: a.specialty?.code ?? null,
     icon: toIcon(a.icon),
     tone: toTone(a.tone),
     floor: a.floor ?? 0,
@@ -41,7 +42,7 @@ export function fromApi(a: ApiClinicPage): Clinic {
     doctorCount: a.doctors,
     roomCount: a.rooms ?? 0,
     isNew: a.is_new,
-    live: { checklist: a.checklist, doctors: a.doctors, rooms: a.rooms, headId: a.head?.id ?? null, pickedHeadId: a.head?.id ?? a.next_head?.id ?? null, specialtyId: a.specialty_id, floor: a.floor, wing: a.wing },
+    live: { checklist: a.checklist, doctors: a.doctors, rooms: a.rooms, headId: a.head?.id ?? null, pickedHeadId: a.head?.id ?? a.next_head?.id ?? null, floor: a.floor, wing: a.wing },
     whatsapp: a.whatsapp ?? "",
     specialtyTools: { eyes: a.eyes_tool, dental: a.dental_tool },
   })

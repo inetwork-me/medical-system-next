@@ -470,6 +470,7 @@
     "nabdiSpecialtyPh": "Choose from Nabdi's list",
     "nabdiSearch": "Search Nabdi specialties",
     "specialtySearch": "Search specialties",
+    "specialtiesLoading": "Loading specialties",
     "nabdiEmpty": "No specialty matches that.",
     "nabdiGroup": "{name} · {n}",
     "notOnNabdi": "Not on Nabdi",

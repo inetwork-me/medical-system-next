@@ -42,7 +42,7 @@ describe("clinic settings errors", () => {
 describe("clinic settings calls", () => {
   it("saves the settings with PATCH on the clinic", async () => {
     const seen = stub(200, { data: { id: 7 } })
-    await saveClinicSettings("7", { name_en: "A", name_ar: "ب", specialty_id: 1, head_doctor_id: null, ages_from: null, ages_to: null, floor: null, wing: null, ext: null, whatsapp: null, online_booking: true, walk_ins: false, eyes_tool: false, dental_tool: false })
+    await saveClinicSettings("7", { name_en: "A", name_ar: "ب", specialty_code: "MED-PEDS", head_doctor_id: null, ages_from: null, ages_to: null, floor: null, wing: null, ext: null, whatsapp: null, online_booking: true, walk_ins: false, eyes_tool: false, dental_tool: false })
     assert.equal(seen[0].init.method, "PATCH")
     assert.match(seen[0].url, /\/api\/clinics\/7$/)
     const body = JSON.parse(String(seen[0].init.body))

@@ -72,8 +72,7 @@ export type LiveClinic = {
   headId: number | null
   /** The doctor the Settings form shows as head: the head, or the one picked whose first day has not come. */
   pickedHeadId: number | null
-  /** The specialty's id and the stored floor and wing (null when empty): the Settings form saves them back as they are when its place box is not touched. */
-  specialtyId: number | null
+  /** The stored floor and wing (null when empty): the Settings form saves them back as they are when its place box is not touched. */
   floor: number | null
   wing: string | null
 }

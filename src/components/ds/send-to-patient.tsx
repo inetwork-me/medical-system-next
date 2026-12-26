@@ -72,6 +72,7 @@ export function SendToPatient({
   notice,
   passwordSms = true,
   flow,
+  switchedOff,
 }: {
   state: SendState
   doc?: SendDoc
@@ -88,13 +89,15 @@ export function SendToPatient({
   passwordSms?: boolean
   /** Guided-flow hooks (v17.0): `data-flow` on the block, and `<flow>-channel`, `-to`, `-app` on its parts. */
   flow?: string
+  /** The whole block is shown but switched off (D49): no channel of this send works yet. Nothing on it says what is on the patient's file. */
+  switchedOff?: boolean
 }) {
   const t = useTranslations("send")
   const ta = useTranslations("common.availability")
   const ar = useLocale() === "ar"
   const id = React.useId()
   const { reach: r, choice: c, set, pick, tried } = state
-  const avail = availability(r)
+  const avail = switchedOff ? { sms: null, whatsapp: null, email: null, printed: null } : availability(r)
   const b = (x: { en: string; ar: string }) => (ar ? x.ar : x.en)
   const first = b(r.name).split(" ")[0]
   const off = [
@@ -120,22 +123,24 @@ export function SendToPatient({
           aria-labelledby={`${id}-by`}
           options={ORDER.map((ch) => {
             const third = state.live && ch !== "printed"
-            return { value: ch, label: t(`channel.${ch}`), disabled: !!avail[ch] || !!disabled?.[ch] || third, title: third ? ta("thirdParty") : avail[ch] ? t(`unavailable.${avail[ch]}`) : disabled?.[ch] }
+            return { value: ch, label: t(`channel.${ch}`), disabled: switchedOff || !!avail[ch] || !!disabled?.[ch] || third, title: switchedOff && ch === "printed" ? ta("notAvailable") : third ? ta("thirdParty") : avail[ch] ? t(`unavailable.${avail[ch]}`) : disabled?.[ch] }
           })}
         />
         {off.length > 0 && <span className="text-xs text-muted-foreground">{off.join(" · ")}</span>}
         {state.live && <span className="text-xs text-muted-foreground">{ta("thirdParty")}</span>}
+        {switchedOff && <span className="text-xs text-muted-foreground">{`${t("channel.printed")} · ${ta("notAvailable")}`}</span>}
       </div>
 
       <div className={cn("grid gap-4", c.channel === "printed" ? "@[420px]/stp:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : "@[420px]/stp:grid-cols-2")}>
         {c.channel === "printed" ? (
           <>
-            <SelectField label={t("copies")} value={String(c.copies)} onChange={(v) => set({ copies: Number(v) })} options={[1, 2, 3].map((n) => ({ value: String(n), label: t("copiesN", { n }) }))} />
+            <SelectField label={t("copies")} value={String(c.copies)} onChange={(v) => set({ copies: Number(v) })} options={[1, 2, 3].map((n) => ({ value: String(n), label: t("copiesN", { n }) }))} disabled={switchedOff} />
             <SelectField
               label={t("handOver")}
               value={c.handOver}
               onChange={(v) => set({ handOver: v as HandOver })}
               options={(r.child ? (["either", "guardian"] as HandOver[]) : (["either", "patient"] as HandOver[])).map((h) => ({ value: h, label: t(`handOverOpt.${h}`) }))}
+              disabled={switchedOff}
             />
           </>
         ) : (
@@ -170,11 +175,11 @@ export function SendToPatient({
         <CheckRow
           flow={flow && `${flow}-app`}
           id={`${id}-app`}
-          checked={c.app && r.app}
-          disabled={!r.app}
+          checked={!switchedOff && c.app && r.app}
+          disabled={switchedOff || !r.app}
           onChange={(v) => set({ app: v })}
           label={t("app")}
-          hint={!r.app ? t("noApp") : r.child ? t("appGuardian", { name: first }) : t("appPatient", { name: first })}
+          hint={switchedOff ? ta("thirdParty") : !r.app ? t("noApp") : r.child ? t("appGuardian", { name: first }) : t("appPatient", { name: first })}
         />
       </div>
 

@@ -4,23 +4,22 @@ import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
+import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { isTabEnabled } from "@/lib/modules"
 import { holdsPermission } from "@/lib/permissions"
-import { listBillingInsurers, type ApiInsurerCard, type ApiInsurerList, type ApiInsurerStatus } from "@/lib/api"
+import { listBillingInsurers, type ApiInsurerCard, type ApiInsurerList } from "@/lib/api"
 import { Unavailable } from "@/components/auth/parts"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import type { InsurerStatus } from "./data"
 import { BillingFrame } from "./frame"
+import { insurerHref } from "./href"
 import { APPROVAL_GOOD, FactRow } from "./insurers"
-import { sortInsurers } from "./insurers-rules"
+import { INSURER_BADGE, sortInsurers } from "./insurers-rules"
 import { useMoney } from "./money"
 import { InitialsTile, InsurerStatusBadge, ltrRun } from "./parts"
-
-const BADGE: Record<ApiInsurerStatus, InsurerStatus> = { active: "active", ending: "ending", unsigned: "awaitingSignature", ended: "ended" }
 
 /** May this session start an insurer agreement, at a branch where Contracts is on? The page to do it on is not built yet, so both ways in are switched off. */
 const mayStartAgreement = () => holdsPermission("billing.contracts.create") && isTabEnabled("billing", "contracts")
@@ -44,7 +43,7 @@ function InsurerCard({ ins }: { ins: ApiInsurerCard }) {
         </div>
       </header>
       <div>
-        <InsurerStatusBadge status={BADGE[ins.status]} days={ins.days_left ?? undefined} />
+        <InsurerStatusBadge status={INSURER_BADGE[ins.status]} days={ins.days_left ?? undefined} />
       </div>
       <div className="flex flex-col">
         <FactRow label={t("validUntil")}>{ins.valid_to ? `${dates.dayMonth(ins.valid_to)} ${dates.year(ins.valid_to)}` : "—"}</FactRow>
@@ -66,11 +65,9 @@ function InsurerCard({ ins }: { ins: ApiInsurerCard }) {
           </div>
         </div>
       )}
-      <Unavailable reason="notAvailable" className="mt-auto">
-        <Button variant="outline" size="sm" className="w-full" disabled>
-          {t("open")}
-        </Button>
-      </Unavailable>
+      <Button variant="outline" size="sm" className="mt-auto w-full" asChild>
+        <Link href={insurerHref(String(ins.id))}>{t("open")}</Link>
+      </Button>
     </article>
   )
 }

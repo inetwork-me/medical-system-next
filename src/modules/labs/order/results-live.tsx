@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import type { ApiOrderPage, ApiOrderPageTest, ApiOrderResult } from "@/lib/api"
@@ -11,69 +10,85 @@ import { isModuleEnabled } from "@/lib/modules"
 import { can } from "@/lib/permissions"
 import { Icon } from "@/components/ds/icon"
 import { StatusBadge } from "@/components/ds/status-badge"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { patientHref } from "@/modules/patients/href"
 import { orderHref } from "../href"
 import { FLAG_TEXT, FlagChip, LabStatusBadge, Latin, PriorityChip, TrendIcon, ltrRun } from "../parts"
+import { RejectLive } from "../reject-live"
 import { useLabText } from "../text"
 import { riyadhTime, riyadhToday, useHolds } from "../worklist-source"
-import { canEnterFor, cardTests, criticalCount, firstCritical, hemolysisSensitive, numText, pendingState, pendingTests, rangeText, shownTrend, stepsOf } from "./live"
+import { CallLive } from "./call-live"
+import { canEnterFor, cardTests, criticalCount, firstCritical, hemolysisSensitive, numText, pendingState, pendingTests, raisedIn, rangeText, rejectTubeOf, shownTrend, stepsOf } from "./live"
+import { ReleaseLive } from "./release-live"
 import { OrderSideLive } from "./side-live"
+import { useName, useNow } from "./use-live"
 
-/** The name in the language of the screen. */
-export function useName() {
-  const { ar } = useLabText()
-  return (v: { name_en: string; name_ar: string }) => (ar ? v.name_ar : v.name_en)
-}
+/** The dialog that is open on the page. */
+export type OrderDialog = "reject" | "release" | "call" | null
 
-/** The clock of the call deadline, moved every 30 seconds. */
-function useNow() {
-  const [now, setNow] = React.useState(() => Date.now())
-  React.useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 30_000)
-    return () => window.clearInterval(id)
-  }, [])
-  return now
-}
+/** Working on a result needs the right to see it before its release, and a branch in reach. */
+const useMayCall = (o: ApiOrderPage) => useHolds("lab.results.call") && o.in_reach && o.call_doctors !== null
 
-/** Reject sample and Validate & release: shown to who holds the right, switched off until their part is on the API. */
-export function OrderActionsLive({ order: o }: { order: ApiOrderPage }) {
+/** Reject sample and Validate & release, for who holds the right. A sample is rejected in its own branch only. */
+export function OrderActionsLive({ order: o, onOpen }: { order: ApiOrderPage; onOpen: (dialog: OrderDialog) => void }) {
   const t = useTranslations("labs.order")
   const mayReject = useHolds("lab.samples.reject")
-  const mayRelease = useHolds("lab.approve")
-  const sampleIn = o.tubes.some((x) => ["collected", "received", "analyzer"].includes(x.state))
+  const validates = useHolds("lab.results.validate")
+  const releases = useHolds("lab.results.release")
   return (
     <>
-      {mayReject && sampleIn && (
-        <UnavailableTip>
-          <Button variant="outline" disabled>
-            <Icon name="close-circle" size={24} />
-            {t("reject")}
-          </Button>
-        </UnavailableTip>
+      {mayReject && o.in_session_branch && rejectTubeOf(o) && (
+        <Button variant="outline" onClick={() => onOpen("reject")}>
+          <Icon name="close-circle" size={24} />
+          {t("reject")}
+        </Button>
       )}
-      {mayRelease && (
-        <UnavailableTip>
-          <Button data-flow="lb-validate" disabled>
-            <Icon name="tick-circle" size={24} />
-            {t("validate")}
-          </Button>
-        </UnavailableTip>
+      {validates && releases && o.in_reach && (
+        <Button data-flow="lb-validate" onClick={() => onOpen("release")}>
+          <Icon name="tick-circle" size={24} />
+          {t("validate")}
+        </Button>
       )}
     </>
   )
 }
 
+/** The open dialog. After a save, `reload` brings the order as it is now. */
+export function OrderDialogsLive({ order: o, dialog, onOpen, reload }: { order: ApiOrderPage; dialog: OrderDialog; onOpen: (dialog: OrderDialog) => void; reload: () => void }) {
+  const nameOf = useName()
+  const mayCall = useMayCall(o)
+  const close = () => onOpen(null)
+  const saved = () => {
+    close()
+    reload()
+  }
+  if (dialog === "call") return <CallLive order={o} onClose={close} onSaved={saved} />
+  if (dialog === "release") return <ReleaseLive order={o} mayCall={mayCall} onClose={close} onLogCall={() => onOpen("call")} onSaved={saved} />
+  const tube = dialog === "reject" ? rejectTubeOf(o) : null
+  if (!tube) return null
+  const raised = raisedIn(o, tube)
+  return (
+    <RejectLive
+      orderNo={o.no}
+      tubeNo={tube.no}
+      tubeType={tube.type}
+      barcode={tube.barcode}
+      doctor={o.doctor ? nameOf(o.doctor) : null}
+      raised={raised && { name: nameOf(raised), value: numText(raised.value, raised.decimals) }}
+      onClose={(done) => (done ? saved() : close())}
+    />
+  )
+}
+
 /** Lab order page · Results on the real API: the header with its six steps, the results, the clinical details and earlier orders. */
-export function OrderResultsLive({ order: o }: { order: ApiOrderPage }) {
+export function OrderResultsLive({ order: o, onOpen }: { order: ApiOrderPage; onOpen: (dialog: OrderDialog) => void }) {
   return (
     <>
       <HeaderLive order={o} />
       <div className="grid grid-cols-1 items-start gap-4 md:gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div data-flow="lb-results" className="@container/res flex min-w-0 flex-col gap-4">
-          <CriticalBannerLive order={o} />
+          <CriticalBannerLive order={o} onLog={() => onOpen("call")} />
           {cardTests(o).map((x) => (
             <TestCard key={x.code} test={x} />
           ))}
@@ -165,13 +180,12 @@ export function HeaderLive({ order: o }: { order: ApiOrderPage }) {
 
 /* ------------------------------------------------------------------ critical banner */
 
-/** The first critical value that waits for its release. Logging the call is not on the API yet: the button is switched off. */
-function CriticalBannerLive({ order: o }: { order: ApiOrderPage }) {
+/** The first critical value nobody has called in (D186), with the call deadline. */
+function CriticalBannerLive({ order: o, onLog }: { order: ApiOrderPage; onLog: () => void }) {
   const t = useTranslations("labs.order.banner")
   const nameOf = useName()
   const now = useNow()
-  // The jobs that log a call are the ones that reject a sample (lab tech, pathologist, lab head, admin).
-  const mayLog = useHolds("lab.samples.reject")
+  const mayLog = useMayCall(o)
   const c = firstCritical(o, now)
   if (!c) return null
   const name = nameOf(c.result)
@@ -192,12 +206,10 @@ function CriticalBannerLive({ order: o }: { order: ApiOrderPage }) {
         </div>
       </div>
       {mayLog && (
-        <UnavailableTip>
-          <Button variant="destructive" size="sm" disabled>
-            <Icon name="call-calling" size={24} />
-            {t("log")}
-          </Button>
-        </UnavailableTip>
+        <Button variant="destructive" size="sm" onClick={onLog}>
+          <Icon name="call-calling" size={24} />
+          {t("log")}
+        </Button>
       )}
     </div>
   )

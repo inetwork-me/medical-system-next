@@ -341,7 +341,12 @@
     "cancel": "Cancel",
     "confirm": "Save call log",
     "toast": "Critical call logged",
-    "toastText": "{doctor} · {time} · {n} min after result"
+    "toastText": "{doctor} · {time} · {n} min after result",
+    "timeFuture": "This time hasn't come yet.",
+    "timeBefore": "The time is before the order was made.",
+    "changed": "This result changed. The page shows the latest.",
+    "failed": "The call wasn't logged",
+    "failedText": "Nothing was saved. Try again."
   },
   "release": {
     "title": "Validate and release?",
@@ -361,7 +366,10 @@
     "cancel": "Cancel",
     "confirm": "Validate & release",
     "toast": "Results released",
-    "nothing": "No results are waiting for validation."
+    "nothing": "No results are waiting for validation.",
+    "changed": "The results changed. Check them again before you release.",
+    "failed": "The results weren't released",
+    "failedText": "Nothing was saved. Try again."
   },
   "results": {
     "pageTitle": "Results to validate",

@@ -20,6 +20,8 @@ export type ApiOrderResult = {
   flag: ApiResultFlag | null
   delta_pct: number | null
   previous: { value: number; date: string | null } | null
+  /** When the call about a critical value was logged; null without one, or for a reader who sees released results only. */
+  called_at: string | null
   trend: "up" | "down" | null
 }
 
@@ -62,7 +64,7 @@ export type ApiOrderPageTest = {
   entry: ApiOrderEntry | null
 }
 
-export type ApiOrderPageTube = { no: number; type: ApiLabTube; state: string; recollect_of: number | null; collected_at: string | null; received_at: string | null }
+export type ApiOrderPageTube = { no: number; type: ApiLabTube; state: string; recollect_of: number | null; barcode: string; tests: string[]; collected_at: string | null; received_at: string | null }
 
 /** Null when the reader may not see clinical content. */
 export type ApiOrderClinical = {
@@ -89,9 +91,15 @@ export type ApiOrderPage = {
   fasting: boolean
   created_at: string
   patient: { id: number; mrn: string; name_en: string; name_ar: string; initials: string; sex: "male" | "female"; age_months: number | null }
-  doctor: { name_en: string; name_ar: string } | null
+  doctor: { id: number; name_en: string; name_ar: string; ext: string | null } | null
   clinic: { name_en: string; name_ar: string } | null
   payer: { key: string; name_en: string; name_ar: string } | null
+  /** The reader may work on this order; else it is of another branch and read only. */
+  in_reach: boolean
+  /** A sample is rejected in the session branch only. */
+  in_session_branch: boolean
+  /** Who a critical call may be about, the ordering doctor first; null when no call is open or the reader may not log one. */
+  call_doctors: { id: number; name_en: string; name_ar: string }[] | null
   steps: Record<ApiOrderStep, string | null>
   tubes: ApiOrderPageTube[]
   tests: ApiOrderPageTest[]
@@ -109,3 +117,14 @@ const testPath = (no: string, code: string) => `/api/lab/orders/${encodeURICompo
 /** Lab > Order > Enter results (LAB-08): docs/api/lab-result-entry.md in the API repo. The server works out the flags itself. */
 export const saveLabResultDraft = (no: string, code: string, body: ApiEntryBody) => api.put<{ data: ApiEntrySaved }>(`${testPath(no, code)}/results`, body)
 export const submitLabResults = (no: string, code: string, body: ApiEntryBody) => api.post<{ data: ApiEntrySaved }>(`${testPath(no, code)}/submit`, body)
+
+export type ApiCallHow = "phone" | "in_person" | "secure_message"
+/** `resulted_at` is what the person saw: a value that changed meanwhile is refused. `time` is "HH:MM" in Riyadh. */
+export type ApiCriticalCallBody = { test: string; analyte: string; resulted_at: string; spoke_to: number; how: ApiCallHow; time: string; read_back: boolean; instruction: string | null }
+export type ApiReleaseBody = { tests: { code: string; resulted_at: string }[]; in_patient_app: boolean; comment: string | null }
+
+/** Lab > Order > Log critical call, and Validate and release (LAB-06): docs/api/lab-release.md in the API repo. */
+export const logCriticalCall = (no: string, body: ApiCriticalCallBody) =>
+  api.post<{ data: { order_no: string; called_at: string; minutes: number } }>(`/api/lab/orders/${encodeURIComponent(no)}/critical-calls`, body)
+export const releaseLabResults = (no: string, body: ApiReleaseBody) =>
+  api.post<{ data: { order_no: string; status: ApiWorklistStatus; tests: string[]; released_at: string } }>(`/api/lab/orders/${encodeURIComponent(no)}/release`, body)

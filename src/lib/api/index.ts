@@ -166,6 +166,8 @@ export { downloadInsurerDocument, getBillingInsurer, uploadInsurerDocument } fro
 export type { ApiInsurerPage, ApiInsurerPageDocKind, ApiInsurerPageDocument, ApiInsurerPageStats } from "./billing-insurer.ts"
 export { createContractTemplate, createContractTemplateVersion, duplicateContractTemplate, getContractClauseLibrary, getContractTemplateVersion, listContractTemplates, publishContractTemplateVersion, saveContractTemplateVersion } from "./billing-templates.ts"
 export type { ApiContractClauseLibrary, ApiContractTemplateClause, ApiContractTemplateFilter, ApiContractTemplateKind, ApiContractTemplateList, ApiContractTemplateRow, ApiContractTemplateVersion, ApiContractTemplateVersionLine, ContractTemplateClauseInput, CreateContractTemplateInput } from "./billing-templates.ts"
+export { getContractFormLookup, listPublishedContractTemplates, saveContractDraft, searchContractParties, uploadContractFile } from "./billing-contract-draft.ts"
+export type { ApiContractDraft, ApiContractDraftFile, ApiContractFormLookup, ApiContractParty, ApiContractPerson, ApiContractTemplateChoice, ContractDraftInput } from "./billing-contract-draft.ts"
 export { INVOICE_FILTERS, listBillingInvoices, exportBillingInvoices } from "./billing-invoices.ts"
 export type { ApiExportPeriod, ApiInvoiceCounts, ApiInvoiceFilter, ApiInvoiceList, ApiInvoiceQuery, ApiInvoiceRow, ExportInvoicesInput } from "./billing-invoices.ts"
 export { ADDENDUM_REASONS, NOTE_FOLLOW_UPS, NOTE_OUTCOMES, addNoteAddendum, addNoteDiagnosis, getVisitNote, removeNoteDiagnosis, saveNoteDraft, searchIcd10, signVisitNote } from "./records-note.ts"

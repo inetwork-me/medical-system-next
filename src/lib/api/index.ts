@@ -156,6 +156,8 @@ export { CLAIM_FILTERS, exportBillingClaims, getBillingClaimsSummary, listBillin
 export type { ApiClaimFilter, ApiClaimList, ApiClaimQuery, ApiClaimRow, ApiClaimsSummary, ExportClaimsInput } from "./billing-claims.ts"
 export { listBillingInsurers } from "./billing-insurers.ts"
 export type { ApiInsurerCard, ApiInsurerList, ApiInsurerStatus } from "./billing-insurers.ts"
+export { downloadInsurerDocument, getBillingInsurer, uploadInsurerDocument } from "./billing-insurer.ts"
+export type { ApiInsurerPage, ApiInsurerPageDocKind, ApiInsurerPageDocument, ApiInsurerPageStats } from "./billing-insurer.ts"
 export { createContractTemplate, createContractTemplateVersion, duplicateContractTemplate, getContractTemplateVersion, listContractTemplates } from "./billing-templates.ts"
 export type { ApiContractTemplateFilter, ApiContractTemplateKind, ApiContractTemplateList, ApiContractTemplateRow, ApiContractTemplateVersion, ApiContractTemplateVersionLine, CreateContractTemplateInput } from "./billing-templates.ts"
 export { INVOICE_FILTERS, listBillingInvoices, exportBillingInvoices } from "./billing-invoices.ts"

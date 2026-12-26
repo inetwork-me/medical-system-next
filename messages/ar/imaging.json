@@ -658,7 +658,17 @@
     "activeFor": "تفعيل {exam}",
     "sar": "{n} ر.س",
     "showing": "يعرض {shown} من {total} فحص",
-    "showMore": "اعرض أكثر"
+    "showMore": "اعرض أكثر",
+    "emptyAll": "ما فيه فحوصات للحين",
+    "live": {
+      "loading": "جارٍ تحميل دليل الفحوصات",
+      "loadFailed": "ما انحمّل دليل الفحوصات",
+      "loadFailedText": "تأكد من الاتصال وجرّب مرة ثانية.",
+      "switchFailed": "ما تغيّر {exam}",
+      "switchFailedText": "ما انحفظ شي. جرّب مرة ثانية.",
+      "exportFailed": "ما تصدّر دليل الفحوصات",
+      "exportFailedText": "ما نزل أي ملف. جرّب مرة ثانية."
+    }
   },
   "addExam": {
     "title": "أضف فحص",
@@ -728,7 +738,15 @@
     "orderNowHint": "طفّه عشان ينضاف موقف",
     "toast": "انضاف الفحص",
     "toastText": "{exam} · {code}",
-    "toastOff": "{exam} · موقف · {code}"
+    "toastOff": "{exam} · موقف · {code}",
+    "ageOrder": "العمر إلى لازم يكون أكبر من العمر من",
+    "noScanner": "ما فيه جهاز من هالنوع بالفرع",
+    "live": {
+      "loading": "جارٍ تحميل النموذج",
+      "optionsFailed": "ما انحمّلت الغرف وقوالب التقارير",
+      "saveFailed": "ما انضاف الفحص. اللي كتبته محفوظ، جرّب مرة ثانية.",
+      "noClinic": "هالفرع ما له عيادة أشعة ينحفظ فيها السعر. استورد جدول الأجهزة أول."
+    }
   },
   "reports": {
     "month": "هالشهر",

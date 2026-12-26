@@ -1,7 +1,7 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 import { getTranslations } from "next-intl/server"
 
-import { Catalog } from "@/modules/imaging/catalog"
+import { CatalogRoute } from "@/modules/imaging/catalog-route"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
@@ -11,5 +11,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 /** Imaging · Exam catalog. */
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
-  return <Catalog />
+  return <CatalogRoute />
 }

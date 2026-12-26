@@ -983,9 +983,9 @@
     },
     "mohReturn": {
       "title": "Submit the MOH monthly return",
-      "summary": "Explain the warnings, sign off with your PIN and submit to the MOH portal.",
+      "summary": "Explain the warnings, sign off with your PIN and submit to the MOH portal. Third-party service, not connected yet.",
       "role": "Medical director",
-      "done": "Submitted to MOH. The reference is saved with the return and in its history, and the submission is logged.",
+      "done": "Submitted to MOH. The reference is saved with the return and in its history, and the submission is logged. Third-party service, not connected yet.",
       "steps": {
         "open": {
           "title": "Open the return",
@@ -1021,23 +1021,7 @@
         },
         "signOff": {
           "title": "Sign off",
-          "text": "Press Sign off and submit at the top."
-        },
-        "check": {
-          "title": "Confirm you checked",
-          "text": "Tick the box to say you checked the numbers and the warnings."
-        },
-        "pin": {
-          "title": "Your signing PIN",
-          "text": "Type your 4-digit signing PIN."
-        },
-        "submit": {
-          "title": "Submit",
-          "text": "Press Submit to MOH at the bottom. The portal sends back a reference."
-        },
-        "result": {
-          "title": "Submitted",
-          "text": "The return shows as submitted, with the date and the MOH reference."
+          "text": "Press Sign off and submit at the top. Third-party service, not connected yet."
         }
       }
     }

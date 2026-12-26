@@ -64,12 +64,15 @@ export function ModuleTabsNav({
   module,
   counts,
   only,
+  always = false,
   className,
 }: {
   module: ModuleId
   counts?: Record<string, React.ReactNode>
   /** Tabs the signed-in role may open (e.g. a doctor sees only Billing › Contracts); branch-hidden tabs stay hidden. */
   only?: string[]
+  /** Show the row with one tab too (a module whose other tabs are not on the API yet: the tab carries its count). */
+  always?: boolean
   className?: string
 }) {
   const { pathname, tabLabel } = useNav()
@@ -88,7 +91,7 @@ export function ModuleTabsNav({
     if (r.left < n.left) nav.scrollLeft -= n.left - r.left + 16
     else if (r.right > n.right) nav.scrollLeft += r.right - n.right + 16
   }, [current?.key])
-  if (tabs.length < 2) return null
+  if (tabs.length < (always ? 1 : 2)) return null
   // Up to 3 tabs share the width on mobile; more than that scroll sideways (Appointments has 5).
   const many = tabs.length > 3
   return (

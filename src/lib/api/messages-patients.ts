@@ -86,6 +86,9 @@ export const openPatientThread = (id: number, signal?: AbortSignal) => api.get<{
 /** The messages before one of the conversation, oldest first. */
 export const olderPatientMessages = (id: number, before: number) => api.get<{ data: { messages: ApiPatientMsg[]; has_older: boolean } }>(`${base}/patient-threads/${id}`, { query: { before } })
 
+/** The access log: the patient file was opened from this conversation. */
+export const logPatientFileOpened = (id: number) => api.post<{ data: { id: number } }>(`${base}/patient-threads/${id}/file-opened`)
+
 /** `send_key` is one for a message: the same key again returns the first message. */
 export const sendPatientMessage = (id: number, body: { text: string; template_id: number | null; send_key: string }) =>
   api.post<{ data: ApiPatientMsgSaved }>(`${base}/patient-threads/${id}/messages`, body)

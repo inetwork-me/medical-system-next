@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { ApiError, listPatientThreads, olderPatientMessages, openPatientThread, retryPatientMessage, type ApiPatientMsg, type ApiPatientMsgCounts, type ApiPatientMsgFilter, type ApiPatientMsgSaved, type ApiPatientThread, type ApiPatientThreadRow } from "@/lib/api"
+import { ApiError, listPatientThreads, logPatientFileOpened, olderPatientMessages, openPatientThread, retryPatientMessage, type ApiPatientMsg, type ApiPatientMsgCounts, type ApiPatientMsgFilter, type ApiPatientMsgSaved, type ApiPatientThread, type ApiPatientThreadRow } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { useMediaQuery } from "@/hooks/use-media-query"
@@ -440,6 +440,12 @@ type Conv = ReturnType<typeof useConversation>
 /** The day of the appointment in the calendar, for someone who may see appointments. */
 export const liveAppointmentHref = (at: string) => (holdsPermission("appointments.view") || holdsPermission("appointments.view.own") ? appointmentHref(riyadhIso(at)) : undefined)
 
+/** For a Patient file link of a conversation: opening it, also in a new tab, is written to the access log. It never holds the link back. */
+export const logFileOpened = (threadId: number) => {
+  const log = () => void logPatientFileOpened(threadId).catch(() => undefined)
+  return { onClick: log, onAuxClick: (e: React.MouseEvent) => e.button === 1 && log() }
+}
+
 export const livePatientFileHref = (id: number) => (isModuleEnabled("patients") && (holdsPermission("patients.view") || holdsPermission("patients.view.own")) ? patientHref(String(id)) : undefined)
 
 /** Head, day pills, bubbles with who and what became of them, the opening hint, then the quick templates and the message box. */
@@ -518,7 +524,7 @@ export function LivePatientPane({ th, conv, onRow, fill, headClass }: { th: ApiP
         </span>
         {fileHref && (
           <Button variant="outline" size="sm" asChild>
-            <Link href={fileHref}>{t(th.patient.sex === "f" ? "actions.patientFileF" : "actions.patientFile")}</Link>
+            <Link href={fileHref} {...logFileOpened(th.id)}>{t(th.patient.sex === "f" ? "actions.patientFileF" : "actions.patientFile")}</Link>
           </Button>
         )}
       </div>

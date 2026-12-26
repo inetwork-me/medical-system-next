@@ -4,7 +4,7 @@ import * as React from "react"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 
-import { Link } from "@/i18n/navigation"
+import { Link, useRouter } from "@/i18n/navigation"
 import { ActionMenu } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
@@ -18,7 +18,7 @@ import { MessagesInner } from "./frame"
 import { patientsHref } from "./href"
 import { LoadFailed } from "./inbox-live-parts"
 import { KvRows, MsgCard, SwitchRow } from "./parts"
-import { LivePatientPane, PaneSkeleton, liveAppointmentHref, livePatientFileHref, mayMessagePatients, useConversation } from "./patient-live"
+import { LivePatientPane, PaneSkeleton, liveAppointmentHref, livePatientFileHref, logFileOpened, mayMessagePatients, useConversation } from "./patient-live"
 import { LiveMessagePatientDialog } from "./patient-live-dialog"
 import { localNumber, riyadhIso } from "./patient-live-rules"
 import { usePatientMsgCounts } from "./patient-live-store"
@@ -79,6 +79,7 @@ function Missing({ title }: { title: string }) {
 
 function Conversation({ id }: { id: number }) {
   const { t, l, b, personName } = useLive()
+  const router = useRouter()
   const [dlg, setDlg] = React.useState(false)
   const { sign } = usePatientMsgCounts()
   const conv = useConversation(id)
@@ -122,7 +123,16 @@ function Conversation({ id }: { id: number }) {
             groups={[
               [
                 !!apptHref && { key: "appt", icon: "calendar", label: t("actions.openAppointment"), href: apptHref },
-                !!fileHref && !!file && { key: "file", icon: "profile-2user", label: file, href: fileHref },
+                !!fileHref &&
+                  !!file && {
+                    key: "file",
+                    icon: "profile-2user",
+                    label: file,
+                    onSelect: () => {
+                      logFileOpened(id).onClick()
+                      router.push(fileHref)
+                    },
+                  },
                 mayMessagePatients() && { key: "new", icon: "message-add", label: b({ en: "Message another patient", ar: "راسل مريض ثاني" }), onSelect: () => setDlg(true) },
               ],
             ]}
@@ -143,7 +153,7 @@ function Conversation({ id }: { id: number }) {
             )}
             {fileHref && (
               <Button asChild>
-                <Link href={fileHref}>
+                <Link href={fileHref} {...logFileOpened(id)}>
                   <Icon name="profile-2user" size={18} />
                   {file}
                 </Link>

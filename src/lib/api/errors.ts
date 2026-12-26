@@ -97,6 +97,15 @@ export type ApiErrorCode =
   | "count_empty"
   | "outcome_required"
   | "outcome_invalid"
+  | "already_waiting"
+  | "nothing_left"
+  | "unknown_payment"
+  | "payment_cancelled"
+  | "payment_refunded"
+  | "shift_closed"
+  | "took_part"
+  | "invoice_changed"
+  | "nothing_to_credit"
   | "network"
   | "server"
   | "unknown"
@@ -188,6 +197,15 @@ const KNOWN: readonly string[] = [
   "count_empty",
   "outcome_required",
   "outcome_invalid",
+  "already_waiting",
+  "nothing_left",
+  "unknown_payment",
+  "payment_cancelled",
+  "payment_refunded",
+  "shift_closed",
+  "took_part",
+  "invoice_changed",
+  "nothing_to_credit",
 ]
 
 export class ApiError extends Error {

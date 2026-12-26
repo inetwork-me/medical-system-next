@@ -32,9 +32,15 @@ export type ApiInvoicePayment = {
   sms_receipt: boolean
   paid_at: string
   by_name: string | null
+  /** Given by the server (TRY-03). */
+  receipt_no: string
+  /** Copies printed after the original. */
+  copies: number
+  /** A cancelled payment stays in the list and counts in no total. */
+  cancelled: { at: string; by_name: string | null; reason: "wrong_patient" | "paid_twice" | "wrong_amount" } | null
 }
 
-export type ApiInvoiceCredit = { cn_no: string; lines: number[] | null; total: number; refund: number; pending: number }
+export type ApiInvoiceCredit = { cn_no: string; lines: number[] | null; total: number; /** The part that lowers only the patient's share. */ discount: number; refund: number; pending: number }
 
 export type ApiInvoiceEvent = {
   id: number
@@ -60,6 +66,27 @@ export type ApiInvoiceTotals = {
   net: { total: number; insurer: number; patient: number }
 }
 
+export type ApiInvoiceRequestType = "discount" | "cancel_receipt" | "reprint"
+export type ApiInvoiceRequestRole = "cashier" | "treasurer" | "branch_manager" | "finance" | "admin"
+/** A discount, a cancelled receipt or a copy asked for on this invoice (TRY-03); `amount` is in riyals. */
+export type ApiInvoiceRequest = {
+  id: number
+  no: string
+  type: ApiInvoiceRequestType
+  status: "waiting" | "approved" | "rejected" | "logged"
+  payment_id: number | null
+  amount: number
+  copy_no: number | null
+  waits_for: ApiInvoiceRequestRole | null
+  /** An approved copy prints once. */
+  printed: boolean
+  decision_note: string | null
+  decided_by_name: string | null
+  decided_at: string | null
+}
+/** What the person who reads decides alone (null is no limit) and who is asked above it, lowest role first. */
+export type ApiInvoiceRequestLimit = { limit: number | null; approvers: { role: ApiInvoiceRequestRole; limit: number | null; name: string }[] }
+
 export type ApiInvoice = {
   id: number
   no: string
@@ -82,6 +109,9 @@ export type ApiInvoice = {
   manual: boolean
   zatca: { status: ApiZatcaStatus; type: string | null; uuid: string | null; hash: string | null; qr: string | null; reported_at: string | null }
   events: ApiInvoiceEvent[]
+  requests: ApiInvoiceRequest[]
+  /** Null when Treasury or its Requests tab is off at the branch, or the person cannot ask. */
+  request_limits: Record<ApiInvoiceRequestType, ApiInvoiceRequestLimit> | null
 }
 
 export type ApiTerminal = { code: string; name_en: string; name_ar: string }

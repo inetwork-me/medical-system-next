@@ -41,14 +41,14 @@ import { INVOICE_TONE, Sar, Table, TRow } from "./tabs"
  * Patients > Patient file > Payments on the real session (PAT-06). The same screen as the sample tab: four tiles, the due banner
  * with Collect, the invoice table, and the Collect, Payment received, Receipt and Statement dialogs. One request fills the tiles and
  * the page of invoices (GET /api/patients/{id}/billing); a payment is the Billing route and refreshes the tab. What waits for an
- * outside service stays on the screen, switched off and labelled (D49): the receipt SMS. No receipt number is made up: until the
- * server numbers receipts (D9) the screen says "Not available yet". The screen has no pager: it shows the newest 500 invoices (D164).
+ * outside service stays on the screen, switched off and labelled (D49): the receipt SMS. The receipt number is the
+ * server's (TRY-03). The screen has no pager: it shows the newest 500 invoices (D164).
  */
 
 const PCOLS = "grid-cols-[7.5rem_minmax(0,1fr)_5.25rem_6rem_5.5rem_2rem]"
 const METHODS = ["mada", "cash", "card"] as const satisfies readonly ApiPayMethod[]
 
-type Received = { method: ApiPayMethod; amount: number; balance: number; invoiceNo: string }
+type Received = { method: ApiPayMethod; amount: number; balance: number; invoiceNo: string; receiptNo: string }
 
 export function LivePaymentsTab() {
   const file = useFile()
@@ -286,7 +286,7 @@ function CollectLive({
     try {
       const paid = Math.round(value * 100) / 100
       const res = await recordBillingPayment(invoice.id, { amount: paid, method, sms_receipt: false })
-      onPaid({ method, amount: paid, balance: res.data.totals.balance, invoiceNo: invoice.no })
+      onPaid({ method, amount: paid, balance: res.data.totals.balance, invoiceNo: invoice.no, receiptNo: res.data.payments.reduce((a, b) => (b.id > a.id ? b : a)).receipt_no })
       setTried(false)
     } catch (e) {
       setServer(e instanceof ApiError && e.code === "invoice_closed" ? "closed" : e instanceof ApiError && e.code === "no_open_shift" ? "noShift" : e instanceof ApiError && e.status === 422 ? "more" : "failed")
@@ -347,7 +347,6 @@ function CollectLive({
 
 function ReceivedDialog({ received, onClose, onPrint }: { received: Received | null; onClose: () => void; onPrint: (invoiceNo: string) => void }) {
   const t = useTranslations("patients.pay")
-  const na = useTranslations("common.availability")("notAvailable")
   const sar = useSar()
   return (
     <ResponsiveDialog
@@ -369,7 +368,7 @@ function ReceivedDialog({ received, onClose, onPrint }: { received: Received | n
       {received && (
         <KV
           rows={[
-            [t("received.receipt"), na],
+            [t("received.receipt"), <bdi key="n" dir="ltr">{received.receiptNo}</bdi>],
             [t("received.method"), <MethodName key="m" method={received.method} />],
             [t("received.amount"), sar(received.amount)],
             [t("received.balance"), sar(received.balance, false)],

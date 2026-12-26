@@ -113,11 +113,14 @@ export function StatementPageLive() {
     if (r.what === "insurer_share" && r.insurer) return t("insurerShare", { insurer: named(r.insurer, locale), pct: ltrRun(`${100 - r.insurer.pct}%`) })
     if (r.what === "payment") return t("patientPayment")
     if (r.what === "refund") return t("refund")
+    if (r.what === "discount") return t("discount")
     return [ar ? r.service_ar || r.service_en : r.service_en || r.service_ar, ar ? r.doctor_ar || r.doctor_en : r.doctor_en || r.doctor_ar].filter(Boolean).join(" · ")
   }
   const detail = (r: ApiStatementRow) => {
     if (r.what === "invoice") return r.detail.zatca_status ? tz(r.detail.zatca_status) : ""
     if (r.what === "insurer_share") return r.detail.claimed ? (r.detail.claim_status ? tc(r.detail.claim_status) : "—") : t("notClaimed")
+    if (r.what === "discount") return t("approvedBy")
+    if (r.what === "payment" && r.detail.cancelled) return t("cancelled")
     if (r.what === "payment") return `${r.detail.method ? tm(r.detail.method) : "—"} · ${r.detail.by_name ?? "—"}`
     return t("refundSub")
   }
@@ -133,6 +136,7 @@ export function StatementPageLive() {
     credited: r.credited || undefined,
     balance: r.balance,
     detail: detail(r),
+    cancelled: r.detail.cancelled,
     hint: r.what === "invoice" && r.detail.zatca_status && r.detail.zatca_status !== "reported" && r.detail.zatca_status !== "cleared" ? ta("thirdParty") : undefined,
   }))
   const k = s.kpis

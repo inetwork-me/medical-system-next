@@ -474,7 +474,14 @@
       "sent": "Results sent"
     },
     "barcodeLabel": "Barcode {code}",
-    "labels": "{n, plural, one {1 label} other {# labels}} · printer {printer}"
+    "labels": "{n, plural, one {1 label} other {# labels}} · printer {printer}",
+    "labelsWaiting": "{n, plural, one {1 label} other {# labels}} · {note}",
+    "printFailed": "The labels weren't sent",
+    "printFailedText": "Nothing was printed. Try again.",
+    "note": {
+      "scanned_at_reception": "scanned at reception",
+      "scanned_at_reception_stat": "scanned at reception · STAT, first on the analyzer"
+    }
   },
   "report": {
     "download": "Download PDF",

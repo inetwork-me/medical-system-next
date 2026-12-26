@@ -1556,6 +1556,12 @@
   "actionFailed": "Could not save the change",
   "actionFailedText": "Nothing was changed. Try again in a moment.",
   "bulk": {
+    "max500": "You can select up to 500 patients. Narrow the list with the filters.",
+    "working": "{n, plural, one {Working on # patient…} other {Working on # patients…}}",
+    "partly": "{done} done, {failed} not changed",
+    "undoPartly": "{done} undone. {left} changed since then and stay as they are.",
+    "hasVisits": "{n} not archived: they have upcoming visits you can't cancel",
+    "visitsNotRestored": "{n, plural, one {# visit couldn't be restored because the time is taken} other {# visits couldn't be restored because the time is taken}}",
     "selected": "{n, plural, one {# patient selected} other {# patients selected}}",
     "hint": "Tap patients to add or remove them",
     "sendMessage": "Send message",

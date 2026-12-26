@@ -25,9 +25,13 @@ type Common = {
   all: boolean
   onClear: () => void
   onSelectAll: () => void
+  /** Select all is on its way (the ids are asked from the server). */
+  selectingAll?: boolean
+  /** Why Select all is switched off (more rows match than one action takes); the text shows next to it. */
+  selectAllOff?: string
 }
 
-export function SelectionBar({ count, total, all, onClear, onSelectAll, actions, className }: Common & { actions?: React.ReactNode; className?: string }) {
+export function SelectionBar({ count, total, all, onClear, onSelectAll, selectingAll, selectAllOff, actions, className }: Common & { actions?: React.ReactNode; className?: string }) {
   const t = useTranslations("common.selection")
   const format = useFormatter()
   const n = (v: number) => format.number(v, "integer")
@@ -37,7 +41,7 @@ export function SelectionBar({ count, total, all, onClear, onSelectAll, actions,
       aria-label={t("label")}
       className={cn("flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1.5 rounded-[10px] border border-primary bg-accent px-2 py-1.5", className)}
     >
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <Button variant="ghost" size="icon-sm" onClick={onClear} aria-label={t("clear")}>
           <Icon name="close-circle" size={20} />
         </Button>
@@ -49,10 +53,13 @@ export function SelectionBar({ count, total, all, onClear, onSelectAll, actions,
             {t("clearLink")}
           </Button>
         ) : (
-          count < total && (
-            <Button variant="link" size="sm" className="h-auto px-1 tabular-nums" onClick={onSelectAll}>
-              {t("selectAll", { total: n(total) })}
-            </Button>
+          (count < total || selectAllOff) && (
+            <>
+              <Button variant="link" size="sm" className="h-auto px-1 tabular-nums" onClick={onSelectAll} disabled={!!selectAllOff} loading={selectingAll}>
+                {t("selectAll", { total: n(total) })}
+              </Button>
+              {selectAllOff && <span className="text-xs text-muted-foreground">{selectAllOff}</span>}
+            </>
           )
         )}
       </div>
@@ -61,7 +68,7 @@ export function SelectionBar({ count, total, all, onClear, onSelectAll, actions,
   )
 }
 
-export function SelectionHeader({ count, total, all, onClear, onSelectAll, hint }: Common & { hint: React.ReactNode }) {
+export function SelectionHeader({ count, total, all, onClear, onSelectAll, selectingAll, selectAllOff, hint }: Common & { hint: React.ReactNode }) {
   const t = useTranslations("common.selection")
   const format = useFormatter()
   return (
@@ -73,13 +80,14 @@ export function SelectionHeader({ count, total, all, onClear, onSelectAll, hint 
         <span className="flex-1 text-sm font-medium text-foreground tabular-nums" aria-live="polite">
           {all ? t("allSelected", { total: format.number(total, "integer") }) : t("selected", { n: count })}
         </span>
-        {!all && count < total && (
-          <Button variant="link" size="sm" className="h-auto px-1" onClick={onSelectAll}>
+        {!all && (count < total || selectAllOff) && (
+          <Button variant="link" size="sm" className="h-auto px-1" onClick={onSelectAll} disabled={!!selectAllOff} loading={selectingAll}>
             {t("selectAllShort")}
           </Button>
         )}
       </div>
       <p className="text-xs text-muted-foreground">{hint}</p>
+      {selectAllOff && !all && <p className="text-xs text-muted-foreground">{selectAllOff}</p>}
     </div>
   )
 }

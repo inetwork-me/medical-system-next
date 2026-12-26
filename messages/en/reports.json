@@ -700,7 +700,8 @@
       "week": "Week {n}",
       "quarter": "Q{n} · {from} to {to}",
       "labelPeriod": "{period} {year} · {where}",
-      "allBranches": "all branches"
+      "allBranches": "all branches",
+      "quarterShort": "Q{n} {year}"
     }
   },
   "ret": {
@@ -776,7 +777,68 @@
     },
     "cantSign": "Only the {role} signs off this return.",
     "collectingBlock": "It can be signed off once the quarter closes and the figures are in.",
-    "done": "Submitted {date} · reference {ref}"
+    "done": "Submitted {date} · reference {ref}",
+    "live": {
+      "short": {
+        "MOH": "MOH return",
+        "HESN": "HESN return",
+        "ZATCA": "VAT return",
+        "CCHI": "CCHI return"
+      },
+      "kind": {
+        "MOH": "MOH · monthly statistics",
+        "HESN": "HESN · notifiable diseases",
+        "ZATCA": "ZATCA · VAT return",
+        "CCHI": "CCHI · claims summary"
+      },
+      "loading": "Loading the return",
+      "error": "We couldn't load this return",
+      "soFar": "{range} so far",
+      "section": {
+        "outpatient": "Outpatient visits",
+        "new": "New patients",
+        "nationality": "Visits by nationality",
+        "urgent": "Urgent care visits",
+        "lab": "Lab tests",
+        "radiology": "Radiology exams",
+        "dental": "Dental procedures",
+        "hesn": "Notifiable diseases sent to HESN",
+        "flu": "Influenza, lab-confirmed",
+        "brucella": "Brucellosis",
+        "measles": "Measles",
+        "total": "Cases this week",
+        "sales": "Standard-rated sales",
+        "exempt": "Exempt medical services",
+        "vatSales": "VAT on sales",
+        "vatBuy": "VAT on purchases",
+        "claims": "Claims sent",
+        "paid": "Claims paid",
+        "rejected": "Rejection rate"
+      },
+      "saudi": "{pct} Saudi",
+      "higher": "{name}: {pct} higher than {period}",
+      "lower": "{name}: {pct} lower than {period}",
+      "show": "Show visits",
+      "collecting": {
+        "week": "Figures so far; the return fills when the week closes.",
+        "month": "Figures so far; the return fills when the month closes.",
+        "quarter": "Figures so far; the return fills when the quarter closes."
+      },
+      "block": {
+        "week": "It can be signed off once the week closes and the figures are in.",
+        "month": "It can be signed off once the month closes and the figures are in.",
+        "quarter": "It can be signed off once the quarter closes and the figures are in."
+      },
+      "dueToday": "{date} · today",
+      "system": "The system",
+      "facility": "Facility code: {code}",
+      "reference": "Reference: {ref}",
+      "pastLine": "Submitted {date} · reference: {ref}",
+      "done": "Submitted {date} · reference: {ref}",
+      "noteFailed": "The note wasn't saved",
+      "moved": "The return has changed",
+      "movedText": "We loaded it again. Check it before you go on."
+    }
   },
   "submit": {
     "title": "Sign off and submit",
@@ -921,9 +983,9 @@
     },
     "mohReturn": {
       "title": "Submit the MOH monthly return",
-      "summary": "Explain the warnings, sign off with your PIN and submit to the MOH portal.",
+      "summary": "Explain the warnings, sign off with your PIN and submit to the MOH portal. Third-party service, not connected yet.",
       "role": "Medical director",
-      "done": "Submitted to MOH. The reference is saved with the return and in its history, and the submission is logged.",
+      "done": "Submitted to MOH. The reference is saved with the return and in its history, and the submission is logged. Third-party service, not connected yet.",
       "steps": {
         "open": {
           "title": "Open the return",
@@ -959,23 +1021,7 @@
         },
         "signOff": {
           "title": "Sign off",
-          "text": "Press Sign off and submit at the top."
-        },
-        "check": {
-          "title": "Confirm you checked",
-          "text": "Tick the box to say you checked the numbers and the warnings."
-        },
-        "pin": {
-          "title": "Your signing PIN",
-          "text": "Type your 4-digit signing PIN."
-        },
-        "submit": {
-          "title": "Submit",
-          "text": "Press Submit to MOH at the bottom. The portal sends back a reference."
-        },
-        "result": {
-          "title": "Submitted",
-          "text": "The return shows as submitted, with the date and the MOH reference."
+          "text": "Press Sign off and submit at the top. Third-party service, not connected yet."
         }
       }
     }

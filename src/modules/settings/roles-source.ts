@@ -16,7 +16,7 @@ function toRole(r: ApiRoleRow): RoleDef {
   return {
     id: r.key,
     name: { en: r.name_en, ar: r.name_ar },
-    about: r.about ? same(r.about) : undefined,
+    about: r.about ? { en: r.about, ar: r.about_ar ?? r.about } : undefined,
     locked: r.locked || undefined,
     copiedFrom: r.copied_from ?? undefined,
   }

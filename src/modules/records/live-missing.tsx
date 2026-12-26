@@ -19,6 +19,7 @@ import { toast } from "@/components/ds/toast"
 import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useBackToReturn } from "@/modules/reports/return-back"
 import { RecordsFrame } from "./frame"
 import { VISITS_HREF, receptionHref } from "./href"
 import { LiveAddIdDialog, LiveAddNationalityDialog, useNationalities, useNationalityName, type SavedIds } from "./live-missing-dialogs"
@@ -182,6 +183,7 @@ export function LiveMissingPage() {
   const view = useView()
   const canFix = useHolds("records.patient_ids.edit")
   const canExport = useHolds("records.visit.export")
+  const back = useBackToReturn(view.from)
   const dx = view.rule === "diagnosis"
   // The diagnosis rule has no data yet: the page reads the numbers of the first rule and shows that tab switched off.
   const rule: ApiMissingRule = view.rule === "diagnosis" ? "nationality" : view.rule
@@ -253,7 +255,10 @@ export function LiveMissingPage() {
                 !dx && { key: "send", icon: "send-2", label: t("send"), onSelect: () => void send.run(), disabled: !canSend || send.busy },
                 { key: "list", icon: "clipboard-text", label: t("openList"), onSelect: () => router.push(receptionHref()) },
                 canExport && !dx && { key: "export", icon: "export", label: t("export"), onSelect: () => void exportList(), disabled: !data.rows?.length },
-                !!view.from && { key: "ret", icon: "arrow-left", label: `${t("backToMoh")} · ${ta("notAvailable")}`, disabled: true },
+                !!view.from &&
+                  (back !== null
+                    ? { key: "ret", icon: "arrow-left", label: t("backToMoh"), onSelect: () => router.push(back) }
+                    : { key: "ret", icon: "arrow-left", label: `${t("backToMoh")} · ${ta("notAvailable")}`, disabled: true }),
               ],
             ]}
           />
@@ -331,6 +336,7 @@ function MissingList({
   const month = meta ? dates.monthName(`${meta.period}-01`) : ""
   const monthLong = meta ? dates.monthLong(`${meta.period}-01`) : ""
   const fixedToday = meta?.fixed_today
+  const back = useBackToReturn(view.from)
   const last = fixedToday?.last
   const lastName = last ? (locale === "ar" ? last.patient_name_ar : last.patient_name_en) : ""
   const fixLine = last ? t("fixedLine", { name: lastName, who: shortName(last.by), time: last.time }) : t("tile.nothing")
@@ -365,11 +371,16 @@ function MissingList({
           <Icon name={fixedStrip ? "tick-circle" : "info-circle"} size={18} className="shrink-0" />
           {fixedStrip ?? t(`info.${view.rule}`)}
         </span>
-        {view.from && (
-          <Button size="sm" variant="outline" className="bg-card text-foreground max-@4xl/mis:w-full" disabled>
-            {t("backToReturn")} · {ta("notAvailable")}
-          </Button>
-        )}
+        {view.from &&
+          (back !== null ? (
+            <Button size="sm" variant="outline" className="bg-card text-foreground max-@4xl/mis:w-full" asChild>
+              <Link href={back}>{t("backToReturn")}</Link>
+            </Button>
+          ) : (
+            <Button size="sm" variant="outline" className="bg-card text-foreground max-@4xl/mis:w-full" disabled>
+              {t("backToReturn")} · {ta("notAvailable")}
+            </Button>
+          ))}
       </div>
       {!dx && (
         <>

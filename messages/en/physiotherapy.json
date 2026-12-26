@@ -248,7 +248,19 @@
     "showing": "Showing {shown} of {total} exercises",
     "showMore": "Show more",
     "export": "Export",
-    "exported": "Library exported"
+    "exported": "Library exported",
+    "emptyAll": "No exercises yet",
+    "live": {
+      "text": "{n} exercises · {areas} areas",
+      "clear": "Clear search",
+      "loading": "Loading the exercise library",
+      "loadFailed": "The exercises didn't load",
+      "loadFailedText": "Check your connection and try again.",
+      "switchFailed": "{name} wasn't changed",
+      "switchFailedText": "Nothing was saved. Try again.",
+      "exportFailed": "The library didn't export",
+      "exportFailedText": "Nothing was downloaded. Try again."
+    }
   },
   "foodplans": {
     "title": "Food plans",
@@ -891,7 +903,16 @@
     "add": "Add exercise",
     "toast": "{name} added",
     "toastText": "{code} · therapists can prescribe it now",
-    "toastOff": "{code} · saved as a draft"
+    "toastOff": "{code} · saved as a draft",
+    "level": "Level",
+    "weekOrder": "To week must be after From week",
+    "needGroup": "Add at least one group",
+    "linkBad": "Use a link that starts with https://",
+    "live": {
+      "loading": "Loading the form",
+      "optionsFailed": "The free codes didn't load",
+      "saveFailed": "The exercise wasn't added. Everything you typed is kept; try again."
+    }
   },
   "flows": {
     "session": {

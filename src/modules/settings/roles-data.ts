@@ -2,7 +2,7 @@ import type { Bi } from "@/lib/mock/bi"
 import type { Access, ModuleGrants, PermModule, SettingsGrant } from "@/lib/permissions"
 
 /**
- * Roles (Roles and access, design v9.0; v12.1 adds Cashier, Treasurer and Finance manager): 12 roles. Member counts are counted from the users (active accounts). Each role's
+ * Roles (Roles and access, design v9.0; v12.1 adds Cashier, Treasurer and Finance manager; Physiotherapy adds Senior therapist and Dietitian). Member counts are counted from the users (active accounts). Each role's
  * default access below follows the design (Reception) and how a Saudi outpatient center splits the work:
  * - Admin (IT and operations): everything, all branches. Locked so the center can never lose its last full admin.
  * - Medical director: everything, all branches; signs off (approve) across modules.
@@ -29,6 +29,8 @@ export const ROLES: RoleDef[] = [
   { id: "lab", name: bi("Lab", "المختبر") },
   { id: "radiology", name: bi("Radiology", "الأشعة"), about: bi("Technologists scan; radiologists write and sign reports", "الفنيين يصوّرون، وأطباء الأشعة يكتبون التقارير ويوقّعونها") },
   { id: "physio", name: bi("Physiotherapy", "العلاج الطبيعي"), about: bi("Therapists run sessions and sign notes; dietitians sign food plans", "المعالجين يسوون الجلسات ويوقّعون الملاحظات، وأخصائي التغذية يوقّع الخطط الغذائية") },
+  { id: "senior_therapist", name: bi("Senior therapist", "أخصائي علاج طبيعي أول") },
+  { id: "dietitian", name: bi("Dietitian", "أخصائي تغذية") },
   { id: "pharmacy", name: bi("Pharmacist", "صيدلاني/ة"), about: bi("Sells and dispenses, receives batches and watches expiry and profit", "يبيع ويصرف، يستلم التشغيلات ويتابع الصلاحية والأرباح") },
   { id: "homecare", name: bi("Home care dispatcher", "منسق الرعاية المنزلية"), about: bi("Assigns ambulances to home visits and follows them live", "يوزّع سيارات الإسعاف على الزيارات المنزلية ويتابعها مباشرة") },
   { id: "cashier", name: bi("Cashier", "كاشير"), about: bi("Takes payments at a desk and runs their own shift", "يستلم الدفع على الكاونتر ويمسك ورديته") },
@@ -105,6 +107,16 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
   },
   // v15.0: physiotherapy staff. Approve = sign session notes, progress reports and food plans.
   physio: {
+    modules: { patients: g("v"), appointments: g("vce"), physiotherapy: g("vceax"), records: g("v"), messages: g("VCE") },
+    settings: {},
+  },
+  // The Senior therapist job (D386): the same desk, plus the exercise library on the API (physiotherapy.library.edit).
+  senior_therapist: {
+    modules: { patients: g("v"), appointments: g("vce"), physiotherapy: g("vceax"), records: g("v"), messages: g("VCE") },
+    settings: {},
+  },
+  // The Dietitian job (D386): the same desk.
+  dietitian: {
     modules: { patients: g("v"), appointments: g("vce"), physiotherapy: g("vceax"), records: g("v"), messages: g("VCE") },
     settings: {},
   },

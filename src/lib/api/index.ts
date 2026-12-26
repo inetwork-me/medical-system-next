@@ -77,6 +77,9 @@ export type { ApiPatientReport, ApiPatientReportKey } from "./patients-reports.t
 export { addPatientNote, exportPatientActivity, getPatientActivity, getPatientFile, getPatientOverview, recordPatientProfileExport } from "./patient-file.ts"
 export type { ApiActivityEvent, ApiActivityKind, ApiPatientActivity, ApiPatientActivityPage, PatientActivityFilter, ApiPatientFile, ApiPatientMissing, ApiPatientName, ApiPatientNote, ApiPatientNoteType, ApiPatientOverview, NewPatientNoteInput } from "./patient-file.ts"
 
+export { fetchDentalXray, getDentalHistory, getDentalProcedures, getPatientDental, recordDentalPrint, saveDentalChart, updateDentalTooth, uploadDentalXrays } from "./patient-dental.ts"
+export type { ApiDentalChart, ApiDentalCondition, ApiDentalHistory, ApiDentalHistoryRow, ApiDentalInsurance, ApiDentalMark, ApiDentalPlanItem, ApiDentalProcedure, ApiDentalStatus, ApiDentalSurface, ApiDentalSurfaceState, ApiDentalTooth, ApiDentalXray, DentalToothInput } from "./patient-dental.ts"
+
 export { FILE_CATEGORIES, FILE_GROUPS, fetchPatientFile, listPatientFiles, uploadPatientFile } from "./patient-files.ts"
 export type { ApiFileCategory, ApiFileGroup, ApiPatientFileRow, ApiPatientFiles } from "./patient-files.ts"
 export { API_DURATIONS, API_FREQUENCIES, getPatientMedical, prescribeMedicine, searchMedicines } from "./patient-medical.ts"

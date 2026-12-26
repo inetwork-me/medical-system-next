@@ -45,20 +45,28 @@ export function DentalActions() {
     markChartSaved(id)
     toast.success(t("saved"), { description: data ? `${b(data.patient.name)} · ${dates.short(new Date())}` : undefined })
   }
+  return <DentalActionButtons onPrint={printArea} onSave={save} />
+}
+
+/** The buttons themselves. `onSave` left out = nothing to save yet, or a save is running. `readOnly` = the role may not save. */
+export function DentalActionButtons({ onPrint, onSave, readOnly }: { onPrint: () => void; onSave?: () => void; readOnly?: boolean }) {
+  const t = useTranslations("specialties.chartWs")
   return (
     <>
-      <Button variant="outline" size="icon" onClick={printArea} aria-label={t("print")} className="xl:hidden">
+      <Button variant="outline" size="icon" onClick={onPrint} aria-label={t("print")} className="xl:hidden">
         <Icon name="printer" size={20} />
       </Button>
-      <Button variant="outline" onClick={printArea} className="max-xl:hidden">
+      <Button variant="outline" onClick={onPrint} className="max-xl:hidden">
         <Icon name="printer" size={20} />
         {t("print")}
       </Button>
-      <Button onClick={save}>
-        <Icon name="tick-circle" size={20} />
-        <span className="xl:hidden">{t("saveShort")}</span>
-        <span className="max-xl:hidden">{t("save")}</span>
-      </Button>
+      {!readOnly && (
+        <Button onClick={onSave} disabled={!onSave}>
+          <Icon name="tick-circle" size={20} />
+          <span className="xl:hidden">{t("saveShort")}</span>
+          <span className="max-xl:hidden">{t("save")}</span>
+        </Button>
+      )}
     </>
   )
 }

@@ -24,13 +24,13 @@ const validTime = (v: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v)
 
 /**
  * Overlay · Log critical call on the real API (Log call / Log critical call; destructive), for the first critical value nobody has called
- * in (D186). Save stores the call and the page loads again, so the next value shows. A failed save keeps the dialog open with what was typed.
+ * in (D186), or the one `first` names (the alert of Results to validate). Save stores the call and the page loads again, so the next value shows. A failed save keeps the dialog open with what was typed.
  */
-export function CallLive({ order: o, onClose, onSaved }: { order: ApiOrderPage; onClose: () => void; onSaved: () => void }) {
+export function CallLive({ order: o, first, onClose, onSaved }: { order: ApiOrderPage; first?: { test: string; analyte: string }; onClose: () => void; onSaved: () => void }) {
   const t = useTranslations("labs.call")
   const nameOf = useName()
   const now = useNow()
-  const [item] = React.useState(() => uncalledCriticals(o)[0])
+  const [item] = React.useState(() => (first && uncalledCriticals(o).find((c) => c.test.code === first.test && c.result.key === first.analyte)) ?? uncalledCriticals(o)[0])
   const [doctors] = React.useState(() => o.call_doctors ?? [])
   const [spokeTo, setSpokeTo] = React.useState(() => String(doctors.find((d) => d.id === o.doctor?.id)?.id ?? ""))
   const [how, setHow] = React.useState<ApiCallHow>("phone")

@@ -69,7 +69,7 @@ export function ModulesPage() {
   const pick = (b: string) => router.replace(`/settings/modules?branch=${b}`, { scroll: false })
   // A refusal the user can act on says so; anything else offers Try again.
   const failedWith = (r: Exclude<Awaited<ReturnType<ModulesSource["turnOn"]>>, { ok: true }>, retry: () => void) =>
-    r.kind === "platform" ? toast.error(t("mods.offPlatform"), { retry }) : r.kind === "last_tab" ? toast.error(t("mods.errLastTab"), { retry }) : toast.error(t("mods.errSave"), { retry })
+    r.kind === "platform" ? toast.error(t("mods.offPlatform"), { retry }) : r.kind === "last_tab" ? toast.error(t("mods.errLastTab"), { retry }) : r.kind === "imaging" ? toast.warning(t("mods.errImaging")) : toast.error(t("mods.errSave"), { retry })
 
   const toggleNabdi = (on: boolean) => {
     source.nabdi.set(on)

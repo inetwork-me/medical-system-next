@@ -440,7 +440,8 @@
     "nabdiWhenOff": "Nabdi switches, chips and badges hide; bookings already made stay",
     "nabdiOn": "Nabdi booking is on at {branch}",
     "nabdiOff": "Nabdi booking is off at {branch}",
-    "nabdiText": "Clinic and doctor switches follow this."
+    "nabdiText": "Clinic and doctor switches follow this.",
+    "errImaging": "Import the scanners and the exam list of this branch first, then turn Imaging on."
   },
   "whenOff": {
     "appointments": "Bookings by phone only",

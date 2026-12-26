@@ -5,7 +5,7 @@ import dynamic from "next/dynamic"
 import { useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
 
-import { exportTreasuryShifts, getTreasuryLookups, listTreasuryShifts, TREASURY_FILTERS, type ApiTreasuryFilter, type ApiTreasuryLookups, type ApiTreasuryOpenedShift, type ApiTreasuryShiftRow, type ApiTreasuryShiftsMeta } from "@/lib/api"
+import { exportTreasuryShifts, listTreasuryShifts, TREASURY_FILTERS, type ApiTreasuryFilter, type ApiTreasuryOpenedShift, type ApiTreasuryShiftRow, type ApiTreasuryShiftsMeta } from "@/lib/api"
 import { saveBlob } from "@/lib/export/files"
 import { cn } from "@/lib/utils"
 import { useDates } from "@/i18n/dates"
@@ -23,7 +23,7 @@ import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { FloatReceipt } from "./float-receipt"
 import { shiftHref, treasuryCan } from "./frame"
-import { clock, placeOf, riyadhToday, riyals, ToolbarLive, TreasuryFrameLive, treasuryHome, useLiveText } from "./live-parts"
+import { clock, placeOf, riyadhToday, riyals, ToolbarLive, TreasuryFrameLive, treasuryHome, useLivePicker, useLiveText, useTreasuryLookups } from "./live-parts"
 import { Card, DiffBadge, MobileList, MobileRow, num, ShiftStatusBadge, Table, TD, useExported } from "./parts"
 
 /** The dialog loads when it is opened first. */
@@ -262,10 +262,9 @@ export function ShiftsTabLive() {
   const exported = useExported()
   const wanted = useSearchParams().get("filter")
   const [filter, setFilter] = React.useState<ApiTreasuryFilter>(() => TREASURY_FILTERS.find((f) => f === wanted) ?? "all")
-  const [treasury, setTreasury] = React.useState<number | null>(null)
+  const { lookups, reloadLookups } = useTreasuryLookups()
+  const [treasury, setTreasury] = useLivePicker(lookups)
   const [q, setQ] = React.useState("")
-  const [lookups, setLookups] = React.useState<ApiTreasuryLookups | null>(null)
-  const [tick, setTick] = React.useState(0)
   const [opening, setOpening] = React.useState(false)
   const [exporting, setExporting] = React.useState(false)
   const [receipt, setReceipt] = React.useState<ApiTreasuryOpenedShift | null>(null)
@@ -274,21 +273,9 @@ export function ShiftsTabLive() {
   const { view, phase, more, moreFailed, showMore, reload } = useShiftList(treasury, filter, term)
   const meta = view?.meta ?? null
 
-  React.useEffect(() => {
-    const ctl = new AbortController()
-    getTreasuryLookups(ctl.signal).then(
-      (res) => {
-        if (!ctl.signal.aborted) setLookups(res.data)
-      },
-      // The list says when the server can't be reached; without the lookups the picker offers All treasuries only.
-      () => undefined
-    )
-    return () => ctl.abort()
-  }, [tick])
-
   const reloadAll = () => {
     reload()
-    setTick((n) => n + 1)
+    reloadLookups()
   }
 
   const exportCsv = () => {
@@ -323,7 +310,7 @@ export function ShiftsTabLive() {
   )
   return (
     <TreasuryFrameLive
-      shifts={lookups?.tabs.shifts}
+      tabs={lookups?.tabs}
       actions={
         <>
           {treasuryCan("export") && (

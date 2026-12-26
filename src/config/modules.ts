@@ -368,7 +368,7 @@ export const MODULES: ModuleDef[] = [
 export const API_OFF_MODULES: ModuleId[] = ["imaging", "physiotherapy", "homeCare", "sales", "pharmacy", "stock"]
 
 /** The same for one tab ("<module>.<tab>") of a module that is on the API: hidden on a real session until its page is on the API. */
-export const API_OFF_TABS: string[] = ["overview", "vouchers", "deposits", "custody", "reconciliation", "requests", "ledger", "reports"].map((k) => `treasury.${k}`)
+export const API_OFF_TABS: string[] = ["overview", "deposits", "custody", "reconciliation", "requests", "ledger", "reports"].map((k) => `treasury.${k}`)
 
 export const NAV_GROUPS: NavGroup[] = ["main", "clinical", "admin"]
 

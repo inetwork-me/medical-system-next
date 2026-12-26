@@ -81,6 +81,7 @@ export type ApiErrorCode =
   | "cashier_busy"
   | "not_enough_cash"
   | "unknown_treasury"
+  | "unknown_category"
   | "unknown_cashier"
   | "main_closed"
   | "not_your_shift"
@@ -169,6 +170,7 @@ const KNOWN: readonly string[] = [
   "cashier_busy",
   "not_enough_cash",
   "unknown_treasury",
+  "unknown_category",
   "unknown_cashier",
   "main_closed",
   "not_your_shift",

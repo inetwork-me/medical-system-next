@@ -418,7 +418,7 @@ function ScannerStatusChip({ s, onChanged }: { s: ApiImagingBoardScanner; onChan
         className="inline-flex cursor-pointer items-center gap-1 rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         <ScannerBadge status={status} />
-        <Icon name="arrow-down-1" size={14} className="text-muted-foreground" />
+        <Icon name="arrow-down" size={14} className="text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuRadioGroup

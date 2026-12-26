@@ -1,5 +1,6 @@
 import type { ApiAffected, ApiCandidate, ApiHoursError, ApiSettingsRefusal } from "./doctor-schedule.ts"
 import type { ApiPatientMatch } from "./patients.ts"
+import type { ApiPhysioTherapistTime } from "./physio-plans.ts"
 
 /**
  * Typed API errors. The front-end matches the stable `code` the API sends, never the English `message`.
@@ -57,6 +58,11 @@ export type ApiErrorCode =
   | "settings_refused"
   | "status_not_allowed"
   | "slot_taken"
+  | "plan_first"
+  | "several_plans"
+  | "not_available"
+  | "session_line_required"
+  | "no_second_time"
   | "colleague_not_available"
   | "nothing_to_undo"
   | "allergy_clash"
@@ -125,6 +131,11 @@ const KNOWN: readonly string[] = [
   "settings_refused",
   "status_not_allowed",
   "slot_taken",
+  "plan_first",
+  "several_plans",
+  "not_available",
+  "session_line_required",
+  "no_second_time",
   "colleague_not_available",
   "nothing_to_undo",
   "allergy_clash",
@@ -175,8 +186,10 @@ export class ApiError extends Error {
   readonly refusal?: ApiSettingsRefusal
   /** The recorded allergy a medicine clashes with (422 allergy_clash). */
   readonly allergy?: string
+  /** The free times of now, when the picked one was just taken (409 slot_taken of a plan of care). */
+  readonly therapists?: ApiPhysioTherapistTime[]
 
-  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; allergy?: string } = {}) {
+  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; allergy?: string; therapists?: ApiPhysioTherapistTime[] } = {}) {
     // The message is for developers and logs: the code, never text from the API.
     super(`API error ${status} ${code}`)
     this.name = "ApiError"
@@ -196,6 +209,7 @@ export class ApiError extends Error {
     this.refusal = extra.refusal
     this.reason = extra.reason
     this.allergy = extra.allergy
+    this.therapists = extra.therapists
   }
 }
 
@@ -238,7 +252,8 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
       : undefined
   const allergyBody = b?.allergy && typeof b.allergy === "object" ? (b.allergy as Record<string, unknown>) : null
   const allergy = code === "allergy_clash" && typeof allergyBody?.name === "string" ? allergyBody.name : undefined
-  return new ApiError(status, code, { allergy, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
+  const therapists = code === "slot_taken" && Array.isArray(b?.therapists) ? (b?.therapists as ApiPhysioTherapistTime[]) : undefined
+  return new ApiError(status, code, { allergy, therapists, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
 }
 
 export const networkError = () => new ApiError(0, "network")

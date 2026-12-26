@@ -205,3 +205,5 @@ export { addPhysioExercise, exportPhysioExercises, getPhysioExerciseOptions, lis
 export type { ApiPhysioArea, ApiPhysioAreaFilter, ApiPhysioEquipment, ApiPhysioExercise, ApiPhysioExerciseCounts, ApiPhysioExerciseInput, ApiPhysioExerciseList, ApiPhysioExerciseOptions, ApiPhysioExerciseQuery, ApiPhysioExerciseSaved, ApiPhysioGroupKind, ApiPhysioLevel } from "./physio-exercises.ts"
 export { addPhysioFoodTemplate, exportPhysioFoodTemplates, listPhysioFoodTemplates, setPhysioFoodTemplateActive } from "./physio-food.ts"
 export type { ApiPhysioFoodGoal, ApiPhysioFoodTemplate, ApiPhysioFoodTemplateInput, ApiPhysioFoodTemplateList, ApiPhysioFoodTemplateQuery } from "./physio-food.ts"
+export { createPhysioPlan, getPhysioPlanOptions, quotePhysioPlan, searchPhysioDiagnoses, searchPhysioPlanPatients } from "./physio-plans.ts"
+export type { ApiPhysioPlanArea, ApiPhysioPlanCreated, ApiPhysioPlanInput, ApiPhysioPlanOptions, ApiPhysioPlanPatient, ApiPhysioPlanPayer, ApiPhysioPlanQuote, ApiPhysioTherapistTime, ApiPhysioTreatment } from "./physio-plans.ts"

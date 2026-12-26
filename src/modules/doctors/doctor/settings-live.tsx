@@ -282,7 +282,7 @@ function Editor({ id, profile, source }: { id: string; profile: ApiDoctorProfile
   const gone = profile.deactivation
   const account = profile.account ? { mobile: profile.account.mobile ?? "", email: profile.account.email ?? "", roles: profile.account.roles.map((r) => b({ en: r.name_en, ar: r.name_ar })).join(", ") } : null
   return (
-    <DoctorPage member={member} actions={buttons ? <div className="flex gap-2 max-md:hidden">{buttons}</div> : undefined} className={canEdit ? "max-md:pb-28" : undefined}>
+    <DoctorPage role={profile.staff_role} actions={buttons ? <div className="flex gap-2 max-md:hidden">{buttons}</div> : undefined} className={canEdit ? "max-md:pb-28" : undefined}>
       <DoctorProfileForm
         form={form}
         set={set}

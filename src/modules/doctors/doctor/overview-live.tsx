@@ -88,7 +88,7 @@ export function LiveOverview() {
     <>
       {data && <LiveDoctorHeader name={{ en: data.doctor.name_en, ar: data.doctor.name_ar }} doctorKey={id} />}
       <DoctorPage
-        member={!!data && isMember(data)}
+        role={data && isMember(data) ? data.doctor.staff_role : "doctor"}
         actions={
           data ? (
             <>

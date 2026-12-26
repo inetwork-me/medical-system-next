@@ -15,10 +15,11 @@ import { ClinicTile } from "@/modules/clinics/parts"
 import { clinicHref } from "@/modules/clinics/href"
 import { languagesOf } from "../data"
 import { ltr, useDoctorText } from "../text"
+import { LeaveCardLive } from "./leave-card-live"
 
 /**
- * Overview of a nurse or a therapist on the real session (DOC-12): the header and where they work. They are listed only (D268), so the
- * widgets for bookings, hours, credentials and leave stay on the page and say "Not available yet" (D49).
+ * Overview of a nurse or a therapist on the real session (DOC-12): the header and where they work. The widgets
+ * with no source for them stay on the page and say "Not available yet" (D49). A therapist has the Leave card (PHY-03).
  */
 export function MemberOverview({ data }: { data: ApiMemberOverview }) {
   const t = useTranslations("doctors")
@@ -35,7 +36,14 @@ export function MemberOverview({ data }: { data: ApiMemberOverview }) {
           <div className="contents @5xl/ov:flex @5xl/ov:flex-col @5xl/ov:gap-6">
             <WorksIn data={data} className="order-2 @xl/ov:order-3 @5xl/ov:order-none" />
             <Off title={t("creds.title")} className="order-3 @xl/ov:order-4 @5xl/ov:order-none" />
-            <Off title={t("leave.title")} className="order-6 @5xl/ov:order-none" />
+            {data.doctor.staff_role === "therapist" ? (
+              <LeaveCardLive
+                doctor={{ id: data.doctor.id, name_en: data.doctor.name_en, name_ar: data.doctor.name_ar, clinic: data.doctor.clinic }}
+                className="order-6 @5xl/ov:order-none"
+              />
+            ) : (
+              <Off title={t("leave.title")} className="order-6 @5xl/ov:order-none" />
+            )}
           </div>
         </div>
       </div>

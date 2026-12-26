@@ -205,5 +205,7 @@ export { createStockProduct, getStockLookups, listStockProducts } from "./stock-
 export type { ApiStockBranch, ApiStockCategory, ApiStockLookups, ApiStockName, ApiStockProduct, ApiStockProductFilter, ApiStockProductInput, ApiStockProductList, ApiStockProductSaved, ApiStockTotals, ApiStockVatClass } from "./stock-products.ts"
 export { adjustStockProduct, getStockProduct, updateStockPrices, updateStockReorder } from "./stock-product.ts"
 export type { ApiStockAdjustReason, ApiStockPriceKey, ApiStockProductBatch, ApiStockProductBranch, ApiStockProductPage, ApiStockProductSupplier } from "./stock-product.ts"
+export { exportStockExpiry, listStockExpiry, writeOffStockBatch } from "./stock-batches.ts"
+export type { ApiStockExpiryList, ApiStockExpiryRow, ApiStockExpiryState, ApiStockExpiryTiles } from "./stock-batches.ts"
 export { createStockSupplier, listStockSuppliers } from "./stock-suppliers.ts"
 export type { ApiStockPayDays, ApiStockSupplier, ApiStockSupplierInput, ApiStockSupplierList } from "./stock-suppliers.ts"

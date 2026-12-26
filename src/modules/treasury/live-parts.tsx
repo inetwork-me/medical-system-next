@@ -33,6 +33,25 @@ export function halalasOf(text: string): number | null {
   return /^\d+(\.\d{1,2})?$/.test(s) ? Math.round(Number(s) * 100) : null
 }
 
+/** A version 4 UUID; `crypto.randomUUID` is missing when the clinic opens the page without https. */
+function newKey() {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID()
+  const b = crypto.getRandomValues(new Uint8Array(16))
+  b[6] = (b[6] & 0x0f) | 0x40
+  b[8] = (b[8] & 0x3f) | 0x80
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("")
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
+}
+
+/** One key per save: pressing Save again with the same fields sends the same key, so a lost answer never saves twice. */
+export function useSaveKey() {
+  const last = React.useRef<{ fields: string; key: string } | null>(null)
+  return (fields: string) => {
+    if (last.current?.fields !== fields) last.current = { fields, key: newKey() }
+    return last.current.key
+  }
+}
+
 /** Names and money of the API's rows in the page's language. */
 export function useLiveText() {
   const locale = useLocale()

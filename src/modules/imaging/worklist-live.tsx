@@ -25,7 +25,7 @@ import { minutesSince, riyadhTime, riyadhToday, useHolds } from "@/modules/labs/
 import { patientHref } from "@/modules/patients/href"
 import { CheckInLive } from "./check-in-live"
 import { ImagingFrame } from "./frame"
-import { NEW_SCAN_HREF } from "./href"
+import { NEW_SCAN_HREF, examHref } from "./href"
 import { ImgChip, Latin, OrderStatusBadge, PriorityChip, ltrRun } from "./parts"
 import { ScanDoneLive } from "./scan-done-live"
 import { StartScanLive } from "./start-scan-live"
@@ -387,13 +387,16 @@ function ExamChips({ o, n }: { o: ApiImagingWorklistOrder; n: number }) {
 
 /**
  * The row's action. A scan that can go on comes first (Scan done, Start scan or Rescan, Check in), whatever the order's other exams wait
- * for; then the report step, or View. The report pages are not on the API yet, so those buttons are off and say so.
+ * for; then the report step, or View. Write opens the first exam that waits for its report (IMG-05); the pages to sign and to view are not
+ * on the API yet, so those buttons are off and say so.
  */
 function RowAction({ o, on }: { o: ApiImagingWorklistOrder; on: RowOn }) {
   const t = useTranslations("imaging.worklist.action")
   const td = useTranslations("imaging.done")
   const mayScan = useHolds("imaging.scans.run")
   const mayCheckIn = useHolds("imaging.checkin")
+  const mayWrite = useHolds("imaging.reports.write")
+  const maySee = useHolds("imaging.unreleased.view")
   const has = (...s: ApiImagingWorklistOrder["exams"][number]["status"][]) => o.exams.some((e) => s.includes(e.status))
 
   if (mayScan && has("scanning")) {
@@ -418,7 +421,15 @@ function RowAction({ o, on }: { o: ApiImagingWorklistOrder; on: RowOn }) {
       </Button>
     )
   }
-  const label = o.status === "to_sign" && can("imaging", "approve") ? "sign" : o.status === "to_report" && can("imaging", "edit") ? "write" : "view"
+  const toWrite = mayWrite && maySee && o.status === "to_report" ? o.exams.find((e) => e.status === "to_report") : undefined
+  if (toWrite) {
+    return (
+      <Button size="sm" variant="outline" asChild>
+        <Link href={examHref(o.no, "write", { exam: toWrite.exam_no })}>{t("write")}</Link>
+      </Button>
+    )
+  }
+  const label = o.status === "to_sign" && can("imaging", "approve") ? "sign" : "view"
   return (
     <UnavailableTip>
       <Button size="sm" variant={label === "sign" ? "default" : "outline"} disabled>

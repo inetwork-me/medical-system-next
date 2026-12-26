@@ -433,6 +433,18 @@
     }
   },
   "write": {
+    "failed": "Nothing was saved",
+    "failedText": "Your text is still here. Check your connection and try again.",
+    "loadFailed": "The report didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "scannedAt": "Scanned {time} · {where}",
+    "changed": "Someone changed this report. Your text is still here.",
+    "leave": "Leave without saving?",
+    "leaveText": "What you typed since the last save will be lost.",
+    "stay": "Keep writing",
+    "leaveNow": "Leave",
+    "criticalNeedsText": "Write the critical finding",
+    "criticalOffReason": "Why isn't it critical any more?",
     "notWritable": "This exam can't be reported now.",
     "saved": "Draft saved",
     "savedText": "{exam} · {no}",

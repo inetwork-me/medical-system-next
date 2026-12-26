@@ -88,7 +88,7 @@ function LiveZatca() {
   const soonest = expiring[0]
   const target = dated[0]
   const today = riyadhToday()
-  const day = (iso: string) => l(dates.dayMonth(iso) + (iso.slice(0, 4) !== today.slice(0, 4) ? ` ${iso.slice(0, 4)}` : ""))
+  const day = (iso: string) => l(dates.dayMonth(iso) + (dates.year(iso) !== dates.year(today) ? ` ${dates.year(iso)}` : ""))
   const invoiceOk = isTabEnabled("billing", "invoices") && mayReadInvoice(holdsPermission)
 
   const exportLog = async () => {
@@ -264,7 +264,7 @@ function SampleZatca() {
     const br = branches.find((y) => y.key === k)
     return br ? b(br.name) : k
   }
-  const day = (iso: string) => l(dates.dayMonth(iso) + (iso.slice(0, 4) !== SET_TODAY.slice(0, 4) ? ` ${iso.slice(0, 4)}` : ""))
+  const day = (iso: string) => l(dates.dayMonth(iso) + (dates.year(iso) !== dates.year(SET_TODAY) ? ` ${dates.year(iso)}` : ""))
   const longDay = (iso: string) => l(dates.short(iso).replace(/^0/, ""))
   const total = units.reduce((s, u) => s + u.today, 0)
   // Invoice numbers open the invoice when Billing › Invoices is on and the user can see Billing.

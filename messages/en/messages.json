@@ -1074,6 +1074,8 @@
     "uploading": "Attaching…",
     "fileRule": "Only PDF, JPEG and PNG files up to 10 MB",
     "filesMax": "An email can have up to {n} files",
+    "fileGone": "A file is no longer available",
+    "fileGoneText": "Remove it and attach it again.",
     "filesFailed": "Couldn't load {name}'s files · try again",
     "personal": "This email can't go to a personal mailbox",
     "badEmail": "Check the email addresses",

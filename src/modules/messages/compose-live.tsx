@@ -132,6 +132,16 @@ function lightScan(form: Form, outside: string[]): ApiMailFinding[] {
   return found
 }
 
+/** One key per form, sent with every try of Send. `randomUUID` is missing on a page without https. */
+function newKey() {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID()
+  const b = crypto.getRandomValues(new Uint8Array(16))
+  b[6] = (b[6] & 0x0f) | 0x40
+  b[8] = (b[8] & 0x3f) | 0x80
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("")
+  return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join("-")
+}
+
 /** Text that goes into the form or to the server: the plain value, without the direction marks the screen adds. */
 function usePlain() {
   const { locale } = useLive()
@@ -329,6 +339,7 @@ function Compose(props: FormProps) {
   const router = useRouter()
   const directory = React.useMemo(() => directoryOf(c), [c])
   const [form, setForm] = React.useState<Form>(() => initial(props, directory, t))
+  const [sendKey] = React.useState(newKey)
   const [draftId, setDraftId] = React.useState(start.draft?.id ?? null)
   const [template, setTemplate] = React.useState<number | null>(null)
   const [tried, setTried] = React.useState(false)
@@ -443,14 +454,25 @@ function Compose(props: FormProps) {
       setDraftId(data.id)
       void reloadInboxCounts()
       toast.info(t("toasts.draftSaved"), { description: t("toasts.draftSavedText", { box: boxName }) })
-    } catch {
-      toast.error(t("composeLive.saveFailed"), { description: t("inboxLive.saveFailedText"), retry: () => void latest.current?.save() })
+    } catch (e) {
+      if (!fileGone(e)) toast.error(t("composeLive.saveFailed"), { description: t("inboxLive.saveFailedText"), retry: () => void latest.current?.save() })
     }
     setBusy(false)
   }
 
+  /** An upload is deleted after a day when nothing uses it: the person attaches it again. */
+  const fileGone = (e: unknown): boolean => {
+    if (!(e instanceof ApiError) || !e.fieldErrors?.files) return false
+    toast.warning(t("composeLive.fileGone"), { description: t("composeLive.fileGoneText") })
+    return true
+  }
+
   /** An answer of the server that belongs on the form; false when it is a failure to try again. */
   const refusedByServer = (e: unknown): boolean => {
+    if (fileGone(e)) {
+      setCheck(null)
+      return true
+    }
     const errs = e instanceof ApiError ? e.fieldErrors : undefined
     if (!errs) return false
     const badEmail = Object.keys(errs).some((k) => /^(to|cc)\./.test(k))
@@ -468,8 +490,8 @@ function Compose(props: FormProps) {
     if (!outside.length) return deliver("normal")
     setBusy(true)
     try {
-      const { data } = await scanMail(input())
-      if (c.policies.encrypt_outside && (data.needs_check || enforce)) {
+      const { data } = await scanMail({ ...input(), send_key: sendKey })
+      if (!data.already_sent && c.policies.encrypt_outside && (data.needs_check || enforce)) {
         setCheck({ domain: data.outside[0] ?? outside[0], found: data.found.length ? data.found : found })
         setBusy(false)
         return
@@ -485,14 +507,14 @@ function Compose(props: FormProps) {
   const deliver = async (mode: ApiSendMode, reason?: string) => {
     setBusy(true)
     try {
-      const { data } = await sendMail({ ...input(), mode, reason: reason || undefined, template_id: template ?? undefined })
+      const { data } = await sendMail({ ...input(), send_key: sendKey, mode, reason: reason || undefined, template_id: template ?? undefined })
       void reloadInboxCounts()
       const saved = t("toasts.sentBoxText", { box: boxName })
       // Nothing left the system yet, so every one of these says what is not connected.
       const say = (text: string) => ({ description: `${text} · ${thirdParty}` })
-      if (mode === "encrypted") toast.success(t("toasts.sentEnc"), say(patientName ? t("toasts.sentEncText", { box: boxName, name: patientName }) : saved))
-      else if (mode === "redacted") toast.success(t("toasts.sentRedacted"), say(t("toasts.sentRedactedText", { ref: data.ref ?? "", box: boxName })))
-      else if (mode === "as_is") toast.warning(t("toasts.sentAsIs"), say(t("toasts.sentAsIsText")))
+      if (data.mode === "encrypted") toast.success(t("toasts.sentEnc"), say(patientName ? t("toasts.sentEncText", { box: boxName, name: patientName }) : saved))
+      else if (data.mode === "redacted") toast.success(t("toasts.sentRedacted"), say(t("toasts.sentRedactedText", { ref: data.ref ?? "", box: boxName })))
+      else if (data.mode === "as_is") toast.warning(t("toasts.sentAsIs"), say(t("toasts.sentAsIsText")))
       else toast.success(t("toasts.sent"), say(saved))
       // The person may have left the page while it was going.
       if (latest.current) router.push(inboxHref({ box: "sent", open: data.visible ? String(data.id) : undefined }))

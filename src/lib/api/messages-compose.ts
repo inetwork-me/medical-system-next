@@ -84,11 +84,13 @@ export type MailFormInput = {
   forward_of: number | null
 }
 export type ApiMailFinding = "name" | "mrn" | "nationalId" | "diagnosis" | "file"
-export type ApiMailScan = { outside: string[]; found: ApiMailFinding[]; needs_check: boolean }
+/** `already_sent`: this key was used, so the first answer was lost; send again to get that email. */
+export type ApiMailScan = { outside: string[]; found: ApiMailFinding[]; needs_check: boolean; already_sent: boolean }
 export type ApiSendMode = "normal" | "encrypted" | "redacted" | "as_is"
-export type SendMailInput = MailFormInput & { mode: ApiSendMode; reason?: string; template_id?: number }
-/** `visible` false: the sender may not open the email they sent. `ref`: the number that went in place of the patient's details. */
-export type ApiSentMail = { id: number; mode: ApiSendMode; visible: boolean; ref: string | null }
+/** `send_key`: one UUID per form; the server stores one email for it, however many times Send is tried. */
+export type SendMailInput = MailFormInput & { send_key: string; mode: ApiSendMode; reason?: string; template_id?: number }
+/** `visible` false: the sender may not open the email they sent. `ref`: the number that went in place of the patient's details. `repeated`: the first try had arrived. */
+export type ApiSentMail = { id: number; mode: ApiSendMode; visible: boolean; ref: string | null; repeated: boolean }
 
 const base = "/api/messages"
 
@@ -101,7 +103,7 @@ export const getComposeStart = (start: { draft?: string; forward?: string }, sig
 
 export const saveMailDraft = (form: MailFormInput) => api.post<{ data: { id: number } }>(`${base}/drafts`, form)
 
-export const scanMail = (form: MailFormInput) => api.post<{ data: ApiMailScan }>(`${base}/send/scan`, form)
+export const scanMail = (form: MailFormInput & { send_key: string }) => api.post<{ data: ApiMailScan }>(`${base}/send/scan`, form)
 
 export const sendMail = (form: SendMailInput) => api.post<{ data: ApiSentMail }>(`${base}/send`, form)
 

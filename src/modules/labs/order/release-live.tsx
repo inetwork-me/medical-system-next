@@ -147,7 +147,7 @@ export function ReleaseLive({ order: o, mayCall, onClose, onLogCall, onSaved }: 
         </dl>
       )}
 
-      <SendToPatient state={patient} flow="lb-rl-send" off />
+      <SendToPatient state={patient} flow="lb-rl-send" switchedOff />
       <Field label={t("comment")}>{(p) => <Textarea {...p} data-flow="lb-rl-comment" rows={3} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} />}</Field>
     </ResponsiveDialog>
   )

@@ -9,7 +9,8 @@ import { useAuthMode } from "@/components/shell/session"
 import { holdsPermission } from "@/lib/permissions"
 import { useChatRooms } from "./chat-live-store"
 import { useInboxCounts } from "./inbox-live-store"
-import { msgTabs, type MsgTab } from "./roles"
+import { usePatientMsgCounts } from "./patient-live-store"
+import { MSG_TABS, msgTabs, type MsgTab } from "./roles"
 import { useMsgCounts, useMsgRole } from "./store"
 
 /** Tab counts (design): Inbox · unread across your mailboxes, Chat · unread posts, Patient messages · replies. */
@@ -18,9 +19,10 @@ export function useTabCounts() {
   // On the API the Chat badge is the server count of unread posts (the room list polls while the frame is open).
   const live = useAuthMode() === "api"
   const liveUnread = useChatRooms(live && holdsPermission("messages.chat.read")).unread
-  // So is the Inbox badge (read once a minute). Patient messages are not on the API yet, so their tab shows no number.
+  // So are the Inbox badge (read once a minute) and the Patient messages badge, the replies (read twice a minute).
   const mail = useInboxCounts(live && holdsPermission("messages.mail.read")).counts
-  if (live) return { inbox: mail?.unread || undefined, chat: liveUnread || undefined, patients: undefined }
+  const patients = usePatientMsgCounts(live && holdsPermission("messages.patient.read")).counts
+  if (live) return { inbox: mail?.unread || undefined, chat: liveUnread || undefined, patients: patients?.replies || undefined }
   return { inbox: c.inbox.unread || undefined, chat: c.chat || undefined, patients: c.patients.replies || undefined }
 }
 
@@ -42,19 +44,22 @@ export function MessagesFrame({ tab, actions, children }: { tab: MsgTab; actions
 
 /**
  * The tabs this user may open. On the API the Mail accounts tab follows the named permission `messages.account.manage` (the admin job)
- * and the Inbox tab follows `messages.mail.read`, the Templates tab `messages.template.read`;
+ * and the Inbox tab follows `messages.mail.read`, the Templates tab `messages.template.read`, the Patient messages tab `messages.patient.read`;
  * the demo role of the sample data decides it otherwise.
  */
 function useAllowedTabs() {
   const tabs = msgTabs(useMsgRole())
   const live = useAuthMode() === "api"
   if (!live) return tabs
-  return tabs.filter((x) => (x === "accounts" ? holdsPermission("messages.account.manage") : x === "inbox" ? holdsPermission("messages.mail.read") : x === "templates" ? holdsPermission("messages.template.read") : true))
+  // Patient messages follow the permission alone: the job names of the sample data are not the roles of a hospital.
+  return MSG_TABS.filter((x) => (x === "patients" ? holdsPermission("messages.patient.read") : !tabs.includes(x) ? false : x === "accounts" ? holdsPermission("messages.account.manage") : x === "inbox" ? holdsPermission("messages.mail.read") : x === "templates" ? holdsPermission("messages.template.read") : true))
 }
 
 /** Inner page frame (Message, New message, Conversation …): no tabs; the role check still applies. */
 export function MessagesInner({ tab, actions, children }: { tab: MsgTab; actions?: React.ReactNode; children?: React.ReactNode }) {
-  const ok = msgTabs(useMsgRole()).includes(tab)
+  const byRole = msgTabs(useMsgRole()).includes(tab)
+  const live = useAuthMode() === "api"
+  const ok = live && tab === "patients" ? holdsPermission("messages.patient.read") : byRole
   return (
     <PageContainer>
       {ok && actions && <PageHeader actions={actions} />}

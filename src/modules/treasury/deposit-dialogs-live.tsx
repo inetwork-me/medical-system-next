@@ -7,13 +7,11 @@ import {
   ApiError,
   confirmTreasuryDeposit,
   createTreasuryDeposit,
-  downloadTreasuryDepositSlip,
   recordTreasuryDeposit,
   type ApiTreasuryBankAccount,
   type ApiTreasuryDeposit,
   type ApiTreasuryLookups,
 } from "@/lib/api"
-import { saveBlob } from "@/lib/export/files"
 import { useDates } from "@/i18n/dates"
 import { Field } from "@/components/ds/field"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
@@ -185,33 +183,6 @@ export function RecordDepositLive({ lookups, due, onOpenChange, onSaved }: { loo
 
 /* ================================================================== One deposit */
 
-const EXTENSION: Record<string, string> = { "application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png": ".png" }
-
-/** The slip number; pressing it downloads the photo or PDF of the slip. */
-function SlipLink({ deposit }: { deposit: ApiTreasuryDeposit }) {
-  const t = useTranslations("treasuryCash.file")
-  const [busy, setBusy] = React.useState(false)
-  const open = () => {
-    if (busy) return
-    setBusy(true)
-    downloadTreasuryDepositSlip(deposit.id).then(
-      (file) => {
-        setBusy(false)
-        saveBlob(file, `${deposit.no}${EXTENSION[file.type.split(";")[0]] ?? ""}`)
-      },
-      () => {
-        setBusy(false)
-        toast.error(t("openFailed"), { retry: open })
-      }
-    )
-  }
-  return (
-    <button type="button" onClick={open} aria-busy={busy} className="cursor-pointer rounded-sm underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-      <bdi>{deposit.slip_no}</bdi>
-    </button>
-  )
-}
-
 /** A deposit to read; one in transit is confirmed here with the bank's reference, by a person who may and did not record it. */
 export function DepositLive({ row: d, onOpenChange, onConfirmed }: { row: ApiTreasuryDeposit; onOpenChange: (open: boolean) => void; onConfirmed: () => void }) {
   const t = useTranslations("treasuryCash.dialog.deposit")
@@ -267,7 +238,7 @@ export function DepositLive({ row: d, onOpenChange, onConfirmed }: { row: ApiTre
       ),
     ],
     [t("from"), d.treasury.kind === "main" ? tm("mainShort") : named(d.treasury)],
-    [t("slipNo"), d.slip_no ? d.has_slip ? <SlipLink key="s" deposit={d} /> : <bdi key="s">{d.slip_no}</bdi> : tl("slip.notYet")],
+    [t("slipNo"), d.slip_no ? <bdi key="s">{d.slip_no}</bdi> : tl("slip.notYet")],
     [td("status"), tl(`status.${STATUS[d.status]}`), d.status === "confirmed" ? "success" : "warning"],
   ]
   if (d.bank_ref) rows.push([t("bankRef"), <bdi key="r">{d.bank_ref}</bdi>])

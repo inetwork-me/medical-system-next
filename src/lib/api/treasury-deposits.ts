@@ -61,5 +61,4 @@ export const listTreasuryDeposits = (view: ApiTreasuryDepositQuery, page: number
 export const createTreasuryDeposit = (input: ApiTreasuryDepositInput, slip: File | null) => api.post<{ data: ApiTreasuryDeposit }>("/api/treasury/deposits", form(input, slip))
 export const recordTreasuryDeposit = (id: number, input: ApiTreasuryDepositSlip, slip: File | null) => api.post<{ data: ApiTreasuryDeposit }>(`/api/treasury/deposits/${id}/record`, form(input, slip))
 export const confirmTreasuryDeposit = (id: number, bankRef: string) => api.post<{ data: ApiTreasuryDeposit }>(`/api/treasury/deposits/${id}/confirm`, { bank_ref: bankRef })
-export const downloadTreasuryDepositSlip = (id: number) => api.blob(`/api/treasury/deposits/${id}/slip`)
 export const exportTreasuryDeposits = (view: ApiTreasuryDepositQuery, locale: "en" | "ar") => api.blob("/api/treasury/deposits/export", { query: { ...query(view), locale } })

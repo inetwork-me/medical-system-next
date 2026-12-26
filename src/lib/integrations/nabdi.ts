@@ -5,7 +5,7 @@
  * succeeds, so the "Book through Nabdi" switches on clinics and doctors work and save normally (no "coming soon" UI).
  * Swap the body of `adapter` for the real client (slots sync, incoming bookings, cancellations) and keep the interface.
  */
-import { branchConfig } from "@/config/branches"
+import { ACTIVE_BRANCH, BRANCHES, branchConfig } from "@/config/branches"
 import { readSignedIn } from "@/lib/permissions"
 
 /** Who is published on Nabdi: a whole clinic or one doctor. */
@@ -69,6 +69,13 @@ export const isNabdiEnabled = () => branchConfig().integrations?.nabdi !== false
  * with "Third-party service, not connected yet" (D107). Chips, badges and report channels use `isNabdiEnabled` (off there).
  */
 export const showNabdiSwitch = () => isNabdiEnabled() || readSignedIn()?.held !== undefined
+
+/**
+ * Where the specialty list of a clinic is named after Nabdi ("Nabdi specialty", "Not on Nabdi") instead of "Specialty" and "Other"
+ * (CLN-12). The real session keeps Nabdi off because it is not connected yet, and that alone does not rename the list: there only
+ * a build whose branch has Nabdi off uses the plain words.
+ */
+export const showNabdiCatalogue = () => (readSignedIn()?.held !== undefined ? BRANCHES[ACTIVE_BRANCH]?.integrations?.nabdi !== false : isNabdiEnabled())
 
 /** A switch was turned on or off: publish (clinics with their Nabdi specialty listing) or unpublish on Nabdi. */
 export function syncNabdi(target: NabdiTarget, on: boolean, listing?: NabdiClinicListing) {

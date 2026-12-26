@@ -14,7 +14,8 @@ export type ApiClinicRow = {
   floor: number | null
   wing: string | null
   branch: { name_en: string; name_ar: string }
-  specialty: { name_en: string; name_ar: string } | null
+  /** `code` is null when the specialty is not in the Nabdi catalogue (CLN-12). */
+  specialty: { code: string | null; name_en: string; name_ar: string } | null
   status: ApiClinicStatus
   paused_from: string | null
   paused_until: string | null
@@ -55,9 +56,13 @@ export const exportClinics = (q: ClinicQuery, locale: "en" | "ar") => api.blob("
 
 /* ---- New clinic (CLN-02): GET /api/lookups/clinic-form and POST /api/clinics ---- */
 
+/** An entry of the Nabdi specialty catalogue (CLN-12). */
+export type ApiClinicSpecialty = { id: number; code: string; category: "medicine" | "dentistry" | "dermatology" | "therapy"; sort: number; name_en: string; name_ar: string }
+
 /** The lists of the form in one answer. `branches` holds only the session branch; `doctors` are its active doctors. */
 export type ApiClinicFormLists = {
-  specialties: { id: number; name_en: string; name_ar: string }[]
+  /** The 32 entries of the catalogue, in its order. */
+  specialties: ApiClinicSpecialty[]
   /** The branches the user may create a clinic in, the session branch first. */
   branches: { id: number; name_en: string; name_ar: string }[]
   /** The branch the doctors are of: the one asked for, by default the session branch. */
@@ -69,7 +74,8 @@ export type ApiClinicFormLists = {
 export type NewClinicInput = {
   name_en: string
   name_ar: string
-  specialty_id: number
+  /** A code of the catalogue, or "none" for Not on Nabdi. */
+  specialty_code: string
   head_doctor_id: number | null
   ages_from: number | null
   ages_to: number | null
@@ -105,7 +111,8 @@ export type ApiClinicPage = {
   wing: string | null
   ext: string | null
   branch: { name_en: string; name_ar: string }
-  specialty: { name_en: string; name_ar: string } | null
+  /** `code` is null when the specialty is not in the Nabdi catalogue (CLN-12). */
+  specialty: { code: string | null; name_en: string; name_ar: string } | null
   status: ApiClinicStatus
   paused_from: string | null
   paused_until: string | null

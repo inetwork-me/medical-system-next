@@ -29,9 +29,10 @@ describe("new clinic calls", () => {
 
   it("sends the branch picked on the form", async () => {
     const seen = stub(201, { data: { id: 9 } })
-    await createClinic({ branch_id: 3, name_en: "A", name_ar: "ب", specialty_id: 1, head_doctor_id: 5, ages_from: null, ages_to: null, floor: null, wing: null, ext: null, whatsapp: null, online_booking: true, walk_ins: true, eyes_tool: false, dental_tool: false })
+    await createClinic({ branch_id: 3, name_en: "A", name_ar: "ب", specialty_code: "MED-PEDS", head_doctor_id: 5, ages_from: null, ages_to: null, floor: null, wing: null, ext: null, whatsapp: null, online_booking: true, walk_ins: true, eyes_tool: false, dental_tool: false })
     assert.equal(seen[0].init.method, "POST")
     assert.match(seen[0].url, /\/api\/clinics$/)
     assert.equal(JSON.parse(String(seen[0].init.body)).branch_id, 3)
+    assert.equal(JSON.parse(String(seen[0].init.body)).specialty_code, "MED-PEDS")
   })
 })

@@ -97,6 +97,15 @@ export const nabdiCategory = (slug: string) => NABDI_CATEGORIES.find((c) => c.sl
 /** In the picker the 6 categories from Physiotherapy down share one header: Therapy «العلاج والتأهيل». */
 export const THERAPY_GROUP = ["physical-therapy", "occupational-therapy", "speech-and-communication-therapy", "home-healthcare", "psychiatry-mental-health", "cupping-therapy-alternative-medicine"]
 
+/** A catalogue entry as the API gives it (CLN-12). */
+type ApiEntry = { code: string; category: "medicine" | "dentistry" | "dermatology" | "therapy"; sort: number; name_en: string; name_ar: string }
+/** The API names the four groups of the picker. */
+const GROUP_SLUG: Record<ApiEntry["category"], string> = { medicine: "medicine", dentistry: "dentistry", dermatology: "dermatology-and-beauty", therapy: "therapy" }
+
+/** The catalogue of the API as the picker, its groups and its search use it. */
+export const nabdiFromApi = (rows: ApiEntry[]): NabdiSpecialty[] =>
+  rows.map((r) => ({ code: r.code, categorySlug: GROUP_SLUG[r.category], nameEn: r.name_en, nameAr: r.name_ar, sort: r.sort }))
+
 export type NabdiGroup = { key: string; nameEn: string; nameAr: string; items: NabdiSpecialty[] }
 
 /** Picker groups, in order: Medicine · Dentistry · Dermatology & beauty · Therapy. */
@@ -108,7 +117,7 @@ export function nabdiGroups(list: NabdiSpecialty[] = NABDI_SPECIALTIES): NabdiGr
     nameAr: c.nameAr,
     items: sorted.filter((s) => s.categorySlug === c.slug),
   }))
-  groups.push({ key: "therapy", nameEn: "Therapy", nameAr: "العلاج والتأهيل", items: sorted.filter((s) => THERAPY_GROUP.includes(s.categorySlug)) })
+  groups.push({ key: "therapy", nameEn: "Therapy", nameAr: "العلاج والتأهيل", items: sorted.filter((s) => s.categorySlug === "therapy" || THERAPY_GROUP.includes(s.categorySlug)) })
   return groups.filter((g) => g.items.length > 0)
 }
 

@@ -29,7 +29,7 @@ export type { ApiDatePart, ApiDocKey, ApiNumberFormat, ApiNumberingDoc, ApiPrefe
 export { archiveClinic, getClinicPausePreview, getClinicPlanRun, pauseClinic, resumeClinic, saveClinicSettings, unarchiveClinic } from "./clinics.ts"
 export type { ApiClinicPausePreview, ApiClinicWriteResult, ClinicPauseInput, ClinicPauseReason, ClinicPlan, ClinicSettingsInput } from "./clinics.ts"
 export { addClinicRoom, createClinic, exportClinics, getClinic, getClinicFormLists, getClinicRooms, getClinicOverview, getClinicsSummary, getRoomsBoard, listClinics } from "./clinics.ts"
-export type { ApiBoardRoom, ApiRoom, ApiRoomList, ApiRoomType, NewRoomInput, ApiClinicChecklist, ApiClinicCounts, ApiClinicFormLists, ApiClinicOverview, ApiClinicPage, ApiDutyDoctor, ApiClinicRow, NewClinicInput, ApiClinicStatus, ClinicList, ClinicQuery, ClinicsSummary } from "./clinics.ts"
+export type { ApiBoardRoom, ApiRoom, ApiRoomList, ApiRoomType, NewRoomInput, ApiClinicChecklist, ApiClinicCounts, ApiClinicFormLists, ApiClinicOverview, ApiClinicPage, ApiDutyDoctor, ApiClinicRow, ApiClinicSpecialty, NewClinicInput, ApiClinicStatus, ClinicList, ClinicQuery, ClinicsSummary } from "./clinics.ts"
 export { addClinicService, exportPriceList, listClinicServices, listPriceList, saveClinicServicePrices, setClinicServiceActive } from "./clinics.ts"
 export type { ApiClinicService, ApiPriceList, ApiPriceListRow, PriceListQuery, ApiPayer, ApiPrices, ClinicServiceList, NewClinicServiceInput } from "./clinics.ts"
 export { exportClinicReport, getClinicReport } from "./clinics.ts"

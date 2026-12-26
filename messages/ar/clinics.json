@@ -470,6 +470,7 @@
     "nabdiSpecialtyPh": "اختر من قائمة نبضي",
     "nabdiSearch": "دوّر في تخصصات نبضي",
     "specialtySearch": "دوّر في التخصصات",
+    "specialtiesLoading": "جارٍ تحميل التخصصات",
     "nabdiEmpty": "ما فيه تخصص بهالاسم.",
     "nabdiGroup": "{name} · {n}",
     "notOnNabdi": "مو موجود في نبضي",

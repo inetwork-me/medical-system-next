@@ -8,7 +8,7 @@ import { ICON_NAMES, type IconName } from "@/components/ds/icon"
 import { useAuthMode, useSessionUser } from "@/components/shell/session"
 import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
 import { saveBlob, stamp } from "@/lib/export/files"
-import type { StaffLabel } from "@/lib/data/nabdi-specialties"
+import { staffLabelOf, type StaffLabel } from "@/lib/data/nabdi-specialties"
 import type { Bi } from "@/lib/mock/bi"
 import { CHECKLIST, checklistOf, clinicKpis, isSettingUp, staffLabel, type Clinic, type ClinicKind, type ClinicStatus, type TileTone, type VisitType } from "../data"
 import { useClinics } from "../store"
@@ -83,7 +83,7 @@ const toCard = (r: ApiClinicRow): CardClinic => ({
   linked: true,
   kind: "clinic",
   visitTypes: ["inPerson"],
-  staff: "doctors",
+  staff: staffLabelOf(r.specialty?.code),
 })
 
 const fromMock = (c: Clinic): CardClinic => ({

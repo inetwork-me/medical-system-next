@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { ApiError, listPatientThreads, openPatientThread, type ApiPatientMsg, type ApiPatientMsgCounts, type ApiPatientMsgFilter, type ApiPatientThread, type ApiPatientThreadRow } from "@/lib/api"
+import { ApiError, listPatientThreads, logPatientFileOpened, olderPatientMessages, openPatientThread, retryPatientMessage, type ApiPatientMsg, type ApiPatientMsgCounts, type ApiPatientMsgFilter, type ApiPatientMsgSaved, type ApiPatientThread, type ApiPatientThreadRow } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { useMediaQuery } from "@/hooks/use-media-query"
@@ -12,22 +12,24 @@ import { holdsPermission } from "@/lib/permissions"
 import { Icon } from "@/components/ds/icon"
 import { Segmented } from "@/components/ds/segmented"
 import { EmptyState, SkeletonRow } from "@/components/ds/states"
+import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { patientHref } from "@/modules/patients/href"
 import { initialsOf, useLive } from "./chat-live"
 import { patientThreadHref, templatesHref } from "./href"
-import { LoadFailed, Off } from "./inbox-live-parts"
+import { LoadFailed } from "./inbox-live-parts"
 import { ChannelIcon, DeliveryBadge, PersonAvatar } from "./parts"
+import { PatientComposer, useQueuedToast } from "./patient-live-composer"
 import { LiveMessagePatientDialog } from "./patient-live-dialog"
-import { firstName, mergeFirstPage, riyadhIso, signOfThread } from "./patient-live-rules"
-import { keepPatientMsgSender, usePatientMsgCounts } from "./patient-live-store"
-import { CHIPS, CHIP_LABEL, usePatientDate } from "./patient-msgs"
+import { firstName, mergeConversation, mergeFirstPage, riyadhIso, signOfThread } from "./patient-live-rules"
+import { keepPatientMsgSender, patientMsgsChanged, usePatientMsgCounts } from "./patient-live-store"
+import { appointmentHref, usePatientDate } from "./patient-msgs"
 
 /*
  * Messages > Patient messages on the API (MSG-11): the list and the open conversation of patient-msgs.tsx, read through
- * /api/messages/patient-threads. The server decides which conversations a person may see. Nothing is sent from here: the message box, the
- * template chips and "Try again" wait for the SMS and WhatsApp service and are switched off with that label.
+ * /api/messages/patient-threads. The server decides which conversations a person may see. A message written here (MSG-12) is stored and
+ * waits: the SMS and WhatsApp service is not connected, and every waiting message carries that label.
  */
 
 const PAGE = 30
@@ -143,6 +145,11 @@ function useThreads() {
     retry: () => setAttempt((n) => n + 1),
     shown: open ?? newest,
     setOpen,
+    /** The row of a conversation someone just wrote in: shown at once, the list follows. It stays open even when its filter no longer has it. */
+    keepRow: (row: ApiPatientThreadRow) => {
+      setOpen(row.id)
+      setList((l) => ({ ...l, rows: l.rows.map((x) => (x.id === row.id ? row : x)) }))
+    },
   }
 }
 
@@ -201,7 +208,7 @@ function Wide({ s, onNew }: { s: S; onNew?: () => void }) {
       </div>
       <div className="min-w-0 flex-1 p-6">
         {s.shown !== null ? (
-          <LiveConversation key={s.shown} id={s.shown} row={s.rows.find((x) => x.id === s.shown)} fill />
+          <LiveConversation key={s.shown} id={s.shown} row={s.rows.find((x) => x.id === s.shown)} onRow={s.keepRow} fill />
         ) : s.skeleton ? (
           <PaneSkeleton />
         ) : (
@@ -334,6 +341,9 @@ export function useConversation(id: number, stale?: string) {
   const [error, setError] = React.useState<"failed" | "missing" | null>(null)
   const [attempt, setAttempt] = React.useState(0)
   const [refreshes, setRefreshes] = React.useState(0)
+  const [older, setOlder] = React.useState<"idle" | "busy" | "failed">("idle")
+  // A read that started before a change of this screen must not put the old copy back.
+  const changes = React.useRef(0)
 
   React.useEffect(() => {
     const stop = new AbortController()
@@ -352,17 +362,49 @@ export function useConversation(id: number, stale?: string) {
   React.useEffect(() => {
     if (again === null) return
     const stop = new AbortController()
+    const started = changes.current
     openPatientThread(id, stop.signal)
       .then((r) => {
-        if (!stop.signal.aborted) setData(r.data)
+        if (!stop.signal.aborted && started === changes.current) setData((shown) => mergeConversation(shown, r.data))
       })
       .catch(() => undefined)
     return () => stop.abort()
   }, [id, again])
 
+  const change = (fn: (th: ApiPatientThread) => ApiPatientThread) => {
+    changes.current += 1
+    setData((th) => th && fn(th))
+  }
+
+  const loadOlder = () => {
+    const first = data?.messages[0]?.id
+    if (!first || !data.has_older || older === "busy") return
+    setOlder("busy")
+    olderPatientMessages(id, first).then(
+      (r) => {
+        setData((th) => (th && th.messages[0]?.id === first ? { ...th, messages: [...r.data.messages, ...th.messages], has_older: r.data.has_older } : th))
+        setOlder("idle")
+      },
+      () => setOlder("failed")
+    )
+  }
+
   return {
     data,
     error,
+    change,
+    /** A message was stored or tried again: it joins the thread, or takes its place, with the row of the list as it is now. */
+    keep: ({ message, thread }: ApiPatientMsgSaved) =>
+      change((th) => ({
+        ...th,
+        ...thread,
+        patient: { ...thread.patient, mobile: th.patient.mobile },
+        // The opening is offered to a reply; this answers it.
+        opening: message.id === th.messages.at(-1)?.id ? th.opening : null,
+        messages: th.messages.some((m) => m.id === message.id) ? th.messages.map((m) => (m.id === message.id ? message : m)) : [...th.messages, message],
+      })),
+    older,
+    loadOlder,
     refresh: () => setRefreshes((n) => n + 1),
     retry: () => {
       setError(null)
@@ -383,33 +425,89 @@ export function PaneSkeleton() {
 }
 
 /** The right pane of the list: reads the conversation, which is written to the access log. */
-function LiveConversation({ id, row, fill }: { id: number; row?: ApiPatientThreadRow; fill?: boolean }) {
+function LiveConversation({ id, row, onRow, fill }: { id: number; row?: ApiPatientThreadRow; onRow: (row: ApiPatientThreadRow) => void; fill?: boolean }) {
   const t = useTranslations("messages")
-  const { data, error, retry } = useConversation(id, row && signOfThread(row))
-  if (data) return <LivePatientPane th={data} fill={fill} />
+  const conv = useConversation(id, row && signOfThread(row))
+  const { data, error, retry } = conv
+  if (data) return <LivePatientPane th={data} conv={conv} onRow={onRow} fill={fill} />
   if (error === "missing") return <EmptyState icon="sms" title={t("pm.notFound")} description={t("pm.notFoundText")} />
   if (error) return <LoadFailed title={t("pmLive.openFailed")} onRetry={retry} />
   return <PaneSkeleton />
 }
 
+type Conv = ReturnType<typeof useConversation>
+
+/** The day of the appointment in the calendar, for someone who may see appointments. */
+export const liveAppointmentHref = (at: string) => (holdsPermission("appointments.view") || holdsPermission("appointments.view.own") ? appointmentHref(riyadhIso(at)) : undefined)
+
+/** For a Patient file link of a conversation: opening it, also in a new tab, is written to the access log. It never holds the link back. */
+export const logFileOpened = (threadId: number) => {
+  const log = () => void logPatientFileOpened(threadId).catch(() => undefined)
+  return { onClick: log, onAuxClick: (e: React.MouseEvent) => e.button === 1 && log() }
+}
+
 export const livePatientFileHref = (id: number) => (isModuleEnabled("patients") && (holdsPermission("patients.view") || holdsPermission("patients.view.own")) ? patientHref(String(id)) : undefined)
 
-/** Head, day pills, bubbles with who and what became of them, then the switched-off chips and message box. */
-export function LivePatientPane({ th, fill, head = true }: { th: ApiPatientThread; fill?: boolean; head?: boolean }) {
-  const { t, b, l, locale, personName, day } = useLive()
-  const tc = useTranslations("common")
+/** Head, day pills, bubbles with who and what became of them, the opening hint, then the quick templates and the message box. */
+export function LivePatientPane({ th, conv, onRow, fill, headClass }: { th: ApiPatientThread; conv: Conv; onRow?: (row: ApiPatientThreadRow) => void; fill?: boolean; headClass?: string }) {
+  const { t, l, locale, personName, day } = useLive()
   const pdate = usePatientDate()
+  const queued = useQueuedToast()
+  const [trying, setTrying] = React.useState(false)
   const scroller = React.useRef<HTMLDivElement>(null)
+  const before = React.useRef<number | null>(null)
   const last = th.messages.at(-1)?.id
-  React.useEffect(() => {
+  const first = th.messages[0]?.id
+  React.useLayoutEffect(() => {
     const el = scroller.current
     if (fill && el) el.scrollTop = el.scrollHeight
   }, [fill, last])
+  // Keep my place when older messages land on top.
+  React.useLayoutEffect(() => {
+    const el = scroller.current
+    if (fill && el && before.current !== null) el.scrollTop += el.scrollHeight - before.current
+    before.current = null
+  }, [fill, first])
+
+  const loadOlder = () => {
+    before.current = scroller.current?.scrollHeight ?? null
+    conv.loadOlder()
+  }
+  const onScroll = () => {
+    const el = scroller.current
+    if (el && el.scrollTop < 60 && th.has_older && conv.older === "idle") loadOlder()
+  }
+
+  const saved = (s: ApiPatientMsgSaved) => {
+    conv.keep(s)
+    onRow?.(s.thread)
+    patientMsgsChanged()
+  }
+  const tryAgain = (id: number) => {
+    setTrying(true)
+    retryPatientMessage(id)
+      .then(({ data }) => {
+        saved(data)
+        if (data.message.state === "queued") queued(data.message.channel)
+      })
+      .catch((e: unknown) => {
+        if (ended(e)) return
+        const g = th.patient.sex === "f" ? "f" : "m"
+        const reason = e instanceof ApiError ? e.reason : undefined
+        const name = l(firstName(th.patient, locale === "ar" ? "ar" : "en"))
+        const why =
+          reason === "no_consent" ? t("pm.errNoConsent", { name, g }) : reason === "clinical" ? t("pm.errClinical") : reason === "no_mobile" ? t("pmLive.noMobile") : reason === "tries_used" ? t("pmLive.triesUsed") : null
+        if (why) {
+          toast.warning(why)
+          conv.refresh()
+        } else toast.error(t("pmLive.retryFailed"), { retry: () => tryAgain(id) })
+      })
+      .finally(() => setTrying(false))
+  }
 
   const name = personName(th.patient)
-  const first = l(firstName(th.patient, locale === "ar" ? "ar" : "en"))
   const fileHref = livePatientFileHref(th.patient.id)
-  const off = tc("availability.thirdParty")
+  const mayWrite = mayMessagePatients()
   const days = th.messages.map((m) => riyadhIso(m.at).slice(0, 10))
   const dayLabel = (m: ApiPatientMsg) => {
     const label = day(m.at)
@@ -418,21 +516,30 @@ export function LivePatientPane({ th, fill, head = true }: { th: ApiPatientThrea
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-3.5", fill && "h-full")}>
-      {head && (
-        <div className="flex items-center gap-2.5 border-b pb-3.5">
-          <PersonAvatar initials={initialsOf(name)} size="default" />
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-sm font-medium text-foreground">{name}</span>
-            <span className="text-xs text-muted-foreground">{t("pm.head", { channel: t(`channel.${th.channel}`), language: t(`pm.lang.${th.language}`), mrn: l(th.patient.mrn) })}</span>
-          </span>
-          {fileHref && (
-            <Button variant="outline" size="sm" asChild>
-              <Link href={fileHref}>{t(th.patient.sex === "f" ? "actions.patientFileF" : "actions.patientFile")}</Link>
+      <div className={cn("flex items-center gap-2.5 border-b pb-3.5", headClass)}>
+        <PersonAvatar initials={initialsOf(name)} size="default" />
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-sm font-medium text-foreground">{name}</span>
+          <span className="text-xs text-muted-foreground">{t("pm.head", { channel: t(`channel.${th.channel}`), language: t(`pm.lang.${th.language}`), mrn: l(th.patient.mrn) })}</span>
+        </span>
+        {fileHref && (
+          <Button variant="outline" size="sm" asChild>
+            <Link href={fileHref} {...logFileOpened(th.id)}>{t(th.patient.sex === "f" ? "actions.patientFileF" : "actions.patientFile")}</Link>
+          </Button>
+        )}
+      </div>
+      <div ref={scroller} onScroll={fill ? onScroll : undefined} data-flow="ms-pt-thread" className={cn("flex flex-col gap-3", fill && "min-h-0 flex-1 overflow-y-auto")}>
+        {conv.older === "busy" && <SkeletonRow cells={[220]} />}
+        {conv.older === "failed" ? (
+          <LoadFailed title={t("pmLive.olderFailed")} onRetry={loadOlder} />
+        ) : (
+          !fill &&
+          th.has_older && (
+            <Button variant="outline" size="sm" className="self-center" onClick={loadOlder} disabled={conv.older === "busy"}>
+              {t("actions.showMore")}
             </Button>
-          )}
-        </div>
-      )}
-      <div ref={scroller} data-flow="ms-pt-thread" className={cn("flex flex-col gap-3", fill && "min-h-0 flex-1 overflow-y-auto")}>
+          )
+        )}
         {th.messages.map((m, i) => (
           <React.Fragment key={m.id}>
             {(i === 0 || days[i - 1] !== days[i]) && (
@@ -440,32 +547,42 @@ export function LivePatientPane({ th, fill, head = true }: { th: ApiPatientThrea
                 <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">{dayLabel(m)}</span>
               </div>
             )}
-            <Bubble m={m} isLast={i === th.messages.length - 1} />
+            <Bubble m={m} onRetry={mayWrite && i === th.messages.length - 1 ? () => tryAgain(m.id) : undefined} busy={trying} />
           </React.Fragment>
         ))}
+        {th.opening && th.appointment && <Opening at={th.opening} appointment={th.appointment} />}
       </div>
-      <div data-flow="ms-pt-chips" className="flex flex-wrap gap-1.5">
-        {CHIPS.map((id) => (
-          <button key={id} type="button" disabled title={off} className="inline-flex h-6 cursor-not-allowed items-center rounded-full border bg-card px-2.5 text-xs font-medium text-foreground opacity-50">
-            {b(CHIP_LABEL[id])}
-          </button>
-        ))}
-      </div>
-      <Off label={off}>
-        <div className="flex items-center gap-2 rounded-[10px] border border-input bg-card py-2 ps-3 pe-2 opacity-60">
-          <input data-flow="ms-pt-text" disabled placeholder={t("pm.ph", { name: first })} aria-label={t("pm.ph", { name: first })} className="min-w-0 flex-1 cursor-not-allowed bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
-          <Button size="sm" data-flow="ms-pt-send" disabled>
-            <Icon name="send-2" size={18} />
-            {t("actions.send")}
-          </Button>
-        </div>
-      </Off>
+      {mayWrite && <PatientComposer th={th} onSaved={saved} onRefused={conv.refresh} />}
       <p className="text-xs text-muted-foreground">{t("pm.rule")}</p>
     </div>
   )
 }
 
-function Bubble({ m, isLast }: { m: ApiPatientMsg; isLast: boolean }) {
+/** The next free time of the appointment's doctor, read from the calendar (D10). Reception moves the visit there. */
+function Opening({ at, appointment }: { at: string; appointment: NonNullable<ApiPatientThread["appointment"]> }) {
+  const { t, l, locale, pick, day } = useLive()
+  const pdate = usePatientDate()
+  const iso = riyadhIso(at)
+  const doctor = pick(appointment.doctor_en, appointment.doctor_ar)
+  const href = liveAppointmentHref(appointment.at)
+  return (
+    <div className="flex items-center gap-2 rounded-[10px] bg-info-soft px-3 py-2 text-info-soft-foreground">
+      <Icon name="calendar" size={16} className="shrink-0" />
+      <span className="min-w-0 flex-1 text-xs">
+        {day(at) === t("chat.today")
+          ? t("pmLive.opening", { time: l(iso.slice(11, 16)), doctor })
+          : t("pmLive.openingOn", { date: pdate(iso, locale === "ar" ? "ar" : "en"), time: l(iso.slice(11, 16)), doctor })}
+      </span>
+      {href && (
+        <Button variant="outline" size="sm" className="bg-card" asChild>
+          <Link href={href}>{t("actions.openAppointment")}</Link>
+        </Button>
+      )}
+    </div>
+  )
+}
+
+function Bubble({ m, onRetry, busy }: { m: ApiPatientMsg; onRetry?: () => void; busy: boolean }) {
   const { t, personName } = useLive()
   const tc = useTranslations("common")
   const time = riyadhIso(m.at).slice(11, 16)
@@ -489,19 +606,22 @@ function Bubble({ m, isLast }: { m: ApiPatientMsg; isLast: boolean }) {
       <span className={cn("text-xs", failed ? "text-destructive" : "text-muted-foreground")}>
         {failed
           ? t("pm.failedNote", { reason: t(`pm.reason.${m.reason === "noWhatsapp" ? "noWhatsapp" : "unreachable"}`) })
-          : m.auto
-            ? t("pm.auto", { time, state })
-            : m.fallback
-              ? t("pm.fallback", { time, who })
-              : t("pm.byWho", { time, who, state })}
+          : m.state === "queued"
+            ? `${m.auto && !m.by ? t("pm.auto", { time, state }) : t("pm.byWho", { time, who, state })} · ${tc("availability.thirdParty")}`
+            : m.auto
+              ? t("pm.auto", { time, state })
+              : m.fallback
+                ? t("pm.fallback", { time, who })
+                : t("pm.byWho", { time, who, state })}
       </span>
-      {failed && isLast && (
-        <Off label={tc("availability.thirdParty")} className="items-end">
-          <Button variant="outline" size="sm" disabled>
+      {failed && onRetry && (
+        <>
+          <Button variant="outline" size="sm" onClick={onRetry} disabled={busy || !m.can_retry}>
             <Icon name="refresh" size={16} />
             {t("actions.tryAgain")}
           </Button>
-        </Off>
+          {!m.can_retry && <span className="text-xs text-muted-foreground">{t("pmLive.triesUsed")}</span>}
+        </>
       )}
     </div>
   )

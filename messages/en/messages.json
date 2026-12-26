@@ -760,6 +760,7 @@
     "byWho": "{time} · {who} · {state}",
     "fallback": "{time} · {who} · by SMS · WhatsApp didn't go through",
     "state": {
+      "queued": "waiting to go out",
       "sent": "sent",
       "delivered": "delivered",
       "read": "read",
@@ -1061,7 +1062,18 @@
     "openFailed": "Couldn't open this conversation",
     "searchFailed": "Couldn't search the patients",
     "noPatient": "No patient matches",
-    "templatesFailed": "Couldn't load the templates"
+    "templatesFailed": "Couldn't load the templates",
+    "noMobile": "There is no mobile number on the file.",
+    "sendFailed": "Couldn't save the message",
+    "sendFailedText": "Your text is still in the box.",
+    "retryFailed": "Couldn't try again",
+    "triesUsed": "Tried three times. Call instead.",
+    "olderFailed": "Couldn't load older messages",
+    "consentFailed": "Couldn't save the change",
+    "queuedWa": "Saved to go by WhatsApp",
+    "queuedSms": "Saved to go by SMS",
+    "opening": "Opening at {time} with {doctor} · reception can move it",
+    "openingOn": "Opening {date} at {time} with {doctor} · reception can move it"
   },
   "inboxLive": {
     "loadFailed": "Couldn't load your mail",

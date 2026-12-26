@@ -475,6 +475,7 @@ export function FindingsForm({
   className?: string
 }) {
   const t = useTranslations("specialties.eyes.ews.findings")
+  const ta = useTranslations("common.availability")
   const tx = useEyeText()
   const { b, locale } = useText()
   const sel = <T extends string>(label: string, value: T, options: { value: T; label: React.ReactNode }[], onChange: (v: T) => void, required?: boolean) => (
@@ -501,7 +502,7 @@ export function FindingsForm({
     </Field>
   )
   return (
-    <PCard title={t("title")} description={t("description")} className={className}>
+    <PCard title={t("title")} description={<>{t("description")}<span className="block text-xs text-muted-foreground">{ta("thirdParty")}</span></>} className={className}>
       {sel(
         t("diagnosis"),
         exam.icd10,

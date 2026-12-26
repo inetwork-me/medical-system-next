@@ -2,7 +2,7 @@ import type { Bi } from "@/lib/mock/bi"
 import type { Access, ModuleGrants, PermModule, SettingsGrant } from "@/lib/permissions"
 
 /**
- * Roles (Roles and access, design v9.0; v12.1 adds Cashier, Treasurer and Finance manager): 12 roles. Member counts are counted from the users (active accounts). Each role's
+ * Roles (Roles and access, design v9.0; v12.1 adds Cashier, Treasurer and Finance manager; Imaging adds Radiologist). Member counts are counted from the users (active accounts). Each role's
  * default access below follows the design (Reception) and how a Saudi outpatient center splits the work:
  * - Admin (IT and operations): everything, all branches. Locked so the center can never lose its last full admin.
  * - Medical director: everything, all branches; signs off (approve) across modules.
@@ -28,6 +28,7 @@ export const ROLES: RoleDef[] = [
   { id: "claims", name: bi("Claims", "المطالبات") },
   { id: "lab", name: bi("Lab", "المختبر") },
   { id: "radiology", name: bi("Radiology", "الأشعة"), about: bi("Technologists scan; radiologists write and sign reports", "الفنيين يصوّرون، وأطباء الأشعة يكتبون التقارير ويوقّعونها") },
+  { id: "radiologist", name: bi("Radiologist", "طبيب أشعة") },
   { id: "physio", name: bi("Physiotherapy", "العلاج الطبيعي"), about: bi("Therapists run sessions and sign notes; dietitians sign food plans", "المعالجين يسوون الجلسات ويوقّعون الملاحظات، وأخصائي التغذية يوقّع الخطط الغذائية") },
   { id: "pharmacy", name: bi("Pharmacist", "صيدلاني/ة"), about: bi("Sells and dispenses, receives batches and watches expiry and profit", "يبيع ويصرف، يستلم التشغيلات ويتابع الصلاحية والأرباح") },
   { id: "homecare", name: bi("Home care dispatcher", "منسق الرعاية المنزلية"), about: bi("Assigns ambulances to home visits and follows them live", "يوزّع سيارات الإسعاف على الزيارات المنزلية ويتابعها مباشرة") },
@@ -98,8 +99,13 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
     modules: { patients: g("v"), appointments: g("v"), lab: g("vceax"), records: g("v"), messages: g("VCE") },
     settings: {},
   },
-  // v14.0: imaging staff. Approve = sign and send reports (radiologists).
+  // v14.0: imaging staff. Approve = sign and send reports (radiologists). Radiology is the technologist job (D360).
   radiology: {
+    modules: { patients: g("v"), appointments: g("v"), imaging: g("vceax"), records: g("v"), messages: g("VCE") },
+    settings: {},
+  },
+  // The Radiologist job: the same desk, plus the exam catalog on the API (imaging.catalog.edit).
+  radiologist: {
     modules: { patients: g("v"), appointments: g("v"), imaging: g("vceax"), records: g("v"), messages: g("VCE") },
     settings: {},
   },

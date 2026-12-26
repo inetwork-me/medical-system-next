@@ -1,4 +1,4 @@
-import type { ApiNiPayerKey, ApiNiService, ApiNiVatRule } from "@/lib/api"
+import type { ApiNiPayerKey, ApiNiReadyLine, ApiNiService, ApiNiVatRule } from "@/lib/api"
 
 /**
  * New invoice (live): the preview the summary shows while the form is filled. The server prices, totals and numbers the invoice again
@@ -10,7 +10,8 @@ import type { ApiNiPayerKey, ApiNiService, ApiNiVatRule } from "@/lib/api"
 export const VAT_STANDARD = 0.15
 export const MAX_QTY = 99
 
-export type CalcLine = { service: ApiNiService; qty: number }
+/** `sources`: the scans behind the line (their exam numbers); `sourcesOf` gives the ones its quantity covers. */
+export type CalcLine = { service: ApiNiService; qty: number; sources?: string[] }
 export type PricedLine = { service: ApiNiService; qty: number; price: number | null; net: number; vat: number; total: number }
 export type Preview = {
   lines: PricedLine[]
@@ -59,3 +60,24 @@ export function addLine(lines: CalcLine[], service: ApiNiService): CalcLine[] {
   const at = lines.findIndex((l) => l.service.code === service.code)
   return at >= 0 ? lines.map((l, i) => (i === at ? { ...l, qty: Math.min(MAX_QTY, l.qty + 1) } : l)) : [...lines, { service, qty: 1 }]
 }
+
+/** The scans the line invoices now: with a lower quantity the rest stay to be invoiced later. */
+export const sourcesOf = (line: CalcLine): string[] => (line.sources ?? []).slice(0, line.qty)
+
+/** The checked-in scans of the patient join the lines: on the line of the same service when there is one, else as a new line. */
+export function addReady(lines: CalcLine[], ready: ApiNiReadyLine[]): CalcLine[] {
+  const out = [...lines]
+  for (const r of ready) {
+    const at = out.findIndex((l) => l.service.code === r.service.code)
+    const have: CalcLine = at >= 0 ? out[at] : { service: r.service, qty: 0, sources: [] }
+    const sources = r.sources.filter((x) => !have.sources?.includes(x)).slice(0, MAX_QTY - have.qty)
+    if (sources.length === 0) continue
+    const line = { ...have, qty: have.qty + sources.length, sources: [...(have.sources ?? []), ...sources] }
+    if (at >= 0) out[at] = line
+    else out.push(line)
+  }
+  return out
+}
+
+/** The lines without the scans of the patient who was chosen before. */
+export const withoutReady = (lines: CalcLine[]): CalcLine[] => lines.map((l) => ({ service: l.service, qty: l.qty - sourcesOf(l).length })).filter((l) => l.qty > 0)

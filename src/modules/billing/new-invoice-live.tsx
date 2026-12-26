@@ -40,7 +40,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Strip } from "./claim-dialogs"
 import { INVOICES_HREF, invoiceHref } from "./href"
 import { Card, Note, Row } from "./new-invoice"
-import { addLine, clampQty, previewOf, type CalcLine } from "./new-invoice-calc"
+import { addLine, addReady, clampQty, previewOf, sourcesOf, withoutReady, type CalcLine } from "./new-invoice-calc"
 import { useMoney } from "./money"
 import { Latin, ltrRun } from "./parts"
 
@@ -58,7 +58,7 @@ type Form = {
 
 const blank = (): Form => ({ patient: null, visitId: null, payer: "cash", companyId: null, lines: [], note: "" })
 
-type ErrorKey = "patient" | "company" | "lines" | "visit" | "priced" | "unknown"
+type ErrorKey = "patient" | "company" | "lines" | "visit" | "priced" | "unknown" | "billed"
 type Errors = Partial<Record<ErrorKey, string>>
 
 /** Issue needs a patient, the payer's details and at least one priced service; Save draft only needs the patient. */
@@ -78,7 +78,7 @@ const toBody = (f: Form): NewInvoiceInput | null =>
         visit_id: f.visitId,
         payer: f.payer,
         ...(f.payer === "company" && f.companyId ? { company_id: f.companyId } : {}),
-        lines: f.lines.map((l) => ({ code: l.service.code, qty: l.qty })),
+        lines: f.lines.map((l) => ({ code: l.service.code, qty: l.qty, ...(l.sources?.length ? { sources: sourcesOf(l) } : {}) })),
         note: f.note.trim() || null,
       }
     : null
@@ -365,7 +365,7 @@ function FormCards({
       </Card>
 
       <Card title={t("servicesTitle")} description={t("servicesText", { rate: ltrRun(`${Math.round(preview.rate * 100)}%`) })}>
-        <div data-flow="bl-ni-lines" className={cn("overflow-hidden rounded-[10px] border", (errors.lines || errors.priced || errors.unknown) && "border-destructive")}>
+        <div data-flow="bl-ni-lines" className={cn("overflow-hidden rounded-[10px] border", (errors.lines || errors.priced || errors.unknown || errors.billed) && "border-destructive")}>
           <table className="w-full border-collapse text-sm">
             <thead className="bg-muted text-xs text-muted-foreground">
               <tr>
@@ -406,11 +406,12 @@ function FormCards({
             </tbody>
           </table>
           {f.lines.length === 0 && <p className="border-t px-3 py-4 text-center text-xs text-muted-foreground">{t("noLines")}</p>}
-          <AddService onAdd={(s) => patch({ lines: addLine(f.lines, s) })} invalid={!!(errors.lines || errors.priced || errors.unknown)} disabled={locked} />
+          <AddService onAdd={(s) => patch({ lines: addLine(f.lines, s) })} invalid={!!(errors.lines || errors.priced || errors.unknown || errors.billed)} disabled={locked} />
         </div>
         {errors.lines && <p className="text-xs text-destructive">{te("lines")}</p>}
         {errors.priced && <p className="text-xs text-destructive">{te("notPriced")}</p>}
         {errors.unknown && <p className="text-xs text-destructive">{te("unknownService", { code: unpricedCode ?? "" })}</p>}
+        {errors.billed && <p className="text-xs text-destructive">{te("scanBilled", { code: unpricedCode ?? "" })}</p>}
       </Card>
 
       <Card title={t("noteTitle")} description={t("noteText")}>
@@ -492,7 +493,10 @@ export function NewInvoicePageLive() {
   }, [])
 
   const visitsFor = React.useRef(0)
-  /** The open visits of the patient; with `pickLatest` the newest one is chosen (the file fills the form), otherwise `keep` stays chosen. */
+  /**
+   * The open visits of the patient; with `pickLatest` the newest one is chosen (the file fills the form) and the checked-in scans that
+   * are not invoiced yet join the lines, otherwise `keep` and the draft's own lines stay.
+   */
   const loadVisits = React.useCallback((patientId: number, keep: number | null, pickLatest: boolean) => {
     const mine = ++visitsFor.current
     setVisits({ status: "loading", rows: [] })
@@ -500,7 +504,7 @@ export function NewInvoicePageLive() {
       (res) => {
         if (mine !== visitsFor.current) return
         setVisits({ status: "ready", rows: res.data })
-        setF((x) => (x.patient?.id === patientId ? { ...x, visitId: pickLatest ? (res.data[0]?.id ?? null) : keep } : x))
+        setF((x) => (x.patient?.id === patientId ? { ...x, visitId: pickLatest ? (res.data[0]?.id ?? null) : keep, lines: pickLatest ? addReady(x.lines, res.ready ?? []) : x.lines } : x))
       },
       () => {
         if (mine === visitsFor.current) setVisits({ status: "error", rows: [] })
@@ -531,7 +535,7 @@ export function NewInvoicePageLive() {
   /** Picking the patient starts a cash invoice (the Insurance payer is off until BIL-06) and picks the latest open visit. */
   const pick = (p: ApiNiPatient) => {
     setServer({ errors: {} })
-    setF((x) => ({ ...x, patient: p, visitId: null, payer: "cash", companyId: null }))
+    setF((x) => ({ ...x, patient: p, visitId: null, payer: "cash", companyId: null, lines: withoutReady(x.lines) }))
     loadVisits(p.id, null, true)
   }
 
@@ -597,6 +601,7 @@ export function NewInvoicePageLive() {
               ...(e.reason === "visit_billed" || fe.visit_id ? { visit: "visit" } : {}),
               ...(e.reason === "not_priced" ? { priced: "priced" } : {}),
               ...(e.reason === "unknown_service" ? { unknown: "unknown" } : {}),
+              ...(e.reason === "source_billed" ? { billed: "billed" } : {}),
               ...(fe.patient_id ? { patient: "patient" } : {}),
               ...(fe.company_id ? { company: "company" } : {}),
               ...(fe.lines ? { lines: "lines" } : {}),
@@ -692,7 +697,7 @@ function fromDraft(d: ApiNiDraft): Form {
     visitId: d.visit?.id ?? null,
     payer: d.payer,
     companyId: d.company_id,
-    lines: d.lines.map((l) => ({ service: l.service, qty: l.qty })),
+    lines: d.lines.map((l) => ({ service: l.service, qty: l.qty, sources: l.sources })),
     note: d.note,
   }
 }

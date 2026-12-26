@@ -94,7 +94,7 @@ export function startFlow(id: string) {
 }
 
 /** D100: on the real session these guides point at screens that are not on the API yet, so they never show. */
-const API_OFF_FLOWS = new Set(["appointments.followUp", "patients.bulk", "patients.merge", "records.release", "messages.sharedMailbox", "settings.moduleOff"])
+const API_OFF_FLOWS = new Set(["appointments.followUp", "patients.bulk", "patients.merge", "records.release", "messages.sharedMailbox", "settings.moduleOff", "imaging.addExam", "imaging.checkIn"])
 const apiSession = () => readSignedIn()?.held !== undefined
 const flowOffOnApi = (f: { id: string; module: string }) => apiSession() && (API_OFF_FLOWS.has(f.id) || (API_OFF_MODULES as string[]).includes(f.module))
 

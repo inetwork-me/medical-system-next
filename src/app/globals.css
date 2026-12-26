@@ -342,6 +342,13 @@ html[lang="ar"] {
   }
 }
 
+/* Imaging worklist › Print list: only the list prints, over as many pages as it needs. */
+@media print {
+  html:has([data-imaging-list]) body > *:not([data-imaging-list]) {
+    display: none !important;
+  }
+}
+
 /* Lab report (Order page · Report) and Billing papers (tax invoice, contract): printing the page prints only the A4
    paper, edge to edge. */
 @media print {

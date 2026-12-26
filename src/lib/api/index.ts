@@ -154,6 +154,8 @@ export { decideBillingRefund, getBillingCreditNote, getBillingRefundLimit, issue
 export type { ApiApprovalStatus, ApiCreditEventKind, ApiCreditNote, ApiCreditReason, ApiCreditSplit, ApiCreditStatus, ApiRefundLimit, ApiRefundMethod, IssueCreditNoteInput } from "./billing-credit-note.ts"
 export { CLAIM_FILTERS, exportBillingClaims, getBillingClaimsSummary, listBillingClaims } from "./billing-claims.ts"
 export type { ApiClaimFilter, ApiClaimList, ApiClaimQuery, ApiClaimRow, ApiClaimsSummary, ExportClaimsInput } from "./billing-claims.ts"
+export { CONTRACT_FILTERS, exportBillingContracts, listBillingContracts } from "./billing-contracts.ts"
+export type { ApiContractFilter, ApiContractList, ApiContractQuery, ApiContractRow, ExportContractsInput } from "./billing-contracts.ts"
 export { listBillingInsurers } from "./billing-insurers.ts"
 export type { ApiInsurerCard, ApiInsurerList, ApiInsurerStatus } from "./billing-insurers.ts"
 export { createContractTemplate, createContractTemplateVersion, duplicateContractTemplate, getContractTemplateVersion, listContractTemplates } from "./billing-templates.ts"

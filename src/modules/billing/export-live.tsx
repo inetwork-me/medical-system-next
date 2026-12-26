@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { dateFormatter } from "@/i18n/dates"
 import { saveBlob } from "@/lib/export/files"
 import { holdsPermission } from "@/lib/permissions"
-import { ApiError, exportBillingClaims, exportBillingInvoices, type ApiClaimFilter, type ApiExportPeriod, type ApiInvoiceFilter } from "@/lib/api"
+import { ApiError, exportBillingClaims, exportBillingContracts, exportBillingInvoices, type ApiClaimFilter, type ApiContractFilter, type ApiExportPeriod, type ApiInvoiceFilter } from "@/lib/api"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
@@ -32,13 +32,15 @@ function range(p: Period): [string, string] {
   return [iso(new Date(Date.UTC(y, m, 1))), iso(now)]
 }
 
-type What = "invoices" | "claims"
-const MAY: Record<What, string> = { invoices: "billing.invoices.export", claims: "billing.claims.export" }
+type What = "invoices" | "claims" | "contracts"
+const MAY: Record<What, string> = { invoices: "billing.invoices.export", claims: "billing.claims.export", contracts: "billing.contracts.export" }
+const TOO_BIG = { invoices: "live.tooBig", claims: "live.tooBigClaims", contracts: "live.tooBigContracts" } as const
 
 /**
- * Overlay · Export for the Invoices and Claims tabs, on the real API: What (the lists this session may export), Period, Format, "Only what the
+ * Overlay · Export for the Invoices, Claims and Contracts tabs, on the real API: What (the lists this session may export), Period, Format, "Only what the
  * filter shows", "VAT on its own column" (invoices only) and "Patient names" (off by default, PDPL). The server builds the CSV, leaves the names out unless asked, and logs the export (who, what, period,
- * rows, names). Summary and contracts are not on the API yet; Excel and PDF are not built (D33): both stay on screen, switched off.
+ * rows, names). A contract holds no
+ * patient, so it has no names choice. The summary is not on the API yet; Excel and PDF are not built (D33): both stay on screen, switched off.
  */
 export function ExportListDialog({ what: from, onOpenChange }: { what: What; onOpenChange: (open: boolean) => void }) {
   const t = useTranslations("billing.export")
@@ -64,15 +66,19 @@ export function ExportListDialog({ what: from, onOpenChange }: { what: What; onO
     if (busy) return
     setBusy(true)
     try {
-      const common = { period: PERIOD[period], only_filter: onlyFilter, q: view?.query ?? "", names, locale: ar ? ("ar" as const) : ("en" as const) }
-      const file = await (what === "claims" ? exportBillingClaims({ ...common, filter: filter as ApiClaimFilter }) : exportBillingInvoices({ ...common, status: filter as ApiInvoiceFilter, vat_column: vat }))
+      const common = { period: PERIOD[period], only_filter: onlyFilter, q: view?.query ?? "", locale: ar ? ("ar" as const) : ("en" as const) }
+      const file = await (what === "contracts"
+        ? exportBillingContracts({ ...common, filter: filter as ApiContractFilter })
+        : what === "claims"
+          ? exportBillingClaims({ ...common, names, filter: filter as ApiClaimFilter })
+          : exportBillingInvoices({ ...common, names, status: filter as ApiInvoiceFilter, vat_column: vat }))
       const name = `billing-${what}-${range(period)[0].slice(0, 7)}.csv`
       saveBlob(file, name)
       onOpenChange(false)
       toast.success(t("readyToast"), { description: <bdi>{t("readyToastText", { file: name })}</bdi> })
     } catch (e) {
       const big = e instanceof ApiError && e.code === "export_too_large"
-      toast.error(big ? t(what === "claims" ? "live.tooBigClaims" : "live.tooBig") : t("failed"), { description: big ? t("live.tooBigText") : t("failedText"), retry: () => void download() })
+      toast.error(big ? t(TOO_BIG[what]) : t("failed"), { description: big ? t("live.tooBigText") : t("failedText"), retry: () => void download() })
     } finally {
       setBusy(false)
     }
@@ -154,7 +160,7 @@ export function ExportListDialog({ what: from, onOpenChange }: { what: What; onO
       <div className="flex flex-col gap-3">
         <label htmlFor={ids.only} className="flex cursor-pointer items-center gap-2 text-sm">
           <Checkbox id={ids.only} checked={onlyFilter} onCheckedChange={(v) => setOnlyFilter(v === true)} />
-          {t("onlyFilter", { filter: t(what === "claims" ? `filterName.claims.${filter as ApiClaimFilter}` : `filterName.invoices.${filter as ApiInvoiceFilter}`) })}
+          {t("onlyFilter", { filter: t(what === "contracts" ? `filterName.contracts.${filter as ApiContractFilter}` : what === "claims" ? `filterName.claims.${filter as ApiClaimFilter}` : `filterName.invoices.${filter as ApiInvoiceFilter}`) })}
         </label>
         {what === "invoices" && (
           <label htmlFor={ids.vat} className="flex cursor-pointer items-center gap-2 text-sm">
@@ -162,14 +168,16 @@ export function ExportListDialog({ what: from, onOpenChange }: { what: What; onO
             {t("vatColumn")}
           </label>
         )}
-        <label htmlFor={ids.names} className="flex cursor-pointer items-center gap-2 text-sm">
-          <Checkbox id={ids.names} checked={names} onCheckedChange={(v) => setNames(v === true)} />
-          {t("names")}
-        </label>
+        {what !== "contracts" && (
+          <label htmlFor={ids.names} className="flex cursor-pointer items-center gap-2 text-sm">
+            <Checkbox id={ids.names} checked={names} onCheckedChange={(v) => setNames(v === true)} />
+            {t("names")}
+          </label>
+        )}
       </div>
       <p className="flex items-start gap-2 rounded-lg bg-info-soft p-3 text-xs text-info-soft-foreground">
         <Icon name="info-circle" size={18} className="shrink-0" />
-        <span>{t("note")}</span>
+        <span>{t(what === "contracts" ? "noteLogged" : "note")}</span>
       </p>
     </ResponsiveDialog>
   )

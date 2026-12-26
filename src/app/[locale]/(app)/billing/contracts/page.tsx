@@ -1,6 +1,6 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { ContractsTab } from "@/modules/billing/tabs"
+import { ContractsRoute } from "@/modules/billing/contracts-route"
 import { TabGuard, billingTitle } from "../tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -13,7 +13,7 @@ export default async function BillingContractsPage({ params }: { params: Promise
   await setLocaleFrom(params)
   return (
     <TabGuard tab="contracts">
-      <ContractsTab />
+      <ContractsRoute />
     </TabGuard>
   )
 }

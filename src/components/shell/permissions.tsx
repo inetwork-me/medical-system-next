@@ -41,13 +41,13 @@ export function PermissionsGate({ children }: { children: React.ReactNode }) {
     () => null
   )
   // On a real session the API's answer for the session branch; in the sample build the Settings store. D99: the modules that are
-  // not built yet stay off on the API (the sample build shows them), so no sample data looks real. Their tabs too. Stock starts off at
-  // every branch, so it stays off when the switches are not known.
+  // not built yet stay off on the API (the sample build shows them), so no sample data looks real. Their tabs too. Stock and Pharmacy start off at
+  // every branch, so they stay off when the switches are not known.
   const live = signed?.modules
   const config = live
     ? { hiddenModules: [...(live.hiddenModules as ModuleId[]), ...API_OFF_MODULES.filter((m) => !live.hiddenModules.includes(m))], hiddenTabs: [...live.hiddenTabs, ...API_OFF_TABS], integrations: { nabdi: false } }
     : signed?.held
-      ? { hiddenModules: [...API_OFF_MODULES, "stock" as ModuleId], hiddenTabs: API_OFF_TABS, integrations: { nabdi: false } }
+      ? { hiddenModules: [...API_OFF_MODULES, "stock" as ModuleId, "pharmacy" as ModuleId], hiddenTabs: API_OFF_TABS, integrations: { nabdi: false } }
       : modules
         ? { hiddenModules: modules.hiddenModules as ModuleId[], hiddenTabs: modules.hiddenTabs, integrations: modules.integrations }
         : null

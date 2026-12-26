@@ -205,3 +205,5 @@ export { createStockProduct, getStockLookups, listStockProducts } from "./stock-
 export type { ApiStockBranch, ApiStockCategory, ApiStockLookups, ApiStockName, ApiStockProduct, ApiStockProductFilter, ApiStockProductInput, ApiStockProductList, ApiStockProductSaved, ApiStockTotals, ApiStockVatClass } from "./stock-products.ts"
 export { createStockSupplier, listStockSuppliers } from "./stock-suppliers.ts"
 export type { ApiStockPayDays, ApiStockSupplier, ApiStockSupplierInput, ApiStockSupplierList } from "./stock-suppliers.ts"
+export { createPharmacyProduct, exportPharmacyProducts, getPharmacyLookups, listPharmacyProducts, pickPharmacyProducts, receivePharmacyBatch } from "./pharmacy-products.ts"
+export type { ApiPharmacyBatchInput, ApiPharmacyBatchSaved, ApiPharmacyFilters, ApiPharmacyFirstBatch, ApiPharmacyKind, ApiPharmacyLookups, ApiPharmacyPick, ApiPharmacyProduct, ApiPharmacyProductInput, ApiPharmacyProductList, ApiPharmacyProductSaved, ApiPharmacyRx, ApiPharmacyTiles } from "./pharmacy-products.ts"

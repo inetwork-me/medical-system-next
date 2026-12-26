@@ -77,7 +77,8 @@ async function fetchSession(): Promise<SessionUser> {
   // Lab (LAB-02, LAB-03) does the same, so phlebotomy, lab technician and pathologist open the worklist. Reports (REP-01) does too, so the finance job opens the overview.
   // Billing (BIL-11) does too, so HR and the authorized signatory open the contract templates.
   // Stock (STK-01) does too, so its access follows the grants of the session.
-  for (const mod of ["records", "messages", "lab", "reports", "billing", "stock"] as const) {
+  // Pharmacy (PHA-01) does too.
+  for (const mod of ["records", "messages", "lab", "reports", "billing", "stock", "pharmacy"] as const) {
     const grants: ModuleGrants = {}
     for (const action of PERM_ACTIONS) {
       if (held.has(`${mod}.${action}`)) grants[action] = "all"

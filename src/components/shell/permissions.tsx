@@ -4,7 +4,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import { setBranchGate } from "@/config/branches"
-import { API_OFF_MODULES, MODULES, moduleById, type ModuleId } from "@/config/modules"
+import { API_OFF_MODULES, API_OFF_TABS, MODULES, moduleById, type ModuleId } from "@/config/modules"
 import { can, readSignedIn, setGate, subscribeSignedIn, type Access, type PermAction, type PermModule } from "@/lib/permissions"
 import { setFormatsGate } from "@/lib/numbering"
 import { readOrgBranding, setOrgGate, subscribeOrgBranding } from "@/lib/org"
@@ -44,9 +44,9 @@ export function PermissionsGate({ children }: { children: React.ReactNode }) {
   // not built yet stay off on the API (the sample build shows them), so no sample data looks real.
   const live = signed?.modules
   const config = live
-    ? { hiddenModules: [...(live.hiddenModules as ModuleId[]), ...API_OFF_MODULES.filter((m) => !live.hiddenModules.includes(m))], hiddenTabs: live.hiddenTabs, integrations: { nabdi: false } }
+    ? { hiddenModules: [...(live.hiddenModules as ModuleId[]), ...API_OFF_MODULES.filter((m) => !live.hiddenModules.includes(m))], hiddenTabs: [...live.hiddenTabs, ...API_OFF_TABS], integrations: { nabdi: false } }
     : signed?.held
-      ? { hiddenModules: [...API_OFF_MODULES], hiddenTabs: [] as string[], integrations: { nabdi: false } }
+      ? { hiddenModules: [...API_OFF_MODULES, "treasury" as ModuleId], hiddenTabs: [...API_OFF_TABS], integrations: { nabdi: false } }
       : modules
         ? { hiddenModules: modules.hiddenModules as ModuleId[], hiddenTabs: modules.hiddenTabs, integrations: modules.integrations }
         : null
@@ -78,13 +78,13 @@ export function IfCan({ module, action, children, fallback = null }: { module: P
 }
 
 /** Module guard (each module layout): no View permission → "You don't have access to …" instead of the module. */
-export function ModuleAccess({ id, children }: { id: Exclude<PermModule, "settings">; children: React.ReactNode }) {
+export function ModuleAccess({ id, denied, children }: { id: Exclude<PermModule, "settings">; /** The module's own no-access page, instead of the shared one. */ denied?: React.ReactNode; children: React.ReactNode }) {
   const pathname = usePathname()
   if (!isModuleEnabled(id)) return <ModuleOff id={id} />
   const tab = tabForPath(moduleById(id), pathname)
   if (tab && !isTabEnabled(id, tab.key)) return <ModuleOff id={id} tab={tab.key} />
   if (can(id, "view")) return children
-  return <AccessDenied module={id} />
+  return denied ?? <AccessDenied module={id} />
 }
 
 /**

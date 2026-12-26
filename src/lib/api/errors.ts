@@ -40,6 +40,7 @@ export type ApiErrorCode =
   | "not_deactivated"
   | "always_on"
   | "off_by_platform"
+  | "treasury_not_set_up"
   | "open_items"
   | "last_tab"
   | "module_off"
@@ -73,6 +74,15 @@ export type ApiErrorCode =
   | "own_request"
   | "over_limit"
   | "note_required"
+  | "no_open_shift"
+  | "shift_cash_short"
+  | "shift_open"
+  | "handovers_wait"
+  | "cashier_busy"
+  | "not_enough_cash"
+  | "unknown_treasury"
+  | "unknown_cashier"
+  | "main_closed"
   | "network"
   | "server"
   | "unknown"
@@ -111,6 +121,7 @@ const KNOWN: readonly string[] = [
   "not_deactivated",
   "always_on",
   "off_by_platform",
+  "treasury_not_set_up",
   "open_items",
   "last_tab",
   "module_off",
@@ -140,6 +151,15 @@ const KNOWN: readonly string[] = [
   "own_request",
   "over_limit",
   "note_required",
+  "no_open_shift",
+  "shift_cash_short",
+  "shift_open",
+  "handovers_wait",
+  "cashier_busy",
+  "not_enough_cash",
+  "unknown_treasury",
+  "unknown_cashier",
+  "main_closed",
 ]
 
 export class ApiError extends Error {
@@ -173,8 +193,10 @@ export class ApiError extends Error {
   readonly refusal?: ApiSettingsRefusal
   /** The recorded allergy a medicine clashes with (422 allergy_clash). */
   readonly allergy?: string
+  /** What the main treasury holds, in halalas (422 not_enough_cash). */
+  readonly cash?: { available: number; name_en: string; name_ar: string }
 
-  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; allergy?: string } = {}) {
+  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; allergy?: string; cash?: ApiError["cash"] } = {}) {
     // The message is for developers and logs: the code, never text from the API.
     super(`API error ${status} ${code}`)
     this.name = "ApiError"
@@ -194,6 +216,7 @@ export class ApiError extends Error {
     this.refusal = extra.refusal
     this.reason = extra.reason
     this.allergy = extra.allergy
+    this.cash = extra.cash
   }
 }
 
@@ -236,7 +259,12 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
       : undefined
   const allergyBody = b?.allergy && typeof b.allergy === "object" ? (b.allergy as Record<string, unknown>) : null
   const allergy = code === "allergy_clash" && typeof allergyBody?.name === "string" ? allergyBody.name : undefined
-  return new ApiError(status, code, { allergy, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
+  const available = num(b?.available)
+  const cash =
+    code === "not_enough_cash" && available !== undefined && typeof b?.name_en === "string"
+      ? { available, name_en: b.name_en, name_ar: typeof b.name_ar === "string" ? b.name_ar : b.name_en }
+      : undefined
+  return new ApiError(status, code, { allergy, cash, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
 }
 
 export const networkError = () => new ApiError(0, "network")

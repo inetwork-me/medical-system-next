@@ -11,6 +11,12 @@ export const parseMoney = (s: string) => {
   return /^\d+(\.\d{1,2})?$/.test(v) ? Number(v) : NaN
 }
 
+/** "−2", "-2", "+3", "3" to a whole number; NaN for anything else. */
+export const parseSigned = (s: string) => {
+  const v = s.trim().replace(/^[−–]/, "-").replace(/^\+/, "")
+  return /^-?\d+$/.test(v) ? Number(v) : NaN
+}
+
 export function CheckRow({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {
   const id = React.useId()
   return (

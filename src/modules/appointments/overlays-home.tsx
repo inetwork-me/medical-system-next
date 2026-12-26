@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 import { bi, type Bi } from "@/lib/mock/bi"
 import { GROUP_ROW, primaryFirst } from "@/lib/button-order"
 import { useHomeVisits } from "@/lib/home-visits"
-import { isModuleEnabled } from "@/lib/modules"
+import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { useIsMobile } from "@/hooks/use-media-query"
@@ -330,7 +330,7 @@ export function CompleteHomeVisitDialog({ a, onOpenChange }: { a: LiveAppointmen
   const vaccine = h.kind === "vaccine"
 
   // Modular: each part only when its module is on for the branch.
-  const stockOn = isModuleEnabled("stock")
+  const stockOn = isTabEnabled("stock", "batches")
   const billingOn = isModuleEnabled("billing")
   const treasuryOn = isModuleEnabled("treasury")
   const recordsOn = isModuleEnabled("records")

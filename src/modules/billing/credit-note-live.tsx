@@ -207,6 +207,7 @@ function useEventText(cn: ApiCreditNote) {
   const tl = useTranslations("billing.creditNote.live")
   const money = useMoney()
   const named_ = cn.approval?.approver_name
+  const role = cn.approval?.approver_role ?? "finance"
   return (e: ApiCreditNote["events"][number]) => {
     const name = e.by_name ?? "—"
     const m = e.meta ?? {}
@@ -215,7 +216,7 @@ function useEventText(cn: ApiCreditNote) {
     if (kind === "claimAdjusted") return tl("claimAdjusted", { claim: String(m.claim_no ?? cn.claim?.no ?? ""), amount: money(Number(m.amount ?? 0)) })
     if (kind === "approvalRequested") {
       const amount = money(Number(m.amount ?? cn.refund?.amount ?? 0))
-      return named_ ? tl("approvalRequestedNamed", { amount, approver: named_, name }) : tl("approvalRequestedAnon", { amount, name })
+      return named_ ? tl("approvalRequestedNamed", { amount, approver: named_, name }) : tl("approvalRequestedAnon", { amount, name, role })
     }
     if (kind === "refundApproved") return t("refundApproved", { name })
     if (kind === "refundRejected") return t("refundRejected", { name })
@@ -279,12 +280,12 @@ function Side({ cn, onChanged }: { cn: ApiCreditNote; onChanged: (cn: ApiCreditN
           <Note tone={ap.status === "pending" ? "warning" : "info"} icon={ap.status === "pending" ? "clock" : "info-circle"}>
             {ap.status === "pending"
               ? ap.approver_name
-                ? tl("pendingNamed", { name: ap.approver_name, time: askedAt })
-                : tl("pendingAnon", { time: askedAt })
+                ? tl("pendingNamed", { name: ap.approver_name, time: askedAt, role: ap.approver_role ?? "finance" })
+                : tl("pendingAnon", { time: askedAt, role: ap.approver_role ?? "finance" })
               : t("refund.rejected", { name: ap.decided_by_name ?? "—", g: "male", note: ap.decision_note ?? "" })}
           </Note>
         )}
-        {ap?.status === "pending" && holdsPermission("billing.refunds.approve") && (
+        {ap?.status === "pending" && holdsPermission("billing.refunds.approve") && ap.viewer_covers && (
           <Button className="w-full" onClick={() => setReviewing(true)}>
             {t("refund.review")}
           </Button>

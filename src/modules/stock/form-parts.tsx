@@ -17,11 +17,11 @@ export const parseSigned = (s: string) => {
   return /^-?\d+$/.test(v) ? Number(v) : NaN
 }
 
-export function CheckRow({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {
+export function CheckRow({ checked, onChange, disabled, children }: { checked: boolean; onChange?: (v: boolean) => void; disabled?: boolean; children: React.ReactNode }) {
   const id = React.useId()
   return (
     <div className="flex items-center gap-2">
-      <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} />
+      <Checkbox id={id} checked={checked} disabled={disabled} onCheckedChange={(v) => onChange?.(v === true)} />
       <Label htmlFor={id} className="text-sm font-normal">
         {children}
       </Label>

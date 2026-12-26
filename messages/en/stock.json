@@ -228,7 +228,18 @@
     },
     "rowSub": "{batch} · {branch} · exp {date} · qty {n}",
     "empty": "No batches expire in the next 90 days",
-    "emptyText": "Batches show up here 90 days before they expire."
+    "emptyText": "Batches show up here 90 days before they expire.",
+    "live": {
+      "more": "+{n}",
+      "errorTitle": "Could not load the batches",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more batches.",
+      "saveFailed": "The batch was not written off. Try again.",
+      "notExpired": "This batch has not expired, so it was not written off.",
+      "empty": "This batch has no stock left. Someone else wrote it off.",
+      "exportFailed": "The export failed"
+    }
   },
   "transfers": {
     "title": "Transfers between branches",

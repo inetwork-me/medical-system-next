@@ -18,6 +18,7 @@ import { RadioOption } from "@/components/ds/radio-option"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
+import { useAuthMode } from "@/components/shell/session"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -330,7 +331,9 @@ export function CompleteHomeVisitDialog({ a, onOpenChange }: { a: LiveAppointmen
   const vaccine = h.kind === "vaccine"
 
   // Modular: each part only when its module is on for the branch.
-  const stockOn = isTabEnabled("stock", "batches")
+  // The batches here are the sample ones: off on the API session until home visits run on it.
+  const sample = useAuthMode() !== "api"
+  const stockOn = sample && isTabEnabled("stock", "batches")
   const billingOn = isModuleEnabled("billing")
   const treasuryOn = isModuleEnabled("treasury")
   const recordsOn = isModuleEnabled("records")

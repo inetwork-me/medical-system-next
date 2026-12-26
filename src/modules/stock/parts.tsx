@@ -105,7 +105,7 @@ export function ProductStatusBadge({ status, className }: { status: ProductStatu
 }
 
 /** Batches and expiry list: Within 30 days (warning) · Within 90 days (info) · Expired · blocked (destructive). */
-const EXPIRY_TONE: Record<ExpiryState, StatusTone> = { expired: "destructive", in30: "warning", in90: "info", ok: "success" }
+export const EXPIRY_TONE: Record<ExpiryState, StatusTone> = { expired: "destructive", in30: "warning", in90: "info", ok: "success" }
 export function ExpiryBadge({ expiry, className }: { expiry: string; className?: string }) {
   const t = useTranslations("stock.status.batch")
   const s = expiryState({ expiry })

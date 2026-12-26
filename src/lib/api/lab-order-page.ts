@@ -1,4 +1,5 @@
 import { api } from "./client.ts"
+import type { ApiRejectReason, ApiTubeState } from "./lab-samples.ts"
 import type { ApiLabTube } from "./lab-tests.ts"
 import type { ApiWorklistStatus } from "./lab-worklist.ts"
 
@@ -64,7 +65,25 @@ export type ApiOrderPageTest = {
   entry: ApiOrderEntry | null
 }
 
-export type ApiOrderPageTube = { no: number; type: ApiLabTube; state: string; recollect_of: number | null; barcode: string; tests: string[]; collected_at: string | null; received_at: string | null }
+/** A tube with what its label and the Sample tab show (LAB-07). `rack` has no screen to set it yet. */
+export type ApiOrderPageTube = {
+  no: number
+  type: ApiLabTube
+  state: ApiTubeState
+  recollect_of: number | null
+  barcode: string
+  tests: string[]
+  collected_at: string | null
+  received_at: string | null
+  volume_ml: number | null
+  rack: string | null
+  reject_reason: ApiRejectReason | null
+  collected_by: { name_en: string; name_ar: string } | null
+}
+
+export type ApiOrderEventKind = "ordered" | "collected" | "received" | "analyzer" | "resulted" | "submitted" | "critical" | "validated" | "released" | "rejected" | "sent"
+/** One step of the chain of custody, in time order; the first is the order itself. */
+export type ApiOrderEvent = { kind: ApiOrderEventKind; at: string; by: { name_en: string; name_ar: string } | null; note: "scanned_at_reception" | "scanned_at_reception_stat" | null }
 
 /** Null when the reader may not see clinical content. */
 export type ApiOrderClinical = {
@@ -102,12 +121,17 @@ export type ApiOrderPage = {
   call_doctors: { id: number; name_en: string; name_ar: string }[] | null
   steps: Record<ApiOrderStep, string | null>
   tubes: ApiOrderPageTube[]
+  events: ApiOrderEvent[]
   tests: ApiOrderPageTest[]
   clinical: ApiOrderClinical | null
   previous: ApiPreviousOrder[]
 }
 
 export const getLabOrderPage = (no: string, signal?: AbortSignal) => api.get<{ data: ApiOrderPage }>(`/api/lab/orders/${encodeURIComponent(no)}`, { signal })
+
+/** Lab > Order > Sample (LAB-07): asks for the labels of the tubes in use. `printed` stays false until a label printer is connected. */
+export const printOrderLabels = (no: string) =>
+  api.post<{ data: { order_no: string; labels: number; printed: boolean } }>(`/api/lab/orders/${encodeURIComponent(no)}/labels/print`)
 
 export type ApiEntryBody = { values: { key: string; value: number | null }[]; comment: string | null }
 export type ApiEntrySaved = { no: string; order_status: ApiWorklistStatus; code: string; state: ApiOrderTestState; resulted_at: string | null; missing: number }

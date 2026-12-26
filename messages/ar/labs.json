@@ -474,7 +474,14 @@
       "sent": "انرسلت النتائج"
     },
     "barcodeLabel": "الباركود {code}",
-    "labels": "{n, plural, one {ملصق واحد} two {ملصقين} few {# ملصقات} other {# ملصق}} · طابعة {printer}"
+    "labels": "{n, plural, one {ملصق واحد} two {ملصقين} few {# ملصقات} other {# ملصق}} · طابعة {printer}",
+    "labelsWaiting": "{n, plural, one {ملصق واحد} two {ملصقين} few {# ملصقات} other {# ملصق}} · {note}",
+    "printFailed": "لم يتم إرسال الملصقات",
+    "printFailedText": "لم يُطبع شيء. حاول مرة أخرى.",
+    "note": {
+      "scanned_at_reception": "انمسح عند الاستقبال",
+      "scanned_at_reception_stat": "انمسح عند الاستقبال · عاجل، أول على الجهاز"
+    }
   },
   "report": {
     "download": "حمّل PDF",

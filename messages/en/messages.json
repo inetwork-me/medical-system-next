@@ -1063,6 +1063,22 @@
     "noPatient": "No patient matches",
     "templatesFailed": "Couldn't load the templates"
   },
+  "composeLive": {
+    "loadFailed": "Couldn't open New message",
+    "gone": "This email isn't available",
+    "goneText": "It was sent or removed, or you can't open it.",
+    "sendFailed": "Couldn't send this email",
+    "sendFailedText": "Your message is still here. Try again.",
+    "saveFailed": "Couldn't save the draft",
+    "uploadFailed": "Couldn't attach the file",
+    "uploading": "Attaching…",
+    "fileRule": "Only PDF, JPEG and PNG files up to 10 MB",
+    "filesMax": "An email can have up to {n} files",
+    "filesFailed": "Couldn't load {name}'s files · try again",
+    "personal": "This email can't go to a personal mailbox",
+    "badEmail": "Check the email addresses",
+    "queued": "Waiting to go out · {label}"
+  },
   "inboxLive": {
     "loadFailed": "Couldn't load your mail",
     "openFailed": "Couldn't open this email",

@@ -21,7 +21,7 @@ import { ChoiceCard, ChoiceGroup, IconTile, Note, PersonAvatar } from "./parts"
 
 const SEARCH_WAIT_MS = 120
 
-const ICON: Record<ApiMailLinkable["kind"], IconName> = { patient: "profile-2user", visit: "calendar", invoice: "receipt-2", claim: "shield-tick", request: "document-text" }
+export const MAIL_LINK_ICON: Record<ApiMailLinkable["kind"], IconName> = { patient: "profile-2user", visit: "calendar", invoice: "receipt-2", claim: "shield-tick", request: "document-text" }
 
 function CheckRow({ label, checked, onChange, disabled }: { label: React.ReactNode; checked: boolean; onChange?: (v: boolean) => void; disabled?: boolean }) {
   const id = React.useId()
@@ -56,20 +56,27 @@ function useLinkableText() {
 /** Link to a record: search, results, "Link later replies", and the note that a patient link limits who can open the email. */
 export function LiveLinkDialog({
   thread,
+  links,
   onDone,
+  onPick,
   onOpenChange,
 }: {
-  thread: ApiMailThread
-  onDone: (r: { links: ApiMailLink[]; visible: boolean }, later: boolean) => void
   onOpenChange: (open: boolean) => void
-}) {
+} & (
+  // A saved email: the link is stored on it.
+  | { thread: ApiMailThread; onDone: (r: { links: ApiMailLink[]; visible: boolean }, later: boolean) => void; links?: undefined; onPick?: undefined }
+  // New message: the form's links, and what to do with the pick. It is saved with the email.
+  | { links: ApiMailLink[]; onPick: (r: ApiMailLinkable, text: { title: string; sub: string }) => void; thread?: undefined; onDone?: undefined }
+)) {
+  const existing = thread?.links ?? links ?? []
   const { t, pick: pickText, personName } = useLive()
+  const tc = useTranslations("common")
   const text = useLinkableText()
-  const [q, setQ] = React.useState(() => thread.links.find((l) => l.patient)?.patient?.name_en.split(" ")[0] ?? "")
+  const [q, setQ] = React.useState(() => existing.find((l) => l.patient)?.patient?.name_en.split(" ")[0] ?? "")
   const [found, setFound] = React.useState<{ key: string; rows: ApiMailLinkable[]; failed: boolean }>({ key: "", rows: [], failed: false })
   const [attempt, setAttempt] = React.useState(0)
   const [picked, setPicked] = React.useState("")
-  const [later, setLater] = React.useState(thread.link_replies)
+  const [later, setLater] = React.useState(thread?.link_replies ?? false)
   const [tried, setTried] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
   const term = q.trim()
@@ -95,20 +102,27 @@ export function LiveLinkDialog({
 
   const loading = term !== "" && found.key !== key
   const rows = term ? found.rows : []
-  const has = new Set(thread.links.map(keyOf))
+  const has = new Set(existing.map(keyOf))
   const free = rows.filter((r) => !has.has(keyOf(r)))
   const chosen = free.find((r) => keyOf(r) === picked) ?? free[0]
 
   const save = () => {
     setTried(true)
     if (!chosen || busy) return
+    const linked = () => {
+      if (chosen.kind === "patient") toast.success(t("toasts.linked", { name: personName(chosen.patient).split(" ")[0] }), { description: t("toasts.linkedText", { sex: chosen.patient.sex }) })
+      else toast.success(t("toasts.linkedRecord", { label: text(chosen).title }), { description: t("toasts.linkedRecordText") })
+      onOpenChange(false)
+    }
+    if (!thread) {
+      onPick?.(chosen, text(chosen))
+      return linked()
+    }
     setBusy(true)
     linkMailThread(thread.id, chosen.kind, chosen.ref, later)
       .then((r) => {
-        if (chosen.kind === "patient") toast.success(t("toasts.linked", { name: personName(chosen.patient).split(" ")[0] }), { description: t("toasts.linkedText", { sex: chosen.patient.sex }) })
-        else toast.success(t("toasts.linkedRecord", { label: text(chosen).title }), { description: t("toasts.linkedRecordText") })
-        onOpenChange(false)
-        onDone(r.data, later)
+        linked()
+        onDone?.(r.data, later)
       })
       .catch(() => {
         setBusy(false)
@@ -172,7 +186,7 @@ export function LiveLinkDialog({
                 key={keyOf(r)}
                 value={keyOf(r)}
                 disabled={already}
-                lead={<IconTile icon={ICON[r.kind]} className="bg-muted group-data-[state=checked]/choice:bg-card" />}
+                lead={<IconTile icon={MAIL_LINK_ICON[r.kind]} className="bg-muted group-data-[state=checked]/choice:bg-card" />}
                 title={x.title}
                 sub={already ? t("linkDlg.already") : x.sub}
               />
@@ -180,7 +194,14 @@ export function LiveLinkDialog({
           })}
         </ChoiceGroup>
       )}
-      <CheckRow label={t("linkDlg.later")} checked={later} onChange={setLater} />
+      {thread ? (
+        <CheckRow label={t("linkDlg.later")} checked={later} onChange={setLater} />
+      ) : (
+        <div className="flex flex-col gap-1">
+          <CheckRow label={t("linkDlg.later")} checked disabled />
+          <span className="text-xs text-muted-foreground">{tc("availability.notAvailable")}</span>
+        </div>
+      )}
       {chosen?.kind === "patient" && (
         <Note tone="warning" icon="lock">
           {t("linkDlg.warn", { sex: chosen.patient.sex })}

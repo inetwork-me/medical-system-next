@@ -1,0 +1,71 @@
+import { api } from "./client.ts"
+
+/** Patients > Patient file > Eyes > Exam (PWS-05): shapes and calls of /api/patients/{id}/eyes/exams (docs/api/patient-eyes.md in the API repo). */
+
+export type ApiEyeSide = "OD" | "OS"
+export type ApiEyeMuscle = "LR" | "MR" | "SR" | "IR" | "SO" | "IO"
+export type ApiEyeGaze = "upR" | "up" | "upL" | "right" | "primary" | "left" | "downR" | "down" | "downL"
+export type ApiEyeGrades = Record<ApiEyeSide, Record<ApiEyeMuscle, number>>
+
+/** The view of the 3D picture, kept with the exam (D10). */
+export type ApiEyeExamView = { gaze: ApiEyeGaze; angle: number; eye: "both" | ApiEyeSide; together: boolean; show_muscles: boolean; show_lines: boolean }
+
+type EditableFindings = {
+  icd10: string
+  cover_test: "esotropia" | "exotropia" | "ortho"
+  /** Prism dioptres, whole, 0 to 60. */
+  deviation_near: number
+  deviation_far: number
+  diplopia: "none" | "right" | "left" | "vertical" | "most"
+  head_posture_kind: "none" | "turnRight" | "turnLeft" | "tiltRight" | "tiltLeft"
+  nystagmus: "none" | "horizontal" | "vertical"
+  notes: string | null
+}
+export type ApiEyeFindings = EditableFindings & { head_posture_deg: number; limited_gazes: ApiEyeGaze[]; grades: ApiEyeGrades }
+
+export type ApiEyeExam = ApiEyeFindings & {
+  id: number
+  /** The Riyadh day, set by the server. */
+  date: string
+  status: "draft" | "signed"
+  kind: "first" | "followUp"
+  doctor: { id: number | null; name_en: string | null; name_ar: string | null }
+  /** The visit the exam is linked to; null when the patient had no open visit. */
+  visit_id: number | null
+  visual_acuity_od: string | null
+  visual_acuity_os: string | null
+  view: Partial<ApiEyeExamView> | null
+  signed_at: string | null
+}
+
+export type ApiEyeDiagnosis = { code: string; name_en: string; name_ar: string }
+
+export type ApiEyeExams = {
+  /** The latest 20, newest first; an older exam asked for by its id comes last. */
+  data: ApiEyeExam[]
+  meta: {
+    today: string
+    /** What a new exam starts from; nothing is saved until the first change. */
+    start: ApiEyeFindings & { kind: "first" | "followUp" }
+    icd10: ApiEyeDiagnosis[]
+    can: { edit: boolean; sign: boolean }
+    pin_required: boolean
+  }
+}
+
+/** Only the fields that changed. */
+export type ApiEyeExamChanges = Partial<EditableFindings> & {
+  grades?: Partial<Record<ApiEyeSide, Partial<Record<ApiEyeMuscle, number>>>>
+  view?: Partial<ApiEyeExamView>
+}
+
+const eyeExamsPath = (patient: string) => `/api/patients/${encodeURIComponent(patient)}/eyes/exams`
+
+export const getEyeExams = (patient: string, exam?: string, signal?: AbortSignal) => api.get<ApiEyeExams>(eyeExamsPath(patient), { query: { exam }, signal })
+
+/** The first change makes the draft. */
+export const startEyeExamDraft = (patient: string, changes: ApiEyeExamChanges) => api.post<{ data: ApiEyeExam }>(eyeExamsPath(patient), changes)
+
+export const saveEyeExamDraft = (patient: string, exam: number, changes: ApiEyeExamChanges) => api.patch<{ data: ApiEyeExam }>(`${eyeExamsPath(patient)}/${exam}`, changes)
+
+export const signEyeExam = (patient: string, exam: number, pin?: string) => api.post<{ data: ApiEyeExam }>(`${eyeExamsPath(patient)}/${exam}/sign`, pin === undefined ? {} : { pin })

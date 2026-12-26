@@ -255,7 +255,20 @@
       },
       "viewOnly": "View only on phones. Open the exam on a tablet or computer to record findings.",
       "calloutOD": "Right {muscle} · {grade}",
-      "calloutOS": "Left {muscle} · {grade}"
+      "calloutOS": "Left {muscle} · {grade}",
+      "live": {
+        "loadFailed": "Couldn't load the eye exams",
+        "examNotFound": "Eye exam not found",
+        "examNotFoundText": "This exam isn't in this patient's file at your branch.",
+        "saveFailed": "Couldn't save the exam",
+        "saveFailedText": "Your changes are still on the screen. Try again.",
+        "signedElsewhere": "This exam is already signed",
+        "signedElsewhereText": "The last changes weren't saved. Try again to load the signed exam.",
+        "signFailed": "Couldn't sign the exam",
+        "signFailedText": "Nothing was signed. Try again.",
+        "savedNoVisit": "Saved to the patient's file. There's no open visit today.",
+        "claimOff": "Adding to the visit claim: Not available yet"
+      }
     }
   },
   "dental": {

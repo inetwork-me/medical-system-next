@@ -168,7 +168,9 @@ function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
   const { other, switchLocale } = useLocaleSwitch()
   const tiles = visibleModules().filter((m) => m.mobile === "more")
   const ten = tenant()
+  // D222: Help stays visible and switched off on a real session until it runs on the API.
   const sample = useSampleData()
+  const ta = useTranslations("common.availability")
   const close = () => onOpenChange(false)
   const row = "flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-sm font-medium text-foreground outline-none hover:bg-muted/60 focus-visible:bg-muted/60"
 
@@ -217,12 +219,18 @@ function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
               <span lang={other} className="font-normal text-muted-foreground">{tc("other")}</span>
               <Icon name="arrow-right-1" size={16} className="text-muted-foreground" />
             </button>
-            {sample && (
-            <Link href="/help" onClick={close} className={row}>
-              <Icon name="message-question" size={20} />
-              <span className="flex-1">{t("nav.help")}</span>
-              <Icon name="arrow-right-1" size={16} className="text-muted-foreground" />
-            </Link>
+            {sample ? (
+              <Link href="/help" onClick={close} className={row}>
+                <Icon name="message-question" size={20} />
+                <span className="flex-1">{t("nav.help")}</span>
+                <Icon name="arrow-right-1" size={16} className="text-muted-foreground" />
+              </Link>
+            ) : (
+              <button type="button" disabled className={cn(row, "cursor-not-allowed opacity-50 hover:bg-transparent")}>
+                <Icon name="message-question" size={20} />
+                <span className="flex-1 text-start">{t("nav.help")}</span>
+                <span className="text-xs font-normal">{ta("notAvailable")}</span>
+              </button>
             )}
             <Link href="/settings" onClick={close} className={row}>
               <Icon name="setting-2" size={20} />

@@ -64,10 +64,10 @@ async function fetchSession(): Promise<SessionUser> {
   ])
   setOrgBranding(hospital ? brandingFromApi(hospital.data) : NO_BRANDING)
   const access = accessFor(cur.user.roles)
-  // Roles and access (SET-06), Users (SET-04, SET-05) and Modules (SET-07) are the sections already on the API's permissions: the grant is what the session holds
-  // (settings.roles.*, settings.users.* and settings.modules.*), not the role name. Other sections keep the role matrix (D52).
+  // Roles and access (SET-06), Users (SET-04, SET-05), Modules (SET-07) and Integrations (SET-12) are the sections already on the API's permissions: the grant is what the session holds
+  // (settings.roles.*, settings.users.*, settings.modules.* and settings.integrations.*), not the role name. Other sections keep the role matrix (D52).
   const held = new Set(cur.user.permissions)
-  for (const section of ["roles", "users", "modules"] as const) {
+  for (const section of ["roles", "users", "modules", "integrations"] as const) {
     const grant = held.has(`settings.${section}.edit`) ? "edit" : held.has(`settings.${section}.view`) ? "view" : undefined
     if (grant) access.settings[section] = grant
     else delete access.settings[section]

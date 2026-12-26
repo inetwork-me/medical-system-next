@@ -6,7 +6,8 @@ export type ApiTreasuryOutcome = "charge" | "write_off" | "look_into"
 export type ApiTreasuryLine = { count: number; amount: number }
 /** `ref` is the number of the document the cash was paid out for, when it has one. */
 export type ApiTreasuryOut = { id: number; kind: string; ref: string | null; amount: number }
-export type ApiTreasuryOuts = { data: ApiTreasuryOut[]; page: number; last_page: number; total: number }
+/** The first twenty payments out, and the number and sum of the ones after them. */
+export type ApiTreasuryOuts = { data: ApiTreasuryOut[]; more: { count: number; amount: number } }
 /** `value` is a note in halalas; 1 is the line "SAR 1 and coins", whose `qty` is its amount in halalas. */
 export type ApiTreasuryCountLine = { value: number; qty: number; amount: number }
 export type ApiTreasuryShiftNote = { id: number; text: string; by: ApiTreasuryPerson | null; at: string }
@@ -39,7 +40,6 @@ const path = (no: string) => `/api/treasury/shifts/${encodeURIComponent(no)}`
 type Reply = { data: ApiTreasuryHandover }
 
 export const getTreasuryShift = (no: string, signal?: AbortSignal) => api.get<Reply>(path(no), { signal })
-export const getTreasuryPaymentsOut = (no: string, page: number, signal?: AbortSignal) => api.get<ApiTreasuryOuts>(`${path(no)}/payments-out`, { query: { page }, signal })
 /** Each write answers with the page; the same request sent again changes nothing. */
 export const handOverTreasuryShift = (no: string, body: ApiTreasuryCountInput) => api.post<Reply>(`${path(no)}/hand-over`, body)
 export const acceptTreasuryShift = (no: string, body: ApiTreasuryAcceptInput) => api.post<Reply>(`${path(no)}/accept`, body)

@@ -84,6 +84,8 @@ export function OpenShiftLive({ treasury: wanted, onOpenChange, onOpened }: { tr
     switch (e.code) {
       case "shift_open":
         return { field: "treasury", text: ts("alreadyOpen") }
+      case "handovers_wait":
+        return { field: "treasury", text: ts("handoversWait") }
       case "unknown_treasury":
         return { field: "treasury", text: ts("unknownTreasury") }
       case "main_closed":

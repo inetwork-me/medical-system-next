@@ -40,6 +40,7 @@ export type ApiErrorCode =
   | "not_deactivated"
   | "always_on"
   | "off_by_platform"
+  | "treasury_not_set_up"
   | "open_items"
   | "last_tab"
   | "module_off"
@@ -76,6 +77,7 @@ export type ApiErrorCode =
   | "no_open_shift"
   | "shift_cash_short"
   | "shift_open"
+  | "handovers_wait"
   | "cashier_busy"
   | "not_enough_cash"
   | "unknown_treasury"
@@ -130,6 +132,7 @@ const KNOWN: readonly string[] = [
   "not_deactivated",
   "always_on",
   "off_by_platform",
+  "treasury_not_set_up",
   "open_items",
   "last_tab",
   "module_off",
@@ -162,6 +165,7 @@ const KNOWN: readonly string[] = [
   "no_open_shift",
   "shift_cash_short",
   "shift_open",
+  "handovers_wait",
   "cashier_busy",
   "not_enough_cash",
   "unknown_treasury",

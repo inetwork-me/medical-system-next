@@ -330,7 +330,6 @@ export function AcceptLive({ shift: s, onOpenChange, onDone, onStale }: Props) {
 export function ReturnLive({ shift: s, recount, onOpenChange, onDone, onStale }: Props & { recount: boolean }) {
   const t = useTranslations("treasury.dlg.ret")
   const tl = useTranslations("treasury.handoverLive")
-  const ts = useTranslations("treasury.shift")
   const tt = useTranslations("treasury.toast")
   const ta = useTranslations("treasury.actions")
   const { who, firstOf, place } = useLiveText()
@@ -356,7 +355,6 @@ export function ReturnLive({ shift: s, recount, onOpenChange, onDone, onStale }:
       },
       (e: unknown) => {
         setSaving(false)
-        if (e instanceof ApiError && e.code === "cashier_busy") return setProblem(ts("cashierBusy", { name: who(s.cashier) }))
         refused(e)
       }
     )

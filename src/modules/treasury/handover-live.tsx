@@ -5,7 +5,7 @@ import dynamic from "next/dynamic"
 import { useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
 
-import { addTreasuryShiftNote, ApiError, getTreasuryPaymentsOut, getTreasuryShift, type ApiTreasuryHandover, type ApiTreasuryOut } from "@/lib/api"
+import { addTreasuryShiftNote, ApiError, getTreasuryShift, type ApiTreasuryHandover } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { useDates } from "@/i18n/dates"
 import { Link } from "@/i18n/navigation"
@@ -250,7 +250,7 @@ function Loaded({ shift: s, title, crumbs, onChange, reload }: { shift: ApiTreas
                 {before.map((r) => (
                   <SumRow key={r.key} row={r} />
                 ))}
-                <PaymentsOut key={`${s.id}.${s.outs.total}`} shift={s} />
+                <PaymentsOut shift={s} />
                 {after.map((r) => (
                   <SumRow key={r.key} row={r} />
                 ))}
@@ -365,49 +365,19 @@ function SumRow({ row: r }: { row: Row }) {
   )
 }
 
-/** One line for each payment out; the shift brings the first twenty, Show more reads the next. */
+/** One line for each payment out, the first twenty; the ones after them share one line, so the lines always add up. */
 function PaymentsOut({ shift: s }: { shift: ApiTreasuryHandover }) {
   const t = useTranslations("treasury.handover")
   const th = useTranslations("treasury.handoverLive")
-  const ta = useTranslations("treasury.actions")
-  const { minus } = useLiveText()
-  const [more, setMore] = React.useState<{ rows: ApiTreasuryOut[]; page: number }>({ rows: [], page: 1 })
-  const [loading, setLoading] = React.useState(false)
-  const [failed, setFailed] = React.useState(false)
-  const rows = [...s.outs.data, ...more.rows]
+  const { minus, num } = useLiveText()
   const labels: Record<string, string> = { refund: th("outRefund"), float_out: th("outFloat") }
-
-  const showMore = () => {
-    setLoading(true)
-    setFailed(false)
-    getTreasuryPaymentsOut(s.no, more.page + 1).then(
-      (res) => {
-        setMore((m) => ({ rows: [...m.rows, ...res.data], page: res.page }))
-        setLoading(false)
-      },
-      () => {
-        setFailed(true)
-        setLoading(false)
-      }
-    )
-  }
 
   return (
     <>
-      {rows.map((p) => (
+      {s.outs.data.map((p) => (
         <SumRow key={p.id} row={{ key: String(p.id), label: t("paidOut"), sub: [p.ref, labels[p.kind]].filter(Boolean).join(" · "), amount: minus(riyals(-p.amount)) }} />
       ))}
-      {more.page < s.outs.last_page && (
-        <li className="flex items-center gap-3 border-b py-2.5">
-          <span role={failed ? "alert" : undefined} className="flex-1 text-xs text-muted-foreground">
-            {failed ? th("outsFailed") : ""}
-          </span>
-          <Button variant="outline" size="sm" onClick={showMore} loading={loading}>
-            {!loading && <Icon name="add" size={16} />}
-            {ta("showMore")}
-          </Button>
-        </li>
-      )}
+      {s.outs.more.count > 0 && <SumRow row={{ key: "more", label: t("paidOut"), sub: th("outsMore", { n: num(s.outs.more.count) }), amount: minus(riyals(-s.outs.more.amount)) }} />}
     </>
   )
 }

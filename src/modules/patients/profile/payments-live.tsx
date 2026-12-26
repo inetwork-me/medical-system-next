@@ -256,6 +256,7 @@ function CollectLive({
 }) {
   const t = useTranslations("patients.pay")
   const tl = useTranslations("patients.page.payments.live")
+  const tr = useTranslations("treasury.pay")
   const cancel = useTranslations("common.actions")("cancel")
   const dates = useDates()
   const sar = useSar()
@@ -264,7 +265,7 @@ function CollectLive({
   const [method, setMethod] = React.useState<(typeof METHODS)[number]>("mada")
   const [tried, setTried] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
-  const [server, setServer] = React.useState<"more" | "closed" | "failed" | null>(null)
+  const [server, setServer] = React.useState<"more" | "closed" | "noShift" | "failed" | null>(null)
 
   const value = Number(amount.replace(/,/g, ""))
   const problem = !amount.trim() || !value ? t("collect.errorEmpty") : value > due + 0.001 ? t("collect.errorMore", { due }) : null
@@ -288,12 +289,12 @@ function CollectLive({
       onPaid({ method, amount: paid, balance: res.data.totals.balance, invoiceNo: invoice.no })
       setTried(false)
     } catch (e) {
-      setServer(e instanceof ApiError && e.code === "invoice_closed" ? "closed" : e instanceof ApiError && e.status === 422 ? "more" : "failed")
+      setServer(e instanceof ApiError && e.code === "invoice_closed" ? "closed" : e instanceof ApiError && e.code === "no_open_shift" ? "noShift" : e instanceof ApiError && e.status === 422 ? "more" : "failed")
     } finally {
       setSaving(false)
     }
   }
-  const serverText = server === "closed" ? tl("closed") : server === "more" ? t("collect.errorMore", { due }) : server === "failed" ? tl("payFailed") : null
+  const serverText = server === "closed" ? tl("closed") : server === "noShift" ? tr("noShift") : server === "more" ? t("collect.errorMore", { due }) : server === "failed" ? tl("payFailed") : null
 
   return (
     <ResponsiveDialog
@@ -316,7 +317,7 @@ function CollectLive({
       }
     >
       <KV rows={[[t("collect.total"), sar(invoice.total, false)], [t("collect.covered"), sar(invoice.insurance, false)], [t("collect.due"), sar(due, false)]]} />
-      <Field label={t("collect.amount")} required error={server === "more" || server === "closed" ? (serverText ?? undefined) : tried && problem ? problem : undefined}>
+      <Field label={t("collect.amount")} required error={server && server !== "failed" ? (serverText ?? undefined) : tried && problem ? problem : undefined}>
         <Input dir="ltr" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.,]/g, ""))} onBlur={() => setTried(true)} />
       </Field>
       <div className="flex flex-col gap-2">

@@ -148,6 +148,8 @@ export { assignMailThread, changeMailThread, getInboxCounts, linkMailThread, lis
 export type { ApiInboxCounts, ApiInboxFilter, ApiInboxMailbox, ApiInboxView, ApiMailAssignee, ApiMailCandidate, ApiMailFile, ApiMailLink, ApiMailLinkable, ApiMailLinkKind, ApiMailMessage, ApiMailPage, ApiMailPatient, ApiMailQuery, ApiMailRow, ApiMailThread, MailChange } from "./messages-inbox.ts"
 export { createMsgTemplate, listMsgSignatures, listMsgTemplates, saveMsgSignature, updateMsgTemplate } from "./messages-templates.ts"
 export type { ApiMsgSignature, ApiMsgTemplate, ApiTemplateAudience, ApiTemplateChannel, ApiTemplateCounts, ApiTemplatePage, SaveMsgSignatureInput, SaveMsgTemplateInput } from "./messages-templates.ts"
+export { addPartnerContact, checkPartnerContact, listMsgPartnerOptions, listMsgPartners } from "./messages-partners.ts"
+export type { AddPartnerContactInput, ApiPartnerContact, ApiPartnerFilter, ApiPartnerOption, ApiPartnerPage, ApiPartnerRow, ApiPartnerTiles, ApiPartnerTopic, ApiPartnerType } from "./messages-partners.ts"
 export { getPatientMsgCounts, listPatientThreads, openPatientThread, searchPatientsToMessage } from "./messages-patients.ts"
 export type { ApiPatientMsg, ApiPatientMsgAppointment, ApiPatientMsgChannel, ApiPatientMsgCounts, ApiPatientMsgFilter, ApiPatientMsgHit, ApiPatientMsgPerson, ApiPatientMsgState, ApiPatientThread, ApiPatientThreadPage, ApiPatientThreadRow } from "./messages-patients.ts"
 export { getBillingInvoice, listBillingTerminals, recordBillingPayment } from "./billing-invoice.ts"

@@ -11,6 +11,7 @@ import { InboxActions, InboxBody } from "./inbox"
 import { PatientActions, PatientsBody } from "./patient-msgs"
 import { LivePatientActions, LivePatientsBody } from "./patient-live"
 import { PartnersActions, PartnersBody } from "./partners"
+import { LivePartnersTab } from "./partners-live"
 import { TemplatesActions, TemplatesBody, useTemplatesScreen } from "./templates"
 import { LiveTemplatesTab } from "./templates-live"
 import { BuildingCard, MessagesFrame, MessagesInner } from "./frame"
@@ -44,12 +45,7 @@ export function MsgTabPage({ tab }: { tab: Exclude<MsgTab, "inbox"> }) {
   usePageTitle({ title: t(`titles.${TITLE_KEY[tab]}`), mobileTitle: tab !== "templates", crumbs: [{ label: t("title"), href: "/messages" }] })
   if (tab === "accounts") return <AccountsTab />
   if (tab === "templates") return <TemplatesTab />
-  if (tab === "partners")
-    return (
-      <MessagesFrame tab="partners" actions={<PartnersActions />}>
-        <PartnersBody />
-      </MessagesFrame>
-    )
+  if (tab === "partners") return <PartnersTab />
   if (tab === "patients") return <PatientsTab />
   if (tab === "chat")
     return (
@@ -85,6 +81,17 @@ function PatientsTab() {
   return (
     <MessagesFrame tab="patients" actions={live ? <LivePatientActions /> : <PatientActions />}>
       {live ? <LivePatientsBody /> : <PatientsBody />}
+    </MessagesFrame>
+  )
+}
+
+/** Partners: Add contact; tiles, search, type filter and the list (step 7). */
+function PartnersTab() {
+  return useAuthMode() === "api" ? (
+    <LivePartnersTab />
+  ) : (
+    <MessagesFrame tab="partners" actions={<PartnersActions />}>
+      <PartnersBody />
     </MessagesFrame>
   )
 }

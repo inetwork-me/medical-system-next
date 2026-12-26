@@ -1055,6 +1055,14 @@
     "footer": "Branch footer",
     "footerSub": "Set by IT · added to all outside mail"
   },
+  "partnersLive": {
+    "loadFailed": "Couldn't load the partners",
+    "moreFailed": "Couldn't load more partners",
+    "addFailed": "Couldn't add the contact",
+    "contactOf": "{name} · {topic}",
+    "agreement": "Agreement {no}",
+    "noAgreement": "No agreement yet"
+  },
   "pmLive": {
     "loadFailed": "Couldn't load the conversations",
     "moreFailed": "Couldn't load more conversations",

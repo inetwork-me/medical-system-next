@@ -35,7 +35,7 @@ export function CallLive({ order: o, onClose, onSaved }: { order: ApiOrderPage; 
   const [spokeTo, setSpokeTo] = React.useState(() => String(doctors.find((d) => d.id === o.doctor?.id)?.id ?? ""))
   const [how, setHow] = React.useState<ApiCallHow>("phone")
   const [time, setTime] = React.useState(() => riyadhTime(Date.now()))
-  const [future, setFuture] = React.useState(false)
+  const [timeError, setTimeError] = React.useState<"future" | "before_order" | null>(null)
   const [readBack, setReadBack] = React.useState(false)
   const [instruction, setInstruction] = React.useState("")
   const [saving, setSaving] = React.useState(false)
@@ -50,14 +50,15 @@ export function CallLive({ order: o, onClose, onSaved }: { order: ApiOrderPage; 
   const save = async () => {
     if (!ok) return
     setSaving(true)
-    setFuture(false)
+    setTimeError(null)
     try {
       const { data } = await logCriticalCall(o.no, { test: test.code, analyte: r.key, resulted_at: item.resultedAt, spoke_to: doctor.id, how, time, read_back: readBack, instruction: instruction.trim() || null })
       toast.success(t("toast"), { description: t("toastText", { doctor: nameOf(doctor), time, n: data.minutes }) })
       onSaved()
     } catch (e) {
       setSaving(false)
-      if (e instanceof ApiError && e.status === 422 && e.fieldErrors?.time?.includes("future")) return setFuture(true)
+      const time0 = e instanceof ApiError && e.status === 422 ? e.fieldErrors?.time?.[0] : undefined
+      if (time0 === "future" || time0 === "before_order") return setTimeError(time0)
       if (e instanceof ApiError && (e.status === 404 || (e.status === 422 && (e.fieldErrors?.test || e.fieldErrors?.analyte)))) {
         toast.warning(t("changed"))
         return onSaved()
@@ -132,7 +133,7 @@ export function CallLive({ order: o, onClose, onSaved }: { order: ApiOrderPage; 
             </Select>
           )}
         </Field>
-        <Field label={t("time")} required className="sm:col-span-2" error={future ? t("timeFuture") : undefined}>
+        <Field label={t("time")} required className="sm:col-span-2" error={timeError ? t(timeError === "future" ? "timeFuture" : "timeBefore") : undefined}>
           {(p) => (
             <Input
               {...p}
@@ -143,9 +144,9 @@ export function CallLive({ order: o, onClose, onSaved }: { order: ApiOrderPage; 
               value={time}
               onChange={(e) => {
                 setTime(e.target.value.replace(/[^\d:]/g, ""))
-                setFuture(false)
+                setTimeError(null)
               }}
-              aria-invalid={future || !validTime(time) || undefined}
+              aria-invalid={timeError !== null || !validTime(time) || undefined}
               dir="ltr"
               startIcon={<Icon name="clock" size={20} />}
               className="tabular-nums rtl:text-right"

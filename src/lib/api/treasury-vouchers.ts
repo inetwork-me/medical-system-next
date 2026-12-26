@@ -75,5 +75,4 @@ export function createTreasuryVoucher(input: ApiTreasuryVoucherInput, file: File
 }
 export const approveTreasuryVoucher = (id: number, note: string | null) => api.post<{ data: ApiTreasuryVoucher }>(`/api/treasury/vouchers/${id}/approve`, { note })
 export const rejectTreasuryVoucher = (id: number, note: string) => api.post<{ data: ApiTreasuryVoucher }>(`/api/treasury/vouchers/${id}/reject`, { note })
-export const downloadTreasuryVoucherFile = (id: number) => api.blob(`/api/treasury/vouchers/${id}/file`)
 export const exportTreasuryVouchers = (view: ApiTreasuryVoucherQuery, locale: "en" | "ar") => api.blob("/api/treasury/vouchers/export", { query: { ...query(view), locale } })

@@ -3,11 +3,9 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { saveBlob } from "@/lib/export/files"
 import { cn } from "@/lib/utils"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
-import { toast } from "@/components/ds/toast"
 
 const TYPES = ["pdf", "jpg", "jpeg", "png"]
 const MAX_BYTES = 10 * 1024 * 1024
@@ -46,30 +44,5 @@ export function FilePick({ label, empty, value, onChange, error }: { label: stri
         </>
       )}
     </Field>
-  )
-}
-
-/** The name of a kept file; pressing it downloads the file. */
-export function FileLink({ name, load }: { name: string; load: () => Promise<Blob> }) {
-  const t = useTranslations("treasuryCash.file")
-  const [busy, setBusy] = React.useState(false)
-  const open = () => {
-    if (busy) return
-    setBusy(true)
-    load().then(
-      (file) => {
-        setBusy(false)
-        saveBlob(file, name)
-      },
-      () => {
-        setBusy(false)
-        toast.error(t("openFailed"), { retry: open })
-      }
-    )
-  }
-  return (
-    <button type="button" onClick={open} aria-busy={busy} className="max-w-full cursor-pointer truncate rounded-sm text-start underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-      <bdi>{name}</bdi>
-    </button>
   )
 }

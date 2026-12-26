@@ -7,7 +7,6 @@ import {
   ApiError,
   approveTreasuryVoucher,
   createTreasuryVoucher,
-  downloadTreasuryVoucherFile,
   getTreasuryVoucher,
   rejectTreasuryVoucher,
   type ApiTreasuryApprover,
@@ -23,7 +22,7 @@ import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { FileLink, FilePick } from "./file-pick"
+import { FilePick } from "./file-pick"
 import { treasuryCan } from "./frame"
 import { clock, halalasOf, useLiveText, useSaveKey } from "./live-parts"
 import { CodeLine, KvRows, Note } from "./parts"
@@ -337,7 +336,7 @@ export function VoucherLive({ row, onOpenChange, onDecided }: { row: ApiTreasury
     [tl("category"), named(v.category)],
     [v.type === "payment" ? t("paidTo") : t("receivedFrom"), <bdi key="p">{v.party}</bdi>],
     [t("askedBy"), `${who(v.asked_by)} · ${v.asked_today ? clock(v.asked_at) : dates.dayMonth(v.asked_at)}`],
-    [t("attachment"), v.file_name ? <FileLink key="f" name={v.file_name} load={() => downloadTreasuryVoucherFile(v.id)} /> : t("none")],
+    [t("attachment"), v.file_name ? <bdi key="f">{v.file_name}</bdi> : t("none")],
   ]
   if (!review) {
     rows.push([td("status"), tv(`status.${STATUS[v.status]}`), v.status === "rejected" || pending ? "warning" : "success"])

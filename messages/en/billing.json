@@ -841,6 +841,7 @@
       "search": "Search",
       "searchPlaceholder": "Search clauses…",
       "inForm": "Already in this contract",
+      "inTemplate": "Already in this template",
       "none": "No clauses match",
       "note": "Library clauses come in Arabic and English, checked by our lawyer.",
       "ownTitle": "Clause title",
@@ -1455,6 +1456,18 @@
     }
   },
   "templateEditor": {
+    "live": {
+      "errorTitle": "Could not load this version",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "savedOn": "saved {date}",
+      "noClauses": "Add at least one clause",
+      "saveFailed": "Could not save the draft",
+      "publishFailed": "Could not publish the version",
+      "stale": "This version is no longer a draft",
+      "staleText": "Someone published it meanwhile. Your changes were not saved.",
+      "libraryFailed": "Could not load the clause library."
+    },
     "titleDraft": "{name} · draft v{v}",
     "titleVersion": "{name} · v{v}",
     "mobileTitle": "Template editor",

@@ -12,11 +12,11 @@ import { Icon } from "@/components/ds/icon"
 import { EmptyState, SkeletonCard } from "@/components/ds/states"
 import { MobileActionBar, PageContainer, PageHeader } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Button } from "@/components/ui/button"
 import { orderHref } from "../href"
 import { useLabText } from "../text"
 import { EntryLive } from "./entry-live"
+import { ReportLive } from "./report-live"
 import { OrderActionsLive, OrderDialogsLive, OrderResultsLive, type OrderDialog } from "./results-live"
 import { OrderSampleLive, SampleActionsLive, usePrintLabels } from "./sample-live"
 
@@ -26,12 +26,12 @@ type OrderTab = (typeof TABS)[number]
 type Loaded = { key: string; order: ApiOrderPage | null; problem: "missing" | "failed" | null }
 
 /** The order of `?no=`, asked once per number; `retry` asks again. */
-function useOrderPage(no: string, wanted: boolean) {
+function useOrderPage(no: string) {
   const [attempt, setAttempt] = React.useState(0)
   const [data, setData] = React.useState<Loaded | null>(null)
   const key = `${no}|${attempt}`
   React.useEffect(() => {
-    if (!wanted || !no) return
+    if (!no) return
     const ctl = new AbortController()
     getLabOrderPage(no, ctl.signal).then(
       (res) => setData({ key, order: res.data, problem: null }),
@@ -40,7 +40,7 @@ function useOrderPage(no: string, wanted: boolean) {
       }
     )
     return () => ctl.abort()
-  }, [no, wanted, key])
+  }, [no, key])
   const current = data?.key === key ? data : null
   /** Put the answer of a saved draft into the order, without asking for it again. */
   const patch = (code: string, change: (t: ApiOrderPageTest) => ApiOrderPageTest) =>
@@ -56,14 +56,12 @@ function useOrderPage(no: string, wanted: boolean) {
 
 /**
  * Lab order page frame on the real API (`/lab/order?no=LAB-261116-0142`): one call gives the Results page, the Sample tab
- * (`/lab/order/sample`) and the form of Enter results (`/lab/order/entry`). Report is not on the API yet: its tab is switched off, and its
- * own address says so.
+ * (`/lab/order/sample`), the form of Enter results (`/lab/order/entry`) and the header of Report (`/lab/order/report`), which reads its own paper.
  */
 export function OrderFrameLive() {
   const t = useTranslations("labs.order")
   const tw = useTranslations("labs.worklist")
   const tc = useTranslations("common.actions")
-  const tav = useTranslations("common.availability")
   const tn = useTranslations("shell.nav")
   const { ar } = useLabText()
   const no = useSearchParams().get("no") ?? ""
@@ -71,7 +69,7 @@ export function OrderFrameLive() {
   const entry = segment === "entry"
   const sample = segment === "sample"
   const [dialog, setDialog] = React.useState<OrderDialog>(null)
-  const { order, problem, retry, reload, patch } = useOrderPage(no, !segment || entry || sample)
+  const { order, problem, retry, reload, patch } = useOrderPage(no)
   const print = usePrintLabels(order)
 
   const title = (text: string) => <PageTitle title={text} crumbs={[{ label: tn("lab"), href: "/lab" }]} back="/lab" />
@@ -91,34 +89,6 @@ export function OrderFrameLive() {
           <EmptyState icon="glass" title={t("notFound")} description={t("notFoundText")} className="py-16" actions={backToList} />
         </div>
       </PageContainer>
-    )
-  }
-
-  if (segment && !entry && !sample) {
-    const tab = (TABS as readonly string[]).includes(segment) ? (segment as OrderTab) : null
-    return (
-      <>
-        {title(no)}
-        <MobileBarLive no={no} />
-        <PageContainer>
-          <PageHeader mobileTabsFirst className="md:flex-row md:items-center md:*:last:ms-auto" tabs={<OrderTabsLive active={tab} no={no} />} />
-          <div className="rounded-xl border bg-card">
-            <EmptyState
-              icon="glass"
-              title={tav("notAvailable")}
-              className="py-16"
-              actions={
-                <Button variant="outline" asChild>
-                  <Link href={orderHref(no)}>
-                    <Icon name="arrow-left" size={16} />
-                    {t("tabs.results")}
-                  </Link>
-                </Button>
-              }
-            />
-          </div>
-        </PageContainer>
-      </>
     )
   }
 
@@ -168,6 +138,23 @@ export function OrderFrameLive() {
     )
   }
 
+  if (segment === "report" && order) {
+    return (
+      <ReportLive order={order} onSent={() => void reload()}>
+        {(body, actions) => (
+          <>
+            {title(t("title", { no: order.no, name: ar ? order.patient.name_ar : order.patient.name_en }))}
+            <MobileBarLive no={no} />
+            <PageContainer>
+              <PageHeader mobileTabsFirst className="md:flex-row md:items-center md:*:last:ms-auto" tabs={<OrderTabsLive active="report" no={no} />} actions={actions} />
+              {body}
+            </PageContainer>
+          </>
+        )}
+      </ReportLive>
+    )
+  }
+
   return (
     <>
       {title(order ? t("title", { no: order.no, name: ar ? order.patient.name_ar : order.patient.name_en }) : no)}
@@ -176,7 +163,7 @@ export function OrderFrameLive() {
         <PageHeader
           mobileTabsFirst
           className="md:flex-row md:items-center md:*:last:ms-auto"
-          tabs={<OrderTabsLive active={sample ? "sample" : "results"} no={no} />}
+          tabs={<OrderTabsLive active={sample ? "sample" : segment === "report" ? "report" : "results"} no={no} />}
           actions={order && (sample ? <SampleActionsLive order={order} print={print} onReject={() => setDialog("reject")} /> : <OrderActionsLive order={order} onOpen={setDialog} />)}
         />
         {order && sample ? (
@@ -197,21 +184,10 @@ export function OrderFrameLive() {
 
 function MobileBarLive({ no }: { no: string }) {
   const t = useTranslations("labs.order")
-  const tav = useTranslations("common.availability")
   const items: ActionItem[] = [
     { key: "results", icon: "glass", label: t("tabs.results"), href: orderHref(no) },
     { key: "sample", icon: "drop", label: t("tabs.sample"), href: orderHref(no, "sample") },
-    ...(["report"] as const).map((k): ActionItem => ({
-      key: k,
-      icon: "document-text",
-      disabled: true,
-      label: (
-        <span className="flex flex-col items-start">
-          {t(`tabs.${k}`)}
-          <span className="text-xs text-muted-foreground">{tav("notAvailable")}</span>
-        </span>
-      ),
-    })),
+    { key: "report", icon: "document-text", label: t("tabs.report"), href: orderHref(no, "report") },
   ]
   return (
     <div data-mobile-page-bar className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-card px-3 md:hidden">
@@ -236,13 +212,13 @@ function MobileBarLive({ no }: { no: string }) {
 
 const TAB = "inline-flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none transition-[color,background-color,box-shadow]"
 
-/** Order tabs Results · Sample · Report as the design; Report is switched off until its page is on the API. */
-function OrderTabsLive({ active, no }: { active: OrderTab | null; no: string }) {
+/** Order tabs Results · Sample · Report as the design. */
+function OrderTabsLive({ active, no }: { active: OrderTab; no: string }) {
   const t = useTranslations("labs.order.tabs")
   return (
     <nav aria-label={t("label")}>
       <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
-        {(["results", "sample"] as const).map((key) => (
+        {TABS.map((key) => (
           <Link
             key={key}
             href={orderHref(no, key)}
@@ -252,13 +228,6 @@ function OrderTabsLive({ active, no }: { active: OrderTab | null; no: string }) 
           >
             {t(key)}
           </Link>
-        ))}
-        {(["report"] as const).map((key) => (
-          <UnavailableTip key={key}>
-            <span aria-disabled="true" aria-current={active === key ? "page" : undefined} className={cn(TAB, "opacity-50")}>
-              {t(key)}
-            </span>
-          </UnavailableTip>
         ))}
       </div>
     </nav>

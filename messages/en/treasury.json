@@ -855,7 +855,8 @@
     "unknownCashier": "This person can't take cash at this branch. Choose someone else.",
     "unknownTreasury": "This treasury isn't here any more. Choose another.",
     "openFailed": "We couldn't open the shift",
-    "openFailedText": "Nothing was saved. Check your connection and try again."
+    "openFailedText": "Nothing was saved. Check your connection and try again.",
+    "handoversWait": "Two shifts of this counter wait for acceptance. Accept one first."
   },
   "receipt": {
     "title": "Float receipt",
@@ -869,6 +870,8 @@
   "pay": {
     "noShift": "Open a shift first, then take the cash.",
     "refundNoShift": "Open a shift first, then give the cash back.",
-    "refundShort": "Your shift holds less cash than this refund."
+    "refundShort": "Your shift holds less cash than this refund.",
+    "approveNoShift": "{name} has no open shift. The cashier who raised the refund pays it, so they open a shift first.",
+    "approveShort": "{name}'s shift holds less cash than this refund."
   }
 }

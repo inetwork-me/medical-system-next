@@ -81,9 +81,9 @@ export function ApproveRefundLive({ cn, onOpenChange, onDecided, onStale }: { cn
           setTried(true)
           return
         }
-        // Treasury is on at the branch: cash goes back from the approver's open shift, and only what it holds.
+        // Treasury is on at the branch: cash goes back from the open shift of the cashier who raised the refund, and only what it holds.
         if (e instanceof ApiError && (e.code === "no_open_shift" || e.code === "shift_cash_short")) {
-          toast.warning(ts(e.code === "no_open_shift" ? "refundNoShift" : "refundShort"))
+          toast.warning(ts(e.code === "no_open_shift" ? "approveNoShift" : "approveShort", { name: ap.asked_by_name ?? "—" }))
           return
         }
         toast.error(tl("decideErrorTitle"), { description: tl("decideErrorText"), retry: () => decide(approve) })

@@ -365,19 +365,18 @@ function SumRow({ row: r }: { row: Row }) {
   )
 }
 
-/** One line for each payment out, the first twenty; the ones after them share one line, so the lines always add up. */
+/** One line for each payment out, the first twenty. The totals come from the server and count every one. */
 function PaymentsOut({ shift: s }: { shift: ApiTreasuryHandover }) {
   const t = useTranslations("treasury.handover")
   const th = useTranslations("treasury.handoverLive")
-  const { minus, num } = useLiveText()
+  const { minus } = useLiveText()
   const labels: Record<string, string> = { refund: th("outRefund"), float_out: th("outFloat") }
 
   return (
     <>
-      {s.outs.data.map((p) => (
+      {s.outs.map((p) => (
         <SumRow key={p.id} row={{ key: String(p.id), label: t("paidOut"), sub: [p.ref, labels[p.kind]].filter(Boolean).join(" · "), amount: minus(riyals(-p.amount)) }} />
       ))}
-      {s.outs.more.count > 0 && <SumRow row={{ key: "more", label: t("paidOut"), sub: th("outsMore", { n: num(s.outs.more.count) }), amount: minus(riyals(-s.outs.more.amount)) }} />}
     </>
   )
 }

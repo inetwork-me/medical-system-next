@@ -6,8 +6,6 @@ export type ApiTreasuryOutcome = "charge" | "write_off" | "look_into"
 export type ApiTreasuryLine = { count: number; amount: number }
 /** `ref` is the number of the document the cash was paid out for, when it has one. */
 export type ApiTreasuryOut = { id: number; kind: string; ref: string | null; amount: number }
-/** The first twenty payments out, and the number and sum of the ones after them. */
-export type ApiTreasuryOuts = { data: ApiTreasuryOut[]; more: { count: number; amount: number } }
 /** `value` is a note in halalas; 1 is the line "SAR 1 and coins", whose `qty` is its amount in halalas. */
 export type ApiTreasuryCountLine = { value: number; qty: number; amount: number }
 export type ApiTreasuryShiftNote = { id: number; text: string; by: ApiTreasuryPerson | null; at: string }
@@ -16,7 +14,8 @@ export type ApiTreasuryHandover = ApiTreasuryShiftRow & {
   float_from: ApiTreasuryPerson | null
   opened_by: ApiTreasuryPerson | null
   lines: Record<"opening" | "sales" | "invoices" | "receipts" | "out", ApiTreasuryLine>
-  outs: ApiTreasuryOuts
+  /** The first twenty payments out; `lines.out` counts every one. */
+  outs: ApiTreasuryOut[]
   cards: ApiTreasuryLine
   count: { by: ApiTreasuryPerson | null; at: string; lines: ApiTreasuryCountLine[] } | null
   cashier_note: string | null

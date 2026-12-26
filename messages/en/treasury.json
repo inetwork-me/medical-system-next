@@ -893,7 +893,6 @@
     "overLookInto": "Overage being looked into",
     "outRefund": "refund",
     "outFloat": "opening float",
-    "seesNote": "{name} sees your note on the shift",
-    "outsMore": "{n} more"
+    "seesNote": "{name} sees your note on the shift"
   }
 }

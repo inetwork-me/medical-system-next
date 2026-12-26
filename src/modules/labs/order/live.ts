@@ -1,4 +1,4 @@
-import type { ApiEntryAnalyte, ApiOrderEntry, ApiOrderPage, ApiOrderPageTest, ApiOrderResult, ApiOrderStep, ApiResultFlag } from "@/lib/api"
+import type { ApiEntryAnalyte, ApiOrderEntry, ApiOrderPage, ApiOrderPageTest, ApiOrderPageTube, ApiOrderResult, ApiOrderStep, ApiResultFlag } from "@/lib/api"
 
 /* Lab order page on the API: pure helpers over the order the API sends. */
 
@@ -71,18 +71,51 @@ export const criticalCount = (o: Pick<ApiOrderPage, "tests">) => cardTests(o).re
 /** Minutes the doctor must be told within, from the result. */
 export const CALL_WITHIN_MIN = 30
 
-/**
- * The critical value the banner names: the first one that waits for its release. A released one was called in before the release,
- * so it never comes back as "call now".
- */
+/** The submitted critical values nobody has called in, in the order of the page. A released one was called in before the release. */
+export const uncalledCriticals = (o: Pick<ApiOrderPage, "tests">): { test: ApiOrderPageTest; result: ApiOrderResult; resultedAt: string }[] =>
+  cardTests(o).flatMap((test) => {
+    const at = test.resulted_at
+    return test.state === "validate" && at ? test.results.filter((r) => r.flag === "C" && !r.called_at).map((result) => ({ test, result, resultedAt: at })) : []
+  })
+
+/** When a value that came out at this time must be called in, in milliseconds. */
+export const callByOf = (resultedAt: string) => new Date(resultedAt).getTime() + CALL_WITHIN_MIN * 60_000
+
+/** The critical value the banner names: the first one not called in. After its call the next one shows. */
 export function firstCritical(o: Pick<ApiOrderPage, "tests">, now: number): { result: ApiOrderResult; callBy: number; overdue: boolean } | null {
-  for (const t of cardTests(o)) {
-    const result = t.state === "validate" ? t.results.find((r) => r.flag === "C") : undefined
-    if (!result || !t.resulted_at) continue
-    const callBy = new Date(t.resulted_at).getTime() + CALL_WITHIN_MIN * 60_000
-    return { result, callBy, overdue: now > callBy }
-  }
-  return null
+  const first = uncalledCriticals(o)[0]
+  if (!first) return null
+  const callBy = callByOf(first.resultedAt)
+  return { result: first.result, callBy, overdue: now > callBy }
+}
+
+/** What Validate and release covers: the submitted tests, the ones released later, and how many of all are done. A cancelled test is none. */
+export function releaseParts(o: Pick<ApiOrderPage, "tests">) {
+  const tests = o.tests.filter((t) => t.state !== "cancelled")
+  const ready = tests.filter((t) => t.state === "validate")
+  return { ready, later: tests.filter((t) => t.state !== "validate" && t.state !== "released"), done: tests.length - tests.filter((t) => t.state !== "validate" && t.state !== "released").length, total: tests.length }
+}
+
+/** How many critical, high and low values these tests have. */
+export function countFlags(tests: Pick<ApiOrderPageTest, "results">[]): Record<ApiResultFlag, number> {
+  const c = { C: 0, H: 0, L: 0 }
+  for (const t of tests) for (const r of t.results) if (r.flag) c[r.flag]++
+  return c
+}
+
+const REJECTABLE = ["collected", "received", "analyzer"]
+
+/** A raised value of this tube that a damaged sample can cause. */
+export const raisedIn = (o: Pick<ApiOrderPage, "tests">, tube: Pick<ApiOrderPageTube, "tests">) =>
+  cardTests(o)
+    .filter((t) => tube.tests.includes(t.code) && t.state !== "released")
+    .flatMap((t) => t.results)
+    .find((r) => hemolysisSensitive(r) && (r.flag === "H" || (r.flag === "C" && r.value !== null && r.ref_high !== null && r.value > r.ref_high)))
+
+/** The tube Reject sample is about: the one with a raised value that a damaged sample can cause, else the first one in the lab. */
+export function rejectTubeOf(o: Pick<ApiOrderPage, "tests" | "tubes">): ApiOrderPageTube | null {
+  const live = o.tubes.filter((x) => REJECTABLE.includes(x.state))
+  return live.find((x) => raisedIn(o, x)) ?? live[0] ?? null
 }
 
 /** The six steps with their time; the first one without a time is the current one. */

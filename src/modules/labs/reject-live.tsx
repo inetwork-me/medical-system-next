@@ -4,6 +4,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import { ApiError, rejectTube, type ApiLabTube, type ApiRejectedTube, type ApiRejectReason } from "@/lib/api"
+import { Icon } from "@/components/ds/icon"
 import { RadioOption } from "@/components/ds/radio-option"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { toast } from "@/components/ds/toast"
@@ -20,7 +21,7 @@ const REASONS: ApiRejectReason[] = ["hemolyzed", "clotted", "qns", "wrong_tube",
 export const reasonKey = (r: ApiRejectReason) => (r === "wrong_tube" ? "wrongTube" : r)
 
 /**
- * Overlay · Reject sample on the real API (opened from the Check sample card of Receive samples; destructive). Reason radios, "Ask for
+ * Overlay · Reject sample on the real API (opened from the Check sample card of Receive samples and from the lab order; destructive). Reason radios, "Ask for
  * a new sample now" and "Tell <doctor>". Confirm sends the reject; the server adds the repeat tube and writes the staff chat message,
  * and says whether the doctor was reached. A failed save keeps the dialog open.
  */
@@ -30,6 +31,7 @@ export function RejectLive({
   tubeType,
   barcode,
   doctor,
+  raised,
   onClose,
 }: {
   orderNo: string
@@ -38,6 +40,8 @@ export function RejectLive({
   barcode: string
   /** The ordering doctor, as the name to show; null when the order has none. */
   doctor: string | null
+  /** A raised value of this tube that a damaged sample can cause: the dialog warns about it. */
+  raised?: { name: string; value: string }
   /** Called when the dialog closes; the result is set when the tube was rejected. */
   onClose: (result: ApiRejectedTube | null) => void
 }) {
@@ -96,6 +100,12 @@ export function RejectLive({
         </Button>
       }
     >
+      {raised && (
+        <p className="flex items-start gap-2 rounded-lg bg-warning-soft p-3 text-xs font-medium text-warning-soft-foreground">
+          <Icon name="warning-2" size={18} className="shrink-0" />
+          <span>{t("falseHigh", { analyte: raised.name, value: raised.value })}</span>
+        </p>
+      )}
       <div className="flex flex-col gap-2">
         <span id="reject-reason" className="text-sm font-medium">
           {t("reason")}

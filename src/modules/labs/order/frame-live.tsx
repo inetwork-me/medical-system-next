@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button"
 import { orderHref } from "../href"
 import { useLabText } from "../text"
 import { EntryLive } from "./entry-live"
-import { OrderActionsLive, OrderResultsLive } from "./results-live"
+import { OrderActionsLive, OrderDialogsLive, OrderResultsLive, type OrderDialog } from "./results-live"
 
 const TABS = ["results", "sample", "report"] as const
 type OrderTab = (typeof TABS)[number]
@@ -44,7 +44,13 @@ function useOrderPage(no: string, wanted: boolean) {
   /** Put the answer of a saved draft into the order, without asking for it again. */
   const patch = (code: string, change: (t: ApiOrderPageTest) => ApiOrderPageTest) =>
     setData((d) => (d?.key === key && d.order ? { ...d, order: { ...d.order, tests: d.order.tests.map((t) => (t.code === code ? change(t) : t)) } } : d))
-  return { order: current?.order ?? null, problem: no ? (current?.problem ?? null) : ("missing" as const), retry: () => setAttempt((n) => n + 1), patch }
+  /** Ask again with the page still on the screen, after something was saved. A failure shows the "try again" page, never the old order. */
+  const reload = () =>
+    getLabOrderPage(no).then(
+      (res) => setData((d) => (d?.key === key ? { key, order: res.data, problem: null } : d)),
+      () => setData((d) => (d?.key === key ? { key, order: null, problem: "failed" } : d))
+    )
+  return { reload, order: current?.order ?? null, problem: no ? (current?.problem ?? null) : ("missing" as const), retry: () => setAttempt((n) => n + 1), patch }
 }
 
 /**
@@ -61,7 +67,8 @@ export function OrderFrameLive() {
   const no = useSearchParams().get("no") ?? ""
   const segment = useSelectedLayoutSegment()
   const entry = segment === "entry"
-  const { order, problem, retry, patch } = useOrderPage(no, !segment || entry)
+  const [dialog, setDialog] = React.useState<OrderDialog>(null)
+  const { order, problem, retry, reload, patch } = useOrderPage(no, !segment || entry)
 
   const title = (text: string) => <PageTitle title={text} crumbs={[{ label: tn("lab"), href: "/lab" }]} back="/lab" />
   const backToList = (
@@ -162,15 +169,16 @@ export function OrderFrameLive() {
       {title(order ? t("title", { no: order.no, name: ar ? order.patient.name_ar : order.patient.name_en }) : no)}
       <MobileBarLive no={no} />
       <PageContainer>
-        <PageHeader mobileTabsFirst className="md:flex-row md:items-center md:*:last:ms-auto" tabs={<OrderTabsLive active="results" no={no} />} actions={order && <OrderActionsLive order={order} />} />
+        <PageHeader mobileTabsFirst className="md:flex-row md:items-center md:*:last:ms-auto" tabs={<OrderTabsLive active="results" no={no} />} actions={order && <OrderActionsLive order={order} onOpen={setDialog} />} />
         {order ? (
-          <OrderResultsLive order={order} />
+          <OrderResultsLive order={order} onOpen={setDialog} />
         ) : (
           <div aria-busy className="flex flex-col gap-4 md:gap-6">
             <SkeletonCard />
             <SkeletonCard />
           </div>
         )}
+        {order && dialog && <OrderDialogsLive order={order} dialog={dialog} onOpen={setDialog} reload={() => void reload()} />}
       </PageContainer>
     </>
   )

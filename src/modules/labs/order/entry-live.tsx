@@ -22,7 +22,8 @@ import { FlagChip, Latin, ltrRun } from "../parts"
 import { useLabText } from "../text"
 import { useHolds } from "../worklist-source"
 import { entryDelta, entryFlag, entryTest, parseEntry, rangeText } from "./live"
-import { HeaderLive, useName } from "./results-live"
+import { HeaderLive } from "./results-live"
+import { useName } from "./use-live"
 import { OrderSideLive } from "./side-live"
 
 type OpenTest = ApiOrderPageTest & { entry: ApiOrderEntry }

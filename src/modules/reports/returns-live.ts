@@ -1,8 +1,8 @@
-import type { ApiOfficialReturn } from "../../lib/api/reports-returns.ts"
+import type { ApiOfficialReturn, ApiReturnStatus } from "../../lib/api/reports-returns.ts"
 import { riyadhDay } from "./library-live.ts"
 
 /*
- * Pure helpers of the Official returns page on the real session (REP-10): when a return is due, which period it names, and adding a page
+ * Pure helpers of the Official returns pages on the real session (REP-10, REP-11): when a return is due, which period it names, and adding a page
  * of rows. Days are Saudi days, as the API sends them.
  */
 
@@ -24,3 +24,18 @@ export function appendReturns(have: ApiOfficialReturn[], more: ApiOfficialReturn
   const ids = new Set(have.map((r) => r.id))
   return [...have, ...more.filter((r) => !ids.has(r.id))]
 }
+
+/** Steps done of Collected, Checked, Signed off, Submitted. */
+export const stepsDone = (status: ApiReturnStatus): number => (status === "submitted" ? 4 : status === "collecting" ? 0 : 2)
+
+/** Whole Saudi days until the due day; negative once it has passed. */
+export const daysLeft = (due: string, now: Date = new Date()): number => Math.round((Date.parse(due) - Date.parse(riyadhDay(now))) / 86_400_000)
+
+/** "+6%", "−2%", "0%": a change as the page prints it. */
+export function signedPercent(pct: number): string {
+  const n = Math.round(pct)
+  return n === 0 ? "0%" : `${n > 0 ? "+" : "−"}${Math.abs(n)}%`
+}
+
+/** The return a Medical records page was opened from (`?from=12`), or null (a sample id, nothing). */
+export const returnFrom = (raw: string | null | undefined): number | null => (raw && /^[1-9]\d{0,9}$/.test(raw) ? Number(raw) : null)

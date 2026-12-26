@@ -19,7 +19,7 @@ import {
   type ApiReceptionTaskHead,
 } from "@/lib/api"
 import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
-import { Link } from "@/i18n/navigation"
+import { Link, useRouter } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { saveBlob } from "@/lib/export/files"
 import { pdfDocument } from "@/lib/export/pdf"
@@ -32,6 +32,7 @@ import { toast } from "@/components/ds/toast"
 import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useBackToReturn } from "@/modules/reports/return-back"
 import { RecordsFrame } from "./frame"
 import { VISITS_HREF, missingHref } from "./href"
 import { LiveAddIdDialog, LiveAddNationalityDialog } from "./live-missing-dialogs"
@@ -255,6 +256,8 @@ export function LiveReceptionPage() {
 
   const meta = data.none ? null : data.meta
   const task = meta?.task
+  const router = useRouter()
+  const back = useBackToReturn(task?.from_return)
   const print = usePrint(task)
   const exportList = useExport(task, filter, q)
   const crumbs = [
@@ -308,7 +311,10 @@ export function LiveReceptionPage() {
             groups={[
               [
                 canExport && { key: "export", icon: "export", label: tm("export"), onSelect: () => void exportList(), disabled: !data.rows?.length },
-                !!task.from_return && { key: "ret", icon: "arrow-left", label: `${tm("backToMoh")} · ${ta("notAvailable")}`, disabled: true },
+                !!task.from_return &&
+                  (back !== null
+                    ? { key: "ret", icon: "arrow-left", label: tm("backToMoh"), onSelect: () => router.push(back) }
+                    : { key: "ret", icon: "arrow-left", label: `${tm("backToMoh")} · ${ta("notAvailable")}`, disabled: true }),
               ],
             ]}
           />

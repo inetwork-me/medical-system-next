@@ -65,6 +65,17 @@ export type ApiErrorCode =
   | "stock_changed"
   | "stock_not_enough"
   | "stock_no_batch"
+  | "count_running"
+  | "count_empty"
+  | "count_state"
+  | "count_paused"
+  | "count_not_counter"
+  | "count_line_taken"
+  | "count_blind"
+  | "count_no_other"
+  | "count_no_batch"
+  | "count_changed"
+  | "count_took_part"
   | "invoice_closed"
   | "over_balance"
   | "visit_billed"
@@ -137,6 +148,17 @@ const KNOWN: readonly string[] = [
   "stock_changed",
   "stock_not_enough",
   "stock_no_batch",
+  "count_running",
+  "count_empty",
+  "count_state",
+  "count_paused",
+  "count_not_counter",
+  "count_line_taken",
+  "count_blind",
+  "count_no_other",
+  "count_no_batch",
+  "count_changed",
+  "count_took_part",
   "invoice_closed",
   "over_balance",
   "visit_billed",
@@ -187,8 +209,10 @@ export class ApiError extends Error {
   readonly takenBy?: { name_en: string; name_ar: string }
   /** What the branch has now (409 stock_changed, 422 stock_not_enough, stock_no_batch). */
   readonly system?: number
+  /** The item a stock count stopped at (422 count_no_batch, 409 count_changed). */
+  readonly product?: { name_en: string; name_ar: string }
 
-  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; allergy?: string; takenBy?: ApiError["takenBy"]; system?: number } = {}) {
+  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; allergy?: string; takenBy?: ApiError["takenBy"]; system?: number; product?: ApiError["product"] } = {}) {
     // The message is for developers and logs: the code, never text from the API.
     super(`API error ${status} ${code}`)
     this.name = "ApiError"
@@ -210,6 +234,7 @@ export class ApiError extends Error {
     this.allergy = extra.allergy
     this.takenBy = extra.takenBy
     this.system = extra.system
+    this.product = extra.product
   }
 }
 
@@ -255,7 +280,10 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
   const takenBody = (code === "barcode_taken" || code === "supplier_taken") && b?.taken_by && typeof b.taken_by === "object" ? (b.taken_by as Record<string, unknown>) : null
   const takenBy =
     typeof takenBody?.name_en === "string" ? { name_en: takenBody.name_en, name_ar: typeof takenBody.name_ar === "string" ? takenBody.name_ar : takenBody.name_en } : undefined
-  return new ApiError(status, code, { allergy, takenBy, system: num(b?.system), retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
+  const productBody = (code === "count_no_batch" || code === "count_changed") && b?.product && typeof b.product === "object" ? (b.product as Record<string, unknown>) : null
+  const product =
+    typeof productBody?.name_en === "string" ? { name_en: productBody.name_en, name_ar: typeof productBody.name_ar === "string" ? productBody.name_ar : productBody.name_en } : undefined
+  return new ApiError(status, code, { allergy, takenBy, product, system: num(b?.system), retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
 }
 
 export const networkError = () => new ApiError(0, "network")

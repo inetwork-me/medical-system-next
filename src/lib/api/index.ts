@@ -207,3 +207,5 @@ export { adjustStockProduct, getStockProduct, updateStockPrices, updateStockReor
 export type { ApiStockAdjustReason, ApiStockPriceKey, ApiStockProductBatch, ApiStockProductBranch, ApiStockProductPage, ApiStockProductSupplier } from "./stock-product.ts"
 export { createStockSupplier, listStockSuppliers } from "./stock-suppliers.ts"
 export type { ApiStockPayDays, ApiStockSupplier, ApiStockSupplierInput, ApiStockSupplierList } from "./stock-suppliers.ts"
+export { approveStockCount, assignStockRecount, enterStockCount, finishStockCount, getStockCount, getStockCountOptions, listStockCountLines, pauseStockCount, sendBackStockCount, startStockCount } from "./stock-counts.ts"
+export type { ApiStockCount, ApiStockCountBranch, ApiStockCountInput, ApiStockCountLine, ApiStockCountLines, ApiStockCountPage, ApiStockCountPerson, ApiStockCountStatus } from "./stock-counts.ts"

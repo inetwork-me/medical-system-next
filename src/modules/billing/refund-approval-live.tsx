@@ -20,7 +20,7 @@ const firstName = (s: string) => (/^(Dr\.|د\.)/.test(s) ? s.split(" ").slice(0,
 
 /**
  * Approve the refund on the real API: patient, invoice, reason (the requester's note), refund amount, how it goes back, who asked, your
- * note. Reject needs a note. The server holds the rules: only billing.refunds.approve decides, and nobody decides a refund they asked for.
+ * note. Reject needs a note. The server holds the rules: only billing.refunds.approve decides, up to the role's refund limit, and nobody decides a refund they asked for.
  * "Back to" names the card only by the ending its payment stored; with none stored the line is left out (D234). Sending to a card machine is not connected, so that line carries the label.
  */
 export function ApproveRefundLive({ cn, onOpenChange, onDecided, onStale }: { cn: ApiCreditNote; onOpenChange: (open: boolean) => void; onDecided: (cn: ApiCreditNote) => void; onStale: () => void }) {
@@ -64,6 +64,10 @@ export function ApproveRefundLive({ cn, onOpenChange, onDecided, onStale }: { cn
         setSaving(false)
         if (e instanceof ApiError && e.code === "own_request") {
           toast.warning(tl("ownRequest"))
+          return
+        }
+        if (e instanceof ApiError && e.code === "over_limit") {
+          toast.warning(tl("overLimit"))
           return
         }
         if (e instanceof ApiError && e.code === "not_pending") {

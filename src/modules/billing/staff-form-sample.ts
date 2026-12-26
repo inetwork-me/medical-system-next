@@ -2,10 +2,11 @@
 
 import type { Bi } from "@/lib/mock/bi"
 import { useClinics } from "@/modules/clinics/store"
+import { EMPLOYMENT_DETAIL } from "./contract-options"
 import type { Contract, PartyCandidate } from "./data"
 import { LAMA_PAPERS } from "./staff-data"
 import { toNum, weeklyHours, type StaffFormLike } from "./staff-form"
-import type { Employment, StaffTerms } from "./staff-terms"
+import type { StaffTerms } from "./staff-terms"
 import { templateById } from "./templates-store"
 
 /* New contract · Staff in the sample build: the drawn employee, the sample templates' terms and the sample contract made from the form. */
@@ -44,12 +45,6 @@ export function staffSample(template: string, lama: PartyCandidate | undefined):
     papers: LAMA_PAPERS,
     signers: ["party", "center"],
   }
-}
-
-const EMPLOYMENT_DETAIL: Record<Employment, Bi> = {
-  full: { en: "employment", ar: "عقد عمل" },
-  part: { en: "part-time employment", ar: "دوام جزئي" },
-  locum: { en: "locum", ar: "تعاقد مؤقت" },
 }
 
 /** The staff parts of a contract built from the form: detail line, party, department and terms. */

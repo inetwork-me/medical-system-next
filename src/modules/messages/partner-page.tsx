@@ -339,6 +339,8 @@ function People({ p, onAdd }: { p: Partner; onAdd: () => void }) {
  */
 function Linked({ p }: { p: Partner }) {
   const { t, b, l, dates } = useMsgText()
+  // A sample contract number opens nothing on the API session: plain text there.
+  const real = useAuthMode() === "api"
   const ins = p.billingInsurer ? INSURERS.find((i) => i.id === p.billingInsurer) : undefined
   const pre = PREAUTHS[p.id]
   const rows: [React.ReactNode, React.ReactNode, ("warning" | "success")?][] = ins
@@ -350,7 +352,7 @@ function Linked({ p }: { p: Partner }) {
     : [
         [
           t("partner.agreement"),
-          p.contract && isModuleEnabled("billing") && isTabEnabled("billing", "contracts") ? (
+          p.contract && !real && isModuleEnabled("billing") && isTabEnabled("billing", "contracts") ? (
             <Link href={contractHref(p.contract)} className="text-primary underline-offset-4 hover:underline">
               {b(p.linked)}
             </Link>

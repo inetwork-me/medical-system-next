@@ -1,5 +1,6 @@
 import type { Bi } from "@/lib/mock/bi"
 import type { InsurerClass } from "./data"
+import type { Employment } from "./staff-terms"
 
 /* The choices the New contract form offers; the API knows them by `key`. */
 
@@ -21,3 +22,9 @@ export const PRICING_OPTIONS: { key: string; label: Bi }[] = [
   { key: "fixed", label: bi("Fixed price list", "قائمة أسعار ثابتة") },
   { key: "monthly", label: bi("Monthly fee", "رسوم شهرية") },
 ]
+/** What a staff contract is, inside a line ("Staff · employment"). */
+export const EMPLOYMENT_DETAIL: Record<Employment, Bi> = {
+  full: bi("employment", "عقد عمل"),
+  part: bi("part-time employment", "دوام جزئي"),
+  locum: bi("locum", "تعاقد مؤقت"),
+}

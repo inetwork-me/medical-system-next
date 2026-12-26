@@ -21,6 +21,7 @@ import { claimsHref, contractHref, insurerHref } from "@/modules/billing/href"
 import { CONTACTS, MSG_TODAY, PARTNERS, STAFF } from "./data"
 import { MessagesInner } from "./frame"
 import { composeHref, partnersHref, threadHref } from "./href"
+import { Off } from "./inbox-live-parts"
 import { patientLinkOf } from "./mail-parts"
 import { KvRows, LogoTile, MiniChip, MsgCard, PersonAvatar, ThreadStatusBadge, useMsgText } from "./parts"
 import { AddContactDialog } from "./partners"
@@ -100,7 +101,10 @@ export function PartnerPage() {
           }
           groups={[
             [
-              canCompose && { key: "new", icon: "sms", label: t("actions.newMessage"), href: composeHref({ partner: p.id }) },
+              canCompose &&
+                (live
+                  ? { key: "new", icon: "sms", label: `${t("actions.newMessage")} · ${tc("availability.notAvailable")}`, disabled: true }
+                  : { key: "new", icon: "sms", label: t("actions.newMessage"), href: composeHref({ partner: p.id }) }),
               { key: "contact", icon: "user-add", label: t("actions.addContact"), onSelect: () => setDlg(true) },
               !!ins &&
                 (live
@@ -118,14 +122,23 @@ export function PartnerPage() {
               <Icon name="user-add" size={18} />
               {t("actions.addContact")}
             </Button>
-            {canCompose && (
-              <Button asChild>
-                <Link href={composeHref({ partner: p.id })}>
-                  <Icon name="add" size={18} />
-                  {t("actions.newMessage")}
-                </Link>
-              </Button>
-            )}
+            {canCompose &&
+              // The partners are sample data still, so the New message page of the API does not know them.
+              (live ? (
+                <Off label={tc("availability.notAvailable")}>
+                  <Button disabled>
+                    <Icon name="add" size={18} />
+                    {t("actions.newMessage")}
+                  </Button>
+                </Off>
+              ) : (
+                <Button asChild>
+                  <Link href={composeHref({ partner: p.id })}>
+                    <Icon name="add" size={18} />
+                    {t("actions.newMessage")}
+                  </Link>
+                </Button>
+              ))}
           </>
         }
       >
@@ -294,6 +307,8 @@ function Conversations({ p }: { p: Partner }) {
 }
 
 function People({ p, onAdd }: { p: Partner; onAdd: () => void }) {
+  const live = useAuthMode() === "api"
+  const tc = useTranslations("common")
   const { t, b, l } = useMsgText()
   const people = useContacts(CONTACTS).filter((c) => c.partner === p.id)
   const short = b(p.name).split(" ")[0]
@@ -318,13 +333,20 @@ function People({ p, onAdd }: { p: Partner; onAdd: () => void }) {
                 {(c.role.en || c.role.ar) && <span className="text-xs text-muted-foreground">{b(c.role)}</span>}
                 <span className="truncate text-xs text-muted-foreground">{l(c.email)}</span>
               </span>
-              {isTabEnabled("messages", "inbox") && (
-                <Button variant="ghost" size="icon" asChild>
-                  <Link href={composeHref({ to: c.email })} aria-label={t("partner.message", { name: b(c.name) })}>
-                    <Icon name="sms" size={20} />
-                  </Link>
-                </Button>
-              )}
+              {isTabEnabled("messages", "inbox") &&
+                (live ? (
+                  <Off label={tc("availability.notAvailable")} className="items-end">
+                    <Button variant="ghost" size="icon" disabled aria-label={t("partner.message", { name: b(c.name) })}>
+                      <Icon name="sms" size={20} />
+                    </Button>
+                  </Off>
+                ) : (
+                  <Button variant="ghost" size="icon" asChild>
+                    <Link href={composeHref({ to: c.email })} aria-label={t("partner.message", { name: b(c.name) })}>
+                      <Icon name="sms" size={20} />
+                    </Link>
+                  </Button>
+                ))}
             </li>
           ))}
         </ul>

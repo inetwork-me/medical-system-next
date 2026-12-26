@@ -46,6 +46,8 @@ export type ApiMailMessage = {
   id: number
   at: string
   encrypted: boolean
+  /** `queued`: written here and waiting for the mail service. Null for received mail. */
+  delivery: "queued" | null
   from: { name: string; email: string; org: string | null; staff: boolean }
   to: string[]
   body: string[]

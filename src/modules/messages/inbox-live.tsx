@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl"
 
 import { changeMailThread, listMailThreads, type ApiInboxCounts, type ApiInboxFilter, type ApiInboxMailbox, type ApiInboxView, type ApiMailRow } from "@/lib/api"
 import { cn } from "@/lib/utils"
+import { holdsPermission } from "@/lib/permissions"
+import { Link } from "@/i18n/navigation"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { Segmented } from "@/components/ds/segmented"
@@ -15,6 +17,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLive } from "./chat-live"
+import { composeHref } from "./href"
 import { BoxChip, LoadFailed, Off, SenderMark, useLinkChip } from "./inbox-live-parts"
 import { Reading, ReadingSkeleton, PickOne } from "./inbox-live-reading"
 import { countOneRead, reloadInboxCounts, useInboxCounts } from "./inbox-live-store"
@@ -23,8 +26,8 @@ import { MicrosoftMark, MiniChip } from "./parts"
 /*
  * Messages > Inbox on the API (MSG-04): the same screen as the sample inbox in inbox.tsx, reading and writing through /api/messages.
  * The server decides which mail a person may see, and every count follows the same rule as the lists. The page reads `box`, `filter`
- * and `open` from the address. Switched off: Sync now and Connect a mailbox (they wait for the mail provider), and New message, Reply,
- * Forward, drafts, downloads and opening an email on a small screen (the pages behind them are not on the API yet).
+ * and `open` from the address. Switched off: Sync now and Connect a mailbox (they wait for the mail provider), and Reply,
+ * downloads and opening an email on a small screen (the pages behind them are not on the API yet).
  */
 
 const WIDE_PAGE = 30
@@ -163,18 +166,23 @@ function useInbox(wide: boolean, start: Start) {
 
 type S = ReturnType<typeof useInbox>
 
-/** Header actions on Inbox: New message (its page is not on the API yet) and Connect a mailbox (waits for the mail provider). */
+/** New message, Forward and drafts open the New message page, for those who may write email. */
+const canSend = () => holdsPermission("messages.mail.send")
+
+/** Header actions on Inbox: New message and Connect a mailbox (waits for the mail provider). */
 export function LiveInboxActions() {
   const t = useTranslations("messages")
   const tc = useTranslations("common")
   return (
     <>
-      <Off label={tc("availability.notAvailable")}>
-        <Button disabled className="max-md:!px-3">
-          <Icon name="add" size={18} />
-          {t("actions.newMessage")}
+      {canSend() && (
+        <Button className="max-md:!px-3" asChild>
+          <Link href={composeHref()}>
+            <Icon name="add" size={18} />
+            {t("actions.newMessage")}
+          </Link>
         </Button>
-      </Off>
+      )}
       <Off label={tc("availability.thirdParty")}>
         <Button variant="outline" disabled className="max-md:!px-3">
           <Icon name="link-2" size={18} />
@@ -278,12 +286,11 @@ function SearchBox({ s, short }: { s: S; short?: boolean }) {
 }
 
 /**
- * Inbox row: sender mark, sender and time (blue with a dot when unread), subject, snippet, chips. Without `onSelect` it does not open:
- * a draft (New message) and every row on a small screen (the Message page).
+ * Inbox row: sender mark, sender and time (blue with a dot when unread), subject, snippet, chips. A draft opens New message. Without
+ * `onSelect` nothing else opens: every other row on a small screen (the Message page).
  */
 function Row({ s, r, selected, onSelect, flush }: { s: S; r: ApiMailRow; selected?: boolean; onSelect?: () => void; flush?: boolean }) {
   const { t, pick, when } = useLive()
-  const tc = useTranslations("common")
   const chip = useLinkChip()
   const draft = r.folder === "drafts"
   const body = (
@@ -298,7 +305,6 @@ function Row({ s, r, selected, onSelect, flush }: { s: S; r: ApiMailRow; selecte
         </span>
         <span className="truncate text-xs font-medium text-foreground">{pick(r.subject, r.subject)}</span>
         <span className="truncate text-xs text-muted-foreground">{draft ? t("inbox.draftHint") : pick(r.snippet, r.snippet)}</span>
-        {draft && <span className="text-xs text-muted-foreground">{tc("availability.notAvailable")}</span>}
         <span className="flex flex-wrap items-center gap-1.5">
           <BoxChip counts={s.counts} id={r.mailbox_id} />
           {r.link && (
@@ -311,10 +317,17 @@ function Row({ s, r, selected, onSelect, flush }: { s: S; r: ApiMailRow; selecte
       </span>
     </>
   )
-  const cls = cn("flex w-full items-start gap-2.5 border-b py-3 text-start outline-none last:border-b-0", flush ? "px-0" : "px-4", selected ? "bg-accent" : onSelect && "hover:bg-muted/50")
+  const cls = cn("flex w-full items-start gap-2.5 border-b py-3 text-start outline-none last:border-b-0", flush ? "px-0" : "px-4", selected ? "bg-accent" : (onSelect || draft) && "hover:bg-muted/50")
+  const focus = "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
+  if (draft && canSend())
+    return (
+      <Link href={composeHref({ draft: String(r.id) })} className={cn(cls, focus)}>
+        {body}
+      </Link>
+    )
   if (!onSelect) return <div className={cls}>{body}</div>
   return (
-    <button type="button" onClick={onSelect} className={cn(cls, "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset")} aria-current={selected || undefined}>
+    <button type="button" onClick={onSelect} className={cn(cls, focus)} aria-current={selected || undefined}>
       {body}
     </button>
   )
@@ -407,12 +420,14 @@ function Folders({ s }: { s: S }) {
   const count = { inbox: s.counts?.unread, flagged: s.counts?.flagged, sent: undefined, drafts: s.counts?.drafts }
   return (
     <div className="flex w-[232px] shrink-0 flex-col gap-4 overflow-y-auto border-e p-4">
-      <Off label={tc("availability.notAvailable")}>
-        <Button disabled className="w-full">
-          <Icon name="add" size={18} />
-          {t("actions.newMessage")}
+      {canSend() && (
+        <Button className="w-full" asChild>
+          <Link href={composeHref()}>
+            <Icon name="add" size={18} />
+            {t("actions.newMessage")}
+          </Link>
         </Button>
-      </Off>
+      )}
       <div className="flex flex-col gap-0.5">
         {mine && (
           <>
@@ -506,11 +521,13 @@ function Compact({ s }: { s: S }) {
           <h2 className="text-lg font-semibold text-foreground">{h.title}</h2>
           <p className="min-h-4 text-xs text-muted-foreground">{h.sub}</p>
         </div>
-        <Off label={tc("availability.notAvailable")} className="items-end">
-          <Button variant="outline" size="icon" disabled aria-label={t("actions.newMessage")}>
-            <Icon name="add" size={20} />
+        {canSend() && (
+          <Button variant="outline" size="icon" asChild>
+            <Link href={composeHref()} aria-label={t("actions.newMessage")}>
+              <Icon name="add" size={20} />
+            </Link>
           </Button>
-        </Off>
+        )}
       </div>
       <Select value={String(s.box)} onValueChange={(v) => s.setBox(boxOf(v))}>
         <SelectTrigger className="w-full" aria-label={t("inbox.mailboxes")}>

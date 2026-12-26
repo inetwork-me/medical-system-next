@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { ApiError, getDoctorOverview, onSessionEnded, type ApiDoctorOverview, type ApiOverviewCredential, type ApiOverviewVisit } from "@/lib/api"
+import { ApiError, getDoctorOverview, onSessionEnded, type ApiDoctorOverview, type ApiMemberOverview, type ApiOverviewCredential, type ApiOverviewVisit } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { IfModule, isModuleEnabled } from "@/lib/modules"
@@ -25,14 +25,15 @@ import { STATUS_TONE, ltr, useDoctorText } from "../text"
 import { AssignClinicLive } from "./assign-live"
 import { DoctorPage, LiveDoctorHeader, useDoctorKey } from "./frame"
 import { LeaveCardLive } from "./leave-card-live"
+import { MemberOverview } from "./overview-member"
 import { useDaysLabel } from "./overview"
 
-type Source = { state: "loading" | "error" | "missing" | "ready"; data: ApiDoctorOverview | null; reload: () => void; refresh: () => Promise<void> }
+type Source = { state: "loading" | "error" | "missing" | "ready"; data: ApiDoctorOverview | ApiMemberOverview | null; reload: () => void; refresh: () => Promise<void> }
 
 /** One GET fills the tab. `refresh` loads again without clearing the page (after Assign). */
 function useLiveOverview(id: string): Source {
   const [attempt, setAttempt] = React.useState(0)
-  const [data, setData] = React.useState<ApiDoctorOverview | null>(null)
+  const [data, setData] = React.useState<ApiDoctorOverview | ApiMemberOverview | null>(null)
   const [failed, setFailed] = React.useState<"error" | "missing" | null>(null)
   const numeric = /^\d+$/.test(id) ? Number(id) : null
 
@@ -72,10 +73,12 @@ function useLiveOverview(id: string): Source {
   return { state: failed ?? (data ? "ready" : "loading"), data: failed ? null : data, reload, refresh }
 }
 
+const isMember = (d: ApiDoctorOverview | ApiMemberOverview): d is ApiMemberOverview => !("works_in" in d)
+
 /**
  * Doctor page · Overview on the real session: one request fills the header, the checklist, today, the week, the month, works in and the
  * credentials; the Leave card reads its own request (DOC-04). Edit, Assign and Request follow the signed-in person's permissions.
- * Edit goes to Settings, which is not on the API yet, so it stays visible and switched off (D49).
+ * Edit goes to Settings. A nurse or a therapist gets the parts that exist for them (DOC-12, D268).
  */
 export function LiveOverview() {
   const id = useDoctorKey()
@@ -84,13 +87,25 @@ export function LiveOverview() {
   return (
     <>
       {data && <LiveDoctorHeader name={{ en: data.doctor.name_en, ar: data.doctor.name_ar }} doctorKey={id} />}
-      <DoctorPage actions={data ? <LiveActions data={data} /> : undefined}>
+      <DoctorPage
+        member={!!data && isMember(data)}
+        actions={
+          data ? (
+            <>
+              {data.can.edit && <EditLink id={data.doctor.id} />}
+              {!isMember(data) && <BookVisit data={data} />}
+            </>
+          ) : undefined
+        }
+      >
         {src.state === "loading" ? (
           <Loading />
         ) : src.state === "error" ? (
           <LoadFailed onRetry={src.reload} />
         ) : !data ? (
           <NotFound />
+        ) : isMember(data) ? (
+          <MemberOverview data={data} />
         ) : (
           <Body data={data} refresh={src.refresh} />
         )}
@@ -127,31 +142,35 @@ function Body({ data, refresh }: { data: ApiDoctorOverview; refresh: () => Promi
   )
 }
 
-/** Edit (to Settings, not on the API yet) and Book visit (to the live booking page with this doctor chosen). */
-function LiveActions({ data }: { data: ApiDoctorOverview }) {
+/** Edit, to Settings. */
+function EditLink({ id }: { id: number }) {
   const t = useTranslations("doctors.page")
-  const tc = useTranslations("common.availability")
+  return (
+    <Button variant="outline" asChild>
+      <Link href={doctorHref(String(id), "settings")}>
+        <Icon name="edit-2" size={24} />
+        {t("edit")}
+      </Link>
+    </Button>
+  )
+}
+
+/** Book visit: to the live booking page with this doctor chosen. */
+function BookVisit({ data }: { data: ApiDoctorOverview }) {
+  const t = useTranslations("doctors.page")
   const d = data.doctor
   const canBook = !data.book.blocked_by_credential && data.book.setup_done && d.active
   return (
-    <>
-      {data.can.edit && (
-        <Button variant="outline" disabled title={tc("notAvailable")} aria-label={`${t("edit")}: ${tc("notAvailable")}`}>
-          <Icon name="edit-2" size={24} />
-          {t("edit")}
+    <IfModule id="appointments">
+      {canBook && (
+        <Button asChild>
+          <Link href={`/appointments/new?doctor=${d.id}`}>
+            <Icon name="calendar-add" size={24} />
+            {t("book")}
+          </Link>
         </Button>
       )}
-      <IfModule id="appointments">
-        {canBook && (
-          <Button asChild>
-            <Link href={`/appointments/new?doctor=${d.id}`}>
-              <Icon name="calendar-add" size={24} />
-              {t("book")}
-            </Link>
-          </Button>
-        )}
-      </IfModule>
-    </>
+    </IfModule>
   )
 }
 

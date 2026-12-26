@@ -22,6 +22,7 @@ export type ApiAssignment = { id: number; clinic: ApiOverviewName; role: ApiAssi
 export type ApiDoctorOverview = {
   doctor: {
     id: number
+    staff_role: "doctor"
     name_en: string
     name_ar: string
     initials: string
@@ -69,7 +70,13 @@ export type ApiDoctorOverview = {
   assignable_clinics: { id: number; name_en: string; name_ar: string; rooms: string[] }[]
 }
 
+/** A nurse or a therapist (DOC-12): who they are and where they work. Bookings, hours and credentials have no source for them yet. */
+export type ApiMemberOverview = {
+  doctor: Omit<ApiDoctorOverview["doctor"], "staff_role" | "female" | "grade"> & { staff_role: "nurse" | "therapist"; female: boolean | null; grade: string | null }
+  can: ApiDoctorOverview["can"]
+}
+
 export type AssignInput = { clinic_id: number; role: ApiAssignRole; room: string | null; day: ApiOverviewWeekday; from: string; to: string }
 
-export const getDoctorOverview = (id: number, signal?: AbortSignal) => api.get<{ data: ApiDoctorOverview }>(`/api/doctors/${id}/overview`, { signal })
+export const getDoctorOverview = (id: number, signal?: AbortSignal) => api.get<{ data: ApiDoctorOverview | ApiMemberOverview }>(`/api/doctors/${id}/overview`, { signal })
 export const assignDoctor = (id: number, input: AssignInput) => api.post<{ data: ApiAssignment }>(`/api/doctors/${id}/assignments`, input)

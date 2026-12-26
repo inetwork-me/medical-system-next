@@ -8,6 +8,7 @@ import { can } from "@/lib/permissions"
 import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
+import { useAuthMode } from "@/components/shell/session"
 import { Button } from "@/components/ui/button"
 import { isPoOpen } from "./rules"
 import { usePurchaseOrders } from "./store"
@@ -20,10 +21,11 @@ export const poHref = (id: string) => `/stock/purchasing/order?id=${encodeURICom
 /** Who may do what in Stock (Settings › Roles and access): Create (orders, transfers, counts, products), Edit, Approve, Export. */
 export const stockCan = (action: "create" | "edit" | "approve" | "export") => can("stock", action)
 
-/** Tab counts (design): Purchasing = open purchase orders. */
+/** Tab counts (design): Purchasing = open purchase orders. None on the API session until that page is on the API. */
 function useTabCounts() {
   const open = usePurchaseOrders().filter(isPoOpen).length
-  return { purchasing: open || undefined }
+  const sample = useAuthMode() !== "api"
+  return { purchasing: (sample && open) || undefined }
 }
 
 /**

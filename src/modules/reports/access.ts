@@ -15,7 +15,7 @@ import { useRepRole } from "./store"
  * `reports.schedule.create` Schedule, New schedule, Edit, Fix and Send now. The API is the control; this only hides what would be refused. In the sample build
  * the demo role and the permission matrix decide, as before.
  */
-const useHolds = (name: string) =>
+export const useHolds = (name: string) =>
   React.useSyncExternalStore(
     subscribeSignedIn,
     () => holdsPermission(name),

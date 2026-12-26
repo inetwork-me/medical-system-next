@@ -11,6 +11,9 @@ import { useRowSelection } from "@/hooks/use-row-selection"
 import { BulkActionBar, SelectionBar, SelectionHeader } from "@/components/ds/selection-bar"
 import { Link } from "@/i18n/navigation"
 import { bi } from "@/lib/mock/bi"
+import { ApiError } from "@/lib/api"
+import { BULK_MAX, listPatientIds } from "@/lib/api/patients-list"
+import { toast } from "@/components/ds/toast"
 import { Icon } from "@/components/ds/icon"
 import { FilterChip, Pagination } from "@/components/ds/module-controls"
 import { EmptyState, SkeletonRow } from "@/components/ds/states"
@@ -23,12 +26,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useDates } from "@/i18n/dates"
 import { REGIONS, type Patient, type Tag } from "../data"
 import { BulkActions } from "./bulk-actions"
+import { BulkActionsLive } from "./bulk-actions-live"
 import { usePatientsStore } from "../store"
 import { FiltersPanel } from "./filters-panel"
 import { PatientTags } from "./patient-badges"
 import { PatientSheet } from "./patient-sheet"
 import { RowActions } from "./row-actions"
-import { PAGE, usePatientList, type ListPatient } from "./source"
+import { PAGE, toApiQuery, usePatientList, type ListPatient } from "./source"
 import { useListQuery } from "./use-list-query"
 
 /**
@@ -64,7 +68,7 @@ export function PatientsList() {
   const n = (v: number) => format.number(v, "integer")
 
   const { get } = usePatientsStore()
-  const na = useTranslations("common.availability")("notAvailable")
+  const tb = useTranslations("patients.bulk")
   const matching = list.allIds
   const sel = useRowSelection(matching)
   const selecting = sel.count > 0
@@ -72,16 +76,49 @@ export function PatientsList() {
   const pageIds = pageRows.map((p) => p.id)
   // The click that ends a long-press lands on the card it just turned into a checkbox; ignore it.
   const justPressed = React.useRef(false)
+  /** Tick or untick rows. On the real session one action takes at most BULK_MAX patients (D109), so ticking stops there. */
+  const tick = (ids: string[], on: boolean) => {
+    if (on && list.live && sel.count + ids.filter((id) => !sel.has(id)).length > BULK_MAX) {
+      toast.warning(tb("max500"))
+      return
+    }
+    sel.togglePage(ids, on)
+  }
   const startSelecting = (id: string) => {
     justPressed.current = true
     setTimeout(() => (justPressed.current = false), 600)
-    sel.toggle(id, true)
+    tick([id], true)
   }
   const tapCard = (id: string, on: boolean) => {
     if (justPressed.current) return
-    sel.toggle(id, on)
+    tick([id], on)
   }
-  const tb = useTranslations("patients.bulk")
+
+  // Select all on the real session: the page holds eight rows, so the ids of everything that matches come from the API.
+  const filterKey = JSON.stringify(toApiQuery(query))
+  const [pickedFor, setPickedFor] = React.useState<string | null>(null)
+  const [selectingAll, setSelectingAll] = React.useState(false)
+  const latestFilter = React.useRef(filterKey)
+  React.useEffect(() => {
+    latestFilter.current = filterKey
+  }, [filterKey])
+  const selectAllLive = () => {
+    setSelectingAll(true)
+    listPatientIds(toApiQuery(query))
+      .then(
+        (res) => {
+          // The filters changed while the ids were on their way: this answer is about another list.
+          if (latestFilter.current !== filterKey) return
+          sel.selectAll(res.data.ids.map(String))
+          setPickedFor(filterKey)
+        },
+        (e: unknown) => {
+          if (e instanceof ApiError && e.reason === "too_many_selected") toast.warning(tb("max500"))
+          else toast.error(t("loadFailed"), { description: t("loadFailedText"), retry: selectAllLive })
+        }
+      )
+      .finally(() => setSelectingAll(false))
+  }
 
   // Mobile: selection mode sits on its own history entry, so the back gesture leaves it instead of the page.
   const pushed = React.useRef(false)
@@ -110,7 +147,24 @@ export function PatientsList() {
     if (navigating) pushed.current = false
     sel.clear()
   }
-  const selectionProps = { count: sel.count, total: matching.length, all: sel.all, onClear: sel.clear, onSelectAll: sel.selectAll }
+  const selectionProps = list.live
+    ? {
+        count: sel.count,
+        total,
+        // "All 120 selected" is about the list on screen: with other filters it is "120 selected" again.
+        all: sel.all && pickedFor === filterKey && sel.count > 0,
+        onClear: sel.clear,
+        onSelectAll: selectAllLive,
+        selectingAll,
+        selectAllOff: total > BULK_MAX ? tb("max500") : undefined,
+      }
+    : { count: sel.count, total: matching.length, all: sel.all, onClear: sel.clear, onSelectAll: () => sel.selectAll() }
+  const bulkActions = (layout: "bar" | "mobile") =>
+    list.live ? (
+      <BulkActionsLive layout={layout} ids={sel.ids.map(Number)} onDone={done} onView={(chip) => update({ chip })} />
+    ) : (
+      <BulkActions layout={layout} patients={selectedPatients} onDone={done} onView={(chip) => update({ chip })} />
+    )
 
   const clearAll = () => {
     setSearch("")
@@ -133,13 +187,13 @@ export function PatientsList() {
           <SelectionBar
             {...selectionProps}
             className="hidden md:flex"
-            actions={<BulkActions layout="bar" patients={selectedPatients} onDone={done} onView={(chip) => update({ chip })} />}
+            actions={bulkActions("bar")}
           />
           <div className="md:hidden">
             <SelectionHeader {...selectionProps} hint={tb("hint")} />
           </div>
           <BulkActionBar label={tb("selected", { n: sel.count })}>
-            <BulkActions layout="mobile" patients={selectedPatients} onDone={done} onView={(chip) => update({ chip })} />
+            {bulkActions("mobile")}
           </BulkActionBar>
         </>
       )}
@@ -230,7 +284,7 @@ export function PatientsList() {
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-4">
-                    <Checkbox data-flow="pt-check-all" checked={sel.pageState(pageIds)} onCheckedChange={(v) => sel.togglePage(pageIds, v === true)} aria-label={t("selectAll")} disabled={list.live} title={list.live ? na : undefined} />
+                    <Checkbox data-flow="pt-check-all" checked={sel.pageState(pageIds)} onCheckedChange={(v) => tick(pageIds, v === true)} aria-label={t("selectAll")} />
                   </TableHead>
                   <TableHead className="xl:w-58.5">{t("columns.patient")}</TableHead>
                   <TableHead className="hidden w-30 xl:table-cell">{t("columns.phone")}</TableHead>
@@ -245,7 +299,7 @@ export function PatientsList() {
               </TableHeader>
               <TableBody data-flow="pt-rows">
                 {pageRows.map((p) => (
-                  <PatientRow key={p.id} p={p} bulk={!list.live} na={na} selected={sel.has(p.id)} onSelect={(on) => sel.toggle(p.id, on)} onView={() => update({ patient: p.id })} />
+                  <PatientRow key={p.id} p={p} selected={sel.has(p.id)} onSelect={(on) => tick([p.id], on)} onView={() => update({ patient: p.id })} />
                 ))}
               </TableBody>
             </Table>
@@ -254,7 +308,7 @@ export function PatientsList() {
           {/* mobile: cards + load more */}
           <ul data-flow="pt-rows" className="flex flex-col md:hidden">
             {cards.map((p) => (
-              <PatientCard key={p.id} p={p} bulk={!list.live} selecting={selecting} selected={sel.has(p.id)} onLongPress={() => startSelecting(p.id)} onToggle={(on) => tapCard(p.id, on)} />
+              <PatientCard key={p.id} p={p} selecting={selecting} selected={sel.has(p.id)} onLongPress={() => startSelecting(p.id)} onToggle={(on) => tapCard(p.id, on)} />
             ))}
           </ul>
           {list.hasMore && (
@@ -308,13 +362,13 @@ function useRowText(p: ListPatient) {
   }
 }
 
-function PatientRow({ p, bulk, na, selected, onSelect, onView }: { p: ListPatient; bulk: boolean; na: string; selected: boolean; onSelect: (on: boolean) => void; onView: () => void }) {
+function PatientRow({ p, selected, onSelect, onView }: { p: ListPatient; selected: boolean; onSelect: (on: boolean) => void; onView: () => void }) {
   const t = useTranslations("patients.list")
   const r = useRowText(p)
   return (
     <TableRow data-state={selected ? "selected" : undefined} aria-selected={selected} className="[tbody_&]:h-15 data-[state=selected]:bg-accent">
       <TableCell>
-        <Checkbox data-flow="pt-row-check" checked={selected} onCheckedChange={(v) => onSelect(v === true)} aria-label={t("selectRow", { name: r.name })} disabled={!bulk} title={bulk ? undefined : na} />
+        <Checkbox data-flow="pt-row-check" checked={selected} onCheckedChange={(v) => onSelect(v === true)} aria-label={t("selectRow", { name: r.name })} />
       </TableCell>
       <TableCell className="min-w-48 xl:max-w-0">
         <div className="flex items-center gap-3">
@@ -353,19 +407,16 @@ function PatientRow({ p, bulk, na, selected, onSelect, onView }: { p: ListPatien
 
 /**
  * Patient card · Compact (mobile): opens the full patient page; a long-press (500 ms) starts selection mode. In
- * selection mode the card shows a checkbox at the start and a tap toggles it (Patients List · Selecting). The real
- * session has no bulk actions yet (`bulk` off), so a long-press does nothing there.
+ * selection mode the card shows a checkbox at the start and a tap toggles it (Patients List · Selecting).
  */
 function PatientCard({
   p,
-  bulk,
   selecting,
   selected,
   onToggle,
   onLongPress,
 }: {
   p: ListPatient
-  bulk: boolean
   selecting: boolean
   selected: boolean
   onToggle: (on: boolean) => void
@@ -373,7 +424,7 @@ function PatientCard({
 }) {
   const t = useTranslations("patients.list")
   const r = useRowText(p)
-  const press = useLongPress(onLongPress, { enabled: bulk && !selecting })
+  const press = useLongPress(onLongPress, { enabled: !selecting })
   const body = (
     <>
       <Avatar>

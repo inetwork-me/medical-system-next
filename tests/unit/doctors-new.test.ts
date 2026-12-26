@@ -35,6 +35,7 @@ describe("Add doctor API client (DOC-02)", () => {
       name_en: "Khaled Mansour",
       name_ar: "خالد منصور",
       gender: "male",
+      birth_date: "1984-05-12",
       languages: ["ar"],
       specialty_id: 3,
       grade: "consultant",

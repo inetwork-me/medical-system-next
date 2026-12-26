@@ -653,7 +653,22 @@
     "attentionText": "{n} أجهزة",
     "rescanning": "إعادة بالانتظار",
     "prep": "تذكير التحضير",
-    "prepText": "راجعها قبل كل تصوير."
+    "prepText": "راجعها قبل كل تصوير.",
+    "prepCt": "صيام 4 ساعات · تحليل كلى من آخر 3 شهور",
+    "none": "ما فيه أجهزة للحين",
+    "setStatus": "غيّر حالة {scanner}",
+    "attentionCount": "{n} اليوم",
+    "reaction": "تحسس من الصبغة · {type}",
+    "held": "مؤجل اليوم",
+    "loading": "جاري تحميل الأجهزة",
+    "loadFailed": "ما انحملت الأجهزة",
+    "loadFailedText": "تأكد من الاتصال وحاول مرة ثانية.",
+    "nobodyToCall": "كل اللي بالدور انادوا",
+    "callFailed": "ما انادى المريض",
+    "statusFailed": "ما تغيّرت حالة {scanner}",
+    "saveFailedText": "ما انحفظ شي. حاول مرة ثانية.",
+    "scannerRunning": "فيه تصوير شغّال على {scanner}. خلّصه أول.",
+    "printFailed": "ما انحملت القوائم للطباعة"
   },
   "reading": {
     "title": "فحوصات للقراءة",

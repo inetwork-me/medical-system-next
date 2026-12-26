@@ -653,7 +653,22 @@
     "attentionText": "{n} scanners",
     "rescanning": "Rescan waiting",
     "prep": "Prep reminders",
-    "prepText": "Check these before each scan."
+    "prepText": "Check these before each scan.",
+    "prepCt": "Fast 4 h · kidney test from the last 3 months",
+    "none": "No scanners yet",
+    "setStatus": "Change status of {scanner}",
+    "attentionCount": "{n, plural, one {# line} other {# lines}} today",
+    "reaction": "Contrast reaction · {type}",
+    "held": "Held for today",
+    "loading": "Loading scanners",
+    "loadFailed": "The scanners didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "nobodyToCall": "Everyone in the queue was called",
+    "callFailed": "The patient wasn't called",
+    "statusFailed": "The status of {scanner} didn't change",
+    "saveFailedText": "Nothing was saved. Try again.",
+    "scannerRunning": "A scan is running on {scanner}. End it first.",
+    "printFailed": "The lists didn't load for printing"
   },
   "reading": {
     "title": "Exams to read",

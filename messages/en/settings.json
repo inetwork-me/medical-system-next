@@ -1090,6 +1090,8 @@
   "limits": {
     "title": "Approval limits",
     "sub": "How much each role can approve before it goes up",
+    "loadFailed": "Couldn't load the approval limits",
+    "saveFailed": "Couldn't save the limits. Nothing was changed.",
     "branch": "Branch",
     "request": "Request",
     "edit": "Edit",

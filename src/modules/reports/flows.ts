@@ -70,11 +70,7 @@ export const REPORTS_FLOWS: FlowDef[] = [
       { key: "addNote2", target: "rp-note-add", advance: { on: "click" }, optional: true, waitMs: 1500 },
       { key: "note2", target: "rp-note", advance: { on: "input" }, optional: true, waitMs: 1500 },
       { key: "saveNote2", target: "rp-note-save", advance: { on: "gone" }, optional: true, waitMs: 1500 },
-      { key: "signOff", target: "rp-sign", advance: { on: "click" } },
-      { key: "check", target: "rp-sub-check", advance: { on: "input" } },
-      { key: "pin", target: "rp-sub-pin", advance: { on: "input", match: "^\\d{4}$" } },
-      { key: "submit", target: "rp-sub-send", advance: { on: "gone" } },
-      { key: "result", target: "rp-ret-done", advance: { on: "next" } },
+      { key: "signOff", target: "rp-sign", advance: { on: "next" } },
     ],
   },
 ]

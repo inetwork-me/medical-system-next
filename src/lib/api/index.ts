@@ -191,5 +191,5 @@ export { downloadReturnFile, getReturnFile, listOfficialReturns } from "./report
 export type { ApiOfficialReturn, ApiOfficialReturnsPage, ApiReturnAuthority, ApiReturnFile, ApiReturnStatus } from "./reports-returns.ts"
 export { createReport, getBuilderCatalog, getBuilderReport, previewReport, updateReport } from "./reports-builder.ts"
 export type { ApiBuilderCatalog, ApiBuilderMeasure, ApiBuilderPreview, ApiBuilderReport, ApiBuilderSource, ApiReportDefinition, ApiReportSaved, ApiReportSaveInput, ApiReportVisibility } from "./reports-builder.ts"
-export { getAppointmentReport } from "./appointment-report.ts"
-export type { ApiAppointmentCancelReason, ApiAppointmentLeadBucket, ApiAppointmentLongWait, ApiAppointmentReport, ApiAppointmentReportFigures, ApiAppointmentReportFilters, ApiAppointmentReportKey, ApiAppointmentReportName, ApiAppointmentReportPeriodKey, ApiAppointmentUtilisationRow, ApiAppointmentVolumeRow } from "./appointment-report.ts"
+export { exportAppointmentReport, getAppointmentReport, warnRepeatNoShow } from "./appointment-report.ts"
+export type { ApiAppointmentCancelReason, ApiAppointmentLeadBucket, ApiAppointmentLongWait, ApiAppointmentNoShowWarning, ApiAppointmentRepeatNoShow, ApiAppointmentReport, ApiAppointmentReportFigures, ApiAppointmentReportFile, ApiAppointmentReportFilters, ApiAppointmentReportKey, ApiAppointmentReportName, ApiAppointmentReportPeriodKey, ApiAppointmentUtilisationRow, ApiAppointmentVolumeRow } from "./appointment-report.ts"

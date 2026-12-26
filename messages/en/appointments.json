@@ -635,7 +635,9 @@
       "oneMore": "One more = blocked",
       "warn": "Send warning",
       "warned": "Warning sent",
-      "warnedText": "{name} gets an SMS about missed visits."
+      "warnedText": "{name} gets an SMS about missed visits.",
+      "warnFailed": "Couldn't record the warning",
+      "warnFailedText": "Nothing was changed. Try again."
     },
     "utilisation": {
       "kUtil": "Utilisation",

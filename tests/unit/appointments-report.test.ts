@@ -2,8 +2,8 @@ import assert from "node:assert/strict"
 import { afterEach, describe, it } from "node:test"
 import { readFileSync } from "node:fs"
 
-import { getAppointmentReport } from "../../src/lib/api/appointment-report.ts"
-import { axisOf, hoursOf, peak, percent, percentChange, riyadhTime, signedDiff, topWeekdays, trend } from "../../src/modules/appointments/reports/figures.ts"
+import { exportAppointmentReport, getAppointmentReport, warnRepeatNoShow } from "../../src/lib/api/appointment-report.ts"
+import { axisOf, csvRows, hoursOf, peak, percent, percentChange, riyadhTime, signedDiff, topWeekdays, trend } from "../../src/modules/appointments/reports/figures.ts"
 
 const realFetch = globalThis.fetch
 afterEach(() => {
@@ -23,6 +23,23 @@ describe("appointment report api", () => {
     assert.equal(url.pathname, "/api/appointments/reports/no-shows")
     assert.deepEqual(Object.fromEntries(url.searchParams), { period: "previous", clinic_id: "all", doctor_id: "12" })
     assert.equal(res.data.building, true)
+  })
+
+  it("sends the page of the table, the filters and language of the file, and the patient of a warning", async () => {
+    const calls: [string, RequestInit | undefined][] = []
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      calls.push([url, init])
+      return new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } })
+    }) as typeof fetch
+    await getAppointmentReport("no-shows", { period: "latest", clinic: "all", doctor: "all", page: 3 })
+    await exportAppointmentReport("waiting-time", { period: "earliest", clinic: "4", doctor: "all" }, "ar")
+    await warnRepeatNoShow(77)
+    const urls = calls.map(([u]) => new URL(u, "http://x.test"))
+    assert.equal(urls[0].searchParams.get("page"), "3")
+    assert.equal(urls[1].pathname, "/api/appointments/reports/waiting-time/export")
+    assert.deepEqual(Object.fromEntries(urls[1].searchParams), { period: "earliest", clinic_id: "4", doctor_id: "all", locale: "ar" })
+    assert.equal(urls[2].pathname, "/api/appointments/reports/no-shows/warnings")
+    assert.deepEqual([calls[2][1]?.method, calls[2][1]?.body], ["POST", '{"patient_id":77}'])
   })
 })
 
@@ -75,6 +92,15 @@ describe("appointment report figures", () => {
   })
 })
 
+describe("csvRows", () => {
+  it("counts the rows under the header, also with line breaks and quotes inside a cell", () => {
+    assert.equal(csvRows("\ufeffDoctor,Booked\n"), 0)
+    assert.equal(csvRows("\ufeffDoctor,Booked\nDr. A,3\nDr. B,0\n"), 2)
+    assert.equal(csvRows('Doctor,Booked\n"Dr. ""A""\nNorth, wing",3\n'), 1)
+    assert.equal(csvRows(""), 0)
+  })
+})
+
 describe("appointment report page", () => {
   const page = readFileSync(new URL("../../src/modules/appointments/reports/live-report.tsx", import.meta.url), "utf8")
 
@@ -87,7 +113,7 @@ describe("appointment report page", () => {
     const [en, ar] = [read("en"), read("ar")]
     const at = (o: Record<string, unknown>, path: string) => path.split(".").reduce<unknown>((x, k) => (x as Record<string, unknown> | undefined)?.[k], o)
     const args = (s: unknown) => [...String(s).matchAll(/\{(\w+)/g)].map((m) => m[1]).sort()
-    for (const key of ["loadFailed", "loadFailedText", "noShows.byDayTopTwo", "noShows.byDayTopOne", "noShows.reason.mistake", "waiting.kLongestPeriod", "waiting.longestSubPeriod"]) {
+    for (const key of ["loadFailed", "loadFailedText", "noShows.byDayTopTwo", "noShows.byDayTopOne", "noShows.reason.mistake", "noShows.warnFailed", "noShows.warnFailedText", "waiting.kLongestPeriod", "waiting.longestSubPeriod"]) {
       assert.equal(typeof at(en, key), "string", key)
       assert.equal(typeof at(ar, key), "string", key)
       assert.deepEqual(args(at(en, key)), args(at(ar, key)), key)

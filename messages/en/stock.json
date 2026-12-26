@@ -323,7 +323,17 @@
       "weOwe": "We owe"
     },
     "about": "{about} · {n} products",
-    "rowSub": "{days} · fill rate {rate}% · we owe {owed}"
+    "rowSub": "{days} · fill rate {rate}% · we owe {owed}",
+    "live": {
+      "products": "{n} products",
+      "rate": "{rate}%",
+      "rowSub": "{days} · fill rate {rate} · we owe {owed}",
+      "errorTitle": "Could not load the suppliers",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more suppliers.",
+      "saveFailed": "The supplier was not saved. Try again."
+    }
   },
   "dialog": {
     "transfer": {

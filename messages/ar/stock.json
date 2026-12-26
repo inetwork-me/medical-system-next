@@ -323,7 +323,17 @@
       "weOwe": "علينا"
     },
     "about": "{about} · {n} منتج",
-    "rowSub": "{days} · التلبية {rate}% · علينا {owed}"
+    "rowSub": "{days} · التلبية {rate}% · علينا {owed}",
+    "live": {
+      "products": "{n} منتج",
+      "rate": "{rate}%",
+      "rowSub": "{days} · التلبية {rate} · علينا {owed}",
+      "errorTitle": "تعذر تحميل الموردين",
+      "errorText": "تحقق من الاتصال ثم حاول مرة أخرى.",
+      "retry": "حاول مرة أخرى",
+      "moreFailed": "تعذر تحميل المزيد من الموردين.",
+      "saveFailed": "ما انحفظ المورد. حاول مرة أخرى."
+    }
   },
   "dialog": {
     "transfer": {

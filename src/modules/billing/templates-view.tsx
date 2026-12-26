@@ -239,7 +239,7 @@ export type TemplatePreviewData = {
  * Widget / Bill Template Preview: name, "Partner · version 3 · published 18 Oct", Languages, Who signs, Used in, the actions; then the clauses in paper
  * order, the placeholders filled from the form, and the versions (current + archived).
  */
-export function TemplatePreviewView({ p, actions, noClauses }: { p: TemplatePreviewData; actions?: React.ReactNode; noClauses?: string }) {
+export function TemplatePreviewView({ p, actions }: { p: TemplatePreviewData; actions?: React.ReactNode }) {
   const t = useTranslations("billing.templates.preview")
   const tk = useTranslations("billing.kind")
 
@@ -275,7 +275,7 @@ export function TemplatePreviewView({ p, actions, noClauses }: { p: TemplatePrev
             ))}
           </ol>
         ) : (
-          <p className="text-sm text-muted-foreground">{noClauses ?? t("noClauses")}</p>
+          <p className="text-sm text-muted-foreground">{t("noClauses")}</p>
         )}
       </Card>
 

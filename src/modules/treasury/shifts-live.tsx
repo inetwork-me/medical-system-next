@@ -9,6 +9,7 @@ import { exportTreasuryShifts, getTreasuryLookups, listTreasuryShifts, TREASURY_
 import { saveBlob } from "@/lib/export/files"
 import { cn } from "@/lib/utils"
 import { useDates } from "@/i18n/dates"
+import { Link } from "@/i18n/navigation"
 import { Unavailable } from "@/components/auth/parts"
 import { Icon } from "@/components/ds/icon"
 import { Segmented } from "@/components/ds/segmented"
@@ -21,7 +22,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { FloatReceipt } from "./float-receipt"
-import { treasuryCan } from "./frame"
+import { shiftHref, treasuryCan } from "./frame"
 import { clock, placeOf, riyadhToday, riyals, ToolbarLive, TreasuryFrameLive, treasuryHome, useLiveText } from "./live-parts"
 import { Card, DiffBadge, MobileList, MobileRow, num, ShiftStatusBadge, Table, TD, useExported } from "./parts"
 
@@ -164,15 +165,13 @@ function useRowText() {
   }
 }
 
-/** Review, Open or View. The handover page is not on the API yet, so the button is off and says so. */
+/** Review, Open or View: opens the handover page. */
 function RowAction({ s }: { s: ApiTreasuryShiftRow }) {
   const ta = useTranslations("treasury.actions")
   return (
-    <Unavailable reason="notAvailable">
-      <Button data-flow={isOpen(s) && s.treasury.kind !== "main" ? "tr-shift-open" : undefined} variant="outline" size="sm" disabled>
-        {s.status === "handed_over" ? ta("review") : isOpen(s) ? ta("open") : ta("view")}
-      </Button>
-    </Unavailable>
+    <Button data-flow={isOpen(s) && s.treasury.kind !== "main" ? "tr-shift-open" : undefined} variant="outline" size="sm" asChild>
+      <Link href={shiftHref(s.no)}>{s.status === "handed_over" ? ta("review") : isOpen(s) ? ta("open") : ta("view")}</Link>
+    </Button>
   )
 }
 
@@ -186,7 +185,7 @@ function Rows({ rows }: { rows: ApiTreasuryShiftRow[] }) {
     <>
       <Table
         head={[t("shift"), t("opened"), t("expected"), t("counted"), t("difference"), t("status"), <span key="a" className="sr-only">{ta("open")}</span>]}
-        cols={[undefined, "w-[14%]", "w-[11%]", "w-[11%]", "w-[12%]", "w-[17%]", "w-[112px]"]}
+        cols={[undefined, "w-[14%]", "w-[11%]", "w-[11%]", "w-[12%]", "w-[17%]", "w-[96px]"]}
       >
         {rows.map((s) => {
           const code = <bdi dir="ltr">{s.no}</bdi>
@@ -237,7 +236,8 @@ function Rows({ rows }: { rows: ApiTreasuryShiftRow[] }) {
                   {s.counted === null ? <StatusBadge tone="neutral">{t("notCounted")}</StatusBadge> : <DiffBadge diff={diff(s)} />}
                 </span>
               }
-              end={<RowAction s={s} />}
+              href={shiftHref(s.no)}
+              label={s.no}
             />
           ))}
         </MobileList>

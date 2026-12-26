@@ -45,11 +45,12 @@ export type CardDoctor = {
   visits: number | null
   alert: { type: CredentialType; days: number } | null
   blocked: boolean
-  /** Where Open, the name and the menu go; null while the doctor's own page is not on the real session (switched off, D49). */
+  /** Where Open, the name and the menu go; null switches the control off (D49). */
   href: string | null
   scheduleHref: string | null
   settingsHref: string | null
-  bookHref: string
+  /** Null for a nurse or a therapist on the real session: they are listed only, so Book is switched off (D49, D268). */
+  bookHref: string | null
 }
 
 export type Kpis = {
@@ -67,6 +68,7 @@ export type Kpis = {
 
 export type ClinicOption = { key: string; name: Bi }
 
+/** The page of a doctor opens on every tab; a nurse or a therapist has Overview and Settings only, and cannot be booked (D268). */
 const toCard = (r: ApiDoctorRow): CardDoctor => ({
   key: String(r.id),
   initials: r.initials,
@@ -83,10 +85,10 @@ const toCard = (r: ApiDoctorRow): CardDoctor => ({
   visits: null,
   alert: r.credential_alert ? { type: r.credential_alert.type, days: r.credential_alert.days } : null,
   blocked: r.booking_blocked,
-  href: null,
-  scheduleHref: null,
-  settingsHref: null,
-  bookHref: `/appointments/new?doctor=${r.id}`,
+  href: doctorHref(String(r.id)),
+  scheduleHref: r.staff_role === "doctor" ? doctorHref(String(r.id), "schedule") : null,
+  settingsHref: doctorHref(String(r.id), "settings"),
+  bookHref: r.staff_role === "doctor" ? `/appointments/new?doctor=${r.id}` : null,
 })
 
 const fromMock = (d: Doctor, clinicName: (key: string) => Bi): CardDoctor => {
@@ -251,16 +253,16 @@ const useHolds = (name: string) => React.useSyncExternalStore(subscribeSignedIn,
 
 /**
  * The doctors on the page. On the real session one GET fills the cards (9 a page) with the chip counts, and one GET fills the KPI
- * cards; a new search or clinic is one more GET (search waits 100 ms and the request before it is dropped); Show more asks the
+ * cards; a new search, clinic or role is one more GET (search waits 100 ms and the request before it is dropped); Show more asks the
  * next page and a phone's "Show n more" asks for the rest. In the sample build everything comes from the Doctors store.
  */
-/** `role` filters the sample roster only (v13.2); the real session does not have it yet. */
 export function useDoctorsSource(query: string, chip: Chip, clinic: string, role: "all" | StaffRole = "all"): DoctorsSource {
   const live = useAuthMode() === "api"
   const mockDoctors = useDoctors()
   const mockClinics = useClinics()
   const { data: sum, reload: reloadSummary } = useDoctorsSummary()
   const clinicId = clinic === "all" ? null : Number(clinic)
+  const staffRole = role === "all" ? undefined : role
 
   /* ---- sample build ---- */
   const [mockPages, setMockPages] = React.useState(1)
@@ -304,7 +306,7 @@ export function useDoctorsSource(query: string, chip: Chip, clinic: string, role
   }, [live, query, dq])
 
   const [attempt, setAttempt] = React.useState(0)
-  const key = `${dq.trim()}|${clinic}|${attempt}`
+  const key = `${dq.trim()}|${clinic}|${role}|${attempt}`
   const [data, setData] = React.useState<Loaded | null>(null)
   const [failed, setFailed] = React.useState<string | null>(null)
   const [loadingMore, setLoadingMore] = React.useState(false)
@@ -316,7 +318,7 @@ export function useDoctorsSource(query: string, chip: Chip, clinic: string, role
   React.useEffect(() => {
     if (!live) return
     const ctl = new AbortController()
-    listDoctors({ search: dq, clinicId }, 1, PAGE, ctl.signal).then(
+    listDoctors({ search: dq, clinicId, staffRole }, 1, PAGE, ctl.signal).then(
       (res) => {
         setFailed(null)
         setData({ key, rows: res.data, total: res.meta.total, counts: res.meta.counts, page: 1, last: res.meta.last_page })
@@ -327,9 +329,9 @@ export function useDoctorsSource(query: string, chip: Chip, clinic: string, role
     )
     return () => ctl.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [live, dq, clinic, key])
+  }, [live, dq, clinic, role, key])
 
-  const q = React.useMemo(() => ({ search: dq, clinicId }), [dq, clinicId])
+  const q = React.useMemo(() => ({ search: dq, clinicId, staffRole }), [dq, clinicId, staffRole])
   const showMoreLive = React.useCallback(async () => {
     if (!data || loadingMore || data.page >= data.last || data.key !== key) return
     setLoadingMore(true)
@@ -432,10 +434,9 @@ export function useDoctorsSource(query: string, chip: Chip, clinic: string, role
 
 /**
  * The page's Export and Add doctor buttons. On the real session the buttons need `doctors.export` (or `.own`) and `doctors.create`
- * (or `.own`), and the API makes the file for the filtered list in the page's language. Add doctor has no page on the API yet, so
- * on the real session it stays visible and switched off (D49).
+ * (or `.own`), and the API makes the file for the filtered list in the page's language.
  */
-export function useDoctorActions(query: string, clinic: string): { live: boolean; canExport: boolean; canCreate: boolean; exportXlsx: () => Promise<boolean> } {
+export function useDoctorActions(query: string, clinic: string, role: "all" | StaffRole): { live: boolean; canExport: boolean; canCreate: boolean; exportXlsx: () => Promise<boolean> } {
   const live = useAuthMode() === "api"
   const locale = useLocale()
   const exp = useHolds("doctors.export")
@@ -444,12 +445,12 @@ export function useDoctorActions(query: string, clinic: string): { live: boolean
   const createOwn = useHolds("doctors.create.own")
   const exportXlsx = React.useCallback(async (): Promise<boolean> => {
     try {
-      const blob = await exportDoctors({ search: query, clinicId: clinic === "all" ? null : Number(clinic) }, locale === "ar" ? "ar" : "en")
+      const blob = await exportDoctors({ search: query, clinicId: clinic === "all" ? null : Number(clinic), staffRole: role === "all" ? undefined : role }, locale === "ar" ? "ar" : "en")
       saveBlob(blob, `doctors-${stamp()}.xlsx`)
       return true
     } catch {
       return false
     }
-  }, [query, clinic, locale])
+  }, [query, clinic, role, locale])
   return { live, canExport: exp || expOwn, canCreate: create || createOwn, exportXlsx }
 }

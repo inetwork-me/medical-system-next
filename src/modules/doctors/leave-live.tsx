@@ -458,7 +458,7 @@ export function LiveRequestDialog({
     if (fixed) return
     const ctl = new AbortController()
     // Every doctor of the branch, not the first page: a large clinic must still find its doctor (D94).
-    loadAll((n) => listDoctors({ search: "", clinicId: null }, n, 100, ctl.signal))
+    loadAll((n) => listDoctors({ search: "", clinicId: null, staffRole: "doctor" }, n, 100, ctl.signal))
       .then((all) => {
         // A doctor who may only request for themselves sees their own row and nothing else (D94).
         const rows = ownOnly ? all.filter((d) => d.mine) : all

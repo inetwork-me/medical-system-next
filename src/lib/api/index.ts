@@ -22,6 +22,8 @@ export { addLabTest, exportLabTests, listLabTests, setLabTestActive } from "./la
 export { createLabOrder, listLabPanels, pickLabTests, searchDiagnoses, searchLabOrderPatients } from "./lab-orders.ts"
 export type { ApiDiagnosis, ApiLabOrderCreated, ApiLabOrderPatient, ApiLabOrderTest, ApiLabPanel, NewLabOrderInput } from "./lab-orders.ts"
 export type { ApiLabRange, ApiLabResultType, ApiLabSampleType, ApiLabSection, ApiLabTestRow, ApiLabTube, LabCatalogMeta, LabTestList, LabTestOne, LabTestQuery, NewLabTestInput } from "./lab-tests.ts"
+export { exportLabMonthReport, getLabMonthReport } from "./lab-reports.ts"
+export type { ApiLabMonthReport } from "./lab-reports.ts"
 export { collectSample, exportWorklist, getWorklistSummary, listWorklist } from "./lab-worklist.ts"
 export type { ApiCollected, ApiWorklistFilter, ApiWorklistLine, ApiWorklistOrder, ApiWorklistPage, ApiWorklistStatus, ApiWorklistSummary, ApiWorklistTube, CollectInput, WorklistQuery } from "./lab-worklist.ts"
 export { getLabOrderPage, logCriticalCall, releaseLabResults, saveLabResultDraft, submitLabResults } from "./lab-order-page.ts"

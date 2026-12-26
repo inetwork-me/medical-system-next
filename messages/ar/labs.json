@@ -666,7 +666,8 @@
       "rejected": "العينات المرفوضة",
       "rejectedTarget": "الهدف أقل من {n}",
       "critical": "بلاغات حرجة خلال 30 د",
-      "criticalLate": "{n} متأخر · {min} د"
+      "criticalLate": "{n} متأخر · {min} د",
+      "criticalLateOnly": "{n} متأخر"
     },
     "perDay": "التحاليل كل يوم",
     "perDayText": "آخر أسبوعين · الأحد–الخميس",
@@ -674,7 +675,13 @@
     "top": "أكثر التحاليل",
     "topText": "نسبتها من الشهر",
     "reasons": "ليش انرفضت العينات",
-    "reasonsText": "{n} عينة هالشهر"
+    "reasonsText": "{n} عينة هالشهر",
+    "empty": "ما فيه شي ينعرض لهالشهر للحين",
+    "loading": "جاري تحميل تقرير المختبر",
+    "loadFailed": "ما انحمل تقرير المختبر",
+    "loadFailedText": "تأكد من الاتصال وحاول مرة ثانية.",
+    "exportFailed": "ما تصدّر تقرير المختبر",
+    "exportFailedText": "ما نزل أي شي. حاول مرة ثانية."
   },
   "addTest": {
     "title": "إضافة تحليل للدليل",

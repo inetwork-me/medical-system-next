@@ -666,7 +666,8 @@
       "rejected": "Rejected samples",
       "rejectedTarget": "Target under {n}",
       "critical": "Critical calls in 30 min",
-      "criticalLate": "{n} late · {min} min"
+      "criticalLate": "{n} late · {min} min",
+      "criticalLateOnly": "{n} late"
     },
     "perDay": "Tests per day",
     "perDayText": "Last 2 weeks · Sun–Thu",
@@ -674,7 +675,13 @@
     "top": "Top tests",
     "topText": "Share of this month",
     "reasons": "Why samples were rejected",
-    "reasonsText": "{n} samples this month"
+    "reasonsText": "{n} samples this month",
+    "empty": "Nothing to show for this month yet",
+    "loading": "Loading the lab report",
+    "loadFailed": "The lab report didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "exportFailed": "The lab report didn't export",
+    "exportFailedText": "Nothing was downloaded. Try again."
   },
   "addTest": {
     "title": "Add test to the catalog",

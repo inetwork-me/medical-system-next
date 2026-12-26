@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import type { ApiTreasuryName, ApiTreasuryPerson, ApiTreasuryRow, ApiTreasuryShiftRow } from "@/lib/api"
+import { getTreasuryLookups, type ApiTreasuryLookups, type ApiTreasuryName, type ApiTreasuryPerson, type ApiTreasuryRow, type ApiTreasuryShiftRow } from "@/lib/api"
 import { moduleById } from "@/config/modules"
 import { useDates } from "@/i18n/dates"
 import { Icon } from "@/components/ds/icon"
@@ -13,6 +13,7 @@ import { NoAccessCard } from "@/components/shell/permissions"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
 import { useAuthMode } from "@/components/shell/session"
 import { moduleHome } from "@/lib/modules"
+import { sessionStore } from "./kit"
 import { useTreasuryText } from "./parts"
 
 /* Treasury on the real API: the pieces every live tab shares. The API counts in halalas; the screens print riyals. */
@@ -70,11 +71,39 @@ export function TreasuryDenied() {
   )
 }
 
+/**
+ * The treasuries, bank accounts and tab numbers of the branch, and the lists its dialogs pick from. The list of a tab says when the server can't be
+ * reached; without the lookups the picker offers All treasuries only.
+ */
+export function useTreasuryLookups() {
+  const [lookups, setLookups] = React.useState<ApiTreasuryLookups | null>(null)
+  const [tick, setTick] = React.useState(0)
+  React.useEffect(() => {
+    const ctl = new AbortController()
+    getTreasuryLookups(ctl.signal).then(
+      (res) => {
+        if (!ctl.signal.aborted) setLookups(res.data)
+      },
+      () => undefined
+    )
+    return () => ctl.abort()
+  }, [tick])
+  return { lookups, reloadLookups: () => setTick((n) => n + 1) }
+}
+
+const pickerStore = sessionStore<{ treasury: number | null }>("ms.treasury.live.picker", { treasury: null })
+/** The picked treasury (null = all), kept while the person moves between the tabs. One of another branch counts as all. */
+export function useLivePicker(lookups: ApiTreasuryLookups | null) {
+  const stored = pickerStore.useSlice((s) => s.treasury)
+  const known = stored === null || lookups === null || lookups.treasuries.some((x) => x.id === stored)
+  return [known ? stored : null, (treasury: number | null) => pickerStore.commit({ treasury })] as const
+}
+
 /** The module frame: the tabs that are on the API with their counts, and the tab's actions. */
-export function TreasuryFrameLive({ shifts, actions, children }: { shifts?: number; actions?: React.ReactNode; children?: React.ReactNode }) {
+export function TreasuryFrameLive({ tabs, actions, children }: { tabs?: ApiTreasuryLookups["tabs"]; actions?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <PageContainer>
-      <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="treasury" always counts={{ shifts: shifts || undefined }} />} actions={actions} />
+      <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="treasury" always counts={Object.fromEntries(Object.entries(tabs ?? {}).filter(([, n]) => n > 0))} />} actions={actions} />
       {children}
     </PageContainer>
   )

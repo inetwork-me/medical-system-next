@@ -105,7 +105,20 @@
     "bankRef": "Bank ref {ref}",
     "deposit": "Deposit",
     "showing": "Showing {shown} of {total} this month",
-    "empty": "No deposits match."
+    "empty": "No deposits match.",
+    "live": {
+      "errorTitle": "We couldn't load the deposits",
+      "moreFailed": "We couldn't load more deposits. Try again.",
+      "openFailed": "We couldn't open a new deposit",
+      "saveFailed": "We couldn't save the deposit",
+      "confirmFailed": "We couldn't confirm the deposit",
+      "failedText": "Check your connection and try again.",
+      "slipUsed": "This slip number is already used for this bank account.",
+      "unknownAccount": "This bank account isn't here any more. Choose another.",
+      "unknownTreasury": "This treasury isn't here any more.",
+      "alreadyDone": "Someone has already done this.",
+      "ownDeposit": "You recorded this deposit, so someone else confirms it."
+    }
   },
   "custody": {
     "kpi": {
@@ -286,5 +299,10 @@
     "reminded": "Reminder sent to {name}",
     "remindText": "{g, select, f {{name} gets an SMS to settle {id}} other {{name} gets an SMS to settle {id}}}",
     "mainTreasury": "the main treasury"
+  },
+  "file": {
+    "badType": "Attach a PDF, JPG or PNG file",
+    "tooBig": "The file is over 10 MB",
+    "openFailed": "We couldn't open the file"
   }
 }

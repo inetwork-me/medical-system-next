@@ -1,4 +1,5 @@
 {
+  "load": { "error": "Couldn't load this page", "errorText": "Check your connection and try again." },
   "today": "Today",
   "todayAt": "Today {time}",
   "yesterday": "Yesterday",
@@ -193,6 +194,7 @@
     }
   },
   "topic": {
+    "notFound": "This topic is not available",
     "menu": "Topics",
     "sub": "{n} articles",
     "subUpdated": "{n} articles · last updated {date}",

@@ -253,7 +253,19 @@
     "question": "عندك سؤال عنه؟",
     "questionSub": "اسأل اللي كتبته",
     "message": "راسل {name}",
-    "related": "قريبة منه"
+    "related": "قريبة منه",
+    "chipOf": "دليل {name}",
+    "chipPlain": "دليل العيادة",
+    "language": "مكتوب بالعربية",
+    "languageEn": "مكتوب بالإنجليزية",
+    "confirm": "قرأته",
+    "confirmed": "أكدت القراءة بتاريخ {date}",
+    "confirmFailed": "ما انحفظ تأكيدك. حاول مرة ثانية.",
+    "guideChanged": "الدليل تغيّر وانت تقرأ. اقرأ النسخة الجديدة أول.",
+    "showNew": "اعرض النسخة الجديدة",
+    "pictureFailed": "ما انفتحت الصورة",
+    "chatFailed": "ما قدرنا نفتح المحادثة",
+    "feedbackNote": "يوصل ردك للي كتب الدليل."
   },
   "editor": {
     "title": "تعديل الدليل",

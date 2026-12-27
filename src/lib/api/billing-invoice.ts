@@ -34,6 +34,8 @@ export type ApiInvoicePayment = {
   by_name: string | null
   /** Given by the server (TRY-03). */
   receipt_no: string
+  /** The person who reads took it, so somebody else has to approve its cancellation. */
+  taken_by_me: boolean
   /** Copies printed after the original. */
   copies: number
   /** A cancelled payment stays in the list and counts in no total. */

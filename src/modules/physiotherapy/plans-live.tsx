@@ -118,13 +118,29 @@ export function PlansLive() {
   const { data, failed, busy, retry, more } = usePlanPages()
   const s = data?.summary
 
+  const [exporting, setExporting] = React.useState(false)
+  const leaving = React.useRef<AbortController | null>(null)
+  React.useEffect(() => () => leaving.current?.abort(), [])
+
   const exportList = async () => {
+    const asking = new AbortController()
+    leaving.current = asking
+    setExporting(true)
     try {
+      const blob = await exportPhysioPlans(locale === "ar" ? "ar" : "en", asking.signal)
+      if (asking.signal.aborted) return
+      if (!blob) {
+        toast.message(t("exportLater"), { description: t("exportLaterText") })
+        return
+      }
       const file = `physiotherapy-plans-${riyadhToday()}.xlsx`
-      saveBlob(await exportPhysioPlans(locale === "ar" ? "ar" : "en"), file)
+      saveBlob(blob, file)
       toast.success(t("exported"), { description: file })
     } catch {
+      if (asking.signal.aborted) return
       toast.error(t("exportFailed"), { description: t("exportFailedText"), retry: () => void exportList() })
+    } finally {
+      if (!asking.signal.aborted) setExporting(false)
     }
   }
   const showMore = async () => {
@@ -136,7 +152,7 @@ export function PlansLive() {
       counts={s?.tabs}
       actions={
         (exportAll || exportOwn) && (
-          <Button variant="outline" onClick={() => void exportList()}>
+          <Button variant="outline" disabled={exporting} onClick={() => void exportList()}>
             <Icon name="export" size={24} />
             {t("export")}
           </Button>

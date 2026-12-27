@@ -12,12 +12,14 @@ import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { toast } from "@/components/ds/toast"
 import { usePageTitle } from "@/components/shell/page-title"
 import { MobileActionBar, PageContainer, PageHeader } from "@/components/shell/page"
+import { useAuthMode } from "@/components/shell/session"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import type { Bi } from "@/lib/mock/bi"
+import { LiveComposePage } from "./compose-live"
 import { CONTACTS, MSG_NOW, ORG_DOMAIN, PARTNERS, PATIENT_FILES, SIGNATURES, STAFF, TEMPLATES } from "./data"
 import { NoAccess } from "./frame"
 import { threadHref } from "./href"
@@ -71,6 +73,10 @@ type Form = { from: string; signature: string; to: Party[]; cc: Party[]; subject
  * Send (patient data going outside opens Check before sending). Mobile: Back · "New message" · ⋯; fixed action bar.
  */
 export function ComposePage() {
+  return useAuthMode() === "api" ? <LiveComposePage /> : <MockComposePage />
+}
+
+function MockComposePage() {
   const templates = useTemplates(TEMPLATES)
   const signatures = useSignatures(SIGNATURES)
   const { t, b, l } = useMailText()

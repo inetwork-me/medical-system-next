@@ -40,7 +40,8 @@ export type ApiPhysioAttentionLine = {
 
 export type ApiPhysioTherapistBoard = {
   date: string
-  waiting: { total: number; rows: ApiPhysioWaitingRow[] }
+  /** `next`: the first of the whole waiting room whose plan is not paused; null without one. */
+  waiting: { total: number; rows: ApiPhysioWaitingRow[]; next: ApiPhysioWaitingRow | null }
   therapists: ApiPhysioTherapistRow[]
   attention: { total: number; rows: ApiPhysioAttentionLine[] }
   tabs: { today: number; therapists: number; plans: number }
@@ -53,5 +54,5 @@ export type ApiPhysioCalled = { ticket: string | null; patient: ApiPhysioName; r
 export const getPhysioTherapists = (q: ApiPhysioTherapistQuery, signal?: AbortSignal) =>
   api.get<{ data: ApiPhysioTherapistBoard }>("/api/physiotherapy/therapists", { query: { waiting: q.waiting, attention: q.attention, refresh: q.refresh ? 1 : undefined }, signal })
 
-/** Null when everybody was called. */
+/** Null when there is nobody left to call. */
 export const callNextPhysioPatient = () => api.post<{ data: ApiPhysioCalled | null }>("/api/physiotherapy/queue/call-next", {})

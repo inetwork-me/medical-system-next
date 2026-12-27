@@ -187,7 +187,6 @@
     "before": "Before the first session",
     "beforeText": "Tell patients before they come",
     "none": "No therapists in this branch yet",
-    "hoursInDoctors": "Hours are edited in Doctors › Schedule",
     "waitingLong": "Waiting {n} min",
     "missedAt": "Missed {time}",
     "rebook": "Rebook",

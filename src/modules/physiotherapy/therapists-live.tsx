@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
-import { isModuleEnabled } from "@/lib/modules"
+import { isTabEnabled } from "@/lib/modules"
 import {
   callNextPhysioPatient,
   type ApiPhysioAttentionLine,
@@ -26,9 +26,7 @@ import { toast } from "@/components/ds/toast"
 import { PageTitle } from "@/components/shell/page-title"
 import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Button } from "@/components/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Skeleton } from "@/components/ui/skeleton"
-import { doctorHref } from "@/modules/doctors/href"
 import { minutesSince, riyadhTime, riyadhToday, useHolds } from "@/modules/labs/worklist-source"
 import { PhysioFrame } from "./frame"
 import { PHYSIO_HREF } from "./href"
@@ -79,12 +77,15 @@ export function TherapistsLive() {
   const tcm = useTranslations("common")
   const tn = useTranslations("shell.nav")
   const mayRun = useHolds("physiotherapy.sessions.run")
+  // The Start session and new-time windows belong to the Today tab: with that tab off the API refuses them.
+  const todayOn = isTabEnabled("physiotherapy", "today")
+  const mayStart = mayRun && todayOn
   const src = usePhysioTherapists()
   const { board } = src
   const [open, setOpen] = React.useState<Open | null>(null)
   const [printing, setPrinting] = React.useState<ApiPhysioTherapistBoard | null>(null)
   const [preparing, setPreparing] = React.useState(false)
-  const first = board?.waiting.rows[0]
+  const next = board?.waiting.next
   const dialog = open && { session: open.session, onOpenChange: (o: boolean) => !o && setOpen(null), onDone: src.refresh, onChanged: src.refresh }
 
   const print = async () => {
@@ -107,8 +108,8 @@ export function TherapistsLive() {
             <Icon name="printer" size={24} />
             {t("print")}
           </Button>
-          {mayRun && (
-            <Button onClick={() => first && setOpen({ step: "start", session: first })} disabled={!first}>
+          {mayStart && (
+            <Button onClick={() => next && setOpen({ step: "start", session: next })} disabled={!next}>
               <Icon name="activity" size={24} />
               {t("next")}
             </Button>
@@ -135,13 +136,13 @@ export function TherapistsLive() {
             </div>
           ) : (
             <>
-              <WaitingRoom src={src} mayRun={mayRun} onStart={(session) => setOpen({ step: "start", session })} />
+              <WaitingRoom src={src} mayRun={mayRun} onStart={mayStart ? (session) => setOpen({ step: "start", session }) : undefined} />
               <Board rows={board?.therapists ?? null} />
             </>
           )}
         </div>
         <div className="flex min-w-0 flex-col gap-4 md:gap-6">
-          {board && board.attention.total > 0 && <Attention src={src} attention={board.attention} onRebook={(session) => setOpen({ step: "rebook", session })} />}
+          {board && board.attention.total > 0 && <Attention src={src} attention={board.attention} onRebook={todayOn ? (session) => setOpen({ step: "rebook", session }) : undefined} />}
           <BeforeFirstSession />
         </div>
       </div>
@@ -179,7 +180,7 @@ function More({ shown, total, busy, onMore }: { shown: number; total: number; bu
 
 /* ------------------------------------------------------------------ waiting room */
 
-function WaitingRoom({ src, mayRun, onStart }: { src: TherapistsSource; mayRun: boolean; onStart: (s: ApiPhysioSession) => void }) {
+function WaitingRoom({ src, mayRun, onStart }: { src: TherapistsSource; mayRun: boolean; onStart?: (s: ApiPhysioSession) => void }) {
   const t = useTranslations("physiotherapy.therapists")
   const name = useNames()
   const [calling, setCalling] = React.useState(false)
@@ -223,7 +224,7 @@ function WaitingRoom({ src, mayRun, onStart }: { src: TherapistsSource; mayRun: 
         <>
           <ul className="flex flex-col" data-tour="list">
             {queue.rows.map((s, i) => (
-              <WaitingRow key={s.no} s={s} first={i === 0} now={src.now} onStart={mayRun ? onStart : undefined} />
+              <WaitingRow key={s.no} s={s} first={i === 0} now={src.now} onStart={onStart} />
             ))}
           </ul>
           <More shown={queue.rows.length} total={queue.total} busy={src.loadingMore === "waiting"} onMore={() => src.showMore("waiting")} />
@@ -296,7 +297,7 @@ function Board({ rows }: { rows: ApiPhysioTherapistRow[] | null }) {
   const th = "h-10 px-2 text-start text-xs font-medium text-muted-foreground first:ps-4 last:pe-4"
   const td = "px-2 py-2.5 align-middle first:ps-4 last:pe-4"
   return (
-    <PtCard title={t("today")} text={rows && textOf(rows)} action={mayEdit && !!rows?.length && isModuleEnabled("doctors") && <EditSchedule rows={rows} />}>
+    <PtCard title={t("today")} text={rows && textOf(rows)} action={mayEdit && isTabEnabled("doctors", "list") && <EditSchedule />}>
       {!rows ? (
         <Rows n={4} className="h-10" />
       ) : rows.length === 0 ? (
@@ -336,33 +337,22 @@ function Board({ rows }: { rows: ApiPhysioTherapistRow[] | null }) {
   )
 }
 
-/** Doctors owns the hours (D8): the button opens the schedule of the therapist the user picks there. */
-function EditSchedule({ rows }: { rows: ApiPhysioTherapistRow[] }) {
+/** Doctors owns the hours (D8): the button opens its staff list, where the menu of each therapist leads to the schedule. */
+function EditSchedule() {
   const t = useTranslations("physiotherapy.therapists")
-  const name = useNames()
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm">
-          <Icon name="calendar-edit" size={20} />
-          {t("schedule")}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="max-h-80 overflow-y-auto">
-        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">{t("hoursInDoctors")}</DropdownMenuLabel>
-        {rows.map((r) => (
-          <DropdownMenuItem key={r.id} asChild>
-            <Link href={doctorHref(String(r.id), "schedule")}>{name(r)}</Link>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Button asChild variant="outline" size="sm">
+      <Link href="/doctors">
+        <Icon name="calendar-edit" size={20} />
+        {t("schedule")}
+      </Link>
+    </Button>
   )
 }
 
 /* ------------------------------------------------------------------ needs attention */
 
-function Attention({ src, attention, onRebook }: { src: TherapistsSource; attention: ApiPhysioTherapistBoard["attention"]; onRebook: (s: ApiPhysioSession) => void }) {
+function Attention({ src, attention, onRebook }: { src: TherapistsSource; attention: ApiPhysioTherapistBoard["attention"]; onRebook?: (s: ApiPhysioSession) => void }) {
   const t = useTranslations("physiotherapy.therapists")
   return (
     <PtCard title={t("attention")} text={t("attentionText", { n: attention.total })}>
@@ -376,7 +366,7 @@ function Attention({ src, attention, onRebook }: { src: TherapistsSource; attent
   )
 }
 
-function AttentionRow({ x, now, onRebook }: { x: ApiPhysioAttentionLine; now: number; onRebook: (s: ApiPhysioSession) => void }) {
+function AttentionRow({ x, now, onRebook }: { x: ApiPhysioAttentionLine; now: number; onRebook?: (s: ApiPhysioSession) => void }) {
   const t = useTranslations("physiotherapy.therapists")
   const tp = useTranslations("physiotherapy.plans")
   const name = useNames()
@@ -395,7 +385,7 @@ function AttentionRow({ x, now, onRebook }: { x: ApiPhysioAttentionLine; now: nu
         <span className="text-xs text-muted-foreground tabular-nums">{text}</span>
       </div>
       <div className="flex flex-col items-end gap-1">
-        {session && mayRebook && (
+        {session && mayRebook && onRebook && (
           <button
             type="button"
             onClick={() => onRebook(session)}

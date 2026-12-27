@@ -281,7 +281,8 @@ function TurnOffDialog({ source, row, onOpenChange }: { source: ModulesSource; r
   const [busy, setBusy] = React.useState(false)
   // Open items the server counted when it refused (they can be newer than the page's).
   const [refused, setRefused] = React.useState<number | null>(null)
-  const [saveFailed, setSaveFailed] = React.useState(false)
+  // Why the last try failed, as a `mods` message.
+  const [failed, setFailed] = React.useState<"errSave" | "errStockTransfers" | null>(null)
   const bn = x.branchName(branch)
   const name = x.name(id)
   const items = refused ?? row.openItems
@@ -292,14 +293,14 @@ function TurnOffDialog({ source, row, onOpenChange }: { source: ModulesSource; r
 
   const go = async () => {
     setTried(true)
-    setSaveFailed(false)
+    setFailed(null)
     if (error || busy) return
     setBusy(true)
     const r = await source.turnOff(id, when)
     setBusy(false)
     if (!r.ok) {
       if (r.kind === "open_items") setRefused(r.n)
-      else setSaveFailed(true)
+      else setFailed(r.kind === "transfers" ? "errStockTransfers" : "errSave")
       return
     }
     const br = source.branches.find((y) => y.key === branch)!.name
@@ -342,9 +343,9 @@ function TurnOffDialog({ source, row, onOpenChange }: { source: ModulesSource; r
         </Button>
       }
     >
-      {((tried && error) || saveFailed) && (
+      {((tried && error) || failed) && (
         <Note tone="destructive" icon="danger">
-          {saveFailed ? t("mods.errSave") : t("invite.strip")}
+          {failed ? t(`mods.${failed}`) : t("invite.strip")}
         </Note>
       )}
       <KvRows

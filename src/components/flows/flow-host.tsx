@@ -18,6 +18,7 @@ import {
   canPressNext,
   clickCompletes,
   flowsByModule,
+  flowAvailable,
   flowForArticle,
   flowsForScreen,
   isFilled,
@@ -110,6 +111,12 @@ export function flowEnv(): Env {
 export const screenFlows = (module: string | undefined, tab: string | undefined) => flowsForScreen(FLOWS, flowEnv(), module, tab)
 export const allFlows = () => flowsByModule(FLOWS, flowEnv())
 export const articleFlow = (slug: string) => flowForArticle(FLOWS, flowEnv(), slug)
+
+/** The flow with this id, when its pages are live and the user may do it. */
+export const liveFlow = (id: string) => {
+  const f = flowById(id)
+  return f && flowAvailable(f, flowEnv()) ? f : undefined
+}
 
 /** Flow copy lives in each module's own namespace (`<ns>.flows.<key>.*`). */
 type T = (key: string, values?: Record<string, string | number>) => string

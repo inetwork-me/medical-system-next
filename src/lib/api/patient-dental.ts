@@ -93,7 +93,9 @@ export type DentalToothInput = {
 
 const base = (patient: string) => `/api/patients/${encodeURIComponent(patient)}/dental`
 
-export const getPatientDental = (patient: string, signal?: AbortSignal) => api.get<{ data: ApiDentalChart; meta: { can_edit: boolean } }>(base(patient), { signal })
+/** The chart, for the chart page and the 3D view (PWS-04). `view` only says in the audit entry which page read it. */
+export const getPatientDental = (patient: string, view: "chart" | "3d" = "chart", signal?: AbortSignal) =>
+  api.get<{ data: ApiDentalChart; meta: { can_edit: boolean } }>(base(patient), { query: { view }, signal })
 
 /** The client's procedures for the treatment field. */
 export const getDentalProcedures = (signal?: AbortSignal) => api.get<{ data: ApiDentalProcedure[] }>("/api/lookups/dental-procedures", { signal })
@@ -113,7 +115,7 @@ export const fetchDentalXray = (patient: string, id: number, size: "thumb" | "fu
 export const saveDentalChart = (patient: string) => api.post<{ data: { saved_at: string } }>(`${base(patient)}/save`)
 
 /** The browser prints the page; the API keeps the audit entry. `advice` is the gum health card alone. */
-export const recordDentalPrint = (patient: string, page: "chart" | "plan" | "gums" | "advice" = "chart") => api.post<void>(`${base(patient)}/prints`, { page })
+export const recordDentalPrint = (patient: string, page: "chart" | "3d" | "plan" | "gums" | "advice" = "chart") => api.post<void>(`${base(patient)}/prints`, { page })
 
 export const getDentalHistory = (patient: string, signal?: AbortSignal) => api.get<ApiDentalHistory>(`${base(patient)}/history`, { signal })
 

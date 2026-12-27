@@ -24,17 +24,31 @@ const REASONS: { value: ApiHelpReason; key: "mismatch" | "missing" | "hard" | "n
 ]
 
 /** A reason is always chosen; the text is optional. A failed save keeps the dialog and what was typed. */
-function MissingDialog({ article, title, onSaved, onOpenChange }: { article: ApiHelpArticle; title: string; onSaved: (a: ApiHelpAnswer) => void; onOpenChange: (open: boolean) => void }) {
+export function MissingDialog({
+  answer,
+  title,
+  note,
+  save,
+  onSaved,
+  onOpenChange,
+}: {
+  answer: ApiHelpAnswer | null
+  title: string
+  /** Who reads the answer; our own team when left out. */
+  note?: string
+  save: (answer: { helpful: false; reason: ApiHelpReason; comment: string | null }) => Promise<ApiHelpAnswer>
+  onSaved: (a: ApiHelpAnswer) => void
+  onOpenChange: (open: boolean) => void
+}) {
   const t = useTranslations("help.dialog.feedback")
   const ta = useTranslations("help.actions")
-  const [reason, setReason] = React.useState<ApiHelpReason>(article.my_answer?.reason ?? "mismatch")
-  const [comment, setComment] = React.useState(article.my_answer?.comment ?? "")
+  const [reason, setReason] = React.useState<ApiHelpReason>(answer?.reason ?? "mismatch")
+  const [comment, setComment] = React.useState(answer?.comment ?? "")
   const [state, setState] = React.useState<"idle" | "saving" | "failed">("idle")
   const send = async () => {
     setState("saving")
     try {
-      const res = await saveHelpAnswer(article.slug, { helpful: false, reason, comment: comment.trim() || null })
-      onSaved(res.data)
+      onSaved(await save({ helpful: false, reason, comment: comment.trim() || null }))
     } catch {
       setState("failed")
     }
@@ -67,7 +81,7 @@ function MissingDialog({ article, title, onSaved, onOpenChange }: { article: Api
       <Field label={t("comment")} helper={t("noPatient")}>
         <Textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t("placeholder")} rows={3} maxLength={1000} />
       </Field>
-      <Note>{t("note")}</Note>
+      <Note>{note ?? t("note")}</Note>
     </ResponsiveDialog>
   )
 }
@@ -96,8 +110,9 @@ export function useArticleVote(a: ApiHelpArticle, onAnswer: (answer: ApiHelpAnsw
   }
   const dialog = missing && (
     <MissingDialog
-      article={a}
+      answer={a.my_answer}
       title={b(both(a.title_en, a.title_ar))}
+      save={(answer) => saveHelpAnswer(a.slug, answer).then((r) => r.data)}
       onOpenChange={setMissing}
       onSaved={(answer) => {
         setMissing(false)

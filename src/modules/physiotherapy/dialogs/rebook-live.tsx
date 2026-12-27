@@ -71,8 +71,8 @@ export function RebookLive({ session, onOpenChange, onDone, onChanged }: Session
       toast.success(td("rebooked", { name }), { description: <bdi>{tm("rebooked", { slot: slotText(date, start) })}</bdi> })
     } catch (e) {
       setSaving(false)
-      if (e instanceof ApiError && e.code === "slot_taken") {
-        toast.warning(tm("slotTaken"))
+      if (e instanceof ApiError && (e.code === "slot_taken" || e.reason === "plan_paused")) {
+        toast.warning(e.code === "slot_taken" ? tm("slotTaken") : tc("paused"))
         again()
         return
       }
@@ -123,7 +123,14 @@ export function RebookLive({ session, onOpenChange, onDone, onChanged }: Session
           }
         />
       )}
-      {free !== null && free !== "failed" && days.length === 0 && <EmptyState icon="calendar-remove" title={t("none")} description={t("noneText")} className="py-8" />}
+      {free !== null && free !== "failed" && days.length === 0 && (
+        <EmptyState
+          icon="calendar-remove"
+          title={free.paused ? tc("paused") : t("none")}
+          description={free.paused ? tc("pausedText") : t("noneText")}
+          className="py-8"
+        />
+      )}
       {days.length > 0 && (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

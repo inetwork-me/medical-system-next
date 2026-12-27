@@ -75,8 +75,8 @@ export function MissedLive({ session, onOpenChange, onDone, onChanged }: Session
       if (tell && !res.doctor_told) toast.warning(t("doctorNotTold"))
     } catch (e) {
       setSaving(false)
-      if (e instanceof ApiError && e.code === "slot_taken") {
-        toast.warning(t("slotTaken"))
+      if (e instanceof ApiError && (e.code === "slot_taken" || e.reason === "plan_paused")) {
+        toast.warning(e.code === "slot_taken" ? t("slotTaken") : tc("paused"))
         setAgreed(false)
         setFree(null)
         setAttempt((n) => n + 1)
@@ -134,7 +134,7 @@ export function MissedLive({ session, onOpenChange, onDone, onChanged }: Session
         )}
       </Field>
       {free === null && <Skeleton className="h-5 w-3/4" role="status" aria-label={tb("loading")} />}
-      {free !== null && !slot && <p className="text-sm text-muted-foreground">{tb("none")}</p>}
+      {free !== null && !slot && <p className="text-sm text-muted-foreground">{free !== "failed" && free.paused ? tc("paused") : tb("none")}</p>}
       {slot && (
         <div className="flex flex-col gap-2">
           <label className="flex cursor-pointer items-center gap-2.5 text-sm">

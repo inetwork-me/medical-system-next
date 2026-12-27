@@ -47,7 +47,7 @@ function useFigures(): (r: ApiImagingMonthReport) => ReportFigures {
     const change = exams.change_pct === null ? "—" : `${exams.change_pct > 0 ? "+" : ""}${exams.change_pct}%`
     const meets = (ok: boolean | null, good: Tile["tone"] = "success"): Tile["tone"] => (ok === null ? "muted" : ok ? good : "warning")
     const tiles: Tile[] = [
-      { label: t("kpi.exams"), value: exams.done === 0 ? "—" : count(exams.done), line: t("kpi.examsDelta", { n: ltrRun(change), prev: dates.g.month(r.compared_from) }), tone: (exams.change_pct ?? 0) > 0 ? "success" : "muted" },
+      { label: t("kpi.exams"), value: exams.done === 0 ? "—" : count(exams.done), line: t("kpi.examsDelta", { n: ltrRun(change), prev: dates.month(r.compared_from) }), tone: (exams.change_pct ?? 0) > 0 ? "success" : "muted" },
       {
         label: t("kpi.routine"),
         value: routine.hours === null ? "—" : t("kpi.hours", { n: routine.hours }),
@@ -76,9 +76,9 @@ function useFigures(): (r: ApiImagingMonthReport) => ReportFigures {
       types,
       use,
       repeatsTotal: repeat.rescans,
-      // The figures are a Gregorian month, whatever the main calendar is.
-      range: dates.g.dayRange(r.from, r.to).replace(/\s*[–-]\s*/, "–"),
-      prev: dates.g.monthName(r.compared_from),
+      // The month is the one of the main calendar, like the figures of the API.
+      range: dates.dayRange(r.from, r.to).replace(/\s*[–-]\s*/, "–"),
+      prev: dates.monthName(r.compared_from),
       perDay,
       days: r.per_day.map((x) => letters[new Date(`${x.day}T00:00:00Z`).getUTCDay()] ?? ""),
       max: { perDay: scaleEnd(Math.max(...perDay, 1)), top: longest(top), reasons: longest(reasons), types: longest(types) },

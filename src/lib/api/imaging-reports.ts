@@ -4,7 +4,7 @@ import type { ApiImagingRescanReason } from "./imaging-order-page.ts"
 
 /** Imaging > Reports (IMG-10): shapes and calls of /api/imaging/reports (docs/api/imaging-reports.md in the API repo). Counts and rates only. */
 export type ApiImagingMonthReport = {
-  /** The days the figures cover, "YYYY-MM-DD": the first of this month to today. */
+  /** The days the figures cover, "YYYY-MM-DD": the first of this month in the main calendar to today. */
   from: string
   to: string
   /** The same days of the month before. */

@@ -24,13 +24,12 @@ import { EmptyState } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { PageTitle } from "@/components/shell/page-title"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { minutesSince, riyadhTime, riyadhToday, useHolds } from "@/modules/labs/worklist-source"
 import { PhysioFrame } from "./frame"
-import { PHYSIO_HREF } from "./href"
+import { PHYSIO_HREF, planHref } from "./href"
 import { BoardBadge, DotLabel, Latin, PtCard, TypeChip, ltrRun } from "./parts"
 import { usePtText } from "./text"
 import { BeforeFirstSession } from "./therapists"
@@ -254,8 +253,9 @@ function WaitingRow({ s, first, now, onStart }: { s: ApiPhysioWaitingRow; first:
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-foreground">
-          {/* The name opens the plan of care, which is not on the API yet. */}
-          <UnavailableTip>{name(s.patient)}</UnavailableTip>
+          <Link href={planHref(s.plan.no)} className="rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+            {name(s.patient)}
+          </Link>
           {type && type !== "clinic" && <TypeChip type={type} />}
         </span>
         <span className="text-xs text-muted-foreground">

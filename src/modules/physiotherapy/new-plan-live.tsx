@@ -230,10 +230,13 @@ function Form() {
       <Button variant="outline" asChild>
         <Link href={home}>{t("cancel")}</Link>
       </Button>
-      <Button onClick={create} disabled={saving || !slot || notDoctor}>
-        <Icon name="tick-circle" size={24} />
-        {t("create")}
-      </Button>
+      {/* Only a doctor of the branch creates a plan (D394); the API refuses anyone else. */}
+      {!notDoctor && (
+        <Button onClick={create} disabled={saving || !slot}>
+          <Icon name="tick-circle" size={24} />
+          {t("create")}
+        </Button>
+      )}
     </>
   )
 

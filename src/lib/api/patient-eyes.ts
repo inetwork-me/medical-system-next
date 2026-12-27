@@ -8,7 +8,20 @@ export type ApiEyeGaze = "upR" | "up" | "upL" | "right" | "primary" | "left" | "
 export type ApiEyeGrades = Record<ApiEyeSide, Record<ApiEyeMuscle, number>>
 
 /** The view of the 3D picture, kept with the exam (D10). */
-export type ApiEyeExamView = { gaze: ApiEyeGaze; angle: number; eye: "both" | ApiEyeSide; together: boolean; show_muscles: boolean; show_lines: boolean }
+export type ApiEyeExamView = {
+  gaze: ApiEyeGaze
+  angle: number
+  eye: "both" | ApiEyeSide
+  together: boolean
+  show_muscles: boolean
+  show_lines: boolean
+  /** The muscle studied on Anatomy (PWS-06) and its eye. */
+  muscle: ApiEyeMuscle | null
+  muscle_eye: ApiEyeSide
+}
+
+/** The page that reads the exams, for the audit entry. */
+export type ApiEyeExamPage = "exam" | "anatomy"
 
 type EditableFindings = {
   icd10: string
@@ -65,6 +78,21 @@ export type ApiEyeSummary = {
   meta: { today: string; total: number; can: { edit: boolean } }
 }
 
+/** One side of Compare (PWS-07). */
+export type ApiEyeCompareExam = Pick<ApiEyeExam, "id" | "date" | "cover_test" | "deviation_near" | "diplopia" | "head_posture_kind" | "head_posture_deg" | "grades">
+
+/** Eyes > Compare (PWS-07): the first signed exam and the latest; `data` is null with fewer than two. */
+export type ApiEyeCompare = {
+  data: { baseline: ApiEyeCompareExam; latest: ApiEyeCompareExam } | null
+  meta: {
+    /** The open draft, which Finish exam signs. */
+    draft: { id: number; icd10: ApiEyeDiagnosis; grades: ApiEyeGrades } | null
+    signed_today_at: string | null
+    can: { sign: boolean }
+    pin_required: boolean
+  }
+}
+
 /** Only the fields that changed. */
 export type ApiEyeExamChanges = Partial<EditableFindings> & {
   grades?: Partial<Record<ApiEyeSide, Partial<Record<ApiEyeMuscle, number>>>>
@@ -73,9 +101,11 @@ export type ApiEyeExamChanges = Partial<EditableFindings> & {
 
 const eyeExamsPath = (patient: string) => `/api/patients/${encodeURIComponent(patient)}/eyes/exams`
 
-export const getEyeExams = (patient: string, exam?: string, signal?: AbortSignal) => api.get<ApiEyeExams>(eyeExamsPath(patient), { query: { exam }, signal })
+export const getEyeExams = (patient: string, query: { exam?: string; page?: ApiEyeExamPage }, signal?: AbortSignal) => api.get<ApiEyeExams>(eyeExamsPath(patient), { query, signal })
 
 export const getEyeSummary = (patient: string, signal?: AbortSignal) => api.get<ApiEyeSummary>(`/api/patients/${encodeURIComponent(patient)}/eye-exams`, { signal })
+
+export const getEyeCompare = (patient: string, signal?: AbortSignal) => api.get<ApiEyeCompare>(`/api/patients/${encodeURIComponent(patient)}/eyes/compare`, { signal })
 
 /** The first change makes the draft. */
 export const startEyeExamDraft = (patient: string, changes: ApiEyeExamChanges) => api.post<{ data: ApiEyeExam }>(eyeExamsPath(patient), changes)

@@ -134,7 +134,15 @@
       "checkIn": "Check in",
       "rescan": "Rescan",
       "start": "Start scan"
-    }
+    },
+    "loading": "Loading orders",
+    "loadFailed": "The orders didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "summaryFailed": "The counts didn't load",
+    "retry": "Try again",
+    "exportFailed": "The worklist didn't export",
+    "exportFailedText": "Nothing was downloaded. Try again.",
+    "printFailed": "The list didn't load for printing"
   },
   "start": {
     "title": "Start scan · {name}",
@@ -155,7 +163,34 @@
     "leftOne": "{exam} stays on the list for later",
     "leftMany": "{n} exams stay on the list for later",
     "toast": "Scan started",
-    "toastText": "{exams} · {scanner}"
+    "toastText": "{exams} · {scanner}",
+    "pregnancy": "Asked: she is not pregnant",
+    "allergy": "Allergy on file: {name}",
+    "needRadiologist": "A radiologist must decide before this scan",
+    "overrideReason": "Why go on?",
+    "scannerOf": "Scanner for {exam}",
+    "noScanner": "No free scanner",
+    "scannerTaken": "That scanner is in use. Pick another one.",
+    "changed": "This order changed. Check it and try again.",
+    "timeError": "The time can't be in the future",
+    "loading": "Loading the order",
+    "loadFailed": "The order didn't load",
+    "failed": "The scan didn't start",
+    "failedText": "Check your connection and try again."
+  },
+  "done": {
+    "title": "Scan done · {name}",
+    "action": "Scan done",
+    "time": "End time",
+    "timeError": "The end time must be after the start and not in the future",
+    "dose": "Dose (mSv)",
+    "images": "Number of images",
+    "contrast": "Contrast given",
+    "contrastMl": "Amount (ml)",
+    "reaction": "The patient had a reaction",
+    "reactionNote": "What happened and what was done",
+    "toast": "Scan done",
+    "failed": "The scan wasn't ended"
   },
   "call": {
     "title": "Log critical finding call",
@@ -269,7 +304,14 @@
       "held": "Held · {time}"
     },
     "toast": "{n, plural, one {# patient} other {# patients}} checked in",
-    "toastText": "They're on the scan list now."
+    "toastText": "They're on the scan list now.",
+    "waitKidney": "Waiting for the kidney test",
+    "lowKidney": "eGFR {egfr} is under the limit of {n}",
+    "needsApproval": "The insurer must approve this first",
+    "changed": "This patient's orders changed. Check them and try again.",
+    "noDoctor": "This order has no doctor to order the test for",
+    "failed": "Nothing was saved",
+    "failedText": "Check your connection and try again."
   },
   "viewer": {
     "title": "Image viewer",

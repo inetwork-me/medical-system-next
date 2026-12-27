@@ -215,7 +215,9 @@
     "instruction": "Doctor's instruction",
     "instructionHint": "e.g. Surgery consult now, keep the patient in ER",
     "toast": "Critical finding call saved",
-    "toastText": "{doctor} · {time} · {n} min after the finding"
+    "toastText": "{doctor} · {time} · {n} min after the finding",
+    "beforeFound": "The call time is before the finding.",
+    "future": "This time hasn't come yet."
   },
   "rescan": {
     "title": "Ask to rescan",
@@ -248,7 +250,8 @@
     "later": "Not signed yet — these go out later",
     "note": "Note to the doctor",
     "noteHint": "Optional",
-    "toast": "Report signed"
+    "toast": "Report signed",
+    "changed": "The report changed. Open it again before you sign."
   },
   "send": {
     "title": "Send report",
@@ -367,7 +370,8 @@
         "signed": "Ready to send",
         "sent": "Sent",
         "done": "Done"
-      }
+      },
+      "countOf": "{n} of {m}"
     },
     "rescan": "Ask to rescan",
     "signSend": "Sign & send",
@@ -430,6 +434,21 @@
       "historyText": "Last 2 years",
       "all": "See all",
       "noHistory": "No previous imaging"
+    },
+    "imagesCount": "{n} images on the scanner",
+    "addendum": {
+      "action": "Add addendum",
+      "reason": "Why is it added?",
+      "text": "Addendum",
+      "line": "Addendum · {name} · {time}",
+      "critical": "This is a critical finding",
+      "toast": "Addendum added"
+    },
+    "cancel": {
+      "action": "Cancel exam",
+      "reason": "Why cancel?",
+      "invoiced": "This exam is already invoiced. Billing must make a credit note.",
+      "toast": "Exam cancelled"
     }
   },
   "write": {

@@ -11,6 +11,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/u
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Skeleton } from "@/components/ui/skeleton"
+import { riyadhToday } from "@/modules/labs/worklist-source"
 import { usePharmacyText } from "./parts"
 
 const WAIT = 200
@@ -115,7 +116,7 @@ function Choices({ onPick }: { onPick: (p: Pick) => void }) {
         ) : (
           found.data.flatMap((p) => [
             item(`p${p.id}`, "user", `${ar ? p.name_ar || p.name_en : p.name_en || p.name_ar} · ${p.mrn}`, p.prescriptions.length ? null : t("noRx"), { patient: p.id }),
-            ...p.prescriptions.map((r) => item(`r${r.id}`, "clipboard-text", r.code, day(r.written_at), { prescription: r.id }, true)),
+            ...p.prescriptions.map((r) => item(`r${r.id}`, "clipboard-text", r.code, day(riyadhToday(Date.parse(r.written_at))), { prescription: r.id }, true)),
           ])
         )}
       </ul>

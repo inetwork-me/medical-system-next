@@ -1062,7 +1062,11 @@
     "addFailed": "ما قدرنا نضيف جهة التواصل",
     "contactOf": "{name} · {topic}",
     "agreement": "الاتفاقية {no}",
-    "noAgreement": "ما فيه اتفاقية للحين"
+    "noAgreement": "ما فيه اتفاقية للحين",
+    "openFailed": "ما قدرنا نحمّل هالشريك",
+    "convFailed": "ما قدرنا نحمّل المحادثات",
+    "convSub": "من صناديق {centre} · ⁦{n}⁩ هالسنة",
+    "convSubAll": "من كل الصناديق · ⁦{n}⁩ هالسنة"
   },
   "pmLive": {
     "loadFailed": "ما قدرنا نحمّل المحادثات",
@@ -1114,7 +1118,6 @@
     "linkFailed": "ما قدرنا نربط هالإيميل",
     "saveFailedText": "ما تغيّر شي. جرّب مرة ثانية.",
     "readFailed": "ما قدرنا نعلّم هالإيميل كمقروء",
-    "openLater": "فتح الإيميل على شاشة صغيرة: {label}",
     "reminder": "التذكير: {label}",
     "people": "{n, plural, one {⁦#⁩ معيّنة له} other {⁦#⁩ معيّنة له}}",
     "patientSub": "مريض · ⁦{mrn}⁩",
@@ -1126,7 +1129,21 @@
     "claimOf": "مطالبة · ⁦{no}⁩",
     "request": "الطلب ⁦{no}⁩",
     "cash": "كاش",
-    "size": "⁦{kind} · {n} KB⁩"
+    "size": "⁦{kind} · {n} KB⁩",
+    "downloadFailed": "ما قدرنا ننزّل الملف",
+    "contract": "عقد {no}",
+    "replyFailed": "ما قدرنا نرسل ردك",
+    "event": {
+      "assigned": "{you, select, yes {عيّنتها لـ{name}} other {{who} عيّنها لـ{name}}}",
+      "archived": "{you, select, yes {أرشفتها أنت} other {{who} أرشفها}}",
+      "linked": "{you, select, yes {ربطتها بـ{name}} other {{who} ربطها بـ{name}}}",
+      "replied": "{you, select, yes {رديت} other {{who} رد}}",
+      "repliedEnc": "{you, select, yes {رديت · انرسل مشفّر} other {{who} رد · انرسل مشفّر}}",
+      "sent": "{you, select, yes {أرسلتها أنت} other {{who} أرسلها}}",
+      "sentEnc": "{you, select, yes {أرسلتها أنت · مشفّرة} other {{who} أرسلها · مشفّرة}}",
+      "sentRedacted": "{you, select, yes {أرسلتها بدون بيانات المريض} other {{who} أرسلها بدون بيانات المريض}}",
+      "sentAsIs": "{you, select, yes {أرسلتها زي ما هي} other {{who} أرسلها زي ما هي}}"
+    }
   },
   "flows": {
     "reply": {

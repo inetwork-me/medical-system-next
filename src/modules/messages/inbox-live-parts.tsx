@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import type { ApiInboxCounts, ApiMailLink, ApiMailRow } from "@/lib/api"
+import type { ApiInboxCounts, ApiInboxMailbox, ApiMailLink, ApiMailRow } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { useLive } from "./chat-live"
@@ -41,9 +41,13 @@ export function SenderMark({ sender, size = 32 }: { sender: ApiMailRow["sender"]
 
 /** "cardiology@" (Latin, isolated in Arabic). */
 export function BoxChip({ counts, id }: { counts: ApiInboxCounts | null; id: number }) {
-  const { l } = useLive()
   const m = counts?.mailboxes.find((x) => x.id === id)
-  return m ? <MiniChip icon={m.kind === "linked" && m.provider === "google" ? "google" : "direct-inbox"}>{l(m.short)}</MiniChip> : null
+  return m ? <BoxMark box={m} /> : null
+}
+
+export function BoxMark({ box }: { box: Pick<ApiInboxMailbox, "kind" | "provider" | "short"> }) {
+  const { l } = useLive()
+  return <MiniChip icon={box.kind === "linked" && box.provider === "google" ? "google" : "direct-inbox"}>{l(box.short)}</MiniChip>
 }
 
 /** "Fahad · MRN-17654" for a patient, the number for everything else; a claim without a number is named by its invoice. */

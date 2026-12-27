@@ -82,7 +82,7 @@ function useLookups() {
 
 /**
  * Pharmacy · Batches & expiry on the API: opens on the branch of the session, 20 rows at a time in selling order; the tiles, the chip counts and "Expired ·
- * act now" follow the branch and the supplier. P&L and the share of the write-offs stay empty with "Not available yet" until the counter sells on the API.
+ * act now" follow the branch and the supplier. P&L counts everything the batch sold and lost so far.
  */
 function BatchesScreen() {
   const t = useTranslations("pharmacy")
@@ -90,9 +90,8 @@ function BatchesScreen() {
   const tl = useTranslations("pharmacy.products.live")
   const tp = useTranslations("pharmacy.products")
   const tt = useTranslations("pharmacy.toast")
-  const later = useTranslations("common.availability")("notAvailable")
   const locale = useLocale()
-  const { money, pack, day, ar } = usePharmacyText()
+  const { money, pack, day, pct, ar } = usePharmacyText()
   const lookups = useLookups()
   const asked = useSearchParams().get("supplier") ?? ""
   const linked = /^\d{1,18}$/.test(asked) ? asked : null
@@ -146,6 +145,7 @@ function BatchesScreen() {
   // The own-branch form of the permission covers the branch of the session only.
   const editsAll = holdsPermission("pharmacy.edit")
   const canAct = can("pharmacy", "edit")
+  const dispenses = holdsPermission("pharmacy.controlled.dispense")
   const canActAt = (id: number) => canAct && (editsAll || id === session)
   const canActAll = canAct && (editsAll || (shown !== "all" && shown === session))
 
@@ -156,8 +156,8 @@ function BatchesScreen() {
       ({ data }) => {
         setPicking(false)
         if (data.length > 0) return setConfirm({ batches: data, kind })
-        // Only controlled drugs are left: they wait for their register.
-        if (summary?.expired.some((x) => x.controlled)) return void toast.warning(later)
+        // Only controlled drugs are left: a pharmacist closes them one at a time, each with its line in the register.
+        if (summary?.expired.some((x) => x.controlled)) return void toast.warning(tb("controlledOne"))
         toast.warning(tb("changed"))
         refresh()
       },
@@ -221,14 +221,13 @@ function BatchesScreen() {
     if (bucket === "later") return null
     if (bucket === "expired" || bucket === "in30") {
       const off = bucket === "expired"
-      // A controlled drug leaves through its register, which comes with the counter.
+      // A controlled drug leaves through its register: a pharmacist only.
       return (
         <div className="flex flex-col items-start gap-0.5">
-          <Button data-flow={off ? "ph-write-off" : "ph-return"} variant="outline" size="sm" disabled={x.controlled} onClick={() => setConfirm({ batches: [x], kind: off ? "expired" : "returned" })}>
+          <Button data-flow={off ? "ph-write-off" : "ph-return"} variant="outline" size="sm" disabled={x.controlled && !dispenses} onClick={() => setConfirm({ batches: [x], kind: off ? "expired" : "returned" })}>
             {off && <Icon name="trash" size={16} />}
             {off ? t("actions.writeOff") : t("actions.returnToSupplier")}
           </Button>
-          {x.controlled && <span className="text-[11px] leading-tight text-muted-foreground">{later}</span>}
         </div>
       )
     }
@@ -308,7 +307,7 @@ function BatchesScreen() {
           caption={
             tiles && (
               <Cap tone="destructive">
-                {tb("kpi.woCap", { n: num(tiles.write_offs.batches), pct: "—" })} · {later}
+                {tb("kpi.woCap", { n: num(tiles.write_offs.batches), pct: tiles.write_offs.share === null ? "—" : pct(tiles.write_offs.share) })}
               </Cap>
             )
           }
@@ -393,10 +392,7 @@ function BatchesScreen() {
                 tb("col.expires"),
                 tb("col.left"),
                 tb("col.cost"),
-                <span key="pnl" className="flex flex-col">
-                  {tb("col.pnl")}
-                  <span className="text-[11px] leading-tight">{later}</span>
-                </span>,
+                tb("col.pnl"),
                 tb("col.action"),
               ]}
               from="md"

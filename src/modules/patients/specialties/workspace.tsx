@@ -38,7 +38,7 @@ const MODES: Record<WorkspaceKind, { key: string; href: (id: string) => string }
 }
 
 /** The modes that are on the API. */
-const LIVE_MODES: Record<WorkspaceKind, readonly string[]> = { eye: [], dental: ["chart", "plan"] }
+const LIVE_MODES: Record<WorkspaceKind, readonly string[]> = { eye: [], dental: ["chart", "3d", "plan", "gums"] }
 
 /** The patient of the workspace bar. */
 export type WorkspacePatient = { id: string; name: string; initials: string; age: number | null; mrn: string; insurance: string | null }

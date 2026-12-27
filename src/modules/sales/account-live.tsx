@@ -572,7 +572,16 @@ function AccountView({ account: a, patch, reload }: { account: ApiSalesAccountPa
       )}
       {dlg?.kind === "cancel" && <CancelQuoteLive account={a} quote={dlg.quote} onOpenChange={close} onSaved={putQuote} />}
       {dlg?.kind === "accept" && (
-        <AcceptQuoteLive account={a} quote={dlg.quote} onOpenChange={close} onSaved={(q, no) => putQuote(q, { kind: "order", no, total: q.total, date: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" }), status: "to_pack", here: true })} />
+        <AcceptQuoteLive
+          account={a}
+          quote={dlg.quote}
+          onOpenChange={close}
+          onSaved={(q, no) => {
+            putQuote(q, { kind: "order", no, total: q.total, date: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" }), status: "to_pack", here: true })
+            // The new order counts for the credit hold.
+            reload()
+          }}
+        />
       )}
       {dlg?.kind === "prices" && (
         <PricesLive

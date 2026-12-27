@@ -259,6 +259,10 @@ function Order({ o, set, reload }: { o: ApiSalesOrder; set: React.Dispatch<React
       setDlg(null)
       return void toast.warning(products.map((p) => t("short", { name: named(p), branch })).join(" ") || tv("moveFailed"))
     }
+    if (code === "credit_blocked") {
+      setDlg(null)
+      return void toast.warning(ts("biz.accept.blocked", { name: o.customer?.kind === "business" ? named({ name_en: o.customer.name_en ?? "", name_ar: o.customer.name_ar ?? "" }) : ts("status.channel.business") }))
+    }
     if (code === "pick_first") {
       toast.warning(t("pickFirst"))
       return reload()

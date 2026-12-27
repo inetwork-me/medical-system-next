@@ -17,6 +17,7 @@ import { DayBoard, WeekBoard, weekDays } from "./boards"
 import { CalendarDataContext, useCalendarData } from "./data"
 import { CalendarExportDialog } from "./calendar-export"
 import { MonthGrid } from "./month"
+import { HomeOverdue } from "@/modules/home-care/home-overdue"
 import { SidePanel } from "./side-panel"
 
 import type { CalendarView } from "./params"
@@ -192,6 +193,8 @@ export function CalendarScreen({
             onChange={setView}
           />
         </div>
+
+        <HomeOverdue list={data.overdue} />
 
         <div className="flex items-start gap-6 [--day-col:18rem] xl:[--day-col:11rem]">
           <SidePanel

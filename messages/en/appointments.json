@@ -944,7 +944,8 @@
       "note": "Note",
       "notePlaceholder": "Anything to keep on the visit",
       "errors": "Fill in the highlighted fields to complete the visit.",
-      "confirm": "Complete visit"
+      "confirm": "Complete visit",
+      "noVaccine": "No vaccine left in stock that can be used. Receive it in Stock first."
     },
     "add": {
       "title": "Add an address",
@@ -974,7 +975,15 @@
       "waiting": "Waiting for {name} to share their location…",
       "errors": "Fill in the highlighted fields to save the address.",
       "save": "Save address"
-    }
+    },
+    "feePick": "Fee band",
+    "feePickHint": "Pick it by hand. Distance isn't measured yet.",
+    "feeOption": "Up to {km} km · SAR {fee}",
+    "feeChosen": "Home visit fee SAR {fee}",
+    "notTold": "The patient isn't told yet",
+    "toAmbulance": "An ambulance does this service. Home care picks it.",
+    "overdue": "{name} should have finished at {time}. Call to check.",
+    "pinOptional": "Optional"
   },
   "flows": {
     "book": {

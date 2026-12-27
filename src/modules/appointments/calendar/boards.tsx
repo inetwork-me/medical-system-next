@@ -10,6 +10,7 @@ import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { Truncate } from "@/components/ds/truncate"
 import { addDays, hhmm, type ApptStatus } from "../data"
+import { useHomeSub } from "../home-text"
 import { useCalendarContext, type CalAppt, type CalDoctor } from "./data"
 import { useCalOverlay } from "./overlays"
 import { CalendarError, CalendarLoading } from "./status"
@@ -79,6 +80,7 @@ function Block({
   reason,
   status,
   telehealth,
+  home,
   label,
   onOpen,
 }: {
@@ -89,6 +91,8 @@ function Block({
   reason?: string
   status: ApptStatus | "break"
   telehealth?: boolean
+  /** "Home visit · Al Malqa", in place of the reason. */
+  home?: string
   label?: string
   onOpen?: () => void
 }) {
@@ -130,6 +134,7 @@ function Block({
             {telehealth && (
               <Icon name="video" size={12} aria-label={t("telehealth")} />
             )}
+            {home && <Icon name="house" size={12} aria-label={home} />}
           </span>
           <span
             className={cn(
@@ -139,8 +144,8 @@ function Block({
           >
             {name}
           </span>
-          {reason && duration >= 45 && (
-            <span className={cn("truncate", look.sub)}>{reason}</span>
+          {(home ?? reason) && duration >= 45 && (
+            <span className={cn("truncate", look.sub)}>{home ?? reason}</span>
           )}
         </span>
       )}
@@ -152,7 +157,9 @@ function useApptText() {
   const locale = useLocale()
   const t = useTranslations("appointments")
   const { doctors } = useCalendarContext()
+  const home = useHomeSub()
   return {
+    home,
     name: (a: CalAppt) => bi(a.patient.name, locale),
     reason: (a: CalAppt) => (a.reason ? bi(a.reason, locale) : undefined),
     label: (a: CalAppt) => {
@@ -296,6 +303,7 @@ export function DayBoard({ date }: { date: string }) {
                   (a) => a.doctor === d.id && a.status !== "cancelled",
                 ).length
               }
+              home={homeDay(list, d.id)}
             />
           ))}
         </>
@@ -334,6 +342,7 @@ export function DayBoard({ date }: { date: string }) {
                     reason={text.reason(a)}
                     status={a.status}
                     telehealth={a.telehealth}
+                    home={text.home(a)}
                     label={text.label(a)}
                     onOpen={() => overlay.open("details", a)}
                   />
@@ -362,8 +371,25 @@ function CalendarEmpty() {
   )
 }
 
-function DoctorHead({ doctor, count }: { doctor: CalDoctor; count: number }) {
+/** The day of a nurse or therapist who only has home visits. */
+const homeDay = (rows: CalAppt[], doctor: number) => {
+  const mine = rows.filter(
+    (a) => a.doctor === doctor && a.status !== "cancelled",
+  )
+  return mine.length > 0 && mine.every((a) => a.home !== null)
+}
+
+function DoctorHead({
+  doctor,
+  count,
+  home,
+}: {
+  doctor: CalDoctor
+  count: number
+  home: boolean
+}) {
   const t = useTranslations("appointments.calendar")
+  const th = useTranslations("appointments.home")
   const locale = useLocale()
   return (
     <div className="flex items-center gap-2 border-b p-2.5">
@@ -371,9 +397,15 @@ function DoctorHead({ doctor, count }: { doctor: CalDoctor; count: number }) {
         {doctor.initials}
       </span>
       <span className="flex min-w-0 flex-1 flex-col text-xs leading-4">
-        <span className="truncate font-medium">{bi(doctor.name, locale)}</span>
+        <span className="truncate font-medium">
+          {home
+            ? th("dayView", { staff: bi(doctor.name, locale) })
+            : bi(doctor.name, locale)}
+        </span>
         <Truncate className="text-muted-foreground">
-          {t("clinicAppts", { clinic: bi(doctor.clinic, locale), count })}
+          {home
+            ? th("dayCount", { n: count })
+            : t("clinicAppts", { clinic: bi(doctor.clinic, locale), count })}
         </Truncate>
       </span>
       <span
@@ -473,6 +505,7 @@ export function WeekBoard({ sunday }: { sunday: string }) {
                     name={text.name(a)}
                     status={a.status}
                     telehealth={a.telehealth}
+                    home={text.home(a)}
                     label={text.label(a)}
                     onOpen={() => overlay.open("details", a)}
                   />

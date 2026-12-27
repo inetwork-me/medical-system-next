@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { ApiError, exportAppointmentList, type ApiApptChip } from "@/lib/api"
+import { ApiError, exportAppointmentList, type ApiApptChip, type ApiApptPlace } from "@/lib/api"
 import { saveBlob } from "@/lib/export/files"
 import { useDates } from "@/i18n/dates"
 import { Icon } from "@/components/ds/icon"
@@ -17,7 +17,7 @@ import { RadioGroup } from "@/components/ui/radio-group"
  * Appointments › List › Export today's list. The server builds the CSV of the status chip on screen (D33); Excel and PDF stay
  * visible and switched off until they exist (D49).
  */
-export function ExportListDialog({ open, onOpenChange, chip, count, day }: { open: boolean; onOpenChange: (o: boolean) => void; chip: ApiApptChip; count: number; day: string }) {
+export function ExportListDialog({ open, onOpenChange, chip, place, count, day }: { open: boolean; onOpenChange: (o: boolean) => void; chip: ApiApptChip; place: ApiApptPlace | null; count: number; day: string }) {
   const tx = useTranslations("appointments.exportDialog")
   const tl = useTranslations("appointments.list")
   const tp = useTranslations("patients.exportDialog")
@@ -29,7 +29,7 @@ export function ExportListDialog({ open, onOpenChange, chip, count, day }: { ope
   const run = async () => {
     setBusy(true)
     try {
-      const blob = await exportAppointmentList(chip, locale === "ar" ? "ar" : "en")
+      const blob = await exportAppointmentList(chip, locale === "ar" ? "ar" : "en", place)
       saveBlob(blob, `appointments-list-${day}.csv`)
       onOpenChange(false)
       toast.success(tx("downloaded"), { description: tx("downloadedText", { count, format: "CSV" }) })

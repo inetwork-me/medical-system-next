@@ -85,8 +85,8 @@ export type { ApiPatientReport, ApiPatientReportKey } from "./patients-reports.t
 export { addPatientNote, exportPatientActivity, getPatientActivity, getPatientFile, getPatientOverview, recordPatientProfileExport } from "./patient-file.ts"
 export type { ApiActivityEvent, ApiActivityKind, ApiPatientActivity, ApiPatientActivityPage, PatientActivityFilter, ApiPatientFile, ApiPatientMissing, ApiPatientName, ApiPatientNote, ApiPatientNoteType, ApiPatientOverview, NewPatientNoteInput } from "./patient-file.ts"
 
-export { fetchDentalXray, getDentalHistory, getDentalPlan, getDentalProcedures, getDentalTab, getOlderDentalHistory, getPatientDental, recordDentalPrint, requestDentalConsent, saveDentalChart, sendDentalPreApproval, signDentalConsent, updateDentalTooth, uploadDentalXrays } from "./patient-dental.ts"
-export type { ApiDentalChart, ApiDentalCondition, ApiDentalConsent, ApiDentalHistory, ApiDentalHistoryRow, ApiDentalInsurance, ApiDentalMark, ApiDentalPlan, ApiDentalPlanItem, ApiDentalPreApproval, ApiDentalPreApprovalStep, ApiDentalProcedure, ApiDentalStatus, ApiDentalSurface, ApiDentalSurfaceState, ApiDentalTab, ApiDentalTooth, ApiDentalXray, DentalToothInput } from "./patient-dental.ts"
+export { fetchDentalXray, getDentalGums, getDentalHistory, getDentalPlan, getDentalProcedures, getDentalTab, getOlderDentalHistory, getPatientDental, recordDentalPrint, requestDentalConsent, saveDentalChart, sendDentalPreApproval, signDentalConsent, updateDentalTooth, uploadDentalXrays } from "./patient-dental.ts"
+export type { ApiDentalChart, ApiDentalCondition, ApiDentalConsent, ApiDentalGums, ApiDentalGumTooth, ApiDentalHistory, ApiDentalHistoryRow, ApiDentalInsurance, ApiDentalMark, ApiDentalPlan, ApiDentalPlanItem, ApiDentalPreApproval, ApiDentalPreApprovalStep, ApiDentalProcedure, ApiDentalStatus, ApiDentalSurface, ApiDentalSurfaceState, ApiDentalTab, ApiDentalTooth, ApiDentalXray, DentalToothInput } from "./patient-dental.ts"
 
 export { FILE_CATEGORIES, FILE_GROUPS, fetchPatientFile, listPatientFiles, uploadPatientFile } from "./patient-files.ts"
 export type { ApiFileCategory, ApiFileGroup, ApiPatientFileRow, ApiPatientFiles } from "./patient-files.ts"
@@ -252,6 +252,8 @@ export { getImagingPrepPage, markImagingPrepPrinted } from "./imaging-prep.ts"
 export type { ApiImagingCheckAnswer, ApiImagingCheckKind, ApiImagingCheckState, ApiImagingPrepExam, ApiImagingPrepPage, ApiImagingPrepScan, ApiImagingTimelineKind, ApiImagingTimelineLine } from "./imaging-prep.ts"
 export { getImagingReport, saveImagingReport, submitImagingReport } from "./imaging-report.ts"
 export type { ApiImagingCritical, ApiImagingEarlierReport, ApiImagingFlag, ApiImagingReportInput, ApiImagingReportPage, ApiImagingReportSaved, ApiImagingReportSection, ApiImagingStep } from "./imaging-report.ts"
+export { exportImagingMonthReport, getImagingMonthReport } from "./imaging-reports.ts"
+export type { ApiImagingMonthReport } from "./imaging-reports.ts"
 export { exportImagingReading, getImagingReading } from "./imaging-reading.ts"
 export type { ApiImagingReadingFlag, ApiImagingReadingList, ApiImagingReadingRow } from "./imaging-reading.ts"
 export { callNextImagingPatient, getImagingScannerBoard, setImagingScannerStatus } from "./imaging-scanners.ts"
@@ -300,11 +302,28 @@ export { getEyeCompare, getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExa
 export type { ApiEyeCompare, ApiEyeCompareExam, ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExamPage, ApiEyeExamRow, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide, ApiEyeSummary } from "./patient-eyes.ts"
 export { countOpenSupportRequests, discardSupportFile, getSupportOptions, listSupportRequests, sendSupportRequest, suggestHelp, uploadSupportFile } from "./help-requests.ts"
 export type { ApiSupportFile, ApiSupportFilter, ApiSupportNotice, ApiSupportOptions, ApiSupportPriority, ApiSupportReplyTime, ApiSupportRequestList, ApiSupportRequestRow, ApiSupportSend, ApiSupportStatus, ApiSupportSuggestion, ApiSupportType } from "./help-requests.ts"
-export { answerHelpGuideRequest, getHelpArticle, getHelpTopic, listHelpGuideRequests, listHelpGuides, listHelpTopics, readHelpArticle, restoreHelpGuide, saveHelpAnswer } from "./help.ts"
+export {
+  answerHelpGuideRequest,
+  confirmHelpGuide,
+  getHelpArticle,
+  getHelpGuide,
+  getHelpGuidePicture,
+  getHelpTopic,
+  listHelpGuideRequests,
+  listHelpGuides,
+  listHelpTopics,
+  readHelpArticle,
+  readHelpGuide,
+  restoreHelpGuide,
+  saveHelpAnswer,
+  saveHelpGuideAnswer,
+} from "./help.ts"
 export type {
   ApiHelpAnswer,
   ApiHelpArticle,
   ApiHelpArticleRow,
+  ApiHelpBlock,
+  ApiHelpGuide,
   ApiHelpGuideFilter,
   ApiHelpGuideList,
   ApiHelpGuideRequest,

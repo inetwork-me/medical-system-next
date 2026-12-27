@@ -289,7 +289,19 @@
     "question": "Question about it?",
     "questionSub": "Ask the person who wrote it",
     "message": "Message {name}",
-    "related": "Related"
+    "related": "Related",
+    "chipOf": "{name} guide",
+    "chipPlain": "Clinic guide",
+    "language": "Written in Arabic",
+    "languageEn": "Written in English",
+    "confirm": "I have read it",
+    "confirmed": "You confirmed on {date}",
+    "confirmFailed": "Your confirmation wasn't saved. Try again.",
+    "guideChanged": "This guide changed while you were reading. Read the new version first.",
+    "showNew": "Show the new version",
+    "pictureFailed": "The picture didn't load",
+    "chatFailed": "Couldn't open the chat",
+    "feedbackNote": "The person who wrote this guide gets your answer."
   },
   "editor": {
     "title": "Edit guide",

@@ -127,6 +127,7 @@ function ProductsListLive({ added, version }: { added: ApiStockProduct[]; versio
   const totals = meta?.totals
   const label = (x: ApiStockProductFilter) =>
     x === "low" ? t("filter.low", { n: totals ? num(totals.low) : "…" }) : x === "out" ? t("filter.out", { n: totals ? num(totals.out) : "…" }) : t(`filter.${x}`)
+  const price = (p: ApiStockProduct) => (p.price === null ? "—" : formatMoney(p.price, locale))
   const stockText = (p: ApiStockProduct) =>
     named
       .map((br) => {
@@ -226,7 +227,7 @@ function ProductsListLive({ added, version }: { added: ApiStockProduct[]; versio
                   <ProductCellLive p={p} name={side(p)} />
                 </td>
                 <td className={cn(TD, "truncate text-muted-foreground")}>{tc(p.category)}</td>
-                <td className={cn(TD, "whitespace-nowrap tabular-nums")}>{formatMoney(p.price, locale)}</td>
+                <td className={cn(TD, "whitespace-nowrap tabular-nums")}>{price(p)}</td>
                 <td className={cn(TD, "whitespace-nowrap tabular-nums")}>
                   <bdi dir="ltr">{stockText(p)}</bdi>
                 </td>
@@ -251,7 +252,7 @@ function ProductsListLive({ added, version }: { added: ApiStockProduct[]; versio
                 title={side(p)}
                 sub={
                   <>
-                    {formatMoney(p.price, locale)} · <bdi dir="ltr">{stockText(p)}</bdi>
+                    {price(p)} · <bdi dir="ltr">{stockText(p)}</bdi>
                   </>
                 }
                 badge={<StatusLive p={p} branches={branches} />}

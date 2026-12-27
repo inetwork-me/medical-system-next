@@ -844,6 +844,7 @@
     "openedOn": "{time} · {date}",
     "exportFailed": "We couldn't make the export",
     "optionsFailed": "We couldn't load the treasuries and cashiers.",
+    "handover": "Handover",
     "soonTitle": "Handover"
   },
   "shift": {
@@ -873,5 +874,25 @@
     "refundShort": "Your shift holds less cash than this refund.",
     "approveNoShift": "{name} has no open shift. The cashier who raised the refund pays it, so they open a shift first.",
     "approveShort": "{name}'s shift holds less cash than this refund."
+  },
+  "handoverLive": {
+    "errorTitle": "We couldn't load this shift",
+    "expectedChanged": "The expected cash is {amount} now. A payment was recorded while you counted.",
+    "shortOnly": "SAR {amount} short.",
+    "overOnly": "SAR {amount} over.",
+    "notOpen": "This shift is already handed over",
+    "alreadyDecided": "Somebody already decided this handover",
+    "countChanged": "The drawer was counted again. Check the new count.",
+    "nowShown": "The page shows it as it is now.",
+    "mainClosed": "The main treasury has no open shift, so it can't take the cash.",
+    "overLimit": "Your role can't write off this much. Choose something else.",
+    "notAllowed": "You can't do this on this shift",
+    "failed": "We couldn't save this",
+    "failedText": "Nothing was saved. Check your connection and try again.",
+    "overWriteOff": "Overage written off",
+    "overLookInto": "Overage being looked into",
+    "outRefund": "refund",
+    "outFloat": "opening float",
+    "seesNote": "{name} sees your note on the shift"
   }
 }

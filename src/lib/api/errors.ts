@@ -85,6 +85,17 @@ export type ApiErrorCode =
   | "unknown_treasury"
   | "unknown_cashier"
   | "main_closed"
+  | "not_your_shift"
+  | "no_limit"
+  | "own_shift"
+  | "own_count"
+  | "not_open"
+  | "already_decided"
+  | "expected_changed"
+  | "count_changed"
+  | "count_empty"
+  | "outcome_required"
+  | "outcome_invalid"
   | "network"
   | "server"
   | "unknown"
@@ -164,6 +175,17 @@ const KNOWN: readonly string[] = [
   "unknown_treasury",
   "unknown_cashier",
   "main_closed",
+  "not_your_shift",
+  "no_limit",
+  "own_shift",
+  "own_count",
+  "not_open",
+  "already_decided",
+  "expected_changed",
+  "count_changed",
+  "count_empty",
+  "outcome_required",
+  "outcome_invalid",
 ]
 
 export class ApiError extends Error {
@@ -199,10 +221,12 @@ export class ApiError extends Error {
   readonly allergy?: string
   /** What the main treasury holds, in halalas (422 not_enough_cash). */
   readonly cash?: { available: number; name_en: string; name_ar: string }
+  /** The expected cash of the shift now, in halalas (409 expected_changed). */
+  readonly expected?: number
   /** The record that already uses the number or the name (422 barcode_taken, supplier_taken). */
   readonly takenBy?: { name_en: string; name_ar: string }
 
-  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; allergy?: string; cash?: ApiError["cash"]; takenBy?: ApiError["takenBy"] } = {}) {
+  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; allergy?: string; cash?: ApiError["cash"]; expected?: number; takenBy?: ApiError["takenBy"] } = {}) {
     // The message is for developers and logs: the code, never text from the API.
     super(`API error ${status} ${code}`)
     this.name = "ApiError"
@@ -223,6 +247,7 @@ export class ApiError extends Error {
     this.reason = extra.reason
     this.allergy = extra.allergy
     this.cash = extra.cash
+    this.expected = extra.expected
     this.takenBy = extra.takenBy
   }
 }
@@ -274,7 +299,7 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
   const takenBody = (code === "barcode_taken" || code === "supplier_taken") && b?.taken_by && typeof b.taken_by === "object" ? (b.taken_by as Record<string, unknown>) : null
   const takenBy =
     typeof takenBody?.name_en === "string" ? { name_en: takenBody.name_en, name_ar: typeof takenBody.name_ar === "string" ? takenBody.name_ar : takenBody.name_en } : undefined
-  return new ApiError(status, code, { allergy, cash, takenBy, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
+  return new ApiError(status, code, { allergy, cash, takenBy, expected: code === "expected_changed" ? num(b?.expected) : undefined, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
 }
 
 export const networkError = () => new ApiError(0, "network")

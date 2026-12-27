@@ -260,7 +260,23 @@
     "status": "الحالة",
     "showing": "يعرض {n} من {total} اليوم",
     "empty": "ما فيه طلبات تطابق.",
-    "exported": "orders-today.csv"
+    "exported": "orders-today.csv",
+    "showingOpen": "المعروض {n} من {total} · اليوم والمفتوحة",
+    "noName": "العميل مخفي",
+    "how": {
+      "counter": "الكاونتر · {branch}",
+      "pharmacy": "الصيدلية · {branch}",
+      "delivery": "توصيل",
+      "pickup": "استلام من {branch}",
+      "credit": "حساب · آجل"
+    },
+    "live": {
+      "errorTitle": "ما قدرنا نحمّل الطلبات",
+      "errorText": "تأكد من الاتصال وحاول مرة ثانية.",
+      "retry": "حاول مرة ثانية",
+      "moreFailed": "ما قدرنا نحمّل طلبات أكثر.",
+      "exportFailed": "ما انحفظ ملف التصدير"
+    }
   },
   "order": {
     "where": "وين وصل",

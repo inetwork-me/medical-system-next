@@ -260,7 +260,23 @@
     "status": "Status",
     "showing": "Showing {n} of {total} today",
     "empty": "No orders match.",
-    "exported": "orders-today.csv"
+    "exported": "orders-today.csv",
+    "showingOpen": "Showing {n} of {total} · today and open",
+    "noName": "Customer hidden",
+    "how": {
+      "counter": "Counter · {branch}",
+      "pharmacy": "Pharmacy · {branch}",
+      "delivery": "Delivery",
+      "pickup": "Pick up at {branch}",
+      "credit": "Account · on credit"
+    },
+    "live": {
+      "errorTitle": "Could not load the orders",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more orders.",
+      "exportFailed": "The export was not made"
+    }
   },
   "order": {
     "where": "Where it is",

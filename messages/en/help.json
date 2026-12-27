@@ -1,4 +1,5 @@
 {
+  "load": { "error": "Couldn't load this page", "errorText": "Check your connection and try again." },
   "today": "Today",
   "todayAt": "Today {time}",
   "yesterday": "Yesterday",
@@ -6,6 +7,8 @@
   "tabs": {
     "home": "Home",
     "guides": "Al Noor guides",
+    "guidesOf": "{name} guides",
+    "guidesPlain": "Guides",
     "news": "What's new",
     "status": "System status",
     "requests": "Support requests"
@@ -82,7 +85,10 @@
   },
   "toast": {
     "linkCopied": "Link copied",
-    "linkCopiedText": "Only people at Al Noor can open it",
+    "linkCopiedText": "Only people at {name} can open it",
+    "linkFailed": "Couldn't copy the link",
+    "answerChanged": "Your answer is updated.",
+    "answerFailed": "Couldn't save your answer",
     "pdf": "Downloaded",
     "thanks": "Thanks for telling us",
     "thanksText": "Glad it helped",
@@ -193,6 +199,7 @@
     }
   },
   "topic": {
+    "notFound": "This topic is not available",
     "menu": "Topics",
     "sub": "{n} articles",
     "subUpdated": "{n} articles · last updated {date}",
@@ -245,7 +252,24 @@
     "allBranches": "All branches",
     "reviewDueShort": "review due",
     "updatedOn": "updated {date}",
-    "showing": "Showing {n} of {total} guides"
+    "showing": "Showing {n} of {total} guides",
+    "subOf": "Your own how-tos. Only {name} staff can see them.",
+    "subPlain": "Your own how-tos. Only your staff can see them.",
+    "reviewPassed": "Review date has passed",
+    "archived": "Archived",
+    "filterArchived": "Archived · {n}",
+    "restore": "Bring back as a draft",
+    "restored": "The guide is back as a draft",
+    "asked": "Asked for by colleagues",
+    "askedCount": "Asked for by colleagues · {n}",
+    "writeIt": "Write it",
+    "notNeeded": "Not needed",
+    "noRequests": "No guide is asked for now",
+    "requestAnswered": "A colleague already answered this request.",
+    "actionFailed": "That didn't work. Try again.",
+    "none": "No guides yet",
+    "noneText": "Guides shared with your branch and role show here.",
+    "noMatch": "No guide matches"
   },
   "guide": {
     "notFound": "Guide not found",
@@ -459,6 +483,8 @@
   "dialog": {
     "feedback": {
       "title": "What was missing?",
+      "noPatient": "Do not write patient names or numbers.",
+      "failed": "Couldn't send it. Your text is still here; try again.",
       "mismatch": "Steps didn't match my screen",
       "missing": "Missing a step",
       "hard": "Hard to follow",

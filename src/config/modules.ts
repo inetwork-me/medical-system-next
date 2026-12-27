@@ -371,7 +371,6 @@ export const API_OFF_MODULES: ModuleId[] = ["homeCare"]
 export const API_OFF_TABS: string[] = [
   "pharmacy.suppliers",
   "sales.overview", "sales.pharmacy", "sales.orders", "sales.subscriptions", "sales.accounts",
-  "treasury.reports",
   "physiotherapy.therapists", "physiotherapy.reports",
 ]
 

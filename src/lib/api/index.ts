@@ -282,5 +282,5 @@ export { getPharmacyProduct, listPharmacyProductBatches, updatePharmacyProductDe
 export type { ApiPharmacyBatchClosing, ApiPharmacyNextBatch, ApiPharmacyProductBatch, ApiPharmacyProductBatches, ApiPharmacyProductEdit, ApiPharmacyProductPage, ApiPharmacyProductSupplier, ApiPharmacySupplierRef } from "./pharmacy-product.ts"
 export { exportPharmacyBatches, listExpiredPharmacyBatches, listPharmacyBatches, offerPharmacyBatch, returnPharmacyBatches, writeOffPharmacyBatches } from "./pharmacy-batches.ts"
 export type { ApiPharmacyBatchesClosed, ApiPharmacyBatchesInput, ApiPharmacyBatchFilters, ApiPharmacyBatchList, ApiPharmacyBatchRow, ApiPharmacyBatchShort, ApiPharmacyBatchSummary, ApiPharmacyBatchView } from "./pharmacy-batches.ts"
-export { getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"
-export type { ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExamRow, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide, ApiEyeSummary } from "./patient-eyes.ts"
+export { getEyeCompare, getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"
+export type { ApiEyeCompare, ApiEyeCompareExam, ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExamRow, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide, ApiEyeSummary } from "./patient-eyes.ts"

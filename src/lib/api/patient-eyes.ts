@@ -65,6 +65,21 @@ export type ApiEyeSummary = {
   meta: { today: string; total: number; can: { edit: boolean } }
 }
 
+/** One side of Compare (PWS-07). */
+export type ApiEyeCompareExam = Pick<ApiEyeExam, "id" | "date" | "cover_test" | "deviation_near" | "diplopia" | "head_posture_kind" | "head_posture_deg" | "grades">
+
+/** Eyes > Compare (PWS-07): the first signed exam and the latest; `data` is null with fewer than two. */
+export type ApiEyeCompare = {
+  data: { baseline: ApiEyeCompareExam; latest: ApiEyeCompareExam } | null
+  meta: {
+    /** The open draft, which Finish exam signs. */
+    draft: { id: number; icd10: ApiEyeDiagnosis; grades: ApiEyeGrades } | null
+    signed_today_at: string | null
+    can: { sign: boolean }
+    pin_required: boolean
+  }
+}
+
 /** Only the fields that changed. */
 export type ApiEyeExamChanges = Partial<EditableFindings> & {
   grades?: Partial<Record<ApiEyeSide, Partial<Record<ApiEyeMuscle, number>>>>
@@ -76,6 +91,8 @@ const eyeExamsPath = (patient: string) => `/api/patients/${encodeURIComponent(pa
 export const getEyeExams = (patient: string, exam?: string, signal?: AbortSignal) => api.get<ApiEyeExams>(eyeExamsPath(patient), { query: { exam }, signal })
 
 export const getEyeSummary = (patient: string, signal?: AbortSignal) => api.get<ApiEyeSummary>(`/api/patients/${encodeURIComponent(patient)}/eye-exams`, { signal })
+
+export const getEyeCompare = (patient: string, signal?: AbortSignal) => api.get<ApiEyeCompare>(`/api/patients/${encodeURIComponent(patient)}/eyes/compare`, { signal })
 
 /** The first change makes the draft. */
 export const startEyeExamDraft = (patient: string, changes: ApiEyeExamChanges) => api.post<{ data: ApiEyeExam }>(eyeExamsPath(patient), changes)

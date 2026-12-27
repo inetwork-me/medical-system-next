@@ -4,7 +4,7 @@ import * as React from "react"
 import { notFound, useSearchParams } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
-import { ApiError } from "@/lib/api"
+import { ApiError, type ApiEyeDiagnosis, type ApiEyeExam } from "@/lib/api"
 import { isTabEnabled } from "@/lib/modules"
 import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
 import { useDates } from "@/i18n/dates"
@@ -20,7 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { PIN_LENGTH, validPinShape } from "@/modules/records/pin"
 import { usePatientId } from "../href"
 import { pickName, usePatientFile } from "../profile/file-source"
-import { specialtyHref } from "./data"
+import { specialtyHref, type EyeExam } from "./data"
 import { useEyeExam } from "./eye-exam-source"
 import { FinishExamDialog } from "./eye-parts"
 import { EyeExamBody, EyeExamWorkspace, NoExams } from "./eye-ws"
@@ -28,7 +28,7 @@ import { WorkspaceNotFound, WorkspaceShell, WorkspaceUnavailable, type Workspace
 
 /**
  * Patients > Eyes > Eye movement exam (PWS-05): on the API when the app is signed in for real, on the sample store in the sample build.
- * Two requests per view: the patient file for the bar and the exams. Anatomy, Compare and Patient view are pages of their own that are
+ * Two requests per view: the patient file for the bar and the exams. Anatomy and Patient view are pages of their own that are
  * not on the API yet, so they stay visible, switched off and labelled (D49); the back button goes to the
  * Eyes tab. The API checks every permission again (D2).
  */
@@ -40,9 +40,9 @@ export function EyeExamRoute() {
 }
 
 /** Modes whose pages are not on the API yet. */
-const OFF_MODES = ["anatomy", "compare"]
+export const OFF_MODES = ["anatomy"]
 
-const useHolds = (name: string) =>
+export const useHolds = (name: string) =>
   React.useSyncExternalStore(
     subscribeSignedIn,
     () => holdsPermission(name),
@@ -138,8 +138,19 @@ function Loading() {
   )
 }
 
+/** The exam that Finish signs. */
+export type FinishSource = {
+  exam: Pick<EyeExam, "icd10" | "grades"> | null
+  signedAt: string | null
+  canSign: boolean
+  pinRequired: boolean
+  diagnoses: ApiEyeDiagnosis[]
+  sign: (pin?: string) => Promise<ApiEyeExam>
+  reload: () => void
+}
+
 /** Patient view (not connected yet) and Finish exam, or "Signed" once the exam is signed. Finish shows to a signer only. */
-function LiveEyeActions({ ws, patientName }: { ws: ReturnType<typeof useEyeExam>; patientName: string }) {
+export function LiveEyeActions({ ws, patientName }: { ws: FinishSource; patientName: string }) {
   const t = useTranslations("specialties.eyes.ews")
   const dates = useDates()
   const [open, setOpen] = React.useState(false)
@@ -167,7 +178,7 @@ function LiveEyeActions({ ws, patientName }: { ws: ReturnType<typeof useEyeExam>
   )
 }
 
-function LiveFinishDialog({ ws, patientName, onClose }: { ws: ReturnType<typeof useEyeExam>; patientName: string; onClose: () => void }) {
+function LiveFinishDialog({ ws, patientName, onClose }: { ws: FinishSource; patientName: string; onClose: () => void }) {
   const t = useTranslations("specialties.eyes.ews")
   const ts = useTranslations("records.sign")
   const locale = useLocale()

@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { useSampleData, useSessionUser } from "./session"
+import { useHelpOpen, useSessionUser } from "./session"
 import { useLocaleSwitch } from "./use-shell"
 
 type Item = { icon: IconName; label: string; href?: string; onSelect?: () => void; destructive?: boolean; lang?: string; /** Switched off, with this text next to it (D49). */ off?: string }
@@ -25,13 +25,13 @@ function useItems(): Item[] {
   const tc = useTranslations("common.language")
   const ta = useTranslations("common.availability")
   const { other, switchLocale } = useLocaleSwitch()
-  // D222: Help stays visible and switched off on a real session until it runs on the API.
-  const sample = useSampleData()
+  // Help stays visible and switched off until our articles are ready (D222, HLP-12).
+  const helpOpen = useHelpOpen()
   return [
     { icon: "profile-circle", label: t("profile"), href: "/settings/account" },
     { icon: "setting-2", label: t("settings"), href: "/settings" },
     { icon: "language-square", label: tc("other"), onSelect: switchLocale, lang: other },
-    { icon: "message-question", label: t("help"), ...(sample ? { href: "/help" } : { off: ta("notAvailable") }) },
+    { icon: "message-question", label: t("help"), ...(helpOpen ? { href: "/help" } : { off: ta("notAvailable") }) },
     { icon: "logout", label: t("logout"), href: "/logout", destructive: true },
   ]
 }

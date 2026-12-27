@@ -5,85 +5,23 @@ import { createPortal } from "react-dom"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 
-import { getHelpArticle, readHelpArticle, saveHelpAnswer, type ApiHelpAnswer, type ApiHelpArticle, type ApiHelpReason } from "@/lib/api"
+import { getHelpArticle, readHelpArticle, type ApiHelpAnswer, type ApiHelpArticle } from "@/lib/api"
+import { Link } from "@/i18n/navigation"
 import { readOrgBranding } from "@/lib/org"
 import { cn } from "@/lib/utils"
-import { Unavailable } from "@/components/auth/parts"
 import { liveFlow, startFlow } from "@/components/flows/flow-host"
 import { PageContainer, PageHeader } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { useSampleData } from "@/components/shell/session"
-import { Field } from "@/components/ds/field"
 import { Icon, type IconName } from "@/components/ds/icon"
-import { RadioOption } from "@/components/ds/radio-option"
-import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
-import { RadioGroup } from "@/components/ui/radio-group"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Textarea } from "@/components/ui/textarea"
+import { useArticleVote } from "./article-vote"
 import { ArticlePage } from "./learn"
 import { HelpLoadFailed, HelpMissing, both, useHelpRead } from "./live"
-import { Card, Chip, HELP_HREF, Helpful, LinkRow, MobilePageBar, Note, articleHref, topicHref, useHelpText } from "./parts"
+import { Card, Chip, HELP_HREF, Helpful, LinkRow, MobilePageBar, Note, articleHref, askHref, topicHref, useHelpText } from "./parts"
 import { PICTURES } from "./pictures"
-
-/* ------------------------------------------------------------------ What was missing? */
-
-const REASONS: { value: ApiHelpReason; key: "mismatch" | "missing" | "hard" | "notWhat" }[] = [
-  { value: "mismatch", key: "mismatch" },
-  { value: "missing", key: "missing" },
-  { value: "hard", key: "hard" },
-  { value: "not_what", key: "notWhat" },
-]
-
-/** A reason is always chosen; the text is optional. A failed save keeps the dialog and what was typed. */
-function MissingDialog({ article, title, onSaved, onOpenChange }: { article: ApiHelpArticle; title: string; onSaved: (a: ApiHelpAnswer) => void; onOpenChange: (open: boolean) => void }) {
-  const t = useTranslations("help.dialog.feedback")
-  const ta = useTranslations("help.actions")
-  const [reason, setReason] = React.useState<ApiHelpReason>(article.my_answer?.reason ?? "mismatch")
-  const [comment, setComment] = React.useState(article.my_answer?.comment ?? "")
-  const [state, setState] = React.useState<"idle" | "saving" | "failed">("idle")
-  const send = async () => {
-    setState("saving")
-    try {
-      const res = await saveHelpAnswer(article.slug, { helpful: false, reason, comment: comment.trim() || null })
-      onSaved(res.data)
-    } catch {
-      setState("failed")
-    }
-  }
-  return (
-    <ResponsiveDialog
-      open
-      onOpenChange={onOpenChange}
-      icon="message-question"
-      title={t("title")}
-      description={title}
-      width="sm:max-w-130"
-      secondary={
-        <Button variant="outline" onClick={() => onOpenChange(false)}>
-          {ta("cancel")}
-        </Button>
-      }
-      primary={
-        <Button loading={state === "saving"} onClick={send}>
-          {t("send")}
-        </Button>
-      }
-    >
-      {state === "failed" && <Note tone="destructive">{t("failed")}</Note>}
-      <RadioGroup value={reason} onValueChange={(v) => setReason(v as ApiHelpReason)} aria-label={t("title")} className="grid gap-2 sm:grid-cols-2">
-        {REASONS.map((r) => (
-          <RadioOption key={r.value} value={r.value} title={t(r.key)} />
-        ))}
-      </RadioGroup>
-      <Field label={t("comment")} helper={t("noPatient")}>
-        <Textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t("placeholder")} rows={3} maxLength={1000} />
-      </Field>
-      <Note>{t("note")}</Note>
-    </ResponsiveDialog>
-  )
-}
 
 /* ------------------------------------------------------------------ paper */
 
@@ -182,11 +120,8 @@ function Article({ a, onAnswer }: { a: ApiHelpArticle; onAnswer: (answer: ApiHel
   const tp = useTranslations("help")
   const tpanel = useTranslations("help.panel")
   const tn = useTranslations("shell.nav")
-  const tav = useTranslations("common.availability")
   const { b, date } = useHelpText()
-  const [missing, setMissing] = React.useState(false)
   const [printing, setPrinting] = React.useState(false)
-  const [saving, setSaving] = React.useState(false)
   const counted = React.useRef(false)
 
   // One read for today, after the page is on the screen. It may fail: the page does not wait for it.
@@ -199,6 +134,9 @@ function Article({ a, onAnswer }: { a: ApiHelpArticle; onAnswer: (answer: ApiHel
   const title = b(both(a.title_en, a.title_ar))
   const topic = b(both(a.topic.name_en, a.topic.name_ar))
   const back = topicHref(a.topic.key)
+  // The form names the article the person came from.
+  const ask = `${askHref(a.topic.key)}&article=${a.slug}`
+  const vote = useArticleVote(a, onAnswer)
   const flow = a.flow ? liveFlow(a.flow) : undefined
   const Picture = a.picture ? PICTURES[a.picture.key] : undefined
   const toc = [a.before.length > 0 && ("before" as const), "steps" as const].filter((x) => x !== false)
@@ -212,22 +150,6 @@ function Article({ a, onAnswer }: { a: ApiHelpArticle; onAnswer: (answer: ApiHel
       toast.error(tt("linkFailed"), { retry: () => void copy() })
     }
   }
-  const answered = (answer: ApiHelpAnswer, title: string, description: string) => {
-    toast.success(a.my_answer ? tt("answerChanged") : title, a.my_answer ? undefined : { description })
-    onAnswer(answer)
-  }
-  const yes = async () => {
-    if (saving) return
-    setSaving(true)
-    try {
-      const res = await saveHelpAnswer(a.slug, { helpful: true })
-      answered(res.data, tt("thanks"), tt("thanksText"))
-    } catch {
-      toast.error(tt("answerFailed"), { retry: () => void yes() })
-    } finally {
-      setSaving(false)
-    }
-  }
 
   return (
     <>
@@ -238,7 +160,7 @@ function Article({ a, onAnswer }: { a: ApiHelpArticle; onAnswer: (answer: ApiHel
         items={[
           { key: "link", icon: "link-2", label: ta("copyLink"), onSelect: () => void copy() },
           { key: "pdf", icon: "document-download", label: ta("pdf"), onSelect: () => setPrinting(true) },
-          { key: "ask", icon: "message-question", label: `${ta("ask")} · ${tav("notAvailable")}`, disabled: true },
+          { key: "ask", icon: "message-question", label: ta("ask"), href: ask },
         ]}
       />
       <PageContainer>
@@ -302,7 +224,7 @@ function Article({ a, onAnswer }: { a: ApiHelpArticle; onAnswer: (answer: ApiHel
               </ol>
             </section>
             {a.tip_en && <Note tone="warning">{b(both(a.tip_en, a.tip_ar))}</Note>}
-            <Helpful label={t("helpful")} answer={a.my_answer?.helpful} onYes={() => void yes()} onNo={() => setMissing(true)} />
+            <Helpful label={t("helpful")} answer={a.my_answer?.helpful} onYes={vote.yes} onNo={vote.no} />
           </article>
           <div className="flex min-w-0 flex-col gap-4 xl:gap-6">
             <Card title={t("onPage")} className="max-xl:hidden">
@@ -333,29 +255,18 @@ function Article({ a, onAnswer }: { a: ApiHelpArticle; onAnswer: (answer: ApiHel
                 </ul>
               </Card>
             )}
-            {/* Support requests are not on the API yet (HLP-09): the button says so. */}
             <Card title={t("stuck")} description={t("stuckSub")}>
-              <Unavailable reason="notAvailable">
-                <Button variant="outline" disabled className="w-full">
+              <Button variant="outline" className="w-full" asChild>
+                <Link href={ask}>
                   <Icon name="message-question" size={18} />
                   {ta("ask")}
-                </Button>
-              </Unavailable>
+                </Link>
+              </Button>
             </Card>
           </div>
         </div>
       </PageContainer>
-      {missing && (
-        <MissingDialog
-          article={a}
-          title={title}
-          onOpenChange={setMissing}
-          onSaved={(answer) => {
-            setMissing(false)
-            answered(answer, tt("feedback"), tt("feedbackText"))
-          }}
-        />
-      )}
+      {vote.dialog}
       {printing && <ArticlePaper a={a} onDone={() => setPrinting(false)} />}
     </>
   )

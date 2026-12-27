@@ -32,6 +32,7 @@ export function useSlotText() {
 export function MissedLive({ session, onOpenChange, onDone, onChanged }: SessionDialogProps) {
   const t = useTranslations("physiotherapy.missed")
   const tc = useTranslations("physiotherapy.checkIn")
+  const ts = useTranslations("physiotherapy.start")
   const tb = useTranslations("physiotherapy.rebook")
   const tav = useTranslations("common.availability")
   const { ar } = usePtText()
@@ -76,7 +77,7 @@ export function MissedLive({ session, onOpenChange, onDone, onChanged }: Session
     } catch (e) {
       setSaving(false)
       if (e instanceof ApiError && (e.code === "slot_taken" || e.reason === "plan_paused")) {
-        toast.warning(e.code === "slot_taken" ? t("slotTaken") : tc("paused"))
+        toast.warning(e.code === "slot_taken" ? t("slotTaken") : ts("paused"))
         setAgreed(false)
         setFree(null)
         setAttempt((n) => n + 1)
@@ -134,7 +135,7 @@ export function MissedLive({ session, onOpenChange, onDone, onChanged }: Session
         )}
       </Field>
       {free === null && <Skeleton className="h-5 w-3/4" role="status" aria-label={tb("loading")} />}
-      {free !== null && !slot && <p className="text-sm text-muted-foreground">{free !== "failed" && free.paused ? tc("paused") : tb("none")}</p>}
+      {free !== null && !slot && <p className="text-sm text-muted-foreground">{free !== "failed" && free.paused ? ts("paused") : tb("none")}</p>}
       {slot && (
         <div className="flex flex-col gap-2">
           <label className="flex cursor-pointer items-center gap-2.5 text-sm">

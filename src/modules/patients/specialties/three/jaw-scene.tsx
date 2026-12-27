@@ -183,7 +183,8 @@ export default function JawScene(p: JawSceneProps) {
       <Canvas
         dpr={[1, 2]}
         camera={{ position: PRESET.front.pos.toArray(), fov: 32 }}
-        gl={{ alpha: true, antialias: true }}
+        // The drawing is kept after each frame, so the page prints with the mouth on it.
+        gl={{ alpha: true, antialias: true, preserveDrawingBuffer: true }}
         onCreated={() => p.onReady?.()}
         style={{ position: "absolute", inset: 0 }}
       >

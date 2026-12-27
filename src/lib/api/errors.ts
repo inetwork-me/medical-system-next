@@ -43,6 +43,8 @@ export type ApiErrorCode =
   | "always_on"
   | "off_by_platform"
   | "treasury_not_set_up"
+  | "stock_transfers_on_way"
+  | "treasury_custody_open"
   | "open_items"
   | "last_tab"
   | "module_off"
@@ -173,6 +175,8 @@ export type ApiErrorCode =
   | "invoice_changed"
   | "nothing_to_credit"
   | "guide_not_archived"
+  | "guide_changed"
+  | "guide_no_confirm"
   | "guide_request_answered"
   | "network"
   | "server"
@@ -213,6 +217,8 @@ const KNOWN: readonly string[] = [
   "always_on",
   "off_by_platform",
   "treasury_not_set_up",
+  "stock_transfers_on_way",
+  "treasury_custody_open",
   "open_items",
   "last_tab",
   "module_off",
@@ -339,6 +345,8 @@ const KNOWN: readonly string[] = [
   "invoice_changed",
   "nothing_to_credit",
   "guide_not_archived",
+  "guide_changed",
+  "guide_no_confirm",
   "guide_request_answered",
 ]
 

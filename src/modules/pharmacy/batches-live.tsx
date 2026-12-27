@@ -82,7 +82,7 @@ function useLookups() {
 
 /**
  * Pharmacy · Batches & expiry on the API: opens on the branch of the session, 20 rows at a time in selling order; the tiles, the chip counts and "Expired ·
- * act now" follow the branch and the supplier. P&L and the share of the write-offs stay empty with "Not available yet" until the counter sells on the API.
+ * act now" follow the branch and the supplier. P&L counts everything the batch sold and lost so far.
  */
 function BatchesScreen() {
   const t = useTranslations("pharmacy")
@@ -90,9 +90,8 @@ function BatchesScreen() {
   const tl = useTranslations("pharmacy.products.live")
   const tp = useTranslations("pharmacy.products")
   const tt = useTranslations("pharmacy.toast")
-  const later = useTranslations("common.availability")("notAvailable")
   const locale = useLocale()
-  const { money, pack, day, ar } = usePharmacyText()
+  const { money, pack, day, pct, ar } = usePharmacyText()
   const lookups = useLookups()
   const asked = useSearchParams().get("supplier") ?? ""
   const linked = /^\d{1,18}$/.test(asked) ? asked : null
@@ -308,7 +307,7 @@ function BatchesScreen() {
           caption={
             tiles && (
               <Cap tone="destructive">
-                {tb("kpi.woCap", { n: num(tiles.write_offs.batches), pct: "—" })} · {later}
+                {tb("kpi.woCap", { n: num(tiles.write_offs.batches), pct: tiles.write_offs.share === null ? "—" : pct(tiles.write_offs.share) })}
               </Cap>
             )
           }
@@ -393,10 +392,7 @@ function BatchesScreen() {
                 tb("col.expires"),
                 tb("col.left"),
                 tb("col.cost"),
-                <span key="pnl" className="flex flex-col">
-                  {tb("col.pnl")}
-                  <span className="text-[11px] leading-tight">{later}</span>
-                </span>,
+                tb("col.pnl"),
                 tb("col.action"),
               ]}
               from="md"

@@ -1,4 +1,5 @@
 import { api } from "./client.ts"
+import type { ApiPnlFigures } from "./pharmacy-pnl.ts"
 import type { ApiPharmacyKind } from "./pharmacy-products.ts"
 import type { ApiStockCategory, ApiStockName, ApiStockVatClass } from "./stock-products.ts"
 
@@ -23,21 +24,26 @@ export type ApiPharmacyProductBatch = {
   price: number | null
   /** Null while packs are left. */
   closed: ApiPharmacyBatchClosing | null
-  /** Null until the counter sells on the API (PHA-04), like every `sold` and `profit` here. */
-  sold: null
-  profit: null
+  /** Everything of this batch so far; `avg_sold` and `margin` are null without sales. */
+  sold: number
+  avg_sold: number | null
+  profit: number
+  margin: number | null
 }
+
+/** What every batch of a product sold and earned so far, before VAT with the insurer's part in it. */
+export type ApiPharmacyProductPnl = ApiPnlFigures & { avg_sold: number | null; margin: number | null }
 
 /** One page of batches; `total` counts all of them. */
 export type ApiPharmacyProductBatches = {
   rows: ApiPharmacyProductBatch[]
-  total: { count: number; open: number; left: number; received: number; cost: number | null; suppliers: number; sold: null; profit: null }
+  total: { count: number; open: number; left: number; received: number; cost: number | null; suppliers: number; pnl: ApiPharmacyProductPnl }
   more: boolean
 }
 
 export type ApiPharmacyNextBatch = { id: number; batch_no: string; expires_on: string; qty: number; received_qty: number; supplier: ApiPharmacySupplierRef | null; oldest: boolean }
 
-export type ApiPharmacyProductSupplier = ApiPharmacySupplierRef & { is_main: boolean; open: number; closed: number; cost: number | null; lead_days: number | null; written_off: number }
+export type ApiPharmacyProductSupplier = ApiPharmacySupplierRef & { is_main: boolean; open: number; closed: number; cost: number | null; lead_days: number | null; written_off: number; /** Their batches of this product lost money so far. */ loss: boolean }
 
 export type ApiPharmacyProductPage = {
   /** Today at the centre, YYYY-MM-DD. */
@@ -66,8 +72,10 @@ export type ApiPharmacyProductPage = {
   next: ApiPharmacyNextBatch[]
   batches: ApiPharmacyProductBatches
   suppliers: ApiPharmacyProductSupplier[]
-  sold: null
-  profit: null
+  /** Packs sold in the last 30 days. */
+  sold_30: number
+  /** `first_write_off`: the number of the batch written off first. */
+  pnl: ApiPharmacyProductPnl & { first_write_off: string | null }
   edit: { kind: ApiPharmacyKind | null; supplier_id: number | null; rx_locked: boolean; version: string }
 }
 

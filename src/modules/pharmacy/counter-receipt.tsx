@@ -6,13 +6,14 @@ import { useTranslations } from "next-intl"
 
 import type { ApiSaleReceipt } from "@/lib/api"
 import { QrCode } from "@/components/ds/qr-code"
+import { riyadhTime } from "@/modules/labs/worklist-source"
 import { Latin, ltrRun, usePharmacyText } from "./parts"
 
 /** The receipt of a counter sale on paper, in the user's language. It opens the browser's print once and shows on paper only. */
 export function CounterReceipt({ sale, onDone }: { sale: ApiSaleReceipt; onDone: () => void }) {
   const t = useTranslations("pharmacy.counter.paper")
   const tm = useTranslations("pharmacy.counter.method")
-  const { ar, n2, money, longDay, packMonth } = usePharmacyText()
+  const { ar, n2, money, dates, packMonth } = usePharmacyText()
   const done = React.useEffectEvent(onDone)
 
   React.useEffect(() => {
@@ -34,10 +35,11 @@ export function CounterReceipt({ sale, onDone }: { sale: ApiSaleReceipt; onDone:
   }, [])
 
   const side = (v: { name_en: string; name_ar: string }) => (ar ? v.name_ar || v.name_en : v.name_en || v.name_ar)
+  const soldAt = new Date(sale.sold_at)
   const facts: [string, React.ReactNode][] = [
     [t("invoice"), <Latin key="i">{sale.invoice_no}</Latin>],
     [t("sale"), <Latin key="s">{sale.no}</Latin>],
-    [t("date"), `${longDay(sale.sold_at)} · ${sale.sold_at.slice(11, 16)}`],
+    [t("date"), `${dates.dayMonth(soldAt)} ${dates.year(soldAt)} · ${riyadhTime(soldAt)}`],
     [t("customer"), sale.patient ? <bdi key="p">{side(sale.patient)}</bdi> : t("walkin")],
     ...(sale.patient ? ([[t("mrn"), <Latin key="m">{sale.patient.mrn}</Latin>]] as [string, React.ReactNode][]) : []),
     ...(sale.seller ? ([[t("seller"), <bdi key="b">{side(sale.seller)}</bdi>]] as [string, React.ReactNode][]) : []),

@@ -6,6 +6,7 @@
       "lastExam": "Last exam {date} · {doctor}",
       "patientView": "Patient view",
       "open": "Open simulator",
+      "viewOff": "3D view: Not available yet",
       "readout": "Looking right · 30°",
       "rightEye": "Right eye",
       "leftEye": "Left eye",
@@ -48,6 +49,7 @@
     "gaze": {
       "title": "Nine gaze positions",
       "description": "From the last exam · as you face the patient",
+      "viewOff": "Pictures of this patient's eyes: Not available yet",
       "patientRight": "← Patient's right",
       "patientLeft": "Patient's left →",
       "pos": {
@@ -255,7 +257,20 @@
       },
       "viewOnly": "View only on phones. Open the exam on a tablet or computer to record findings.",
       "calloutOD": "Right {muscle} · {grade}",
-      "calloutOS": "Left {muscle} · {grade}"
+      "calloutOS": "Left {muscle} · {grade}",
+      "live": {
+        "loadFailed": "Couldn't load the eye exams",
+        "examNotFound": "Eye exam not found",
+        "examNotFoundText": "This exam isn't in this patient's file at your branch.",
+        "saveFailed": "Couldn't save the exam",
+        "saveFailedText": "Your changes are still on the screen. Try again.",
+        "signedElsewhere": "This exam is already signed",
+        "signedElsewhereText": "The last changes weren't saved. Try again to load the signed exam.",
+        "signFailed": "Couldn't sign the exam",
+        "signFailedText": "Nothing was signed. Try again.",
+        "savedNoVisit": "Saved to the patient's file. There's no open visit today.",
+        "claimOff": "Adding to the visit claim: Not available yet"
+      }
     }
   },
   "dental": {
@@ -271,7 +286,8 @@
       "preApprovalCaption": "Tooth {tooth} · sent today",
       "patientPays": "Patient pays",
       "patientPaysCaption": "After insurance",
-      "preApprovalReady": "Tooth {tooth} · ready to send"
+      "preApprovalReady": "Tooth {tooth} · ready to send",
+      "preApprovalSentOn": "Tooth {tooth} · sent {date}"
     },
     "chart": {
       "title": "Dental chart",
@@ -339,13 +355,17 @@
       "title": "3D mouth view",
       "text": "Rotate, zoom and tap a tooth. Great for explaining the plan to the patient.",
       "open": "Open 3D view",
-      "alt": "3D view of the teeth with the planned work on tooth 36"
+      "alt": "3D view of the teeth with the planned work on tooth 36",
+      "viewOff": "3D view: Not available yet"
     },
     "history": {
       "title": "Dental history",
       "description": "{count, plural, one {# visit} other {# visits}} · since {since}",
       "done": "Done",
-      "none": "No dental visits yet"
+      "none": "No dental visits yet",
+      "showing": "Showing {shown} of {total}",
+      "showMore": "Show more",
+      "moreFailed": "Couldn't load more."
     },
     "empty": {
       "title": "No dental records yet",
@@ -405,7 +425,17 @@
     },
     "viewOnly": "View only on phones. Open the chart on a tablet or computer to make changes.",
     "emptyTitle": "No dental records yet",
-    "emptyText": "This patient has no dental chart yet."
+    "emptyText": "This patient has no dental chart yet.",
+    "loadFailedTitle": "Couldn't open the dental chart",
+    "loadFailedText": "The chart did not load. Try again.",
+    "saveFailed": "Couldn't save the chart",
+    "saveFailedText": "The chart was not marked as saved. Try again.",
+    "printFailed": "Couldn't print the chart",
+    "printFailedText": "Nothing was printed. Try again.",
+    "historyFailed": "Couldn't load the dental history.",
+    "planLoadFailedTitle": "Couldn't open the treatment plan",
+    "planLoadFailedText": "The plan did not load. Try again.",
+    "planPrintFailed": "Couldn't print the plan"
   },
   "tooth": {
     "panelLabel": "Tooth {n}",
@@ -465,7 +495,14 @@
     "updated": "Tooth {n} updated",
     "needTreatment": "Choose a treatment",
     "needTreatmentText": "Planned or done work needs a treatment code.",
-    "selfPay": "Not insured · patient pays {pays}"
+    "selfPay": "Not insured · patient pays {pays}",
+    "updateFailed": "Couldn't update tooth {n}",
+    "updateFailedText": "Nothing was saved. Try again.",
+    "treatmentsFailed": "Couldn't load the treatments.",
+    "uploadFailed": "Couldn't add the x-rays",
+    "uploadFailedText": "Nothing was added. JPEG or PNG, up to 10 at a time and 10 MB each.",
+    "openFailed": "Couldn't open the x-ray",
+    "openFailedText": "The image did not load. Try again."
   },
   "ins": {
     "title": "Insurance & approvals",
@@ -499,7 +536,11 @@
       "notify": "Text the guardian when {payer} replies",
       "send": "Send to {payer}"
     },
-    "noInsurance": "No insurance on file. The patient pays the full fee; nothing to send for approval."
+    "noInsurance": "No insurance on file. The patient pays the full fee; nothing to send for approval.",
+    "sendFailed": "Couldn't send the request",
+    "sendFailedText": "Nothing was sent. Try again.",
+    "planChanged": "The plan changed",
+    "planChangedText": "The page shows the newest plan now. Check it and try again."
   },
   "consent": {
     "title": "Patient consent",
@@ -522,7 +563,12 @@
     "clearSig": "Clear",
     "confirmSign": "Sign",
     "signedTitle": "Consent signed",
-    "signedText": "Saved to the patient's file."
+    "signedText": "Saved to the patient's file.",
+    "guardian": "Guardian",
+    "guardianOf": "{relation} · guardian",
+    "linkFailed": "Couldn't send the link",
+    "signFailed": "Couldn't save the signature",
+    "failedText": "Nothing was saved. Try again."
   },
   "gums": {
     "title": "Gum chart",

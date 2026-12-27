@@ -221,7 +221,8 @@
       "sentVia": "انرسلت الفاتورة · {line}",
       "credited": "صدر إشعار دائن {cn} · {amount} · {name}",
       "issued": "صدرت الفاتورة · {name}",
-      "other": "حُدّثت الفاتورة · {name}"
+      "other": "حُدّثت الفاتورة · {name}",
+      "cancelled": "انلغت دفعة {amount} {method} · {name}"
     },
     "sentToast": "انرسلت الفاتورة",
     "sentGuardian": "برسالة وإيميل لولي الأمر",
@@ -1014,6 +1015,14 @@
       "renewLabel": "جدّد {name}",
       "none": "ما فيه تجديدات خلال السنة الجاية",
       "renewalsText": "أقرب {n} عقود بتخلص"
+    },
+    "live": {
+      "errorTitle": "ما قدرنا نحمّل النظرة العامة",
+      "errorText": "تأكد من اتصالك وحاول مرة ثانية.",
+      "partFailed": "ما قدرنا نحمّل هالأرقام.",
+      "retry": "حاول مرة ثانية",
+      "refundFailed": "ما قدرنا نفتح الاسترجاع",
+      "refundGone": "هالاسترجاع ما عاد ينتظر موافقة."
     }
   },
   "templates": {
@@ -1197,14 +1206,16 @@
       "notGiven": "الخدمة ما انقدّمت",
       "billedTwice": "انحسبت مرتين",
       "wrongPrice": "سعر أو كود غلط",
-      "other": "سبب ثاني"
+      "other": "سبب ثاني",
+      "discount": "خصم"
     },
     "reasonNote": {
       "testsNotDone": "العينات انرفضت (متكسرة) والمريض ما بغى يعيد السحب.",
       "notGiven": "الخدمة انحسبت وما انقدّمت.",
       "billedTwice": "نفس الخدمة انحسبت مرتين.",
       "wrongPrice": "البند انحسب بسعر أو كود غلط.",
-      "other": ""
+      "other": "",
+      "discount": "خصم انوافق عليه في الخزينة."
     },
     "refund": {
       "title": "الاسترجاع للمريض",
@@ -1341,7 +1352,8 @@
       "pendingNamed": "ينتظر موافقة {name} ({role, select, cashier {الكاشير} treasurer {أمين الخزينة} branch_manager {مدير الفرع} admin {مشرف النظام} other {المدير المالي}}) · انطلب الساعة {time}. الفلوس ترجع بعد الموافقة.",
       "overLimitNamed": "{over, select, none {هذا الاسترجاع يحتاج موافقة} other {المبلغ فوق {limit}}}، فلازم يوافق عليه {name} ({role, select, cashier {الكاشير} treasurer {أمين الخزينة} branch_manager {مدير الفرع} admin {مشرف النظام} other {المدير المالي}}) أول. الإشعار يصدر الحين، والفلوس ترجع بعد الموافقة.",
       "approvalToastNamed": "يوصل {name} الحين · والإشعار صادر",
-      "approvalRequestedNamed": "انرسل استرجاع {amount} لـ{approver} للموافقة · {name}"
+      "approvalRequestedNamed": "انرسل استرجاع {amount} لـ{approver} للموافقة · {name}",
+      "nothingToCredit": "ما باقي شي ينرجع من هالبنود بعد الخصم."
     }
   },
   "refundApproval": {
@@ -1471,7 +1483,8 @@
       "lines": "أضف خدمة وحدة على الأقل",
       "notPriced": "بعض الخدمات ما لها سعر لهذا الدافع. احذفها أو اختر دافع ثاني.",
       "visitBilled": "هذي الزيارة مفوترة من قبل. اختر زيارة ثانية أو بدون زيارة.",
-      "unknownService": "{code} ما عاد موجودة في قائمة الأسعار. احذفها."
+      "unknownService": "{code} ما عاد موجودة في قائمة الأسعار. احذفها.",
+      "scanBilled": "فيه تصوير بـ {code} مفوتر من قبل. احذف السطر."
     },
     "summary": {
       "title": "ملخص الفاتورة",
@@ -1744,7 +1757,50 @@
     "errWhy": "اختار السبب",
     "cancelNote": "الدفعة تبقى بالسجل ومكتوب عليها ملغاة، والرصيد يتغير بعد موافقة أمين الخزينة.",
     "cancelNoteManager": "الدفعة تبقى بالسجل ومكتوب عليها ملغاة، والرصيد يتغير بعد موافقة مدير الفرع.",
-    "cancelSent": "انرسل طلب الإلغاء"
+    "cancelSent": "انرسل طلب الإلغاء",
+    "live": {
+      "approverUpTo": "{name} · لين {pct}",
+      "approverAny": "{name} · أي مبلغ",
+      "approverRoleUpTo": "{role, select, cashier {الكاشير} treasurer {أمين الخزينة} branch_manager {مدير الفرع} finance {المدير المالي} other {المسؤول}} · لين {pct}",
+      "approverRoleAny": "{role, select, cashier {الكاشير} treasurer {أمين الخزينة} branch_manager {مدير الفرع} finance {المدير المالي} other {المسؤول}} · أي مبلغ",
+      "approverSelf": "ما يحتاج موافقة · أي مبلغ",
+      "discountNoteNow": "هذا ضمن حدّك: الفاتورة تتغير أول ما ترسله.",
+      "toAdmin": "{id} · بانتظار المسؤول",
+      "alreadyWaiting": "يوجد طلب بانتظار الموافقة على هذا.",
+      "reprintNote": "كل إعادة طباعة تنسجّل، والنسخة {n} تحتاج {role, select, cashier {الكاشير} treasurer {أمين الخزينة} branch_manager {مدير الفرع} finance {المدير المالي} other {المسؤول}}.",
+      "reprintNoteFree": "كل إعادة طباعة تنسجّل.",
+      "reprintNoteOver": "هذي النسخة {n}، وتحتاج موافقة {role, select, cashier {الكاشير} treasurer {أمين الخزينة} branch_manager {مدير الفرع} finance {المدير المالي} other {المسؤول}} قبل ما تنطبع.",
+      "reprintNoteReady": "انقبلت النسخة {n}، وتنطبع مرة وحدة.",
+      "cancelNote": "الدفعة تبقى بالسجل ومكتوب عليها ملغاة، والرصيد يتغير بعد موافقة {role, select, cashier {الكاشير} treasurer {أمين الخزينة} branch_manager {مدير الفرع} finance {المدير المالي} other {المسؤول}}.",
+      "cancelNoteNow": "الدفعة تبقى بالسجل ومكتوب عليها ملغاة، والرصيد يتغير على طول.",
+      "cancelNoteCard": "{amount} ترجع {method, select, mada {لبطاقة مدى} other {للبطاقة}}.",
+      "cancelDone": "انلغت الدفعة",
+      "cashBack": "الكاش رجع للمريض",
+      "cashBackNote": "{amount} تطلع من الدرج اللي استلمها.",
+      "rejected": "انرفض {type, select, discount {طلب الخصم} cancel_receipt {طلب الإلغاء} other {طلب النسخة}} {id}: {why}",
+      "nothingLeft": "ما باقي شي على المريض في هالفاتورة.",
+      "overLeft": "الخصم ما يصير أكثر من الباقي.",
+      "unknownPayment": "هالدفعة ما عادت على الفاتورة.",
+      "paymentCancelled": "هالدفعة ملغاة من قبل.",
+      "paymentRefunded": "رجع مبلغ من هالفاتورة، فما تنلغي هالدفعة.",
+      "shiftClosed": "وردية هالكاش انسلّمت. استخدم الاسترجاع في إشعار دائن.",
+      "shiftShort": "الدرج ما عاد فيه {amount}.",
+      "failed": "ما قدرنا نرسل الطلب",
+      "failedText": "تأكد من الاتصال وجرّب مرة ثانية.",
+      "paper": {
+        "title": "إيصال",
+        "copy": "نسخة",
+        "copyNo": "نسخة {n}",
+        "receipt": "الإيصال",
+        "invoice": "الفاتورة",
+        "patient": "المريض",
+        "paid": "المدفوع",
+        "method": "الطريقة",
+        "date": "التاريخ",
+        "takenBy": "استلمها",
+        "vat": "الرقم الضريبي {no}"
+      }
+    }
   },
   "statement": {
     "title": "كشف حساب المريض",

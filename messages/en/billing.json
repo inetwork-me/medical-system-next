@@ -221,7 +221,8 @@
       "sentVia": "Invoice sent · {line}",
       "credited": "Credit note {cn} issued · {amount} · {name}",
       "issued": "Invoice issued · {name}",
-      "other": "Invoice updated · {name}"
+      "other": "Invoice updated · {name}",
+      "cancelled": "{amount} paid {method} cancelled · {name}"
     },
     "sentToast": "Invoice sent",
     "sentGuardian": "SMS and email to the guardian",
@@ -1014,6 +1015,14 @@
       "renewLabel": "Renew {name}",
       "none": "Nothing to renew in the next year",
       "renewalsText": "Next {n} contracts to end"
+    },
+    "live": {
+      "errorTitle": "Could not load the overview",
+      "errorText": "Check your connection and try again.",
+      "partFailed": "Could not load these figures.",
+      "retry": "Try again",
+      "refundFailed": "Could not open the refund",
+      "refundGone": "This refund is no longer waiting."
     }
   },
   "templates": {
@@ -1197,14 +1206,16 @@
       "notGiven": "Service not given",
       "billedTwice": "Billed twice",
       "wrongPrice": "Wrong price or code",
-      "other": "Other"
+      "other": "Other",
+      "discount": "Discount"
     },
     "reasonNote": {
       "testsNotDone": "Samples rejected (haemolysed) and the patient declined a redraw.",
       "notGiven": "The service was billed but not given.",
       "billedTwice": "The same service was billed twice.",
       "wrongPrice": "The line was billed with the wrong price or code.",
-      "other": ""
+      "other": "",
+      "discount": "A discount approved in Treasury."
     },
     "refund": {
       "title": "Refund to the patient",
@@ -1341,7 +1352,8 @@
       "pendingNamed": "Waiting for {name} ({role, select, cashier {cashier} treasurer {treasurer} branch_manager {branch manager} admin {admin} other {finance manager}}) to approve. Asked at {time}. The money goes back once it is approved.",
       "overLimitNamed": "{over, select, none {This refund needs approval} other {Over {limit}}}, so {name} ({role, select, cashier {cashier} treasurer {treasurer} branch_manager {branch manager} admin {admin} other {finance manager}}) approves it first. The credit note is issued now; the money goes back once it is approved.",
       "approvalToastNamed": "{name} gets it now, the credit note is issued",
-      "approvalRequestedNamed": "Refund of {amount} sent to {approver} for approval - {name}"
+      "approvalRequestedNamed": "Refund of {amount} sent to {approver} for approval - {name}",
+      "nothingToCredit": "These lines have nothing left to credit after the discount."
     }
   },
   "refundApproval": {
@@ -1471,7 +1483,8 @@
       "lines": "Add at least one service",
       "notPriced": "Some services have no price for this payer. Remove them or pick another payer.",
       "visitBilled": "This visit is already invoiced. Choose another or none.",
-      "unknownService": "{code} is no longer in the price list. Remove it."
+      "unknownService": "{code} is no longer in the price list. Remove it.",
+      "scanBilled": "A scan on {code} is already invoiced. Remove the line."
     },
     "summary": {
       "title": "Invoice summary",
@@ -1744,7 +1757,50 @@
     "errWhy": "Choose a reason",
     "cancelNote": "The payment stays in the log, marked cancelled. The balance changes once the treasurer approves.",
     "cancelNoteManager": "The payment stays in the log, marked cancelled. The balance changes once the branch manager approves.",
-    "cancelSent": "Cancellation request sent"
+    "cancelSent": "Cancellation request sent",
+    "live": {
+      "approverUpTo": "{name} · up to {pct}",
+      "approverAny": "{name} · any amount",
+      "approverRoleUpTo": "{role, select, cashier {Cashier} treasurer {Treasurer} branch_manager {Branch manager} finance {Finance manager} other {Admin}} · up to {pct}",
+      "approverRoleAny": "{role, select, cashier {Cashier} treasurer {Treasurer} branch_manager {Branch manager} finance {Finance manager} other {Admin}} · any amount",
+      "approverSelf": "No approval · any amount",
+      "discountNoteNow": "This is within your limit: the invoice changes as soon as you send it.",
+      "toAdmin": "{id} · waiting for an admin",
+      "alreadyWaiting": "A request for this is already waiting.",
+      "reprintNote": "Every reprint is logged. Copy {n} needs the {role, select, cashier {cashier} treasurer {treasurer} branch_manager {branch manager} finance {finance manager} other {admin}}.",
+      "reprintNoteFree": "Every reprint is logged.",
+      "reprintNoteOver": "This is copy {n}: it needs the {role, select, cashier {cashier} treasurer {treasurer} branch_manager {branch manager} finance {finance manager} other {admin}}'s OK before it prints.",
+      "reprintNoteReady": "Copy {n} is approved. It prints once.",
+      "cancelNote": "The payment stays in the log, marked cancelled. The balance changes once the {role, select, cashier {cashier} treasurer {treasurer} branch_manager {branch manager} finance {finance manager} other {admin}} approves.",
+      "cancelNoteNow": "The payment stays in the log, marked cancelled, and the balance changes at once.",
+      "cancelNoteCard": "{amount} goes back to the {method, select, mada {mada card} other {card}}.",
+      "cancelDone": "Payment cancelled",
+      "cashBack": "The cash was given back to the patient",
+      "cashBackNote": "{amount} leaves the drawer that took it.",
+      "rejected": "{type, select, discount {Discount} cancel_receipt {Cancellation} other {Copy}} {id} was rejected: {why}",
+      "nothingLeft": "The patient has nothing left to pay on this invoice.",
+      "overLeft": "The discount can't be more than what is left to pay.",
+      "unknownPayment": "This payment isn't on the invoice any more.",
+      "paymentCancelled": "This payment is already cancelled.",
+      "paymentRefunded": "Money of this invoice was refunded, so this payment can't be cancelled.",
+      "shiftClosed": "The shift that took this cash is handed over. Use the refund on a credit note.",
+      "shiftShort": "The drawer no longer holds {amount}.",
+      "failed": "We couldn't send the request",
+      "failedText": "Check your connection and try again.",
+      "paper": {
+        "title": "Receipt",
+        "copy": "COPY",
+        "copyNo": "Copy {n}",
+        "receipt": "Receipt",
+        "invoice": "Invoice",
+        "patient": "Patient",
+        "paid": "Paid",
+        "method": "Method",
+        "date": "Date",
+        "takenBy": "Taken by",
+        "vat": "VAT {no}"
+      }
+    }
   },
   "statement": {
     "title": "Patient statement",

@@ -36,7 +36,7 @@ export type ApiPatientBilling = {
 
 export type ApiPatientReceipt = {
   invoice_no: string
-  /** Always null until the numbering settings have a receipt series (D9). */
+  /** The last payment that was not cancelled; null when there is none. */
   receipt_no: string | null
   status: ApiPatientInvoiceStatus
   at: string

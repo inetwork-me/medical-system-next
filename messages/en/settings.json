@@ -891,7 +891,13 @@
     "renewBtn": "Renew",
     "renewing": "Renewing…",
     "errOtp": "Enter the 6-digit code",
-    "errOtpRejected": "Fatoora didn't accept this code · it may have expired, get a new one"
+    "errOtpRejected": "Fatoora didn't accept this code · it may have expired, get a new one",
+    "metaLive": "Phase {phase} · {environment, select, production {production} other {simulation}} · {n, plural, one {# branch} other {# branches}}",
+    "metaBranches": "{n, plural, one {# branch} other {# branches}}",
+    "noteExpired": "The {branch} certificate expired on {date}. Renewing takes 2 minutes with a code from the Fatoora portal.",
+    "loading": "Loading ZATCA",
+    "errExport": "We couldn't export the ZATCA log. Try again.",
+    "loadError": "Couldn't load the ZATCA page"
   },
   "notify": {
     "sub": "Who hears about what, and how",

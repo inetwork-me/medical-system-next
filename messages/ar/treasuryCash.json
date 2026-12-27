@@ -51,7 +51,29 @@
     "noApproval": "ما يحتاج اعتماد",
     "approvedBy": "اعتمده {name}",
     "showing": "عرض {shown} من {total} هالأسبوع",
-    "empty": "ما فيه سندات تطابق."
+    "empty": "ما فيه سندات تطابق.",
+    "live": {
+      "role": "{role, select, cashier {الكاشير} treasurer {أمين الخزينة} branch_manager {مدير الفرع} finance {المدير المالي} other {المسؤول}}",
+      "roleOver": "{role, select, cashier {الكاشير} treasurer {أمين الخزينة} branch_manager {مدير الفرع} finance {المدير المالي} other {المسؤول}} · فوق {amount}",
+      "over": "فوق {amount} يروح {role, select, cashier {للكاشير} treasurer {لأمين الخزينة} branch_manager {لمدير الفرع} finance {للمدير المالي} other {للمسؤول}} يعتمده.",
+      "under": "لين {amount} يعتمده {role, select, cashier {الكاشير} treasurer {أمين الخزينة} branch_manager {مدير الفرع} finance {المدير المالي} other {المسؤول}}.",
+      "any": "يعتمده {role, select, cashier {الكاشير} treasurer {أمين الخزينة} branch_manager {مدير الفرع} finance {المدير المالي} other {المسؤول}}.",
+      "waiting": "بانتظار {role, select, cashier {الكاشير} treasurer {أمين الخزينة} branch_manager {مدير الفرع} finance {المدير المالي} other {المسؤول}}",
+      "category": "التصنيف",
+      "pickCategory": "اختر",
+      "errCategory": "اختر الغرض من المبلغ",
+      "errorTitle": "ما قدرنا نحمّل السندات",
+      "moreFailed": "ما قدرنا نحمّل باقي السندات. جرّب مرة ثانية.",
+      "saveFailed": "ما قدرنا نحفظ السند",
+      "decisionFailed": "ما قدرنا نحفظ قرارك",
+      "failedText": "تأكد من الاتصال وجرّب مرة ثانية.",
+      "alreadyDecided": "فيه أحد بتّ في هالسند قبلك.",
+      "ownRequest": "أنت طلبت هالسند، فلازم يعتمده شخص ثاني.",
+      "noLimit": "دورك ما له حد اعتماد للسندات.",
+      "overLimit": "المبلغ فوق حد اعتمادك.",
+      "unknownTreasury": "هالخزينة ما عادت موجودة. اختر غيرها.",
+      "unknownCategory": "هالتصنيف ما عاد موجود. اختر غيره."
+    }
   },
   "deposits": {
     "kpi": {
@@ -286,5 +308,9 @@
     "reminded": "انرسل التذكير ل{name}",
     "remindText": "{g, select, f {بتوصلها رسالة تسوّي العهدة {id}} other {بتوصله رسالة يسوّي العهدة {id}}}",
     "mainTreasury": "الخزينة الرئيسية"
+  },
+  "file": {
+    "badType": "أرفق ملف PDF أو JPG أو PNG",
+    "tooBig": "الملف أكبر من 10 ميجابايت"
   }
 }

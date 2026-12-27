@@ -18,6 +18,7 @@ import { NoAccessCard } from "@/components/shell/permissions"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { minutesSince, riyadhTime, riyadhToday, useHolds } from "@/modules/labs/worklist-source"
 import { patientHref } from "@/modules/patients/href"
 import { ImagingFrame } from "./frame"
@@ -33,12 +34,14 @@ const TARGET_MIN = 60
 
 /**
  * Imaging · Reading ("Exams to read") on the real API: the orders of the branch with an exam to report or to sign, STAT first, then the earliest scan.
- * The red banner shows the critical finding whose call is due first; after a logged call the next one shows. The page asks again every 30 seconds.
+ * The red banner shows the critical finding whose call is due first; after a logged call the next one shows. The page asks again every 60 seconds.
+ * On a restricted (VIP) file that is closed to the reader, Log call is switched off and says why.
  */
 export function ReadingLive() {
   const t = useTranslations("imaging.reading")
   const tw = useTranslations("imaging.worklist")
   const tn = useTranslations("shell.nav")
+  const tr = useTranslations("records.visit")
   const locale = useLocale()
   const { ar } = useImgText()
   const allowed = useHolds("imaging.unreleased.view")
@@ -100,12 +103,25 @@ export function ReadingLive() {
           flow="im-crit-banner"
           title={t("banner", { n: src.list?.critical.total ?? 0 })}
           action={
-            mayCall && (
+            mayCall &&
+            (next.restricted ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span tabIndex={0} className="inline-flex shrink-0 cursor-not-allowed rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                    <Button data-flow="im-log-call" variant="destructive" disabled>
+                      <Icon name="call-calling" size={20} />
+                      {t("logCall")}
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{tr("restrictedTitle")}</TooltipContent>
+              </Tooltip>
+            ) : (
               <Button data-flow="im-log-call" variant="destructive" onClick={() => setCalling(next.no)} className="shrink-0">
                 <Icon name="call-calling" size={20} />
                 {t("logCall")}
               </Button>
-            )
+            ))
           }
         >
           <bdi>{next.text === null ? t("bannerPerson", line) : t("bannerText", { ...line, text: next.text })}</bdi>
@@ -171,6 +187,11 @@ function List({ src }: { src: ReadingSource }) {
         <Button variant="outline" size="sm" className="self-center" onClick={src.showMore} disabled={src.loadingMore}>
           {tw("showMore")}
         </Button>
+      )}
+      {src.moreFailed && (
+        <p role="alert" className="text-center text-xs text-destructive">
+          {t("loadFailed")}
+        </p>
       )}
     </>
   )

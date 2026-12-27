@@ -1055,6 +1055,14 @@
     "footer": "تذييل الفرع",
     "footerSub": "من تقنية المعلومات · ينضاف لكل بريد خارجي"
   },
+  "partnersLive": {
+    "loadFailed": "ما قدرنا نحمّل الشركاء",
+    "moreFailed": "ما قدرنا نحمّل باقي الشركاء",
+    "addFailed": "ما قدرنا نضيف جهة التواصل",
+    "contactOf": "{name} · {topic}",
+    "agreement": "الاتفاقية {no}",
+    "noAgreement": "ما فيه اتفاقية للحين"
+  },
   "pmLive": {
     "loadFailed": "ما قدرنا نحمّل المحادثات",
     "moreFailed": "ما قدرنا نحمّل محادثات أكثر",

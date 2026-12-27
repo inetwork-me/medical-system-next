@@ -357,6 +357,22 @@
     "sendIdea": "أرسل فكرة"
   },
   "statusPage": {
+    "nothing": "لم يُعلن عن أي مشكلة أو صيانة.",
+    "byTeam": "كتبه فريقنا · آخر تحديث {time}",
+    "notMeasured": "لا يتم قياس حالة الخدمات حتى الآن.",
+    "sinceDay": "من {time}",
+    "showing": "عرض {n} من {total}",
+    "moreFailed": "ما قدرنا نحمّل زيادة",
+    "service": {
+      "app": { "name": "تطبيق نبضي", "usedFor": "كل اللي تستخدمونه يومياً" },
+      "nphies": { "name": "مطالبات نفيس", "usedFor": "التحقق والموافقات والمطالبات" },
+      "zatca": { "name": "زاتكا · فاتورة", "usedFor": "الفواتير الإلكترونية" },
+      "nafath": { "name": "نفاذ", "usedFor": "الدخول والتوقيع الإلكتروني" },
+      "yakeen": { "name": "يقين", "usedFor": "التحقق من الهوية والجنسية" },
+      "sms": { "name": "الرسائل · Unifonic", "usedFor": "التذكيرات ورموز الدخول" },
+      "whatsapp": { "name": "واتساب", "usedFor": "رسائل المرضى" },
+      "email": { "name": "الإيميل", "usedFor": "صناديق Outlook و Gmail" }
+    },
     "getUpdates": "وصلني التحديثات",
     "getStatusUpdates": "وصلني تحديثات الحالة",
     "bannerSub": "كل شي ثاني شغّال · آخر تحديث {time}",

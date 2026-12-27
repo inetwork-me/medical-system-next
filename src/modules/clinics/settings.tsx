@@ -161,6 +161,7 @@ function ClinicForm({
   lockBranch,
   danger,
   prefill,
+  homeOff = "form",
 }: {
   form: Form
   set: <K extends keyof Form>(k: K, v: Form[K]) => void
@@ -175,6 +176,8 @@ function ClinicForm({
   danger?: React.ReactNode
   /** New clinic: picking a Nabdi specialty fills both names (still editable). */
   prefill?: boolean
+  /** Why "Offers home visits" is switched off on the real session: a new clinic ("form"), the branch has home visits off, or this kind of clinic does not switch them here. Null = it can be used. */
+  homeOff?: "form" | "branch" | "clinic" | null
 }) {
   const t = useTranslations("clinics.settings")
   const tn = useTranslations("clinics.newClinic")
@@ -310,12 +313,12 @@ function ClinicForm({
             />
           )}
           <SwitchCard label={t("walkIns")} checked={form.walkIns} onCheckedChange={(v) => set("walkIns", v)} />
-          {/* D98: home visits are not on the API yet: the switch stays, switched off. */}
+          {/* The switch of a saved clinic works while its branch has home visits on; a new clinic sets it on its own page. */}
           <SwitchCard
             label={t("home")}
-            hint={api ? `${t("homeText")} · ${tc("availability.notAvailable")}` : t("homeText")}
-            checked={!api && form.home}
-            disabled={api}
+            hint={!api || !homeOff ? t("homeText") : homeOff === "branch" ? t("homeBranchOff") : `${t("homeText")} · ${tc("availability.notAvailable")}`}
+            checked={api && homeOff ? false : form.home}
+            disabled={api && !!homeOff}
             onCheckedChange={(v) => set("home", v)}
           />
         </Widget>
@@ -424,6 +427,7 @@ export function ClinicSettingsPage() {
       walk_ins: form.walkIns,
       eyes_tool: form.eyes,
       dental_tool: form.dental,
+      ...(c.live && !c.live.homeOff ? { offers_home_visits: form.home } : {}),
     })
     setSaving(false)
     if (res.ok) {
@@ -516,16 +520,22 @@ export function ClinicSettingsPage() {
         </Widget>
       </div>
     ) : undefined
+  const dialogs = (
+    <>
+      {dialog === "pause" && (live ? <LivePauseDialog clinic={c} moves={holds.moves} onOpenChange={(o) => !o && setDialog(null)} onDone={onPaused} /> : <PauseDialog clinic={c} onOpenChange={(o) => !o && setDialog(null)} />)}
+      {dialog === "archive" && (live ? <LiveArchiveDialog clinic={c} moves={holds.moves} onOpenChange={(o) => !o && setDialog(null)} onDone={onArchived} /> : <ArchiveDialog clinic={c} onOpenChange={(o) => !o && setDialog(null)} />)}
+      {outcome.node}
+    </>
+  )
   // v13.2: Home care's settings are the branch's Home visits settings (area, fee bands, buffer, staff and services).
   if (c.kind === "homecare")
     return (
       <ClinicPage>
         <div className="flex flex-col gap-6">
-          <HomeVisitsCard />
+          <HomeVisitsCard branches={(lists?.branches ?? []).filter((x) => x.value === ownBranch).map((x) => ({ id: Number(x.value), name: x.label }))} loading={lists?.status === "loading"} />
           {danger}
         </div>
-        {dialog === "pause" && <PauseDialog clinic={c} onOpenChange={(o) => !o && setDialog(null)} />}
-        {dialog === "archive" && <ArchiveDialog clinic={c} onOpenChange={(o) => !o && setDialog(null)} />}
+        {dialogs}
       </ClinicPage>
     )
   return (
@@ -551,12 +561,11 @@ export function ClinicSettingsPage() {
         lists={live ? lists : undefined}
         failure={failure}
         lockBranch={live}
+        homeOff={c.live?.homeOff ?? null}
         danger={danger}
       />
       <MobileActionBar>{actions}</MobileActionBar>
-      {dialog === "pause" && (live ? <LivePauseDialog clinic={c} moves={holds.moves} onOpenChange={(o) => !o && setDialog(null)} onDone={onPaused} /> : <PauseDialog clinic={c} onOpenChange={(o) => !o && setDialog(null)} />)}
-      {dialog === "archive" && (live ? <LiveArchiveDialog clinic={c} moves={holds.moves} onOpenChange={(o) => !o && setDialog(null)} onDone={onArchived} /> : <ArchiveDialog clinic={c} onOpenChange={(o) => !o && setDialog(null)} />)}
-      {outcome.node}
+      {dialogs}
     </ClinicPage>
   )
 }

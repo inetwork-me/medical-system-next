@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { ApiError, createClinic, getClinicFormLists, onSessionEnded, saveClinicSettings, type ApiClinicFormLists, type ApiClinicPage, type NewClinicInput } from "@/lib/api"
+import { ApiError, createClinic, getClinicFormLists, onSessionEnded, saveClinicSettings, type ApiClinicFormLists, type ApiClinicPage, type ClinicSettingsInput } from "@/lib/api"
 import { useAuthMode } from "@/components/shell/session"
 import { nabdiFromApi, type NabdiSpecialty } from "@/lib/data/nabdi-specialties"
 import type { Bi } from "@/lib/mock/bi"
@@ -157,7 +157,7 @@ export async function saveClinic(body: Parameters<typeof createClinic>[0]): Prom
 }
 
 /** Save the settings of a clinic (CLN-04). Same answers as a new clinic, and the clinic as the API has it now. */
-export async function saveSettings(id: string, body: NewClinicInput): Promise<{ ok: true; clinic: ApiClinicPage } | Exclude<SaveResult, { ok: true }>> {
+export async function saveSettings(id: string, body: ClinicSettingsInput): Promise<{ ok: true; clinic: ApiClinicPage } | Exclude<SaveResult, { ok: true }>> {
   try {
     return { ok: true, clinic: (await saveClinicSettings(id, body)).data }
   } catch (e) {

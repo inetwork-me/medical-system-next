@@ -1214,7 +1214,11 @@
     "save": "Save home visits",
     "saved": "Home visits saved",
     "savedOn": "{branch} · up to {km} km · {n, plural, one {# fee band} other {# fee bands}}",
-    "savedOff": "{branch} · off. Visit type shows In person · Telehealth there."
+    "savedOff": "{branch} · off. Visit type shows In person · Telehealth there.",
+    "pickedByHand": "The distance isn't measured yet. The fee band is picked by hand when the visit is booked.",
+    "bookingsFirst": "Move or cancel {n, plural, one {# home visit} other {# home visits}} first",
+    "loadError": "We couldn't load the home visit settings",
+    "errSave": "We couldn't save. Try again."
   },
   "flows": {
     "invite": {

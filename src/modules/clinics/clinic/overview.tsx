@@ -36,8 +36,7 @@ export function ClinicOverview() {
   // On the real session the cards read one overview answer; in the sample build they draw from the sample clinic.
   const ov = useClinicOverview(c.key, !!c.live)
   const live = !!c.live
-  // A Home care clinic on the real session: its Nabdi specialty is Home healthcare.
-  const liveHome = live && c.specialtyCode === "HHC"
+  const liveHome = live && c.kind === "homecare"
   return (
     <ClinicPage actions={<OverviewActions />}>
       {isSettingUp(c) && <Checklist done={checklistOf(c)} clinicKey={c.key} unavailable={live} />}
@@ -63,7 +62,7 @@ export function ClinicOverview() {
               <OnDuty clinic={c} className="order-2 @xl/ov:order-3 @xl/ov:self-start @5xl/ov:self-stretch" />
             )}
             {liveHome ? (
-              <LiveHomeVisits className="order-1 @xl/ov:order-4 @xl/ov:self-start @5xl/ov:self-stretch" />
+              <LiveHomeVisits clinic={c} className="order-1 @xl/ov:order-4 @xl/ov:self-start @5xl/ov:self-stretch" />
             ) : live ? (
               <LiveQueue ov={ov} className="order-1 @xl/ov:order-4 @xl/ov:self-start @5xl/ov:self-stretch" />
             ) : c.kind === "homecare" ? (
@@ -72,7 +71,7 @@ export function ClinicOverview() {
             ) : (
               <Queue clinic={c} className="order-1 @xl/ov:order-4 @xl/ov:self-start @5xl/ov:self-stretch" />
             )}
-            {live ? <LiveRooms ov={ov} className="order-5 @xl/ov:col-span-2" /> : c.hasRooms && <RoomsNow clinic={c} className="order-5 @xl/ov:col-span-2" />}
+            {c.hasRooms && (live ? <LiveRooms ov={ov} className="order-5 @xl/ov:col-span-2" /> : <RoomsNow clinic={c} className="order-5 @xl/ov:col-span-2" />)}
           </div>
         </div>
       </div>
@@ -88,7 +87,7 @@ export function ClinicHeader({ clinic: c }: { clinic: Clinic }) {
   const facts = [
     c.kind === "homecare" ? t("staff", { n: doctorCount }) : t("doctors", { n: doctorCount }),
     // Rooms is not on the API yet: the chip says so instead of a made-up number (D49).
-    c.live ? t("roomsNa") : c.hasRooms ? t("rooms", { n: c.rooms.length }) : null,
+    !c.hasRooms ? null : c.live ? t("roomsNa") : t("rooms", { n: c.rooms.length }),
     !c.ages ? t("allAges") : c.ages[1] >= 120 ? t("agesFrom", { from: c.ages[0] }) : t("ages", { from: c.ages[0], to: c.ages[1] }),
     c.rules.online ? t("online") : t("onlineOff"),
     // v13.6: "Nabdi on" after the online chip; nothing when it's off (or when the branch isn't linked to Nabdi).

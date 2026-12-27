@@ -284,5 +284,19 @@ export { exportPharmacyBatches, listExpiredPharmacyBatches, listPharmacyBatches,
 export type { ApiPharmacyBatchesClosed, ApiPharmacyBatchesInput, ApiPharmacyBatchFilters, ApiPharmacyBatchList, ApiPharmacyBatchRow, ApiPharmacyBatchShort, ApiPharmacyBatchSummary, ApiPharmacyBatchView } from "./pharmacy-batches.ts"
 export { getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"
 export type { ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExamRow, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide, ApiEyeSummary } from "./patient-eyes.ts"
-export { getHelpArticle, getHelpTopic, listHelpTopics, readHelpArticle, saveHelpAnswer } from "./help.ts"
-export type { ApiHelpAnswer, ApiHelpArticle, ApiHelpArticleRow, ApiHelpReason, ApiHelpTopic, ApiHelpTopicRow } from "./help.ts"
+export { answerHelpGuideRequest, getHelpArticle, getHelpTopic, listHelpGuideRequests, listHelpGuides, listHelpTopics, readHelpArticle, restoreHelpGuide, saveHelpAnswer } from "./help.ts"
+export type {
+  ApiHelpAnswer,
+  ApiHelpArticle,
+  ApiHelpArticleRow,
+  ApiHelpGuideFilter,
+  ApiHelpGuideList,
+  ApiHelpGuideRequest,
+  ApiHelpGuideRow,
+  ApiHelpGuideStatus,
+  ApiHelpNamed,
+  ApiHelpPerson,
+  ApiHelpReason,
+  ApiHelpTopic,
+  ApiHelpTopicRow,
+} from "./help.ts"

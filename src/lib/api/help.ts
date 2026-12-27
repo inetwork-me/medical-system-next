@@ -46,3 +46,43 @@ const article = (slug: string) => `/api/help/articles/${encodeURIComponent(slug)
 export const getHelpArticle = (slug: string, signal?: AbortSignal) => api.get<{ data: ApiHelpArticle }>(article(slug), { signal })
 export const readHelpArticle = (slug: string) => api.post<void>(`${article(slug)}/read`)
 export const saveHelpAnswer = (slug: string, answer: { helpful: true } | { helpful: false; reason: ApiHelpReason; comment: string | null }) => api.put<{ data: ApiHelpAnswer }>(`${article(slug)}/feedback`, answer)
+
+/** The clinic's own guides (HLP-05): shapes and calls of /api/help/guides (docs/api/help-guides.md). A guide has one text, in one language. */
+export type ApiHelpGuideFilter = "all" | "published" | "draft" | "review_due" | "archived"
+export type ApiHelpGuideStatus = Exclude<ApiHelpGuideFilter, "all">
+export type ApiHelpNamed = { id: number; name_en: string; name_ar: string | null }
+export type ApiHelpPerson = { id: number; name: string; name_ar: string | null }
+
+export type ApiHelpGuideRow = {
+  id: number
+  title: string
+  language: "en" | "ar"
+  /** Always "published" for a reader. */
+  status: ApiHelpGuideStatus
+  owner: ApiHelpPerson | null
+  /** Empty = every branch. */
+  branches: ApiHelpNamed[]
+  roles: ApiHelpNamed[]
+  updated_on: string
+  /** This month. */
+  reads: number
+}
+
+export type ApiHelpGuideList = {
+  data: ApiHelpGuideRow[]
+  /** The counts a reader may not know are null. They do not follow the search. */
+  meta: {
+    total: number
+    shown: number
+    requests: number | null
+    counts: { all: number; published: number; draft: number | null; review_due: number | null; archived: number | null; reads: number }
+  }
+}
+
+export type ApiHelpGuideRequest = { id: number; topic: string; reason: string | null; asked_by: { name: string; name_ar: string | null } | null; asked_at: string }
+
+export const listHelpGuides = (params: { filter: ApiHelpGuideFilter; q: string; offset: number }, signal?: AbortSignal) =>
+  api.get<ApiHelpGuideList>(`/api/help/guides?${new URLSearchParams({ filter: params.filter, offset: String(params.offset), ...(params.q ? { q: params.q } : {}) })}`, { signal })
+export const restoreHelpGuide = (id: number) => api.post<void>(`/api/help/guides/${id}/restore`)
+export const listHelpGuideRequests = (offset: number, signal?: AbortSignal) => api.get<{ data: ApiHelpGuideRequest[]; meta: { total: number } }>(`/api/help/guide-requests?offset=${offset}`, { signal })
+export const answerHelpGuideRequest = (id: number, state: "written" | "not_needed") => api.patch<void>(`/api/help/guide-requests/${id}`, { state })

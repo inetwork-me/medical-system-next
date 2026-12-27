@@ -55,7 +55,8 @@ export type ApiPhysioCheckIn = { data: ApiPhysioSession; check: ApiPhysioApprova
 export type ApiPhysioApprovalInput = { number: string; sessions: number; valid_until: string } | { end_id: number; reason: string }
 
 export type ApiPhysioFreeDay = { date: string; times: string[] }
-export type ApiPhysioFreeTimes = { therapist: (ApiPhysioName & { id: number }) | null; days: ApiPhysioFreeDay[] }
+/** `paused`: the plan is paused, so no session is booked and there are no days. */
+export type ApiPhysioFreeTimes = { paused: boolean; therapist: (ApiPhysioName & { id: number }) | null; days: ApiPhysioFreeDay[] }
 export type ApiPhysioMissedInput = { reason: ApiPhysioMissReason; tell_doctor: boolean; slot?: { date: string; start: string }; agreed?: true }
 
 export type ApiPhysioStartExercise = ApiPhysioName & { id: number; code: string; sets: number | null; reps: number | null }

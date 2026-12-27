@@ -4,6 +4,7 @@ import * as React from "react"
 import dynamic from "next/dynamic"
 import { useLocale, useTranslations } from "next-intl"
 
+import { Link } from "@/i18n/navigation"
 import { cn } from "@/lib/utils"
 import { getStockLookups, listStockProducts, type ApiStockBranch, type ApiStockProduct, type ApiStockProductFilter } from "@/lib/api"
 import { Unavailable } from "@/components/auth/parts"
@@ -15,7 +16,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatMoney } from "@/modules/billing/money"
-import { StockFrame, stockCan } from "./frame"
+import { StockFrame, productHref, stockCan } from "./frame"
 import { Card, Latin, MobileList, MobileRow, Table, TD, num } from "./parts"
 import { usePaged } from "./use-paged"
 
@@ -104,7 +105,6 @@ function ProductsListLive({ added, version }: { added: ApiStockProduct[]; versio
   const tl = useTranslations("stock.products.live")
   const tc = useTranslations("stock.category")
   const ta = useTranslations("stock.actions")
-  const tv = useTranslations("common.availability")
   const locale = useLocale()
   const [query, setQuery] = React.useState("")
   const [filter, setFilter] = React.useState<ApiStockProductFilter>("all")
@@ -233,13 +233,12 @@ function ProductsListLive({ added, version }: { added: ApiStockProduct[]; versio
                 <td className={TD}>
                   <StatusLive p={p} branches={branches} />
                 </td>
-                {/* The product page is not on the API yet. */}
                 <td className={cn(TD, "text-end")}>
-                  <Unavailable reason="notAvailable">
-                    <Button variant="outline" size="sm" disabled aria-label={t("open", { name: side(p) })}>
+                  <Button variant="outline" size="sm" asChild>
+                    <Link href={productHref(String(p.id))} aria-label={t("open", { name: side(p) })}>
                       {ta("open")}
-                    </Button>
-                  </Unavailable>
+                    </Link>
+                  </Button>
                 </td>
               </tr>
             ))}
@@ -255,17 +254,9 @@ function ProductsListLive({ added, version }: { added: ApiStockProduct[]; versio
                     {formatMoney(p.price, locale)} · <bdi dir="ltr">{stockText(p)}</bdi>
                   </>
                 }
-                badge={
-                  <>
-                    <StatusLive p={p} branches={branches} />
-                    <span className="text-xs text-muted-foreground">{tv("notAvailable")}</span>
-                  </>
-                }
-                end={
-                  <Button variant="ghost" size="icon-sm" disabled aria-label={t("open", { name: side(p) })}>
-                    <Icon name="arrow-right-1" size={24} />
-                  </Button>
-                }
+                badge={<StatusLive p={p} branches={branches} />}
+                href={productHref(String(p.id))}
+                label={t("open", { name: side(p) })}
               />
             ))}
           </MobileList>

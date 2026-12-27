@@ -1,0 +1,27 @@
+"use client"
+
+import * as React from "react"
+import { useSelectedLayoutSegment } from "next/navigation"
+
+import { useAuthMode } from "@/components/shell/session"
+import { SampleOnly } from "../sample-only"
+import { ExamFrame } from "./frame"
+import { ExamWrite } from "./write"
+import { ExamWriteLive } from "./write-live"
+
+/** Imaging · Exam page: only Write report is on the API; the other pages tell a real session so. The sample build keeps the design's frame. */
+export function ExamShell({ children }: { children: React.ReactNode }) {
+  const live = useAuthMode() === "api"
+  const segment = useSelectedLayoutSegment()
+  if (live && segment === "write") return children
+  return (
+    <SampleOnly>
+      <ExamFrame>{children}</ExamFrame>
+    </SampleOnly>
+  )
+}
+
+/** Imaging · Exam page · Write report: on the API for a real sign-in, on the sample day in the sample build. */
+export function ExamWriteRoute() {
+  return useAuthMode() === "api" ? <ExamWriteLive /> : <ExamWrite />
+}

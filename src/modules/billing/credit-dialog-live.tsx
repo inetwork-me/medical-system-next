@@ -37,6 +37,7 @@ export function CreditNoteDialogLive({ inv, onOpenChange, onStale }: { inv: ApiI
   const tm = useTranslations("billing")
   const tc = useTranslations("common.availability")
   const th = useTranslations("billing.creditNote.history.how")
+  const ts = useTranslations("treasury.pay")
   const locale = useLocale()
   const money = useMoney()
   const router = useRouter()
@@ -72,8 +73,9 @@ export function CreditNoteDialogLive({ inv, onOpenChange, onStale }: { inv: ApiI
   const sex = inv.patient.gender === "female" ? "f" : "m"
   const patientName = named(inv.patient, locale)
   const brand = cardBrandOf(inv)
-  const lastPay = inv.payments[inv.payments.length - 1]
-  const paidByCard = inv.payments.length > 0 && inv.payments.every((p) => p.method !== "cash" && p.method !== "transfer")
+  const taken = inv.payments.filter((p) => !p.cancelled)
+  const lastPay = taken[taken.length - 1]
+  const paidByCard = taken.length > 0 && taken.every((p) => p.method !== "cash" && p.method !== "transfer")
   const own = limit?.limit ?? null
   const limitText = own !== null ? formatMoney(own, locale, { whole: true }) : ""
   const approvers = limit?.approvers ?? []
@@ -119,9 +121,19 @@ export function CreditNoteDialogLive({ inv, onOpenChange, onStale }: { inv: ApiI
           onStale()
           return
         }
+        if (e instanceof ApiError && e.code === "nothing_to_credit") {
+          toast.warning(tl("nothingToCredit"))
+          setStep(1)
+          return
+        }
         if (e instanceof ApiError && e.code === "card_not_paid") {
           toast.warning(tl("cardNotPaid"))
           setStep(2)
+          return
+        }
+        // Treasury is on at the branch: cash goes back from the person's open shift, and only what it holds.
+        if (e instanceof ApiError && (e.code === "no_open_shift" || e.code === "shift_cash_short")) {
+          toast.warning(ts(e.code === "no_open_shift" ? "refundNoShift" : "refundShort"))
           return
         }
         toast.error(tl("issueErrorTitle"), { description: tl("issueErrorText"), retry: issue })

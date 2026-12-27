@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { RequestsTab } from "@/modules/treasury/requests"
+import { RequestsRoute } from "@/modules/treasury/requests-route"
 import { TabGuard, treasuryTitle } from "../tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -15,7 +15,7 @@ export default async function TreasuryRequestsTabRoute({ params }: { params: Pro
   return (
     <TabGuard tab="requests">
       <Suspense>
-        <RequestsTab />
+        <RequestsRoute />
       </Suspense>
     </TabGuard>
   )

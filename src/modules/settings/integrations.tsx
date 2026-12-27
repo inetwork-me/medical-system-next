@@ -108,13 +108,12 @@ function ServiceCard({ id, badge, detail, warn, children }: { id: IntegrationId;
 /**
  * The page on the real session: one GET for the nine cards. Nothing connects a service (D223), so every card reads "Third-party
  * service, not connected yet", Test and Test all are switched off, and a detail shows only what the centre really stores. Manage
- * waits for the ZATCA page (SET-13).
+ * opens the ZATCA page.
  */
 function LiveIntegrations() {
   const { t, l } = useUserText()
   const tc = useTranslations("common")
   const third = tc("availability.thirdParty")
-  const soon = tc("availability.notAvailable")
   const allowed = canOpenSection("integrations")
   const [page, setPage] = React.useState<ApiIntegrationsPage["data"] | null>(null)
   const [failed, setFailed] = React.useState(false)
@@ -191,12 +190,9 @@ function LiveIntegrations() {
               return (
                 <ServiceCard key={id} id={id} badge={<StatusBadge tone="neutral">{t("integrations.notConnected")}</StatusBadge>} detail={[factText(id), third].filter(Boolean).join(" · ")}>
                   {action === "manage" ? (
-                    <div className="flex flex-col gap-1">
-                      <Button size="sm" variant="outline" className="w-full" data-flow="se-zatca-manage" disabled title={soon}>
-                        {t("integrations.manage")}
-                      </Button>
-                      <span className="text-center text-xs text-muted-foreground">{soon}</span>
-                    </div>
+                    <Button size="sm" variant="outline" className="w-full" data-flow="se-zatca-manage" asChild>
+                      <Link href="/settings/integrations/zatca">{t("integrations.manage")}</Link>
+                    </Button>
                   ) : action === "test" ? (
                     <Button size="sm" variant="outline" className="w-full" disabled title={third}>
                       {t("integrations.test")}

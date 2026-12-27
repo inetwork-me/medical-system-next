@@ -43,7 +43,7 @@ export function SignFoodLive({
   const [wrong, setWrong] = React.useState(false)
   const hits = text.hits(food)
   const only = text.dietitianOnly(data.file)
-  const mustOpen = only !== null && !food.written
+  const mustOpen = only !== null && !food.written && food.meals.length > 0
   const ok = (hits.length === 0 || confirmed) && (!mustOpen || food.meals.every((m) => opened.includes(m.slot)))
 
   const sign = async () => {

@@ -229,7 +229,7 @@ export function PlanFoodLive() {
   }
   const askSign = () => {
     if (!data?.draft) return
-    const ask = data.pin_required || data.draft.allergy_hits.length > 0 || (!data.draft.written && data.file.dietitian_only.length > 0)
+    const ask = data.pin_required || data.draft.allergy_hits.length > 0 || (!data.draft.written && data.draft.meals.length > 0 && data.file.dietitian_only.length > 0)
     if (ask) setSigning(true)
     else void sign(false, [], null)
   }
@@ -296,7 +296,7 @@ export function PlanFoodLive() {
         )
       ) : (
         <>
-          {(editing || !food) && data.can.start && <TemplatePicker current={food?.template ?? null} busy={busy} blocked={draft?.touched ?? false} onUse={start} />}
+          {(editing || !food) && data.can.start && <TemplatePicker current={food?.template ?? null} busy={busy} onUse={start} />}
           {food ? (
             <>
               {data.draft && data.signed && !editing && (
@@ -331,8 +331,8 @@ export function PlanFoodLive() {
   )
 }
 
-/** "Start from a template": the active templates that match. What is typed has to be saved first, so that a template never takes it away. */
-function TemplatePicker({ current, busy, blocked, onUse }: { current: { code: string; name_en: string; name_ar: string } | null; busy: boolean; blocked: boolean; onUse: (code: string, label: string) => Promise<void> }) {
+/** "Start from a template": the active templates that match. */
+function TemplatePicker({ current, busy, onUse }: { current: { code: string; name_en: string; name_ar: string } | null; busy: boolean; onUse: (code: string, label: string) => Promise<void> }) {
   const t = useTranslations("physiotherapy.food")
   const tn = useTranslations("physiotherapy.newPlan")
   const { plan: p } = usePlanLive()
@@ -361,11 +361,9 @@ function TemplatePicker({ current, busy, blocked, onUse }: { current: { code: st
           emptyText={found.state === "loading" ? tn("loading") : found.state === "error" ? tn("loadFailed") : t("live.noTemplates")}
         />
       </Field>
-      <OffWhy why={blocked ? t("live.saveFirst") : null}>
-        <Button onClick={() => chosen && void onUse(chosen.value, chosen.label)} disabled={!chosen || busy || blocked}>
-          {t("apply")}
-        </Button>
-      </OffWhy>
+      <Button onClick={() => chosen && void onUse(chosen.value, chosen.label)} disabled={!chosen || busy}>
+        {t("apply")}
+      </Button>
     </section>
   )
 }
@@ -415,12 +413,10 @@ function MealsCard({
         !draft && (
           <div className="flex flex-wrap justify-end gap-2">
             {data.can.sign && food.status === "draft" && (
-              <OffWhy why={food.meals.length === 0 ? t("live.noMeals") : null}>
-                <Button variant="outline" size="sm" onClick={onSign} disabled={busy || food.meals.length === 0}>
-                  <Icon name="tick-circle" size={20} />
-                  {t("sign")}
-                </Button>
-              </OffWhy>
+              <Button variant="outline" size="sm" onClick={onSign} disabled={busy}>
+                <Icon name="tick-circle" size={20} />
+                {t("sign")}
+              </Button>
             )}
             <OffWhy why={why}>
               <Button variant="outline" size="sm" onClick={onSend} disabled={why !== null}>

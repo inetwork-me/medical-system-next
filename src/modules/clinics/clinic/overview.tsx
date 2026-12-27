@@ -21,7 +21,7 @@ import { ClinicTile } from "../parts"
 import { statusTone, useClinicText } from "../text"
 import { ClinicPage, OverviewActions, useCurrentClinic } from "./frame"
 import { useDoctorCount } from "./doctors-source"
-import { LiveFlow, LiveMonth, LiveOnDuty, LiveQueue, LiveRooms, doctorCountOf } from "./overview-live"
+import { LiveFlow, LiveHomeVisits, LiveMonth, LiveOnDuty, LiveQueue, LiveRooms, doctorCountOf } from "./overview-live"
 import { useClinicOverview } from "./source"
 import { HomeVisitsToday } from "./home-visits-today"
 
@@ -36,6 +36,8 @@ export function ClinicOverview() {
   // On the real session the cards read one overview answer; in the sample build they draw from the sample clinic.
   const ov = useClinicOverview(c.key, !!c.live)
   const live = !!c.live
+  // A Home care clinic on the real session: its Nabdi specialty is Home healthcare.
+  const liveHome = live && c.specialtyCode === "HHC"
   return (
     <ClinicPage actions={<OverviewActions />}>
       {isSettingUp(c) && <Checklist done={checklistOf(c)} clinicKey={c.key} unavailable={live} />}
@@ -56,11 +58,13 @@ export function ClinicOverview() {
           </div>
           <div className="contents @5xl/ov:flex @5xl/ov:flex-col @5xl/ov:gap-6">
             {live ? (
-              <LiveOnDuty ov={ov} className="order-2 @xl/ov:order-3 @xl/ov:self-start @5xl/ov:self-stretch" />
+              <LiveOnDuty ov={ov} staff={liveHome} className="order-2 @xl/ov:order-3 @xl/ov:self-start @5xl/ov:self-stretch" />
             ) : (
               <OnDuty clinic={c} className="order-2 @xl/ov:order-3 @xl/ov:self-start @5xl/ov:self-stretch" />
             )}
-            {live ? (
+            {liveHome ? (
+              <LiveHomeVisits className="order-1 @xl/ov:order-4 @xl/ov:self-start @5xl/ov:self-stretch" />
+            ) : live ? (
               <LiveQueue ov={ov} className="order-1 @xl/ov:order-4 @xl/ov:self-start @5xl/ov:self-stretch" />
             ) : c.kind === "homecare" ? (
               // v13.2: Home care lists today's visits (district + status) instead of the waiting queue, and has no rooms.

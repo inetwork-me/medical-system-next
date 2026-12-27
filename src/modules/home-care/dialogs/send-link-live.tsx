@@ -61,10 +61,7 @@ export function SendLinkLive({ visit: v, unit, onOpenChange }: { visit: ApiHomec
     }
   }
 
-  const facts = link && [
-    link.made_at && t("send.made", { time: when(link.made_at), name: name({ name_en: link.made_by_en, name_ar: link.made_by_ar }) }),
-    link.made_at && (link.opened_at ? t("send.opened", { time: when(link.opened_at) }) : t("send.notOpened")),
-  ]
+  const seen = link && link.state !== "none" && (link.opened_at ? t("send.opened", { time: when(link.opened_at) }) : t("send.notOpened"))
   return (
     <ResponsiveDialog
       open
@@ -102,7 +99,7 @@ export function SendLinkLive({ visit: v, unit, onOpenChange }: { visit: ApiHomec
           </h3>
           <p className="text-xs text-muted-foreground" role="status">
             {link ? (
-              <bdi>{[t(`send.state.${link.state}`), ...(facts ?? [])].filter(Boolean).join(" · ")}</bdi>
+              <bdi>{[t(`send.state.${link.state}`), seen].filter(Boolean).join(" · ")}</bdi>
             ) : failed ? (
               t("send.linkFailed")
             ) : (

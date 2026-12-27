@@ -5,9 +5,6 @@ import type { ApiHomecareCrewRole } from "./homecare-units.ts"
 export type ApiHomecareLink = {
   /** `over`: not home, moved to another day, or the day is over. `stopped`: by staff. */
   state: "none" | "active" | "locked" | "ended" | "cancelled" | "over" | "stopped"
-  made_at: string | null
-  made_by_en: string | null
-  made_by_ar: string | null
   opened_at: string | null
   tries_left: number | null
 }

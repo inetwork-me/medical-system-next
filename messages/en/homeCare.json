@@ -266,7 +266,6 @@
     "newLinkText": "The old link stops for good.",
     "stopLink": "Stop the link",
     "linkTitle": "Tracking link",
-    "made": "Made {time} by {name}",
     "opened": "First opened {time}",
     "notOpened": "Not opened yet",
     "newDone": "New link made",

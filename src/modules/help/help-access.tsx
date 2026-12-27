@@ -9,7 +9,7 @@ import { useSampleData } from "@/components/shell/session"
 import { Button } from "@/components/ui/button"
 
 /** The pages that run on the API. Each story adds its own. */
-const LIVE = ["/help/topics", "/help/whats-new"]
+const LIVE = ["/help/topics", "/help/whats-new", "/help/articles"]
 
 /**
  * Help opens as a whole (HLP-12). Until then a real session says "not available yet" instead of showing sample content as if it were real

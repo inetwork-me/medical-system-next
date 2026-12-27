@@ -1,6 +1,6 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { GuidesTab } from "@/modules/help/guides"
+import { GuidesRoute } from "@/modules/help/guides-live"
 import { helpTitle } from "../title"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -8,10 +8,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: await helpTitle("guides") }
 }
 
-/** Help · Al Noor guides. */
+/** Help · the clinic's own guides (HLP-05). */
 export default async function HelpGuidesTabRoute({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
   return (
-    <GuidesTab />
+    <GuidesRoute />
   )
 }

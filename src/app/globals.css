@@ -389,3 +389,10 @@ html[lang="ar"] {
     box-shadow: none !important;
   }
 }
+
+/* Physiotherapy today › Print list: only the list prints, over as many pages as it needs. */
+@media print {
+  html:has([data-physio-list]) body > *:not([data-physio-list]) {
+    display: none !important;
+  }
+}

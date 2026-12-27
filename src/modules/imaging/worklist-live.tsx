@@ -112,7 +112,7 @@ export function WorklistLive() {
 
   return (
     <ImagingFrame
-      counts={s ? { worklist: s.counts.all, scanners: s.counts.to_scan, reading: s.counts.to_sign } : undefined}
+      counts={s ? { worklist: s.counts.all, scanners: s.counts.to_scan, reading: s.counts.reading } : undefined}
       actions={
         <>
           {(exportAll || exportOwn) && (

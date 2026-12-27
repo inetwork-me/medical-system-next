@@ -149,7 +149,7 @@ function Paper({ inv }: { inv: ApiInvoice }) {
         <div className="grid grid-cols-2 gap-x-4 gap-y-5 @xl/paper:grid-cols-3">
           <Info label={t("field.patient")}>{named(inv.patient, locale)}</Info>
           <Info label={t("field.mrn")}>
-            <Latin>{inv.patient.mrn}</Latin>
+            <Latin>{inv.patient.mrn ?? "—"}</Latin>
           </Info>
           <Info label={t("field.insurer")}>{insured && !inv.payer.company ? t("insurerClass", { name: insurer, cls: ltrRun(inv.class ?? "—") }) : insurer}</Info>
           <Info label={t("field.visit")}>
@@ -378,7 +378,7 @@ function Side({ inv, onRecord, onAsk }: { inv: ApiInvoice; onRecord: () => void;
               </Unavailable>
             )
           })}
-          {readsInvoices() && (
+          {readsInvoices() && inv.patient.id !== null && (
             <Button variant="outline" className="w-full" asChild>
               <Link href={`/billing/invoices/statement?${new URLSearchParams({ id: String(inv.patient.id) })}`}>
                 <Icon name="receipt-text" size={18} />

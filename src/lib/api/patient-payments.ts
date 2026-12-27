@@ -16,7 +16,8 @@ export type ApiPaymentRow = {
   /** The receipt number: the invoice's number until receipts have their own series (D167). */
   no: string
   issued_at: string
-  patient: { id: number; mrn: string; name_en: string; name_ar: string }
+  /** `id` and `mrn` are null for a walk-in customer of the pharmacy (PHA-04). */
+  patient: { id: number | null; mrn: string | null; name_en: string; name_ar: string }
   service_en: string | null
   service_ar: string | null
   /** The method of the last payment, or null when nothing was paid. */

@@ -24,7 +24,8 @@ export function visibleModules(): ModuleDef[] {
 
 /** Enabled tabs of a module ("patients.payments" can be hidden per branch). */
 export function moduleTabs(m: ModuleDef): ModuleTab[] {
-  const hidden = branchConfig().hiddenTabs
+  const { hiddenTabs, closedTabs = [] } = branchConfig()
+  const hidden = [...hiddenTabs, ...closedTabs]
   return (m.tabs ?? []).filter((t) => !hidden.includes(`${m.id}.${t.key}`) && (!t.needs || isModuleEnabled(t.needs)))
 }
 

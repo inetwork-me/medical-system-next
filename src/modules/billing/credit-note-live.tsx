@@ -126,7 +126,7 @@ function Paper({ cn }: { cn: ApiCreditNote }) {
         <div className="grid grid-cols-2 gap-x-4 gap-y-5 @xl/paper:grid-cols-3">
           <Info label={t("field.patient")}>{named(cn.patient, locale)}</Info>
           <Info label={t("field.mrn")}>
-            <Latin>{cn.patient.mrn}</Latin>
+            <Latin>{cn.patient.mrn ?? "—"}</Latin>
           </Info>
           <Info label={t("field.against")}>
             <bdi>{t("against", { no: ltrRun(inv.no), date: dates.dayMonth(inv.issued_at) })}</bdi>

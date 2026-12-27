@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLive } from "./chat-live"
-import { composeHref } from "./href"
+import { composeHref, threadHref } from "./href"
 import { BoxChip, LoadFailed, Off, SenderMark, useLinkChip } from "./inbox-live-parts"
 import { Reading, ReadingSkeleton, PickOne } from "./inbox-live-reading"
 import { countOneRead, reloadInboxCounts, useInboxCounts } from "./inbox-live-store"
@@ -287,7 +287,7 @@ function SearchBox({ s, short }: { s: S; short?: boolean }) {
 
 /**
  * Inbox row: sender mark, sender and time (blue with a dot when unread), subject, snippet, chips. A draft opens New message. Without
- * `onSelect` nothing else opens: every other row on a small screen (the Message page).
+ * `onSelect` (a small screen) a row opens the Message page.
  */
 function Row({ s, r, selected, onSelect, flush }: { s: S; r: ApiMailRow; selected?: boolean; onSelect?: () => void; flush?: boolean }) {
   const { t, pick, when } = useLive()
@@ -317,7 +317,7 @@ function Row({ s, r, selected, onSelect, flush }: { s: S; r: ApiMailRow; selecte
       </span>
     </>
   )
-  const cls = cn("flex w-full items-start gap-2.5 border-b py-3 text-start outline-none last:border-b-0", flush ? "px-0" : "px-4", selected ? "bg-accent" : (onSelect || draft) && "hover:bg-muted/50")
+  const cls = cn("flex w-full items-start gap-2.5 border-b py-3 text-start outline-none last:border-b-0", flush ? "px-0" : "px-4", selected ? "bg-accent" : "hover:bg-muted/50")
   const focus = "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
   if (draft && canSend())
     return (
@@ -325,7 +325,13 @@ function Row({ s, r, selected, onSelect, flush }: { s: S; r: ApiMailRow; selecte
         {body}
       </Link>
     )
-  if (!onSelect) return <div className={cls}>{body}</div>
+  if (draft) return <div className={cls}>{body}</div>
+  if (!onSelect)
+    return (
+      <Link href={threadHref(String(r.id))} className={cn(cls, focus)}>
+        {body}
+      </Link>
+    )
   return (
     <button type="button" onClick={onSelect} className={cn(cls, focus)} aria-current={selected || undefined}>
       {body}
@@ -504,7 +510,6 @@ function ListHead({ s }: { s: S }) {
 /** One card: the mailbox switcher, search, filter and the list, 6 rows and then up to 20 more at a press. */
 function Compact({ s }: { s: S }) {
   const { t } = useLive()
-  const tc = useTranslations("common")
   const boxName = useBoxName()
   const h = useViewTitle(s)
   const { mine, shared, linked } = groupsOf(s.counts)
@@ -562,7 +567,6 @@ function Compact({ s }: { s: S }) {
       <SearchBox s={s} short />
       <Filters s={s} />
       {s.countsFailed && !s.counts && <LoadFailed title={t("inboxLive.countsFailed")} onRetry={() => void reloadInboxCounts()} />}
-      <p className="text-xs text-muted-foreground">{t("inboxLive.openLater", { label: tc("availability.notAvailable") })}</p>
       <div className={cn("flex flex-col", s.loading && !s.skeleton && "opacity-60")} aria-busy={s.loading || undefined}>
         {s.skeleton ? (
           <RowsSkeleton n={SMALL_PAGE} />

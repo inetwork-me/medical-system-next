@@ -11,6 +11,7 @@ import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
 import { usePageTitle } from "@/components/shell/page-title"
+import { useAuthMode } from "@/components/shell/session"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { INSURERS } from "@/modules/billing/data"
@@ -19,6 +20,7 @@ import { MessagesInner } from "./frame"
 import { mailboxHref, partnerHref } from "./href"
 import { AssignDialog, LinkDialog } from "./mail-dialogs"
 import { FileRow, FromLine, LINK_ICON, ThreadChips, boxLabel, linkHref, patientLinkOf, useMailText } from "./mail-parts"
+import { LiveMessagePage } from "./message-live"
 import { IconTile, KvRows, LogoTile, MsgCard, Note } from "./parts"
 import { msgCan } from "./roles"
 import { canOpenThread, canReply, levelIn, peopleIn } from "./rules"
@@ -32,6 +34,10 @@ import type { Attachment, MailMessage, Party, Thread } from "./types"
  * "Message" · ⋯ (assign, link, archive, open partner); actions under the bar; the side cards after the reply.
  */
 export function MessagePage() {
+  return useAuthMode() === "api" ? <LiveMessagePage /> : <MockMessagePage />
+}
+
+function MockMessagePage() {
   const { t, b } = useMailText()
   const id = useSearchParams().get("id") ?? ""
   const th = useThread(id)

@@ -665,7 +665,34 @@
     "aidsText": "Given with the plan",
     "noAids": "No aids or advice yet.",
     "readOnly": "Read only",
-    "medNote": "Medicines come from {doctor}'s prescription · a physiotherapist can't change them · {no}"
+    "medNote": "Medicines come from {doctor}'s prescription · a physiotherapist can't change them · {no}",
+    "weightKg": "Weight (kg)",
+    "notForPatient": "This exercise isn't for this age or sex",
+    "tooEarly": "Not before week {n}",
+    "overLevel": "Over the max level for this stage",
+    "goOnReason": "Why go on?",
+    "offLibrary": "Not in the library any more",
+    "addAid": "Add aid or advice",
+    "pausedPrint": "The plan is paused. Clear the red flag first.",
+    "kind": "Kind",
+    "kinds": {
+      "brace": "Brace",
+      "crutches": "Crutches",
+      "ice": "Ice pack",
+      "sport": "Return to sport",
+      "other": "Other"
+    },
+    "aidText": "Advice",
+    "until": "Until (optional)",
+    "untilDay": "Until {date}",
+    "end": "End",
+    "endAid": "End {name}",
+    "restN": "{n} s rest",
+    "kgN": "{n} kg",
+    "saved": "Home program saved",
+    "loading": "Loading the home program",
+    "loadFailed": "Couldn't load the home program",
+    "medNoteNoNumber": "Medicines come from {doctor}'s prescription · a physiotherapist can't change them"
   },
   "food": {
     "edit": "Edit food plan",
@@ -1316,7 +1343,11 @@
       "out_of_range": "The number is out of range.",
       "session_open": "The patient is here for a session. End it first.",
       "doctor": "This doctor isn't active now. Choose another one.",
-      "forbidden": "You can't do this on this plan."
+      "forbidden": "You can't do this on this plan.",
+      "stopped": "A limit stops this exercise for this patient. A senior therapist can go on with a reason.",
+      "exercise_off": "This exercise was switched off in the library.",
+      "unknown_exercise": "This exercise isn't in the library.",
+      "restricted": "This patient file is restricted. Ask for access first."
     }
   }
 }

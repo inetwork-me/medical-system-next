@@ -93,12 +93,13 @@ function BatchesScreen() {
   const locale = useLocale()
   const { money, pack, day, pct, ar } = usePharmacyText()
   const lookups = useLookups()
-  const asked = useSearchParams().get("supplier") ?? ""
+  const link = useSearchParams()
+  const asked = link.get("supplier") ?? ""
   const linked = /^\d{1,18}$/.test(asked) ? asked : null
 
   const [view, setView] = React.useState<ApiPharmacyBatchView>(linked ? "all" : "in90")
-  // Null until the user picks one: the server then uses the branch of the session.
-  const [branch, setBranch] = React.useState<number | "all" | null>(null)
+  // Null until the user picks one: the server then uses the branch of the session. The Suppliers page counts every branch, so its link asks for all.
+  const [branch, setBranch] = React.useState<number | "all" | null>(link.get("branch") === "all" ? "all" : null)
   const [sup, setSup] = React.useState(linked ?? "all")
   const [summary, setSummary] = React.useState<ApiPharmacyBatchSummary | null>(null)
   const [receive, setReceive] = React.useState(false)
@@ -138,7 +139,9 @@ function BatchesScreen() {
 
   // The branch on screen: the one picked, else the branch of the session when the user may see it, else every branch.
   const own = look?.branches.some((x) => x.id === session) ? session : null
-  const shown = branch ?? own ?? "all"
+  // Who sees one branch has no "All branches" to choose.
+  const only = look?.branches.length === 1 ? look.branches[0]?.id : undefined
+  const shown = only ?? branch ?? own ?? "all"
   const branchName = shown === "all" ? tb("allBranches") : tb("branchOpt", { branch: side(look?.branches.find((x) => x.id === shown) ?? { name_en: "", name_ar: "" }) })
   const manyBranches = shown === "all" && (look?.branches.length ?? 0) > 1
 

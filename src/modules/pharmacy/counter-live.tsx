@@ -94,6 +94,9 @@ function useHeld(on: boolean) {
   return { data, failed, reload: () => setTick((n) => n + 1) }
 }
 
+/** Why the insurer pays nothing. */
+const COVER_REASON = { no_cover: "noCover", not_this_branch: "notThisBranch", needs_approval: "needsApproval" } as const
+
 /**
  * Pharmacy · Counter on the API: sells the batches of the branch of the session. The server works out every amount, the cover, what is left on the prescription
  * and the warnings; the page asks it again after each change of the sale, and once more when the payment is taken.
@@ -1076,7 +1079,7 @@ function Payment({
                 [
                   <span key="l" className="flex flex-col">
                     {t("insurance", { pct: Math.round(cover.pct) })}
-                    {cover.reason && <span className="text-xs">{t(cover.reason === "no_cover" ? "noCover" : "needsApproval")}</span>}
+                    {cover.reason && <span className="text-xs">{t(COVER_REASON[cover.reason])}</span>}
                   </span>,
                   <React.Fragment key="i">{amount(cover.amount > 0 ? -cover.amount : 0)}</React.Fragment>,
                   cover.amount > 0 ? "success" : undefined,

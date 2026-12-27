@@ -96,24 +96,33 @@ export function Therapists() {
               ))}
             </ul>
           </PtCard>
-          <PtCard title={t("before")} text={t("beforeText")}>
-            <ol className="flex flex-col gap-3">
-              {BEFORE.map((x, i) => (
-                <li key={x.title.en} className="flex items-start gap-3">
-                  <span className="w-4 pt-0.5 text-xs text-muted-foreground tabular-nums">{i + 1}</span>
-                  <span aria-hidden className={cn("mt-1.5 size-2 shrink-0 rounded-full", DOT_BG[x.tone] ?? x.tone)} />
-                  <div className="flex min-w-0 flex-col">
-                    <span className="text-sm font-medium text-foreground">{b(x.title)}</span>
-                    <span className="text-xs text-muted-foreground">{b(x.text)}</span>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </PtCard>
+          <BeforeFirstSession />
         </div>
       </div>
       {starting && <StartSessionDialog sessionId={starting} onOpenChange={(o) => !o && setStarting(null)} />}
     </PhysioFrame>
+  )
+}
+
+/** The six fixed tips; the page on the API shows the same card. */
+export function BeforeFirstSession() {
+  const t = useTranslations("physiotherapy.therapists")
+  const { b } = usePtText()
+  return (
+    <PtCard title={t("before")} text={t("beforeText")}>
+      <ol className="flex flex-col gap-3">
+        {BEFORE.map((x, i) => (
+          <li key={x.title.en} className="flex items-start gap-3">
+            <span className="w-4 pt-0.5 text-xs text-muted-foreground tabular-nums">{i + 1}</span>
+            <span aria-hidden className={cn("mt-1.5 size-2 shrink-0 rounded-full", DOT_BG[x.tone] ?? x.tone)} />
+            <div className="flex min-w-0 flex-col">
+              <span className="text-sm font-medium text-foreground">{b(x.title)}</span>
+              <span className="text-xs text-muted-foreground">{b(x.text)}</span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </PtCard>
   )
 }
 

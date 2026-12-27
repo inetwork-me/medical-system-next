@@ -72,8 +72,8 @@ export function StartSessionLive({ session, onOpenChange, onDone, onChanged }: S
   const [failed, setFailed] = React.useState(false)
   const [attempt, setAttempt] = React.useState(0)
   const [ids, setIds] = React.useState(false)
-  /** What is not ticked: everything starts ticked. */
-  const [off, setOff] = React.useState<string[]>([])
+  /** What the therapist changed. Exercises start ticked; a once-only treatment starts unticked, because ticking it adds it to the invoice. */
+  const [changed, setChanged] = React.useState<string[]>([])
   const [therapist, setTherapist] = React.useState("")
   const [time, setTime] = React.useState(() => riyadhTime(Date.now()))
   const [timeError, setTimeError] = React.useState(false)
@@ -107,8 +107,9 @@ export function StartSessionLive({ session, onOpenChange, onDone, onChanged }: S
         ...options.treatments.map((x) => ({ key: `t${x.id}`, kind: "treatments" as const, id: x.id, label: name(x), dose: "" })),
       ]
     : []
-  const ticked = items.filter((x) => !off.includes(x.key))
-  const todo = items.filter((x) => off.includes(x.key))
+  const isTicked = (x: { key: string; kind: string }) => (x.kind === "exercises") !== changed.includes(x.key)
+  const ticked = items.filter(isTicked)
+  const todo = items.filter((x) => !isTicked(x))
   const todoText = todo.map((x) => x.label).join(tr("listSep"))
   const idsOf = (kind: "exercises" | "treatments") => ticked.filter((x) => x.kind === kind).map((x) => x.id)
   const chosen = options?.therapists.find((x) => String(x.id) === therapist)
@@ -117,7 +118,7 @@ export function StartSessionLive({ session, onOpenChange, onDone, onChanged }: S
   const short = !!approval?.payer && approval.short
   const paused = !!options?.paused
   const reasonOk = !needsReason || reason.trim().length >= MIN_REASON
-  const ok = !!options && !paused && ids && (items.length === 0 || ticked.length > 0) && validTime(time) && !!therapist && pain !== "" && reasonOk && !saving
+  const ok = !!options && !paused && ids && (!items.some((x) => x.kind === "exercises") || ticked.length > 0) && validTime(time) && !!therapist && pain !== "" && reasonOk && !saving
 
   const start = async () => {
     if (!ok) return
@@ -235,7 +236,7 @@ export function StartSessionLive({ session, onOpenChange, onDone, onChanged }: S
                 {items.map((x) => (
                   <li key={x.key} className="border-b last:border-b-0">
                     <label className="flex cursor-pointer items-center gap-2.5 px-3 py-2.5 text-sm">
-                      <Checkbox checked={!off.includes(x.key)} onCheckedChange={(v) => setOff((o) => (v === true ? o.filter((k) => k !== x.key) : [...o, x.key]))} />
+                      <Checkbox checked={isTicked(x)} onCheckedChange={() => setChanged((c) => (c.includes(x.key) ? c.filter((k) => k !== x.key) : [...c, x.key]))} />
                       <span className="min-w-0 flex-1">
                         {x.label}
                         {x.dose && (

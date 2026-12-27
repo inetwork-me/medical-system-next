@@ -69,4 +69,21 @@ export const listRegisterLines = (page: number, signal?: AbortSignal) =>
 export const listRegisterBalances = (page: number, signal?: AbortSignal) =>
   api.get<ApiRegisterPage<ApiRegisterBalance>>("/api/pharmacy/controlled-register", { query: { part: "balances", page }, signal })
 
-export const exportControlledRegister = (locale: string) => api.blob("/api/pharmacy/controlled-register/export", { query: { locale } })
+type Queued = { data: { id: number; status: "queued" | "ready" | "failed" } }
+
+const POLLS = 80
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
+
+/** The register of the last 31 days as CSV. The queue makes it: this asks until it is ready (two minutes at most) and gives the file. `signal` stops the asking. */
+export async function exportControlledRegister(locale: string, signal: AbortSignal): Promise<Blob> {
+  const path = "/api/pharmacy/controlled-register/export"
+  const { id } = (await api.post<Queued>(path, { locale })).data
+  for (let i = 0; i < POLLS; i++) {
+    await wait(i < 5 ? 500 : 1600)
+    signal.throwIfAborted()
+    const { status } = (await api.get<Queued>(`${path}/${id}`, { signal })).data
+    if (status === "ready") return api.blob(`${path}/${id}/download`, { signal })
+    if (status === "failed") break
+  }
+  throw new Error("The export was not made.")
+}

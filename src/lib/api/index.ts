@@ -204,7 +204,7 @@ export type { ApiAppointmentCancelReason, ApiAppointmentLeadBucket, ApiAppointme
 export { checkImagingOrder, createImagingOrder, pickImagingExams, searchImagingDiagnoses, searchImagingOrderPatients } from "./imaging-orders.ts"
 export type { ApiImagingOrderCheck, ApiImagingOrderCreated, ApiImagingOrderExam, ApiImagingOrderExamPick, ApiImagingOrderInput, ApiImagingOrderMoney, ApiImagingOrderPatient, ApiImagingOrderScanner, ApiImagingOrderWarning, ApiImagingPayer, ApiImagingSide } from "./imaging-orders.ts"
 export { addImagingAddendum, cancelImagingExam, getImagingOrderPage, logImagingCriticalCall, requestImagingRescan, sendImagingReports, signImagingReports } from "./imaging-order-page.ts"
-export type { ApiImagingAddendum, ApiImagingAddendumInput, ApiImagingCallHow, ApiImagingCallInput, ApiImagingOrderCritical, ApiImagingOrderExam, ApiImagingOrderPage, ApiImagingOrderReport, ApiImagingOrderSection, ApiImagingPerson, ApiImagingRescanReason, ApiImagingSignInput } from "./imaging-order-page.ts"
+export type { ApiImagingAddendum, ApiImagingAddendumInput, ApiImagingCallHow, ApiImagingCallInput, ApiImagingOrderCritical, ApiImagingPageExam, ApiImagingOrderPage, ApiImagingOrderReport, ApiImagingOrderSection, ApiImagingPerson, ApiImagingRescanReason, ApiImagingSignInput } from "./imaging-order-page.ts"
 export { getImagingReport, saveImagingReport, submitImagingReport } from "./imaging-report.ts"
 export type { ApiImagingCritical, ApiImagingEarlierReport, ApiImagingFlag, ApiImagingReportInput, ApiImagingReportPage, ApiImagingReportSaved, ApiImagingReportSection, ApiImagingStep } from "./imaging-report.ts"
 export { callNextImagingPatient, getImagingScannerBoard, setImagingScannerStatus } from "./imaging-scanners.ts"

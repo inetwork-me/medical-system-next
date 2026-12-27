@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { ApiError, signImagingReports, type ApiImagingFlag, type ApiImagingOrderExam, type ApiImagingOrderPage } from "@/lib/api"
+import { ApiError, signImagingReports, type ApiImagingFlag, type ApiImagingPageExam, type ApiImagingOrderPage } from "@/lib/api"
 import { SELF, type Reach } from "@/lib/patient-reach"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
@@ -61,7 +61,7 @@ export function SignLive({
   }))
   const patient = useSendToPatient(reach)
 
-  const ready = exams.filter((e): e is ApiImagingOrderExam & { report: NonNullable<ApiImagingOrderExam["report"]> } => e.ready && !!e.report)
+  const ready = exams.filter((e): e is ApiImagingPageExam & { report: NonNullable<ApiImagingPageExam["report"]> } => e.ready && !!e.report)
   const later = exams.filter((e) => !e.ready && e.status !== "reported")
   const reported = exams.filter((e) => e.ready || e.status === "reported").length
   const blocked = !!critical?.uncalled

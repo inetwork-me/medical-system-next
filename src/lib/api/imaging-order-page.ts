@@ -39,7 +39,7 @@ export type ApiImagingOrderReport = {
   addenda: ApiImagingAddendum[]
 }
 
-export type ApiImagingOrderExam = ApiImagingName & {
+export type ApiImagingPageExam = ApiImagingName & {
   exam_no: string
   modality: ApiImagingModality
   contrast: boolean
@@ -73,7 +73,7 @@ export type ApiImagingOrderPage = {
     /** How many of the exams that are not cancelled reached each step. */
     progress: Record<Exclude<ApiImagingStep, "ordered"> | "total", number>
   }
-  exams: ApiImagingOrderExam[]
+  exams: ApiImagingPageExam[]
   critical: ApiImagingOrderCritical | null
   /** Who the call can be about, the ordering doctor first; only when there is a call to log. */
   doctors: (ApiImagingName & { id: number })[] | null

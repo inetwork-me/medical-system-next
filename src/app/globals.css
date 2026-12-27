@@ -342,6 +342,20 @@ html[lang="ar"] {
   }
 }
 
+/* Imaging worklist › Print list: only the list prints, over as many pages as it needs. */
+@media print {
+  html:has([data-imaging-list]) body > *:not([data-imaging-list]) {
+    display: none !important;
+  }
+}
+
+/* A copy of a receipt, printed from the invoice page: the page behind it (the invoice paper too) takes no space, so one sheet prints. */
+@media print {
+  html[data-printing]:has(body > [data-print-area="copy"]) body > :not([data-print-area="copy"]) {
+    display: none !important;
+  }
+}
+
 /* Lab report (Order page · Report) and Billing papers (tax invoice, contract): printing the page prints only the A4
    paper, edge to edge. */
 @media print {

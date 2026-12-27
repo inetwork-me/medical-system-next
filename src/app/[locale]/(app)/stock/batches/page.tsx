@@ -1,6 +1,6 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { BatchesTab } from "@/modules/stock/operations"
+import { BatchesRoute } from "@/modules/stock/batches-route"
 import { TabGuard, stockTitle } from "../tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -13,7 +13,7 @@ export default async function StockBatchesTabPage({ params }: { params: Promise<
   await setLocaleFrom(params)
   return (
     <TabGuard tab="batches">
-      <BatchesTab />
+      <BatchesRoute />
     </TabGuard>
   )
 }

@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { CustodyTab } from "@/modules/treasury/custody"
+import { CustodyRoute } from "@/modules/treasury/custody-route"
 import { TabGuard, treasuryTitle } from "../tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -15,7 +15,7 @@ export default async function TreasuryCustodyTabRoute({ params }: { params: Prom
   return (
     <TabGuard tab="custody">
       <Suspense>
-        <CustodyTab />
+        <CustodyRoute />
       </Suspense>
     </TabGuard>
   )

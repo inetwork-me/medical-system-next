@@ -213,7 +213,7 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
       {failure && failure !== "taken" && (
         <p role="alert" className="flex items-start gap-2.5 rounded-lg bg-destructive-soft p-3 text-xs text-destructive-soft-foreground">
           <Icon name="danger" size={18} className="shrink-0" />
-          {failure === "forbidden" ? t("error.forbidden") : t("error.failed")}
+          {failure === "forbidden" ? t("error.forbidden") : failure === "plan_first" ? t("error.planFirst") : failure === "several_plans" ? t("error.severalPlans") : t("error.failed")}
         </p>
       )}
       <Button className="h-10 w-full" onClick={submit} disabled={blocked || options.state !== "ready"} loading={busy}>

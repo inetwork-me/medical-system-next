@@ -35,7 +35,7 @@ import { usePatientVisits, VISITS_PER_PAGE } from "./visits-source"
 
 const TONE: Record<Exclude<ApiPatientVisitStatus, "all">, StatusTone> = { upcoming: "info", completed: "success", cancelled: "destructive" }
 const VCOLS = "grid-cols-[8.5rem_minmax(0,1fr)_12rem_6.5rem_5.5rem_2rem]"
-const TYPES = ["follow_up", "new", "urgent", "procedure", "lab_only"] as const
+const TYPES = ["follow_up", "new", "urgent", "procedure", "lab_only", "session"] as const
 const isType = (v: string): v is (typeof TYPES)[number] => (TYPES as readonly string[]).includes(v)
 const CHIPS = ["all", "upcoming", "completed", "cancelled"] as const
 

@@ -80,16 +80,17 @@ async function fetchSession(): Promise<SessionUser> {
   // Imaging (IMG-01) does too, so its access follows the grants of the session.
   // Physiotherapy (PHY-01) does too, so senior therapists and dietitians open it.
   // Pharmacy (PHA-01) does too.
-  for (const mod of ["records", "messages", "lab", "reports", "billing", "physiotherapy", "stock", "pharmacy", "treasury", "imaging"] as const) {
+  // Home care (HOM-01) does too, so the nurse lead and the crews open it.
+  for (const mod of ["records", "messages", "lab", "reports", "billing", "physiotherapy", "stock", "pharmacy", "treasury", "imaging", "homeCare"] as const) {
     const grants: ModuleGrants = {}
     for (const action of PERM_ACTIONS) {
-      if (held.has(`${mod}.${action}`)) grants[action] = "all"
-      else if (held.has(`${mod}.${action}.own`)) grants[action] = "own"
+      if (held.has(`${moduleToApi(mod)}.${action}`)) grants[action] = "all"
+      else if (held.has(`${moduleToApi(mod)}.${action}.own`)) grants[action] = "own"
     }
     if (Object.keys(grants).length > 0) access.modules[mod] = grants
     else delete access.modules[mod]
   }
-  writeSignedIn({ user: String(cur.user.id), roles: cur.user.roles, access, at: new Date().toISOString(), held: cur.user.permissions, modules: cur.modules ? { hiddenModules: cur.modules.hidden_modules, hiddenTabs: cur.modules.hidden_tabs } : undefined, calendar: cur.calendar })
+  writeSignedIn({ user: String(cur.user.id), roles: cur.user.roles, access, at: new Date().toISOString(), held: cur.user.permissions, modules: cur.modules ? modulesFromApi(cur.modules) : undefined, calendar: cur.calendar })
   return toSessionUser(cur)
 }
 

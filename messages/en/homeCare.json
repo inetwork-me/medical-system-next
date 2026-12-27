@@ -331,7 +331,17 @@
     "noVisits": "No visits until back",
     "viewQueue": "View queue",
     "track": "Track",
-    "serviceLog": "Service log"
+    "serviceLog": "Service log",
+    "emptyAll": "No ambulances yet",
+    "noCheck": "No check for this shift yet",
+    "checkTitle": "Daily check",
+    "checkFirst": "Save the daily check before you leave.",
+    "oxygenLow": "Oxygen is under {n}%. Swap the cylinder first.",
+    "coldOut": "The cold box is at {n} °C. It has to be 2–8 °C.",
+    "licenceEnded": "{name}'s licence ended on {date}",
+    "maintenanceTitle": "Put in maintenance",
+    "backOverdue": "Expected back {time}, not back yet",
+    "logTitle": "Service log"
   },
   "route": {
     "title": "Today's route",
@@ -678,6 +688,95 @@
           "text": "The visit shows Done with its time, and the ambulance is free for the next one."
         }
       }
+    }
+  },
+  "live": {
+    "loading": "Loading",
+    "loadFailed": "This list didn't load",
+    "loadFailedText": "Check the connection and try again.",
+    "saveFailed": "Not saved",
+    "saveFailedText": "Check the connection and try again.",
+    "save": "Save",
+    "showMore": "Show more",
+    "oxygen": "Oxygen",
+    "noShift": "No shift now",
+    "noCrewSet": "No crew set",
+    "actionsFor": "Actions for {unit}",
+    "aside": "Vaccines set aside",
+    "asideText": "The nurse lead decides whether they can be used.",
+    "release": "The vaccines are checked and can be used again",
+    "change": "Change ambulance",
+    "added": "{unit} added",
+    "changed": "{unit} saved",
+    "plate": "Number plate",
+    "plateBad": "Enter the letters and numbers of the plate",
+    "baseBad": "Enter the base",
+    "off": "Switch off this ambulance",
+    "offAsk": "Switch off this ambulance?",
+    "offText": "It leaves this page and gets no more visits. Its past stays. Adding the same plate brings it back.",
+    "offDone": "{unit} is switched off",
+    "checkDone": "Check of {unit} saved",
+    "oxygenBad": "Enter a level from 0 to 100",
+    "tempBad": "Enter a temperature",
+    "state": {
+      "ready": "Ready",
+      "restocked": "Restocked",
+      "inService": "In service"
+    },
+    "reason": "Reason",
+    "reasonBad": "Enter the reason",
+    "backDay": "Expected back",
+    "backTime": "Time",
+    "backPast": "Pick a time that is still to come",
+    "maintenanceDone": "{unit} is in maintenance",
+    "back": "Back on duty",
+    "backDone": "{unit} is back on duty",
+    "logFrom": "From {time} · {name}",
+    "logTo": "Back {time} · {name}",
+    "logBack": "Expected back {time}",
+    "logEmpty": "Nothing in the service log",
+    "crewTitle": "Crew and hours",
+    "day": "Day",
+    "dayBad": "Pick a day",
+    "starts": "Starts",
+    "ends": "Ends",
+    "timeBad": "Enter a time like 08:00",
+    "nextDay": "Ends on the next day",
+    "job": {
+      "paramedic": "Paramedic",
+      "nurse": "Nurse",
+      "driver": "Driver"
+    },
+    "makeLead": "Make team lead",
+    "remove": "Remove {name}",
+    "addAs": "Add {name} as {job}",
+    "crewSearch": "Search by name",
+    "crewNone": "No crew found",
+    "busyOn": "on {unit}",
+    "crewDone": "Crew of {unit} saved for {date}",
+    "licence": {
+      "scfhs": "SCFHS number",
+      "driving": "Driving licence number",
+      "expires": "Ends on",
+      "numberBad": "Letters, numbers and dashes only",
+      "taken": "Another person has this licence number",
+      "expiresBad": "It has to be valid until the end of the shift",
+      "save": "Save licence"
+    },
+    "refused": {
+      "plate": "Another ambulance has this number plate",
+      "changed": "Somebody changed this ambulance meanwhile. Open it again.",
+      "incomplete": "The crew needs a driver, and a nurse or a paramedic",
+      "notAvailable": "One of these people is no longer crew of this branch",
+      "missing": {
+        "scfhs": "No SCFHS number is recorded for {name}",
+        "driving": "No driving licence is recorded for {name}"
+      },
+      "busy": "{name} is on {unit} in these hours",
+      "noShift": "This ambulance has no shift now. Set the crew first.",
+      "check": "Fill in every level and every item",
+      "inMaintenance": "This ambulance is in maintenance already",
+      "notInMaintenance": "This ambulance is not in maintenance"
     }
   }
 }

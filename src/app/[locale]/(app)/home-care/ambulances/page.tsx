@@ -1,6 +1,6 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { HomeCareAmbulances } from "@/modules/home-care/ambulances"
+import { AmbulancesRoute } from "@/modules/home-care/ambulances-route"
 import { TabGuard, homeCareTitle } from "../tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -13,7 +13,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   await setLocaleFrom(params)
   return (
     <TabGuard tab="ambulances">
-      <HomeCareAmbulances />
+      <AmbulancesRoute />
     </TabGuard>
   )
 }

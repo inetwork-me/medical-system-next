@@ -348,8 +348,10 @@ export class ApiError extends Error {
   readonly system?: number
   /** The item a stock count stopped at (422 count_no_batch, 409 count_changed). */
   readonly product?: { name_en: string; name_ar: string }
+  /** What a Home care save was refused for: the person, the licence, the ambulance (422 homecare_*). */
+  readonly details?: Record<string, unknown>
 
-  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; refused?: ApiError["refused"]; allergy?: string; therapists?: ApiPhysioTherapistTime[]; cash?: ApiError["cash"]; expected?: number; takenBy?: ApiError["takenBy"]; system?: number; product?: ApiError["product"] } = {}) {
+  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; refused?: ApiError["refused"]; allergy?: string; therapists?: ApiPhysioTherapistTime[]; cash?: ApiError["cash"]; expected?: number; takenBy?: ApiError["takenBy"]; system?: number; product?: ApiError["product"]; details?: ApiError["details"] } = {}) {
     // The message is for developers and logs: the code, never text from the API.
     super(`API error ${status} ${code}`)
     this.name = "ApiError"
@@ -376,6 +378,7 @@ export class ApiError extends Error {
     this.takenBy = extra.takenBy
     this.system = extra.system
     this.product = extra.product
+    this.details = extra.details
   }
 }
 
@@ -439,7 +442,7 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
         }
       : undefined
   const therapists = code === "slot_taken" && Array.isArray(b?.therapists) ? (b?.therapists as ApiPhysioTherapistTime[]) : undefined
-  return new ApiError(status, code, { refused, allergy, cash, takenBy, expected: code === "expected_changed" ? num(b?.expected) : undefined, product, system: num(b?.system), therapists, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
+  return new ApiError(status, code, { details: b?.details && typeof b.details === "object" && !Array.isArray(b.details) ? (b.details as Record<string, unknown>) : undefined, refused, allergy, cash, takenBy, expected: code === "expected_changed" ? num(b?.expected) : undefined, product, system: num(b?.system), therapists, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
 }
 
 export const networkError = () => new ApiError(0, "network")

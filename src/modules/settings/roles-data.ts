@@ -34,6 +34,8 @@ export const ROLES: RoleDef[] = [
   { id: "dietitian", name: bi("Dietitian", "أخصائي تغذية") },
   { id: "pharmacy", name: bi("Pharmacist", "صيدلاني/ة"), about: bi("Sells and dispenses, receives batches and watches expiry and profit", "يبيع ويصرف، يستلم التشغيلات ويتابع الصلاحية والأرباح") },
   { id: "homecare", name: bi("Home care dispatcher", "منسق الرعاية المنزلية"), about: bi("Assigns ambulances to home visits and follows them live", "يوزّع سيارات الإسعاف على الزيارات المنزلية ويتابعها مباشرة") },
+  { id: "homecare_lead", name: bi("Home care nurse lead", "مشرف تمريض الرعاية المنزلية") },
+  { id: "homecare_crew", name: bi("Home care crew", "طاقم الرعاية المنزلية") },
   { id: "cashier", name: bi("Cashier", "كاشير"), about: bi("Takes payments at a desk and runs their own shift", "يستلم الدفع على الكاونتر ويمسك ورديته") },
   { id: "treasurer", name: bi("Treasurer", "أمين الخزينة"), about: bi("The branch's treasuries, handovers and deposits", "خزائن الفرع والتسليمات والإيداعات") },
   { id: "finance", name: bi("Finance manager", "المدير المالي"), about: bi("Approvals over the limits, every branch", "الموافقات فوق الحدود لكل الفروع") },
@@ -134,6 +136,15 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
   // v16.0: Home care dispatcher. Assigns ambulances, reorders queues and sends tracking links.
   homecare: {
     modules: { patients: g("v"), appointments: g("v"), homeCare: g("VCEAX"), records: g("v"), messages: g("VCE") },
+    settings: {},
+  },
+  homecare_lead: {
+    modules: { patients: g("VE"), appointments: g("vce"), doctors: g("V"), clinics: g("V"), records: g("vce"), lab: g("vce"), imaging: g("v"), physiotherapy: g("v"), homeCare: g("V"), messages: g("VCE") },
+    settings: {},
+  },
+  // The own ambulance of today only.
+  homecare_crew: {
+    modules: { homeCare: g("v") },
     settings: {},
   },
   // v12.1: the money roles.

@@ -6,15 +6,11 @@ import * as React from "react"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
-import { usePageTitle } from "@/components/shell/page-title"
-import { moduleById } from "@/config/modules"
-import { usePathname } from "@/i18n/navigation"
-import { activeTab } from "@/lib/modules"
-import { HOME_CARE_HREF } from "./href"
 import { Button } from "@/components/ui/button"
 import { AssignDialog } from "./dialogs/assign"
 import { NewRequestDialog } from "./dialogs/new-request"
 import { SendLinkDialog } from "./dialogs/send-link"
+import { useHomeCareTitle } from "./live-frame"
 import { useDelayWatch } from "./rows"
 import { useVisits } from "./store"
 
@@ -66,17 +62,6 @@ export function HomeCareDialogs({ children }: { children: React.ReactNode }) {
       {dialog?.kind === "new" && <NewRequestDialog onOpenChange={close} />}
     </Ctx.Provider>
   )
-}
-
-/**
- * App header on the module tabs: "Home care / <tab>" over "Home care", as drawn (the shell's default would read
- * "Home / Home care"). Same pattern as Pharmacy's frame.
- */
-function useHomeCareTitle() {
-  const t = useTranslations("homeCare")
-  const pathname = usePathname()
-  const tab = activeTab(moduleById("homeCare"), pathname)
-  usePageTitle(tab ? { title: t("title"), crumbs: [{ label: t("title"), href: HOME_CARE_HREF }, { label: t(`tabs.${tab.key as "map" | "ambulances" | "requests" | "history"}`), href: tab.href }] } : null)
 }
 
 /**

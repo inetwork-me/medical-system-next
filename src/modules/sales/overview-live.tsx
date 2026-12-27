@@ -17,7 +17,7 @@ import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { ACCOUNTS_HREF, COUNTER_HREF, ORDERS_HREF, SUBS_HREF } from "./frame"
+import { COUNTER_HREF, ORDERS_HREF, SUBS_HREF, accountHref } from "./frame"
 import { SalesFrameLive, useSalesLive } from "./live"
 import { Card, IconTile, num } from "./parts"
 
@@ -257,7 +257,6 @@ function NeedsAttention({ data, at }: { data: Data; at: number }) {
       const { h, m } = since(unpacked.oldest_at, at)
       items.push({ key: "unpacked", icon: "timer-1", tone: "warning", title: t("unpacked", { n: unpacked.orders }), sub: t("unpackedSub", { h, m, branch }), href: `${ORDERS_HREF}?channel=online`, label: ta("open") })
     }
-    // Late accounts are the first ones of the list.
     if (overdue && isTabEnabled("sales", "accounts"))
       items.push({
         key: "overdue",
@@ -265,7 +264,7 @@ function NeedsAttention({ data, at }: { data: Data; at: number }) {
         tone: "warning",
         title: t("overdue", { name: named(overdue) }),
         sub: t("overdueSub", { amount: money(overdue.amount, { whole: true }), n: overdue.days }),
-        href: ACCOUNTS_HREF,
+        href: accountHref(String(overdue.id)),
         label: ta("open"),
       })
     if (low && isModuleEnabled("stock") && isTabEnabled("stock", "products"))

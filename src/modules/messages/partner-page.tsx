@@ -2,12 +2,10 @@
 
 import * as React from "react"
 import { useSearchParams } from "next/navigation"
-import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
-import { Unavailable } from "@/components/auth/parts"
 import { ActionMenu } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
@@ -21,9 +19,9 @@ import { claimsHref, contractHref, insurerHref } from "@/modules/billing/href"
 import { CONTACTS, MSG_TODAY, PARTNERS, STAFF } from "./data"
 import { MessagesInner } from "./frame"
 import { composeHref, partnersHref, threadHref } from "./href"
-import { Off } from "./inbox-live-parts"
 import { patientLinkOf } from "./mail-parts"
 import { KvRows, LogoTile, MiniChip, MsgCard, PersonAvatar, ThreadStatusBadge, useMsgText } from "./parts"
+import { LivePartnerPage } from "./partner-live"
 import { AddContactDialog } from "./partners"
 import { canOpenThread } from "./rules"
 import { useContacts, useMailboxes, useMe, useMemberships, useThreads } from "./store"
@@ -48,10 +46,11 @@ const TEAM: Record<string, { en: string; ar: string }> = {
  * open are locked, and their patient names hidden. Side: People at {partner}, Linked (from Billing), Who sees {partner} mail.
  */
 export function PartnerPage() {
+  return useAuthMode() === "api" ? <LivePartnerPage /> : <MockPartnerPage />
+}
+
+function MockPartnerPage() {
   const { t, b } = useMsgText()
-  const tc = useTranslations("common")
-  // The insurer page runs on the API (BIL-07) and knows insurers by their number, not this sample key: off until Partners runs on the API (D49).
-  const live = useAuthMode() === "api"
   const id = useSearchParams().get("id") ?? ""
   const p = PARTNERS.find((x) => x.id === id)
   const [dlg, setDlg] = React.useState(false)
@@ -101,15 +100,9 @@ export function PartnerPage() {
           }
           groups={[
             [
-              canCompose &&
-                (live
-                  ? { key: "new", icon: "sms", label: `${t("actions.newMessage")} · ${tc("availability.notAvailable")}`, disabled: true }
-                  : { key: "new", icon: "sms", label: t("actions.newMessage"), href: composeHref({ partner: p.id }) }),
+              canCompose && { key: "new", icon: "sms", label: t("actions.newMessage"), href: composeHref({ partner: p.id }) },
               { key: "contact", icon: "user-add", label: t("actions.addContact"), onSelect: () => setDlg(true) },
-              !!ins &&
-                (live
-                  ? { key: "ins", icon: "buildings", label: `${t("actions.insurerDetails")} · ${tc("availability.notAvailable")}`, disabled: true }
-                  : { key: "ins", icon: "buildings", label: t("actions.insurerDetails"), href: insurerHref(ins.id) }),
+              !!ins && { key: "ins", icon: "buildings", label: t("actions.insurerDetails"), href: insurerHref(ins.id) },
             ],
           ]}
         />
@@ -122,23 +115,14 @@ export function PartnerPage() {
               <Icon name="user-add" size={18} />
               {t("actions.addContact")}
             </Button>
-            {canCompose &&
-              // The partners are sample data still, so the New message page of the API does not know them.
-              (live ? (
-                <Off label={tc("availability.notAvailable")}>
-                  <Button disabled>
-                    <Icon name="add" size={18} />
-                    {t("actions.newMessage")}
-                  </Button>
-                </Off>
-              ) : (
-                <Button asChild>
-                  <Link href={composeHref({ partner: p.id })}>
-                    <Icon name="add" size={18} />
-                    {t("actions.newMessage")}
-                  </Link>
-                </Button>
-              ))}
+            {canCompose && (
+              <Button asChild>
+                <Link href={composeHref({ partner: p.id })}>
+                  <Icon name="add" size={18} />
+                  {t("actions.newMessage")}
+                </Link>
+              </Button>
+            )}
           </>
         }
       >
@@ -159,7 +143,6 @@ export function PartnerPage() {
 
 function Banner({ p }: { p: Partner }) {
   const { t, b, l, dates } = useMsgText()
-  const live = useAuthMode() === "api"
   const ins = p.billingInsurer ? INSURERS.find((i) => i.id === p.billingInsurer) : undefined
   const active = ins?.signed && ins.validTo && ins.validTo >= MSG_TODAY
   const ending = active && ins!.validTo! <= "2027-03-31"
@@ -189,19 +172,11 @@ function Banner({ p }: { p: Partner }) {
           </MiniChip>
         )}
       </div>
-      {ins &&
-        isModuleEnabled("billing") &&
-        (live ? (
-          <Unavailable reason="notAvailable" className="max-md:hidden">
-            <Button variant="outline" disabled>
-              {t("actions.insurerDetails")}
-            </Button>
-          </Unavailable>
-        ) : (
-          <Button variant="outline" asChild className="max-md:hidden">
-            <Link href={insurerHref(ins.id)}>{t("actions.insurerDetails")}</Link>
-          </Button>
-        ))}
+      {ins && isModuleEnabled("billing") && (
+        <Button variant="outline" asChild className="max-md:hidden">
+          <Link href={insurerHref(ins.id)}>{t("actions.insurerDetails")}</Link>
+        </Button>
+      )}
     </section>
   )
 }
@@ -307,8 +282,6 @@ function Conversations({ p }: { p: Partner }) {
 }
 
 function People({ p, onAdd }: { p: Partner; onAdd: () => void }) {
-  const live = useAuthMode() === "api"
-  const tc = useTranslations("common")
   const { t, b, l } = useMsgText()
   const people = useContacts(CONTACTS).filter((c) => c.partner === p.id)
   const short = b(p.name).split(" ")[0]
@@ -333,20 +306,13 @@ function People({ p, onAdd }: { p: Partner; onAdd: () => void }) {
                 {(c.role.en || c.role.ar) && <span className="text-xs text-muted-foreground">{b(c.role)}</span>}
                 <span className="truncate text-xs text-muted-foreground">{l(c.email)}</span>
               </span>
-              {isTabEnabled("messages", "inbox") &&
-                (live ? (
-                  <Off label={tc("availability.notAvailable")} className="items-end">
-                    <Button variant="ghost" size="icon" disabled aria-label={t("partner.message", { name: b(c.name) })}>
-                      <Icon name="sms" size={20} />
-                    </Button>
-                  </Off>
-                ) : (
-                  <Button variant="ghost" size="icon" asChild>
-                    <Link href={composeHref({ to: c.email })} aria-label={t("partner.message", { name: b(c.name) })}>
-                      <Icon name="sms" size={20} />
-                    </Link>
-                  </Button>
-                ))}
+              {isTabEnabled("messages", "inbox") && (
+                <Button variant="ghost" size="icon" asChild>
+                  <Link href={composeHref({ to: c.email })} aria-label={t("partner.message", { name: b(c.name) })}>
+                    <Icon name="sms" size={20} />
+                  </Link>
+                </Button>
+              )}
             </li>
           ))}
         </ul>
@@ -361,8 +327,6 @@ function People({ p, onAdd }: { p: Partner; onAdd: () => void }) {
  */
 function Linked({ p }: { p: Partner }) {
   const { t, b, l, dates } = useMsgText()
-  // A sample contract number opens nothing on the API session: plain text there.
-  const real = useAuthMode() === "api"
   const ins = p.billingInsurer ? INSURERS.find((i) => i.id === p.billingInsurer) : undefined
   const pre = PREAUTHS[p.id]
   const rows: [React.ReactNode, React.ReactNode, ("warning" | "success")?][] = ins
@@ -374,7 +338,7 @@ function Linked({ p }: { p: Partner }) {
     : [
         [
           t("partner.agreement"),
-          p.contract && !real && isModuleEnabled("billing") && isTabEnabled("billing", "contracts") ? (
+          p.contract && isModuleEnabled("billing") && isTabEnabled("billing", "contracts") ? (
             <Link href={contractHref(p.contract)} className="text-primary underline-offset-4 hover:underline">
               {b(p.linked)}
             </Link>

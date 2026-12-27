@@ -130,7 +130,76 @@
     "methodLabel": "طريقة الدفع",
     "heldTitle": "البيع المعلّق",
     "heldItem": "{n, plural, one {صنف واحد} two {صنفين} few {# أصناف} many {# صنف} other {# صنف}} · {time} · {id}",
-    "noHeld": "ما فيه بيع معلّق"
+    "noHeld": "ما فيه بيع معلّق",
+    "findPatient": "الاسم أو رقم الملف أو الجوال أو رمز الوصفة",
+    "noPatient": "ما لقينا مريض أو وصفة",
+    "noRx": "ما فيه وصفة مفتوحة",
+    "notOnRx": "{name} مو موجود في الوصفة",
+    "rxLeft": "باقي {n} فقط على هذي الوصفة",
+    "warnTitle": "تأكد قبل ما تبيع",
+    "warnReason": "سبب إكمال البيع",
+    "idCheck": "هوية المستلم",
+    "controlled": "دواء مراقَب · ينحفظ في السجل",
+    "noCover": "ما فيه تغطية سارية · يدفع كامل المبلغ",
+    "needsApproval": "لازم موافقة شركة التأمين أول · يدفع كامل المبلغ",
+    "splitCash": "كاش",
+    "splitCard": "بطاقة",
+    "splitSum": "مجموع الكاش والبطاقة لازم يساوي {amount}",
+    "live": {
+      "saleTitle": "البيع الحالي",
+      "patientInsured": "رقم الملف {mrn} · {age} سنة · عنده تأمين",
+      "patientPlain": "رقم الملف {mrn} · {age} سنة",
+      "patientInsuredNoAge": "رقم الملف {mrn} · عنده تأمين",
+      "patientNoAge": "رقم الملف {mrn}",
+      "heldText": "تلقاه في البيع المعلّق.",
+      "heldFailed": "تعذر تحميل البيع المعلّق",
+      "holdFailed": "ما قدرنا نعلّق البيع",
+      "saleGone": "هذا البيع مفتوح على نقطة بيع ثانية، أو خلص.",
+      "patientFailed": "تعذر فتح ملف المريض",
+      "patientSearchFailed": "تعذر البحث. اكتب مرة أخرى.",
+      "productGone": "{name} ما عاد يُباع. شيله من البيع.",
+      "batchGone": "{batch} ما عاد تنباع. اختر تشغيلة ثانية.",
+      "noPrice": "{name} ما له سعر للحين",
+      "controlledNo": "{name} دواء مراقَب. ما يبيعه إلا الصيدلي.",
+      "amountChanged": "المبلغ تغيّر",
+      "amountChangedText": "راجع المبلغ الجديد وبعدها استلم الدفعة.",
+      "quoteFailed": "تعذر حساب المبالغ. تحقق من الاتصال ثم حاول مرة أخرى.",
+      "payFailed": "ما قدرنا نتأكد من الدفعة",
+      "payFailedText": "حاول مرة أخرى. نفس البيع ما ينحفظ مرتين.",
+      "receiptFailed": "تعذر تحميل الإيصال",
+      "allergy": "{name}: المريض عنده حساسية من {allergy}",
+      "reasonNeeded": "اكتب سبب إكمال البيع، أو شيل الصنف",
+      "idType": "نوع الهوية",
+      "idTypeNeeded": "اختر نوع الهوية",
+      "last4": "آخر 4 أرقام من الهوية",
+      "last4Needed": "اكتب آخر 4 أرقام",
+      "ids": {
+        "national": "الهوية الوطنية",
+        "iqama": "الإقامة",
+        "passport": "جواز السفر"
+      }
+    },
+    "paper": {
+      "title": "فاتورة ضريبية مبسطة",
+      "vatNo": "الرقم الضريبي {no}",
+      "cr": "السجل التجاري {no}",
+      "invoice": "الفاتورة",
+      "sale": "البيع",
+      "date": "التاريخ",
+      "customer": "العميل",
+      "walkin": "عميل بدون ملف",
+      "mrn": "رقم الملف",
+      "seller": "البائع",
+      "exp": "ينتهي {month}",
+      "rate": "ضريبة {pct}%",
+      "subtotal": "المجموع قبل الضريبة",
+      "vat": "الضريبة",
+      "total": "الإجمالي",
+      "insurer": "حصة التأمين",
+      "pays": "يدفع المريض",
+      "paidBy": "مدفوع · {method}",
+      "qr": "رمز الفاتورة (زاتكا)"
+    }
   },
   "toast": {
     "paid": "خلصنا البيع بـ{amount} · {id}",
@@ -522,7 +591,8 @@
       "moreFailed": "تعذر تحميل المزيد من التشغيلات.",
       "exportFailed": "تعذر تصدير التشغيلات",
       "exportTooLarge": "عدد التشغيلات كبير على ملف واحد"
-    }
+    },
+    "controlledOne": "الأدوية المراقَبة يقفلها الصيدلي، تشغيلة تشغيلة."
   },
   "pnl": {
     "range": {
@@ -541,7 +611,9 @@
       "wo": "الإتلاف",
       "woCap": "{n} تشغيلة انتهت",
       "profit": "الربح",
-      "profitCap": "هامش {pct} · زاد {pts} نقطة"
+      "profitCap": "هامش {pct} · زاد {pts} نقطة",
+      "profitDown": "الهامش {pct} · أقل بـ {pts} نقطة",
+      "profitNoPrev": "الهامش {pct}"
     },
     "week": {
       "title": "الربح بالأسبوع",
@@ -581,7 +653,12 @@
       "mobileLine": "{supplier} · {n} مباع · {batch}",
       "totalBranch": "فرع {branch} · {n, plural, one {تشغيلة وحدة} two {تشغيلتين} few {# تشغيلات} many {# تشغيلة} other {# تشغيلة}}"
     },
-    "file": "pharmacy-pnl"
+    "file": "pharmacy-pnl",
+    "empty": "ما فيه مبيعات في هذي الفترة للحين",
+    "live": {
+      "errorTitle": "تعذر تحميل الربح والخسارة",
+      "moreSuppliersFailed": "تعذر تحميل المزيد من الموردين."
+    }
   },
   "supplierTab": {
     "title": "الموردين",

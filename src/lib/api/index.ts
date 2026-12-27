@@ -282,6 +282,8 @@ export { getPharmacyProduct, listPharmacyProductBatches, updatePharmacyProductDe
 export type { ApiPharmacyBatchClosing, ApiPharmacyNextBatch, ApiPharmacyProductBatch, ApiPharmacyProductBatches, ApiPharmacyProductEdit, ApiPharmacyProductPage, ApiPharmacyProductSupplier, ApiPharmacySupplierRef } from "./pharmacy-product.ts"
 export { exportPharmacyBatches, listExpiredPharmacyBatches, listPharmacyBatches, offerPharmacyBatch, returnPharmacyBatches, writeOffPharmacyBatches } from "./pharmacy-batches.ts"
 export type { ApiPharmacyBatchesClosed, ApiPharmacyBatchesInput, ApiPharmacyBatchFilters, ApiPharmacyBatchList, ApiPharmacyBatchRow, ApiPharmacyBatchShort, ApiPharmacyBatchSummary, ApiPharmacyBatchView } from "./pharmacy-batches.ts"
+export { askForHelpGuide, searchHelp } from "./help-search.ts"
+export type { ApiHelpHit, ApiHelpHitKind, ApiHelpSearch } from "./help-search.ts"
 export { getHelpRoadmap, listHelpReleases } from "./help-releases.ts"
 export type { ApiHelpChange, ApiHelpRelease, ApiHelpReleaseKind, ApiHelpReleases, ApiHelpRoadmapItem } from "./help-releases.ts"
 export { getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"

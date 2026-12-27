@@ -92,6 +92,8 @@ export type ApiErrorCode =
   | "own_count"
   | "not_open"
   | "already_decided"
+  | "day_closed"
+  | "difference_changed"
   | "expected_changed"
   | "count_changed"
   | "count_empty"
@@ -199,6 +201,8 @@ const KNOWN: readonly string[] = [
   "own_count",
   "not_open",
   "already_decided",
+  "day_closed",
+  "difference_changed",
   "expected_changed",
   "count_changed",
   "count_empty",

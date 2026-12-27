@@ -19,7 +19,8 @@ export type ApiTreasuryRequest = {
   /** `share` is what the patient paid of the invoice when it was asked. */
   invoice: { id: number; no: string; share: number }
   receipt: { no: string; method: ApiPayMethod } | null
-  patient: { id: number; name_en: string; name_ar: string }
+  /** `id` is null for a walk-in customer of the pharmacy (PHA-04). */
+  patient: { id: number | null; name_en: string; name_ar: string }
   amount: number
   percent: number | null
   /** The discount was asked for as a percent. */

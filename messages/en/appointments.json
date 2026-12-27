@@ -169,7 +169,8 @@
       "label": "Visit type",
       "all": "All visit types"
     },
-    "nabdiBadge": "Nabdi"
+    "nabdiBadge": "Nabdi",
+    "physioSession": "A physiotherapy session is started and ended in Physiotherapy."
   },
   "waiting": {
     "columns": {
@@ -508,7 +509,8 @@
       "nothingToUndo": "Nothing left to undo.",
       "forbidden": "You don't have permission to do that.",
       "gone": "This appointment is no longer available.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "physioSession": "A physiotherapy session is started and ended in Physiotherapy."
     }
   },
   "reports": {

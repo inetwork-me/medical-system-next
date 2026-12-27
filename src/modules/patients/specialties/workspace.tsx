@@ -140,7 +140,7 @@ export function WorkspaceShell({
   mode: string
   patient?: WorkspacePatient | null
   person?: WorkspacePerson
-  /** The real session: the modes that are not on the API yet are switched off and Back opens the patient file. */
+  /** The real session: the modes that are not on the API yet are switched off and Back opens the Dental tab. */
   live?: boolean
   back?: string
   /** Modes whose page is not connected yet: shown, switched off and labelled. */
@@ -153,7 +153,7 @@ export function WorkspaceShell({
   const tp = useTranslations("patients")
   const { b } = useText()
   const p: WorkspacePatient | null = person ? { ...person, name: b(person.name), insurance: person.insurance ? b(person.insurance) : null } : (patient ?? null)
-  const back = backTo ?? (p ? patientHref(p.id) : "/patients")
+  const back = backTo ?? (p ? (kind === "dental" ? specialtyHref.dental(p.id) : patientHref(p.id)) : "/patients")
   const offModes = live ? MODES[kind].filter((m) => m.key !== mode && !LIVE_MODES[kind].includes(m.key)).map((m) => m.key) : off
   const title = t(kind === "eye" ? "titleEye" : "titleDental")
   return (

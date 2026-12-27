@@ -286,7 +286,8 @@
       "preApprovalCaption": "Tooth {tooth} · sent today",
       "patientPays": "Patient pays",
       "patientPaysCaption": "After insurance",
-      "preApprovalReady": "Tooth {tooth} · ready to send"
+      "preApprovalReady": "Tooth {tooth} · ready to send",
+      "preApprovalSentOn": "Tooth {tooth} · sent {date}"
     },
     "chart": {
       "title": "Dental chart",
@@ -354,13 +355,17 @@
       "title": "3D mouth view",
       "text": "Rotate, zoom and tap a tooth. Great for explaining the plan to the patient.",
       "open": "Open 3D view",
-      "alt": "3D view of the teeth with the planned work on tooth 36"
+      "alt": "3D view of the teeth with the planned work on tooth 36",
+      "viewOff": "3D view: Not available yet"
     },
     "history": {
       "title": "Dental history",
       "description": "{count, plural, one {# visit} other {# visits}} · since {since}",
       "done": "Done",
-      "none": "No dental visits yet"
+      "none": "No dental visits yet",
+      "showing": "Showing {shown} of {total}",
+      "showMore": "Show more",
+      "moreFailed": "Couldn't load more."
     },
     "empty": {
       "title": "No dental records yet",

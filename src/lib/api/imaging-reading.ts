@@ -20,14 +20,17 @@ export type ApiImagingReadingRow = {
 export type ApiImagingReadingList = {
   date: string
   counts: { worklist: number; scanners: number; reading: number }
+  /** The whole list, not the rows of this read. */
   total: number
-  /** The findings of the branch nobody called in, of any day; `next` is the one whose call is due first. */
-  critical: { total: number; next: { no: string; text: string | null; patient: ApiImagingName; doctor: ApiImagingName | null; call_by: string } | null }
+  /** The place after the last row given; null when no row is left. */
+  next_cursor: string | null
+  /** The findings of the branch nobody called in, of any day; `next` is the one whose call is due first. `restricted`: the file is closed to the reader, who gets no text and can not log the call. */
+  critical: { total: number; next: { no: string; restricted: boolean; text: string | null; patient: ApiImagingName; doctor: ApiImagingName | null; call_by: string } | null }
   rows: ApiImagingReadingRow[]
 }
 
 /** `refresh`: the page's own refresh, from a short cache and without an audit entry. */
-export const getImagingReading = (q: { perPage: number; refresh: boolean }, signal?: AbortSignal) =>
-  api.get<{ data: ApiImagingReadingList }>("/api/imaging/reading", { query: { per_page: q.perPage, refresh: q.refresh ? 1 : undefined }, signal })
+export const getImagingReading = (q: { perPage: number; cursor?: string; refresh: boolean }, signal?: AbortSignal) =>
+  api.get<{ data: ApiImagingReadingList }>("/api/imaging/reading", { query: { per_page: q.perPage, cursor: q.cursor, refresh: q.refresh ? 1 : undefined }, signal })
 
 export const exportImagingReading = (locale: "en" | "ar") => api.blob("/api/imaging/reading/export", { query: { locale } })

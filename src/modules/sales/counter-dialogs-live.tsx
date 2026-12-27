@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { discountSale, findSalesCustomers, type ApiInvoiceRequestLimit, type ApiSalesCustomer, type ApiSalesDiscounted, type ApiSalesInput, type ApiSalesMethod } from "@/lib/api"
+import { discountSale, findSalesCustomers, type ApiInvoiceRequestLimit, type ApiSalesCustomer, type ApiSalesDiscounted, type ApiSalesInput, type ApiSalesMethod, type ApiSalesPoints } from "@/lib/api"
 import { useRequestKey } from "@/lib/request-key"
 import { Field } from "@/components/ds/field"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
@@ -17,22 +17,23 @@ import { Textarea } from "@/components/ui/textarea"
 import { round2 } from "@/modules/billing/money"
 import { Radios, Shown, WIDTH, parseMoney, useDialogActions, type Open } from "./dialog-parts-live"
 import { codeOf, useSalesLive } from "./live"
-import { KvRows, Latin, Note, ltr } from "./parts"
+import { KvRows, Latin, Note, ltr, num } from "./parts"
 
 /* The dialogs of the counter on the API (SAL-01): who buys, the payment and the discount. */
 
 /* ------------------------------------------------------------------ Take payment */
 
-/** Take payment: card, cash, or part of each. The card machine, points, the SMS and the e-invoice service are not connected and say so. */
+/** Take payment: card, cash, part of each, or the points of the customer with the rest by card. The card machine, the SMS and the e-invoice service are not connected and say so. */
 export function PayLive({
   onOpenChange,
   toPay,
+  points,
   customer,
   cashOff,
   ready,
   saving,
   onPay,
-}: Open & { toPay: number; customer: ApiSalesCustomer | null; /** Treasury is on and this person has no open shift. */ cashOff: boolean; ready: boolean; saving: boolean; onPay: (method: ApiSalesMethod, cash: number | null, card: number | null) => void }) {
+}: Open & { toPay: number; /** The points that can be used on this sale. */ points: ApiSalesPoints["use"]; customer: Pick<ApiSalesCustomer, "name_en" | "name_ar" | "mobile"> | null; /** Treasury is on and this person has no open shift. */ cashOff: boolean; ready: boolean; saving: boolean; onPay: (method: ApiSalesMethod, cash: number | null, card: number | null) => void }) {
   const t = useTranslations("sales.dialog.pay")
   const ts = useTranslations("sales")
   const ta = useTranslations("common.availability")
@@ -42,7 +43,8 @@ export function PayLive({
   const [picked, setPicked] = React.useState<ApiSalesMethod>("card")
   const [cash, setCash] = React.useState("")
   const [tried, setTried] = React.useState(false)
-  const method = cashOff ? "card" : picked
+  const method = (cashOff && (picked === "cash" || picked === "split")) || (picked === "points" && !points) ? "card" : picked
+  const charge = method === "points" && points ? points.to_pay : toPay
   const cashVal = parseMoney(cash)
   const errCash = method === "split" && !(cashVal >= 1 && cashVal < toPay) ? t("errCash", { max: money(toPay) }) : undefined
   const pay = () => {
@@ -50,7 +52,7 @@ export function PayLive({
     if (errCash) return
     onPay(method, method === "split" ? cashVal : null, method === "split" ? round2(toPay - cashVal) : null)
   }
-  const a = useDialogActions({ onCancel: () => onOpenChange(false), primary: pay, label: t("charge", { amount: money(toPay) }), saving, disabled: !ready, flow: "sl-charge" })
+  const a = useDialogActions({ onCancel: () => onOpenChange(false), primary: pay, label: t("charge", { amount: money(charge) }), saving, disabled: !ready, flow: "sl-charge" })
   return (
     <ResponsiveDialog open onOpenChange={(o) => !saving && onOpenChange(o)} icon="card" title={t("title")} description={t("sub", { amount: money(toPay), name: customer ? named(customer) : ts("walkIn") })} width={WIDTH} {...a}>
       <Radios
@@ -62,7 +64,7 @@ export function PayLive({
           { value: "card", title: t("card"), description: `${t("cardSub")} · ${ta("thirdParty")}` },
           { value: "cash", title: t("cash"), description: cashOff ? noShift : t("cashSub"), disabled: cashOff },
           { value: "split", title: t("split"), description: cashOff ? noShift : t("splitSub"), disabled: cashOff },
-          { value: "points" as ApiSalesMethod, title: t("points"), description: ta("notAvailable"), disabled: true },
+          { value: "points", title: t("points"), description: points ? t("pointsSub", { n: num(points.points), amount: money(points.value) }) : t("pointsNone"), disabled: !points },
         ]}
       />
       {method === "split" && (
@@ -70,6 +72,7 @@ export function PayLive({
           <Input inputMode="decimal" dir="ltr" value={cash} onChange={(e) => setCash(e.target.value)} placeholder="0.00" />
         </Field>
       )}
+      {method === "points" && points && <Note>{t("pointsRest", { points: money(points.value), card: money(points.to_pay) })}</Note>}
       {customer && (
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
@@ -99,6 +102,7 @@ const SEARCH_WAIT = 300
 export function CustomerLive({ onOpenChange, current, onUse }: Open & { current: ApiSalesCustomer | null; onUse: (c: ApiSalesCustomer | null) => void }) {
   const t = useTranslations("sales.dialog.customer")
   const tt = useTranslations("sales.toast")
+  const tier = useTranslations("sales.tier")
   const later = useTranslations("common.availability")("notAvailable")
   const { named } = useSalesLive()
   const [q, setQ] = React.useState(current?.mrn ?? "")
@@ -136,12 +140,12 @@ export function CustomerLive({ onOpenChange, current, onUse }: Open & { current:
   const searching = long && !known && failed !== query
   const use = () => {
     onUse(one ?? null)
-    if (one) toast.success(tt("customerSet", { name: named(one) }))
+    if (one) toast.success(tt("customerSet", { name: named(one) }), { description: tt("customerSetCash") })
     else toast.info(tt("walkIn"), { description: tt("walkInText") })
   }
   const a = useDialogActions({ onCancel: () => onOpenChange(false), primary: use, label: rows.length ? t("use") : t("walkIn"), disabled: searching || (rows.length > 1 && !one) })
   return (
-    <ResponsiveDialog open onOpenChange={onOpenChange} icon="profile-circle" title={t("title")} description={`${t("sub")} · ${later}`} width={WIDTH} {...a}>
+    <ResponsiveDialog open onOpenChange={onOpenChange} icon="profile-circle" title={t("title")} description={`${t("sub")} · ${t("insurance")}: ${later}`} width={WIDTH} {...a}>
       <Field label={t("search")}>
         <Input type="search" dir="ltr" inputMode="tel" maxLength={50} autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
       </Field>
@@ -158,7 +162,7 @@ export function CustomerLive({ onOpenChange, current, onUse }: Open & { current:
           <KvRows
             rows={[
               [t("insurance"), one.insurer ? t("insuranceText", { insurer: named(one.insurer), cls: one.insurer.class ?? "—" }) : t("cash")],
-              [t("points"), <span key="p" className="text-muted-foreground">{later}</span>],
+              [t("points"), t("pointsText", { n: num(one.points.balance), tier: tier(one.points.tier) })],
             ]}
           />
         </div>

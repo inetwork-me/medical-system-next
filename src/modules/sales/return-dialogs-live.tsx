@@ -103,8 +103,10 @@ export function ReturnLive({ onOpenChange, treasury, onReturned }: Open & { trea
     setSaving(true)
     returnSaleItem({ ...input, request_key: saveKey(input) }).then(
       ({ data }) => {
-        if (data.state === "requested") toast.info(t("waiting"), { description: tt("refundedText", { id: ltr(data.credit_note) }) })
-        else toast.success(tt("refunded", { amount: money(data.amount) }), { description: tt("refundedText", { id: ltr(data.credit_note) }) })
+        // Without a credit note the points paid for it, and they went back.
+        const note = data.credit_note ? { description: tt("refundedText", { id: ltr(data.credit_note) }) } : undefined
+        if (data.state === "requested") toast.info(t("waiting"), note)
+        else toast.success(tt("refunded", { amount: money(data.amount) }), note)
         onReturned()
         onOpenChange(false)
       },

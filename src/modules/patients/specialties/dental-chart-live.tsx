@@ -21,7 +21,7 @@ import { useText } from "../profile/use-patient"
 import type { Procedure } from "./data"
 import { DentalActionButtons } from "./dental-actions"
 import { DentalChartLayout, HistorySheet, NoDentalChart } from "./dental-chart-layout"
-import { liveDraft, toChartRecord, toothFrom, useDentalHistory, useDentalProcedures, useHistoryRows, usePatientDental } from "./dental-source"
+import { liveDraft, toChartRecord, toothFrom, useDentalHistory, useDentalProcedures, useHistoryRows, usePatientDental, useSharedTooth } from "./dental-source"
 import type { ToothDraft } from "./dental-store"
 import { NoTooth, ToothForm, XRAY_FRAME } from "./tooth-panel"
 import { WorkspaceMessage, WorkspaceNotFound, WorkspaceShell } from "./workspace"
@@ -29,7 +29,7 @@ import { WorkspaceMessage, WorkspaceNotFound, WorkspaceShell } from "./workspace
 /**
  * Patients · Dental chart on the real session (PWS-01). The first "Update plan" starts a patient's chart; until then an editor sees
  * a blank one and everyone else the empty state. Phones and roles without `patients.dental.edit` only read. The 3D view
- * and the gums are not on the API yet and stay switched off.
+ * is not on the API yet and stays switched off.
  */
 export function LiveDentalChart() {
   const ts = useTranslations("shell")
@@ -65,7 +65,7 @@ function Chart({ id }: { id: string }) {
   const history = useDentalHistory(id)
   const toRows = useHistoryRows()
 
-  const [selected, setSelected] = React.useState<number | null>(() => toothFrom(sp.get("tooth")))
+  const [selected, setSelected] = useSharedTooth(id, toothFrom(sp.get("tooth")))
   const [historyOpen, setHistoryOpen] = React.useState(false)
   const [busy, setBusy] = React.useState<"update" | "save" | "upload" | null>(null)
   /** Counts the saved changes: the panel starts again from the saved tooth. */

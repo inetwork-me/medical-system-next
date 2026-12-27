@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { usePatient, useText } from "../profile/use-patient"
 import { printArea } from "../payments/overlays"
 import { markChartSaved } from "./dental-store"
+import { WorkspaceUnavailable } from "./workspace"
 
 /**
  * Prints only the given area (the page's other print areas are switched off for this print), e.g. "Print advice
@@ -48,9 +49,16 @@ export function DentalActions() {
   return <DentalActionButtons onPrint={printArea} onSave={save} />
 }
 
-/** The buttons themselves. `onSave` left out = nothing to save yet, or a save is running. `readOnly` = the role may not save. */
-export function DentalActionButtons({ onPrint, onSave, readOnly }: { onPrint: () => void; onSave?: () => void; readOnly?: boolean }) {
+/** The buttons themselves. `onSave` left out = nothing to save yet, or a save is running. `saveOff` = this page has nothing to save yet, it says so. `readOnly` = the role may not save. */
+export function DentalActionButtons({ onPrint, onSave, saveOff, readOnly }: { onPrint: () => void; onSave?: () => void; saveOff?: boolean; readOnly?: boolean }) {
   const t = useTranslations("specialties.chartWs")
+  const save = (
+    <Button onClick={onSave} disabled={saveOff || !onSave}>
+      <Icon name="tick-circle" size={20} />
+      <span className="xl:hidden">{t("saveShort")}</span>
+      <span className="max-xl:hidden">{t("save")}</span>
+    </Button>
+  )
   return (
     <>
       <Button variant="outline" size="icon" onClick={onPrint} aria-label={t("print")} className="xl:hidden">
@@ -60,13 +68,7 @@ export function DentalActionButtons({ onPrint, onSave, readOnly }: { onPrint: ()
         <Icon name="printer" size={20} />
         {t("print")}
       </Button>
-      {!readOnly && (
-        <Button onClick={onSave} disabled={!onSave}>
-          <Icon name="tick-circle" size={20} />
-          <span className="xl:hidden">{t("saveShort")}</span>
-          <span className="max-xl:hidden">{t("save")}</span>
-        </Button>
-      )}
+      {!readOnly && (saveOff ? <WorkspaceUnavailable>{save}</WorkspaceUnavailable> : save)}
     </>
   )
 }

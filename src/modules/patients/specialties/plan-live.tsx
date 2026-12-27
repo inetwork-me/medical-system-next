@@ -19,7 +19,7 @@ import { useText } from "../profile/use-patient"
 import { specialtyHref } from "./data"
 import { DentalActionButtons } from "./dental-actions"
 import { NoDentalChart } from "./dental-chart-layout"
-import { newKey, toChartRecord, useDentalPlan } from "./dental-source"
+import { newKey, toChartRecord, useDentalPlan, useSharedTooth } from "./dental-source"
 import { clinicTime } from "./dental-store"
 import { ConsentCard, InsuranceCard, PlanLayout, type ConsentModel, type PlanInsuranceModel, type PreApprovalModel } from "./plan-cards"
 import { WorkspaceMessage, WorkspaceNotFound, WorkspaceShell } from "./workspace"
@@ -57,6 +57,7 @@ function Plan({ id }: { id: string }) {
 
   const patient = usePatientFile(id)
   const dental = useDentalPlan(id)
+  const [selected] = useSharedTooth(id)
   const [busy, setBusy] = React.useState<Write | "save" | null>(null)
   const [pinWrong, setPinWrong] = React.useState(false)
   /** One key per action, kept while it fails: a request that did arrive is not written twice. */
@@ -203,6 +204,7 @@ function Plan({ id }: { id: string }) {
       ) : (
         <PlanLayout
           rec={rec}
+          selected={selected}
           onSelect={(fdi) => router.push(specialtyHref.dentalChart(id, fdi))}
           add={readOnly ? undefined : () => router.push(chart)}
           addHref={readOnly ? undefined : chart}

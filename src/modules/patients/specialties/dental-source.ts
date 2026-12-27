@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { ApiError, getDentalHistory, getDentalPlan, getDentalProcedures, getPatientDental, type ApiDentalChart, type ApiDentalHistory, type ApiDentalHistoryRow, type ApiDentalPlan, type ApiDentalProcedure, type ApiDentalXray } from "@/lib/api"
+import { ApiError, getDentalGums, getDentalHistory, getDentalPlan, getDentalProcedures, getPatientDental, type ApiDentalChart, type ApiDentalGums, type ApiDentalHistory, type ApiDentalHistoryRow, type ApiDentalPlan, type ApiDentalProcedure, type ApiDentalXray } from "@/lib/api"
 import { useText } from "../profile/use-patient"
 import type { HistoryRow } from "./dental-chart-layout"
 import type { DentalChartRecord, Procedure, Surface, ToothRecord } from "./data"
@@ -71,6 +71,47 @@ export function useDentalPlan(id: string) {
   const now = got?.attempt === attempt ? got : null
   return { state: now?.state ?? ("loading" as const), plan: now?.plan ?? null, canEdit: now?.canEdit ?? false, reload, replace }
 }
+
+/* ---------------------------------------------------------------- gum chart */
+
+/** The gum chart page (PWS-03): the measurements with the figures worked out by the API. */
+export function useDentalGums(id: string) {
+  const [attempt, setAttempt] = React.useState(0)
+  const [got, setGot] = React.useState<{ attempt: number; state: "ready" | "notfound" | "error"; gums?: ApiDentalGums; canEdit: boolean } | null>(null)
+
+  React.useEffect(() => {
+    const ctl = new AbortController()
+    getDentalGums(id, ctl.signal).then(
+      (res) => setGot({ attempt, state: "ready", gums: res.data, canEdit: res.meta.can_edit }),
+      (e) => {
+        if (!isAbort(e)) setGot({ attempt, state: e instanceof ApiError && e.status === 404 ? "notfound" : "error", canEdit: false })
+      },
+    )
+    return () => ctl.abort()
+  }, [id, attempt])
+
+  const reload = React.useCallback(() => setAttempt((n) => n + 1), [])
+  const now = got?.attempt === attempt ? got : null
+  return { state: now?.state ?? ("loading" as const), gums: now?.gums ?? null, canEdit: now?.canEdit ?? false, reload }
+}
+
+/* ---------------------------------------------------------------- the chosen tooth */
+
+let chosen: { id: string; fdi: number | null } | null = null
+
+/**
+ * The tooth chosen for a patient, the same on every dental workspace while the app stays open. It is only held in memory. `initial` is
+ * the tooth the page was opened with and wins.
+ */
+export function useSharedTooth(id: string, initial: number | null = null): [number | null, (fdi: number | null) => void] {
+  const [fdi, setFdi] = React.useState<number | null>(() => initial ?? (chosen?.id === id ? chosen.fdi : null))
+  React.useEffect(() => {
+    chosen = { id, fdi }
+  }, [id, fdi])
+  return [fdi, setFdi]
+}
+
+/* ---------------------------------------------------------------- keys */
 
 /** A UUID for one press of a button; the browser only offers `randomUUID` on https. */
 export function newKey(): string {

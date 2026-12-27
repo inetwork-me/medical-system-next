@@ -36,6 +36,9 @@ import {
   useHelpText,
   useHelpToasts,
 } from "./parts"
+import { PICTURES } from "./pictures"
+
+const Shot = PICTURES.claims!
 
 /* ================================================================== topics menu */
 
@@ -214,19 +217,7 @@ export function ArticlePage() {
                       {st.text && <span className="text-sm text-muted-foreground">{b(st.text)}</span>}
                       {a.shotAfter === i + 1 && (
                         <figure className="mt-2 flex flex-col gap-2">
-                          <div aria-hidden className="flex flex-col gap-2 rounded-lg border bg-muted p-3">
-                            <div className="flex items-center justify-between">
-                              <span className="h-2 w-24 rounded-full bg-border" />
-                              <span className="rounded-md bg-primary px-2.5 py-1 text-xs text-primary-foreground">{t("shotButton")}</span>
-                            </div>
-                            {["bg-success", "bg-warning", "bg-success"].map((c, k) => (
-                              <div key={k} className="flex items-center gap-3 rounded-md bg-card px-3 py-2">
-                                <span className={cn("size-3 rounded-sm", k < 2 ? "bg-primary" : "border")} />
-                                <span className="h-1.5 w-32 rounded-full bg-border" />
-                                <span className={cn("ms-auto h-1 w-11 rounded-full", c)} />
-                              </div>
-                            ))}
-                          </div>
+                          <Shot button={t("shotButton")} />
                           {a.shotCaption && <figcaption className="text-xs text-muted-foreground">{b(a.shotCaption)}</figcaption>}
                         </figure>
                       )}

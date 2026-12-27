@@ -116,7 +116,8 @@
       "paid": "Paid",
       "unpaid": "Unpaid",
       "partly": "Partly paid",
-      "discountAsked": "Discount asked"
+      "discountAsked": "Discount asked",
+      "refunded": "Refunded"
     },
     "byPaid": "by {name}",
     "notYet": "Not collected yet",
@@ -845,7 +846,18 @@
     "exportFailed": "We couldn't make the export",
     "optionsFailed": "We couldn't load the treasuries and cashiers.",
     "handover": "Handover",
-    "soonTitle": "Handover"
+    "soonTitle": "Handover",
+    "overview": {
+      "errorTitle": "We couldn't load the overview",
+      "invoicesError": "We couldn't load today's invoices",
+      "noInvoices": "No invoices today yet.",
+      "voucherFailed": "We couldn't open a new voucher",
+      "upBy": "+{n}%",
+      "downBy": "−{n}%",
+      "vsLast": "vs last {day}",
+      "up": "Up {n}% on last {day}",
+      "down": "Down {n}% on last {day}"
+    }
   },
   "shift": {
     "alreadyOpen": "This counter already has an open shift.",

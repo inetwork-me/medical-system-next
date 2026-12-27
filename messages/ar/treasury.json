@@ -116,7 +116,8 @@
       "paid": "مدفوعة",
       "unpaid": "غير مدفوعة",
       "partly": "مدفوعة جزئياً",
-      "discountAsked": "خصم بانتظار الموافقة"
+      "discountAsked": "خصم بانتظار الموافقة",
+      "refunded": "مسترجعة"
     },
     "byPaid": "{g, select, f {حصّلتها} other {حصّلها}} {name}",
     "notYet": "ما تحصّلت",
@@ -845,7 +846,18 @@
     "exportFailed": "ما قدرنا نجهّز التصدير",
     "optionsFailed": "ما قدرنا نحمّل الخزائن والكاشيرية.",
     "handover": "التسليم",
-    "soonTitle": "التسليم"
+    "soonTitle": "التسليم",
+    "overview": {
+      "errorTitle": "ما قدرنا نحمّل النظرة العامة",
+      "invoicesError": "ما قدرنا نحمّل فواتير اليوم",
+      "noInvoices": "ما فيه فواتير اليوم للحين.",
+      "voucherFailed": "ما قدرنا نفتح سند جديد",
+      "upBy": "⁦+{n}%⁩",
+      "downBy": "⁦−{n}%⁩",
+      "vsLast": "عن {day} اللي فات",
+      "up": "زيادة ⁦{n}%⁩ عن {day} اللي فات",
+      "down": "نقص ⁦{n}%⁩ عن {day} اللي فات"
+    }
   },
   "shift": {
     "alreadyOpen": "هذا الكاونتر فيه وردية مفتوحة.",

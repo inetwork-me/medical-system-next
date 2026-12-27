@@ -393,7 +393,7 @@
     "removeSource": "إزالة",
     "removeFile": "احذف الملف",
     "pictureOk": "ما فيها مريض",
-    "uploading": "جاري الرفع…",
+    "uploading": "جاري الرفع… {n}%",
     "fileRule": "ملف واحد بس PNG أو JPG أو PDF لين 10 MB.",
     "fileUnreadable": "ما قدرنا نقرأ الصورة. احفظها من جديد أو صوّر الشاشة مرة ثانية.",
     "fileFailed": "ما قدرنا نضيف الملف",

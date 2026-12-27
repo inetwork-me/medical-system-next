@@ -75,14 +75,16 @@
     "mada": "mada",
     "card": "Card",
     "applepay": "Apple Pay",
-    "transfer": "Transfer"
+    "transfer": "Transfer",
+    "cheque": "Cheque"
   },
   "methodIn": {
     "cash": "in cash",
     "mada": "by mada",
     "card": "by card",
     "applepay": "by Apple Pay",
-    "transfer": "by transfer"
+    "transfer": "by transfer",
+    "cheque": "by cheque"
   },
   "cash": "Cash",
   "pdf": {

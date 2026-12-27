@@ -75,14 +75,16 @@
     "mada": "مدى",
     "card": "بطاقة",
     "applepay": "Apple Pay",
-    "transfer": "تحويل"
+    "transfer": "تحويل",
+    "cheque": "شيك"
   },
   "methodIn": {
     "cash": "كاش",
     "mada": "بمدى",
     "card": "ببطاقة",
     "applepay": "بـ Apple Pay",
-    "transfer": "بتحويل"
+    "transfer": "بتحويل",
+    "cheque": "بشيك"
   },
   "cash": "كاش",
   "pdf": {

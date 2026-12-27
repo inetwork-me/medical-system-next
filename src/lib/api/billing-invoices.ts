@@ -10,7 +10,8 @@ export type ApiInvoiceRow = {
   id: number
   no: string
   issued_at: string
-  patient: { id: number; mrn: string; name_en: string; name_ar: string }
+  /** `id` and `mrn` are null for a walk-in customer of the pharmacy (PHA-04). */
+  patient: { id: number | null; mrn: string | null; name_en: string; name_ar: string }
   payer: { key: string; name_en: string; name_ar: string; company: boolean }
   doctor: { name_en: string; name_ar: string } | null
   clinic: { name_en: string; name_ar: string } | null

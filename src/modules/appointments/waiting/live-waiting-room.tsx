@@ -192,7 +192,8 @@ function Card({ col, a, now, onPay, onChanged }: CardProps & { a: ApiWaitingCard
       if (e instanceof ApiError && (e.status === 409 || e.code === "status_not_allowed")) {
         onChanged()
         toast.warning(t("list.actionStale"))
-      } else toast.error(t("list.actionFailed"), { description: t("list.actionFailedText"), retry: () => void move(run, title, description) })
+      } else if (e instanceof ApiError && e.reason === "physio_session") toast.warning(t("list.physioSession"))
+      else toast.error(t("list.actionFailed"), { description: t("list.actionFailedText"), retry: () => void move(run, title, description) })
       return
     }
     setBusy(false)

@@ -144,12 +144,13 @@ function PaymentsBody() {
   }
 
   const receiptBtn = (x: ApiPaymentRow) => (
-    <Button variant="ghost" size="icon-sm" aria-label={t("viewReceipt", { no: x.no })} onClick={() => setReceipt(x)}>
+    <Button variant="ghost" size="icon-sm" aria-label={t("viewReceipt", { no: x.no })} disabled={x.patient.id === null} onClick={() => setReceipt(x)}>
       <Icon name="receipt-2" size={20} />
     </Button>
   )
+  // The receipt here is read from the patient's file; a walk-in customer of the pharmacy has none.
   const receiptLink = (x: ApiPaymentRow) => (
-    <button type="button" onClick={() => setReceipt(x)} className="cursor-pointer font-medium text-primary hover:underline">
+    <button type="button" disabled={x.patient.id === null} onClick={() => setReceipt(x)} className="cursor-pointer font-medium text-primary hover:underline disabled:cursor-default disabled:text-foreground disabled:no-underline">
       <bdi dir="ltr">{x.no}</bdi>
     </button>
   )
@@ -263,9 +264,13 @@ function PaymentsBody() {
                       {receiptLink(x)}
                     </div>
                     <div role="cell" className="min-w-0">
-                      <Link href={patientHref(String(x.patient.id))} className="truncate font-medium hover:underline">
-                        {patientName(x)}
-                      </Link>
+                      {x.patient.id === null ? (
+                        <span className="truncate font-medium">{patientName(x)}</span>
+                      ) : (
+                        <Link href={patientHref(String(x.patient.id))} className="truncate font-medium hover:underline">
+                          {patientName(x)}
+                        </Link>
+                      )}
                     </div>
                     <div role="cell" className="min-w-0 truncate">
                       {service(x)}
@@ -298,7 +303,7 @@ function PaymentsBody() {
               <ul>
                 {[...rows, ...extra].map((x) => (
                   <li key={x.id} className="border-b py-3 first:pt-0 last:border-0">
-                    <button type="button" onClick={() => setReceipt(x)} className="flex w-full cursor-pointer items-start gap-3 text-start">
+                    <button type="button" disabled={x.patient.id === null} onClick={() => setReceipt(x)} className="flex w-full cursor-pointer items-start gap-3 text-start">
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <span className="text-sm font-medium">{patientName(x)}</span>
                         <span className="text-xs text-muted-foreground">
@@ -331,7 +336,7 @@ function PaymentsBody() {
         )}
       </section>
 
-      {receipt && <ReceiptLive patientId={String(receipt.patient.id)} invoiceNo={receipt.no} onClose={() => setReceipt(null)} />}
+      {receipt && receipt.patient.id !== null && <ReceiptLive patientId={String(receipt.patient.id)} invoiceNo={receipt.no} onClose={() => setReceipt(null)} />}
     </>
   )
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 
 import {
   ADDENDUM_REASONS,
@@ -105,6 +105,7 @@ export function SignReportLive({ plan: p, page, report: r, onOpenChange, onDone,
   const tr = useTranslations("records.sign")
   const third = useTranslations("common.availability")("thirdParty")
   const name = useApiName()
+  const locale = useLocale() === "ar" ? "ar" : "en"
   const maySend = useHolds("physiotherapy.reports.send")
   const patient = usePatient(p)
   const keyOf = useRequestKey()
@@ -127,7 +128,7 @@ export function SignReportLive({ plan: p, page, report: r, onOpenChange, onDone,
     try {
       // The texts of the copies first: once the report is signed, the print must not fail.
       const messages = prints ? await loadPaperMessages() : null
-      const { data } = await signPhysioReport(r.id, { ...body, request_key: keyOf(body), pin: page.pin_required ? pin : undefined })
+      const { data } = await signPhysioReport(r.id, { ...body, locale, request_key: keyOf(body), pin: page.pin_required ? pin : undefined })
       onOpenChange(false)
       const to = [...(toDoctor && p.doctor ? [name(p.doctor)] : []), ...(prints ? patient.words.parts(patient.state.choice) : [])]
       toast.success(channels.length ? t("toast") : t("signed"), { description: to.length ? <bdi>{patient.words.cap(patient.words.join(to))}</bdi> : ltrRun(p.no) })
@@ -311,6 +312,7 @@ export function SendReportLive({ plan: p, page, report: r, onOpenChange, onDone,
 /** Overlay · Add addendum: a correction of a signed report, with its reason. The report stays as it was. */
 export function ReportAddendumLive({ plan: p, report: r, onOpenChange, onDone, onFailed }: Props) {
   const t = useTranslations("records.addendum")
+  const locale = useLocale() === "ar" ? "ar" : "en"
   const tr = useTranslations("physiotherapy.report")
   const [why, setWhy] = React.useState<ApiAddendumReason | "">("")
   const [text, setText] = React.useState("")
@@ -322,7 +324,7 @@ export function ReportAddendumLive({ plan: p, report: r, onOpenChange, onDone, o
     if (!why || !text.trim() || busy || r.id === null) return
     setBusy(true)
     try {
-      const { data } = await addPhysioReportAddendum(r.id, { reason: why, text: text.trim() })
+      const { data } = await addPhysioReportAddendum(r.id, { reason: why, text: text.trim(), locale })
       onOpenChange(false)
       onDone(data)
       toast.success(t("toast"), { description: tr("addendumDone") })

@@ -12,6 +12,8 @@ import { Icon, type IconName } from "@/components/ds/icon"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import { useSampleData } from "@/components/shell/session"
+import { readOrgBranding } from "@/lib/org"
 import { can } from "@/lib/permissions"
 import { HELP_TODAY, OWNERS, type ChangeKind, type GuideStatus, type Priority, type ReqStatus, type RoadmapStatus } from "./data"
 import { useRequests } from "./store"
@@ -162,11 +164,20 @@ const TABS = [
   { key: "requests", href: REQUESTS_HREF },
 ] as const
 
-/** Help & support tabs (top-level screens only): Home · Al Noor guides · What's new · System status · Support requests 3. */
+/**
+ * Help & support tabs (top-level screens only): Home · guides of the group · What's new · System status · Support requests. The sample build shows the
+ * design's group and its 3 open requests; a real session names its own group and has no count until requests are on the API (HLP-10).
+ */
 function HelpTabs() {
   const t = useTranslations("help.tabs")
   const pathname = usePathname()
-  const open = useRequests().filter((r) => r.status !== "solved").length
+  const sample = useSampleData()
+  const { b } = useHelpText()
+  const sampleOpen = useRequests().filter((r) => r.status !== "solved").length
+  const open = sample ? sampleOpen : 0
+  const brand = readOrgBranding()
+  const group = brand ? b(brand.short) : ""
+  const label = (key: (typeof TABS)[number]["key"]) => (key !== "guides" || sample ? t(key) : group ? t("guidesOf", { name: group }) : t("guidesPlain"))
   const navRef = React.useRef<HTMLElement>(null)
   const current = [...TABS].reverse().find((x) => pathname === x.href || (x.href !== HELP_HREF && pathname.startsWith(x.href)))?.key ?? "home"
   React.useEffect(() => {
@@ -191,7 +202,7 @@ function HelpTabs() {
               data-state={on ? "active" : "inactive"}
               className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none transition-[color,background-color,box-shadow] hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-xs md:px-3.5"
             >
-              {t(tab.key)}
+              {label(tab.key)}
               {tab.key === "requests" && open > 0 && (
                 <span className={cn("hidden h-5 items-center rounded-full px-1.5 text-xs font-medium tabular-nums md:inline-flex", on ? "bg-accent text-accent-foreground" : "bg-card text-muted-foreground")}>{open}</span>
               )}

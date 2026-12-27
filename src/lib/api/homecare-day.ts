@@ -11,7 +11,7 @@ export type ApiHomecareDayVisit = {
   status: Exclude<ApiHomecareRequestStatus, "waiting" | "waiting_order">
   /** `age` is null for the driver; `phone` is the guardian's for a patient under 18. */
   patient: { name_en: string | null; name_ar: string | null; age: number | null; minor: boolean; phone: string | null }
-  /** What the nurse or paramedic compares at the door, only while the ambulance is on its way. */
+  /** What the nurse or paramedic compares at the door, until the patient is confirmed. */
   identity: { birth_date: string | null; adults: { name: string; relation: string | null }[] } | null
   district: string
   street: string | null
@@ -93,7 +93,8 @@ export const getHomecareDay = (unit: number, signal?: AbortSignal) => api.get<Ap
 /** `before` is the order the page showed: an order somebody else changed meanwhile is refused. */
 export const orderHomecareQueue = (unit: number, before: string[], order: string[]) => api.put<ApiHomecareDay>(`/api/homecare/units/${unit}/queue`, { before, order })
 export const stepHomecareVisit = (number: string, step: "leave" | "undo" | "seen" | "told") => api.post<ApiHomecareDay>(`${visit(number)}/${step}`)
-export const arriveHomecareVisit = (number: string, body: { confirmed: true; adult_name?: string; adult_relation?: string }) => api.post<ApiHomecareDay>(`${visit(number)}/arrive`, body)
+/** The nurse or paramedic confirms the patient with it, also after the driver's Arrived; the driver sends nothing. */
+export const arriveHomecareVisit = (number: string, body: { confirmed?: true; adult_name?: string; adult_relation?: string }) => api.post<ApiHomecareDay>(`${visit(number)}/arrive`, body)
 export const notHomeHomecareVisit = (number: string, body: { called: true; waited: number }) => api.post<ApiHomecareDay>(`${visit(number)}/not-home`, body)
 export const getHomecareVisitForm = (number: string, signal?: AbortSignal) => api.get<{ data: ApiHomecareVisitForm }>(`${visit(number)}/form`, { signal })
 export const saveHomecareVisitForm = (number: string, body: ApiHomecareVisitDraft) => api.put<{ data: { saved_at: string } }>(`${visit(number)}/form`, body)

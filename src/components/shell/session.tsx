@@ -78,7 +78,8 @@ async function fetchSession(): Promise<SessionUser> {
   // Billing (BIL-11) does too, so HR and the authorized signatory open the contract templates.
   // Stock (STK-01) does too, so its access follows the grants of the session.
   // Pharmacy (PHA-01) does too.
-  for (const mod of ["records", "messages", "lab", "reports", "billing", "stock", "pharmacy"] as const) {
+  // Treasury (TRY-01) does too, from its first page on.
+  for (const mod of ["records", "messages", "lab", "reports", "billing", "stock", "pharmacy", "treasury"] as const) {
     const grants: ModuleGrants = {}
     for (const action of PERM_ACTIONS) {
       if (held.has(`${mod}.${action}`)) grants[action] = "all"

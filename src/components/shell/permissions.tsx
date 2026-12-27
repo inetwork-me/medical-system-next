@@ -47,7 +47,7 @@ export function PermissionsGate({ children }: { children: React.ReactNode }) {
   const config = live
     ? { hiddenModules: [...(live.hiddenModules as ModuleId[]), ...API_OFF_MODULES.filter((m) => !live.hiddenModules.includes(m))], hiddenTabs: [...live.hiddenTabs, ...API_OFF_TABS], integrations: { nabdi: false } }
     : signed?.held
-      ? { hiddenModules: [...API_OFF_MODULES, "stock" as ModuleId, "pharmacy" as ModuleId], hiddenTabs: API_OFF_TABS, integrations: { nabdi: false } }
+      ? { hiddenModules: [...API_OFF_MODULES, "stock" as ModuleId, "pharmacy" as ModuleId, "treasury" as ModuleId], hiddenTabs: [...API_OFF_TABS], integrations: { nabdi: false } }
       : modules
         ? { hiddenModules: modules.hiddenModules as ModuleId[], hiddenTabs: modules.hiddenTabs, integrations: modules.integrations }
         : null
@@ -79,13 +79,13 @@ export function IfCan({ module, action, children, fallback = null }: { module: P
 }
 
 /** Module guard (each module layout): no View permission → "You don't have access to …" instead of the module. */
-export function ModuleAccess({ id, children }: { id: Exclude<PermModule, "settings">; children: React.ReactNode }) {
+export function ModuleAccess({ id, denied, children }: { id: Exclude<PermModule, "settings">; /** The module's own no-access page, instead of the shared one. */ denied?: React.ReactNode; children: React.ReactNode }) {
   const pathname = usePathname()
   if (!isModuleEnabled(id)) return <ModuleOff id={id} />
   const tab = tabForPath(moduleById(id), pathname)
   if (tab && !isTabEnabled(id, tab.key)) return <ModuleOff id={id} tab={tab.key} />
   if (can(id, "view")) return children
-  return <AccessDenied module={id} />
+  return denied ?? <AccessDenied module={id} />
 }
 
 /**

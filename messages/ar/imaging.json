@@ -571,7 +571,17 @@
     "pdfFailed": "ما قدرنا نسوي الـ PDF",
     "pdfFailedText": "جرّب مرة ثانية بعد شوي.",
     "download": "نزّل PDF",
-    "send": "أرسل"
+    "send": "أرسل",
+    "moh": "ترخيص وزارة الصحة",
+    "cr": "السجل التجاري",
+    "notSignedPdf": "وقّع التقرير أول",
+    "partnerUpload": "ارفع تقرير المركز الشريك",
+    "partnerHint": "PDF · بحد أقصى 20 ميجا",
+    "partnerCritical": "فيه نتيجة حرجة",
+    "partnerSeen": "أشّر إنه انشاف",
+    "partnerSeenBy": "اطّلع عليه {name} · {time}",
+    "partnerUploaded": "وصل تقرير المركز الشريك",
+    "partnerSeenToast": "انأشّر إنه انشاف"
   },
   "newOrder": {
     "title": "طلب أشعة جديد",

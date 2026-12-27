@@ -571,7 +571,17 @@
     "pdfFailed": "Couldn't make the PDF",
     "pdfFailedText": "Try again in a moment.",
     "download": "Download PDF",
-    "send": "Send"
+    "send": "Send",
+    "moh": "MOH licence",
+    "cr": "Commercial registration",
+    "notSignedPdf": "Sign the report first",
+    "partnerUpload": "Upload the partner's report",
+    "partnerHint": "PDF · up to 20 MB",
+    "partnerCritical": "It has a critical finding",
+    "partnerSeen": "Mark as seen",
+    "partnerSeenBy": "Seen by {name} · {time}",
+    "partnerUploaded": "The partner's report is in",
+    "partnerSeenToast": "Marked as seen"
   },
   "newOrder": {
     "title": "New scan order",

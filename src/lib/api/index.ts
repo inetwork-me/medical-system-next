@@ -288,3 +288,5 @@ export { getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExam, startEyeExam
 export type { ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExamRow, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide, ApiEyeSummary } from "./patient-eyes.ts"
 export { exportControlledRegister, listRegisterBalances, listRegisterLines, listSalesPrescriptions } from "./sales-prescriptions.ts"
 export type { ApiRegisterBalance, ApiRegisterLine, ApiRegisterPage, ApiSalesRxList, ApiSalesRxName, ApiSalesRxRow, ApiSalesRxStep, ApiSalesRxTiles } from "./sales-prescriptions.ts"
+export { dispenseSalesPrescription, getPrescriptionLabels, getSalesPrescription, moveSalesPrescription } from "./sales-dispense.ts"
+export type { ApiRxDispense, ApiRxDispenseChoice, ApiRxDispenseInput, ApiRxDispenseItem, ApiRxDispenseName, ApiRxDispensed, ApiRxLabels } from "./sales-dispense.ts"

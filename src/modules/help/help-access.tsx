@@ -9,7 +9,10 @@ import { useSampleData } from "@/components/shell/session"
 import { Button } from "@/components/ui/button"
 
 /** The pages that run on the API. Each story adds its own. */
-const LIVE = ["/help/topics", "/help/whats-new", "/help/articles"]
+const LIVE = ["/help/topics", "/help/whats-new", "/help/articles", "/help/guides"]
+
+/** Does this Help page run on the API? A link to one that does not is switched off (D49). */
+export const isHelpLive = (path: string) => LIVE.includes(path)
 
 /**
  * Help opens as a whole (HLP-12). Until then a real session says "not available yet" instead of showing sample content as if it were real

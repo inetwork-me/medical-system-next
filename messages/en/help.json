@@ -435,6 +435,36 @@
     "release": "Release {v} · {browser}",
     "lastError": "Last error: {error}"
   },
+  "new": {
+    "notice": "This goes to our support team, outside your clinic. Do not write a patient's name, ID, phone or results.",
+    "tick": "There is no patient data in my text or file",
+    "looksLike": "This looks like an ID, phone number or email. Remove it if it belongs to a patient.",
+    "notPatient": "It is not a patient's",
+    "checkPicture": "Check the picture: is there a patient's name or number on it?",
+    "details": "This is what we send",
+    "notAgreed": "Your group has not agreed to support access yet. Ask your admin.",
+    "whereReplies": "Replies show here and in the bell.",
+    "errTick": "Confirm that there is no patient data in your text or file.",
+    "fromArticle": "About the article: {title}",
+    "removeSource": "Remove",
+    "removeFile": "Remove file",
+    "pictureOk": "No patient on it",
+    "uploading": "Uploading…",
+    "fileRule": "Only one PNG, JPG or PDF up to 10 MB.",
+    "fileUnreadable": "We can't read this picture. Save it again or take a new screenshot.",
+    "fileFailed": "Couldn't add the file",
+    "fileGone": "The file is no longer there. Add it again.",
+    "branchLine": "Branch: {branch}",
+    "noConnection": "No connection",
+    "tooMany": "You can send at most 10 requests an hour.",
+    "sendFailed": "Couldn't send your request"
+  },
+  "times": {
+    "minutes": "{n} min",
+    "hours": "{n, plural, one {# hour} other {# hours}}",
+    "working_days": "{n, plural, one {# working day} other {# working days}}",
+    "anyTime": "any time"
+  },
   "newRequest": {
     "title": "New support request",
     "type": "What's it about",

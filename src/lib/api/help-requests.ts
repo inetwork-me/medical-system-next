@@ -1,4 +1,5 @@
 import { api } from "./client.ts"
+import type { ApiHelpArticleRow } from "./help.ts"
 
 /** Support requests (HLP-08): shapes and calls of /api/help/requests (docs/api/help-requests.md in the API repo). Times are UTC. */
 export type ApiSupportType = "problem" | "howto" | "idea"
@@ -33,3 +34,50 @@ export function listSupportRequests(f: { filter: ApiSupportFilter; q: string; sk
 }
 
 export const countOpenSupportRequests = () => api.get<{ data: { open: number } }>("/api/help/requests/badge")
+
+/* ------------------------------------------------------------------ new request (HLP-09) */
+
+export type ApiSupportReplyTime = { value: number; unit: "minutes" | "hours" | "working_days"; any_time: boolean }
+
+export type ApiSupportOptions = {
+  areas: string[]
+  branches: { id: number; name_en: string; name_ar: string | null }[]
+  /** The branch of this session. */
+  branch_id: number
+  all_branches: boolean
+  reply_times: Record<ApiSupportPriority, ApiSupportReplyTime | null> | null
+  release: string | null
+  notice_version: number
+  source: ApiHelpArticleRow | null
+  /** Why nobody here can send now; null when sending is open. */
+  closed: "not_live" | "not_agreed" | null
+}
+
+export type ApiSupportFile = { id: number; name: string; size: number; mime: string }
+
+/** The parts of the patient data steps a new request and a reply share. */
+export type ApiSupportNotice = { notice: true; notice_version: number; file_id: number | null; file_checked: boolean; not_patient: { subject?: boolean; details?: boolean } }
+
+export type ApiSupportSend = ApiSupportNotice & {
+  request_key: string
+  type: ApiSupportType
+  area: string
+  branch_id: number | null
+  subject: string
+  details: string | null
+  priority: ApiSupportPriority | null
+  article: string | null
+  technical: { browser: string; page: string | null; error_code: string | null; error_at: string | null } | null
+}
+
+export const getSupportOptions = (article: string | null, signal?: AbortSignal) => api.get<{ data: ApiSupportOptions }>("/api/help/requests/options", { query: { article }, signal })
+export const sendSupportRequest = (body: ApiSupportSend) => api.post<{ data: { number: string } }>("/api/help/requests", body)
+export const discardSupportFile = (id: number) => api.delete<null>(`/api/help/requests/files/${id}`)
+/** POST, so what is typed stays out of the access logs. */
+export const suggestHelpArticles = (text: string, signal?: AbortSignal) => api.post<{ data: ApiHelpArticleRow[] }>("/api/help/suggest", { text }, { signal })
+
+export function uploadSupportFile(file: File) {
+  const form = new FormData()
+  form.append("file", file)
+  return api.post<{ data: ApiSupportFile }>("/api/help/requests/files", form)
+}

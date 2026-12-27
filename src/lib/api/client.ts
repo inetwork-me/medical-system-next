@@ -1,3 +1,4 @@
+import { forgetLastSeen, noteError } from "../last-seen.ts"
 import { ApiError, apiErrorFrom, networkError } from "./errors.ts"
 
 /**
@@ -47,6 +48,7 @@ export function loginUrlFor(pathname: string, search = ""): string {
 }
 
 function endSession() {
+  forgetLastSeen()
   for (const fn of endedListeners) fn()
   if (typeof window !== "undefined") {
     const target = loginUrlFor(window.location.pathname, window.location.search)
@@ -107,6 +109,7 @@ async function send<T>(method: Method, path: string, opts: RequestOptions, isPub
     res = await fetch(buildUrl(path, opts.query), init)
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e
+    noteError(0)
     throw networkError()
   }
 
@@ -122,6 +125,7 @@ async function send<T>(method: Method, path: string, opts: RequestOptions, isPub
   const body = await readBody(res)
   if (res.ok) return dropToken(body) as T
 
+  noteError(res.status)
   const error = apiErrorFrom(res.status, body, res.headers.get("Retry-After"))
   if (!isPublic) {
     if (res.status === 401) endSession()

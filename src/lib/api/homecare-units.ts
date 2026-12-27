@@ -1,9 +1,9 @@
 import { api } from "./client.ts"
 
-/** Home care > Ambulances (HOM-01): shapes and calls of /api/homecare/units (docs/api/homecare-ambulances.md in the API repo). No patient on a card yet. */
+/** Home care > Ambulances (HOM-01): shapes and calls of /api/homecare/units (docs/api/homecare-ambulances.md in the API repo). */
 export type ApiHomecareService = "ecg" | "defib" | "oxygen" | "iv_pump" | "ventilator" | "nebuliser" | "lab_cold_box" | "vaccine_cold_box" | "wound_kit"
 export type ApiHomecareUnitFilter = "all" | "on_duty" | "available" | "maintenance"
-export type ApiHomecareUnitStatus = "available" | "maintenance" | "no_shift"
+export type ApiHomecareUnitStatus = "available" | "on_the_way" | "at_patient" | "delayed" | "maintenance" | "no_shift"
 export type ApiHomecareCrewRole = "paramedic" | "nurse" | "driver"
 export type ApiHomecareItemState = "ready" | "restocked" | "in_service"
 export type ApiHomecareLicence = "scfhs" | "driving"
@@ -25,6 +25,21 @@ export type ApiHomecareCheck = {
   vaccine_out: boolean
 }
 
+/** A visit as a card names it (HOM-02). */
+export type ApiHomecareUnitVisit = {
+  number: string
+  status: "assigned" | "on_the_way" | "at_patient"
+  patient_en: string | null
+  patient_ar: string | null
+  district: string
+  service_en: string
+  service_ar: string
+  minutes: number
+  planned_at: string | null
+  arrived_at: string | null
+  told_at: string | null
+}
+
 export type ApiHomecareUnit = {
   id: number
   /** "AMB-01", given by the server. */
@@ -37,6 +52,13 @@ export type ApiHomecareUnit = {
   status: ApiHomecareUnitStatus
   shift: ApiHomecareShift | null
   check: ApiHomecareCheck | null
+  /** The visit it is on now, the next one, and today's counts. */
+  visit: ApiHomecareUnitVisit | null
+  next: ApiHomecareUnitVisit | null
+  visits_today: number
+  visits_done: number
+  /** Waiting requests it is suggested for. */
+  waiting: number
   /** A vaccine cold box went outside 2-8 degrees; the nurse lead has not cleared it. */
   vaccines_aside: boolean
   maintenance: { reason: string; started_at: string; expected_back_at: string; overdue: boolean } | null

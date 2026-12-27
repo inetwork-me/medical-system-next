@@ -222,7 +222,11 @@
     "doneTold": "Arrives about {time} · patient told by {via}",
     "doneToldGuardian": "Arrives about {time} · guardian told by {via}",
     "doneNotTold": "Arrives about {time} · not told yet",
-    "track": "Track"
+    "track": "Track",
+    "agreed": "The patient agreed to the new time",
+    "taken": "Already assigned to {unit}",
+    "sameArea": "Same district as the visit before",
+    "toldByPhone": "Told by phone at {time}"
   },
   "send": {
     "title": "Send the tracking link",
@@ -285,7 +289,12 @@
     "done": "Request created",
     "doneText": "{name} · suggested {unit}",
     "told": "window sent by {via}",
-    "doneLater": "{name} · booked for that day, it joins the queue then"
+    "doneLater": "{name} · booked for that day, it joins the queue then",
+    "emergency": "Home care isn't an emergency service. In an emergency call 997.",
+    "orderNeeded": "This service needs a doctor's order",
+    "addressMissing": "Add the district and street first",
+    "overlap": "{name} already has a visit at {time}",
+    "noServices": "No home care services yet"
   },
   "ambulances": {
     "add": "Add ambulance",
@@ -341,7 +350,9 @@
     "licenceEnded": "{name}'s licence ended on {date}",
     "maintenanceTitle": "Put in maintenance",
     "backOverdue": "Expected back {time}, not back yet",
-    "logTitle": "Service log"
+    "logTitle": "Service log",
+    "planned": "Planned {time}",
+    "visitsFirst": "Move or cancel {n} visits first"
   },
   "route": {
     "title": "Today's route",
@@ -427,6 +438,19 @@
     "later": {
       "title": "Booked for later",
       "text": "Not in today's queue. Each one joins the requests on its own day."
+    },
+    "waitingOrder": "Waiting for the doctor's order",
+    "change": "Change",
+    "move": "Move to another ambulance",
+    "cancel": "Cancel request",
+    "reason": "Reason",
+    "reasons": {
+      "patient": "The patient cancelled",
+      "notHome": "The patient isn't at home",
+      "hospital": "The patient went to hospital",
+      "noUnit": "No ambulance could go",
+      "mistake": "Entered by mistake",
+      "other": "Other reason"
     }
   },
   "sources": {
@@ -449,7 +473,9 @@
     "s2": "2 · Arrival inside the window",
     "s2Text": "Live GPS position + today's queue",
     "s3": "3 · Shortest drive",
-    "s3Text": "Then the unit with the fewest visits left"
+    "s3Text": "Then the unit with the fewest visits left",
+    "s2TextNoGps": "Planned times of today's queue",
+    "s3NoGps": "3 · Same district first"
   },
   "history": {
     "title": "Visit history",
@@ -777,6 +803,59 @@
       "check": "Fill in every level and every item",
       "inMaintenance": "This ambulance is in maintenance already",
       "notInMaintenance": "This ambulance is not in maintenance"
+    },
+    "req": {
+      "todayText": "{appt} Appointments · {calls} calls",
+      "orderAdd": "Add the doctor's order",
+      "orderNo": "Number of the signed order",
+      "orderHint": "A prescription, lab order or visit note signed by a doctor. Without it, the request waits for the order.",
+      "orderBad": "Enter the number of the order",
+      "orderDone": "Order linked to {no}",
+      "tell": "Told by phone",
+      "tellDone": "{no}: noted as told by phone",
+      "anyway": "Create anyway",
+      "saveAnyway": "Save anyway",
+      "overlapText": "Ask the patient first, then create it anyway or change the time.",
+      "addressPick": "Choose the address",
+      "noWindow": "The clinic has no hours left on this day",
+      "addressSaved": "Address saved",
+      "pin": "Map pin",
+      "searching": "Searching…",
+      "searchHint": "Type a name, file number or mobile",
+      "openServices": "Open the clinic's services",
+      "changeTitle": "Change request",
+      "changed": "{no} saved",
+      "unassigned": "It no longer fits the queue of its ambulance. Assign it again.",
+      "needLocked": "Only the nurse lead can take away what the service needs.",
+      "cancelDone": "{no} is cancelled",
+      "keep": "Keep request",
+      "reasonPick": "Choose a reason",
+      "callCrew": "Call the crew of {unit} first. They have left for the patient.",
+      "crewCalled": "I called the crew",
+      "pickWindow": "This ambulance can't make the window. Pick a new one and ask the patient.",
+      "pickPlace": "This place misses the window. Pick another place or a new window.",
+      "delaysOthers": "A later visit of this ambulance would miss its window.",
+      "agreeFirst": "Tick that the patient agreed to the new time",
+      "noCrew": "No crew now",
+      "notChecked": "no check for this shift yet",
+      "notReady": "{need} is in service",
+      "lowOxygen": "Oxygen is too low",
+      "coldOut": "The cold box is outside 2–8 °C",
+      "rowActions": "Actions for {no}",
+      "refused": {
+        "serviceGone": "This service is no longer offered at home. Pick another one.",
+        "windowClosed": "This time has passed, or the clinic is closed then. Pick another window.",
+        "urgentToday": "An urgent request is for today",
+        "left": "The ambulance has left already. Load the list again.",
+        "cannotCancel": "This request can't be changed any more",
+        "changed": "Somebody changed this request meanwhile. Open it again.",
+        "orderNeeded": "This request waits for the doctor's order",
+        "notToday": "This request is for a later day",
+        "orderNotFound": "No signed order of this patient has this number",
+        "queueChanged": "The queue of this ambulance changed. Check the times again.",
+        "notAssigned": "Assign an ambulance first",
+        "unit": "{unit} can't take this visit: {why}"
+      }
     }
   }
 }

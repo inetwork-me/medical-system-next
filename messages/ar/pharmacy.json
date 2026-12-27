@@ -611,7 +611,9 @@
       "wo": "الإتلاف",
       "woCap": "{n} تشغيلة انتهت",
       "profit": "الربح",
-      "profitCap": "هامش {pct} · زاد {pts} نقطة"
+      "profitCap": "هامش {pct} · زاد {pts} نقطة",
+      "profitDown": "الهامش {pct} · أقل بـ {pts} نقطة",
+      "profitNoPrev": "الهامش {pct}"
     },
     "week": {
       "title": "الربح بالأسبوع",
@@ -651,7 +653,12 @@
       "mobileLine": "{supplier} · {n} مباع · {batch}",
       "totalBranch": "فرع {branch} · {n, plural, one {تشغيلة وحدة} two {تشغيلتين} few {# تشغيلات} many {# تشغيلة} other {# تشغيلة}}"
     },
-    "file": "pharmacy-pnl"
+    "file": "pharmacy-pnl",
+    "empty": "ما فيه مبيعات في هذي الفترة للحين",
+    "live": {
+      "errorTitle": "تعذر تحميل الربح والخسارة",
+      "moreSuppliersFailed": "تعذر تحميل المزيد من الموردين."
+    }
   },
   "supplierTab": {
     "title": "الموردين",

@@ -4,15 +4,15 @@ import * as React from "react"
 import dynamic from "next/dynamic"
 import { useLocale, useTranslations } from "next-intl"
 
+import { Link } from "@/i18n/navigation"
 import { cn } from "@/lib/utils"
 import { listStockOrders, type ApiStockOrder, type ApiStockOrderList } from "@/lib/api"
-import { Unavailable } from "@/components/auth/parts"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatMoney } from "@/modules/billing/money"
-import { StockFrame, stockCan } from "./frame"
+import { StockFrame, poHref, stockCan } from "./frame"
 import { keepOpenOrders } from "./open-orders"
 import { Card, Latin, MobileList, MobileRow, PoStatusBadge, Table, TD, ltr, num } from "./parts"
 import { usePaged } from "./use-paged"
@@ -24,7 +24,7 @@ const COLS = [undefined, "w-[22%]", "w-[14%]", "w-[18%]", "w-[96px]"]
 const SKELETON_ROWS = 7
 const BADGE = { draft: "draft", awaiting_approval: "awaitingApproval", sent: "sent", partly_received: "partlyReceived", received: "received" } as const
 
-/** Stock > Purchasing on the API: open orders first, then the newest, 20 a page. Open waits for the page of the order. */
+/** Stock > Purchasing on the API: open orders first, then the newest, 20 a page. Open goes to the page of the order. */
 export function PurchasingTabLive() {
   const t = useTranslations("stock.pos")
   const tl = useTranslations("stock.pos.live")
@@ -106,11 +106,11 @@ export function PurchasingTabLive() {
                       <td className={cn(TD, "whitespace-nowrap tabular-nums")}>{total(x)}</td>
                       <td className={TD}>{badge(x)}</td>
                       <td className={cn(TD, "text-end")}>
-                        <Unavailable reason="notAvailable">
-                          <Button variant="outline" size="sm" disabled aria-label={t("open", { no: x.number })}>
+                        <Button variant="outline" size="sm" asChild>
+                          <Link href={poHref(String(x.id))} aria-label={t("open", { no: x.number })}>
                             {ta("open")}
-                          </Button>
-                        </Unavailable>
+                          </Link>
+                        </Button>
                       </td>
                     </tr>
                   ))}
@@ -131,13 +131,8 @@ export function PurchasingTabLive() {
                       title={name(x.supplier)}
                       sub={t("rowSub", { no: ltr(x.number), total: total(x) })}
                       badge={badge(x)}
-                      end={
-                        <Unavailable reason="notAvailable">
-                          <Button variant="ghost" size="icon" disabled aria-label={t("open", { no: x.number })}>
-                            <Icon name="arrow-right-1" size={24} />
-                          </Button>
-                        </Unavailable>
-                      }
+                      href={poHref(String(x.id))}
+                      label={t("open", { no: x.number })}
                     />
                   ))}
                 </MobileList>

@@ -21,13 +21,15 @@ type Props = {
   onSent?: () => void
   /** Opened from a supplier, or from a product with its main supplier. */
   supplierId?: number
+  /** Opened from a draft, with its branch. */
+  branchId?: number
 }
 
 /**
  * New purchase order on the API. The server says what is below its reorder point for the supplier and the branch; the order holds exactly that. When it
  * changed before Send, the dialog reads it again and asks to check it. Nothing is mailed, and the message says so.
  */
-export function OrderDialogLive({ onOpenChange, onSent, supplierId }: Props) {
+export function OrderDialogLive({ onOpenChange, onSent, supplierId, branchId: draftBranch }: Props) {
   const t = useTranslations("stock.dialog.po")
   const tl = useTranslations("stock.pos.live")
   const tt = useTranslations("stock.toast")
@@ -40,7 +42,7 @@ export function OrderDialogLive({ onOpenChange, onSent, supplierId }: Props) {
   const keyFor = useRequestKey()
 
   const [suppliers, setSuppliers] = React.useState<ApiStockLookups["suppliers"]>([])
-  const [view, setView] = React.useState<{ supplierId?: number; branchId?: number }>({ supplierId })
+  const [view, setView] = React.useState<{ supplierId?: number; branchId?: number }>({ supplierId, branchId: draftBranch })
   const [got, setGot] = React.useState<{ view: typeof view; data: ApiStockOrderSuggestion } | null>(null)
   const [failed, setFailed] = React.useState(false)
   const [tick, setTick] = React.useState(0)

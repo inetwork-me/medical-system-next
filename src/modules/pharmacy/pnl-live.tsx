@@ -62,12 +62,15 @@ export function PharmacyPnlLive() {
   const tb = useTranslations("pharmacy.batches.live")
   const tl = useTranslations("pharmacy.products.live")
   const tt = useTranslations("pharmacy.toast")
+  const tw = useTranslations("physiotherapy.plans")
   const locale = useLocale()
   const { money, pct } = usePharmacyText()
   const [period, setPeriod] = React.useState<ApiPnlPeriod>("last30")
   // Null until the user picks one: the server then uses the branch of the session.
   const [branch, setBranch] = React.useState<number | "all" | null>(null)
   const [exporting, setExporting] = React.useState(false)
+  const leaving = React.useRef<AbortController | null>(null)
+  React.useEffect(() => () => leaving.current?.abort(), [])
   const { data, failed, retry } = useFigures(period)
 
   // The branch on screen: the one picked, else the branch of the session when the user may see it, else every branch.
@@ -75,15 +78,23 @@ export function PharmacyPnlLive() {
 
   const download = () => {
     if (exporting || !data) return
+    const asking = new AbortController()
+    leaving.current = asking
     setExporting(true)
     const file = `${tp("file")}-${data.today}.csv`
-    exportPharmacyPnl({ period, branch_id: shown }, locale).then(
+    exportPharmacyPnl({ period, branch_id: shown }, locale, asking.signal).then(
       (blob) => {
+        if (asking.signal.aborted) return
         setExporting(false)
+        if (!blob) {
+          toast.message(tw("exportLater"), { description: tw("exportLaterText") })
+          return
+        }
         saveBlob(blob, file)
         toast.success(tt("exported", { file }), { description: tl("exportedText") })
       },
       (e: unknown) => {
+        if (asking.signal.aborted) return
         setExporting(false)
         if (e instanceof ApiError && e.code === "export_too_large") toast.warning(tb("exportTooLarge"), { description: tl("exportTooLargeText") })
         else toast.error(tb("exportFailed"), { retry: download })

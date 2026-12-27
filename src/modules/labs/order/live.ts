@@ -118,6 +118,14 @@ export function rejectTubeOf(o: Pick<ApiOrderPage, "tests" | "tubes">): ApiOrder
   return live.find((x) => raisedIn(o, x)) ?? live[0] ?? null
 }
 
+/** A tube as its badge names it: in the lab with every test submitted or released reads as resulted. */
+export type ShownTubeState = ApiOrderPageTube["state"]
+export function shownTubeState(o: Pick<ApiOrderPage, "tests">, tube: Pick<ApiOrderPageTube, "state" | "tests">): ShownTubeState {
+  if (tube.state !== "received" && tube.state !== "analyzer") return tube.state
+  const tests = o.tests.filter((t) => tube.tests.includes(t.code) && t.state !== "cancelled")
+  return tests.length > 0 && tests.every((t) => t.state === "validate" || t.state === "released") ? "resulted" : tube.state
+}
+
 /** The six steps with their time; the first one without a time is the current one. */
 export function stepsOf(o: Pick<ApiOrderPage, "steps">): { key: ApiOrderStep; at: string | null; state: "done" | "now" | "todo" }[] {
   const now = ORDER_STEPS.findIndex((k) => !o.steps[k])

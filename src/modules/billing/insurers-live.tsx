@@ -9,20 +9,20 @@ import { useDates } from "@/i18n/dates"
 import { isTabEnabled } from "@/lib/modules"
 import { holdsPermission } from "@/lib/permissions"
 import { listBillingInsurers, type ApiInsurerCard, type ApiInsurerList } from "@/lib/api"
-import { Unavailable } from "@/components/auth/parts"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { BillingFrame } from "./frame"
-import { insurerHref } from "./href"
+import { insurerHref, newContractHref } from "./href"
 import { APPROVAL_GOOD, FactRow } from "./insurers"
 import { INSURER_BADGE, sortInsurers } from "./insurers-rules"
 import { useMoney } from "./money"
 import { InitialsTile, InsurerStatusBadge, ltrRun } from "./parts"
+import { contractKinds } from "./templates-rules"
 
-/** May this session start an insurer agreement, at a branch where Contracts is on? The page to do it on is not built yet, so both ways in are switched off. */
-const mayStartAgreement = () => holdsPermission("billing.contracts.create") && isTabEnabled("billing", "contracts")
+/** May this session start an insurer agreement, at a branch where Contracts is on? */
+const mayStartAgreement = () => contractKinds(holdsPermission).includes("insurer") && isTabEnabled("billing", "contracts")
 
 function InsurerCard({ ins }: { ins: ApiInsurerCard }) {
   const t = useTranslations("billing.insurers")
@@ -72,17 +72,18 @@ function InsurerCard({ ins }: { ins: ApiInsurerCard }) {
   )
 }
 
-/** The dashed last tile, switched off until the New contract page is on the API. */
+/** The dashed last tile: New contract with type Insurer. */
 function AddInsurerTile() {
   const t = useTranslations("billing.insurers")
-  const na = useTranslations("common.availability")("notAvailable")
   return (
-    <button type="button" disabled className="flex min-h-40 cursor-not-allowed flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] border-dashed bg-muted p-4 text-center">
-      <Icon name="add" size={24} className="text-muted-foreground" />
-      <span className="text-sm font-medium text-muted-foreground">{t("add")}</span>
+    <Link
+      href={newContractHref("insurer")}
+      className="flex min-h-40 flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] border-dashed bg-muted p-4 text-center outline-none transition-colors hover:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    >
+      <Icon name="add" size={24} className="text-primary" />
+      <span className="text-sm font-medium text-foreground">{t("add")}</span>
       <span className="text-xs text-muted-foreground">{t("addText")}</span>
-      <span className="text-xs text-muted-foreground">{na}</span>
-    </button>
+    </Link>
   )
 }
 
@@ -176,12 +177,12 @@ export function InsurersTabLive() {
       denied={!allowed}
       actions={
         allowed && mayStartAgreement() ? (
-          <Unavailable reason="notAvailable" className="max-md:flex-1">
-            <Button disabled className="max-md:w-full">
+          <Button asChild className="max-md:flex-1">
+            <Link href={newContractHref("insurer")}>
               <Icon name="add" size={18} />
               {t("newAgreement")}
-            </Button>
-          </Unavailable>
+            </Link>
+          </Button>
         ) : undefined
       }
     >

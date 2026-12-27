@@ -1,7 +1,7 @@
 import { api } from "./client.ts"
 
 /** Settings > Modules (SET-07): shapes and calls of /api/settings/branches/{branch}/modules (docs/api/settings-modules.md in the API repo). */
-export type ApiModuleKey = "dashboard" | "patients" | "appointments" | "doctors" | "clinics" | "lab" | "imaging" | "billing" | "records" | "reports" | "messages" | "eyes_dental"
+export type ApiModuleKey = "dashboard" | "patients" | "appointments" | "doctors" | "clinics" | "lab" | "imaging" | "billing" | "records" | "reports" | "messages" | "treasury" | "stock" | "eyes_dental"
 
 export type ApiModuleTab = { key: string; on: boolean }
 

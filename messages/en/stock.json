@@ -146,7 +146,17 @@
     "empty": "No products match",
     "emptyText": "Try another name, SKU, barcode or SFDA code.",
     "clear": "Clear search",
-    "open": "Open {name}"
+    "open": "Open {name}",
+    "live": {
+      "sub": "{n} products · stock is {branches}",
+      "stock": "Stock ({initials})",
+      "more": "+{n}",
+      "errorTitle": "Could not load the products",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more products.",
+      "saveFailed": "The product was not saved. Try again."
+    }
   },
   "product": {
     "rxOnly": "prescription only",
@@ -313,7 +323,17 @@
       "weOwe": "We owe"
     },
     "about": "{about} · {n} products",
-    "rowSub": "{days} · fill rate {rate}% · we owe {owed}"
+    "rowSub": "{days} · fill rate {rate}% · we owe {owed}",
+    "live": {
+      "products": "{n} products",
+      "rate": "{rate}%",
+      "rowSub": "{days} · fill rate {rate} · we owe {owed}",
+      "errorTitle": "Could not load the suppliers",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more suppliers.",
+      "saveFailed": "The supplier was not saved. Try again."
+    }
   },
   "dialog": {
     "transfer": {

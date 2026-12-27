@@ -481,7 +481,14 @@
       "sent": "Results sent"
     },
     "barcodeLabel": "Barcode {code}",
-    "labels": "{n, plural, one {1 label} other {# labels}} · printer {printer}"
+    "labels": "{n, plural, one {1 label} other {# labels}} · printer {printer}",
+    "labelsWaiting": "{n, plural, one {1 label} other {# labels}} · {note}",
+    "printFailed": "The labels weren't sent",
+    "printFailedText": "Nothing was printed. Try again.",
+    "note": {
+      "scanned_at_reception": "scanned at reception",
+      "scanned_at_reception_stat": "scanned at reception · STAT, first on the analyzer"
+    }
   },
   "report": {
     "download": "Download PDF",
@@ -514,9 +521,13 @@
     },
     "pdfFailed": "Couldn't make the PDF",
     "pdfFailedText": "Try again in a moment.",
-    "receivedNote": "Received outside the stability limit: {note}"
+    "receivedNote": "Received outside the stability limit: {note}",
+    "labName": "{name} · Laboratory",
+    "withheld": "The results of this order aren't shown to your role."
   },
   "send": {
+    "failed": "The results weren't sent",
+    "failedText": "Nothing was sent. Try again.",
     "title": "Send results",
     "text": "{no} · {name}",
     "doctor": "Ordering doctor's inbox",
@@ -673,7 +684,8 @@
       "rejected": "Rejected samples",
       "rejectedTarget": "Target under {n}",
       "critical": "Critical calls in 30 min",
-      "criticalLate": "{n} late · {min} min"
+      "criticalLate": "{n} late · {min} min",
+      "criticalLateOnly": "{n} late"
     },
     "perDay": "Tests per day",
     "perDayText": "Last 2 weeks · Sun–Thu",
@@ -681,7 +693,13 @@
     "top": "Top tests",
     "topText": "Share of this month",
     "reasons": "Why samples were rejected",
-    "reasonsText": "{n} samples this month"
+    "reasonsText": "{n} samples this month",
+    "empty": "Nothing to show for this month yet",
+    "loading": "Loading the lab report",
+    "loadFailed": "The lab report didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "exportFailed": "The lab report didn't export",
+    "exportFailedText": "Nothing was downloaded. Try again."
   },
   "addTest": {
     "title": "Add test to the catalog",

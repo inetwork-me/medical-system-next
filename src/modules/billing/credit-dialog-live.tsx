@@ -27,7 +27,7 @@ const named = (o: { name_en: string; name_ar: string }, locale: string) => (loca
 /**
  * Credit note · 1 then 2, on the real API (opened from the Invoice page). 1 · pick the lines (already credited lines are locked), the
  * reason, and see the credit, the insurer's part and the patient's part. 2 · the new share, what was paid, what goes back, and how. A
- * refund above the approval limit is issued now and waits for the finance manager. The rows are a preview from the invoice; the server
+ * refund above the approval limit is issued now and waits for the lowest role that covers it. The rows are a preview from the invoice; the server
  * works out the real amounts and numbers the credit note. The card refund stores the method only: the card machine is not connected.
  */
 export function CreditNoteDialogLive({ inv, onOpenChange, onStale }: { inv: ApiInvoice; onOpenChange: (open: boolean) => void; onStale: () => void }) {
@@ -66,7 +66,7 @@ export function CreditNoteDialogLive({ inv, onOpenChange, onStale }: { inv: ApiI
   const payer = named(inv.payer, locale)
   const methods = refundMethodsFor(inv)
   const how = method && methods.includes(method) ? method : methods[0]
-  const overLimit = limit !== null && a.refund > 0 && a.refund > limit.limit
+  const overLimit = limit !== null && limit.limit !== null && a.refund > 0 && a.refund > limit.limit
   const errors = { lines: lines.length === 0, reason: !reason }
   const invalid = errors.lines || errors.reason
   const sex = inv.patient.gender === "female" ? "f" : "m"
@@ -74,8 +74,14 @@ export function CreditNoteDialogLive({ inv, onOpenChange, onStale }: { inv: ApiI
   const brand = cardBrandOf(inv)
   const lastPay = inv.payments[inv.payments.length - 1]
   const paidByCard = inv.payments.length > 0 && inv.payments.every((p) => p.method !== "cash" && p.method !== "transfer")
-  const limitText = limit ? formatMoney(limit.limit, locale, { whole: true }) : ""
-  const approverName = limit?.approver_name ?? null
+  const own = limit?.limit ?? null
+  const limitText = own !== null ? formatMoney(own, locale, { whole: true }) : ""
+  const approvers = limit?.approvers ?? []
+  // Over the limit: the lowest role that covers this refund. Under it: the first role above the person's own limit.
+  const approver = approvers.find((x) => x.limit === null || (overLimit ? a.refund <= x.limit : x.limit > (own ?? 0)))
+  const approverName = approver?.name ?? null
+  // Nobody found: the finance manager, or an admin when the finance manager's own limit is lower than this refund.
+  const approverRole = approver?.role ?? (approvers.some((x) => x.role === "finance") ? "admin" : "finance")
 
   const toggle = (p: number, on: boolean) => setLines((cur) => (on ? [...new Set([...cur, p])].sort((x, y) => x - y) : cur.filter((x) => x !== p)))
   const next = () => {
@@ -98,7 +104,7 @@ export function CreditNoteDialogLive({ inv, onOpenChange, onStale }: { inv: ApiI
         onOpenChange(false)
         router.push(creditNoteHref(cn.no))
         if (cn.status === "approval") {
-          toast.success(t("approvalToast"), { description: approverName ? tl("approvalToastNamed", { name: approverName }) : tl("approvalToastAnon") })
+          toast.success(t("approvalToast"), { description: cn.approval?.approver_name ? tl("approvalToastNamed", { name: cn.approval.approver_name }) : tl("approvalToastAnon", { role: cn.approval?.approver_role ?? "finance" }) })
         } else if (cn.refund) {
           toast.success(tl("issuedToast"), { description: `${tl("issuedRefundText", { no: ltrRun(cn.no), amount: money(cn.refund.amount), how: th(cn.refund.method) })}${cn.refund.method === "card" ? ` · ${tc("thirdParty")}` : ""}` })
         } else {
@@ -254,16 +260,18 @@ export function CreditNoteDialogLive({ inv, onOpenChange, onStale }: { inv: ApiI
           {overLimit ? (
             <>
               <Note tone="warning" icon="warning-2">
-                {approverName ? tl("overLimitNamed", { limit: limitText, name: approverName }) : tl("overLimitAnon", { limit: limitText })}
+                {approverName
+                  ? tl("overLimitNamed", { over: own === 0 ? "none" : "some", limit: limitText, name: approverName, role: approverRole })
+                  : tl("overLimitAnon", { over: own === 0 ? "none" : "some", limit: limitText, role: approverRole })}
               </Note>
-              <Field label={approverName ? t("noteFor", { name: approverName.split(" ")[0] }) : tl("noteForApprover")}>
+              <Field label={approverName ? t("noteFor", { name: approverName.split(" ")[0] }) : tl("noteForApprover", { role: approverRole })}>
                 <Textarea value={forApprover} onChange={(e) => setForApprover(e.target.value)} rows={3} maxLength={500} />
               </Field>
             </>
           ) : (
             <>
               <Note tone="info" icon="info-circle">
-                {t(paidByCard ? "noteCard" : "noteCash", { sex, how: methodHow, limit: limitText })}
+                {tl(paidByCard ? "noteCard" : "noteCash", { sex, how: methodHow, limited: own !== null ? "yes" : "no", limit: limitText, role: approverRole })}
               </Note>
               {paidByCard && <p className="text-xs text-muted-foreground">{tc("thirdParty")}</p>}
               <label htmlFor={receiptId} className="flex cursor-pointer items-center gap-2 text-sm">

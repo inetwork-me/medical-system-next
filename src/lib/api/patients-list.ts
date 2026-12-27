@@ -125,12 +125,13 @@ export type ApiPatientExportRow = {
   tags?: ApiPatientTag[]
 }
 
-/** Refused with a 422 that carries no field errors (`export_too_large`) over 5,000 rows. */
-export const exportPatients = (q: PatientListQuery, body: { format: "excel" | "pdf" | "csv"; columns: ExportColumn[]; periodFrom?: string; periodTo?: string }) =>
+/** Refused with a 422 that carries no field errors (`export_too_large`) over 5,000 rows. With `ids` only the ticked patients are in it. */
+export const exportPatients = (q: PatientListQuery, body: { format: "excel" | "pdf" | "csv"; columns: ExportColumn[]; periodFrom?: string; periodTo?: string; ids?: number[] }) =>
   api.post<{ data: ApiPatientExportRow[]; meta: { count: number } }>("/api/patients/export", {
     ...filters(q),
     format: body.format,
     columns: body.columns,
+    ids: body.ids,
     period_from: body.periodFrom,
     period_to: body.periodTo,
   })
@@ -140,8 +141,53 @@ export const setPatientVip = (id: number, vip: boolean) => api.patch<{ data: Api
 export type BanReason = "no_shows" | "unpaid" | "abusive" | "other"
 export const banPatient = (id: number, body: { reason: BanReason; note?: string }) => api.post<{ data: ApiPatientRow }>(`/api/patients/${id}/ban`, body)
 
-/** Both figures are null until the visits and billing modules exist. */
-export const getArchiveCheck = (id: number, signal?: AbortSignal) =>
-  api.get<{ data: { patient_id: number; upcoming_visits: number | null; balance: number | null } }>(`/api/patients/${id}/archive-check`, { signal })
+/** `can_archive` is false when the person may not cancel one of the upcoming visits. */
+export type ApiArchiveCheck = { patient_id: number; upcoming_visits: number; balance: number; can_archive: boolean }
+export const getArchiveCheck = (id: number, signal?: AbortSignal) => api.get<{ data: ApiArchiveCheck }>(`/api/patients/${id}/archive-check`, { signal })
 
-export const archivePatient = (id: number) => api.post<{ data: { id: number; archived: boolean } }>(`/api/patients/${id}/archive`, { acknowledge: true })
+/** Archives the file and cancels its upcoming visits (D269). A 422 with `has_visits` when the person may not cancel one of them. */
+export const archivePatient = (id: number) => api.post<{ data: { id: number; archived: boolean; visits_cancelled: number } }>(`/api/patients/${id}/archive`, { acknowledge: true })
+
+/* ---------------------------------------------------------------- bulk actions (PAT-16) */
+
+/** The most patients one selection holds; the API refuses more (D109). */
+export const BULK_MAX = 500
+
+/** "Select all": the ids that match the filters. A 422 with `too_many_selected` when more than BULK_MAX match. */
+export const listPatientIds = (q: PatientListQuery) => api.get<{ data: { ids: number[] } }>("/api/patients/ids", { query: filters(q) })
+
+export type PatientBulkBody = { ids: number[] } & ({ action: "vip" } | { action: "ban"; reason: BanReason } | { action: "archive"; acknowledge: true })
+
+/** One bulk action: `running` until the server is done with it, then the counts. After an Undo the state is `undone`. */
+export type ApiPatientBulkRun = {
+  id: number
+  action: "vip" | "ban" | "archive"
+  state: "running" | "done" | "undone"
+  total: number
+  done: number
+  /** VIP already, or banned already. */
+  unchanged: number
+  failed: number
+  /** Not archived: upcoming visits the person may not cancel. */
+  has_visits: number
+  visits_cancelled: number
+  undone: number
+  /** Changed by someone since, so left as they are by the Undo. */
+  left: number
+  visits_not_restored: number
+  /** Sent when exactly one patient was VIP already. */
+  unchanged_patient: (Named & { gender: string | null }) | null
+}
+
+export const startPatientBulk = (body: PatientBulkBody) => api.post<{ data: ApiPatientBulkRun }>("/api/patients/bulk", body)
+export const getPatientBulkRun = (id: number) => api.get<{ data: ApiPatientBulkRun }>(`/api/patients/bulk/${id}`)
+export const undoPatientBulk = (id: number) => api.post<{ data: ApiPatientBulkRun }>(`/api/patients/bulk/${id}/undo`)
+
+export type ApiBulkArchiveCheck = {
+  patients: ({ id: number; upcoming_visits: number } & Named)[]
+  /** The visits that will be cancelled; those of patients who cannot be archived are not counted. */
+  upcoming_visits: number
+  has_visits: number
+  balance: number
+}
+export const getBulkArchiveCheck = (ids: number[], signal?: AbortSignal) => api.post<{ data: ApiBulkArchiveCheck }>("/api/patients/bulk/archive-check", { ids }, { signal })

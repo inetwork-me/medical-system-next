@@ -13,6 +13,8 @@ export type ApiRoleRow = {
   name_en: string
   name_ar: string
   about: string | null
+  /** The Arabic of `about`; only the default roles have it. */
+  about_ar: string | null
   locked: boolean
   /** `key` of the role it was copied from. */
   copied_from: string | null

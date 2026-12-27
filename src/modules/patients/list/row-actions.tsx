@@ -7,7 +7,8 @@ import { toast } from "@/components/ds/toast"
 
 import { isModuleEnabled } from "@/lib/modules"
 import { can } from "@/lib/permissions"
-import { archivePatient, banPatient, getArchiveCheck, setPatientVip, type BanReason } from "@/lib/api/patients-list"
+import { ApiError } from "@/lib/api"
+import { archivePatient, banPatient, getArchiveCheck, setPatientVip, type ApiArchiveCheck, type BanReason } from "@/lib/api/patients-list"
 import { useAuthMode } from "@/components/shell/session"
 import { bi } from "@/lib/mock/bi"
 import { ActionMenu } from "@/components/ds/action-menu"
@@ -18,6 +19,7 @@ import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { RadioGroup } from "@/components/ui/radio-group"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { toggleTag, usePatientsStore } from "../store"
@@ -198,34 +200,36 @@ export function ArchiveDialog({
   const locale = useLocale()
   const { archive } = usePatientsStore()
   const live = useAuthMode() === "api"
-  const tn = useTranslations("common.availability")
+  const tb = useTranslations("patients.bulk")
   const tp = useTranslations("patients")
   const [ok, setOk] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
-  // Real session: the upcoming visits and the balance come from modules that are not built yet, so both are null.
-  const [checked, setChecked] = React.useState<"ready" | "error" | null>(null)
-  const check = checked ?? "loading"
+  // Real session: the visits archiving will cancel and the balance due come from the API (D269).
+  const [check, setCheck] = React.useState<ApiArchiveCheck | "error" | "loading">("loading")
   React.useEffect(() => {
     if (!live || !open) return
     const ctl = new AbortController()
     getArchiveCheck(Number(patient.id), ctl.signal).then(
-      () => setChecked("ready"),
+      (res) => setCheck(res.data),
       (e: unknown) => {
-        if (!(e instanceof DOMException && e.name === "AbortError")) setChecked("error")
+        if (!(e instanceof DOMException && e.name === "AbortError")) setCheck("error")
       }
     )
     return () => {
       ctl.abort()
-      setChecked(null)
+      setCheck("loading")
     }
   }, [live, open, patient.id])
   const name = bi(patient.name, locale)
   // Mock: the design's sample (Fahad) has 1 upcoming visit and SAR 180 due; others none.
   const sample = patient.id === "004891"
+  const ready = typeof check === "object" ? check : null
+  const blocked = live && ready !== null && !ready.can_archive
+  const value = (v: (c: ApiArchiveCheck) => React.ReactNode) => (ready ? v(ready) : check === "loading" ? <Skeleton className="h-4 w-16" /> : "—")
   const rows: [string, React.ReactNode][] = [
     [t("patient"), <>{name} · <bdi dir="ltr">{locale === "ar" ? patient.mrn : `MRN ${patient.mrn}`}</bdi></>],
-    [t("upcoming"), live ? tn("notAvailable") : t("upcomingValue", { count: sample ? 1 : 0 })],
-    [t("balance"), live ? tn("notAvailable") : ts("sar", { amount: sample ? 180 : 0 })],
+    [t("upcoming"), live ? value((c) => t("upcomingValue", { count: c.upcoming_visits })) : t("upcomingValue", { count: sample ? 1 : 0 })],
+    [t("balance"), live ? value((c) => ts("sar", { amount: c.balance })) : ts("sar", { amount: sample ? 180 : 0 })],
   ]
 
   const done = () => {
@@ -246,7 +250,10 @@ export function ArchiveDialog({
           notifyPatientsChanged()
           done()
         },
-        () => toast.error(tp("actionFailed"), { description: tp("actionFailedText"), retry: confirm })
+        (e: unknown) => {
+          if (e instanceof ApiError && e.reason === "has_visits") toast.warning(tb("hasVisits", { n: 1 }))
+          else toast.error(tp("actionFailed"), { description: tp("actionFailedText"), retry: confirm })
+        }
       )
       .finally(() => setBusy(false))
   }
@@ -268,7 +275,7 @@ export function ArchiveDialog({
         </Button>
       }
       primary={
-        <Button variant="destructive" onClick={confirm} disabled={!ok || (live && check !== "ready")} loading={busy}>
+        <Button variant="destructive" onClick={confirm} disabled={!ok || (live && (!ready || blocked))} loading={busy}>
           {t("confirm")}
         </Button>
       }
@@ -281,6 +288,7 @@ export function ArchiveDialog({
           </div>
         ))}
       </dl>
+      {blocked && <p className="text-xs text-warning-soft-foreground">{tb("hasVisits", { n: 1 })}</p>}
       <label className="flex cursor-pointer items-center gap-2 text-sm">
         <Checkbox checked={ok} onCheckedChange={(v) => setOk(v === true)} />
         {t("understand")}

@@ -42,6 +42,7 @@ export function ExportDialog({
   count,
   query,
   selected,
+  ids,
   onExported,
 }: {
   open: boolean
@@ -52,8 +53,10 @@ export function ExportDialog({
   count?: number
   /** The list's filters, sent to the API with the export. */
   query?: PatientQuery
-  /** Bulk actions: export only the selected rows (sample build). */
+  /** Bulk actions: export only the selected rows. */
   selected?: boolean
+  /** Real session: the selected patients; the API makes the rows from them. */
+  ids?: number[]
   /** Gets the file name when the export of selected rows is done. */
   onExported?: (file: string) => void
 }) {
@@ -71,6 +74,8 @@ export function ExportDialog({
 
   const [busy, setBusy] = React.useState(false)
 
+  const picked = ids?.length ?? rows.length
+
   const run = async () => {
     const head: string[] = []
     if (cols.name) head.push(t("patient"), "MRN")
@@ -79,11 +84,11 @@ export function ExportDialog({
     if (cols.tags) head.push(t("colTags"))
     let lines: string[][]
     let made = rows.length
-    if (live && query) {
+    if (live && (query || ids)) {
       const ticked = (Object.keys(cols) as Col[]).filter((k) => cols[k]) as ExportColumn[]
       setBusy(true)
       try {
-        const res = await exportPatients(toApiQuery(query), { format: fmt, columns: ticked, periodFrom: toIso(period?.from), periodTo: toIso(period?.to) })
+        const res = await exportPatients(query && !ids ? toApiQuery(query) : {}, { format: fmt, columns: ticked, periodFrom: toIso(period?.from), periodTo: toIso(period?.to), ids })
         made = res.meta.count
         lines = res.data.map((p) => {
           const r: string[] = []
@@ -110,7 +115,7 @@ export function ExportDialog({
         return r
       })
     }
-    const base = selected ? `patients-selected-${rows.length}` : `patients-${stamp()}`
+    const base = selected ? `patients-selected-${made}` : `patients-${stamp()}`
     const label = { excel: "Excel", pdf: "PDF", csv: "CSV" }[fmt]
     setBusy(true)
     try {
@@ -149,7 +154,7 @@ export function ExportDialog({
       onOpenChange={onOpenChange}
       icon="export"
       title={selected ? tb("title") : t("title")}
-      description={selected ? tb("description", { n: rows.length }) : t("description", { count: format.number(count ?? rows.length, "integer") })}
+      description={selected ? tb("description", { n: picked }) : t("description", { count: format.number(count ?? rows.length, "integer") })}
       width="sm:max-w-125"
       secondary={
         <Button variant="outline" onClick={() => onOpenChange(false)}>
@@ -159,7 +164,7 @@ export function ExportDialog({
       primary={
         <Button data-flow="pt-x-confirm" onClick={run} loading={busy} disabled={!Object.values(cols).some(Boolean)}>
           {!busy && <Icon name="export" size={20} />}
-          {selected ? tb("confirm", { n: rows.length }) : t("confirm")}
+          {selected ? tb("confirm", { n: picked }) : t("confirm")}
         </Button>
       }
     >

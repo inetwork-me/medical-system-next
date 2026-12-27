@@ -60,6 +60,9 @@ export type ApiCreditNote = {
   approval: {
     status: ApiApprovalStatus
     approver_name: string | null
+    approver_role: ApiRefundApproverRole | null
+    /** The signed-in person may approve refunds and has a role that covers this one. */
+    viewer_covers: boolean
     asked_by_id: number | null
     asked_by_name: string | null
     asked_role: string | null
@@ -74,7 +77,11 @@ export type ApiCreditNote = {
   events: (Omit<ApiInvoiceEvent, "kind"> & { kind: ApiCreditEventKind })[]
 }
 
-export type ApiRefundLimit = { limit: number; approver_role: string; approver_name: string | null }
+/** Who a refund above the person's limit waits for (SET-16). `admin`: no role of the card covers the amount. */
+export type ApiRefundApproverRole = "cashier" | "treasurer" | "branch_manager" | "finance" | "admin"
+export type ApiRefundApprover = { role: ApiRefundApproverRole; /** null is no limit. */ limit: number | null; name: string }
+/** The signed-in person's own refund limit in the session branch (0 is none, null is no limit) and who can be asked above it, lowest role first. */
+export type ApiRefundLimit = { limit: number | null; approvers: ApiRefundApprover[] }
 
 export type IssueCreditNoteInput = {
   lines: number[]

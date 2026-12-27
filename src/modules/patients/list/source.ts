@@ -191,7 +191,7 @@ export type PatientListSource = {
   pageRows: ListPatient[]
   /** The cards of a phone: the first page and every page loaded with Load more. */
   cards: ListPatient[]
-  /** Ids of every file that matches (the sample build only; the real session has no bulk actions yet). */
+  /** Ids of every file that matches (the sample build only; the real session asks the API for them on Select all). */
   allIds: string[]
   /** Files that match the chosen chip. */
   total: number

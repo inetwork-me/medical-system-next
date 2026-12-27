@@ -365,10 +365,15 @@ export const MODULES: ModuleDef[] = [
  * D99: modules whose first page does not run on the API yet. They are off for every hospital on a real session (not in the
  * navigation; their routes show the module-off page) and show in the sample build only, so no sample data looks real.
  */
-export const API_OFF_MODULES: ModuleId[] = ["imaging", "physiotherapy", "homeCare", "sales", "pharmacy", "treasury"]
+export const API_OFF_MODULES: ModuleId[] = ["homeCare", "sales", "pharmacy"]
 
 /** Tabs of a live module whose page does not run on the API yet ("<module>.<tab>"): off on a real session, shown in the sample build. */
-export const API_OFF_TABS: string[] = ["stock.overview"]
+export const API_OFF_TABS: string[] = [
+  ...["overview", "custody", "reconciliation", "requests", "ledger", "reports"].map((k) => `treasury.${k}`),
+  "stock.overview",
+  "imaging.scanners", "imaging.reading", "imaging.reports",
+  "physiotherapy.today", "physiotherapy.therapists", "physiotherapy.plans", "physiotherapy.reports",
+]
 
 export const NAV_GROUPS: NavGroup[] = ["main", "clinical", "admin"]
 

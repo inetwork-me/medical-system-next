@@ -54,7 +54,28 @@
     "check": "Check",
     "empty": "No terminals match your search.",
     "exportName": "card-machines.csv",
-    "alRajhi": "Al Rajhi"
+    "alRajhi": "Al Rajhi",
+    "noMachine": "No machine",
+    "bankTotal": "Total on the machine's report",
+    "bankCount": "Payments on the report",
+    "statementTotal": "Total on the bank statement",
+    "statementCount": "Payments on the statement",
+    "live": {
+      "errorTitle": "We couldn't load the card machines",
+      "enterTitle": "Enter the bank's figures",
+      "correct": "Correct the bank's figures",
+      "errTotal": "Enter the total in riyals.",
+      "errCount": "Enter the number of payments.",
+      "entered": "Bank figures saved",
+      "enterFailed": "We couldn't save the figures",
+      "explainFailed": "We couldn't save what happened",
+      "matchFailed": "We couldn't match now",
+      "nothing": "Nothing to match yet",
+      "nothingText": "Enter the bank's figures of a machine first.",
+      "changed": "This changed since you opened it. Close it and check it again.",
+      "decided": "Someone has already said what happened.",
+      "openInvoice": "Open the invoice"
+    }
   },
   "req": {
     "kpi": {

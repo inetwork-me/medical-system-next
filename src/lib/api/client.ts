@@ -147,7 +147,10 @@ function upload<T>(path: string, body: FormData, opts: { signal?: AbortSignal; o
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) opts.onProgress?.(Math.min(100, Math.round((e.loaded / e.total) * 100)))
     }
-    xhr.onerror = () => reject(networkError())
+    xhr.onerror = () => {
+      noteError(0)
+      reject(networkError())
+    }
     xhr.onabort = () => reject(new DOMException("Aborted", "AbortError"))
     xhr.onload = () => {
       let parsed: unknown = null
@@ -157,6 +160,7 @@ function upload<T>(path: string, body: FormData, opts: { signal?: AbortSignal; o
         parsed = null
       }
       if (xhr.status >= 200 && xhr.status < 300) return resolve(dropToken(parsed) as T)
+      noteError(xhr.status)
       const error = apiErrorFrom(xhr.status, parsed, xhr.getResponseHeader("Retry-After"))
       if (xhr.status === 401) endSession()
       else if (xhr.status === 403) reloadUserOnce()

@@ -306,7 +306,7 @@ export function LiveNewRequestPage() {
                   }}
                 >
                   <Icon name="gallery" size={22} className="text-muted-foreground" />
-                  <span className="text-sm text-foreground">{upload.busy ? tw("uploading") : (upload.file?.name ?? t("drop"))}</span>
+                  <span className="text-sm text-foreground">{upload.busy ? tw("uploading", { n: upload.sent }) : (upload.file?.name ?? t("drop"))}</span>
                   <span className="text-xs text-muted-foreground">{t("dropHint")}</span>
                   <input
                     type="file"

@@ -472,7 +472,7 @@
     "removeSource": "Remove",
     "removeFile": "Remove file",
     "pictureOk": "No patient on it",
-    "uploading": "Uploading…",
+    "uploading": "Uploading… {n}%",
     "fileRule": "Only one PNG, JPG or PDF up to 10 MB.",
     "fileUnreadable": "We can't read this picture. Save it again or take a new screenshot.",
     "fileFailed": "Couldn't add the file",

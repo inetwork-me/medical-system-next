@@ -54,6 +54,7 @@ export function useSupportFile() {
   const [picked, setPicked] = React.useState<Picked | null>(null)
   const [checking, setChecking] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
+  const [sent, setSent] = React.useState(0)
   const [error, setError] = React.useState<string | null>(null)
   const preview = picked?.preview ?? null
   React.useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview])
@@ -67,8 +68,9 @@ export function useSupportFile() {
     if (!SUPPORT_ACCEPT.split(",").includes(file.type) || file.size > MAX_BYTES) return setError(t("fileRule"))
     setError(null)
     setBusy(true)
+    setSent(0)
     try {
-      const saved = (await uploadSupportFile(file)).data
+      const saved = (await uploadSupportFile(file, setSent)).data
       drop(picked)
       const picture = file.type.startsWith("image/")
       setPicked({ file: saved, preview: picture ? URL.createObjectURL(file) : null })
@@ -85,6 +87,8 @@ export function useSupportFile() {
     preview,
     checking,
     busy,
+    /** Percent of the file that has gone. */
+    sent,
     error,
     pick,
     look: () => setChecking(true),

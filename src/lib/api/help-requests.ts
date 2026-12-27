@@ -79,10 +79,10 @@ export const discardSupportFile = (id: number) => api.delete<null>(`/api/help/re
 /** POST, so what is typed stays out of the access logs. */
 export const suggestHelp = (text: string, signal?: AbortSignal) => api.post<{ data: ApiSupportSuggestion[] }>("/api/help/suggest", { text }, { signal })
 
-export function uploadSupportFile(file: File) {
+export function uploadSupportFile(file: File, onProgress?: (percent: number) => void) {
   const form = new FormData()
   form.append("file", file)
-  return api.post<{ data: ApiSupportFile }>("/api/help/requests/files", form)
+  return api.upload<{ data: ApiSupportFile }>("/api/help/requests/files", form, { onProgress })
 }
 
 /* ------------------------------------------------------------------ one request (HLP-10) */

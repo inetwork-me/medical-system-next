@@ -50,6 +50,8 @@ export function useHcLive() {
   /** "14:05", or "7 Jan, 14:05" when it is another day. */
   const when = (at: string) => (dayOf(at) === dayOf(new Date()) ? ltrRun(hhmm(at)) : `${d.dayMonth(dayOf(at))} ${ltrRun(hhmm(at))}`)
 
+  /** The name of a service as the equipment list calls it. */
+  const equipment = (s: ApiHomecareService) => t(`equipment.${s === "oxygen" ? "oxygen" : SERVICE[s]}`)
   const need = (n: ApiHomecareNeed) => t(`need.${needKey(n)}`)
   /** Why an ambulance cannot take a visit. */
   const blockedBy = (b: { reason?: unknown; need?: unknown; back_at?: unknown }): string => {
@@ -130,9 +132,49 @@ export function useHcLive() {
         return tl("req.refused.cannotCancel")
       case "homecare_call_crew":
         return tl("req.callCrew", { unit: ltrRun(String(x.unit ?? "")) })
+      case "homecare_queue_conflict":
+        return t("queue.conflict")
+      case "homecare_steps_maintenance":
+        return t("steps.maintenance")
+      case "homecare_steps_no_crew":
+        return t("steps.noCrew")
+      case "homecare_steps_not_started":
+        return t("steps.notStartedYet")
+      case "homecare_steps_no_check":
+        return t("steps.needCheck")
+      case "homecare_visit_runs":
+        return t("steps.runs")
+      case "homecare_not_next":
+        return t("steps.notNext")
+      case "homecare_step_changed":
+        return t("steps.changed")
+      case "homecare_adult_needed":
+        return t("identity.adultBad")
+      case "homecare_nurse_needed":
+        return t("steps.nurse")
+      case "homecare_undo_late":
+        return t("steps.undoLate")
+      case "homecare_undo_content":
+        return t("steps.undoContent")
+      case "homecare_not_at_patient":
+        return t("steps.notAtPatient")
+      case "homecare_note_other":
+        return t("finish.noteOther")
+      case "homecare_form_incomplete":
+        return t("steps.formIncomplete")
+      case "homecare_batch_gone":
+        return t("steps.batchGone")
+      case "homecare_tubes_changed":
+        return t("steps.tubesChanged")
+      case "homecare_no_payment":
+        return t("steps.noPayment")
+      case "homecare_unit_full":
+        return t("steps.unitFull")
+      case "homecare_lab_not_home":
+        return t("steps.labNotHome")
       default:
         return null
     }
   }
-  return { t, tl, ar, d, name, service, need, blockedBy, when, refusal }
+  return { t, tl, ar, d, name, service, equipment, need, blockedBy, when, refusal }
 }

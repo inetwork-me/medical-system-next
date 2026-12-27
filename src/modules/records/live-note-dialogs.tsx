@@ -20,7 +20,9 @@ import { Latin, useB } from "./parts"
  * the server opens (D122). The note page (REC-07) is not built, so after saving the user stays on the list, which shows the new draft.
  */
 
-const KINDS: { value: ApiNoteKind; key: "followUp" | "newPatient" | "echo" }[] = [
+/** A home visit is written on the page of its ambulance (HOM-03), so it cannot be started here. */
+type StartKind = Exclude<ApiNoteKind, "home_visit">
+const KINDS: { value: StartKind; key: "followUp" | "newPatient" | "echo" }[] = [
   { value: "follow_up", key: "followUp" },
   { value: "new_patient", key: "newPatient" },
   { value: "echo_review", key: "echo" },
@@ -122,7 +124,7 @@ export function LiveNewNoteDialog({ onOpenChange, onCreated }: { onOpenChange: (
   const t = useTranslations("records.newNote")
   const b = useB()
   const [patient, setPatient] = React.useState<ApiRequestPatient | null>(null)
-  const [kind, setKind] = React.useState<ApiNoteKind>("follow_up")
+  const [kind, setKind] = React.useState<StartKind>("follow_up")
   const [tried, setTried] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
   const [refused, setRefused] = React.useState(false)

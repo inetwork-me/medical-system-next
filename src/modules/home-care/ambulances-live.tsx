@@ -4,9 +4,9 @@ import * as React from "react"
 import dynamic from "next/dynamic"
 import { useTranslations } from "next-intl"
 
+import { Link } from "@/i18n/navigation"
 import { endHomecareMaintenance, type ApiHomecareUnit, type ApiHomecareUnitFilter } from "@/lib/api"
 import { holdsPermission } from "@/lib/permissions"
-import { Unavailable } from "@/components/auth/parts"
 import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
 import { ButtonGroup } from "@/components/ds/button-group"
 import { Icon } from "@/components/ds/icon"
@@ -16,6 +16,7 @@ import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { ambulanceHref } from "./href"
 import { HomeCareLiveFrame } from "./live-frame"
 import { initials, minutesSince, useHcLive } from "./live-text"
 import { Initials, Latin, ServiceChip, UnitBadge, UnitTile, ltrRun } from "./parts"
@@ -42,8 +43,8 @@ const ALL = "__all__"
 type Open = { kind: "add" } | { kind: "change" | "crew" | "check" | "maintenance" | "log"; unit: ApiHomecareUnit } | null
 
 /**
- * Home care · Ambulances on the API: the ambulances of the session branch, 12 at a time, with the server's counts and today's visits. GPS is not connected and the
- * ambulance page is not built, so both say so and show no figure.
+ * Home care · Ambulances on the API: the ambulances of the session branch, 12 at a time, with the server's counts and today's visits. GPS is not connected, so the
+ * card says so and shows no figure.
  */
 export function AmbulancesLive() {
   const { tl, refusal } = useHcLive()
@@ -184,7 +185,9 @@ function UnitCard({ u, minOxygen, canEdit, onOpen, onEnd }: { u: ApiHomecareUnit
   // An ambulance on a visit names it; a free one says what waits for it, or who checked it.
   const visitText = visit
     ? u.status === "at_patient" && visit.arrived_at
-      ? ta("onSiteOf", { service: name({ name_en: visit.service_en, name_ar: visit.service_ar }), n: minutesSince(visit.arrived_at), of: visit.minutes })
+      ? visit.service_en === null
+        ? t("status.onSite", { n: minutesSince(visit.arrived_at) })
+        : ta("onSiteOf", { service: name({ name_en: visit.service_en, name_ar: visit.service_ar }), n: minutesSince(visit.arrived_at), of: visit.minutes })
       : [!!visit.planned_at && ta("planned", { time: when(visit.planned_at) }), !!visit.told_at && t("assign.toldByPhone", { time: when(visit.told_at) })].filter(Boolean).join(" · ")
     : null
   const nowTitle = repair ? repair.reason : visit ? `${patient} · ${visit.district}` : u.status === "available" ? t("unit.baseReady", { base: u.base }) : tl("noShift")
@@ -305,33 +308,27 @@ function UnitCard({ u, minOxygen, canEdit, onOpen, onEnd }: { u: ApiHomecareUnit
         <span className="ms-auto text-end text-foreground">{repair ? ta("noVisits") : todayText}</span>
       </div>
 
-      {repair && canLog ? (
-        <ButtonGroup className="items-start *:flex-1">
-          <Unavailable reason="notAvailable">
-            <Button variant="outline" disabled className="w-full">
-              <Icon name="clipboard-text" size={20} />
-              {ta("viewQueue")}
-            </Button>
-          </Unavailable>
+      <ButtonGroup className="*:flex-1">
+        <Button variant="outline" asChild>
+          <Link href={`${ambulanceHref(String(u.id))}#queue`}>
+            <Icon name="clipboard-text" size={20} />
+            {ta("viewQueue")}
+          </Link>
+        </Button>
+        {repair && canLog ? (
           <Button variant="outline" onClick={() => onOpen({ kind: "log", unit: u })}>
             <Icon name="setting-2" size={20} />
             {ta("serviceLog")}
           </Button>
-        </ButtonGroup>
-      ) : (
-        <Unavailable reason="notAvailable">
-          <ButtonGroup className="*:flex-1">
-            <Button variant="outline" disabled>
-              <Icon name="clipboard-text" size={20} />
-              {ta("viewQueue")}
-            </Button>
-            <Button disabled>
+        ) : (
+          <Button asChild>
+            <Link href={ambulanceHref(String(u.id))}>
               <Icon name="gps" size={20} />
               {ta("track")}
-            </Button>
-          </ButtonGroup>
-        </Unavailable>
-      )}
+            </Link>
+          </Button>
+        )}
+      </ButtonGroup>
     </article>
   )
 }

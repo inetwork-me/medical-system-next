@@ -32,8 +32,9 @@ export type ApiHomecareUnitVisit = {
   patient_en: string | null
   patient_ar: string | null
   district: string
-  service_en: string
-  service_ar: string
+  /** Null for the driver of the ambulance. */
+  service_en: string | null
+  service_ar: string | null
   minutes: number
   planned_at: string | null
   arrived_at: string | null

@@ -84,7 +84,7 @@ function useNoteList(view: ApiNoteQuery) {
   }
 }
 
-const KIND_KEY: Record<ApiNoteKind, "followUp" | "newPatient" | "echo"> = { follow_up: "followUp", new_patient: "newPatient", echo_review: "echo" }
+const KIND_KEY: Record<ApiNoteKind, "followUp" | "newPatient" | "echo" | "homeVisit"> = { follow_up: "followUp", new_patient: "newPatient", echo_review: "echo", home_visit: "homeVisit" }
 
 const initialsOf = (name: string) =>
   name

@@ -5,7 +5,7 @@ import dynamic from "next/dynamic"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 
-import { markImagingPrepPrinted, type ApiImagingCheckState, type ApiImagingOrderExam, type ApiImagingPrepExam, type ApiImagingPrepPage, type ApiImagingPrepScan, type ApiImagingTimelineLine } from "@/lib/api"
+import { markImagingPrepPrinted, type ApiImagingCheckState, type ApiImagingPageExam, type ApiImagingPrepExam, type ApiImagingPrepPage, type ApiImagingPrepScan, type ApiImagingTimelineLine } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { useDates } from "@/i18n/dates"
 import { Barcode } from "@/components/ds/barcode"
@@ -155,11 +155,11 @@ function PrepBody({ page, onChanged }: { page: ApiImagingPrepPage; onChanged: ()
 }
 
 /** One exam with its barcode and every scan of it. An empty figure is left out, never shown as zero. */
-function ScanCard({ exam: e, scans }: { exam: ApiImagingOrderExam; scans: ApiImagingPrepExam["scans"] }) {
+function ScanCard({ exam: e, scans }: { exam: ApiImagingPageExam; scans: ApiImagingPrepExam["scans"] }) {
   const t = useTranslations("imaging.prep")
   const tr = useTranslations("imaging.reason")
   const name = useApiName()
-  const where = (s: ApiImagingOrderExam["scanner"]) => (s ? (s.is_partner ? t("partner") : ltrRun(s.code)) : null)
+  const where = (s: ApiImagingPageExam["scanner"]) => (s ? (s.is_partner ? t("partner") : ltrRun(s.code)) : null)
   const kind = e.contrast ? t("contrast") : t("plain")
   const line = (s: ApiImagingPrepScan) =>
     [

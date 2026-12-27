@@ -1,5 +1,5 @@
 import { api } from "./client.ts"
-import type { ApiImagingOrderExam, ApiImagingOrderPage, ApiImagingPerson, ApiImagingRescanReason } from "./imaging-order-page.ts"
+import type { ApiImagingPageExam, ApiImagingOrderPage, ApiImagingPerson, ApiImagingRescanReason } from "./imaging-order-page.ts"
 
 /** Imaging > Order > Prep and scan (IMG-07): docs/api/imaging-prep.md in the API repo. It is patient data: never store or log it. */
 
@@ -8,7 +8,7 @@ export type ApiImagingPrepScan = {
   started_at: string
   ended_at: string | null
   by: ApiImagingPerson | null
-  scanner: ApiImagingOrderExam["scanner"]
+  scanner: ApiImagingPageExam["scanner"]
   /** Null when nothing was entered. */
   images_count: number | null
   dose_msv: number | null

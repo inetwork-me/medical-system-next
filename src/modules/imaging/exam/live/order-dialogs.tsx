@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { ApiError, addImagingAddendum, cancelImagingExam, type ApiImagingOrderExam, type ApiImagingOrderPage } from "@/lib/api"
+import { ApiError, addImagingAddendum, cancelImagingExam, type ApiImagingPageExam, type ApiImagingOrderPage } from "@/lib/api"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
@@ -24,7 +24,7 @@ const REASON_MAX = 500
 const TEXT_MAX = 10_000
 
 /** The exam a dialog is about, asked only when there is more than one. */
-export function ExamPick({ exams, value, onChange }: { exams: ApiImagingOrderExam[]; value: string; onChange: (examNo: string) => void }) {
+export function ExamPick({ exams, value, onChange }: { exams: ApiImagingPageExam[]; value: string; onChange: (examNo: string) => void }) {
   const t = useTranslations("imaging.rescan")
   const name = useApiName()
   if (exams.length < 2) return null

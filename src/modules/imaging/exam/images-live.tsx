@@ -5,7 +5,7 @@ import dynamic from "next/dynamic"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 
-import { sendImagingReports, type ApiImagingAddendum, type ApiImagingOrderExam, type ApiImagingOrderPage, type ApiImagingOrderSection } from "@/lib/api"
+import { sendImagingReports, type ApiImagingAddendum, type ApiImagingPageExam, type ApiImagingOrderPage, type ApiImagingOrderSection } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
@@ -33,7 +33,7 @@ const PrintedReports = dynamic(() => import("./live/printed").then((m) => m.Prin
 const StartScanLive = dynamic(() => import("../start-scan-live").then((m) => m.StartScanLive), { ssr: false })
 
 type Dialog = "call" | "rescan" | "sign" | "cancel" | "addendum" | "start"
-type Exam = ApiImagingOrderExam
+type Exam = ApiImagingPageExam
 
 /**
  * Exam page · Images & findings on the real API (`/imaging/exam?no=…`): one read gives the whole page, and the server leaves out what this reader may not

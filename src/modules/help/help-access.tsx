@@ -2,21 +2,28 @@
 
 import { useTranslations } from "next-intl"
 
-import { Link } from "@/i18n/navigation"
+import { Link, usePathname } from "@/i18n/navigation"
 import { EmptyState } from "@/components/ds/states"
 import { PageContainer } from "@/components/shell/page"
 import { useSampleData } from "@/components/shell/session"
 import { Button } from "@/components/ui/button"
 
+/** The pages that run on the API. Each story adds its own. */
+const LIVE = ["/help/topics", "/help/status", "/help/articles", "/help/guides", "/help/guides/guide"]
+
+/** Does this Help page run on the API? A link to one that does not is switched off (D49). */
+export const isHelpLive = (path: string) => LIVE.includes(path)
+
 /**
- * Help is built on sample content (articles, guides, requests, status) and has no API yet (D99): on a real session its
- * routes say so instead of showing sample data as if it were real. The sample build shows it as designed.
+ * Help opens as a whole (HLP-12). Until then a real session says "not available yet" instead of showing sample content as if it were real
+ * (D99); with `preview` the pages in LIVE open. The sample build shows everything as designed.
  */
-export function HelpAccess({ children }: { children: React.ReactNode }) {
+export function HelpAccess({ preview, children }: { preview: boolean; children: React.ReactNode }) {
   const sample = useSampleData()
   const t = useTranslations("shell")
   const ta = useTranslations("common.availability")
-  if (sample) return children
+  const pathname = usePathname()
+  if (sample || (preview && LIVE.includes(pathname))) return children
   return (
     <PageContainer>
       <div className="rounded-xl border bg-card">

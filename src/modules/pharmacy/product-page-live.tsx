@@ -558,8 +558,16 @@ function ProductLive({ id }: { id: string }) {
   )
 }
 
-/** Pharmacy > Products > one product on the API (`?id=12`). Anything that is not an id is a product that does not exist. */
-export function PharmacyProductPageLive() {
+function ById() {
   const id = useSearchParams().get("id") ?? ""
   return /^\d{1,15}$/.test(id) ? <ProductLive key={id} id={id} /> : <NotFound />
+}
+
+/** Pharmacy > Products > one product on the API (`?id=12`). Anything that is not an id is a product that does not exist. */
+export function PharmacyProductPageLive() {
+  return (
+    <React.Suspense fallback={null}>
+      <ById />
+    </React.Suspense>
+  )
 }

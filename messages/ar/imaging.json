@@ -730,7 +730,11 @@
     "read": "اقرأ",
     "openExam": "افتح الطلب {no}",
     "waitingFor": "ينتظر {time}",
-    "showing": "يعرض {shown} من {total} فحص"
+    "showing": "يعرض {shown} من {total} فحص",
+    "exportFailed": "ما انصدّرت قائمة القراءة",
+    "loading": "جاري تحميل الفحوصات",
+    "loadFailed": "ما تحمّلت الفحوصات",
+    "bannerPerson": "{name} · كلّم {doctor} قبل {time}"
   },
   "catalog": {
     "title": "دليل الفحوصات",

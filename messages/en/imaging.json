@@ -555,7 +555,27 @@
     "covers": "{payer} covers",
     "pays": "Patient pays",
     "info": "The patient is told the time and prep for {room} by SMS.",
-    "infoPartner": "The partner centre calls the patient with the time."
+    "infoPartner": "The partner centre calls the patient with the time.",
+    "side": "Side",
+    "sideOpt": {
+      "left": "Left",
+      "right": "Right",
+      "both": "Both"
+    },
+    "needSide": "Pick the side for {exam}",
+    "notForPatient": "{exam} isn't for this age or sex",
+    "repeatWarn": "Done {n} days ago. The limit is {m} days.",
+    "weightWarn": "Over the weight limit of {n} kg",
+    "sedationWarn": "May need sedation (under {n} years)",
+    "needsApproval": "{payer} must approve imaging first",
+    "doctorRequired": "Only a doctor of this branch can order a scan",
+    "loading": "Loading…",
+    "loadFailed": "Could not load the list",
+    "retry": "Try again",
+    "errTitle": "Could not create the order",
+    "errForbidden": "You do not have permission to order scans.",
+    "errCheck": "Check the patient, exams and diagnosis, then try again.",
+    "errGeneric": "Something went wrong. Your entries are kept; try again."
   },
   "scanners": {
     "title": "Scanners",

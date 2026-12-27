@@ -571,7 +571,17 @@
     "pdfFailed": "ما قدرنا نسوي الـ PDF",
     "pdfFailedText": "جرّب مرة ثانية بعد شوي.",
     "download": "نزّل PDF",
-    "send": "أرسل"
+    "send": "أرسل",
+    "moh": "ترخيص وزارة الصحة",
+    "cr": "السجل التجاري",
+    "notSignedPdf": "وقّع التقرير أول",
+    "partnerUpload": "ارفع تقرير المركز الشريك",
+    "partnerHint": "PDF · بحد أقصى 20 ميجا",
+    "partnerCritical": "فيه نتيجة حرجة",
+    "partnerSeen": "أشّر إنه انشاف",
+    "partnerSeenBy": "اطّلع عليه {name} · {time}",
+    "partnerUploaded": "وصل تقرير المركز الشريك",
+    "partnerSeenToast": "انأشّر إنه انشاف"
   },
   "newOrder": {
     "title": "طلب أشعة جديد",
@@ -730,7 +740,11 @@
     "read": "اقرأ",
     "openExam": "افتح الطلب {no}",
     "waitingFor": "ينتظر {time}",
-    "showing": "يعرض {shown} من {total} فحص"
+    "showing": "يعرض {shown} من {total} فحص",
+    "exportFailed": "ما انصدّرت قائمة القراءة",
+    "loading": "جاري تحميل الفحوصات",
+    "loadFailed": "ما تحمّلت الفحوصات",
+    "bannerPerson": "{name} · كلّم {doctor} قبل {time}"
   },
   "catalog": {
     "title": "دليل الفحوصات",

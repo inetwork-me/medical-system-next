@@ -350,6 +350,8 @@
       "failed": "Couldn't book the appointment. Check the form and try again.",
       "planFirst": "Create a plan of care first",
       "severalPlans": "This patient has more than one open plan of care with physiotherapy. Close one first.",
+      "planPaused": "This plan of care is paused, so no session can be booked.",
+      "planFull": "All sessions of this plan of care are booked.",
       "forbidden": "You don't have access to book appointments.",
       "load": "Couldn't open the booking form",
       "loadText": "Check your connection and try again.",

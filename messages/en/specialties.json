@@ -356,7 +356,7 @@
       "text": "Rotate, zoom and tap a tooth. Great for explaining the plan to the patient.",
       "open": "Open 3D view",
       "alt": "3D view of the teeth with the planned work on tooth 36",
-      "viewOff": "3D view: Not available yet"
+      "viewOff": "Picture of this patient's mouth: Not available yet"
     },
     "history": {
       "title": "Dental history",
@@ -585,6 +585,12 @@
       "bleeding": "Bleeding",
       "recession": "Recession",
       "mobility": "Mobility"
+    },
+    "loadFailedTitle": "Couldn't open the gum chart",
+    "loadFailedText": "The gum chart did not load. Try again.",
+    "printFailed": {
+      "gums": "Couldn't print the gum chart",
+      "advice": "Couldn't print the advice"
     },
     "bleedSites": "{n, plural, =0 {No bleeding} one {Bleeding at 1 site} other {Bleeding at # sites}}",
     "health": {

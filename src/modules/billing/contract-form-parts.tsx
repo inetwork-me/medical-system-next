@@ -1,18 +1,25 @@
 "use client"
 
 import * as React from "react"
+import { useLocale } from "next-intl"
 
 import { cn } from "@/lib/utils"
+import { bi, type Bi } from "@/lib/mock/bi"
 import { Field } from "@/components/ds/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { useBillText } from "./text"
 
 /*
  * New contract's building blocks (cards, rows, select / number / switch fields, ISO ↔ Date), shared by the partner and
  * insurer form (new-contract) and the staff form (staff-form, v13.4).
  */
+
+/** A two-language value in the reader's language. */
+export function useBi() {
+  const locale = useLocale()
+  return { locale, ar: locale === "ar", b: (v: Bi) => bi(v, locale) }
+}
 
 export function Card({ title, description, action, children, className }: { title: string; description?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
@@ -72,7 +79,7 @@ export function SelectField({
 
 /** A number field: bare value (percent fields carry the unit in the label), or with the currency inside ("SAR 24,000"). */
 export function NumberInput({ value, onChange, currency }: { value: string; onChange: (v: string) => void; currency?: boolean }) {
-  const { ar } = useBillText()
+  const { ar } = useBi()
   const unit = currency ? <span className="shrink-0 text-sm text-foreground ltr:-me-1 rtl:-ms-1">{ar ? "ر.س" : "SAR"}</span> : undefined
   return (
     <Input

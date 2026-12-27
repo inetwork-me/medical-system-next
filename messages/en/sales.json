@@ -328,7 +328,29 @@
     "cashier": "Taken by {name} · shift {shift}",
     "cancelAsked": "Cancellation asked ({id}). The receipt stays in the log; stock comes back once it's approved.",
     "cancelBadge": "Cancelled",
-    "cancelledReceipt": "Receipt cancelled ({id}). It stays in the log, marked cancelled, and the stock is back on the shelf."
+    "cancelledReceipt": "Receipt cancelled ({id}). It stays in the log, marked cancelled, and the stock is back on the shelf.",
+    "pickFirst": "Tick every item before you mark it as packed.",
+    "short": "Not enough {name} at {branch}.",
+    "changed": "Someone already moved this order. The page is up to date now.",
+    "cancelWaiting": "The refund waits for approval. The order is cancelled once it is approved.",
+    "needsPharmacist": "A pharmacist packs this order.",
+    "live": {
+      "errorTitle": "Could not load the order",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "hiddenItem": "Prescription item",
+      "coupon": "Coupon",
+      "driverNeeded": "Choose a driver first.",
+      "driversFailed": "Could not load the drivers.",
+      "tickFailed": "Could not save the tick",
+      "moveFailed": "Could not update the order",
+      "cancelFailed": "Could not cancel the order",
+      "receiptFailed": "Could not load the receipt",
+      "forbidden": "You can't do this step.",
+      "rxProblem": "{name} can't be given out. Check its prescription.",
+      "cardUnpaid": "This was not paid by card, so the refund can't go to a card.",
+      "noReceipt": "This order has no receipt to print."
+    }
   },
   "subs": {
     "plans": "Plans",

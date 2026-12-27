@@ -1440,7 +1440,8 @@
       "lines": "Add at least one service",
       "notPriced": "Some services have no price for this payer. Remove them or pick another payer.",
       "visitBilled": "This visit is already invoiced. Choose another or none.",
-      "unknownService": "{code} is no longer in the price list. Remove it."
+      "unknownService": "{code} is no longer in the price list. Remove it.",
+      "scanBilled": "A scan on {code} is already invoiced. Remove the line."
     },
     "summary": {
       "title": "Invoice summary",

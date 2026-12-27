@@ -42,7 +42,7 @@ export type BranchOption = { key: string; name: Bi; status: "open" | "draft" | "
 
 export type ModulesState = "loading" | "error" | "ready"
 
-export type ChangeResult = { ok: true } | { ok: false; kind: "open_items"; n: number } | { ok: false; kind: "last_tab" | "platform" | "physiotherapy" | "failed" }
+export type ChangeResult = { ok: true } | { ok: false; kind: "open_items"; n: number } | { ok: false; kind: "last_tab" | "platform" | "physiotherapy" | "imaging" | "failed" }
 
 export type ModulesSource = {
   state: ModulesState
@@ -83,6 +83,7 @@ function failure(e: unknown): ChangeResult {
     if (e.code === "last_tab") return { ok: false, kind: "last_tab" }
     if (e.code === "off_by_platform") return { ok: false, kind: "platform" }
     if (e.code === "physiotherapy_not_set_up") return { ok: false, kind: "physiotherapy" }
+    if (e.code === "imaging_not_set_up") return { ok: false, kind: "imaging" }
   }
   return { ok: false, kind: "failed" }
 }

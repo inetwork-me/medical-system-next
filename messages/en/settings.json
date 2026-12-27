@@ -441,7 +441,8 @@
     "nabdiOn": "Nabdi booking is on at {branch}",
     "nabdiOff": "Nabdi booking is off at {branch}",
     "nabdiText": "Clinic and doctor switches follow this.",
-    "errPhysiotherapy": "Add a clinic with the specialty Physiotherapy to this branch first, then turn Physiotherapy on."
+    "errPhysiotherapy": "Add a clinic with the specialty Physiotherapy to this branch first, then turn Physiotherapy on.",
+    "errImaging": "Import the scanners and the exam list of this branch first, then turn Imaging on."
   },
   "whenOff": {
     "appointments": "Bookings by phone only",

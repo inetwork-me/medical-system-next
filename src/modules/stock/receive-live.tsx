@@ -22,7 +22,7 @@ import { riyadhToday } from "@/modules/appointments/new/booking-day"
 import { CheckRow } from "./form-parts"
 import { MobilePageBar, PURCHASING_HREF } from "./frame"
 import { DeliveryCard, side, toCome, worth } from "./order-parts-live"
-import { Card, KvRows, Latin, Note, TD, TH, ltr, num } from "./parts"
+import { Card, KvRows, Latin, Note, TD, TH, ltr, num, orderNo } from "./parts"
 
 type Line = ApiStockOrderPage["lines"][number]
 /** One batch of a line, as typed. `id` only tells the rows apart on the screen. */
@@ -196,7 +196,7 @@ function ConfirmDialog({ p, sum, note, saving, problem, onConfirm, onOpenChange 
       title={t("title")}
       description={
         <>
-          <Latin>{p.number}</Latin> · {side(ar, p.supplier)}
+          <Latin>{orderNo(p)}</Latin> · {side(ar, p.supplier)}
           {note && (
             <>
               {" · "}
@@ -322,7 +322,7 @@ export function ReceiveLive({ p, onReceived, onStale }: { p: ApiStockOrderPage; 
     )
   }
 
-  const title = <Latin>{p.number}</Latin>
+  const title = <Latin>{orderNo(p)}</Latin>
   const sub = { supplier: side(ar, p.supplier), branch: side(ar, p.branch), dn: note.trim() ? ltr(note.trim()) : "—" }
   const report = (
     <Unavailable reason="notAvailable" className="max-md:flex-1">
@@ -370,7 +370,7 @@ export function ReceiveLive({ p, onReceived, onStale }: { p: ApiStockOrderPage; 
           }
         />
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_336px] xl:items-start xl:gap-6">
-          <Card title={t("receiveTitle", { id: ltr(p.number) })} description={t("sub", sub)}>
+          <Card title={t("receiveTitle", { id: ltr(orderNo(p)) })} description={t("sub", sub)}>
             <Note icon="scan-barcode">
               {t("scan")}
               <span className="block pt-1 opacity-80">{tv("notAvailable")}</span>

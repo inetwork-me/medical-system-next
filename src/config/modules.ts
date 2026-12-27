@@ -372,7 +372,7 @@ export const API_OFF_TABS: string[] = [
   ...["ledger", "reports"].map((k) => `treasury.${k}`),
   "imaging.reading", "imaging.reports",
   "physiotherapy.today", "physiotherapy.therapists", "physiotherapy.plans", "physiotherapy.reports",
-  "pharmacy.counter", "pharmacy.batches", "pharmacy.pnl", "pharmacy.suppliers",
+  "pharmacy.counter", "pharmacy.pnl", "pharmacy.suppliers",
 ]
 
 export const NAV_GROUPS: NavGroup[] = ["main", "clinical", "admin"]

@@ -178,7 +178,7 @@ export function TransferDialogLive({ onOpenChange, onSent, product, batchId, ini
       onOpenChange={(o) => !saving && onOpenChange(o)}
       icon="arrow-swap-horizontal"
       title={t("title")}
-      description={product?.name}
+      description={product && (product.name || (opts ? (ar ? opts.product.name_ar : opts.product.name_en) : undefined))}
       width="sm:max-w-140"
       secondary={
         <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>

@@ -3,6 +3,7 @@
 import * as React from "react"
 import dynamic from "next/dynamic"
 import { useLocale, useTranslations } from "next-intl"
+import { useSearchParams } from "next/navigation"
 
 import { useDates } from "@/i18n/dates"
 import { ApiError, listStockTransfers, receiveStockTransfer, sendRequestedStockTransfer, type ApiStockTransfer, type ApiStockTransferList } from "@/lib/api"
@@ -25,6 +26,17 @@ const CHANGED = ["transfer_state", "transfer_received"]
 
 /** Stock > Transfers on the API: what is still open first, then the newest received, 20 a page. */
 export function TransfersTabLive() {
+  return (
+    <React.Suspense fallback={null}>
+      <TransfersScreen />
+    </React.Suspense>
+  )
+}
+
+/** A numeric id of the page's address, else undefined. */
+const idOf = (v: string | null) => (v && /^\d{1,15}$/.test(v) ? Number(v) : undefined)
+
+function TransfersScreen() {
   const t = useTranslations("stock.transfers")
   const tl = useTranslations("stock.transfers.live")
   const tp = useTranslations("stock.products")
@@ -34,7 +46,10 @@ export function TransfersTabLive() {
   const dates = useDates()
   const load = React.useCallback((page: number, signal: AbortSignal) => listStockTransfers(page, signal), [])
   const { rows, meta, phase, more, moreFailed, showMore, reload } = usePaged<ApiStockTransfer, ApiStockTransferList>(load, 0)
-  const [creating, setCreating] = React.useState(false)
+  // Opened from a batch of Pharmacy (`?product=&batch=`): Move stock opens on it.
+  const params = useSearchParams()
+  const [from, setFrom] = React.useState(() => ({ product: idOf(params.get("product")), batch: idOf(params.get("batch")) }))
+  const [creating, setCreating] = React.useState(from.product !== undefined && stockCan("create"))
   const [busy, setBusy] = React.useState<number | null>(null)
 
   const loading = phase === "loading"
@@ -149,7 +164,17 @@ export function TransfersTabLive() {
           <EmptyState icon="arrow-swap-horizontal" title={t("empty")} description={t("emptyText")} className="py-12" />
         )}
       </Card>
-      {creating && <TransferDialogLive onOpenChange={setCreating} onSent={reload} />}
+      {creating && (
+        <TransferDialogLive
+          product={from.product === undefined ? undefined : { id: from.product, name: "" }}
+          batchId={from.batch}
+          onOpenChange={(open) => {
+            setCreating(open)
+            if (!open) setFrom({ product: undefined, batch: undefined })
+          }}
+          onSent={reload}
+        />
+      )}
     </StockFrame>
   )
 }

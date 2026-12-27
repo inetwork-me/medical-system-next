@@ -165,7 +165,9 @@
     "offerRefused": "ما نقدر نسوي عرض · {batch}",
     "offerRefusedText": "خصم 20% بيخليها تنباع بأقل من تكلفتها ({cost}).",
     "returnedMany": "{n, plural, one {رجّعنا تشغيلة وحدة} two {رجّعنا تشغيلتين} few {رجّعنا # تشغيلات} many {رجّعنا # تشغيلة} other {رجّعنا # تشغيلة}} للموردين",
-    "returnedManyText": "{n} علبة · طلبنا إشعارات دائنة"
+    "returnedManyText": "{n} علبة · طلبنا إشعارات دائنة",
+    "returnedNoNote": "طلعت {n} علبة من المخزون",
+    "creditNotes": "طلبنا إشعارات دائنة"
   },
   "receive": {
     "title": "استلام تشغيلة",
@@ -512,7 +514,15 @@
     },
     "filteredBy": "تشغيلات {supplier}",
     "onOffer": "عليها عرض · {price}",
-    "justReceived": "وصلت الحين"
+    "justReceived": "وصلت الحين",
+    "receivedIn": "استلام {date} · {branch}",
+    "changed": "التشغيلة تغيّرت. القائمة محدّثة الآن.",
+    "live": {
+      "errorTitle": "تعذر تحميل التشغيلات",
+      "moreFailed": "تعذر تحميل المزيد من التشغيلات.",
+      "exportFailed": "تعذر تصدير التشغيلات",
+      "exportTooLarge": "عدد التشغيلات كبير على ملف واحد"
+    }
   },
   "pnl": {
     "range": {

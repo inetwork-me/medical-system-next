@@ -165,7 +165,9 @@
     "offerRefused": "No offer on {batch}",
     "offerRefusedText": "20% off would sell it below what it cost us ({cost}).",
     "returnedMany": "{n, plural, one {# batch} other {# batches}} going back to the suppliers",
-    "returnedManyText": "{n} packs · credit notes asked"
+    "returnedManyText": "{n} packs · credit notes asked",
+    "returnedNoNote": "{n} packs left the stock",
+    "creditNotes": "credit notes asked"
   },
   "receive": {
     "title": "Receive a batch",
@@ -512,7 +514,15 @@
     },
     "filteredBy": "Batches from {supplier}",
     "onOffer": "On offer · {price}",
-    "justReceived": "Just received"
+    "justReceived": "Just received",
+    "receivedIn": "Received {date} · {branch}",
+    "changed": "This batch changed. The list is up to date now.",
+    "live": {
+      "errorTitle": "Could not load the batches",
+      "moreFailed": "Could not load more batches.",
+      "exportFailed": "Could not export the batches",
+      "exportTooLarge": "Too many batches for one file"
+    }
   },
   "pnl": {
     "range": {

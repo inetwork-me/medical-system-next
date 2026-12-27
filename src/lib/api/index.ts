@@ -286,5 +286,7 @@ export { exportPharmacyBatches, listExpiredPharmacyBatches, listPharmacyBatches,
 export type { ApiPharmacyBatchesClosed, ApiPharmacyBatchesInput, ApiPharmacyBatchFilters, ApiPharmacyBatchList, ApiPharmacyBatchRow, ApiPharmacyBatchShort, ApiPharmacyBatchSummary, ApiPharmacyBatchView } from "./pharmacy-batches.ts"
 export { getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"
 export type { ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExamRow, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide, ApiEyeSummary } from "./patient-eyes.ts"
+export { exportSalesOrders, listSalesOrders } from "./sales-orders.ts"
+export type { ApiSalesChannel, ApiSalesOrderCustomer, ApiSalesOrderFilter, ApiSalesOrderHow, ApiSalesOrderRow, ApiSalesOrders, ApiSalesOrderStatus } from "./sales-orders.ts"
 export { askSalesCancel, clearSalesHeld, discountSale, findSalesCustomers, getSalesLookups, getSalesReceipt, getSalesReturnable, holdSale, listSalesHeld, listSalesItems, openSalesHeld, paySale, quoteSale, returnSaleItem } from "./sales-counter.ts"
 export type { ApiSalesCancelReason, ApiSalesCategory, ApiSalesCustomer, ApiSalesDiscounted, ApiSalesHeld, ApiSalesHeldOpened, ApiSalesInput, ApiSalesItem, ApiSalesItems, ApiSalesLineInput, ApiSalesLookups, ApiSalesMethod, ApiSalesPaid, ApiSalesPayInput, ApiSalesProblem, ApiSalesQuote, ApiSalesQuoteDiscount, ApiSalesReceipt, ApiSalesReturnable, ApiSalesReturned, ApiSalesReturnItem } from "./sales-counter.ts"

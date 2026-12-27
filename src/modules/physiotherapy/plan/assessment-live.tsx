@@ -16,7 +16,7 @@ import { riyadhTime, riyadhToday, useHolds } from "@/modules/labs/worklist-sourc
 import { planHref } from "../href"
 import { Notice, PtCard, TREND_TEXT, TrendChip, ltrRun } from "../parts"
 import { SessionChip } from "./frame"
-import { PauseToggle, PlanMore, PlanPageLive, riyadhDay, useApiName, usePlanLive } from "./frame-live"
+import { PauseToggle, PlanPageLive, PlanSteps, riyadhDay, useApiName, usePlanLive } from "./frame-live"
 
 const AddMeasureLive = dynamic(() => import("../dialogs/measure-live").then((m) => m.AddMeasureLive), { ssr: false })
 const FlagCallLive = dynamic(() => import("../dialogs/red-flag-live").then((m) => m.FlagCallLive), { ssr: false })
@@ -74,7 +74,7 @@ export function PlanAssessmentLive() {
       side
       actions={
         <>
-          <PlanMore />
+          <PlanSteps />
           <PauseToggle />
           {mayRun && s?.status === "checked_in" ? (
             <Button onClick={() => open("start")} disabled={p.status !== "active"}>

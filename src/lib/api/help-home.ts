@@ -17,6 +17,8 @@ export type ApiHelpHome = {
     /** Null for who may not read requests. */
     counts: { open: number; waiting: number } | null
     waiting_subject: string | null
+    /** False until our team can answer: the card then says so. */
+    answers_open: boolean
     /** Null until our support lead sets them. 0 is Sunday, Saudi time. */
     hours: { days: number[]; from: string; to: string } | null
     urgent_any_time: boolean

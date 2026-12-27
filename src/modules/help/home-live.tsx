@@ -170,6 +170,7 @@ function useDays() {
 /** The person's own numbers. Hours and the phone number only when our support lead has set them (D468). */
 function Support({ s }: { s: ApiHelpHome["support"] }) {
   const t = useTranslations("help.home")
+  const tav = useTranslations("common.availability")
   const days = useDays()
   const hours = s.hours ? t("supportHours", { days: days(s.hours.days), from: s.hours.from, to: s.hours.to }) : null
   const line = [hours, s.urgent_any_time ? t("supportUrgent") : null].filter(Boolean).join(" · ")
@@ -201,6 +202,8 @@ function Support({ s }: { s: ApiHelpHome["support"] }) {
       ) : (
         <Note>{t("noPhone")}</Note>
       )}
+      {/* Our team cannot answer yet (D49): the texts stay and the card says so. */}
+      {!s.answers_open && <span className="text-xs text-muted-foreground">{tav("notAvailable")}</span>}
     </Card>
   )
 }

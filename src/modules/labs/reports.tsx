@@ -18,9 +18,9 @@ import { LabCard } from "./samples"
 import { useLabText } from "./text"
 
 const R = LAB_REPORT
-const REASON_COLOR: Record<string, string> = { hemolyzed: "bg-destructive", clotted: "bg-warning", qns: "bg-warning" }
+export const REASON_COLOR: Record<string, string> = { hemolyzed: "bg-destructive", clotted: "bg-warning", qns: "bg-warning" }
 
-type Tile = { label: string; value: string; line: string; tone: "success" | "warning" | "muted" }
+export type Tile = { label: string; value: string; line: string; tone: "success" | "warning" | "muted" }
 
 /** The figures every report surface shows (page, export). */
 function useReportText() {
@@ -51,15 +51,35 @@ function useReportText() {
   return { t, tiles, top, reasons, rejectedTotal, range, prev, n }
 }
 
+type Bar = { key: string; label: string; value: string; amount: number; color?: string }
+
+export type ReportFigures = {
+  tiles: Tile[]
+  top: Bar[]
+  reasons: Bar[]
+  rejectedTotal: number
+  /** "1–19 Nov 2026" and the month it is compared with. */
+  range: string
+  prev: string
+  perDay: number[]
+  /** The letter under each bar. */
+  days: string[]
+  /** The bar of today; -1 when today has none. */
+  today: number
+  /** The end of each scale. */
+  max: { perDay: number; top: number; reasons: number }
+}
+
+/** Sunday to Thursday, one letter each. */
+export const dayLetters = (ar: boolean) => (ar ? ["ح", "ن", "ث", "ر", "خ"] : ["S", "M", "T", "W", "T"])
+
 /**
  * Widget / Lab Report: This month — 5 tiles (tests done, routine TAT, STAT within 1 h, rejected %, critical calls in
  * 30 min; compact shows the first four), Tests per day (last 2 weeks Sun–Thu, today highlighted), Top tests and Why
- * samples were rejected (bars). Sample month figures from the design.
+ * samples were rejected (bars). The sample build and the API page pass their own figures.
  */
-export function LabReport() {
-  const { t, tiles, top, reasons, rejectedTotal, range, prev } = useReportText()
-  const { ar } = useLabText()
-  const days = ar ? ["ح", "ن", "ث", "ر", "خ"] : ["S", "M", "T", "W", "T"]
+export function LabReportView({ tiles, top, reasons, rejectedTotal, range, prev, perDay, days, today, max }: ReportFigures) {
+  const t = useTranslations("labs.reports")
   return (
     <div className="@container/lr flex min-w-0 flex-col gap-4 md:gap-6">
       <LabCard title={t("month")} text={<bdi>{t("monthText", { range: ltrRun(range), prev })}</bdi>}>
@@ -79,18 +99,43 @@ export function LabReport() {
       </LabCard>
 
       <LabCard title={t("perDay")} text={t("perDayText")}>
-        <VBars values={R.perDay} labels={[...days, ...days]} vmax={400} highlight={R.perDay.length - 1} height={170} ariaLabel={t("perDayAria")} />
+        <VBars values={perDay} labels={days} vmax={max.perDay} highlight={today} height={170} ariaLabel={t("perDayAria")} />
       </LabCard>
 
       <div className="grid grid-cols-1 gap-4 md:gap-6 @4xl/lr:grid-cols-2">
         <LabCard title={t("top")} text={t("topText")}>
-          <HBars rows={top} vmax={1200} />
+          {top.length ? <HBars rows={top} vmax={max.top} /> : <NoFigures />}
         </LabCard>
         <LabCard title={t("reasons")} text={t("reasonsText", { n: rejectedTotal })}>
-          <HBars rows={reasons} vmax={40} />
+          {reasons.length ? <HBars rows={reasons} vmax={max.reasons} /> : <NoFigures />}
         </LabCard>
       </div>
     </div>
+  )
+}
+
+/** A card of a month with nothing to show. */
+function NoFigures() {
+  return <p className="py-6 text-center text-xs text-muted-foreground">{useTranslations("labs.reports")("empty")}</p>
+}
+
+/** The report with the sample month of the design. */
+export function LabReport() {
+  const { tiles, top, reasons, rejectedTotal, range, prev } = useReportText()
+  const days = dayLetters(useLabText().ar)
+  return (
+    <LabReportView
+      tiles={tiles}
+      top={top}
+      reasons={reasons}
+      rejectedTotal={rejectedTotal}
+      range={range}
+      prev={prev}
+      perDay={R.perDay}
+      days={[...days, ...days]}
+      today={R.perDay.length - 1}
+      max={{ perDay: 400, top: 1200, reasons: 40 }}
+    />
   )
 }
 

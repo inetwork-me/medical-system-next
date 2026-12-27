@@ -51,7 +51,29 @@
     "noApproval": "No approval needed",
     "approvedBy": "Approved by {name}",
     "showing": "Showing {shown} of {total} this week",
-    "empty": "No vouchers match."
+    "empty": "No vouchers match.",
+    "live": {
+      "role": "{role, select, cashier {Cashier} treasurer {Treasurer} branch_manager {Branch manager} finance {Finance manager} other {Admin}}",
+      "roleOver": "{role, select, cashier {Cashier} treasurer {Treasurer} branch_manager {Branch manager} finance {Finance manager} other {Admin}} · over {amount}",
+      "over": "Over {amount} goes to the {role, select, cashier {cashier} treasurer {treasurer} branch_manager {branch manager} finance {finance manager} other {admin}} to approve.",
+      "under": "Up to {amount} the {role, select, cashier {cashier} treasurer {treasurer} branch_manager {branch manager} finance {finance manager} other {admin}} approves.",
+      "any": "The {role, select, cashier {cashier} treasurer {treasurer} branch_manager {branch manager} finance {finance manager} other {admin}} approves it.",
+      "waiting": "Waiting for the {role, select, cashier {cashier} treasurer {treasurer} branch_manager {branch manager} finance {finance manager} other {admin}}",
+      "category": "Category",
+      "pickCategory": "Choose",
+      "errCategory": "Pick what the money is for",
+      "errorTitle": "We couldn't load the vouchers",
+      "moreFailed": "We couldn't load more vouchers. Try again.",
+      "saveFailed": "We couldn't save the voucher",
+      "decisionFailed": "We couldn't save your decision",
+      "failedText": "Check your connection and try again.",
+      "alreadyDecided": "Someone has already decided this voucher.",
+      "ownRequest": "You asked for this voucher, so someone else approves it.",
+      "noLimit": "Your role has no approval limit for vouchers.",
+      "overLimit": "This amount is over your approval limit.",
+      "unknownTreasury": "This treasury isn't here any more. Choose another.",
+      "unknownCategory": "This category isn't here any more. Choose another."
+    }
   },
   "deposits": {
     "kpi": {
@@ -105,7 +127,20 @@
     "bankRef": "Bank ref {ref}",
     "deposit": "Deposit",
     "showing": "Showing {shown} of {total} this month",
-    "empty": "No deposits match."
+    "empty": "No deposits match.",
+    "live": {
+      "errorTitle": "We couldn't load the deposits",
+      "moreFailed": "We couldn't load more deposits. Try again.",
+      "openFailed": "We couldn't open a new deposit",
+      "saveFailed": "We couldn't save the deposit",
+      "confirmFailed": "We couldn't confirm the deposit",
+      "failedText": "Check your connection and try again.",
+      "slipUsed": "This slip number is already used for this bank account.",
+      "unknownAccount": "This bank account isn't here any more. Choose another.",
+      "unknownTreasury": "This treasury isn't here any more.",
+      "alreadyDone": "Someone has already done this.",
+      "ownDeposit": "You recorded this deposit, so someone else confirms it."
+    }
   },
   "custody": {
     "kpi": {
@@ -286,5 +321,9 @@
     "reminded": "Reminder sent to {name}",
     "remindText": "{g, select, f {{name} gets an SMS to settle {id}} other {{name} gets an SMS to settle {id}}}",
     "mainTreasury": "the main treasury"
+  },
+  "file": {
+    "badType": "Attach a PDF, JPG or PNG file",
+    "tooBig": "The file is over 10 MB"
   }
 }

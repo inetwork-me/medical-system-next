@@ -49,7 +49,7 @@ export function NewDoctorPage() {
   }
   const refusedText = (k: keyof ProfileForm, p: FieldProblem) =>
     p === "required" ? tp("required") : p === "invalid" ? tp("fieldInvalid") : k === "scfhs" ? tp("scfhsTaken") : k === "ext" ? tp("extTaken") : tp("emailTaken")
-  const errors: ProfileErrors = tried ? validateProfile(form, tp, !lists) : {}
+  const errors: ProfileErrors = tried ? validateProfile(form, tp) : {}
   for (const [k, p] of Object.entries(refused) as [keyof ProfileForm, FieldProblem][]) if (!errors[k]) errors[k] = refusedText(k, p)
   const base = blankDoctor("draft", { scfhs: "" })
   const draft = { ...base, ...profileFields(form, base, gradeLabel), name: { en: form.nameEn, ar: form.nameAr } }
@@ -57,7 +57,7 @@ export function NewDoctorPage() {
 
   const create = async () => {
     setTried(true)
-    if (Object.keys(validateProfile(form, tp, !lists)).length) return focusInvalid()
+    if (Object.keys(validateProfile(form, tp)).length) return focusInvalid()
     if (lists) {
       if (saving) return
       setSaving(true)

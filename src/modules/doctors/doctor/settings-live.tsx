@@ -106,11 +106,11 @@ const stripDr = (s: string) => s.replace(/^(Dr\.|د\.)\s*/, "").trim()
 const formOf = (p: ApiDoctorProfile): ProfileForm => ({
   nameEn: stripDr(p.name_en),
   nameAr: stripDr(p.name_ar),
-  gender: p.female ? "female" : "male",
+  gender: p.female === null ? "" : p.female ? "female" : "male",
   nationality: p.nationality ?? "",
   languages: p.languages,
   specialty: p.specialty ? String(p.specialty.id) : "",
-  grade: p.grade,
+  grade: p.grade ?? "",
   scfhs: p.scfhs ?? "",
   years: p.years_experience === null ? "" : String(p.years_experience),
   clinic: p.clinic ? String(p.clinic.id) : "",
@@ -122,22 +122,24 @@ const formOf = (p: ApiDoctorProfile): ProfileForm => ({
   role: "doctor",
   ext: p.ext ?? "",
   ePrescribing: p.e_prescribing,
-  birthDate: "",
-  birthHijri: "",
+  // Empty for whoever was added before the date was asked for (D111), and for a viewer who may not edit: the API does not send it.
+  birthDate: p.birth_date ?? "",
+  birthHijri: p.birth_hijri ?? "",
   nabdi: false,
 })
 
-/** The body of the save. The SCFHS number, mobile, email and role are never sent: they are not changed here (D97, D18). */
-const inputOf = (f: ProfileForm): DoctorProfileInput => ({
+/** The body of the save. The SCFHS number, mobile, email and role are never sent: they are not changed here (D97, D18). A nurse or a therapist may have no gender, specialty, grade or clinic. */
+const inputOf = (f: ProfileForm, member: boolean): DoctorProfileInput => ({
   name_en: f.nameEn.trim(),
   name_ar: f.nameAr.trim(),
-  gender: f.gender === "female" ? "female" : "male",
+  gender: f.gender || undefined,
+  birth_date: f.birthDate,
   nationality: f.nationality || null,
   languages: f.languages,
-  specialty_id: Number(f.specialty),
-  grade: f.grade === "" ? "specialist" : f.grade,
+  specialty_id: member && !f.specialty ? null : Number(f.specialty),
+  grade: f.grade || (member ? null : "specialist"),
   years_experience: f.years.trim() === "" ? null : Number(f.years.trim()),
-  main_clinic_id: Number(f.clinic),
+  main_clinic_id: member && !f.clinic ? null : Number(f.clinic),
   room: f.room || null,
   accepts_online: f.online,
   accepts_new: f.acceptsNew,
@@ -150,6 +152,7 @@ const FIELD: Record<string, keyof ProfileForm> = {
   name_en: "nameEn",
   name_ar: "nameAr",
   gender: "gender",
+  birth_date: "birthDate",
   nationality: "nationality",
   languages: "languages",
   specialty_id: "specialty",
@@ -193,6 +196,8 @@ function Editor({ id, profile, source }: { id: string; profile: ApiDoctorProfile
   const canDeactivate = useSignedInPermission(["doctors.deactivate"])
   const { b, dates } = useDoctorText()
   const td = useTranslations("doctors.deactivate")
+  const na = useTranslations("common.availability")("notAvailable")
+  const member = profile.staff_role !== "doctor"
   const lists = useLists()
   const outcome = usePlanOutcome(id, source.refresh)
   const { form, set: setValue, setForm, tried, setTried } = useProfileForm(() => formOf(profile))
@@ -215,7 +220,7 @@ function Editor({ id, profile, source }: { id: string; profile: ApiDoctorProfile
 
   const check = (): ProfileErrors => {
     // The SCFHS number and the account's email are not edited here, so they are not checked here.
-    const { scfhs: _scfhs, email: _email, ...errs } = validateProfile(form, tp, false)
+    const { scfhs: _scfhs, email: _email, ...errs } = validateProfile(form, tp, member)
     void _scfhs
     void _email
     if (form.years.trim() && !/^\d+$/.test(form.years.trim())) errs.years = tp("fieldInvalid")
@@ -238,7 +243,7 @@ function Editor({ id, profile, source }: { id: string; profile: ApiDoctorProfile
     setSaving(true)
     setFailure(undefined)
     try {
-      const saved = (await saveDoctorProfile(id, inputOf(form))).data
+      const saved = (await saveDoctorProfile(id, inputOf(form, member))).data
       source.replace(saved)
       setForm(formOf(saved))
       setTried(false)
@@ -277,22 +282,22 @@ function Editor({ id, profile, source }: { id: string; profile: ApiDoctorProfile
   const gone = profile.deactivation
   const account = profile.account ? { mobile: profile.account.mobile ?? "", email: profile.account.email ?? "", roles: profile.account.roles.map((r) => b({ en: r.name_en, ar: r.name_ar })).join(", ") } : null
   return (
-    <DoctorPage actions={buttons ? <div className="flex gap-2 max-md:hidden">{buttons}</div> : undefined} className={canEdit ? "max-md:pb-28" : undefined}>
+    <DoctorPage member={member} actions={buttons ? <div className="flex gap-2 max-md:hidden">{buttons}</div> : undefined} className={canEdit ? "max-md:pb-28" : undefined}>
       <DoctorProfileForm
         form={form}
         set={set}
         errors={errors}
         lists={withCurrent}
         failure={failure}
-        view={{ doctorKey: id, readOnly: !canEdit, account }}
+        view={{ doctorKey: id, readOnly: !canEdit, member, account }}
         danger={
           canDeactivate ? (
             <Widget
               title={t("danger")}
-              description={gone?.last_working_day ? t("deactivatedText", { date: dates.short(gone.last_working_day) }) : t("dangerText")}
+              description={gone?.last_working_day ? t("deactivatedText", { date: dates.short(gone.last_working_day) }) : member ? `${t("dangerText")} · ${na}` : t("dangerText")}
               className="gap-4 p-4 md:p-6"
             >
-              <Button variant="destructive" className="max-md:w-full md:self-start" disabled={!!gone} onClick={() => setDeactivating(true)}>
+              <Button variant="destructive" className="max-md:w-full md:self-start" disabled={!!gone || member} title={member ? na : undefined} onClick={() => setDeactivating(true)}>
                 <Icon name="user-remove" size={24} />
                 {t("deactivate")}
               </Button>

@@ -82,7 +82,15 @@
     },
     "itemsAt": "{items} · {branch}",
     "rowSub": "{no} · {total}",
-    "open": "Open {no}"
+    "open": "Open {no}",
+    "live": {
+      "errorTitle": "Could not load the orders",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more orders.",
+      "saveFailed": "The order was not sent. Try again.",
+      "changed": "The items changed since you opened this. Check them and send again."
+    }
   },
   "status": {
     "po": {
@@ -146,7 +154,17 @@
     "empty": "No products match",
     "emptyText": "Try another name, SKU, barcode or SFDA code.",
     "clear": "Clear search",
-    "open": "Open {name}"
+    "open": "Open {name}",
+    "live": {
+      "sub": "{n} products · stock is {branches}",
+      "stock": "Stock ({initials})",
+      "more": "+{n}",
+      "errorTitle": "Could not load the products",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more products.",
+      "saveFailed": "The product was not saved. Try again."
+    }
   },
   "product": {
     "rxOnly": "prescription only",
@@ -189,7 +207,13 @@
     "main": "main",
     "notFound": "This product isn't in the catalogue",
     "notFoundText": "It may have been removed. Search the product list.",
-    "back": "Products"
+    "back": "Products",
+    "live": {
+      "errorTitle": "Could not load the product",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "saveFailed": "The change was not saved. Try again."
+    }
   },
   "batches": {
     "title": "Batches and expiry",
@@ -212,7 +236,18 @@
     },
     "rowSub": "{batch} · {branch} · exp {date} · qty {n}",
     "empty": "No batches expire in the next 90 days",
-    "emptyText": "Batches show up here 90 days before they expire."
+    "emptyText": "Batches show up here 90 days before they expire.",
+    "live": {
+      "more": "+{n}",
+      "errorTitle": "Could not load the batches",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more batches.",
+      "saveFailed": "The batch was not written off. Try again.",
+      "notExpired": "This batch has not expired, so it was not written off.",
+      "empty": "This batch has no stock left. Someone else wrote it off.",
+      "exportFailed": "The export failed"
+    }
   },
   "transfers": {
     "title": "Transfers between branches",
@@ -224,7 +259,25 @@
     "received": "{id} · Received by {name}",
     "requested": "{id} · Waiting for {from} to send",
     "empty": "No transfers yet",
-    "emptyText": "Move stock between branches with New transfer."
+    "emptyText": "Move stock between branches with New transfer.",
+    "live": {
+      "sentOn": "{id} · Sent {date}",
+      "sentTodayBox": "{id} · Cold box · Sent today",
+      "sentOnBox": "{id} · Cold box · Sent {date}",
+      "errorTitle": "Could not load the transfers",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more transfers.",
+      "alreadyReceived": "{id} was already received",
+      "changed": "{id} was changed by someone else",
+      "sendFailed": "The transfer was not sent",
+      "receiveFailed": "The arrival was not confirmed",
+      "saveFailed": "The transfer was not sent. Try again.",
+      "stockChanged": "The stock changed. Check the batch and the quantity, then send again.",
+      "productSearch": "Search name, SKU or barcode…",
+      "productLoading": "Searching…",
+      "productEmpty": "No products match"
+    }
   },
   "count": {
     "headerTitle": "Count · {branch}",
@@ -259,7 +312,28 @@
     "paused": "Paused. The counters pick it up from the same item.",
     "awaiting": "Waiting for the branch manager to approve the differences ({amount}).",
     "none": "No count running",
-    "noneText": "Start a count for a branch and an area. Sales keep working while you count."
+    "noneText": "Start a count for a branch and an area. Sales keep working while you count.",
+    "enter": "Enter count",
+    "damagedLabel": "Damaged",
+    "approve": "Approve differences",
+    "sendBack": "Send back",
+    "noOther": "No one else can recount. Add another counter.",
+    "live": {
+      "errorTitle": "Could not load the count",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more items.",
+      "saveFailed": "The change was not saved. Try again.",
+      "changed": "The count changed meanwhile. The page shows how it stands now.",
+      "allProducts": "All products",
+      "closing": "Updating the stock. The count closes when it is done.",
+      "closeFailed": "The stock was not updated. Try again.",
+      "noBatch": "{product}: more was counted than the system has, and this branch has no batch to put it on. Receive a delivery first.",
+      "itemChanged": "{product}: so much has left since it was counted that the count no longer fits. Count it again.",
+      "empty": "This branch keeps no product of this area.",
+      "noPeople": "No one at this branch can count.",
+      "errNumber": "Enter a whole number from 0"
+    }
   },
   "po": {
     "receiveTitle": "Receive {id}",
@@ -313,7 +387,17 @@
       "weOwe": "We owe"
     },
     "about": "{about} · {n} products",
-    "rowSub": "{days} · fill rate {rate}% · we owe {owed}"
+    "rowSub": "{days} · fill rate {rate}% · we owe {owed}",
+    "live": {
+      "products": "{n} products",
+      "rate": "{rate}%",
+      "rowSub": "{days} · fill rate {rate} · we owe {owed}",
+      "errorTitle": "Could not load the suppliers",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more suppliers.",
+      "saveFailed": "The supplier was not saved. Try again."
+    }
   },
   "dialog": {
     "transfer": {
@@ -349,7 +433,9 @@
       "errBelow": "{branch} has only {n}",
       "errSign": "{reason} takes stock away: use a minus",
       "errSignUp": "Found adds stock: use a number above 0",
-      "errFix": "Fix the fields marked in red to save."
+      "errFix": "Fix the fields marked in red to save.",
+      "changed": "The stock changed while you were typing. Check the new number and save again.",
+      "noBatch": "This branch has no batch of this product. Receive a delivery first."
     },
     "writeOff": {
       "title": "Write off expired stock?",

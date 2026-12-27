@@ -157,7 +157,9 @@
     "onSite": "عند المريض {n} د · {unit}",
     "stopped": "واقفة · {unit}",
     "zoomIn": "تكبير",
-    "zoomOut": "تصغير"
+    "zoomOut": "تصغير",
+    "textNoGps": "{city} · {n} سيارات على رأس العمل",
+    "lastRead": "آخر تحديث {time}"
   },
   "unit": {
     "to": "إلى {name} · {area}",
@@ -166,13 +168,16 @@
     "onSite": "عنده من {n} د · {service}",
     "baseReady": "{base} · الطاقم جاهز",
     "doneOf": "{done} من {total} زيارات خلصت اليوم",
-    "backAt": "ترجع {time} · GPS مطفي"
+    "backAt": "ترجع {time} · GPS مطفي",
+    "baseNoCheck": "{base} · ما فيه فحص لهذي الوردية للحين"
   },
   "units": {
     "title": "سيارات الإسعاف",
     "text": "{n} سيارات · اضغط على وحدة تتابعها",
     "follow": "تابع {unit} على الخريطة",
-    "open": "افتح {unit}"
+    "open": "افتح {unit}",
+    "noneOnDuty": "ما فيه سيارات على رأس العمل الحين",
+    "textOpen": "{n} سيارات · اضغط على وحدة تفتحها"
   },
   "waiting": {
     "title": "بانتظار التوزيع",
@@ -188,7 +193,13 @@
     "delayed": "واقفة {n} دقايق قرب {near}. وقت الوصول لـ{name} صار {time} و{sex, select, f {وصلتها} other {وصلته}} رسالة.",
     "oxygen": "الأكسجين {n}%. بدّل الأسطوانة قبل الزيارة الجاية.",
     "coldBox": "{box} حرارته {n} °C. رجّعه بين 2 و8 °C قبل الزيارة الجاية.",
-    "gpsOff": "الـ GPS مطفي للصيانة لين {time}."
+    "gpsOff": "الـ GPS مطفي للصيانة لين {time}.",
+    "textNoGps": "من خطوات وفحوصات الفريق",
+    "late": "{unit} كان المفروض توصل {time}",
+    "urgentWaiting": "طلب عاجل ينتظر من {n} دقيقة",
+    "overTime": "{unit} عند المريض من {n} دقيقة، والمخطط {of}",
+    "noCheck": "{unit} ما لها فحص لهذي الوردية",
+    "enteredAt": "أدخله {name} الساعة {time}"
   },
   "delayed": {
     "title": "متأخرة {n} دقايق · {unit}",
@@ -971,5 +982,8 @@
     "labNotHome": "طلب المختبر هذا مو محدد إنه من البيت",
     "cancelled": "انلغت",
     "seen": "شفتها"
+  },
+  "late": {
+    "notTold": "{name} ما يدري عن الوقت الجديد للحين. اتصل عليه."
   }
 }

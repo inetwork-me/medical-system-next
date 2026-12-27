@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button"
 import { riyadhTime, riyadhToday, useHolds } from "@/modules/labs/worklist-source"
 import { Notice, PtCard, TREND_TEXT, TrendChip, ltrRun } from "../parts"
 import { SessionChip } from "./frame"
-import { PauseToggle, PlanMore, PlanPageLive, riyadhDay, useApiName, usePlanLive } from "./frame-live"
+import { PauseToggle, PlanPageLive, PlanSteps, riyadhDay, useApiName, usePlanLive } from "./frame-live"
 
 const AddMeasureLive = dynamic(() => import("../dialogs/measure-live").then((m) => m.AddMeasureLive), { ssr: false })
 const VoidMeasureLive = dynamic(() => import("../dialogs/measure-live").then((m) => m.VoidMeasureLive), { ssr: false })
@@ -70,7 +70,7 @@ export function PlanAssessmentLive() {
       side
       actions={
         <>
-          <PlanMore />
+          <PlanSteps />
           <PauseToggle />
           {mayRun && s?.status === "checked_in" ? (
             <Button onClick={() => open("start")} disabled={p.status !== "active"}>

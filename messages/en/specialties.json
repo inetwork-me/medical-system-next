@@ -347,7 +347,10 @@
       "title": "Dental history",
       "description": "{count, plural, one {# visit} other {# visits}} · since {since}",
       "done": "Done",
-      "none": "No dental visits yet"
+      "none": "No dental visits yet",
+      "showing": "Showing {shown} of {total}",
+      "showMore": "Show more",
+      "moreFailed": "Couldn't load more."
     },
     "empty": {
       "title": "No dental records yet",

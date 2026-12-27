@@ -347,7 +347,10 @@
       "title": "سجل الأسنان",
       "description": "{count, plural, one {زيارة وحدة} two {زيارتين} few {# زيارات} many {# زيارة} other {# زيارة}} · من {since}",
       "done": "انعمل",
-      "none": "ما فيه زيارات أسنان للحين"
+      "none": "ما فيه زيارات أسنان للحين",
+      "showing": "عرض {shown} من {total}",
+      "showMore": "عرض المزيد",
+      "moreFailed": "ما قدرنا نحمّل المزيد."
     },
     "empty": {
       "title": "ما فيه سجل أسنان للحين",

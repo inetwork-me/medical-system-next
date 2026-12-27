@@ -81,7 +81,7 @@ export type ApiDentalHistoryRow = {
 }
 
 /** `rows` holds the newest changes; `visits` is the number of days with a change and `since` the first of them. */
-export type ApiDentalHistory = { data: ApiDentalHistoryRow[]; meta: { total: number; visits: number; since: string | null } }
+export type ApiDentalHistory = { data: ApiDentalHistoryRow[]; meta: { has_more: boolean; total: number; visits: number; since: string | null } }
 
 export type DentalToothInput = {
   surfaces: ApiDentalSurface[]
@@ -116,6 +116,10 @@ export const saveDentalChart = (patient: string) => api.post<{ data: { saved_at:
 export const recordDentalPrint = (patient: string, page: "chart" | "plan" = "chart") => api.post<void>(`${base(patient)}/prints`, { page })
 
 export const getDentalHistory = (patient: string, signal?: AbortSignal) => api.get<ApiDentalHistory>(`${base(patient)}/history`, { signal })
+
+/** "Show more" on the Dental tab: the 20 changes older than `before`, the id of the last row on the screen. */
+export const getOlderDentalHistory = (patient: string, before: number, signal?: AbortSignal) =>
+  api.get<ApiDentalHistory>(`${base(patient)}/history`, { query: { before }, signal })
 
 /* ---------------------------------------------------------------- treatment plan (PWS-02) */
 
@@ -173,7 +177,7 @@ export function signDentalConsent(patient: string, body: { key: string; version:
 
 /* ---------------------------------------------------------------- the Dental tab of the file (PAT-09) */
 
-/** The whole tab in one answer. `history.rows` holds the newest 20 changes. */
+/** The whole tab in one answer. `history.rows` holds the newest 20 changes; getOlderDentalHistory gives the next ones. */
 export type ApiDentalTab = Pick<ApiDentalChart, "started" | "teeth" | "plan" | "insurance"> & {
   pre_approval: Pick<ApiDentalPreApproval, "teeth" | "steps" | "current" | "status"> | null
   history: { rows: ApiDentalHistoryRow[] } & ApiDentalHistory["meta"]

@@ -71,7 +71,13 @@ export function NoDentalRecord({ id, canStart }: { id: string; canStart: boolean
 }
 
 type TabPreApproval = Pick<PreApproval, "teeth" | "steps" | "status">
-type TabHistory = { rows: HistoryRow[]; visits: number; since: string | null }
+/** `paging` is the "Show more" of a long history on the real session (D84). */
+type TabHistory = {
+  rows: HistoryRow[]
+  visits: number
+  since: string | null
+  paging?: { total: number; hasMore: boolean; loading: boolean; failed: boolean; more: () => void }
+}
 
 /**
  * The cards of the tab. `live` is the real session: the 3D view is not on the API and no insurer is connected, so both stay visible and
@@ -295,7 +301,7 @@ function Mouth3dCard({ id, live, className }: { id: string; live?: boolean; clas
 
 /* ---------------------------------------------------------------- history */
 
-function DentalHistory({ rows, visits, since }: TabHistory) {
+function DentalHistory({ rows, visits, since, paging }: TabHistory) {
   const t = useTranslations("specialties.dental.history")
   const ts = useTranslations("specialties.tooth.status")
   const dates = useDates()
@@ -318,6 +324,19 @@ function DentalHistory({ rows, visits, since }: TabHistory) {
           </li>
         ))}
       </ul>
+      {paging?.hasMore && (
+        <div className="flex items-center gap-3">
+          <p className="flex-1 text-xs text-muted-foreground tabular-nums">{t("showing", { shown: rows.length, total: paging.total })}</p>
+          {paging.failed && (
+            <p role="alert" className="text-xs text-destructive">
+              {t("moreFailed")}
+            </p>
+          )}
+          <Button variant="outline" size="sm" loading={paging.loading} onClick={paging.more}>
+            {t("showMore")}
+          </Button>
+        </div>
+      )}
     </PCard>
   )
 }

@@ -14,16 +14,20 @@ import { EmptyState } from "@/components/ds/states"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ds/button-group"
+import type { Bi } from "@/lib/mock/bi"
 import { PCard } from "../profile/side"
 import { usePatient, useText } from "../profile/use-patient"
 import { GAZES, GAZE_IMG, MUSCLES, icdName, specialtyHref, type EyeExam, type Gaze, type MuscleKey } from "./data"
 import { GradeChip, Glass, formatGrade, useEyeText } from "./eye-parts"
 import { useEyeRecord } from "./eye-store"
+import { WorkspaceUnavailable } from "./workspace"
 
 /**
  * Patients · Patient page · Eyes (Widget / Patient Tab · Eyes, Wide | Compact). Wide from 45rem of tab width (desktop),
  * Compact below (tablet, mobile). Anatomical blocks (eye labels, OD/OS columns, gaze grid) stay left-to-right in Arabic.
  * Mobile is view-only: Open simulator goes to the patient view and Compare is hidden.
+ * This is the sample build; the real session draws the same cards from eyes-tab-live.tsx with `live` set, which switches off the
+ * pages that are not on the API (Patient view, Compare) and labels the 3D still (D49).
  */
 export function EyesTab() {
   const t = useTranslations("specialties.eyes")
@@ -59,7 +63,7 @@ export function EyesTab() {
         <MuscleSummary exam={latest} />
       </div>
       <NineGaze exam={latest} />
-      <ExamHistory id={id} exams={rec.exams} />
+      <ExamHistory id={id} exams={rec.exams.map((e) => ({ ...e, worst: worstMuscle(e) }))} total={rec.exams.length} />
     </>
   )
 }
@@ -90,7 +94,7 @@ const MUSCLE_COLORS = [
  * Hero card: the 3D still (placeholder until the live viewer ships) with the gaze readout, view tools (zoom / reset /
  * full screen work on the still; rotate opens the simulator), OD / OS labels and the muscle colour legend.
  */
-function SimulatorCard({ id, exam }: { id: string; exam: EyeExam }) {
+export function SimulatorCard({ id, exam, live = false }: { id: string; exam: EyeExam; live?: boolean }) {
   const t = useTranslations("specialties.eyes.sim")
   const { b, locale } = useText()
   const dates = useDates()
@@ -157,21 +161,40 @@ function SimulatorCard({ id, exam }: { id: string; exam: EyeExam }) {
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h2 className="text-base font-semibold">{t("title")}</h2>
           <p className="text-xs text-muted-foreground">{t("lastExam", { date: dates.short(exam.date), doctor: b(exam.doctor) })}</p>
+          {live && <p className="text-xs text-muted-foreground">{t("viewOff")}</p>}
         </div>
         <ButtonGroup className="*:flex-1 @min-[45rem]/tab:*:flex-none">
-          <Button variant="outline" asChild>
-            <Link href={specialtyHref.eyePatientView(id)}>
-              <Icon name="presention-chart" size={20} />
-              {t("patientView")}
-            </Link>
-          </Button>
+          {live ? (
+            <WorkspaceUnavailable>
+              <Button variant="outline" disabled className="w-full">
+                <Icon name="presention-chart" size={20} />
+                {t("patientView")}
+              </Button>
+            </WorkspaceUnavailable>
+          ) : (
+            <Button variant="outline" asChild>
+              <Link href={specialtyHref.eyePatientView(id)}>
+                <Icon name="presention-chart" size={20} />
+                {t("patientView")}
+              </Link>
+            </Button>
+          )}
           {/* Phones are view-only: the simulator opens as the patient view. */}
-          <Button asChild className="md:hidden">
-            <Link href={specialtyHref.eyePatientView(id)}>
-              <Icon name="3d-rotate" size={20} />
-              {t("open")}
-            </Link>
-          </Button>
+          {live ? (
+            <WorkspaceUnavailable className="md:hidden">
+              <Button disabled className="w-full">
+                <Icon name="3d-rotate" size={20} />
+                {t("open")}
+              </Button>
+            </WorkspaceUnavailable>
+          ) : (
+            <Button asChild className="md:hidden">
+              <Link href={specialtyHref.eyePatientView(id)}>
+                <Icon name="3d-rotate" size={20} />
+                {t("open")}
+              </Link>
+            </Button>
+          )}
           <Button asChild className="max-md:hidden">
             <Link href={specialtyHref.eyeExam(id)}>
               <Icon name="3d-rotate" size={20} />
@@ -188,7 +211,8 @@ const TOOL =
 
 /* ---------------------------------------------------------------- latest findings */
 
-function LatestFindings({ exam }: { exam: EyeExam }) {
+/** `diagnosis`: the ICD-10 name from the API; the sample build looks it up in its own list. */
+export function LatestFindings({ exam, diagnosis }: { exam: EyeExam; diagnosis?: Bi }) {
   const t = useTranslations("specialties.eyes.findings")
   const { b } = useText()
   const dates = useDates()
@@ -197,7 +221,7 @@ function LatestFindings({ exam }: { exam: EyeExam }) {
     [
       t("diagnosis"),
       <>
-        <bdi dir="ltr">{exam.icd10}</bdi> · {b(icdName(exam.icd10))}
+        <bdi dir="ltr">{exam.icd10}</bdi> · {b(diagnosis ?? icdName(exam.icd10))}
       </>,
     ],
     [
@@ -227,7 +251,7 @@ function LatestFindings({ exam }: { exam: EyeExam }) {
 
 /* ---------------------------------------------------------------- muscle summary */
 
-function MuscleSummary({ exam }: { exam: EyeExam }) {
+export function MuscleSummary({ exam }: { exam: EyeExam }) {
   const t = useTranslations("specialties.eyes.muscles")
   const { b } = useText()
   return (
@@ -272,7 +296,7 @@ function MuscleSummary({ exam }: { exam: EyeExam }) {
 
 /* ---------------------------------------------------------------- nine gaze */
 
-function NineGaze({ exam }: { exam: EyeExam }) {
+export function NineGaze({ exam }: { exam: EyeExam }) {
   const t = useTranslations("specialties.eyes.gaze")
   return (
     <PCard title={t("title")} description={t("description")}>
@@ -307,30 +331,45 @@ function NineGaze({ exam }: { exam: EyeExam }) {
 
 const TREND_TONE: Record<EyeExam["trend"] | "signed", StatusTone> = { draft: "info", improving: "success", baseline: "neutral", signed: "success" }
 
-const trend = (e: EyeExam) => (e.trend === "draft" && e.status === "signed" ? "signed" : e.trend)
+/** One history row: what the row draws, with the weakest muscle worked out. */
+export type HistoryRow = Pick<EyeExam, "id" | "date" | "doctor" | "status" | "kind" | "trend" | "coverTest"> & {
+  deviation: { near: number }
+  worst: { key: MuscleKey; g: number } | null
+}
 
-function ExamHistory({ id, exams }: { id: string; exams: EyeExam[] }) {
+const trend = (e: Pick<EyeExam, "trend" | "status">) => (e.trend === "draft" && e.status === "signed" ? "signed" : e.trend)
+
+export function ExamHistory({ id, exams, total, live = false }: { id: string; exams: HistoryRow[]; total: number; live?: boolean }) {
   const t = useTranslations("specialties.eyes.history")
+  const tc = useTranslations("specialties.eyes.findings.cover")
   const { b } = useText()
   const dates = useDates()
   return (
     <PCard
       title={t("title")}
-      description={t("description", { count: exams.length, doctor: b(exams[0].doctor) })}
+      description={t("description", { count: total, doctor: b(exams[0].doctor) })}
       action={
-        exams.length > 1 && (
+        exams.length > 1 &&
+        (live ? (
+          <WorkspaceUnavailable className="max-md:hidden">
+            <Button variant="outline" size="sm" disabled>
+              <Icon name="presention-chart" size={16} />
+              {t("compare")}
+            </Button>
+          </WorkspaceUnavailable>
+        ) : (
           <Button variant="outline" size="sm" asChild className="max-md:hidden">
             <Link href={specialtyHref.eyeCompare(id)}>
               <Icon name="presention-chart" size={16} />
               {t("compare")}
             </Link>
           </Button>
-        )
+        ))
       }
     >
       <ul>
         {exams.map((e, i) => {
-          const worst = worstMuscle(e)
+          const worst = e.worst
           return (
             <li key={e.id} className="flex items-center gap-3 border-b py-3 last:border-0">
               <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-[10px]", i === 0 ? "bg-accent text-primary" : "bg-muted text-muted-foreground")}>
@@ -347,7 +386,7 @@ function ExamHistory({ id, exams }: { id: string; exams: EyeExam[] }) {
                   </span>
                 )}
                 <span className="rounded-full border px-2.5 py-0.5 text-xs font-medium tabular-nums">
-                  {e.coverTest === "exotropia" ? "XT" : "ET"} {e.deviation.near}Δ
+                  {live && e.coverTest === "ortho" ? tc("ortho") : `${e.coverTest === "exotropia" ? "XT" : "ET"} ${e.deviation.near}Δ`}
                 </span>
               </span>
               <StatusBadge tone={TREND_TONE[trend(e)]}>{t(`trend.${trend(e)}`)}</StatusBadge>

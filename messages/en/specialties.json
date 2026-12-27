@@ -6,6 +6,7 @@
       "lastExam": "Last exam {date} · {doctor}",
       "patientView": "Patient view",
       "open": "Open simulator",
+      "viewOff": "3D view: Not available yet",
       "readout": "Looking right · 30°",
       "rightEye": "Right eye",
       "leftEye": "Left eye",

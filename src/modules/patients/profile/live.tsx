@@ -32,7 +32,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { dialNumber, pickName, usePatientFile, usePatientOverview, whatsappNumber } from "./file-source"
 import { CalendarGrid, Ring } from "./overview"
 import { KeyValues, PCard } from "./side"
-import { usePatientTab, usePatientTabs, type PatientTab } from "./use-patient"
+import { PATIENT_TABS, usePatientTab, type PatientTab } from "./use-patient"
 
 /**
  * The patient file on the real session (PAT-03). The frame reads GET /api/patients/{id}; the Overview reads the overview answer.
@@ -315,13 +315,17 @@ function MoreActions({ variant = "outline" }: { variant?: "outline" | "ghost" })
   )
 }
 
-/** Patient tabs. Overview and Activity run on the API; the others are other pages and stay visible, switched off and labelled. */
+/**
+ * Patient tabs. The tabs that are not on the API yet stay visible, switched off and labelled. Eyes and Dental show only when the
+ * branch has them on and one of its clinics uses the tool (D10); the API says which in `specialty_tabs`.
+ */
 function LiveTabs({ active, id }: { active: PatientTab; id: string }) {
   const t = useTranslations("patients.page")
   const tl = useTranslations("patients.page.live.tabs")
-  // The Medical tab needs records.record.view (PAT-07); the API checks it again.
+  const { specialty_tabs: specialty } = useFile()
+  // The Medical and Eyes tabs need records.record.view (PAT-07, PAT-08); the API checks it again.
   const seesMedical = React.useSyncExternalStore(subscribeSignedIn, () => holdsPermission("records.record.view"), () => false)
-  const tabs = usePatientTabs().filter((k) => k !== "medical" || seesMedical)
+  const tabs = PATIENT_TABS.filter((k) => ((k !== "eyes" && k !== "dental") || specialty[k]) && ((k !== "medical" && k !== "eyes") || seesMedical))
   const cls =
     "inline-flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none transition-[color,background-color,box-shadow]"
   return (
@@ -329,7 +333,7 @@ function LiveTabs({ active, id }: { active: PatientTab; id: string }) {
       <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
         {tabs.map((key) => {
           const label = key === "visits" || key === "files" ? tl(key) : t(`tabs.${key}`)
-          if (key !== "overview" && key !== "visits" && key !== "activity" && key !== "files" && key !== "medical") {
+          if (key !== "overview" && key !== "visits" && key !== "activity" && key !== "files" && key !== "medical" && key !== "eyes") {
             return (
               <Unavailable key={key}>
                 <span aria-disabled="true" className={cn(cls, "pointer-events-none opacity-50")}>

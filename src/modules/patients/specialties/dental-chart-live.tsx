@@ -28,8 +28,8 @@ import { WorkspaceMessage, WorkspaceNotFound, WorkspaceShell } from "./workspace
 
 /**
  * Patients · Dental chart on the real session (PWS-01). The first "Update plan" starts a patient's chart; until then an editor sees
- * a blank one and everyone else the empty state. Phones and roles without `patients.dental.edit` only read. The other modes (3D,
- * plan, gums) are not on the API yet and stay switched off.
+ * a blank one and everyone else the empty state. Phones and roles without `patients.dental.edit` only read. The 3D view
+ * and the gums are not on the API yet and stay switched off.
  */
 export function LiveDentalChart() {
   const ts = useTranslations("shell")

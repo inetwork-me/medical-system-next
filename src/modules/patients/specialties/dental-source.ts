@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { ApiError, getDentalHistory, getDentalProcedures, getPatientDental, type ApiDentalChart, type ApiDentalHistory, type ApiDentalProcedure, type ApiDentalXray } from "@/lib/api"
+import { ApiError, getDentalHistory, getDentalPlan, getDentalProcedures, getPatientDental, type ApiDentalChart, type ApiDentalHistory, type ApiDentalPlan, type ApiDentalProcedure, type ApiDentalXray } from "@/lib/api"
 import type { DentalChartRecord, Procedure, Surface, ToothRecord } from "./data"
 import type { ToothDraft } from "./dental-store"
 
@@ -42,6 +42,42 @@ export function usePatientDental(id: string) {
 }
 
 const mergeXrays = (a: ApiDentalXray[], b: ApiDentalXray[]) => [...a, ...b.filter((x) => !a.some((y) => y.id === x.id))]
+
+/* ---------------------------------------------------------------- treatment plan */
+
+/** The treatment plan page (PWS-02): the chart record with the insurance card, the pre-approval request and the consent. */
+export function useDentalPlan(id: string) {
+  const [attempt, setAttempt] = React.useState(0)
+  const [got, setGot] = React.useState<{ attempt: number; state: "ready" | "notfound" | "error"; plan?: ApiDentalPlan; canEdit: boolean } | null>(null)
+
+  React.useEffect(() => {
+    const ctl = new AbortController()
+    getDentalPlan(id, ctl.signal).then(
+      (res) => setGot({ attempt, state: "ready", plan: res.data, canEdit: res.meta.can_edit }),
+      (e) => {
+        if (!isAbort(e)) setGot({ attempt, state: e instanceof ApiError && e.status === 404 ? "notfound" : "error", canEdit: false })
+      },
+    )
+    return () => ctl.abort()
+  }, [id, attempt])
+
+  const reload = React.useCallback(() => setAttempt((n) => n + 1), [])
+  /** Every write answers with the whole plan. */
+  const replace = (plan: ApiDentalPlan) => setGot((g) => (g?.plan ? { ...g, plan } : g))
+
+  const now = got?.attempt === attempt ? got : null
+  return { state: now?.state ?? ("loading" as const), plan: now?.plan ?? null, canEdit: now?.canEdit ?? false, reload, replace }
+}
+
+/** A UUID for one press of a button; the browser only offers `randomUUID` on https. */
+export function newKey(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID()
+  const x = crypto.getRandomValues(new Uint8Array(16))
+  x[6] = (x[6] & 0x0f) | 0x40
+  x[8] = (x[8] & 0x3f) | 0x80
+  const hex = Array.from(x, (v) => v.toString(16).padStart(2, "0")).join("")
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
 
 /* ---------------------------------------------------------------- procedures */
 
@@ -110,7 +146,7 @@ export function useDentalHistory(id: string) {
 /* ---------------------------------------------------------------- shapes */
 
 /** What the chart, the panel and the plan draw. */
-export function toChartRecord(c: ApiDentalChart): DentalChartRecord {
+export function toChartRecord(c: Pick<ApiDentalChart, "teeth" | "plan" | "insurance">): DentalChartRecord {
   const teeth: Record<number, ToothRecord> = {}
   for (const x of c.teeth)
     teeth[x.fdi] = {

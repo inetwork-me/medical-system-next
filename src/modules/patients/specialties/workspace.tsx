@@ -81,9 +81,12 @@ export function WorkspaceNotFound() {
   )
 }
 
+/** The modes that are on the API. */
+const LIVE_MODES: Record<WorkspaceKind, readonly string[]> = { eye: [], dental: ["chart", "plan"] }
+
 /**
- * The workspace around any patient. `live` is the real session: only this mode is on the API, so the other modes stay visible and
- * switched off (D49), and Back opens the patient file because its specialty tab is not on the API yet.
+ * The workspace around any patient. `live` is the real session: the modes that are not on the API yet stay visible and switched
+ * off (D49), and Back opens the patient file because its specialty tab is not on the API yet.
  */
 export function WorkspaceShell({ kind, mode, actions, mobileTitle, children, person: p, live }: WorkspaceProps & { person: WorkspacePerson; live?: boolean }) {
   const t = useTranslations("specialties.ws")
@@ -149,7 +152,7 @@ function ModeTabs({ kind, mode, id, live, className, fill }: { kind: WorkspaceKi
         {MODES[kind].map((m) => {
           const on = m.key === mode
           const label = t(`${kind}.${m.key}` as "dental.chart")
-          if (live && !on)
+          if (live && !on && !LIVE_MODES[kind].includes(m.key))
             return (
               <UnavailableTip key={m.key} className="inline-flex shrink-0 cursor-not-allowed rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                 <span aria-disabled="true" className="pointer-events-none inline-flex h-8 w-full items-center justify-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground opacity-50">

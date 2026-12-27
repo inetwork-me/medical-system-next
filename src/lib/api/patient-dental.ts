@@ -1,6 +1,9 @@
 import { api } from "./client.ts"
 
-/** Patients > Dental chart (PWS-01): shapes and calls of /api/patients/{id}/dental (docs/api/patient-dental-chart.md in the API repo). */
+/**
+ * Patients > Dental chart (PWS-01) and treatment plan (PWS-02): shapes and calls of /api/patients/{id}/dental
+ * (docs/api/patient-dental-chart.md and patient-dental-plan.md in the API repo).
+ */
 
 export type ApiDentalSurface = "M" | "O" | "D" | "B" | "L"
 export type ApiDentalSurfaceState = "decay" | "existing" | "done"
@@ -110,6 +113,60 @@ export const fetchDentalXray = (patient: string, id: number, size: "thumb" | "fu
 export const saveDentalChart = (patient: string) => api.post<{ data: { saved_at: string } }>(`${base(patient)}/save`)
 
 /** The browser prints the page; the API keeps the audit entry. */
-export const recordDentalPrint = (patient: string) => api.post<void>(`${base(patient)}/prints`)
+export const recordDentalPrint = (patient: string, page: "chart" | "plan" = "chart") => api.post<void>(`${base(patient)}/prints`, { page })
 
 export const getDentalHistory = (patient: string, signal?: AbortSignal) => api.get<ApiDentalHistory>(`${base(patient)}/history`, { signal })
+
+/* ---------------------------------------------------------------- treatment plan (PWS-02) */
+
+export type ApiDentalPreApprovalStep = "prepared" | "xrays" | "sent" | "decision"
+
+/** The request for the work that needs an approval. `items` are plan row ids; the server picks everything from the plan. */
+export type ApiDentalPreApproval = {
+  items: number[]
+  teeth: number[]
+  amount: number
+  diagnoses: { code: string; name_en: string; name_ar: string }[]
+  attachments: { xrays: number; chart: boolean; note: boolean }
+  steps: { key: ApiDentalPreApprovalStep; at: string | null }[]
+  current: ApiDentalPreApprovalStep
+  status: "pending" | "approved" | "declined"
+  notify_guardian: boolean
+}
+
+/** The consent for this version of the plan. Under 18 the guardian signs; null when the patient file has none. */
+export type ApiDentalConsent = {
+  status: "unsigned" | "sent" | "signed"
+  minor: boolean
+  guardian: { name: string; relation_en: string; relation_ar: string } | null
+  link_sent_at: string | null
+  signed_at: string | null
+  pin_required: boolean
+}
+
+export type ApiDentalPlan = Omit<ApiDentalChart, "insurance"> & {
+  insurance: ApiDentalInsurance & { policy: string | null; annual_limit: number | null; used: number | null }
+  /** Fingerprint of the plan rows, sent back with every write. Null: no chart yet. */
+  version: string | null
+  pre_approval: ApiDentalPreApproval | null
+  consent: ApiDentalConsent
+}
+
+export const getDentalPlan = (patient: string, signal?: AbortSignal) =>
+  api.get<{ data: ApiDentalPlan; meta: { can_edit: boolean } }>(base(patient), { query: { view: "plan" }, signal })
+
+/** The writes take one `key` per press of the button; a repeat with the same key changes nothing. */
+export const sendDentalPreApproval = (patient: string, body: { key: string; version: string; notify_guardian: boolean }) =>
+  api.post<{ data: ApiDentalPlan }>(`${base(patient)}/pre-approvals`, body)
+
+export const requestDentalConsent = (patient: string, body: { key: string; version: string }) => api.post<{ data: ApiDentalPlan }>(`${base(patient)}/consent/request`, body)
+
+/** "Sign on this device": the drawn signature as a PNG, and the clinic member's PIN when the clinic asks for one. */
+export function signDentalConsent(patient: string, body: { key: string; version: string; signature: Blob; pin: string | null }) {
+  const form = new FormData()
+  form.append("key", body.key)
+  form.append("version", body.version)
+  form.append("signature", body.signature, "signature.png")
+  if (body.pin) form.append("pin", body.pin)
+  return api.upload<{ data: ApiDentalPlan }>(`${base(patient)}/consent/sign`, form)
+}

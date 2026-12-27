@@ -35,14 +35,14 @@ import { Strip } from "./strip"
 const DEBOUNCE_MS = 200
 
 type Props = {
-  /** "report:12" or "dash:operations"; left out by New schedule (the dialog then asks which report). */
+  /** "report:12", "dash:operations" or "treasury:deposits"; left out by New schedule (the dialog then asks which report). */
   target?: string
   targetName?: Bi
   onOpenChange: (open: boolean) => void
   /** The id of the schedule that was saved. */
   onSaved?: (id: number) => void
 }
-type Free = { id: number; name: Bi }
+type Free = { target: string; name: Bi }
 type Opened = { existing: ApiScheduleDetail | null; free: Free[] }
 
 /**
@@ -131,7 +131,7 @@ function Form({ target, targetName, existing, free, onOpenChange, onSaved }: Pro
   const [tried, setTried] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
   const [refused, setRefused] = React.useState<"taken" | "gone" | "bounced" | null>(null)
-  const name = targetName ?? free.find((x) => `report:${x.id}` === picked)?.name
+  const name = targetName ?? free.find((x) => x.target === picked)?.name
 
   const q = query.trim()
   // What the box holds now: an answer to Enter counts only while the text is the same.
@@ -260,7 +260,7 @@ function Form({ target, targetName, existing, free, onOpenChange, onSaved }: Pro
               </SelectTrigger>
               <SelectContent>
                 {free.map((x) => (
-                  <SelectItem key={x.id} value={`report:${x.id}`}>
+                  <SelectItem key={x.target} value={x.target}>
                     {b(x.name)}
                   </SelectItem>
                 ))}

@@ -18,21 +18,21 @@ type Got = { attempt: number; state: "ready" | "notfound" | "error"; chart?: Api
 
 const isAbort = (e: unknown) => e instanceof DOMException && e.name === "AbortError"
 
-/** One patient's chart: mount it with a key per patient. */
-export function usePatientDental(id: string) {
+/** One patient's chart: mount it with a key per patient. `view` is the page that reads it, for the audit entry. */
+export function usePatientDental(id: string, view: "chart" | "3d") {
   const [attempt, setAttempt] = React.useState(0)
   const [got, setGot] = React.useState<Got | null>(null)
 
   React.useEffect(() => {
     const ctl = new AbortController()
-    getPatientDental(id, ctl.signal).then(
+    getPatientDental(id, view, ctl.signal).then(
       (res) => setGot({ attempt, state: "ready", chart: res.data, canEdit: res.meta.can_edit }),
       (e) => {
         if (!isAbort(e)) setGot({ attempt, state: e instanceof ApiError && e.status === 404 ? "notfound" : "error", canEdit: false })
       },
     )
     return () => ctl.abort()
-  }, [id, attempt])
+  }, [id, view, attempt])
 
   const reload = React.useCallback(() => setAttempt((n) => n + 1), [])
   const change = (fn: (c: ApiDentalChart) => ApiDentalChart) => setGot((g) => (g?.chart ? { ...g, chart: fn(g.chart) } : g))

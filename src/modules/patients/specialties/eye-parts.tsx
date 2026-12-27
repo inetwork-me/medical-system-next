@@ -15,6 +15,7 @@ import { Icon, type IconName } from "@/components/ds/icon"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import type { Bi } from "@/lib/mock/bi"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
@@ -459,8 +460,22 @@ export function MuscleEditor({
 /* ================================================================== findings */
 
 /** Widget / Eye Findings: diagnosis, cover test, deviation near / far, double vision, head posture, nystagmus, notes. */
-export function FindingsForm({ exam, patch, readOnly, className }: { exam: EyeExam; patch: (p: Partial<EyeExam>) => void; readOnly?: boolean; className?: string }) {
+export function FindingsForm({
+  exam,
+  patch,
+  readOnly,
+  diagnoses = EYE_ICD,
+  className,
+}: {
+  exam: EyeExam
+  patch: (p: Partial<EyeExam>) => void
+  readOnly?: boolean
+  /** The diagnosis codes on offer. */
+  diagnoses?: { code: string; name: Bi }[]
+  className?: string
+}) {
   const t = useTranslations("specialties.eyes.ews.findings")
+  const ta = useTranslations("common.availability")
   const tx = useEyeText()
   const { b, locale } = useText()
   const sel = <T extends string>(label: string, value: T, options: { value: T; label: React.ReactNode }[], onChange: (v: T) => void, required?: boolean) => (
@@ -483,15 +498,15 @@ export function FindingsForm({ exam, patch, readOnly, className }: { exam: EyeEx
   )
   const num = (label: string, v: number, onChange: (n: number) => void) => (
     <Field label={label} className="flex-1">
-      <Input type="number" inputMode="numeric" min={0} max={60} value={v} readOnly={readOnly} dir="ltr" onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))} />
+      <Input type="number" inputMode="numeric" min={0} max={60} value={v} readOnly={readOnly} dir="ltr" onChange={(e) => onChange(Math.min(60, Math.max(0, Math.trunc(Number(e.target.value) || 0))))} />
     </Field>
   )
   return (
-    <PCard title={t("title")} description={t("description")} className={className}>
+    <PCard title={t("title")} description={<>{t("description")}<span className="block text-xs text-muted-foreground">{ta("thirdParty")}</span></>} className={className}>
       {sel(
         t("diagnosis"),
         exam.icd10,
-        EYE_ICD.map((x) => ({
+        diagnoses.map((x) => ({
           value: x.code,
           label: (
             <>
@@ -535,6 +550,7 @@ export function FindingsForm({ exam, patch, readOnly, className }: { exam: EyeEx
       <Field label={t("notes")}>
         <Textarea
           rows={4}
+          maxLength={5000}
           value={exam.notes[locale === "ar" ? "ar" : "en"]}
           readOnly={readOnly}
           onChange={(e) => patch({ notes: { ...exam.notes, [locale === "ar" ? "ar" : "en"]: e.target.value } })}
@@ -642,12 +658,50 @@ function FinishDialog({ id, exam, open, onOpenChange }: { id: string; exam: EyeE
   const t = useTranslations("specialties.eyes.ews.dlg")
   const { b } = useText()
   const data = usePatient()
+  return (
+    <FinishExamDialog
+      exam={exam}
+      patientName={data ? b(data.patient.name) : ""}
+      diagnosis={b(icdName(exam.icd10))}
+      open={open}
+      onOpenChange={onOpenChange}
+      onConfirm={() => {
+        signExam(id)
+        onOpenChange(false)
+        toast.success(t("savedTitle"), { description: t("savedText") })
+      }}
+    />
+  )
+}
+
+/** The Finish dialog itself: diagnosis, muscles graded, next exam. `children` go under the rows (PIN, notes). */
+export function FinishExamDialog({
+  exam,
+  patientName,
+  diagnosis,
+  open,
+  onOpenChange,
+  onConfirm,
+  busy,
+  children,
+}: {
+  exam: EyeExam
+  patientName: string
+  /** Name of the exam's diagnosis code. */
+  diagnosis: string
+  open: boolean
+  onOpenChange: (v: boolean) => void
+  onConfirm: () => void
+  busy?: boolean
+  children?: React.ReactNode
+}) {
+  const t = useTranslations("specialties.eyes.ews.dlg")
   const graded = (["OD", "OS"] as const).reduce((n, e) => n + MUSCLES.filter((m) => Number.isFinite(exam.grades[e][m.key])).length, 0)
   const rows: [string, React.ReactNode][] = [
     [
       t("diagnosis"),
       <>
-        <bdi dir="ltr">{exam.icd10}</bdi> · {b(icdName(exam.icd10))}
+        <bdi dir="ltr">{exam.icd10}</bdi> · {diagnosis}
       </>,
     ],
     [t("graded"), t("gradedValue", { n: graded })],
@@ -661,20 +715,14 @@ function FinishDialog({ id, exam, open, onOpenChange }: { id: string; exam: EyeE
       tone="primary"
       width="sm:max-w-110"
       title={t("title")}
-      description={t("text", { name: data ? b(data.patient.name).split(" ")[0] : "" })}
+      description={t("text", { name: patientName.split(" ")[0] })}
       secondary={
-        <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
           {t("keep")}
         </Button>
       }
       primary={
-        <Button
-          onClick={() => {
-            signExam(id)
-            onOpenChange(false)
-            toast.success(t("savedTitle"), { description: t("savedText") })
-          }}
-        >
+        <Button onClick={onConfirm} disabled={busy}>
           <Icon name="tick-circle" size={20} />
           {t("confirm")}
         </Button>
@@ -688,6 +736,7 @@ function FinishDialog({ id, exam, open, onOpenChange }: { id: string; exam: EyeE
           </div>
         ))}
       </dl>
+      {children}
     </ResponsiveDialog>
   )
 }

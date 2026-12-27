@@ -201,5 +201,5 @@ export { createReport, getBuilderCatalog, getBuilderReport, previewReport, updat
 export type { ApiBuilderCatalog, ApiBuilderMeasure, ApiBuilderPreview, ApiBuilderReport, ApiBuilderSource, ApiReportDefinition, ApiReportSaved, ApiReportSaveInput, ApiReportVisibility } from "./reports-builder.ts"
 export { exportAppointmentReport, getAppointmentReport, warnRepeatNoShow } from "./appointment-report.ts"
 export type { ApiAppointmentCancelReason, ApiAppointmentLeadBucket, ApiAppointmentLongWait, ApiAppointmentNoShowWarning, ApiAppointmentRepeatNoShow, ApiAppointmentReport, ApiAppointmentReportFigures, ApiAppointmentReportFile, ApiAppointmentReportFilters, ApiAppointmentReportKey, ApiAppointmentReportName, ApiAppointmentReportPeriodKey, ApiAppointmentUtilisationRow, ApiAppointmentVolumeRow } from "./appointment-report.ts"
-export { getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"
-export type { ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExamRow, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide, ApiEyeSummary } from "./patient-eyes.ts"
+export { getEyeCompare, getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"
+export type { ApiEyeCompare, ApiEyeCompareExam, ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExamRow, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide, ApiEyeSummary } from "./patient-eyes.ts"

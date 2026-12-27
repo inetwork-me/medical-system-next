@@ -123,16 +123,19 @@ export function EyeViewport({
   className,
   compact,
   still,
+  stillNote,
   onSelectMuscle,
 }: {
-  exam: EyeExam
+  exam: Pick<EyeExam, "grades" | "limited">
   view: EyeView
   mode: "exam" | "anatomy"
   className?: string
   /** Cards (Compare): no tools, legend or callout. */
   compact?: boolean
-  /** Override the still (Compare cards). */
-  still?: Still
+  /** Override the still (Compare cards); null shows none. */
+  still?: Still | null
+  /** A label over the still. It goes away with the still when the live 3D is ready. */
+  stillNote?: string
   /** Anatomy: tap a muscle in the 3D scene. */
   onSelectMuscle?: (m: MuscleKey) => void
 }) {
@@ -173,7 +176,7 @@ export function EyeViewport({
       className={cn("relative overflow-hidden rounded-[14px] bg-[radial-gradient(circle_at_50%_40%,#1e293b,#020617)]", className)}
     >
       <div className={cn("absolute inset-0 transition-[transform,opacity] duration-300", ready && "opacity-0")} style={{ transform: `scale(${zoom})` }}>
-        {still ? (
+        {still === null ? null : still ? (
           <Image src={still.src} alt={readout} fill sizes="600px" className={still.fit === "cover" ? "object-cover" : "object-contain"} />
         ) : (
           <>
@@ -182,6 +185,11 @@ export function EyeViewport({
           </>
         )}
       </div>
+      {stillNote && !ready && (
+        <div className="absolute inset-0 flex items-center justify-center p-4">
+          <Glass className="text-center">{stillNote}</Glass>
+        </div>
+      )}
       <LiveEye
         grades={exam.grades}
         gaze={view.gaze}
@@ -685,7 +693,7 @@ export function FinishExamDialog({
   busy,
   children,
 }: {
-  exam: EyeExam
+  exam: Pick<EyeExam, "icd10" | "grades">
   patientName: string
   /** Name of the exam's diagnosis code. */
   diagnosis: string

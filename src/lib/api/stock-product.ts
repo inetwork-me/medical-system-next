@@ -37,10 +37,10 @@ export type ApiStockProductPage = {
   controlled: boolean
   cold_chain: boolean
   vat_class: ApiStockVatClass
-  /** SAR; the cost is null until someone sets it. */
-  prices: { counter: number; online: number; business: number; cost: number | null }
+  /** SAR; each one is null until a first batch or a person sets it. */
+  prices: { counter: number | null; online: number | null; business: number | null; cost: number | null }
   sfda_max_price: number | null
-  /** Whole percent of the counter price; null without a cost. */
+  /** Whole percent of the counter price; null without a cost or a counter price. */
   margin: number | null
   total: number
   /** The branch Adjust stock works on. */

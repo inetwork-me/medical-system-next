@@ -37,6 +37,14 @@ const nextConfig: NextConfig = {
                 { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
               ],
             },
+            // The tracking page opens with a secret key in its address (HOM-07): no referrer and not in search engines.
+            {
+              source: "/:locale(en|ar)?/t",
+              headers: [
+                { key: "Referrer-Policy", value: "no-referrer" },
+                { key: "X-Robots-Tag", value: "noindex, nofollow" },
+              ],
+            },
           ]
         },
       }),

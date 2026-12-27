@@ -16,6 +16,9 @@ export type ApiHomecareDayVisit = {
   district: string
   street: string | null
   access: string | null
+  /** What the patient wrote on the tracking page about finding the door (HOM-07). */
+  gate_directions: string | null
+  gate_directions_at: string | null
   /** Null for the driver. */
   service_en: string | null
   service_ar: string | null

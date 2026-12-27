@@ -166,6 +166,10 @@ export function useHcLive() {
         return t("steps.batchGone")
       case "homecare_tubes_changed":
         return t("steps.tubesChanged")
+      case "homecare_link_not_open":
+        return tl("refused.linkNotOpen")
+      case "homecare_link_no_birth_date":
+        return tl("refused.linkNoBirthDate")
       case "homecare_no_payment":
         return t("steps.noPayment")
       case "homecare_unit_full":

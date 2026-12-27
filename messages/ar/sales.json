@@ -423,7 +423,6 @@
     "live": {
       "errorTitle": "ما قدرنا نحمّل الاشتراك",
       "theDoctor": "الطبيب",
-      "endsOn": "ينتهي في {date}",
       "showing": "المعروض {n} من {total}",
       "moreFailed": "ما قدرنا نحمّل تعبئات زيادة",
       "plansFailed": "ما قدرنا نحمّل الخطط",

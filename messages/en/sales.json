@@ -423,7 +423,6 @@
     "live": {
       "errorTitle": "Could not load the subscription",
       "theDoctor": "The doctor",
-      "endsOn": "It ends on {date}",
       "showing": "Showing {n} of {total}",
       "moreFailed": "Could not load more refills",
       "plansFailed": "Could not load the plans",

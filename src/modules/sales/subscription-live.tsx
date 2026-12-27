@@ -241,7 +241,7 @@ function Subscription({ x, reload }: { x: ApiSubscription; reload: () => void })
       <PageTitle title={name} crumbs={crumbs} back={SUBS_HREF} />
       <MobilePageBar back={SUBS_HREF} title={name} items={menu} />
       <PageContainer>
-        {ended ? <Note tone="warning">{tm("endedOn", { date: day(x.end_on ?? x.next_on) })}</Note> : x.end_on && <Note tone="warning">{t("live.endsOn", { date: day(x.end_on) })}</Note>}
+        {ended && <Note tone="warning">{tm("endedOn", { date: day(x.end_on ?? x.next_on) })}</Note>}
         {act && (
           <PageHeader
             className="max-md:hidden"

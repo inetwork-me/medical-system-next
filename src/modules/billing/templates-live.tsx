@@ -4,7 +4,7 @@ import * as React from "react"
 import { useSearchParams } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useRouter } from "@/i18n/navigation"
+import { Link, useRouter } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { holdsPermission } from "@/lib/permissions"
 import {
@@ -21,16 +21,15 @@ import {
   type ApiContractTemplateVersion,
   type ApiContractTemplateVersionLine,
 } from "@/lib/api"
-import { Unavailable } from "@/components/auth/parts"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { riyadhToday } from "@/modules/appointments/new/booking-day"
-import { templatesHref } from "./href"
+import { newContractHref, templateEditHref, templatesHref } from "./href"
 import { NewTemplateView, type NewTemplateValues } from "./template-new-view"
-import { appendTemplateRows, draftableKinds, parseTemplateKey, templateKey, templateSources } from "./templates-rules"
+import { appendTemplateRows, contractKinds, draftableKinds, parseTemplateKey, templateKey, templateSources } from "./templates-rules"
 import { scrollToPreview, TemplatePreviewView, TemplatesLayout, TemplatesLibraryView } from "./templates-view"
 
 const useNamed = () => {
@@ -159,8 +158,8 @@ function useTemplateVersion(key: string | null, onMissing: (key: string) => void
 
 /* ------------------------------------------------------------------ preview */
 
-/** The preview's actions, for who may draft the type. Use template waits for New contract to be on the API (D49). */
-function PreviewActions({ v, name, onVersion, onDuplicated }: { v: ApiContractTemplateVersion; name: string; onVersion: (key: string) => void; onDuplicated: (key: string) => void }) {
+/** The preview's actions, for who may draft the type. Use template opens New contract with it. */
+function PreviewActions({ v, name, onVersion, onDuplicated }: { v: ApiContractTemplateVersion; name: string; onVersion: (id: number, version: number) => void; onDuplicated: (key: string) => void }) {
   const t = useTranslations("billing.templates.preview")
   const tt = useTranslations("billing.templates")
   const tl = useTranslations("billing.templates.live")
@@ -171,10 +170,9 @@ function PreviewActions({ v, name, onVersion, onDuplicated }: { v: ApiContractTe
     setBusy("version")
     try {
       const { data } = await createContractTemplateVersion(v.id)
-      // Both texts send the reader to the editor, which is not on the API yet: the wording stays and says so (D49).
-      if (data.created) toast.success(tt("versionToast", { v: data.version }), { description: `${tt("versionToastText")} · ${na}` })
-      else toast.info(tt("versionExists", { v: data.version }), { description: `${tt("versionExistsText")} · ${na}` })
-      onVersion(templateKey(data.id, data.version))
+      if (data.created) toast.success(tt("versionToast", { v: data.version }), { description: tt("versionToastText") })
+      else toast.info(tt("versionExists", { v: data.version }), { description: tt("versionExistsText") })
+      onVersion(data.id, data.version)
     } catch (e) {
       if (!signedOut(e)) toast.error(tl("versionFailed"), { description: tl("errorText"), retry: () => void makeVersion() })
     } finally {
@@ -185,6 +183,7 @@ function PreviewActions({ v, name, onVersion, onDuplicated }: { v: ApiContractTe
     setBusy("duplicate")
     try {
       const { data } = await duplicateContractTemplate(v.id)
+      // Nothing on the screens renames a template yet: the wording stays and says so (D49).
       toast.success(tt("duplicateToast"), { description: `${tt("duplicateToastText")} · ${na}` })
       onDuplicated(templateKey(data.id, data.version))
     } catch (e) {
@@ -196,13 +195,13 @@ function PreviewActions({ v, name, onVersion, onDuplicated }: { v: ApiContractTe
 
   return (
     <div className="flex items-start gap-2">
-      {v.status === "published" && (
-        <Unavailable reason="notAvailable" align="start">
-          <Button size="sm" disabled>
+      {v.status === "published" && contractKinds(holdsPermission).includes(v.kind) && (
+        <Button size="sm" asChild>
+          <Link href={newContractHref(v.kind, String(v.id))}>
             <Icon name="add" size={18} />
             {t("use")}
-          </Button>
-        </Unavailable>
+          </Link>
+        </Button>
       )}
       <Button size="sm" variant="outline" onClick={() => void makeVersion()} loading={busy === "version"} disabled={busy !== null}>
         <Icon name="edit-2" size={18} />
@@ -215,9 +214,8 @@ function PreviewActions({ v, name, onVersion, onDuplicated }: { v: ApiContractTe
   )
 }
 
-function Preview({ v, mayDraft, onVersion, onDuplicated }: { v: ApiContractTemplateVersion; mayDraft: boolean; onVersion: (key: string) => void; onDuplicated: (key: string) => void }) {
+function Preview({ v, mayDraft, onVersion, onDuplicated }: { v: ApiContractTemplateVersion; mayDraft: boolean; onVersion: (id: number, version: number) => void; onDuplicated: (key: string) => void }) {
   const t = useTranslations("billing.templates.preview")
-  const na = useTranslations("common.availability")("notAvailable")
   const named = useNamed()
   const day = useDay()
   const dates = useDates()
@@ -244,7 +242,6 @@ function Preview({ v, mayDraft, onVersion, onDuplicated }: { v: ApiContractTempl
         placeholders: v.placeholders,
         versions: v.versions.map((x) => ({ version: x.version, status: x.status, line: line(x) })),
       }}
-      noClauses={`${t("noClauses")} · ${na}`}
       actions={mayDraft ? <PreviewActions v={v} name={named(v.name)} onVersion={onVersion} onDuplicated={onDuplicated} /> : undefined}
     />
   )
@@ -266,7 +263,6 @@ async function loadSources(kind: ApiContractTemplateKind, signal: AbortSignal) {
 function NewTemplateLive({ kinds, onOpenChange, onCreated }: { kinds: ApiContractTemplateKind[]; onOpenChange: (open: boolean) => void; onCreated: (key: string) => void }) {
   const tt = useTranslations("billing.templates")
   const tl = useTranslations("billing.templates.live")
-  const na = useTranslations("common.availability")("notAvailable")
   const named = useNamed()
   // Opens on Partner when the user drafts partner contracts (as drawn), else their first type (HR: Staff).
   const [kind, setKind] = React.useState<ApiContractTemplateKind>(kinds.includes("partner") ? "partner" : kinds[0])
@@ -293,7 +289,7 @@ function NewTemplateLive({ kinds, onOpenChange, onCreated }: { kinds: ApiContrac
     try {
       const { data } = await createContractTemplate({ name: values.name, kind: values.kind, languages: values.bilingual ? "both" : "ar", from: values.from ? Number(values.from) : null })
       onOpenChange(false)
-      toast.success(tt("createdToast"), { description: `${tt("createdToastText")} · ${na}` })
+      toast.success(tt("createdToast"), { description: tt("createdToastText") })
       onCreated(templateKey(data.id, data.version))
     } catch (e) {
       setBusy(false)
@@ -425,7 +421,7 @@ export function TemplatesLive() {
         }
         preview={
           preview.data ? (
-            <Preview key={templateKey(preview.data.id, preview.data.version)} v={preview.data} mayDraft={kinds.includes(preview.data.kind)} onVersion={openNew} onDuplicated={openNew} />
+            <Preview key={templateKey(preview.data.id, preview.data.version)} v={preview.data} mayDraft={kinds.includes(preview.data.kind)} onVersion={(id, version) => router.push(templateEditHref(String(id), version))} onDuplicated={openNew} />
           ) : preview.failed ? (
             <div className="rounded-xl border bg-card">
               <EmptyState icon="note-2" title={tl("previewFailed")} description={tl("errorText")} className="py-12" actions={retry(preview.reload)} />

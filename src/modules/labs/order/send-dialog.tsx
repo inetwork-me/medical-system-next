@@ -25,7 +25,7 @@ import { useLabText } from "../text"
 type Channel = "doctor"
 type Lang = "both" | "ar" | "en"
 
-function ChannelRow({ label, hint, checked, onCheckedChange, disabled }: { label: string; hint: React.ReactNode; checked: boolean; onCheckedChange: (v: boolean) => void; disabled?: boolean }) {
+export function ChannelRow({ label, hint, checked, onCheckedChange, disabled }: { label: string; hint: React.ReactNode; checked: boolean; onCheckedChange: (v: boolean) => void; disabled?: boolean }) {
   const id = React.useId()
   return (
     <div className={cn("flex items-center gap-3 rounded-lg border p-3", disabled && "opacity-70")}>

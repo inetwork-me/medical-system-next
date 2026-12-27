@@ -101,7 +101,7 @@ describe("Lab order results", () => {
   })
 
   it("rejects the tube with the raised potassium, else the first one in the lab", () => {
-    const tube = (no: number, state: ApiOrderPageTube["state"], tests: string[]): ApiOrderPageTube => ({ no, type: "gold", state, recollect_of: null, barcode: `S2611160101-0${no}`, tests, collected_at: null, received_at: null })
+    const tube = (no: number, state: ApiOrderPageTube["state"], tests: string[]): ApiOrderPageTube => ({ no, type: "gold", state, recollect_of: null, barcode: `S2611160101-0${no}`, tests, collected_at: null, received_at: null, volume_ml: null, rack: null, reject_reason: null, collected_by: null })
     const tests = (flag: "C" | "H" | "L", value: number) => [test("validate", { code: "CBC" }), test("validate", { code: "K", results: [result({ name_en: "Potassium", flag, value })] })]
     const tubes = [tube(1, "rejected", ["K"]), tube(2, "received", ["CBC"]), tube(3, "received", ["K"])]
     assert.equal(rejectTubeOf({ tests: tests("C", 7), tubes })?.no, 3)

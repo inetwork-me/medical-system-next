@@ -43,6 +43,7 @@ export type ApiErrorCode =
   | "off_by_platform"
   | "treasury_not_set_up"
   | "stock_transfers_on_way"
+  | "treasury_custody_open"
   | "open_items"
   | "last_tab"
   | "module_off"
@@ -195,6 +196,7 @@ const KNOWN: readonly string[] = [
   "off_by_platform",
   "treasury_not_set_up",
   "stock_transfers_on_way",
+  "treasury_custody_open",
   "open_items",
   "last_tab",
   "module_off",

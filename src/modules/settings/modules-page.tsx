@@ -282,7 +282,7 @@ function TurnOffDialog({ source, row, onOpenChange }: { source: ModulesSource; r
   // Open items the server counted when it refused (they can be newer than the page's).
   const [refused, setRefused] = React.useState<number | null>(null)
   // Why the last try failed, as a `mods` message.
-  const [failed, setFailed] = React.useState<"errSave" | "errStockTransfers" | null>(null)
+  const [failed, setFailed] = React.useState<"errSave" | "errStockTransfers" | "errCustody" | null>(null)
   const bn = x.branchName(branch)
   const name = x.name(id)
   const items = refused ?? row.openItems
@@ -300,7 +300,7 @@ function TurnOffDialog({ source, row, onOpenChange }: { source: ModulesSource; r
     setBusy(false)
     if (!r.ok) {
       if (r.kind === "open_items") setRefused(r.n)
-      else setFailed(r.kind === "transfers" ? "errStockTransfers" : "errSave")
+      else setFailed(r.kind === "transfers" ? "errStockTransfers" : r.kind === "custody" ? "errCustody" : "errSave")
       return
     }
     const br = source.branches.find((y) => y.key === branch)!.name

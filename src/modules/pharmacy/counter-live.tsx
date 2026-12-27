@@ -45,6 +45,7 @@ import { useSessionUser } from "@/components/shell/session"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { riyadhTime, riyadhToday } from "@/modules/labs/worklist-source"
 import type { CounterAnswers } from "./counter-check-live"
 import { NOTHING_KNOWN, addPack, batchesFor, learn, moveLine, setQty, type Known } from "./counter-lines"
 import { CounterPatientMenu } from "./counter-patient-menu"
@@ -427,7 +428,7 @@ export function PharmacyCounterLive() {
       ? [{ key: "retry", icon: "rotate-left", label: `${tv("heldFailed")} · ${tl("retry")}`, onSelect: held.reload }]
       : !waiting.length
         ? [{ key: "none", icon: "info-circle", label: tc("noHeld"), disabled: true }]
-        : waiting.map((h) => ({ key: String(h.id), icon: "receipt-2", label: <bdi>{tc("heldItem", { id: h.no, n: h.items, time: h.held_at.slice(11, 16) })}</bdi>, onSelect: () => void open(h) }))
+        : waiting.map((h) => ({ key: String(h.id), icon: "receipt-2", label: <bdi>{tc("heldItem", { id: h.no, n: h.items, time: riyadhTime(h.held_at) })}</bdi>, onSelect: () => void open(h) }))
   const change = dlg?.kind === "change" ? known.products[dlg.line.product_id] : undefined
 
   return (
@@ -895,6 +896,8 @@ function PatientCard({
         .join(ar ? " " : "")
         .toUpperCase()
     : ""
+  /** The day it was written, on the clinic's clock. */
+  const written = rx ? riyadhToday(Date.parse(rx.written_at)) : ""
   const given = rx ? Math.min(rx.items.length, new Set(quote?.lines.filter((l) => l.on_rx).map((l) => l.product_id)).size) : 0
   const about = (p: ApiCounterPatient) => (p.age === null ? tc(p.insured ? "patientInsuredNoAge" : "patientNoAge", { mrn: p.mrn }) : tc(p.insured ? "patientInsured" : "patientPlain", { mrn: p.mrn, age: p.age }))
   return (
@@ -926,7 +929,7 @@ function PatientCard({
           <KvRows
             rows={[
               [t("prescribedBy"), rx.prescriber ? <bdi key="d">{side(rx.prescriber)}</bdi> : "—"],
-              [t("written"), rx.written_at.slice(0, 10) === today ? t("today", { date: longDay(rx.written_at) }) : longDay(rx.written_at)],
+              [t("written"), written === today ? t("today", { date: longDay(written) }) : longDay(written)],
             ]}
           />
         </>

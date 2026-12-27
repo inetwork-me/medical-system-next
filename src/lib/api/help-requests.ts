@@ -1,5 +1,4 @@
 import { api } from "./client.ts"
-import type { ApiHelpArticleRow } from "./help.ts"
 
 /** Support requests (HLP-08): shapes and calls of /api/help/requests (docs/api/help-requests.md in the API repo). Times are UTC. */
 export type ApiSupportType = "problem" | "howto" | "idea"
@@ -39,6 +38,9 @@ export const countOpenSupportRequests = () => api.get<{ data: { open: number } }
 
 export type ApiSupportReplyTime = { value: number; unit: "minutes" | "hours" | "working_days"; any_time: boolean }
 
+/** An article (`key` is its slug) or a guide of the clinic (`key` is its id). */
+export type ApiSupportSuggestion = { kind: "article" | "guide"; key: string; title_en: string; title_ar: string | null; minutes: number | null }
+
 export type ApiSupportOptions = {
   areas: string[]
   branches: { id: number; name_en: string; name_ar: string | null }[]
@@ -48,7 +50,7 @@ export type ApiSupportOptions = {
   reply_times: Record<ApiSupportPriority, ApiSupportReplyTime | null> | null
   release: string | null
   notice_version: number
-  source: ApiHelpArticleRow | null
+  source: ApiSupportSuggestion | null
   /** Why nobody here can send now; null when sending is open. */
   closed: "not_live" | "not_agreed" | null
 }
@@ -67,14 +69,15 @@ export type ApiSupportSend = ApiSupportNotice & {
   details: string | null
   priority: ApiSupportPriority | null
   article: string | null
+  guide: number | null
   technical: { browser: string; page: string | null; error_code: string | null; error_at: string | null } | null
 }
 
-export const getSupportOptions = (article: string | null, signal?: AbortSignal) => api.get<{ data: ApiSupportOptions }>("/api/help/requests/options", { query: { article }, signal })
+export const getSupportOptions = (from: { article?: string | null; guide?: string | null }, signal?: AbortSignal) => api.get<{ data: ApiSupportOptions }>("/api/help/requests/options", { query: from, signal })
 export const sendSupportRequest = (body: ApiSupportSend) => api.post<{ data: { number: string } }>("/api/help/requests", body)
 export const discardSupportFile = (id: number) => api.delete<null>(`/api/help/requests/files/${id}`)
 /** POST, so what is typed stays out of the access logs. */
-export const suggestHelpArticles = (text: string, signal?: AbortSignal) => api.post<{ data: ApiHelpArticleRow[] }>("/api/help/suggest", { text }, { signal })
+export const suggestHelp = (text: string, signal?: AbortSignal) => api.post<{ data: ApiSupportSuggestion[] }>("/api/help/suggest", { text }, { signal })
 
 export function uploadSupportFile(file: File) {
   const form = new FormData()

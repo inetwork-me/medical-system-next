@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
 import { Link, useRouter } from "@/i18n/navigation"
-import { ApiError, getSupportOptions, sendSupportRequest, suggestHelpArticles, type ApiHelpArticleRow, type ApiSupportPriority, type ApiSupportSend, type ApiSupportType } from "@/lib/api"
+import { ApiError, getSupportOptions, sendSupportRequest, suggestHelp, type ApiSupportPriority, type ApiSupportSend, type ApiSupportSuggestion, type ApiSupportType } from "@/lib/api"
 import { lastSeen } from "@/lib/last-seen"
 import { bi } from "@/lib/mock/bi"
 import { holdsPermission } from "@/lib/permissions"
@@ -23,8 +23,9 @@ import { Input } from "@/components/ui/input"
 import { RadioGroup } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { isHelpLive } from "./help-access"
 import { HelpLoadFailed, both, useHelpRead } from "./live"
-import { Card, HELP_HREF, KvRows, MobilePageBar, Note, REQUESTS_HREF, articleHref, requestHref } from "./parts"
+import { Card, HELP_HREF, KvRows, MobilePageBar, Note, REQUESTS_HREF, articleHref, guideHref, requestHref } from "./parts"
 import { NewRequestPage } from "./requests"
 import { useSupportText } from "./support"
 import { Check, NotPatientCheck, PictureCheckDialog, SUPPORT_ACCEPT, useNotPatient, useSupportFile } from "./support-form"
@@ -46,15 +47,15 @@ function browserName(): string {
 
 const never = () => () => undefined
 
-/** Up to three articles for the words of the subject. What is typed is not kept anywhere. */
-function useSuggestions(subject: string): ApiHelpArticleRow[] {
-  const [found, setFound] = React.useState<ApiHelpArticleRow[]>([])
+/** Up to three articles and guides for the words of the subject. What is typed is not kept anywhere. */
+function useSuggestions(subject: string): ApiSupportSuggestion[] {
+  const [found, setFound] = React.useState<ApiSupportSuggestion[]>([])
   const text = subject.trim()
   React.useEffect(() => {
     const abort = new AbortController()
     const wait = window.setTimeout(() => {
       if (text.length < 4) return setFound([])
-      suggestHelpArticles(text, abort.signal).then(
+      suggestHelp(text, abort.signal).then(
         (r) => !abort.signal.aborted && setFound(r.data),
         () => !abort.signal.aborted && setFound([])
       )
@@ -65,6 +66,33 @@ function useSuggestions(subject: string): ApiHelpArticleRow[] {
     }
   }, [text])
   return found
+}
+
+/** One article or guide. A page that does not run yet is not a link (D49). */
+function Suggestion({ row }: { row: ApiSupportSuggestion }) {
+  const locale = useLocale()
+  const t = useTranslations("help")
+  const tav = useTranslations("common.availability")
+  const guide = row.kind === "guide"
+  const live = isHelpLive(guide ? "/help/guides/guide" : "/help/articles")
+  const title = bi(both(row.title_en, row.title_ar), locale)
+  const under = guide ? t("search.kind.guide") : row.minutes === null ? "" : t("mins", { n: row.minutes })
+  if (!live) {
+    return (
+      <div className="flex flex-col gap-0.5 py-2.5">
+        <span className="text-sm text-foreground">{title}</span>
+        <span className="text-xs text-muted-foreground">
+          {under} · {tav("notAvailable")}
+        </span>
+      </div>
+    )
+  }
+  return (
+    <Link href={guide ? guideHref(row.key) : articleHref(row.key)} className="flex flex-col gap-0.5 py-2.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+      <span className="text-sm text-primary">{title}</span>
+      <span className="text-xs text-muted-foreground">{under}</span>
+    </Link>
+  )
 }
 
 /** New support request on a real session (HLP-09). */
@@ -79,14 +107,14 @@ export function LiveNewRequestPage() {
   const tn = useTranslations("shell.nav")
   const tg = useTranslations("help.tabs")
   const tav = useTranslations("common.availability")
-  const help = useTranslations("help")
   const locale = useLocale()
   const { area: areaName, page: pageName, replyTime, dayTime } = useSupportText()
   const router = useRouter()
   const params = useSearchParams()
   const keyOf = useRequestKey()
-  const slug = params.get("article")
-  const options = useHelpRead(`options:${slug ?? ""}`, (_, signal) => getSupportOptions(slug, signal).then((r) => r.data))
+  const article = params.get("article")
+  const guide = params.get("guide")
+  const options = useHelpRead(`options:${article ?? ""}:${guide ?? ""}`, (_, signal) => getSupportOptions({ article, guide: article ? null : guide }, signal).then((r) => r.data))
   const o = options.data
   // Read once: moving to Help does not change them, and the person sees exactly what would go.
   const [seen] = React.useState(lastSeen)
@@ -136,7 +164,8 @@ export function LiveNewRequestPage() {
       subject: f.subject.trim(),
       details: f.details.trim() || null,
       priority: idea ? null : f.priority,
-      article: source?.slug ?? null,
+      article: source?.kind === "article" ? source.key : null,
+      guide: source?.kind === "guide" ? Number(source.key) : null,
       notice: true,
       notice_version: o.notice_version,
       not_patient: { subject: subjectGuess.confirmed, details: detailsGuess.confirmed },
@@ -239,7 +268,7 @@ export function LiveNewRequestPage() {
             {source && (
               <div className="flex items-center gap-2 rounded-[10px] border p-2 ps-3">
                 <Icon name="document-text" size={16} className="shrink-0 text-muted-foreground" />
-                <span className="min-w-0 flex-1 truncate text-sm text-foreground">{tw("fromArticle", { title: bi(both(source.title_en, source.title_ar), locale) })}</span>
+                <span className="min-w-0 flex-1 truncate text-sm text-foreground">{tw(source.kind === "guide" ? "fromGuide" : "fromArticle", { title: bi(both(source.title_en, source.title_ar), locale) })}</span>
                 <Button variant="ghost" size="sm" onClick={() => set({ source: false })}>
                   {tw("removeSource")}
                 </Button>
@@ -335,11 +364,8 @@ export function LiveNewRequestPage() {
               {suggestions.length ? (
                 <ul className="flex flex-col">
                   {suggestions.map((a) => (
-                    <li key={a.slug} className="border-b last:border-b-0">
-                      <Link href={articleHref(a.slug)} className="flex flex-col gap-0.5 py-2.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                        <span className="text-sm text-primary">{bi(both(a.title_en, a.title_ar), locale)}</span>
-                        <span className="text-xs text-muted-foreground">{help("mins", { n: a.minutes })}</span>
-                      </Link>
+                    <li key={`${a.kind}:${a.key}`} className="border-b last:border-b-0">
+                      <Suggestion row={a} />
                     </li>
                   ))}
                 </ul>

@@ -284,7 +284,21 @@ export { exportPharmacyBatches, listExpiredPharmacyBatches, listPharmacyBatches,
 export type { ApiPharmacyBatchesClosed, ApiPharmacyBatchesInput, ApiPharmacyBatchFilters, ApiPharmacyBatchList, ApiPharmacyBatchRow, ApiPharmacyBatchShort, ApiPharmacyBatchSummary, ApiPharmacyBatchView } from "./pharmacy-batches.ts"
 export { getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"
 export type { ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExamRow, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide, ApiEyeSummary } from "./patient-eyes.ts"
-export { getHelpTopic, listHelpTopics } from "./help.ts"
-export type { ApiHelpArticleRow, ApiHelpTopic, ApiHelpTopicRow } from "./help.ts"
-export { countOpenSupportRequests, discardSupportFile, getSupportOptions, listSupportRequests, sendSupportRequest, suggestHelpArticles, uploadSupportFile } from "./help-requests.ts"
-export type { ApiSupportFile, ApiSupportFilter, ApiSupportNotice, ApiSupportOptions, ApiSupportPriority, ApiSupportReplyTime, ApiSupportRequestList, ApiSupportRequestRow, ApiSupportSend, ApiSupportStatus, ApiSupportType } from "./help-requests.ts"
+export { countOpenSupportRequests, discardSupportFile, getSupportOptions, listSupportRequests, sendSupportRequest, suggestHelp, uploadSupportFile } from "./help-requests.ts"
+export type { ApiSupportFile, ApiSupportFilter, ApiSupportNotice, ApiSupportOptions, ApiSupportPriority, ApiSupportReplyTime, ApiSupportRequestList, ApiSupportRequestRow, ApiSupportSend, ApiSupportStatus, ApiSupportSuggestion, ApiSupportType } from "./help-requests.ts"
+export { answerHelpGuideRequest, getHelpArticle, getHelpTopic, listHelpGuideRequests, listHelpGuides, listHelpTopics, readHelpArticle, restoreHelpGuide, saveHelpAnswer } from "./help.ts"
+export type {
+  ApiHelpAnswer,
+  ApiHelpArticle,
+  ApiHelpArticleRow,
+  ApiHelpGuideFilter,
+  ApiHelpGuideList,
+  ApiHelpGuideRequest,
+  ApiHelpGuideRow,
+  ApiHelpGuideStatus,
+  ApiHelpNamed,
+  ApiHelpPerson,
+  ApiHelpReason,
+  ApiHelpTopic,
+  ApiHelpTopicRow,
+} from "./help.ts"

@@ -323,9 +323,9 @@ function LiveTabs({ active, id }: { active: PatientTab; id: string }) {
   const t = useTranslations("patients.page")
   const tl = useTranslations("patients.page.live.tabs")
   const { specialty_tabs: specialty } = useFile()
-  // The Medical and Eyes tabs need records.record.view (PAT-07, PAT-08); the API checks it again.
+  // The Medical, Eyes and Dental tabs need records.record.view (PAT-07, PAT-08, PAT-09); the API checks it again.
   const seesMedical = React.useSyncExternalStore(subscribeSignedIn, () => holdsPermission("records.record.view"), () => false)
-  const tabs = PATIENT_TABS.filter((k) => ((k !== "eyes" && k !== "dental") || specialty[k]) && ((k !== "medical" && k !== "eyes") || seesMedical))
+  const tabs = PATIENT_TABS.filter((k) => ((k !== "eyes" && k !== "dental") || specialty[k]) && ((k !== "medical" && k !== "eyes" && k !== "dental") || seesMedical))
   const cls =
     "inline-flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none transition-[color,background-color,box-shadow]"
   return (
@@ -333,7 +333,7 @@ function LiveTabs({ active, id }: { active: PatientTab; id: string }) {
       <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
         {tabs.map((key) => {
           const label = key === "visits" || key === "files" ? tl(key) : t(`tabs.${key}`)
-          if (key !== "overview" && key !== "visits" && key !== "activity" && key !== "files" && key !== "medical" && key !== "eyes") {
+          if (key !== "overview" && key !== "visits" && key !== "activity" && key !== "files" && key !== "medical" && key !== "eyes" && key !== "dental") {
             return (
               <Unavailable key={key}>
                 <span aria-disabled="true" className={cn(cls, "pointer-events-none opacity-50")}>

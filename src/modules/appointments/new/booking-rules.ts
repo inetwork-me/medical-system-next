@@ -9,11 +9,13 @@ export const otherBranchName = (p: ApiBookingPatient, locale: string): string | 
 export const pickExact = (rows: ApiBookingPatient[], mrn: string): ApiBookingPatient | null => rows.find((p) => p.mrn === mrn) ?? null
 
 /** What a failed booking means for the form. */
-export type BookFailure = "taken" | "forbidden" | "failed"
+export type BookFailure = "taken" | "forbidden" | "plan_first" | "several_plans" | "failed"
 
 export function bookFailure(e: unknown): BookFailure {
   if (e instanceof ApiError) {
     if (e.code === "slot_taken") return "taken"
+    // A therapist's booking joins the patient's plan of care (PHY-03).
+    if (e.code === "plan_first" || e.code === "several_plans") return e.code
     if (e.status === 403) return "forbidden"
     if (e.status === 422 && e.fieldErrors?.start) return "taken"
   }

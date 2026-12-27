@@ -1,6 +1,6 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { PharmacyBatches } from "@/modules/pharmacy/batches"
+import { PharmacyBatchesRoute } from "@/modules/pharmacy/batches-route"
 import { TabGuard, pharmacyTitle } from "../tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -13,7 +13,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   await setLocaleFrom(params)
   return (
     <TabGuard tab="batches">
-      <PharmacyBatches />
+      <PharmacyBatchesRoute />
     </TabGuard>
   )
 }

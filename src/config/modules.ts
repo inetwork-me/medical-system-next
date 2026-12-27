@@ -368,7 +368,7 @@ export const MODULES: ModuleDef[] = [
 export const API_OFF_MODULES: ModuleId[] = ["imaging", "physiotherapy", "homeCare", "sales"]
 
 /** Tabs of a live module whose page does not run on the API yet ("<module>.<tab>"): off on a real session, shown in the sample build. */
-export const API_OFF_TABS: string[] = ["stock.overview", "stock.purchasing", "pharmacy.counter", "pharmacy.pnl", "pharmacy.suppliers", "treasury.ledger", "treasury.reports"]
+export const API_OFF_TABS: string[] = ["stock.overview", "stock.purchasing", "pharmacy.pnl", "pharmacy.suppliers", "treasury.ledger", "treasury.reports"]
 
 export const NAV_GROUPS: NavGroup[] = ["main", "clinical", "admin"]
 

@@ -146,6 +146,7 @@ function BatchesScreen() {
   // The own-branch form of the permission covers the branch of the session only.
   const editsAll = holdsPermission("pharmacy.edit")
   const canAct = can("pharmacy", "edit")
+  const dispenses = holdsPermission("pharmacy.controlled.dispense")
   const canActAt = (id: number) => canAct && (editsAll || id === session)
   const canActAll = canAct && (editsAll || (shown !== "all" && shown === session))
 
@@ -156,8 +157,8 @@ function BatchesScreen() {
       ({ data }) => {
         setPicking(false)
         if (data.length > 0) return setConfirm({ batches: data, kind })
-        // Only controlled drugs are left: they wait for their register.
-        if (summary?.expired.some((x) => x.controlled)) return void toast.warning(later)
+        // Only controlled drugs are left: a pharmacist closes them one at a time, each with its line in the register.
+        if (summary?.expired.some((x) => x.controlled)) return void toast.warning(tb("controlledOne"))
         toast.warning(tb("changed"))
         refresh()
       },
@@ -221,14 +222,13 @@ function BatchesScreen() {
     if (bucket === "later") return null
     if (bucket === "expired" || bucket === "in30") {
       const off = bucket === "expired"
-      // A controlled drug leaves through its register, which comes with the counter.
+      // A controlled drug leaves through its register: a pharmacist only.
       return (
         <div className="flex flex-col items-start gap-0.5">
-          <Button data-flow={off ? "ph-write-off" : "ph-return"} variant="outline" size="sm" disabled={x.controlled} onClick={() => setConfirm({ batches: [x], kind: off ? "expired" : "returned" })}>
+          <Button data-flow={off ? "ph-write-off" : "ph-return"} variant="outline" size="sm" disabled={x.controlled && !dispenses} onClick={() => setConfirm({ batches: [x], kind: off ? "expired" : "returned" })}>
             {off && <Icon name="trash" size={16} />}
             {off ? t("actions.writeOff") : t("actions.returnToSupplier")}
           </Button>
-          {x.controlled && <span className="text-[11px] leading-tight text-muted-foreground">{later}</span>}
         </div>
       )
     }

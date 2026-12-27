@@ -22,6 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { SPECIALTIES } from "@/modules/clinics/data"
 import { SwitchCard } from "@/modules/clinics/parts"
 import { useClinics } from "@/modules/clinics/store"
+import { riyadhToday } from "@/modules/appointments/new/booking-day"
 import { OPTIONS } from "@/modules/patients/edit/form"
 import { DOCTORS_TODAY, LANGUAGES, SCFHS_PATTERN, SYSTEM_ROLES, contactOf, languageKeys, languagesOf, type Doctor, type Grade, type SystemRole } from "./data"
 import { doctorHref } from "./href"
@@ -64,6 +65,8 @@ export type ProfileErrors = Partial<Record<keyof ProfileForm, string>>
 export type ProfileView = {
   doctorKey: string
   readOnly: boolean
+  /** A nurse or a therapist (DOC-12): gender, specialty, grade and clinic may be empty, and what is for bookings is switched off (D268). */
+  member?: boolean
   /** Null for a viewer who may not edit doctors: the API does not send the account. */
   account: { mobile: string; email: string; roles: string } | null
 }
@@ -123,10 +126,13 @@ export const EMPTY_PROFILE: ProfileForm = {
   ePrescribing: true,
 }
 
-/** `birthRequired` is off on the real session: the API has no staff birth date yet. */
-export function validateProfile(f: ProfileForm, t: (k: "required" | "scfhsInvalid" | "extInvalid" | "emailInvalid") => string, birthRequired = true): ProfileErrors {
+const REQUIRED = ["nameEn", "nameAr", "gender", "birthDate", "specialty", "grade", "scfhs", "clinic"] as const
+/** A nurse or a therapist may lack the rest. */
+const REQUIRED_MEMBER = ["nameEn", "nameAr", "birthDate"] as const
+
+export function validateProfile(f: ProfileForm, t: (k: "required" | "scfhsInvalid" | "extInvalid" | "emailInvalid") => string, member = false): ProfileErrors {
   const e: ProfileErrors = {}
-  for (const k of ["nameEn", "nameAr", "gender", "birthDate", "specialty", "grade", "scfhs", "clinic"] as const) if (!f[k].trim() && (birthRequired || k !== "birthDate")) e[k] = t("required")
+  for (const k of member ? REQUIRED_MEMBER : REQUIRED) if (!f[k].trim()) e[k] = t("required")
   if (f.scfhs.trim() && !SCFHS_PATTERN.test(f.scfhs.trim().toUpperCase())) e.scfhs = t("scfhsInvalid")
   if (f.ext && !/^\d{4}$/.test(f.ext)) e.ext = t("extInvalid")
   if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = t("emailInvalid")
@@ -218,6 +224,9 @@ export function DoctorProfileForm({
   const sampleClinics = useClinics().filter((c) => !c.archived)
   const live = lists !== undefined
   const ro = view?.readOnly ?? false
+  const member = view?.member ?? false
+  // The day the date of birth counts from: today in Saudi Arabia, or the design's fixed date in the sample build.
+  const today = live ? riyadhToday() : DOCTORS_TODAY
   const loading = lists?.status === "loading"
   const clinics = live ? lists.clinics.map((c) => ({ value: c.value, label: b(c.label) })) : sampleClinics.map((c) => ({ value: c.key, label: b(c.name) }))
   const specialties = live ? lists.specialties.map((s) => ({ value: s.value, label: b(s.label) })) : SPECIALTIES.map((s) => ({ value: s.en, label: b(s) }))
@@ -316,20 +325,20 @@ export function DoctorProfileForm({
         <>
           {text("nameEn", t("nameEn"), { required: true, ph: t("nameEnPh"), dir: "ltr" })}
           {text("nameAr", t("nameAr"), { required: true, ph: t("nameArPh") })}
-          {select("gender", t("gender"), [{ value: "male", label: t("male") }, { value: "female", label: t("female") }], { required: true })}
-          {/* v9.2: date of birth is required in the sample build; the API has no birth date for staff yet, so on the real session it is switched off (D49). */}
+          {select("gender", t("gender"), [{ value: "male", label: t("male") }, { value: "female", label: t("female") }], { required: !member })}
+          {/* v9.2: date of birth is required. */}
           <Field
             label={t("birthDate")}
-            required={!live}
+            required
             error={errors.birthDate}
-            helper={live ? na : form.birthDate ? tb("age", { age: ageOn(ymdOf(form.birthDate), DOCTORS_TODAY) }) : tb("idCard")}
+            helper={form.birthDate ? tb("age", { age: ageOn(ymdOf(form.birthDate), today) }) : tb("idCard")}
           >
             {(p) => (
-              <fieldset disabled={live || ro} className="contents">
+              <fieldset disabled={ro} className="contents">
                 <BirthDateField
                   {...p}
                   personType="staff"
-                  today={DOCTORS_TODAY}
+                  today={today}
                   value={{ birthDate: form.birthDate, birthHijri: form.birthHijri, birthEstimated: false }}
                   onChange={(v) => {
                     set("birthDate", v.birthDate)
@@ -380,8 +389,8 @@ export function DoctorProfileForm({
         t("professional"),
         t("professionalText"),
         <>
-          {select("specialty", t("specialty"), specialties, { required: true, ph: t("specialtyPh"), loading })}
-          {select("grade", t("grade"), GRADES.map((g) => ({ value: g, label: tg(`${form.gender === "female" ? "gradeF" : "grade"}.${g}`) })), { required: true })}
+          {select("specialty", t("specialty"), specialties, { required: !member, ph: t("specialtyPh"), loading })}
+          {select("grade", t("grade"), GRADES.map((g) => ({ value: g, label: tg(`${form.gender === "female" ? "gradeF" : "grade"}.${g}`) })), { required: !member })}
           {text(
             "scfhs",
             t("scfhs"),
@@ -390,7 +399,9 @@ export function DoctorProfileForm({
                   ph: "XX-00-0000000",
                   dir: "ltr",
                   locked: true,
-                  helper: (
+                  helper: member ? (
+                    na
+                  ) : (
                     <>
                       {t("scfhsLocked")}{" "}
                       <Link href={doctorHref(view.doctorKey, "credentials")} className="font-medium text-primary underline-offset-2 hover:underline">
@@ -408,11 +419,11 @@ export function DoctorProfileForm({
         t("clinicBooking"),
         t("clinicBookingText"),
         <>
-          {select("clinic", t("mainClinic"), clinics, { required: true, ph: t("mainClinicPh"), loading })}
+          {select("clinic", t("mainClinic"), clinics, { required: !member, ph: t("mainClinicPh"), loading })}
           {select("room", t("room"), rooms.map((r) => ({ value: r, label: t("roomValue", { n: r }) })), { ph: t("roomPh"), loading, off: noRooms })}
         </>,
         <>
-          <SwitchCard label={t("online")} hint={live ? `${t("onlineText")} · ${na}` : t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} disabled={ro} />
+          <SwitchCard label={t("online")} hint={live ? `${t("onlineText")} · ${na}` : t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} disabled={ro || member} />
           {showNabdiSwitch() && (
             <SwitchCard
               label={t("nabdi")}
@@ -422,7 +433,7 @@ export function DoctorProfileForm({
               onCheckedChange={(v) => set("nabdi", v)}
             />
           )}
-          <SwitchCard label={t("acceptsNew")} checked={form.acceptsNew} onCheckedChange={(v) => set("acceptsNew", v)} disabled={ro} />
+          <SwitchCard label={t("acceptsNew")} hint={member ? na : undefined} checked={form.acceptsNew} onCheckedChange={(v) => set("acceptsNew", v)} disabled={ro || member} />
         </>
       )}
       {section(
@@ -446,7 +457,7 @@ export function DoctorProfileForm({
           )}
           {text("ext", t("ext"), { ph: t("extPh"), dir: "ltr", inputMode: "numeric" })}
         </>,
-        <SwitchCard label={t("ePrescribing")} hint={live ? `${t("ePrescribingText")} · ${tav("thirdParty")}` : t("ePrescribingText")} checked={form.ePrescribing} onCheckedChange={(v) => set("ePrescribing", v)} disabled={ro} />
+        <SwitchCard label={t("ePrescribing")} hint={live ? `${t("ePrescribingText")} · ${tav("thirdParty")}` : t("ePrescribingText")} checked={form.ePrescribing} onCheckedChange={(v) => set("ePrescribing", v)} disabled={ro || member} />
       )}
       {danger}
     </div>

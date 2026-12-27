@@ -176,6 +176,8 @@ export type ApiErrorCode =
   | "nothing_to_credit"
   | "own_entry"
   | "guide_not_archived"
+  | "guide_changed"
+  | "guide_no_confirm"
   | "guide_request_answered"
   | "network"
   | "server"
@@ -345,6 +347,8 @@ const KNOWN: readonly string[] = [
   "nothing_to_credit",
   "own_entry",
   "guide_not_archived",
+  "guide_changed",
+  "guide_no_confirm",
   "guide_request_answered",
 ]
 

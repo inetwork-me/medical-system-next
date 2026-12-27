@@ -213,12 +213,28 @@
       "none": "Not scheduled",
       "daily": "Daily · {at}",
       "weekly": "Weekly · {at}",
-      "monthly": "Monthly · {at}"
+      "monthly": "Monthly · {at}",
+      "dayOfMonth": "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}"
     },
     "footer": "{n} reports · {s} scheduled",
     "newReport": "New report",
     "open": "Open",
-    "empty": "No reports match."
+    "empty": "No reports match.",
+    "run": {
+      "treasury": "Treasury",
+      "treasuryPick": "Pick a treasury",
+      "treasuryError": "Pick the treasury of the statement.",
+      "from": "From",
+      "to": "To",
+      "rangeError": "Pick a day on or after the first one.",
+      "tooLong": "Pick up to {n} days.",
+      "action": "Run report",
+      "queuedTitle": "We're making the report",
+      "queued": "It is large, so it will be ready under Reports in a few minutes.",
+      "failed": "We couldn't make the report. Try again.",
+      "downloadFailed": "We couldn't download the report",
+      "listFailed": "We couldn't load the reports"
+    }
   },
   "dlg": {
     "discount": {

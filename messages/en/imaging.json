@@ -134,7 +134,15 @@
       "checkIn": "Check in",
       "rescan": "Rescan",
       "start": "Start scan"
-    }
+    },
+    "loading": "Loading orders",
+    "loadFailed": "The orders didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "summaryFailed": "The counts didn't load",
+    "retry": "Try again",
+    "exportFailed": "The worklist didn't export",
+    "exportFailedText": "Nothing was downloaded. Try again.",
+    "printFailed": "The list didn't load for printing"
   },
   "start": {
     "title": "Start scan · {name}",
@@ -155,7 +163,34 @@
     "leftOne": "{exam} stays on the list for later",
     "leftMany": "{n} exams stay on the list for later",
     "toast": "Scan started",
-    "toastText": "{exams} · {scanner}"
+    "toastText": "{exams} · {scanner}",
+    "pregnancy": "Asked: she is not pregnant",
+    "allergy": "Allergy on file: {name}",
+    "needRadiologist": "A radiologist must decide before this scan",
+    "overrideReason": "Why go on?",
+    "scannerOf": "Scanner for {exam}",
+    "noScanner": "No free scanner",
+    "scannerTaken": "That scanner is in use. Pick another one.",
+    "changed": "This order changed. Check it and try again.",
+    "timeError": "The time can't be in the future",
+    "loading": "Loading the order",
+    "loadFailed": "The order didn't load",
+    "failed": "The scan didn't start",
+    "failedText": "Check your connection and try again."
+  },
+  "done": {
+    "title": "Scan done · {name}",
+    "action": "Scan done",
+    "time": "End time",
+    "timeError": "The end time must be after the start and not in the future",
+    "dose": "Dose (mSv)",
+    "images": "Number of images",
+    "contrast": "Contrast given",
+    "contrastMl": "Amount (ml)",
+    "reaction": "The patient had a reaction",
+    "reactionNote": "What happened and what was done",
+    "toast": "Scan done",
+    "failed": "The scan wasn't ended"
   },
   "call": {
     "title": "Log critical finding call",
@@ -269,7 +304,14 @@
       "held": "Held · {time}"
     },
     "toast": "{n, plural, one {# patient} other {# patients}} checked in",
-    "toastText": "They're on the scan list now."
+    "toastText": "They're on the scan list now.",
+    "waitKidney": "Waiting for the kidney test",
+    "lowKidney": "eGFR {egfr} is under the limit of {n}",
+    "needsApproval": "The insurer must approve this first",
+    "changed": "This patient's orders changed. Check them and try again.",
+    "noDoctor": "This order has no doctor to order the test for",
+    "failed": "Nothing was saved",
+    "failedText": "Check your connection and try again."
   },
   "viewer": {
     "title": "Image viewer",
@@ -555,7 +597,27 @@
     "covers": "{payer} covers",
     "pays": "Patient pays",
     "info": "The patient is told the time and prep for {room} by SMS.",
-    "infoPartner": "The partner centre calls the patient with the time."
+    "infoPartner": "The partner centre calls the patient with the time.",
+    "side": "Side",
+    "sideOpt": {
+      "left": "Left",
+      "right": "Right",
+      "both": "Both"
+    },
+    "needSide": "Pick the side for {exam}",
+    "notForPatient": "{exam} isn't for this age or sex",
+    "repeatWarn": "Done {n} days ago. The limit is {m} days.",
+    "weightWarn": "Over the weight limit of {n} kg",
+    "sedationWarn": "May need sedation (under {n} years)",
+    "needsApproval": "{payer} must approve imaging first",
+    "doctorRequired": "Only a doctor of this branch can order a scan",
+    "loading": "Loading…",
+    "loadFailed": "Could not load the list",
+    "retry": "Try again",
+    "errTitle": "Could not create the order",
+    "errForbidden": "You do not have permission to order scans.",
+    "errCheck": "Check the patient, exams and diagnosis, then try again.",
+    "errGeneric": "Something went wrong. Your entries are kept; try again."
   },
   "scanners": {
     "title": "Scanners",
@@ -658,7 +720,17 @@
     "activeFor": "{exam} active",
     "sar": "SAR {n}",
     "showing": "Showing {shown} of {total} exams",
-    "showMore": "Show more"
+    "showMore": "Show more",
+    "emptyAll": "No exams yet",
+    "live": {
+      "loading": "Loading the exam catalog",
+      "loadFailed": "The catalog didn't load",
+      "loadFailedText": "Check your connection and try again.",
+      "switchFailed": "{exam} wasn't changed",
+      "switchFailedText": "Nothing was saved. Try again.",
+      "exportFailed": "The catalog didn't export",
+      "exportFailedText": "Nothing was downloaded. Try again."
+    }
   },
   "addExam": {
     "title": "Add exam",
@@ -728,7 +800,15 @@
     "orderNowHint": "Turn off to add it as inactive",
     "toast": "Exam added",
     "toastText": "{exam} · {code}",
-    "toastOff": "{exam} · {code} · inactive"
+    "toastOff": "{exam} · {code} · inactive",
+    "ageOrder": "Age to must be higher than Age from",
+    "noScanner": "No scanner of this type in this branch",
+    "live": {
+      "loading": "Loading the form",
+      "optionsFailed": "The rooms and report templates didn't load",
+      "saveFailed": "The exam wasn't added. Everything you typed is kept; try again.",
+      "noClinic": "This branch has no imaging clinic to keep the price in. Import the scanners sheet first."
+    }
   },
   "reports": {
     "month": "This month",

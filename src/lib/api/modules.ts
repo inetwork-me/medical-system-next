@@ -1,13 +1,13 @@
 import { api } from "./client.ts"
 
 /** Settings > Modules (SET-07): shapes and calls of /api/settings/branches/{branch}/modules (docs/api/settings-modules.md in the API repo). */
-export type ApiModuleKey = "dashboard" | "patients" | "appointments" | "doctors" | "clinics" | "lab" | "billing" | "records" | "reports" | "messages" | "eyes_dental"
+export type ApiModuleKey = "dashboard" | "patients" | "appointments" | "doctors" | "clinics" | "lab" | "billing" | "records" | "reports" | "messages" | "stock" | "eyes_dental"
 
 export type ApiModuleTab = { key: string; on: boolean }
 
 export type ApiModulesBranch = { id: number; key: string; name_en: string; name_ar: string; status: "open" | "draft" | "closed" }
 
-/** One of the eleven rows. A turn-off scheduled for tonight leaves `on` true until it runs. */
+/** One of the twelve rows. A turn-off scheduled for tonight leaves `on` true until it runs. */
 export type ApiModuleRow = {
   key: ApiModuleKey
   always_on: boolean

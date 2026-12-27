@@ -4,7 +4,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import { setBranchGate } from "@/config/branches"
-import { API_OFF_MODULES, MODULES, moduleById, type ModuleId } from "@/config/modules"
+import { API_OFF_MODULES, API_OFF_TABS, MODULES, moduleById, type ModuleId } from "@/config/modules"
 import { can, readSignedIn, setGate, subscribeSignedIn, type Access, type PermAction, type PermModule } from "@/lib/permissions"
 import { setFormatsGate } from "@/lib/numbering"
 import { readOrgBranding, setOrgGate, subscribeOrgBranding } from "@/lib/org"
@@ -41,12 +41,13 @@ export function PermissionsGate({ children }: { children: React.ReactNode }) {
     () => null
   )
   // On a real session the API's answer for the session branch; in the sample build the Settings store. D99: the modules that are
-  // not built yet stay off on the API (the sample build shows them), so no sample data looks real.
+  // not built yet stay off on the API (the sample build shows them), so no sample data looks real. Their tabs too. Stock starts off at
+  // every branch, so it stays off when the switches are not known.
   const live = signed?.modules
   const config = live
-    ? { hiddenModules: [...(live.hiddenModules as ModuleId[]), ...API_OFF_MODULES.filter((m) => !live.hiddenModules.includes(m))], hiddenTabs: live.hiddenTabs, integrations: { nabdi: false } }
+    ? { hiddenModules: [...(live.hiddenModules as ModuleId[]), ...API_OFF_MODULES.filter((m) => !live.hiddenModules.includes(m))], hiddenTabs: [...live.hiddenTabs, ...API_OFF_TABS], integrations: { nabdi: false } }
     : signed?.held
-      ? { hiddenModules: [...API_OFF_MODULES], hiddenTabs: [] as string[], integrations: { nabdi: false } }
+      ? { hiddenModules: [...API_OFF_MODULES, "stock" as ModuleId], hiddenTabs: API_OFF_TABS, integrations: { nabdi: false } }
       : modules
         ? { hiddenModules: modules.hiddenModules as ModuleId[], hiddenTabs: modules.hiddenTabs, integrations: modules.integrations }
         : null

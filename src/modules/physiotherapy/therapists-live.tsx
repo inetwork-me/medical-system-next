@@ -27,6 +27,7 @@ import { PageTitle } from "@/components/shell/page-title"
 import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { minutesSince, riyadhTime, riyadhToday, useHolds } from "@/modules/labs/worklist-source"
 import { PhysioFrame } from "./frame"
 import { PHYSIO_HREF } from "./href"
@@ -237,12 +238,15 @@ function WaitingRoom({ src, mayRun, onStart }: { src: TherapistsSource; mayRun: 
 function WaitingRow({ s, first, now, onStart }: { s: ApiPhysioWaitingRow; first: boolean; now: number; onStart?: (s: ApiPhysioSession) => void }) {
   const t = useTranslations("physiotherapy.therapists")
   const ta = useTranslations("physiotherapy.area")
+  const ts = useTranslations("physiotherapy.start")
   const name = useNames()
   const program = useProgramText()
   const since = s.arrived_at ?? s.start_at
   const wait = since ? minutesSince(since, now) : 0
   const long = first && wait >= LONG_WAIT
   const type = s.plan.care_type && CARE_TYPE[s.plan.care_type]
+  // Both alerts mean a paused plan, and a session of a paused plan can't start.
+  const paused = s.alert === "paused" || s.alert === "red_flag"
   return (
     <li className="flex flex-wrap items-center gap-3 border-b py-3.5 first:pt-0 last:border-b-0 last:pb-0 sm:flex-nowrap">
       <span className={cn("flex h-10 w-13 shrink-0 items-center justify-center rounded-md text-sm font-medium tabular-nums", long ? "bg-destructive-soft text-destructive" : "bg-muted text-foreground")}>
@@ -268,11 +272,23 @@ function WaitingRow({ s, first, now, onStart }: { s: ApiPhysioWaitingRow; first:
         <span className="text-muted-foreground">{t("waitingFor")}</span>
         <span className={cn("text-sm tabular-nums", long ? "font-medium text-destructive" : "text-foreground")}>{t("min", { n: wait })}</span>
       </div>
-      {onStart && (
-        <Button size="sm" variant={first ? "default" : "outline"} onClick={() => onStart(s)} className="max-sm:w-full">
-          {t("start")}
-        </Button>
-      )}
+      {onStart &&
+        (paused ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span tabIndex={0} className="inline-flex cursor-not-allowed rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 max-sm:w-full">
+                <Button size="sm" variant={first ? "default" : "outline"} disabled className="max-sm:w-full">
+                  {t("start")}
+                </Button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{ts("paused")}</TooltipContent>
+          </Tooltip>
+        ) : (
+          <Button size="sm" variant={first ? "default" : "outline"} onClick={() => onStart(s)} className="max-sm:w-full">
+            {t("start")}
+          </Button>
+        ))}
     </li>
   )
 }

@@ -1288,7 +1288,8 @@
       "new": "مريض جديد",
       "urgent": "عاجلة",
       "procedure": "إجراء",
-      "labOnly": "تحاليل بس"
+      "labOnly": "تحاليل بس",
+      "session": "جلسة علاج طبيعي"
     },
     "missing": {
       "nationality": "ما فيه جنسية",

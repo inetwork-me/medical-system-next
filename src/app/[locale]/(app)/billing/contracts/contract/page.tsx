@@ -2,7 +2,7 @@ import { Suspense } from "react"
 import { getTranslations } from "next-intl/server"
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { ContractPage } from "@/modules/billing/contract-page"
+import { ContractRoute } from "@/modules/billing/contract-route"
 import { TabGuard } from "../../tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -16,7 +16,7 @@ export default async function BillingContractPage({ params }: { params: Promise<
   return (
     <TabGuard tab="contracts">
       <Suspense>
-        <ContractPage />
+        <ContractRoute />
       </Suspense>
     </TabGuard>
   )

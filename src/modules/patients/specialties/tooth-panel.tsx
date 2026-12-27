@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { useText } from "../profile/use-patient"
-import { CONDITIONS, PROCEDURES, SURFACES, TOOTH_XRAYS, procedureBy, toothName, type DentalRecord, type Surface, type ToothRecord } from "./data"
+import { CONDITIONS, PROCEDURES, SURFACES, TOOTH_XRAYS, toothName, type Condition, type DentalChartRecord, type DentalRecord, type Procedure, type Surface, type ToothRecord } from "./data"
 import { applyDraft, draftFor, useToothNote, useToothUploads, type ToothDraft } from "./dental-store"
 import { useSarFn } from "./dental-tab"
 import { SECTORS, surfaceSide, type Side } from "./tooth"
@@ -38,30 +38,109 @@ export function ToothPanel({
   readOnly?: boolean
   className?: string
 }) {
-  const t = useTranslations("specialties.tooth")
-  if (fdi == null)
-    return (
-      <section className={cn("rounded-xl border bg-card", className)}>
-        <EmptyState icon="health" title={t("noneTitle")} description={t("noneText")} className="py-12" />
-      </section>
-    )
+  if (fdi == null) return <NoTooth className={className} />
   // Re-open with a fresh draft whenever the tooth (or its saved record) changes.
   return <PanelBody key={`${fdi}:${JSON.stringify(rec.chart.teeth[fdi] ?? {})}`} {...{ id, rec, fdi, onClose, readOnly, className }} />
 }
 
+/** The panel while no tooth is picked. */
+export function NoTooth({ className }: { className?: string }) {
+  const t = useTranslations("specialties.tooth")
+  return (
+    <section className={cn("rounded-xl border bg-card", className)}>
+      <EmptyState icon="health" title={t("noneTitle")} description={t("noneText")} className="py-12" />
+    </section>
+  )
+}
+
 function PanelBody({ id, rec, fdi, onClose, readOnly, className }: { id: string; rec: DentalRecord; fdi: number; onClose: () => void; readOnly?: boolean; className?: string }) {
   const t = useTranslations("specialties.tooth")
-  const td = useTranslations("specialties.dental")
   const { b, locale } = useText()
-  const sar = useSarFn()
   const note = useToothNote(id, fdi)
   const uploads = useToothUploads(id, fdi)
-  const record = rec.chart.teeth[fdi]
-  const [d, setD] = React.useState<ToothDraft>(() => draftFor(rec, fdi, note, locale === "ar" ? "ar" : "en"))
+  const xrays = [...(TOOTH_XRAYS[fdi] ?? []), ...uploads.list]
+  return (
+    <ToothForm
+      fdi={fdi}
+      record={rec.chart.teeth[fdi]}
+      insurance={rec.insurance}
+      procedures={PROCEDURES}
+      initial={draftFor(rec, fdi, note, locale === "ar" ? "ar" : "en")}
+      onClose={onClose}
+      readOnly={readOnly}
+      className={className}
+      onUpdate={(d, proc) => {
+        applyDraft(id, rec, fdi, d)
+        toast.success(t("updated", { n: fdi }), { description: proc ? `${b(proc.name)} · ${t(`status.${d.status}`)}` : t(`status.${d.status}`) })
+      }}
+      onUpload={(files) => {
+        uploads.add(files)
+        toast.success(t("uploaded"), { description: t("uploadedText", { count: files.length, n: fdi }) })
+      }}
+      accept="image/*"
+      xrayCount={xrays.length}
+      xrays={xrays.map((x) => (
+        <li key={x.src} className="flex min-w-0 flex-col gap-1">
+          <a href={x.src} target="_blank" rel="noreferrer" className={XRAY_FRAME}>
+            <Image src={x.src} alt={b(x.label)} fill sizes="160px" className="object-cover" unoptimized={x.src.startsWith("blob:")} />
+          </a>
+          <span className="truncate text-xs text-muted-foreground">{b(x.label)}</span>
+        </li>
+      ))}
+    />
+  )
+}
+
+/** The dark frame of an x-ray in the panel. */
+export const XRAY_FRAME = "relative block h-24 overflow-hidden rounded-lg bg-slate-900 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+
+/**
+ * The panel itself, for any source of the chart. The draft starts at `initial`; remount it (key) to start again. `xrays` are the
+ * rendered `<li>` cards. `condition` is the saved condition, shown as the tag when the drawing alone says nothing.
+ */
+export function ToothForm({
+  fdi,
+  record,
+  condition,
+  insurance,
+  procedures,
+  initial,
+  onClose,
+  readOnly,
+  className,
+  onUpdate,
+  updating,
+  onUpload,
+  uploading,
+  accept,
+  xrays,
+  xrayCount,
+}: {
+  fdi: number
+  record?: ToothRecord
+  condition?: Condition | null
+  insurance: DentalChartRecord["insurance"]
+  procedures: Procedure[]
+  initial: ToothDraft
+  onClose: () => void
+  readOnly?: boolean
+  className?: string
+  onUpdate: (d: ToothDraft, proc?: Procedure) => void
+  updating?: boolean
+  onUpload: (files: File[]) => void
+  uploading?: boolean
+  accept: string
+  xrays: React.ReactNode
+  xrayCount: number
+}) {
+  const t = useTranslations("specialties.tooth")
+  const td = useTranslations("specialties.dental")
+  const { b } = useText()
+  const sar = useSarFn()
+  const [d, setD] = React.useState<ToothDraft>(initial)
   const set = (patch: Partial<ToothDraft>) => setD((x) => ({ ...x, ...patch }))
   const toggleSurface = (s: Surface) => set({ surfaces: d.surfaces.includes(s) ? d.surfaces.filter((x) => x !== s) : [...d.surfaces, s] })
-  const proc = d.treatment ? procedureBy(d.treatment) : undefined
-  const xrays = [...(TOOTH_XRAYS[fdi] ?? []), ...uploads.list]
+  const proc = d.treatment ? procedures.find((p) => p.cdt === d.treatment) : undefined
   const fileRef = React.useRef<HTMLInputElement>(null)
   const label = toothName(fdi)
 
@@ -74,8 +153,7 @@ function PanelBody({ id, rec, fdi, onClose, readOnly, className }: { id: string;
       document.getElementById(`treatment-${fdi}`)?.focus()
       return
     }
-    applyDraft(id, rec, fdi, d)
-    toast.success(t("updated", { n: fdi }), { description: proc ? `${b(proc.name)} · ${t(`status.${d.status}`)}` : t(`status.${d.status}`) })
+    onUpdate(d, proc)
   }
 
   return (
@@ -93,7 +171,7 @@ function PanelBody({ id, rec, fdi, onClose, readOnly, className }: { id: string;
         </Button>
       </header>
 
-      <ToothTags record={record} />
+      <ToothTags record={record} condition={condition} />
 
       <div className="flex flex-col gap-2.5">
         <span className="text-xs font-medium">{t("surfaces")}</span>
@@ -130,7 +208,7 @@ function PanelBody({ id, rec, fdi, onClose, readOnly, className }: { id: string;
                 <SelectValue placeholder={t("treatmentPlaceholder")} />
               </SelectTrigger>
               <SelectContent>
-                {PROCEDURES.map((p) => (
+                {procedures.map((p) => (
                   <SelectItem key={p.cdt} value={p.cdt}>
                     <bdi dir="ltr">{p.cdt}</bdi> · {b(p.name)}
                   </SelectItem>
@@ -164,15 +242,15 @@ function PanelBody({ id, rec, fdi, onClose, readOnly, className }: { id: string;
           <Icon name="shield-tick" size={18} className="shrink-0" />
           <div className="flex flex-col gap-0.5 text-xs">
             <span className="font-medium tabular-nums">
-              {rec.insurance.insured
+              {insurance.insured
                 ? t("covers", {
-                    payer: b(rec.insurance.payerShort),
+                    payer: b(insurance.payerShort),
                     pct: proc.coveragePct,
                     pays: sar(Math.round((proc.fee * (100 - proc.coveragePct)) / 100)),
                   })
                 : t("selfPay", { pays: sar(proc.fee) })}
             </span>
-            {rec.insurance.insured && <span>{proc.preApproval ? t("needsApproval") : t("noApproval")}</span>}
+            {insurance.insured && <span>{proc.preApproval ? t("needsApproval") : t("noApproval")}</span>}
           </div>
         </div>
       )}
@@ -183,41 +261,29 @@ function PanelBody({ id, rec, fdi, onClose, readOnly, className }: { id: string;
 
       <div className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium">{t("xrays", { count: xrays.length })}</span>
+          <span className="text-xs font-medium">{t("xrays", { count: xrayCount })}</span>
           {!readOnly && (
             <>
-              <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
+              <Button variant="outline" size="sm" disabled={uploading} onClick={() => fileRef.current?.click()}>
                 <Icon name="document-upload" size={16} />
                 {t("upload")}
               </Button>
               <input
                 ref={fileRef}
                 type="file"
-                accept="image/*"
+                accept={accept}
                 multiple
                 hidden
                 onChange={(e) => {
-                  if (e.target.files?.length) {
-                    uploads.add(e.target.files)
-                    toast.success(t("uploaded"), { description: t("uploadedText", { count: e.target.files.length, n: fdi }) })
-                  }
+                  if (e.target.files?.length) onUpload(Array.from(e.target.files))
                   e.target.value = ""
                 }}
               />
             </>
           )}
         </div>
-        {xrays.length ? (
-          <ul className="grid grid-cols-2 gap-2">
-            {xrays.map((x) => (
-              <li key={x.src} className="flex min-w-0 flex-col gap-1">
-                <a href={x.src} target="_blank" rel="noreferrer" className="relative block h-24 overflow-hidden rounded-lg bg-slate-900 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                  <Image src={x.src} alt={b(x.label)} fill sizes="160px" className="object-cover" unoptimized={x.src.startsWith("blob:")} />
-                </a>
-                <span className="truncate text-xs text-muted-foreground">{b(x.label)}</span>
-              </li>
-            ))}
-          </ul>
+        {xrayCount ? (
+          <ul className="grid grid-cols-2 gap-2">{xrays}</ul>
         ) : (
           <p className="text-xs text-muted-foreground">{t("noXrays")}</p>
         )}
@@ -228,7 +294,7 @@ function PanelBody({ id, rec, fdi, onClose, readOnly, className }: { id: string;
           <Button variant="outline" onClick={() => setD({ surfaces: [], condition: null, treatment: null, status: "existing", notes: "" })}>
             {t("clear")}
           </Button>
-          <Button onClick={update}>
+          <Button onClick={update} disabled={updating}>
             <Icon name="tick-circle" size={20} />
             {t("update")}
           </Button>
@@ -245,7 +311,7 @@ function surfaceColor(d: ToothDraft) {
 }
 
 /** Status tags under the header: "Decay · O, D", "Root canal + crown planned", "Missing"… */
-function ToothTags({ record }: { record?: ToothRecord }) {
+function ToothTags({ record, condition }: { record?: ToothRecord; condition?: Condition | null }) {
   const t = useTranslations("specialties.tooth")
   const td = useTranslations("specialties.dental")
   const tags: { label: string; tone: string }[] = []
@@ -259,6 +325,7 @@ function ToothTags({ record }: { record?: ToothRecord }) {
   const marks = (record?.marks ?? []).filter((m) => m !== "fracture")
   if (marks.length) tags.push({ label: t("plannedMarks", { what: marks.map((m) => t(`mark.${m}`)).join(" + ") }), tone: "bg-warning-soft text-warning-soft-foreground" })
   else if (record?.planned) tags.push({ label: td("legend.planned"), tone: "bg-warning-soft text-warning-soft-foreground" })
+  if (!tags.length && condition) tags.push({ label: t(`cond.${condition}`), tone: "bg-muted text-muted-foreground" })
   if (!tags.length) tags.push({ label: t("healthy"), tone: "bg-success-soft text-success-soft-foreground" })
   return (
     <div className="flex flex-wrap gap-1.5">

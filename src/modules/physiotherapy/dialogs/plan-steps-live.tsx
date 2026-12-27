@@ -471,7 +471,7 @@ export function DischargeLive(props: PlanStepProps) {
       const { data, doctor_told } = await dischargePhysioPlan(p.no, { reason, summary: summary.trim(), bookings: left.map((s) => s.n) })
       onOpenChange(false)
       onDone(data)
-      toast.success(t("done"), { description: doctor_told ? <bdi>{t("doneTold", { doctor: name(doctor_told) })}</bdi> : undefined })
+      toast.success(t("done"), { description: doctor_told && p.doctor ? <bdi>{t("doneTold", { doctor: name(p.doctor) })}</bdi> : undefined })
     } catch (e) {
       setSaving(false)
       failed(e, { again: () => void save(), changed: closeChanged })

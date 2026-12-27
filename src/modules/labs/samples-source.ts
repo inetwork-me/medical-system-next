@@ -17,7 +17,7 @@ const aborted = (e: unknown) => e instanceof DOMException && e.name === "AbortEr
 export type Read<T> = { data: T | null; state: ReadState }
 
 /** One read: the first load (counted in the audit trail), then silent refreshes on each tick; a failed refresh keeps what is on screen. */
-function useRead<T>(load: (signal: AbortSignal, refresh: boolean) => Promise<T>, tick: number, attempt: number): Read<T> {
+export function useRead<T>(load: (signal: AbortSignal, refresh: boolean) => Promise<T>, tick: number, attempt: number): Read<T> {
   const [data, setData] = React.useState<T | null>(null)
   const [failed, setFailed] = React.useState(false)
   const loaded = React.useRef(false)
@@ -56,15 +56,14 @@ export type SamplesSource = {
   retry: () => void
 }
 
-export function useSamples(): SamplesSource {
+/** A counter that moves every `ms` while the tab is visible and when it comes back, and the call that moves it now. */
+export function useVisibleTick(ms: number): [number, () => void] {
   const [tick, setTick] = React.useState(0)
-  const [attempt, setAttempt] = React.useState(0)
-
   React.useEffect(() => {
     const bump = () => setTick((n) => n + 1)
     let id: number | undefined
     const start = () => {
-      if (id === undefined) id = window.setInterval(bump, REFRESH_MS)
+      if (id === undefined) id = window.setInterval(bump, ms)
     }
     const stop = () => {
       if (id !== undefined) window.clearInterval(id)
@@ -82,13 +81,19 @@ export function useSamples(): SamplesSource {
       stop()
       document.removeEventListener("visibilitychange", onVisible)
     }
-  }, [])
+  }, [ms])
+
+  return [tick, React.useCallback(() => setTick((n) => n + 1), [])]
+}
+
+export function useSamples(): SamplesSource {
+  const [tick, refresh] = useVisibleTick(REFRESH_MS)
+  const [attempt, setAttempt] = React.useState(0)
 
   const queue = useRead((s) => getSamplesQueue(s), tick, attempt)
   const tracker = useRead((s, refresh) => getSamplesTracker({ page: 1, perPage: PAGE_SIZE, refresh }, s), tick, attempt)
   const rejected = useRead((s, refresh) => getSamplesRejected({ page: 1, perPage: PAGE_SIZE, refresh }, s), tick, attempt)
 
-  const refresh = React.useCallback(() => setTick((n) => n + 1), [])
   const retry = React.useCallback(() => setAttempt((n) => n + 1), [])
   return { queue, tracker, rejected, refresh, retry }
 }

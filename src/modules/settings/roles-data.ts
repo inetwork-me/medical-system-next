@@ -35,7 +35,8 @@ export const ROLES: RoleDef[] = [
   { id: "pharmacy", name: bi("Pharmacist", "صيدلاني/ة"), about: bi("Sells and dispenses, receives batches and watches expiry and profit", "يبيع ويصرف، يستلم التشغيلات ويتابع الصلاحية والأرباح") },
   { id: "homecare", name: bi("Home care dispatcher", "منسق الرعاية المنزلية"), about: bi("Assigns ambulances to home visits and follows them live", "يوزّع سيارات الإسعاف على الزيارات المنزلية ويتابعها مباشرة") },
   { id: "homecare_lead", name: bi("Home care nurse lead", "مشرف تمريض الرعاية المنزلية") },
-  { id: "homecare_crew", name: bi("Home care crew", "طاقم الرعاية المنزلية") },
+  { id: "homecare_crew", name: bi("Home care clinician", "ممارس الرعاية المنزلية") },
+  { id: "homecare_driver", name: bi("Home care driver", "سائق الرعاية المنزلية") },
   { id: "cashier", name: bi("Cashier", "كاشير"), about: bi("Takes payments at a desk and runs their own shift", "يستلم الدفع على الكاونتر ويمسك ورديته") },
   { id: "treasurer", name: bi("Treasurer", "أمين الخزينة"), about: bi("The branch's treasuries, handovers and deposits", "خزائن الفرع والتسليمات والإيداعات") },
   { id: "finance", name: bi("Finance manager", "المدير المالي"), about: bi("Approvals over the limits, every branch", "الموافقات فوق الحدود لكل الفروع") },
@@ -88,7 +89,7 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
   // Design (Reception, 14 people): Patients V C E · Appointments V C E A · Billing V + own-branch Create · Records own-branch
   // View · Lab V · Messages V C E · Reports and Settings none.
   reception: {
-    modules: { patients: g("VCE"), appointments: g("VCEA"), doctors: g("V"), clinics: g("V"), billing: g("Vc"), treasury: g("Vc"), records: g("v"), lab: g("V"), imaging: g("V"), physiotherapy: g("VE"), messages: g("VCE") },
+    modules: { patients: g("VCE"), appointments: g("VCEA"), doctors: g("V"), clinics: g("V"), billing: g("Vc"), treasury: g("Vc"), records: g("v"), lab: g("V"), imaging: g("V"), physiotherapy: g("VE"), homeCare: g("V"), messages: g("VCE") },
     settings: {},
   },
   billing: {
@@ -142,8 +143,12 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
     modules: { patients: g("VE"), appointments: g("vce"), doctors: g("V"), clinics: g("V"), records: g("vce"), lab: g("vce"), imaging: g("v"), physiotherapy: g("v"), homeCare: g("V"), messages: g("VCE") },
     settings: {},
   },
-  // The own ambulance of today only.
+  // The own ambulance of today only. The clinician also reads the visit record on the API (records.visit.view); the driver does not (D529).
   homecare_crew: {
+    modules: { homeCare: g("v") },
+    settings: {},
+  },
+  homecare_driver: {
     modules: { homeCare: g("v") },
     settings: {},
   },

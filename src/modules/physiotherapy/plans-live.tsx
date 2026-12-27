@@ -209,12 +209,12 @@ export function PlansLive() {
   )
 }
 
-/** The reports that are due: one line of the one that waits longest. Who runs sessions writes the report; the others open it. */
+/** The reports that are due: one line of the one that waits longest. Who may write reports sees Write report; the others see Open. */
 function Banner({ plan, n }: { plan: ApiPhysioPlanBanner; n: number }) {
   const t = useTranslations("physiotherapy.plans")
   const dates = useDates()
   const name = useName()
-  const mayWrite = useHolds("physiotherapy.sessions.run")
+  const mayWrite = useHolds("physiotherapy.reports.write")
   const at = plan.next_session_at
   const day = !at ? t("soon") : thisWeek(at) ? dates.weekdayLong(dayOf(at)) : dates.dayMonth(dayOf(at))
   return (

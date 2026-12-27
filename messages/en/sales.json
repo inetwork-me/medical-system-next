@@ -383,7 +383,16 @@
     "account": "Account",
     "limit": "Credit limit",
     "balance": "Balance",
-    "status": "Status"
+    "status": "Status",
+    "empty": "No accounts yet",
+    "errCrTaken": "{name} already has this registration number.",
+    "showing": "Showing {n} of {total}",
+    "loadFailed": "Could not load the accounts",
+    "saveFailed": "Could not save the account",
+    "errList": "Choose a price list.",
+    "noLists": "There is no price list yet. Lists are imported from your sheet.",
+    "listsFailed": "Could not load the price lists. Close this window and try again.",
+    "gone": "This account was deleted meanwhile."
   },
   "account": {
     "prices": "Their price list",

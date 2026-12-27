@@ -217,7 +217,14 @@
     "showing": "يعرض {shown} من {total} خطة",
     "showMore": "اعرض أكثر",
     "export": "تصدير",
-    "exported": "انصدّرت الخطط"
+    "exported": "انصدّرت الخطط",
+    "loading": "جاري تحميل الخطط",
+    "loadFailed": "ما انحملت الخطط",
+    "loadFailedText": "تأكد من الاتصال وحاول مرة ثانية.",
+    "exportFailed": "ما انصدرت القائمة",
+    "exportFailedText": "ما نزل أي شي. حاول مرة ثانية.",
+    "exportLater": "بنكمّل تجهيزها",
+    "exportLaterText": "جرّب مرة ثانية بعد دقيقة."
   },
   "exercises": {
     "pageTitle": "مكتبة التمارين",

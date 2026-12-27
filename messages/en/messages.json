@@ -760,6 +760,7 @@
     "byWho": "{time} · {who} · {state}",
     "fallback": "{time} · {who} · by SMS · WhatsApp didn't go through",
     "state": {
+      "queued": "waiting to go out",
       "sent": "sent",
       "delivered": "delivered",
       "read": "read",
@@ -1055,13 +1056,32 @@
     "footer": "Branch footer",
     "footerSub": "Set by IT · added to all outside mail"
   },
+  "partnersLive": {
+    "loadFailed": "Couldn't load the partners",
+    "moreFailed": "Couldn't load more partners",
+    "addFailed": "Couldn't add the contact",
+    "contactOf": "{name} · {topic}",
+    "agreement": "Agreement {no}",
+    "noAgreement": "No agreement yet"
+  },
   "pmLive": {
     "loadFailed": "Couldn't load the conversations",
     "moreFailed": "Couldn't load more conversations",
     "openFailed": "Couldn't open this conversation",
     "searchFailed": "Couldn't search the patients",
     "noPatient": "No patient matches",
-    "templatesFailed": "Couldn't load the templates"
+    "templatesFailed": "Couldn't load the templates",
+    "noMobile": "There is no mobile number on the file.",
+    "sendFailed": "Couldn't save the message",
+    "sendFailedText": "Your text is still in the box.",
+    "retryFailed": "Couldn't try again",
+    "triesUsed": "Tried three times. Call instead.",
+    "olderFailed": "Couldn't load older messages",
+    "consentFailed": "Couldn't save the change",
+    "queuedWa": "Saved to go by WhatsApp",
+    "queuedSms": "Saved to go by SMS",
+    "opening": "Opening at {time} with {doctor} · reception can move it",
+    "openingOn": "Opening {date} at {time} with {doctor} · reception can move it"
   },
   "composeLive": {
     "loadFailed": "Couldn't open New message",

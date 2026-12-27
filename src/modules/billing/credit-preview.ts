@@ -33,11 +33,15 @@ export const creditedPositions = (inv: ApiInvoice): Set<number> => new Set(inv.c
 
 export function previewCredit(inv: ApiInvoice, positions: number[]): CreditPreview {
   const picked = inv.lines.filter((l) => positions.includes(l.position))
-  const total = round2(picked.reduce((s, l) => s + l.total, 0))
+  const lines = round2(picked.reduce((s, l) => s + l.total, 0))
   const before = inv.totals.net
-  const afterTotal = round2(before.total - total)
-  const afterPatient = shareOf(inv, afterTotal)
-  const after = { total: afterTotal, insurer: round2(afterTotal - afterPatient), patient: afterPatient }
+  // A discount given before comes off the patient's share alone, as far as that share goes.
+  const given = round2(inv.credits.reduce((s, c) => s + c.discount, 0))
+  const linesLeft = round2(before.total + given - lines)
+  const share = shareOf(inv, linesLeft)
+  const kept = Math.min(given, share)
+  const after = { total: round2(linesLeft - kept), insurer: round2(linesLeft - share), patient: round2(share - kept) }
+  const total = kept < given ? round2(before.total - after.total) : lines
   const patient = round2(before.patient - after.patient)
   const pending = round2(inv.credits.reduce((s, c) => s + (c.pending ?? 0), 0))
   const paid = round2(inv.totals.paid - inv.totals.refunded - pending)
@@ -57,13 +61,13 @@ export function previewCredit(inv: ApiInvoice, positions: number[]): CreditPrevi
 
 /** Refund by: card only when a card payment exists (it goes back to the same card), then cash, bank transfer, or credit for the next visit. */
 export function refundMethodsFor(inv: ApiInvoice): ApiRefundMethod[] {
-  const card = inv.payments.some((p) => CARD.includes(p.method))
-  const other = inv.payments.some((p) => !CARD.includes(p.method))
+  const card = inv.payments.some((p) => !p.cancelled && CARD.includes(p.method))
+  const other = inv.payments.some((p) => !p.cancelled && !CARD.includes(p.method))
   return [...(card ? (["card"] as const) : []), ...(other || !card ? (["cash"] as const) : []), "transfer", "visitCredit"]
 }
 
 /** The scheme of the last card payment ("mada", "card", "applepay"), never digits. */
 export const cardBrandOf = (inv: ApiInvoice): "mada" | "card" | "applepay" | null => {
-  const p = [...inv.payments].reverse().find((x) => CARD.includes(x.method))
+  const p = [...inv.payments].reverse().find((x) => !x.cancelled && CARD.includes(x.method))
   return p ? (p.method as "mada" | "card" | "applepay") : null
 }

@@ -16,7 +16,7 @@ import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { PCard } from "../profile/side"
 import { MUSCLES, type Diplopia, type EyeExam } from "./data"
 import { EyeActions, EyeViewport, FindingsForm, GazePad, MuscleEditor, MuscleInfo, formatGrade, useEyeText } from "./eye-parts"
-import { startEyeExam, useEyeRecord, useEyeView, useTodayExam } from "./eye-store"
+import { startEyeExam, useEyeRecord, useEyeView, useTodayExam, type EyeView } from "./eye-store"
 import { Workspace } from "./workspace"
 
 /**
@@ -37,7 +37,7 @@ function useEyeWs(examId?: string) {
   return { id, exam, patch: past ? () => {} : today.patch, view, setView, mobile, readOnly }
 }
 
-function NoExams() {
+export function NoExams() {
   const t = useTranslations("specialties.eyes.empty")
   return (
     <div className="rounded-xl border bg-card">
@@ -46,7 +46,7 @@ function NoExams() {
   )
 }
 
-function ViewOnly() {
+export function ViewOnly() {
   const t = useTranslations("specialties.eyes.ews")
   return (
     <p className="flex items-center gap-2 rounded-[10px] bg-info-soft px-3 py-2 text-xs text-info-soft-foreground">
@@ -71,22 +71,45 @@ export function EyeExamWorkspace() {
       {!exam ? (
         <NoExams />
       ) : (
-        <div className={cn("flex flex-col gap-4 xl:grid xl:grid-cols-[300px_minmax(0,1fr)_360px]", FILL)}>
-          {mobile && <ViewOnly />}
-          <div className="order-2 flex min-h-0 flex-col gap-4 xl:order-1 xl:overflow-y-auto">
-            <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-1">
-              <GazePad view={view} set={setView} readOnly={mobile} />
-              <MuscleEditor exam={exam} patch={patch} view={view} set={setView} readOnly={readOnly} className="xl:hidden" />
-            </div>
-          </div>
-          <EyeViewport exam={exam} view={view} mode="exam" className="order-1 h-[300px] md:h-[420px] xl:order-2 xl:h-full" />
-          <div className="order-3 flex min-h-0 flex-col gap-4 xl:overflow-y-auto">
-            <MuscleEditor exam={exam} patch={patch} view={view} set={setView} readOnly={readOnly} className="max-xl:hidden" />
-            <FindingsForm exam={exam} patch={patch} readOnly={readOnly} />
-          </div>
-        </div>
+        <EyeExamBody exam={exam} patch={patch} view={view} setView={setView} mobile={mobile} readOnly={readOnly} />
       )}
     </Workspace>
+  )
+}
+
+/** The three columns of the exam: gaze pad · viewport · muscles and findings. */
+export function EyeExamBody({
+  exam,
+  patch,
+  view,
+  setView,
+  mobile,
+  readOnly,
+  diagnoses,
+}: {
+  exam: EyeExam
+  patch: (p: Partial<EyeExam>) => void
+  view: EyeView
+  setView: (p: Partial<EyeView>) => void
+  mobile: boolean
+  readOnly: boolean
+  diagnoses?: React.ComponentProps<typeof FindingsForm>["diagnoses"]
+}) {
+  return (
+    <div className={cn("flex flex-col gap-4 xl:grid xl:grid-cols-[300px_minmax(0,1fr)_360px]", FILL)}>
+      {mobile && <ViewOnly />}
+      <div className="order-2 flex min-h-0 flex-col gap-4 xl:order-1 xl:overflow-y-auto">
+        <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-1">
+          <GazePad view={view} set={setView} readOnly={mobile} />
+          <MuscleEditor exam={exam} patch={patch} view={view} set={setView} readOnly={readOnly} className="xl:hidden" />
+        </div>
+      </div>
+      <EyeViewport exam={exam} view={view} mode="exam" className="order-1 h-[300px] md:h-[420px] xl:order-2 xl:h-full" />
+      <div className="order-3 flex min-h-0 flex-col gap-4 xl:overflow-y-auto">
+        <MuscleEditor exam={exam} patch={patch} view={view} set={setView} readOnly={readOnly} className="max-xl:hidden" />
+        <FindingsForm exam={exam} patch={patch} readOnly={readOnly} diagnoses={diagnoses} />
+      </div>
+    </div>
   )
 }
 

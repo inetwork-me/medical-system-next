@@ -29,8 +29,8 @@ export type ApiStockProduct = {
   rx: boolean
   controlled: boolean
   cold_chain: boolean
-  /** Counter price, SAR. */
-  price: number
+  /** Counter price, SAR; null until a first batch brings one. */
+  price: number | null
   /** One entry per branch of the lookups, same order; null where the branch does not keep the product. Expired stock is not counted. */
   stock: { branch_id: number; qty: number | null }[]
   /** Out wins over low; the branch is the first in that state. */

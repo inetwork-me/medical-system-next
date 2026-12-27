@@ -189,7 +189,7 @@ function EditButton({ onEdit, ready }: { onEdit?: () => void; ready: boolean }) 
 function Prices({ p, onEdit }: Loaded & { onEdit?: () => void }) {
   const t = useTranslations("stock.product")
   const locale = useLocale()
-  const v = (n: number) => n.toFixed(2)
+  const v = (n: number | null) => n?.toFixed(2) ?? "—"
   // A medicine whose maximum is not known has no text on the screen yet, so the line is left out.
   const maximum = !p ? undefined : p.sfda_max_price !== null ? t("sfdaMax", { amount: formatMoney(p.sfda_max_price, locale) }) : p.category === "medicines" ? undefined : t("noSfdaMax")
   return (
@@ -201,7 +201,7 @@ function Prices({ p, onEdit }: Loaded & { onEdit?: () => void }) {
           <MiniStat label={t("price.business")} value={v(p.prices.business)} />
           <MiniStat
             label={t("price.cost")}
-            value={p.prices.cost === null ? "—" : v(p.prices.cost)}
+            value={v(p.prices.cost)}
             caption={p.margin === null ? "—" : t("margin", { n: p.margin })}
             tone={p.margin === null ? undefined : "success"}
           />

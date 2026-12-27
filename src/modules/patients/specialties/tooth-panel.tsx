@@ -310,8 +310,8 @@ function surfaceColor(d: ToothDraft) {
   return d.status === "done" ? "var(--success)" : d.status === "existing" ? "var(--primary)" : "var(--warning)"
 }
 
-/** Status tags under the header: "Decay · O, D", "Root canal + crown planned", "Missing"… */
-function ToothTags({ record, condition }: { record?: ToothRecord; condition?: Condition | null }) {
+/** The tags of a tooth: "Decay · O, D", "Root canal + crown planned", "Missing"… Also the callout and the phone card of the 3D view. */
+export function useToothTags(record?: ToothRecord, condition?: Condition | null) {
   const t = useTranslations("specialties.tooth")
   const td = useTranslations("specialties.dental")
   const tags: { label: string; tone: string }[] = []
@@ -327,9 +327,13 @@ function ToothTags({ record, condition }: { record?: ToothRecord; condition?: Co
   else if (record?.planned) tags.push({ label: td("legend.planned"), tone: "bg-warning-soft text-warning-soft-foreground" })
   if (!tags.length && condition) tags.push({ label: t(`cond.${condition}`), tone: "bg-muted text-muted-foreground" })
   if (!tags.length) tags.push({ label: t("healthy"), tone: "bg-success-soft text-success-soft-foreground" })
+  return tags
+}
+
+export function ToothTags({ record, condition }: { record?: ToothRecord; condition?: Condition | null }) {
   return (
     <div className="flex flex-wrap gap-1.5">
-      {tags.map((x) => (
+      {useToothTags(record, condition).map((x) => (
         <span key={x.label} className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", x.tone)}>
           <bdi>{x.label}</bdi>
         </span>

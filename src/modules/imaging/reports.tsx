@@ -18,11 +18,34 @@ import { ImgCard, ltrRun } from "./parts"
 import { imgCan } from "./roles"
 import { useImgText } from "./text"
 
-const REASON_COLOR: Record<string, string> = { moved: "bg-destructive", position: "bg-warning", prep: "bg-warning" }
+export const REASON_COLOR: Record<string, string> = { moved: "bg-destructive", position: "bg-warning", prep: "bg-warning" }
 /** Scanner use this month (% of opening hours busy). */
 const USE: Record<string, number> = { "CT-1": 86, "CT-2": 71, "MRI-1": 92, "MRI-2": 64, "XR-1": 78, "US-1": 81, "MG-1": 38 }
 
-type Tile = { label: string; value: string; line: string; tone: "success" | "warning" | "muted" }
+export type Tile = { label: string; value: string; line: string; tone: "success" | "warning" | "muted" }
+type Row = { key: string; label: string; value: string; amount: number; color?: string }
+
+export type ReportFigures = {
+  tiles: Tile[]
+  top: Row[]
+  reasons: Row[]
+  types: Row[]
+  use: Row[]
+  repeatsTotal: number
+  range: string
+  prev: string
+  /** One bar a day, today last, with the letter of its weekday. */
+  perDay: number[]
+  days: string[]
+  max: { perDay: number; top: number; reasons: number; types: number }
+  /** Shown instead of the bars of a month without scans. */
+  empty?: React.ReactNode
+  /** Shown instead of the scanner bars when their use cannot be measured. */
+  noUse?: React.ReactNode
+}
+
+/** The letters under the bars, Sunday first. */
+export const dayLetters = (ar: boolean) => (ar ? ["ح", "ن", "ث", "ر", "خ", "ج", "س"] : ["S", "M", "T", "W", "T", "F", "S"])
 
 function useReportText() {
   const t = useTranslations("imaging.reports")
@@ -49,13 +72,11 @@ function useReportText() {
 
 /**
  * Widget / Imaging Report: This month — 5 tiles (exams, routine report time, STAT within 1 h, repeat scans, critical
- * findings called in 30 min), Exams per day (last 2 weeks Sun–Thu, today highlighted), Top exams, Why scans were
- * repeated, Exams by type and Scanner use. Sample month figures from the design.
+ * findings called in 30 min), Exams per day (last 2 weeks, today highlighted), Top exams, Why scans were repeated,
+ * Exams by type and Scanner use.
  */
-function ImagingReport() {
-  const { t, tiles, top, reasons, types, use, repeatsTotal, range, prev } = useReportText()
-  const { ar } = useImgText()
-  const days = ar ? ["ح", "ن", "ث", "ر", "خ"] : ["S", "M", "T", "W", "T"]
+export function ImagingReportView({ tiles, top, reasons, types, use, repeatsTotal, range, prev, perDay, days, max, empty, noUse }: ReportFigures) {
+  const t = useTranslations("imaging.reports")
   return (
     <div className="@container/lr flex min-w-0 flex-col gap-4 md:gap-6">
       <ImgCard title={t("month")} text={<bdi>{t("monthText", { range: ltrRun(range), prev })}</bdi>}>
@@ -75,33 +96,34 @@ function ImagingReport() {
       </ImgCard>
 
       <ImgCard title={t("perDay")} text={t("perDayText")}>
-        <VBars values={PER_DAY.map((d) => d.n)} labels={[...days, ...days]} vmax={400} highlight={PER_DAY.length - 1} height={170} ariaLabel={t("perDayAria")} />
+        <VBars values={perDay} labels={days} vmax={max.perDay} highlight={perDay.length - 1} height={170} ariaLabel={t("perDayAria")} />
       </ImgCard>
 
       <div className="grid grid-cols-1 items-stretch gap-4 md:gap-6 @4xl/lr:grid-cols-2">
         <ImgCard title={t("top")} text={t("topText")} className="h-full">
-          <HBars rows={top} vmax={1200} />
+          {empty ?? <HBars rows={top} vmax={max.top} />}
         </ImgCard>
         <ImgCard title={t("reasons")} text={t("reasonsText", { n: repeatsTotal })} className="h-full">
-          <HBars rows={reasons} vmax={40} />
+          {empty ?? <HBars rows={reasons} vmax={max.reasons} />}
         </ImgCard>
         <ImgCard title={t("byType")} text={t("byTypeText")} className="h-full">
-          <HBars rows={types} vmax={2000} />
+          {empty ?? <HBars rows={types} vmax={max.types} />}
         </ImgCard>
         <ImgCard title={t("use")} text={t("useText")} className="h-full">
-          <HBars rows={use} vmax={100} />
+          {noUse ?? <HBars rows={use} vmax={100} />}
         </ImgCard>
       </div>
     </div>
   )
 }
 
-/** Imaging · Reports (module tab): Export (workbook of the month); the report. */
+/** Imaging · Reports (module tab) of the sample build: Export (workbook of the month); the report with the sample figures of the design. */
 export function ReportsPage() {
   const tn = useTranslations("shell.nav")
   const tt = useTranslations("shell.tabs.imaging")
   const { ar } = useImgText()
-  const { t, tiles, top, reasons, types, range } = useReportText()
+  const { t, tiles, top, reasons, types, use, repeatsTotal, range, prev } = useReportText()
+  const letters = dayLetters(ar).slice(0, 5)
   const exportBook = () => {
     const file = `imaging-report-${stamp()}.xlsx`
     saveBlob(
@@ -131,7 +153,12 @@ export function ReportsPage() {
       }
     >
       <PageTitle title={tt("reports")} crumbs={[{ label: tn("imaging"), href: IMAGING_HREF }]} />
-      <ImagingReport />
+      <ImagingReportView
+        {...{ tiles, top, reasons, types, use, repeatsTotal, range, prev }}
+        perDay={PER_DAY.map((d) => d.n)}
+        days={[...letters, ...letters]}
+        max={{ perDay: 400, top: 1200, reasons: 40, types: 2000 }}
+      />
     </ImagingFrame>
   )
 }

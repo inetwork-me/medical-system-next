@@ -16,7 +16,6 @@ import { Segmented } from "@/components/ds/segmented"
 import { StatCard } from "@/components/ds/stat-card"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -25,7 +24,7 @@ import { minutesSince, riyadhTime, riyadhToday, useHolds } from "@/modules/labs/
 import { patientHref } from "@/modules/patients/href"
 import { CheckInLive } from "./check-in-live"
 import { ImagingFrame } from "./frame"
-import { NEW_SCAN_HREF } from "./href"
+import { NEW_SCAN_HREF, examHref } from "./href"
 import { ImgChip, Latin, OrderStatusBadge, PriorityChip, ltrRun } from "./parts"
 import { ScanDoneLive } from "./scan-done-live"
 import { StartScanLive } from "./start-scan-live"
@@ -387,13 +386,15 @@ function ExamChips({ o, n }: { o: ApiImagingWorklistOrder; n: number }) {
 
 /**
  * The row's action. A scan that can go on comes first (Scan done, Start scan or Rescan, Check in), whatever the order's other exams wait
- * for; then the report step, or View. The report pages are not on the API yet, so those buttons are off and say so.
+ * for; then the report step, or View. Write opens the first exam that waits for its report (IMG-05); Sign and View open the order (IMG-06).
  */
 function RowAction({ o, on }: { o: ApiImagingWorklistOrder; on: RowOn }) {
   const t = useTranslations("imaging.worklist.action")
   const td = useTranslations("imaging.done")
   const mayScan = useHolds("imaging.scans.run")
   const mayCheckIn = useHolds("imaging.checkin")
+  const mayWrite = useHolds("imaging.reports.write")
+  const maySee = useHolds("imaging.unreleased.view")
   const has = (...s: ApiImagingWorklistOrder["exams"][number]["status"][]) => o.exams.some((e) => s.includes(e.status))
 
   if (mayScan && has("scanning")) {
@@ -418,13 +419,19 @@ function RowAction({ o, on }: { o: ApiImagingWorklistOrder; on: RowOn }) {
       </Button>
     )
   }
-  const label = o.status === "to_sign" && can("imaging", "approve") ? "sign" : o.status === "to_report" && can("imaging", "edit") ? "write" : "view"
-  return (
-    <UnavailableTip>
-      <Button size="sm" variant={label === "sign" ? "default" : "outline"} disabled>
-        {t(label)}
+  const toWrite = mayWrite && maySee && o.status === "to_report" ? o.exams.find((e) => e.status === "to_report") : undefined
+  if (toWrite) {
+    return (
+      <Button size="sm" variant="outline" asChild>
+        <Link href={examHref(o.no, "write", { exam: toWrite.exam_no })}>{t("write")}</Link>
       </Button>
-    </UnavailableTip>
+    )
+  }
+  const label = o.status === "to_sign" && can("imaging", "approve") ? "sign" : "view"
+  return (
+    <Button size="sm" variant={label === "sign" ? "default" : "outline"} asChild>
+      <Link href={examHref(o.no)}>{t(label)}</Link>
+    </Button>
   )
 }
 
@@ -473,11 +480,9 @@ function OrdersTable({ rows, now, on }: { rows: ApiImagingWorklistOrder[]; now: 
             return (
               <tr key={o.no} className="border-t">
                 <td className={td}>
-                  <UnavailableTip>
-                    <span dir="ltr" className="text-xs text-foreground tabular-nums">
-                      {o.no}
-                    </span>
-                  </UnavailableTip>
+                  <Link data-flow="im-open-order" href={examHref(o.no)} dir="ltr" className="inline-flex items-center gap-1.5 rounded-sm text-xs text-foreground tabular-nums outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                    {o.no}
+                  </Link>
                 </td>
                 <td className={td}>
                   <PatientWho o={o} sub={sub} />
@@ -527,11 +532,11 @@ function OrderCards({ rows, now }: { rows: ApiImagingWorklistOrder[]; now: numbe
               <div className="min-w-0 flex-1">
                 <PatientWho o={o} sub={sub} />
               </div>
-              <UnavailableTip>
-                <Button variant="ghost" size="icon-sm" disabled aria-label={t("openOrder", { no: o.no })}>
+              <Button variant="ghost" size="icon-sm" asChild>
+                <Link data-flow="im-open-order" href={examHref(o.no)} aria-label={t("openOrder", { no: o.no })}>
                   <Icon name="arrow-right-1" size={24} />
-                </Button>
-              </UnavailableTip>
+                </Link>
+              </Button>
             </div>
             <ExamChips o={o} n={3} />
             <div className="flex flex-wrap items-center gap-1.5">

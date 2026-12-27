@@ -3,8 +3,7 @@ import { Suspense } from "react"
 
 import { PageContainer } from "@/components/shell/page"
 import { SkeletonCard } from "@/components/ds/states"
-import { ExamFrame } from "@/modules/imaging/exam/frame"
-import { SampleOnly } from "@/modules/imaging/sample-only"
+import { ExamShell } from "@/modules/imaging/exam/route"
 
 /**
  * Imaging exam page routes (`/imaging/exam[/write|/prep|/report]?no=IMG-0142`): the order comes from the query string,
@@ -20,9 +19,7 @@ export default async function ExamLayout({ children, params }: { children: React
         </PageContainer>
       }
     >
-      <SampleOnly>
-        <ExamFrame>{children}</ExamFrame>
-      </SampleOnly>
+      <ExamShell>{children}</ExamShell>
     </Suspense>
   )
 }

@@ -349,9 +349,9 @@ html[lang="ar"] {
   }
 }
 
-/* Physiotherapy today › Print list: only the list prints, over as many pages as it needs. */
+/* A copy of a receipt, printed from the invoice page: the page behind it (the invoice paper too) takes no space, so one sheet prints. */
 @media print {
-  html:has([data-physio-list]) body > *:not([data-physio-list]) {
+  html[data-printing]:has(body > [data-print-area="copy"]) body > :not([data-print-area="copy"]) {
     display: none !important;
   }
 }
@@ -380,5 +380,12 @@ html[lang="ar"] {
     padding: 0 !important;
     border: 0 !important;
     box-shadow: none !important;
+  }
+}
+
+/* Physiotherapy today › Print list: only the list prints, over as many pages as it needs. */
+@media print {
+  html:has([data-physio-list]) body > *:not([data-physio-list]) {
+    display: none !important;
   }
 }

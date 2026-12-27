@@ -86,3 +86,43 @@ export const listHelpGuides = (params: { filter: ApiHelpGuideFilter; q: string; 
 export const restoreHelpGuide = (id: number) => api.post<void>(`/api/help/guides/${id}/restore`)
 export const listHelpGuideRequests = (offset: number, signal?: AbortSignal) => api.get<{ data: ApiHelpGuideRequest[]; meta: { total: number } }>(`/api/help/guide-requests?offset=${offset}`, { signal })
 export const answerHelpGuideRequest = (id: number, state: "written" | "not_needed") => api.patch<void>(`/api/help/guide-requests/${id}`, { state })
+
+/** Read a guide (HLP-06). `id` of a block is stable while the guide is written. */
+export type ApiHelpBlock =
+  | { id: string; kind: "heading"; text: string }
+  | { id: string; kind: "steps"; items: string[] }
+  | { id: string; kind: "picture"; picture: number | null; caption: string; width: number | null; height: number | null }
+  | { id: string; kind: "tip"; tone: "info" | "warning"; text: string }
+  /** `screen` is a page address of the app: "/billing/invoices". */
+  | { id: string; kind: "link"; label: string; screen: string }
+
+export type ApiHelpGuide = {
+  id: number
+  version: number
+  title: string
+  summary: string | null
+  language: "en" | "ar"
+  updated_on: string
+  status: ApiHelpGuideStatus
+  owner: ApiHelpPerson | null
+  branches: ApiHelpNamed[]
+  roles: ApiHelpNamed[]
+  next_review: string | null
+  reads: number
+  blocks: ApiHelpBlock[]
+  ask_confirm: boolean
+  confirmed_at: string | null
+  my_answer: ApiHelpAnswer | null
+  can_message: boolean
+  related: {
+    articles: (ApiHelpArticleRow & { topic_en: string; topic_ar: string })[]
+    guides: { id: number; title: string; language: "en" | "ar" }[]
+  }
+}
+
+const guide = (id: number) => `/api/help/guides/${id}`
+export const getHelpGuide = (id: number, signal?: AbortSignal) => api.get<{ data: ApiHelpGuide }>(guide(id), { signal })
+export const getHelpGuidePicture = (id: number, picture: number, signal?: AbortSignal) => api.blob(`${guide(id)}/pictures/${picture}`, { signal })
+export const readHelpGuide = (id: number) => api.post<void>(`${guide(id)}/read`)
+export const confirmHelpGuide = (id: number, version: number) => api.post<{ data: { confirmed_at: string } }>(`${guide(id)}/confirm`, { version })
+export const saveHelpGuideAnswer = (id: number, answer: { helpful: true } | { helpful: false; reason: ApiHelpReason; comment: string | null }) => api.put<{ data: ApiHelpAnswer }>(`${guide(id)}/feedback`, answer)

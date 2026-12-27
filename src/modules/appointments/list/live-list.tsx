@@ -404,6 +404,7 @@ function RowMenu({ a, trigger, onChanged }: { a: ApiApptListRow; trigger: React.
       inFlight.delete(a.id)
       onChanged()
       if (e instanceof ApiError && e.status === 409) toast.warning(t("actionStale"))
+      else if (e instanceof ApiError && e.reason === "physio_session") toast.warning(t("physioSession"))
       else toast.error(t("actionFailed"), { description: t("actionFailedText"), retry: () => void move(run, title, description) })
       return
     }

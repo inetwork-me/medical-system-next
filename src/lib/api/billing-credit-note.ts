@@ -19,7 +19,8 @@ export type ApiCreditNote = {
   reason: ApiCreditReason | "discount"
   by_name: string | null
   center: { name_en: string; name_ar: string; vat_no: string; cr: string; city_en: string | null; city_ar: string | null }
-  patient: { id: number; mrn: string; name_en: string; name_ar: string; gender: string | null }
+  /** `id` and `mrn` are null for a walk-in customer of the pharmacy (PHA-04). */
+  patient: { id: number | null; mrn: string | null; name_en: string; name_ar: string; gender: string | null }
   invoice: {
     no: string
     issued_at: string

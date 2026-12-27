@@ -20,7 +20,7 @@ import { PageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PHARMACY_HREF, PRODUCTS_HREF, batchesBySupplierHref } from "./href"
-import { Card, Chip, DaysChip, IconTile, KvRows, Latin, MiniStat, NUM, TD, Table, expiryTone, num, usePharmacyText } from "./parts"
+import { Card, Chip, DaysChip, IconTile, KvRows, Latin, MiniStat, NUM, PnlCell, TD, Table, expiryTone, num, usePharmacyText } from "./parts"
 import { daysUntil, expiryBucket } from "./rules"
 
 /* The dialogs, loaded when one is opened. */
@@ -34,17 +34,6 @@ type Loaded = { p: ApiPharmacyProductPage | null }
 function useSide() {
   const { ar } = usePharmacyText()
   return (v: { name_en: string; name_ar: string } | null) => (v ? (ar ? v.name_ar : v.name_en) : "—")
-}
-
-/** A column heading over "Not available yet": what was sold comes with the counter (PHA-04). */
-function Soon({ children }: { children: React.ReactNode }) {
-  const later = useTranslations("common.availability")("notAvailable")
-  return (
-    <span className="flex flex-col">
-      {children}
-      <span className="text-[11px] leading-tight">{later}</span>
-    </span>
-  )
 }
 
 function Bars({ n, className = "h-10" }: { n: number; className?: string }) {
@@ -93,7 +82,6 @@ function useProduct(id: string) {
 function HeadCard({ p }: Loaded) {
   const t = useTranslations("pharmacy")
   const tp = useTranslations("pharmacy.productPage")
-  const later = useTranslations("common.availability")("notAvailable")
   const { money, ar } = usePharmacyText()
   const side = useSide()
   if (!p) {
@@ -140,19 +128,14 @@ function HeadCard({ p }: Loaded) {
         <MiniStat label={tp("inStock")} value={num(p.in_stock)} caption={tp("openBatches", { n: p.batches.total.open })} />
         <MiniStat label={tp("avgCost")} value={p.avg_cost !== null ? money(p.avg_cost) : "—"} caption={tp("weighted")} />
         <MiniStat label={tp("sellPrice")} value={p.price !== null ? money(p.price) : "—"} caption={p.sfda_max_price !== null ? tp("sfdaMax", { amount: money(p.sfda_max_price) }) : tp("noMax")} />
-        <MiniStat label={tp("avgSold")} value="—" caption={later} />
+        <MiniStat label={tp("avgSold")} value={p.batches.total.pnl.avg_sold !== null ? money(p.batches.total.pnl.avg_sold) : "—"} caption={tp("allSold", { n: num(p.batches.total.pnl.sold) })} />
       </div>
       <KvRows
         rows={[
           [tp("reorder"), point !== null && qty !== null ? tp("reorderVal", { point: num(point), qty: num(qty), supplier: side(supplier).split(" ").slice(0, 2).join(" ") }) : "—"],
           [tp("storage"), tp(`storageVal.${p.cold_chain ? "fridge" : "room"}`)],
           [tp("dispensing"), p.rx ? tp("dispRxNoMax") : tp("dispOtc")],
-          [
-            tp("sold30"),
-            <span key="sold" className="flex flex-col">
-              —<span className="text-xs font-normal text-muted-foreground">{later}</span>
-            </span>,
-          ],
+          [tp("sold30"), p.sold_30 > 0 ? tp("sold30Val", { n: num(p.sold_30), perDay: (p.sold_30 / 30).toFixed(1), days: num(Math.round((p.in_stock * 30) / p.sold_30)) }) : tp("sold30None")],
         ]}
       />
     </Card>
@@ -243,8 +226,7 @@ function BatchRows({ p, view }: { p: ApiPharmacyProductPage; view: View }) {
   const tp = useTranslations("pharmacy.productPage")
   const tl = useTranslations("pharmacy.productPage.live")
   const showing = useTranslations("pharmacy.products")
-  const later = useTranslations("common.availability")("notAvailable")
-  const { n2, pack, day } = usePharmacyText()
+  const { n2, pack, day, money, pct, signed } = usePharmacyText()
   const side = useSide()
   const [more, setMore] = React.useState<ApiPharmacyProductBatch[]>([])
   const [asking, setAsking] = React.useState(false)
@@ -276,6 +258,7 @@ function BatchRows({ p, view }: { p: ApiPharmacyProductPage; view: View }) {
     )
   }
   const amount = (n: number | null) => (n !== null ? n2(n) : "—")
+  const note = (x: { margin: number | null }) => (x.margin !== null ? tp("batches.margin", { pct: pct(x.margin) }) : undefined)
   const state = (x: ApiPharmacyProductBatch) => {
     if (!x.closed) return x.received_at ? tp("batches.received", { date: day(x.received_at) }) : ""
     if (x.closed.kind === "written_off") return tp("batches.closedWo", { n: num(x.closed.qty) })
@@ -286,7 +269,7 @@ function BatchRows({ p, view }: { p: ApiPharmacyProductPage; view: View }) {
   return (
     <>
       <Table
-        head={[tp("batches.col.n"), tp("batches.col.batch"), tp("batches.col.supplier"), tp("batches.col.expires"), tp("batches.col.left"), tp("batches.col.cost"), tp("batches.col.price"), <Soon key="avg">{tp("batches.col.avgSold")}</Soon>, <Soon key="sold">{tp("batches.col.sold")}</Soon>, <Soon key="pnl">{tp("batches.col.pnl")}</Soon>]}
+        head={[tp("batches.col.n"), tp("batches.col.batch"), tp("batches.col.supplier"), tp("batches.col.expires"), tp("batches.col.left"), tp("batches.col.cost"), tp("batches.col.price"), tp("batches.col.avgSold"), tp("batches.col.sold"), tp("batches.col.pnl")]}
         cols={["w-[4%]", "w-[13%]", "w-[15%]", "w-[11%]", "w-[11%] num", "w-[7%] num", "w-[8%] num", "w-[8%] num", "w-[6%] num", "w-[11%] num"]}
         foot={
           <tr>
@@ -299,9 +282,11 @@ function BatchRows({ p, view }: { p: ApiPharmacyProductPage; view: View }) {
             </td>
             <td className={cn(TD, NUM)}>{amount(total.cost)}</td>
             <td className={cn(TD, NUM)}>—</td>
-            <td className={cn(TD, NUM)}>—</td>
-            <td className={cn(TD, NUM)}>—</td>
-            <td className={cn(TD, NUM)}>—</td>
+            <td className={cn(TD, NUM)}>{amount(total.pnl.avg_sold)}</td>
+            <td className={cn(TD, NUM)}>{num(total.pnl.sold)}</td>
+            <td className={TD}>
+              <PnlCell value={total.pnl.profit} note={note(total.pnl)} />
+            </td>
           </tr>
         }
       >
@@ -331,9 +316,11 @@ function BatchRows({ p, view }: { p: ApiPharmacyProductPage; view: View }) {
             </td>
             <td className={cn(TD, NUM)}>{amount(x.cost)}</td>
             <td className={cn(TD, NUM)}>{amount(x.price)}</td>
-            <td className={cn(TD, NUM)}>—</td>
-            <td className={cn(TD, NUM)}>—</td>
-            <td className={cn(TD, NUM)}>—</td>
+            <td className={cn(TD, NUM)}>{amount(x.avg_sold)}</td>
+            <td className={cn(TD, NUM)}>{num(x.sold)}</td>
+            <td className={TD}>
+              <PnlCell value={x.profit} note={note(x)} />
+            </td>
           </tr>
         ))}
       </Table>
@@ -344,18 +331,21 @@ function BatchRows({ p, view }: { p: ApiPharmacyProductPage; view: View }) {
               <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
                 <span className="text-sm font-medium text-foreground">{tp("batches.mobileHead", { batch: x.batch_no, supplier: side(x.supplier) })}</span>
                 <span className="text-xs text-muted-foreground tabular-nums">{tp("batches.mobileLine", { date: pack(x.expires_on), left: num(x.qty), received: num(x.received_qty) })}</span>
-                <Chip className="rounded-sm">{tp("batches.costChip", { cost: amount(x.cost) })}</Chip>
+                <span className="flex flex-wrap gap-1.5">
+                  <Chip className="rounded-sm">{tp("batches.costChip", { cost: amount(x.cost) })}</Chip>
+                  {x.avg_sold !== null && <Chip className="rounded-sm">{tp("batches.avgChip", { avg: n2(x.avg_sold) })}</Chip>}
+                </span>
               </div>
-              <span className="text-sm text-muted-foreground" title={later}>
-                —
-              </span>
+              <PnlCell value={x.profit} note={note(x)} />
             </li>
           ))}
         </ul>
       )}
       <div className="flex items-center gap-3 rounded-lg bg-muted px-3.5 py-3 xl:hidden">
-        <span className="min-w-0 flex-1 text-xs text-foreground">{tp("batches.mobileTotal", { n: "—", amount: "—" })}</span>
-        <span className="text-xs text-muted-foreground">{later}</span>
+        <span className="min-w-0 flex-1 text-xs text-foreground">{tp("batches.mobileTotal", { n: num(total.pnl.sold), amount: total.pnl.avg_sold !== null ? money(total.pnl.avg_sold) : "—" })}</span>
+        <span className={cn("text-sm font-semibold tabular-nums", total.pnl.profit < 0 ? "text-destructive" : "text-success")}>
+          <bdi>{signed(total.pnl.profit)}</bdi>
+        </span>
       </div>
       {rows.length < all && (
         <div className="flex flex-col items-center gap-2">
@@ -374,17 +364,28 @@ function BatchRows({ p, view }: { p: ApiPharmacyProductPage; view: View }) {
   )
 }
 
-/** Everything here follows the sales of the counter (PHA-04): dashes until then, never a zero. */
-function Profit() {
+/** Profit & loss of every batch of the product, from its first day. */
+function Profit({ p }: Loaded) {
   const tp = useTranslations("pharmacy.productPage")
-  const later = useTranslations("common.availability")("notAvailable")
+  const { money, pct } = usePharmacyText()
+  const x = p?.pnl
   return (
     <Card title={tp("pnl.title")} description={tp("pnl.text")}>
-      <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-3">
-        {(["revenue", "cost", "written", "profit"] as const).map((k) => (
-          <MiniStat key={k} label={tp(`pnl.${k}`)} value="—" caption={later} />
-        ))}
-      </div>
+      {!x ? (
+        <Bars n={2} className="h-20" />
+      ) : (
+        <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-3">
+          <MiniStat label={tp("pnl.revenue")} value={money(x.revenue)} caption={tp("pnl.packs", { n: num(x.sold) })} />
+          <MiniStat label={tp("pnl.cost")} value={money(x.cost)} caption={tp("pnl.byCost")} />
+          <MiniStat
+            label={tp("pnl.written")}
+            value={money(x.write_offs)}
+            caption={x.first_write_off !== null ? <Latin>{tp("pnl.writtenCap", { batch: x.first_write_off, n: num(x.write_off_qty) })}</Latin> : tp("pnl.writtenNone")}
+            tone={x.first_write_off !== null ? "destructive" : undefined}
+          />
+          <MiniStat label={tp("pnl.profit")} value={money(x.profit)} caption={tp("pnl.margin", { pct: x.margin === null ? "—" : pct(x.margin) })} tone={x.profit < 0 ? "destructive" : "success"} />
+        </div>
+      )}
     </Card>
   )
 }
@@ -414,6 +415,7 @@ function Suppliers({ p }: Loaded) {
                   <span className="text-xs text-muted-foreground">{line(s)}</span>
                 </div>
                 {s.is_main && <StatusBadge tone="info">{tp("sup.main")}</StatusBadge>}
+                {!s.is_main && s.loss && <StatusBadge tone="destructive">{tp("sup.loss")}</StatusBadge>}
                 <Icon name="arrow-right-1" size={18} className="shrink-0 text-muted-foreground" />
               </>
             )
@@ -451,7 +453,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** The counter is not on the API yet: there the module opens on Products. */
+/** A branch can have the counter off: there the module opens on Products. */
 const home = () => (isTabEnabled("pharmacy", "counter") ? PHARMACY_HREF : PRODUCTS_HREF)
 
 function NotFound() {
@@ -548,7 +550,7 @@ function ProductLive({ id }: { id: string }) {
         </div>
         <Batches p={p} rev={rev} />
         <div className="grid auto-rows-fr gap-4 md:gap-6 xl:grid-cols-2">
-          <Profit />
+          <Profit p={p} />
           <Suppliers p={p} />
         </div>
       </PageContainer>

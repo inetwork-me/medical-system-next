@@ -369,10 +369,8 @@ export const API_OFF_MODULES: ModuleId[] = ["homeCare", "sales"]
 
 /** Tabs of a live module whose page does not run on the API yet ("<module>.<tab>"): off on a real session, shown in the sample build. */
 export const API_OFF_TABS: string[] = [
+  "pharmacy.suppliers",
   "physiotherapy.therapists", "physiotherapy.reports",
-  "imaging.reports",
-  ...["ledger", "reports"].map((k) => `treasury.${k}`),
-  "pharmacy.counter", "pharmacy.pnl", "pharmacy.suppliers",
 ]
 
 /** Tabs that need a named permission of their own on a real session: without it they are not in the navigation, and their page shows "no access". */

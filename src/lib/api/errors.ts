@@ -61,6 +61,7 @@ export type ApiErrorCode =
   | "colleague_not_available"
   | "nothing_to_undo"
   | "allergy_clash"
+  | "imaging_not_set_up"
   | "barcode_taken"
   | "supplier_taken"
   | "invoice_closed"
@@ -151,6 +152,7 @@ const KNOWN: readonly string[] = [
   "colleague_not_available",
   "nothing_to_undo",
   "allergy_clash",
+  "imaging_not_set_up",
   "barcode_taken",
   "supplier_taken",
   "invoice_closed",

@@ -1,6 +1,7 @@
 import { api } from "./client.ts"
 import type { ApiMailLevel } from "./messages-accounts.ts"
 import type { ApiComposeParty, ApiComposeTemplate } from "./messages-compose.ts"
+import type { ApiPartnerRow } from "./messages-partners.ts"
 import type { ApiMailAssignee, ApiMailLink, ApiMailLinkable, ApiMailMessage, ApiMailRow } from "./messages-inbox.ts"
 
 /** Messages > Message (MSG-05): shapes and calls (docs/api/messages-message.md in the API repo). A reply waits as `queued`; nothing leaves the system. */
@@ -46,6 +47,8 @@ export type ApiMessagePage = ApiMailRow & {
   /** Null when this person may not reply, or nobody can be answered. */
   reply: ApiMailReplyCard | null
   events: ApiMailEvent[]
+  /** Null when it is with no partner, or without the permission `messages.partner.read`. */
+  partner: Pick<ApiPartnerRow, "id" | "initials" | "tone" | "name_en" | "name_ar" | "type" | "open_count"> | null
 }
 
 /** `send_key`: one UUID per reply; the server stores one reply for it. `files` are uploads of this person. */

@@ -20,6 +20,7 @@ import {
   type ApiMailShort,
   type ApiMessagePage,
 } from "@/lib/api"
+import { isTabEnabled } from "@/lib/modules"
 import { holdsPermission, readSignedIn } from "@/lib/permissions"
 import { Link, useRouter } from "@/i18n/navigation"
 import { ActionMenu } from "@/components/ds/action-menu"
@@ -33,13 +34,13 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { useLive } from "./chat-live"
 import { MessagesInner, NoAccess } from "./frame"
-import { mailboxHref } from "./href"
+import { mailboxHref, partnerHref } from "./href"
 import { LiveAssignDialog, LiveLinkDialog, MAIL_LINK_ICON, useLinkText, useLinkableText } from "./inbox-live-dialogs"
 import { BoxMark, LoadFailed } from "./inbox-live-parts"
 import { Chips, FileFrame, FileRow, FromLine, linkHref } from "./inbox-live-reading"
 import { reloadInboxCounts } from "./inbox-live-store"
 import { FILES_MAX, FILE_MAX, FILE_TYPES, newKey } from "./mail-files"
-import { IconTile, KvRows, MsgCard, Note } from "./parts"
+import { IconTile, KvRows, LogoTile, MsgCard, Note } from "./parts"
 
 /* Message on the API (MSG-05): the page of message-page.tsx with one read for the conversation; the text of an earlier message is read when it is opened. */
 
@@ -183,6 +184,7 @@ function Conversation({ th, change, close }: { th: ApiMessagePage; change: Chang
   const [dlg, setDlg] = React.useState<null | "assign" | "link">(null)
   const [busy, setBusy] = React.useState(false)
   const canAssign = holdsPermission("messages.mail.assign")
+  const partner = isTabEnabled("messages", "partners") ? th.partner : null
   const canLink = holdsPermission("messages.mail.link")
   const onOpenChange = (o: boolean) => {
     if (!o) setDlg(null)
@@ -223,6 +225,7 @@ function Conversation({ th, change, close }: { th: ApiMessagePage; change: Chang
               canAssign && { key: "assign", icon: "user-tag", label: t("actions.assign"), onSelect: () => setDlg("assign") },
               canLink && { key: "link", icon: "link-2", label: t("actions.linkRecord"), onSelect: () => setDlg("link") },
               { key: "archive", icon: "archive", label: t("actions.archive"), onSelect: archive, disabled: busy },
+              partner && { key: "partner", icon: "buildings", label: t("actions.openPartner"), href: partnerHref(String(partner.id)) },
             ],
           ]}
         />
@@ -250,7 +253,7 @@ function Conversation({ th, change, close }: { th: ApiMessagePage; change: Chang
       >
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start xl:gap-6">
           <div className="flex min-w-0 flex-col gap-4">
-            <SubjectCard th={th} />
+            <SubjectCard th={th} partner={partner} />
             {th.earlier.map((m) => (
               <Earlier key={m.id} thread={th.id} m={m} />
             ))}
@@ -259,6 +262,7 @@ function Conversation({ th, change, close }: { th: ApiMessagePage; change: Chang
           </div>
           <div className="flex flex-col gap-4">
             <Linked th={th} onLink={canLink ? () => setDlg("link") : undefined} />
+            {partner && <PartnerCard p={partner} />}
             <WhoSees th={th} />
             <Activity th={th} />
           </div>
@@ -298,7 +302,7 @@ function Conversation({ th, change, close }: { th: ApiMessagePage; change: Chang
 
 /* ------------------------------------------------------------------ main column */
 
-function SubjectCard({ th }: { th: ApiMessagePage }) {
+function SubjectCard({ th, partner }: { th: ApiMessagePage; partner: ApiMessagePage["partner"] }) {
   const { t, pick, dates } = useLive()
   const s = th.started
   return (
@@ -309,7 +313,7 @@ function SubjectCard({ th }: { th: ApiMessagePage }) {
           {t("message.count", { n: th.message_count, date: dates.dayMonth(new Date(s.at)), who: s.you ? t("message.you") : pick(s.name, s.name), g: s.you ? "you" : "other" })}
         </p>
       )}
-      <Chips box={<BoxMark box={th.mailbox} />} th={th} />
+      <Chips box={<BoxMark box={th.mailbox} />} th={th} partner={partner} />
     </section>
   )
 }
@@ -632,6 +636,24 @@ function Linked({ th, onLink }: { th: ApiMessagePage; onLink?: () => void }) {
           {th.links.length ? t("message.linkAnother") : t("message.linkOne")}
         </Button>
       )}
+    </MsgCard>
+  )
+}
+
+function PartnerCard({ p }: { p: NonNullable<ApiMessagePage["partner"]> }) {
+  const { t, personName } = useLive()
+  return (
+    <MsgCard title={t("message.partner")}>
+      <div className="flex items-center gap-2.5">
+        <LogoTile initials={p.initials} tone={p.tone} size={40} />
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-sm font-medium text-foreground">{personName(p)}</span>
+          <span className="text-xs text-muted-foreground">{t("message.partnerLine", { type: t(`partnerType.${p.type}`), n: p.open_count })}</span>
+        </span>
+      </div>
+      <Button variant="outline" className="w-full" asChild>
+        <Link href={partnerHref(String(p.id))}>{t("actions.openPartner")}</Link>
+      </Button>
     </MsgCard>
   )
 }

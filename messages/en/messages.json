@@ -1094,7 +1094,6 @@
     "linkFailed": "Couldn't link this email",
     "saveFailedText": "Nothing was changed. Try again.",
     "readFailed": "Couldn't mark this email as read",
-    "openLater": "Opening an email on a small screen: {label}",
     "reminder": "Reminder: {label}",
     "people": "{n, plural, one {# assigned} other {# assigned}}",
     "patientSub": "Patient · {mrn}",
@@ -1106,7 +1105,21 @@
     "claimOf": "Claim · {no}",
     "request": "Request {no}",
     "cash": "Cash",
-    "size": "{kind} · {n} KB"
+    "size": "{kind} · {n} KB",
+    "downloadFailed": "Couldn't download the file",
+    "contract": "Contract {no}",
+    "replyFailed": "Couldn't send your reply",
+    "event": {
+      "assigned": "{you, select, yes {You assigned it to {name}} other {{who} assigned it to {name}}}",
+      "archived": "{you, select, yes {You archived it} other {{who} archived it}}",
+      "linked": "{you, select, yes {You linked it to {name}} other {{who} linked it to {name}}}",
+      "replied": "{you, select, yes {You replied} other {{who} replied}}",
+      "repliedEnc": "{you, select, yes {You replied · sent encrypted} other {{who} replied · sent encrypted}}",
+      "sent": "{you, select, yes {You sent it} other {{who} sent it}}",
+      "sentEnc": "{you, select, yes {You sent it · encrypted} other {{who} sent it · encrypted}}",
+      "sentRedacted": "{you, select, yes {You sent it without patient details} other {{who} sent it without patient details}}",
+      "sentAsIs": "{you, select, yes {You sent it as it is} other {{who} sent it as it is}}"
+    }
   },
   "flows": {
     "reply": {

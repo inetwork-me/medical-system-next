@@ -3,18 +3,20 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { ApiError, changeMailThread, openMailThread, type ApiInboxCounts, type ApiMailFile, type ApiMailLink, type ApiMailMessage, type ApiMailRow, type ApiMailThread } from "@/lib/api"
-import { isModuleEnabled } from "@/lib/modules"
+import { ApiError, changeMailThread, downloadMailFile, openMailThread, type ApiInboxCounts, type ApiMailFile, type ApiMailLink, type ApiMailMessage, type ApiMailRow, type ApiMailThread } from "@/lib/api"
+import { saveBlob } from "@/lib/export/files"
+import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
 import { holdsPermission, readSignedIn } from "@/lib/permissions"
 import { Link } from "@/i18n/navigation"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import { contractHref } from "@/modules/billing/href"
 import { patientHref } from "@/modules/patients/href"
 import { visitHref } from "@/modules/records/href"
 import { initialsOf, useLive } from "./chat-live"
-import { composeHref } from "./href"
+import { composeHref, threadHref } from "./href"
 import { LiveAssignDialog, LiveLinkDialog } from "./inbox-live-dialogs"
 import { BoxChip, LoadFailed, Off, SenderMark, useLinkChip } from "./inbox-live-parts"
 import { reloadInboxCounts } from "./inbox-live-store"
@@ -100,11 +102,11 @@ function Thread({ th, counts, staysAfterArchive, dropRow, patchRow, onChange }: 
   return (
     <div className="flex min-h-full flex-col gap-4 p-6">
       <div className="flex items-start gap-2">
-        <Off label={tc("availability.notAvailable")}>
-          <Button variant="outline" size="sm" disabled>
-            {t("actions.reply")}
+        {holdsPermission("messages.mail.reply") && (
+          <Button variant="outline" size="sm" asChild>
+            <Link href={threadHref(String(th.id))}>{t("actions.reply")}</Link>
           </Button>
-        </Off>
+        )}
         {holdsPermission("messages.mail.send") && (
           <Button variant="outline" size="sm" asChild>
             <Link href={composeHref({ forward: String(th.id) })}>
@@ -131,7 +133,7 @@ function Thread({ th, counts, staysAfterArchive, dropRow, patchRow, onChange }: 
       </div>
       <h3 className="text-lg font-semibold text-foreground">{pick(th.subject, th.subject)}</h3>
       {m && <FromLine th={th} m={m} />}
-      <Chips counts={counts} th={th} />
+      <Chips box={<BoxChip counts={counts} id={th.mailbox_id} />} th={th} />
       {m?.delivery === "queued" && <Note icon="clock">{t("composeLive.queued", { label: tc("availability.thirdParty") })}</Note>}
       {patient && <Note icon="lock">{t("inbox.lock", { sex: patient.sex })}</Note>}
       {m && (
@@ -147,16 +149,19 @@ function Thread({ th, counts, staysAfterArchive, dropRow, patchRow, onChange }: 
         <FileRow key={f.id} file={f} />
       ))}
       <span className="flex-1" />
-      <Off label={tc("availability.notAvailable")}>
-        <div aria-disabled="true" className="flex items-center gap-2 rounded-[10px] border border-input p-2 ps-3 text-start opacity-60">
+      {holdsPermission("messages.mail.reply") && (
+        <Link
+          href={threadHref(String(th.id))}
+          className="flex items-center gap-2 rounded-[10px] border border-input p-2 ps-3 text-start outline-none hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
           <Icon name="paperclip-2" size={20} className="text-foreground" />
           <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{t("inbox.replyTo", { name: m ? l(m.from.name.split(" ")[0]) : "" })}</span>
           <span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground">
             <Icon name="send-2" size={18} />
             {t("actions.reply")}
           </span>
-        </div>
-      </Off>
+        </Link>
+      )}
       {dlg === "assign" && (
         <LiveAssignDialog
           thread={th}
@@ -187,7 +192,7 @@ function Thread({ th, counts, staysAfterArchive, dropRow, patchRow, onChange }: 
   )
 }
 
-function FromLine({ th, m }: { th: ApiMailThread; m: ApiMailMessage }) {
+export function FromLine({ th, m, time }: { th: Pick<ApiMailRow, "sender">; m: ApiMailMessage; time?: string }) {
   const { l, pick, when } = useLive()
   return (
     <div className="flex items-center gap-2.5">
@@ -200,26 +205,27 @@ function FromLine({ th, m }: { th: ApiMailThread; m: ApiMailMessage }) {
         </span>
         <span className="truncate text-xs text-muted-foreground">{l(`${m.from.email} → ${m.to.join(", ")}`)}</span>
       </span>
-      <span className="shrink-0 text-xs text-muted-foreground">{when(m.at)}</span>
+      <span className="shrink-0 text-xs text-muted-foreground">{time ?? when(m.at)}</span>
     </div>
   )
 }
 
 /** Where a linked record opens, when its module is on and this person may open it. */
-function linkHref(x: ApiMailLink): string | undefined {
+export function linkHref(x: ApiMailLink): string | undefined {
   if (x.patient) return isModuleEnabled("patients") && (holdsPermission("patients.view") || holdsPermission("patients.view.own")) ? patientHref(String(x.patient.id)) : undefined
   if (x.kind === "visit") return isModuleEnabled("records") && holdsPermission("records.visit.view") ? visitHref(x.ref) : undefined
+  if (x.kind === "contract") return isModuleEnabled("billing") && isTabEnabled("billing", "contracts") && (holdsPermission("billing.contracts.view") || holdsPermission("billing.contracts.view.own")) ? contractHref(x.ref) : undefined
   return undefined
 }
 
-/** Mailbox · assigned (amber when you) · links (blue). Visits show only on the Message page, as drawn. */
-function Chips({ counts, th }: { counts: ApiInboxCounts | null; th: ApiMailThread }) {
+/** Mailbox · assigned (amber when you) · links (blue). Visits show only on the "Linked to" card of the Message page, as drawn. */
+export function Chips({ box, th }: { box: React.ReactNode; th: Pick<ApiMailThread, "assignee" | "links"> }) {
   const { t, personName } = useLive()
   const chip = useLinkChip()
   const mine = th.assignee !== null && String(th.assignee.id) === readSignedIn()?.user
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <BoxChip counts={counts} id={th.mailbox_id} />
+      {box}
       {th.assignee && (
         <MiniChip icon="user-tag" tone={mine ? "warning" : undefined}>
           {mine ? t("chips.assignedYou") : t("message.assignedTo", { name: personName(th.assignee) })}
@@ -246,10 +252,43 @@ function Chips({ counts, th }: { counts: ApiInboxCounts | null; th: ApiMailThrea
   )
 }
 
-/** File content is not on the API yet: the row shows the name and size, and the download is switched off. */
-function FileRow({ file }: { file: ApiMailFile }) {
-  const { t, l } = useLive()
+/** A file uploaded here can be downloaded (the API logs it). The files of received mail come with the mail service: their download is switched off. */
+export function FileRow({ file }: { file: ApiMailFile }) {
+  const { t } = useLive()
   const tc = useTranslations("common")
+  const [busy, setBusy] = React.useState(false)
+  const { id, name, stored } = file
+  const get = () => {
+    setBusy(true)
+    downloadMailFile(id)
+      .then((blob) => {
+        saveBlob(blob, name)
+        toast.info(t("toasts.pdf"), { description: t("toasts.pdfText") })
+      })
+      .catch(() => toast.error(t("inboxLive.downloadFailed"), { description: t("inboxLive.failedText"), retry: get }))
+      .finally(() => setBusy(false))
+  }
+  const button = (
+    <Button variant="ghost" size="icon" onClick={get} disabled={!stored || busy} aria-label={t("actions.download")}>
+      <Icon name="document-download" size={22} />
+    </Button>
+  )
+  return (
+    <FileFrame file={file}>
+      {stored ? (
+        button
+      ) : (
+        <Off label={tc("availability.notAvailable")} className="items-end">
+          {button}
+        </Off>
+      )}
+    </FileFrame>
+  )
+}
+
+/** Icon, name, kind and size of a file, with its button at the end. */
+export function FileFrame({ file, children }: { file: Pick<ApiMailFile, "name" | "kind" | "size">; children: React.ReactNode }) {
+  const { t, l } = useLive()
   return (
     <div className="flex items-center gap-3 rounded-[10px] border px-3 py-2.5">
       <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
@@ -259,11 +298,7 @@ function FileRow({ file }: { file: ApiMailFile }) {
         <span className="truncate text-sm text-foreground">{l(file.name)}</span>
         <span className="text-xs text-muted-foreground">{t("inboxLive.size", { kind: file.kind.toUpperCase(), n: String(Math.max(1, Math.round(file.size / 1024))) })}</span>
       </span>
-      <Off label={tc("availability.notAvailable")} className="items-end">
-        <Button variant="ghost" size="icon" disabled aria-label={t("actions.download")}>
-          <Icon name="document-download" size={22} />
-        </Button>
-      </Off>
+      {children}
     </div>
   )
 }

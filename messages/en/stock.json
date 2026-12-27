@@ -82,7 +82,15 @@
     },
     "itemsAt": "{items} · {branch}",
     "rowSub": "{no} · {total}",
-    "open": "Open {no}"
+    "open": "Open {no}",
+    "live": {
+      "errorTitle": "Could not load the orders",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more orders.",
+      "saveFailed": "The order was not sent. Try again.",
+      "changed": "The items changed since you opened this. Check them and send again."
+    }
   },
   "status": {
     "po": {

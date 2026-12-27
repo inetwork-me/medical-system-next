@@ -777,7 +777,23 @@
       "doctor": "the referring doctor",
       "insurer": "the insurer",
       "patient": "the patient"
-    }
+    },
+    "summaryField": "Summary and plan",
+    "moreSessions": "More sessions",
+    "perWeek": "Times a week",
+    "needSummary": "Write the summary first",
+    "needMeasure": "Add this week's measurements first",
+    "older": "Older reports",
+    "latest": "Last report",
+    "addendum": "Add addendum",
+    "addendumLine": "Addendum",
+    "addendumDone": "It shows under the signed report",
+    "writeEarly": "Write a report now",
+    "saved": "Draft saved",
+    "moh": "MOH licence",
+    "cr": "Commercial registration",
+    "loading": "Loading the report",
+    "loadFailed": "The report didn't load"
   },
   "start": {
     "title": "Start session · {name}",
@@ -959,7 +975,8 @@
     "noteHint": "e.g. Asking for {n} more sessions, {w} a week",
     "cancel": "Cancel",
     "confirm": "Sign & send",
-    "toast": "Report signed and sent"
+    "toast": "Report signed and sent",
+    "signed": "Report signed"
   },
   "send": {
     "title": "Send report",
@@ -972,7 +989,8 @@
     },
     "cancel": "Cancel",
     "confirm": "Send",
-    "toast": "Report sent"
+    "toast": "Report sent",
+    "patient": "Send to the patient"
   },
   "addEx": {
     "title": "Add exercise",
@@ -1379,7 +1397,11 @@
       "not_writer": "Another therapist writes this note.",
       "no_addendum": "Only who wrote the note, or a senior therapist, can add to it once it is signed.",
       "no_visit": "This session has no visit. Check the patient in first.",
-      "incomplete": "Fill every part before you sign."
+      "incomplete": "Fill every part before you sign.",
+      "no_summary": "Write the summary first.",
+      "no_measure": "Add this week's measurements first.",
+      "no_inbox": "The referring doctor has no account in the system. Send without the inbox.",
+      "restricted": "This patient file is restricted. Ask for access first."
     }
   }
 }

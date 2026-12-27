@@ -15,7 +15,6 @@ import { StatusBadge } from "@/components/ds/status-badge"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
 import { PageTitle } from "@/components/shell/page-title"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -227,12 +226,12 @@ function Banner({ plan, n }: { plan: ApiPhysioPlanBanner; n: number }) {
         </span>
       </div>
       {mayWrite ? (
-        <UnavailableTip className="flex cursor-not-allowed rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 max-sm:w-full">
-          <Button variant="destructive" className="max-sm:w-full" disabled data-flow="pt-write-report">
+        <Button variant="destructive" className="max-sm:w-full" asChild data-flow="pt-write-report">
+          <Link href={planHref(plan.no, "report")}>
             <Icon name="document-text" size={24} />
             {t("write")}
-          </Button>
-        </UnavailableTip>
+          </Link>
+        </Button>
       ) : (
         <Button variant="destructive" className="max-sm:w-full" asChild>
           <Link href={planHref(plan.no)}>

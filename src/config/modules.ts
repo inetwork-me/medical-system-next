@@ -372,7 +372,7 @@ export const API_OFF_TABS: string[] = [
   "pharmacy.suppliers",
   ...["ledger", "reports"].map((k) => `treasury.${k}`),
   "imaging.reports",
-  "physiotherapy.therapists", "physiotherapy.reports",
+  "physiotherapy.reports",
 ]
 
 /** Tabs that need a named permission of their own on a real session: without it they are not in the navigation, and their page shows "no access". */

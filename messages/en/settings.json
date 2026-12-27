@@ -446,7 +446,8 @@
     "nabdiOff": "Nabdi booking is off at {branch}",
     "nabdiText": "Clinic and doctor switches follow this.",
     "errTreasury": "Add the main treasury and at least one counter of this branch first, then turn Treasury on.",
-    "errImaging": "Import the scanners and the exam list of this branch first, then turn Imaging on."
+    "errImaging": "Import the scanners and the exam list of this branch first, then turn Imaging on.",
+    "errPhysiotherapy": "Add a clinic with the specialty Physiotherapy to this branch first, then turn Physiotherapy on."
   },
   "whenOff": {
     "appointments": "Bookings by phone only",

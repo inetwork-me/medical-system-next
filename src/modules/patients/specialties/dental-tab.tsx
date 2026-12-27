@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ds/button-group"
 import { PCard } from "../profile/side"
 import { usePatient, useText } from "../profile/use-patient"
-import { dentalSummary, patientShare, specialtyHref, type DentalRecord, type InsuranceStatus, type PlanItem } from "./data"
+import { dentalSummary, patientShare, specialtyHref, type DentalChartRecord, type DentalRecord, type InsuranceStatus, type PlanItem } from "./data"
 import { useDentalRecord } from "./dental-store"
 import { DentalChartView, DentalLegend } from "./tooth"
 
@@ -132,7 +132,8 @@ export function useSarFn() {
 
 export const INS_TONE: Record<InsuranceStatus, StatusTone> = { pending: "warning", covered: "success", claimSent: "info", selfPay: "neutral" }
 
-export function PlanCompact({ rec, addHref, className }: { rec: DentalRecord; addHref: string; className?: string }) {
+/** `addHref` left out = the role may not add treatments. */
+export function PlanCompact({ rec, addHref, className }: { rec: DentalChartRecord; addHref?: string; className?: string }) {
   const t = useTranslations("specialties.dental.plan")
   const { b } = useText()
   const sar = useSarFn()
@@ -147,12 +148,14 @@ export function PlanCompact({ rec, addHref, className }: { rec: DentalRecord; ad
       }
       className={cn("max-md:p-4", className)}
       action={
-        <Button variant="outline" size="sm" asChild className="max-md:hidden">
-          <Link href={addHref}>
-            <Icon name="add" size={16} />
-            {t("add")}
-          </Link>
-        </Button>
+        addHref && (
+          <Button variant="outline" size="sm" asChild className="max-md:hidden">
+            <Link href={addHref}>
+              <Icon name="add" size={16} />
+              {t("add")}
+            </Link>
+          </Button>
+        )
       }
     >
       {!rec.plan.length && <p className="text-sm text-muted-foreground">{t("empty")}</p>}

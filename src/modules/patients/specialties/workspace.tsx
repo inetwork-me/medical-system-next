@@ -37,6 +37,9 @@ const MODES: Record<WorkspaceKind, { key: string; href: (id: string) => string }
   ],
 }
 
+/** The modes that are on the API. */
+const LIVE_MODES: Record<WorkspaceKind, readonly string[]> = { eye: [], dental: ["chart", "plan"] }
+
 /** The patient of the workspace bar. */
 export type WorkspacePatient = { id: string; name: string; initials: string; age: number | null; mrn: string; insurance: string | null }
 
@@ -137,7 +140,7 @@ export function WorkspaceShell({
   mode: string
   patient?: WorkspacePatient | null
   person?: WorkspacePerson
-  /** Only this mode is on the API: the other modes are switched off and Back opens the patient file. */
+  /** The real session: the modes that are not on the API yet are switched off and Back opens the patient file. */
   live?: boolean
   back?: string
   /** Modes whose page is not connected yet: shown, switched off and labelled. */
@@ -151,7 +154,7 @@ export function WorkspaceShell({
   const { b } = useText()
   const p: WorkspacePatient | null = person ? { ...person, name: b(person.name), insurance: person.insurance ? b(person.insurance) : null } : (patient ?? null)
   const back = backTo ?? (p ? patientHref(p.id) : "/patients")
-  const offModes = live ? MODES[kind].filter((m) => m.key !== mode).map((m) => m.key) : off
+  const offModes = live ? MODES[kind].filter((m) => m.key !== mode && !LIVE_MODES[kind].includes(m.key)).map((m) => m.key) : off
   const title = t(kind === "eye" ? "titleEye" : "titleDental")
   return (
     <div className="flex min-h-svh flex-col bg-background">

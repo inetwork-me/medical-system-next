@@ -427,7 +427,10 @@
     "saveFailedText": "The chart was not marked as saved. Try again.",
     "printFailed": "Couldn't print the chart",
     "printFailedText": "Nothing was printed. Try again.",
-    "historyFailed": "Couldn't load the dental history."
+    "historyFailed": "Couldn't load the dental history.",
+    "planLoadFailedTitle": "Couldn't open the treatment plan",
+    "planLoadFailedText": "The plan did not load. Try again.",
+    "planPrintFailed": "Couldn't print the plan"
   },
   "tooth": {
     "panelLabel": "Tooth {n}",
@@ -528,7 +531,11 @@
       "notify": "Text the guardian when {payer} replies",
       "send": "Send to {payer}"
     },
-    "noInsurance": "No insurance on file. The patient pays the full fee; nothing to send for approval."
+    "noInsurance": "No insurance on file. The patient pays the full fee; nothing to send for approval.",
+    "sendFailed": "Couldn't send the request",
+    "sendFailedText": "Nothing was sent. Try again.",
+    "planChanged": "The plan changed",
+    "planChangedText": "The page shows the newest plan now. Check it and try again."
   },
   "consent": {
     "title": "Patient consent",
@@ -551,7 +558,12 @@
     "clearSig": "Clear",
     "confirmSign": "Sign",
     "signedTitle": "Consent signed",
-    "signedText": "Saved to the patient's file."
+    "signedText": "Saved to the patient's file.",
+    "guardian": "Guardian",
+    "guardianOf": "{relation} · guardian",
+    "linkFailed": "Couldn't send the link",
+    "signFailed": "Couldn't save the signature",
+    "failedText": "Nothing was saved. Try again."
   },
   "gums": {
     "title": "Gum chart",

@@ -255,7 +255,8 @@
       "batch": "Fill in batch number, expiry, quantity and both prices, or leave the first batch empty",
       "summary": "Fix the highlighted fields to add the product.",
       "whole": "Enter a whole number of packs",
-      "gtinTaken": "{name} already has this barcode"
+      "gtinTaken": "{name} already has this barcode",
+      "changed": "Someone changed this product. Load it again, then save."
     },
     "reorderAt": "Reorder level",
     "reorderAtHint": "We reorder when the counter branch gets down to this",
@@ -418,7 +419,8 @@
       "mobileLine": "Expires {date} · left {left} / {received}",
       "costChip": "Cost {cost}",
       "avgChip": "Avg sold {avg}",
-      "mobileTotal": "All batches · {n} sold · avg {amount}"
+      "mobileTotal": "All batches · {n} sold · avg {amount}",
+      "closedReturned": "Closed · {n} returned to the supplier"
     },
     "pnl": {
       "title": "Profit & loss · all batches",
@@ -442,6 +444,10 @@
       "closed": "{n, plural, one {# closed batch} other {# closed batches}} · {cost} · {wo} expired unsold",
       "closedNoWo": "{n, plural, one {# closed batch} other {# closed batches}} · {cost}",
       "view": "Batches from {supplier}"
+    },
+    "live": {
+      "errorTitle": "Could not load the product",
+      "moreFailed": "Could not load more batches."
     }
   },
   "batches": {

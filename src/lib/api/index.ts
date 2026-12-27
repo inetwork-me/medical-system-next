@@ -274,5 +274,7 @@ export { approveStockCount, assignStockRecount, enterStockCount, finishStockCoun
 export type { ApiStockCount, ApiStockCountBranch, ApiStockCountInput, ApiStockCountLine, ApiStockCountLines, ApiStockCountPage, ApiStockCountPerson, ApiStockCountStatus } from "./stock-counts.ts"
 export { createPharmacyProduct, exportPharmacyProducts, getPharmacyLookups, listPharmacyProducts, pickPharmacyProducts, receivePharmacyBatch } from "./pharmacy-products.ts"
 export type { ApiPharmacyBatchInput, ApiPharmacyBatchSaved, ApiPharmacyFilters, ApiPharmacyFirstBatch, ApiPharmacyKind, ApiPharmacyLookups, ApiPharmacyPick, ApiPharmacyProduct, ApiPharmacyProductInput, ApiPharmacyProductList, ApiPharmacyProductSaved, ApiPharmacyRx, ApiPharmacyTiles } from "./pharmacy-products.ts"
+export { getPharmacyProduct, listPharmacyProductBatches, updatePharmacyProductDetails } from "./pharmacy-product.ts"
+export type { ApiPharmacyBatchClosing, ApiPharmacyNextBatch, ApiPharmacyProductBatch, ApiPharmacyProductBatches, ApiPharmacyProductEdit, ApiPharmacyProductPage, ApiPharmacyProductSupplier, ApiPharmacySupplierRef } from "./pharmacy-product.ts"
 export { getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"
 export type { ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExamRow, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide, ApiEyeSummary } from "./patient-eyes.ts"

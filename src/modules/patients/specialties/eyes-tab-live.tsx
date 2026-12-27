@@ -17,7 +17,7 @@ import { ExamHistory, LatestFindings, MuscleSummary, NineGaze, SimulatorCard, ty
 /**
  * Patients > Patient file > Eyes on the real session (PAT-08): GET /api/patients/{id}/eye-exams, one request for the whole tab.
  * The same cards as the sample tab. The exam workspace is on the API, so the simulator button, the rotate tool and the history eye
- * open it; Patient view, Compare, the live 3D view and pictures of the patient's own eyes are not, so they stay visible, switched off and labelled (D49).
+ * open it, and Compare opens its page; Patient view, the live 3D view and pictures of the patient's own eyes are not, so they stay visible, switched off and labelled (D49).
  * The history shows Draft or Signed: the exam holds no "improving" or "baseline" mark.
  */
 type Got = { key: string; status: "ready" | "forbidden" | "missing" | "error"; res: ApiEyeSummary | null }

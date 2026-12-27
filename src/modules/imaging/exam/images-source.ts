@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { ApiError, getImagingOrderPage, getImagingPrepPage } from "@/lib/api"
+import { ApiError, getImagingOrderPage, getImagingPaper, getImagingPrepPage } from "@/lib/api"
 
 /** Data of the order page on the real API. Nothing of it is kept in the browser. */
 
@@ -62,3 +62,6 @@ export const useImagingOrderPage = (no: string, wanted: boolean) => useOrderRead
 
 /** Prep & scan (IMG-07). */
 export const useImagingPrepPage = (no: string, wanted: boolean) => useOrderRead(getImagingPrepPage, no, wanted)
+
+/** Printed report (IMG-09). */
+export const useImagingPaper = (no: string, wanted: boolean) => useOrderRead(getImagingPaper, no, wanted)

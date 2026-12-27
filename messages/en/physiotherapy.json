@@ -239,7 +239,9 @@
     "loadFailed": "The plans didn't load",
     "loadFailedText": "Check your connection and try again.",
     "exportFailed": "The list didn't export",
-    "exportFailedText": "Nothing was downloaded. Try again."
+    "exportFailedText": "Nothing was downloaded. Try again.",
+    "exportLater": "We'll keep preparing it",
+    "exportLaterText": "Try again in a minute."
   },
   "exercises": {
     "pageTitle": "Exercise library",

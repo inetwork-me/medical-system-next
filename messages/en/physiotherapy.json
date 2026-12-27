@@ -217,7 +217,12 @@
     "showing": "Showing {shown} of {total} plans",
     "showMore": "Show more",
     "export": "Export",
-    "exported": "Plans exported"
+    "exported": "Plans exported",
+    "loading": "Loading plans",
+    "loadFailed": "The plans didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "exportFailed": "The list didn't export",
+    "exportFailedText": "Nothing was downloaded. Try again."
   },
   "exercises": {
     "pageTitle": "Exercise library",

@@ -23,6 +23,7 @@ export function RebookLive({ session, onOpenChange, onDone, onChanged }: Session
   const tm = useTranslations("physiotherapy.missed")
   const td = useTranslations("physiotherapy.today")
   const tc = useTranslations("physiotherapy.checkIn")
+  const ts = useTranslations("physiotherapy.start")
   const tcm = useTranslations("common")
   const { ar } = usePtText()
   const dates = useDates()
@@ -72,7 +73,7 @@ export function RebookLive({ session, onOpenChange, onDone, onChanged }: Session
     } catch (e) {
       setSaving(false)
       if (e instanceof ApiError && (e.code === "slot_taken" || e.reason === "plan_paused")) {
-        toast.warning(e.code === "slot_taken" ? tm("slotTaken") : tc("paused"))
+        toast.warning(e.code === "slot_taken" ? tm("slotTaken") : ts("paused"))
         again()
         return
       }
@@ -126,8 +127,8 @@ export function RebookLive({ session, onOpenChange, onDone, onChanged }: Session
       {free !== null && free !== "failed" && days.length === 0 && (
         <EmptyState
           icon="calendar-remove"
-          title={free.paused ? tc("paused") : t("none")}
-          description={free.paused ? tc("pausedText") : t("noneText")}
+          title={free.paused ? ts("paused") : t("none")}
+          description={free.paused ? ts("pausedText") : t("noneText")}
           className="py-8"
         />
       )}

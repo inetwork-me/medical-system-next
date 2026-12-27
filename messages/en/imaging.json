@@ -539,8 +539,12 @@
       "kidney": "eGFR {egfr} · within 3 months",
       "kidneyNone": "No recent kidney test",
       "noContrast": "Not needed · plain scan",
-      "allergy": "Contrast allergy"
-    }
+      "allergy": "Contrast allergy",
+      "passed": "Passed by {name} · {reason}",
+      "notAsked": "Not asked"
+    },
+    "reaction": "Reaction to contrast",
+    "contrastGiven": "{agent} · {ml} ml"
   },
   "report": {
     "callLine": "Critical finding called to {doctor} at {time}",

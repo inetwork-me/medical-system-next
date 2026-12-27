@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { ApiError, getImagingOrderPage, type ApiImagingOrderPage } from "@/lib/api"
+import { ApiError, getImagingOrderPage, getImagingPrepPage } from "@/lib/api"
 
 /** Data of the order page on the real API. Nothing of it is kept in the browser. */
 
@@ -16,31 +16,33 @@ export function newKey() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
 }
 
-type Loaded = { key: string; page: ApiImagingOrderPage | null; problem: "missing" | "failed" | null }
+type Problem = "missing" | "forbidden" | "failed"
+type Loaded<T> = { key: string; page: T | null; problem: Problem | null }
+const problemOf = (e: unknown): Problem => (e instanceof ApiError && e.status === 404 ? "missing" : e instanceof ApiError && e.status === 403 ? "forbidden" : "failed")
 
 /** The order of `?no=`. `retry` starts over after a failed read; `reload` reads again after a change and keeps the page on the screen meanwhile. */
-export function useImagingOrderPage(no: string, wanted: boolean) {
+function useOrderRead<T>(read: (no: string, signal?: AbortSignal) => Promise<{ data: T }>, no: string, wanted: boolean) {
   const [attempt, setAttempt] = React.useState(0)
-  const [data, setData] = React.useState<Loaded | null>(null)
+  const [data, setData] = React.useState<Loaded<T> | null>(null)
   const key = `${no}|${attempt}`
   const keyRef = React.useRef(key)
   React.useEffect(() => {
     keyRef.current = key
     if (!wanted || !no) return
     const ctl = new AbortController()
-    getImagingOrderPage(no, ctl.signal).then(
+    read(no, ctl.signal).then(
       (res) => setData({ key, page: res.data, problem: null }),
       (e) => {
-        if (!ctl.signal.aborted) setData({ key, page: null, problem: e instanceof ApiError && e.status === 404 ? "missing" : "failed" })
+        if (!ctl.signal.aborted) setData({ key, page: null, problem: problemOf(e) })
       }
     )
     return () => ctl.abort()
-  }, [no, wanted, key])
+  }, [read, no, wanted, key])
 
-  const reload = React.useCallback(async (): Promise<ApiImagingOrderPage | null> => {
+  const reload = React.useCallback(async (): Promise<T | null> => {
     const asked = keyRef.current
     try {
-      const res = await getImagingOrderPage(no)
+      const res = await read(no)
       if (keyRef.current !== asked) return null
       setData({ key: asked, page: res.data, problem: null })
       return res.data
@@ -49,8 +51,14 @@ export function useImagingOrderPage(no: string, wanted: boolean) {
       if (keyRef.current === asked) setAttempt((n) => n + 1)
       return null
     }
-  }, [no])
+  }, [read, no])
 
   const current = data?.key === key ? data : null
   return { page: current?.page ?? null, problem: no ? (current?.problem ?? null) : ("missing" as const), retry: () => setAttempt((n) => n + 1), reload }
 }
+
+/** Images & findings (IMG-06). */
+export const useImagingOrderPage = (no: string, wanted: boolean) => useOrderRead(getImagingOrderPage, no, wanted)
+
+/** Prep & scan (IMG-07). */
+export const useImagingPrepPage = (no: string, wanted: boolean) => useOrderRead(getImagingPrepPage, no, wanted)

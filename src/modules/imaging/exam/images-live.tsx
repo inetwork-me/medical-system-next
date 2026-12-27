@@ -119,9 +119,10 @@ function OrderBody({ page, reload }: { page: ApiImagingOrderPage; reload: () => 
 
   return (
     <>
-      <MobileBarLive no={o.no} more={more} />
+      <MobileBarLive no={o.no} prep={can.prep} more={more} />
       <LivePage
         no={o.no}
+        prep={can.prep}
         actions={
           <>
             {more.length > 0 && (

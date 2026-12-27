@@ -154,6 +154,8 @@ export type ApiErrorCode =
   | "took_part"
   | "invoice_changed"
   | "nothing_to_credit"
+  | "guide_not_archived"
+  | "guide_request_answered"
   | "network"
   | "server"
   | "unknown"
@@ -301,6 +303,8 @@ const KNOWN: readonly string[] = [
   "took_part",
   "invoice_changed",
   "nothing_to_credit",
+  "guide_not_archived",
+  "guide_request_answered",
 ]
 
 export class ApiError extends Error {

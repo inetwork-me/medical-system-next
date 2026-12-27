@@ -286,5 +286,19 @@ export { getHelpRoadmap, listHelpReleases } from "./help-releases.ts"
 export type { ApiHelpChange, ApiHelpRelease, ApiHelpReleaseKind, ApiHelpReleases, ApiHelpRoadmapItem } from "./help-releases.ts"
 export { getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"
 export type { ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExamRow, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide, ApiEyeSummary } from "./patient-eyes.ts"
-export { getHelpTopic, listHelpTopics } from "./help.ts"
-export type { ApiHelpArticleRow, ApiHelpTopic, ApiHelpTopicRow } from "./help.ts"
+export { answerHelpGuideRequest, getHelpArticle, getHelpTopic, listHelpGuideRequests, listHelpGuides, listHelpTopics, readHelpArticle, restoreHelpGuide, saveHelpAnswer } from "./help.ts"
+export type {
+  ApiHelpAnswer,
+  ApiHelpArticle,
+  ApiHelpArticleRow,
+  ApiHelpGuideFilter,
+  ApiHelpGuideList,
+  ApiHelpGuideRequest,
+  ApiHelpGuideRow,
+  ApiHelpGuideStatus,
+  ApiHelpNamed,
+  ApiHelpPerson,
+  ApiHelpReason,
+  ApiHelpTopic,
+  ApiHelpTopicRow,
+} from "./help.ts"

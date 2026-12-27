@@ -150,6 +150,8 @@ export function useHcLive() {
         return t("steps.changed")
       case "homecare_adult_needed":
         return t("identity.adultBad")
+      case "homecare_identity_first":
+        return t("identity.title")
       case "homecare_nurse_needed":
         return t("steps.nurse")
       case "homecare_undo_late":

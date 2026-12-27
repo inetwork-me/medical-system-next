@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button"
 export type Open = { onOpenChange: (open: boolean) => void }
 export const WIDTH = "sm:max-w-140"
 
-export function useDialogActions({ onCancel, primary, label, saving, disabled, flow }: { onCancel: () => void; primary: () => void; label: string; saving?: boolean; disabled?: boolean; flow?: string }) {
+export function useDialogActions({ onCancel, primary, label, saving, disabled, flow, destructive }: { onCancel: () => void; primary: () => void; label: string; saving?: boolean; disabled?: boolean; flow?: string; destructive?: boolean }) {
   const t = useTranslations("sales.actions")
   return {
     secondary: (
@@ -22,7 +22,7 @@ export function useDialogActions({ onCancel, primary, label, saving, disabled, f
       </Button>
     ),
     primary: (
-      <Button data-flow={flow} onClick={primary} loading={saving} disabled={disabled}>
+      <Button data-flow={flow} variant={destructive ? "destructive" : "default"} onClick={primary} loading={saving} disabled={disabled}>
         {label}
       </Button>
     ),
@@ -31,9 +31,9 @@ export function useDialogActions({ onCancel, primary, label, saving, disabled, f
 
 export type RadioChoice<T extends string> = { value: T; title: React.ReactNode; description?: React.ReactNode; disabled?: boolean }
 
-export function Radios<T extends string>({ value, onChange, options, label, cols = 2, flow }: { value: T; onChange: (v: T) => void; options: RadioChoice<T>[]; label: string; cols?: 1 | 2; flow?: string }) {
+export function Radios<T extends string>({ value, onChange, options, label, cols = 2, flow }: { value: T; onChange: (v: T) => void; options: RadioChoice<T>[]; label: string; cols?: 1 | 2 | 3; flow?: string }) {
   return (
-    <RadioGroup.Root data-flow={flow} value={value} onValueChange={(v) => onChange(v as T)} aria-label={label} className={cn("grid gap-2", cols === 2 && "sm:grid-cols-2")}>
+    <RadioGroup.Root data-flow={flow} value={value} onValueChange={(v) => onChange(v as T)} aria-label={label} className={cn("grid gap-2", cols === 2 && "sm:grid-cols-2", cols === 3 && "sm:grid-cols-3")}>
       {options.map((o) => (
         <RadioOption key={o.value} value={o.value} title={o.title} description={o.description} disabled={o.disabled} />
       ))}

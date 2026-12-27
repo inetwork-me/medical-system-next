@@ -62,13 +62,13 @@ function Dot({ className }: { className?: string }) {
  * Desktop settings menu card (240): Overview, then the groups with their sections. Active = tinted (accent) with the Bold
  * icon; an amber dot marks sections that need attention. Groups with nothing the user can open are left out.
  */
-function SettingsMenu({ active, className }: { active: SectionId; className?: string }) {
+function SettingsMenu({ active, dots: live, className }: { active: SectionId; dots?: Partial<Record<SectionId, boolean>>; className?: string }) {
   const { t } = useSetText()
   const allowed = useAllowedSections()
   const sample = useSampleData()
   const counted = attentionDots(useUsers(), useZatcaUnits())
-  // The dots count sample users and sample ZATCA units: in api mode no dot (D49).
-  const dots: ReturnType<typeof attentionDots> = sample ? counted : {}
+  // In api mode the dots come from the Settings home's answer; the other pages do not load it, so their menu has none.
+  const dots: ReturnType<typeof attentionDots> = sample ? counted : (live ?? {})
   const item = (s: SectionDef) => {
     const on = s.id === active
     return (
@@ -196,6 +196,7 @@ export function SettingsFrame({
   title,
   actions,
   menu,
+  dots,
   children,
 }: {
   section: SectionId
@@ -206,6 +207,8 @@ export function SettingsFrame({
   actions?: React.ReactNode
   /** Mobile ⋯ menu override (User and ZATCA have their own). */
   menu?: ActionItem[]
+  /** Sections with an amber dot in the desktop menu (the Settings home, from the API). */
+  dots?: Partial<Record<SectionId, boolean>>
   children?: React.ReactNode
 }) {
   const { t } = useSetText()
@@ -233,7 +236,7 @@ export function SettingsFrame({
       {!home && <MobilePageBar title={pageTitle} back={parent?.href ?? "/settings"} menu={menu ?? defaultMenu} menuTitle={inner ? pageTitle : t("menu.title")} />}
       <PageContainer>
         <div className="flex min-w-0 flex-col gap-6 xl:flex-row xl:items-start">
-          <SettingsMenu active={parent?.id ?? section} className="hidden w-60 shrink-0 xl:flex" />
+          <SettingsMenu active={parent?.id ?? section} dots={dots} className="hidden w-60 shrink-0 xl:flex" />
           <div className="flex min-w-0 flex-1 flex-col gap-4 md:gap-3 xl:gap-6">
             <SettingsTabs active={parent?.id ?? section} className="hidden md:block xl:hidden" />
             {ok && actions && (

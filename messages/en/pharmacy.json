@@ -203,7 +203,8 @@
       "money": "Enter an amount above 0",
       "belowCost": "The price is under the cost",
       "expired": "This date has passed: the pack is expired",
-      "summary": "Fix the highlighted fields to receive the batch."
+      "summary": "Fix the highlighted fields to receive the batch.",
+      "aboveSfda": "The price is above the SFDA maximum ({max})"
     }
   },
   "add": {
@@ -237,7 +238,7 @@
       "fridge": "Fridge · 2–8 °C"
     },
     "rx": "Needs a prescription",
-    "rxText": "The counter asks for the Rx code before selling",
+    "rxText": "The counter asks for the patient's prescription before selling",
     "firstBatch": "First batch · optional",
     "batchNo": "Batch number",
     "expiry": "Expiry date",
@@ -253,7 +254,8 @@
       "gtin": "A GTIN has 13 digits",
       "batch": "Fill in batch number, expiry, quantity and both prices, or leave the first batch empty",
       "summary": "Fix the highlighted fields to add the product.",
-      "whole": "Enter a whole number of packs"
+      "whole": "Enter a whole number of packs",
+      "gtinTaken": "{name} already has this barcode"
     },
     "reorderAt": "Reorder level",
     "reorderAtHint": "We reorder when the counter branch gets down to this",
@@ -324,7 +326,23 @@
     "mobileLine": "{supplier} · {n, plural, one {# batch} other {# batches}} · {stock} in stock",
     "note": "Avg cost is weighted by what is left in stock. Avg sold is what patients actually paid after discounts and insurance. P&L counts sold units minus their own batch cost and any write-offs.",
     "emptyTitle": "No products match",
-    "empty": "Try another name, supplier or category."
+    "empty": "Try another name, supplier or category.",
+    "showing": "Showing {shown} of {total}",
+    "live": {
+      "errorTitle": "Could not load the products",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more products.",
+      "searching": "Searching…",
+      "searchFailed": "Could not load the products. Type again.",
+      "saveFailed": "Nothing was saved. Try again.",
+      "alreadySaved": "This was already saved with other details. Close this window and check the list.",
+      "gtin": "A GTIN has 8, 12, 13 or 14 digits. Check that every digit is right.",
+      "exportedText": "CSV file with the rows of your filters",
+      "exportFailed": "Could not export the products",
+      "exportTooLarge": "Too many products for one file",
+      "exportTooLargeText": "Pick a narrower search or filter, then export again."
+    }
   },
   "productPage": {
     "notFound": "Product not found",

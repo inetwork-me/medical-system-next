@@ -49,7 +49,7 @@ describe("credit note preview", () => {
 
   it("does not count a refund that already waits for approval", () => {
     const inv = invoice({ paid: 230 })
-    inv.credits = [{ cn_no: "CN-2612-0001", lines: [0], total: 115, refund: 0, pending: 115 }]
+    inv.credits = [{ cn_no: "CN-2612-0001", lines: [0], total: 115, discount: 0, refund: 0, pending: 115 }]
     const a = previewCredit(inv, [1])
     assert.equal(a.paid, 115)
   })
@@ -58,7 +58,7 @@ describe("credit note preview", () => {
 describe("credit note helpers", () => {
   it("lists the positions an earlier credit note took", () => {
     const inv = invoice()
-    inv.credits = [{ cn_no: "CN-1", lines: [1], total: 115, refund: 0, pending: 0 }]
+    inv.credits = [{ cn_no: "CN-1", lines: [1], total: 115, discount: 0, refund: 0, pending: 0 }]
     assert.deepEqual([...creditedPositions(inv)], [1])
   })
 

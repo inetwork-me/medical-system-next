@@ -26,7 +26,7 @@ export type ApiNoteVitals = {
 }
 
 export type ApiNoteDiagnosis = { code: string; type: ApiDiagnosisType; name_en: string; name_ar: string }
-export type ApiNoteOrder = { id: number; kind: "lab"; no: string; status: "done" | "in_lab" | "booked"; tests: { name_en: string | null; name_ar: string | null }[] }
+export type ApiNoteOrder = { id: number; kind: "lab" | "imaging"; no: string; status: "done" | "in_lab" | "booked"; tests: { name_en: string | null; name_ar: string | null }[] }
 export type ApiNoteRxStatus = "draft" | "sent" | "dispensed" | "expired"
 export type ApiNotePrescription = {
   id: number

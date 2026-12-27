@@ -103,14 +103,18 @@ export function DoctorFrame({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** Page body of a doctor tab: tabs row (+ the tab's actions) and the content. */
-export function DoctorPage({ actions, className, children }: { actions?: React.ReactNode; className?: string; children: React.ReactNode }) {
+/** A nurse is listed only (D268): the other tabs stay visible and switched off (D49). A therapist also has working hours (PHY-03). */
+const NURSE_TABS: readonly DoctorTab[] = ["overview", "settings"]
+const THERAPIST_TABS: readonly DoctorTab[] = ["overview", "schedule", "settings"]
+
+/** Page body of a doctor tab: tabs row (+ the tab's actions) and the content. `role`: whose page it is, a doctor's by default. */
+export function DoctorPage({ actions, className, role = "doctor", children }: { actions?: React.ReactNode; role?: "doctor" | "nurse" | "therapist"; className?: string; children: React.ReactNode }) {
   const key = useDoctorKey()
   const tab = useDoctorTab()
   const live = React.useContext(Ctx)?.doctor === null
   return (
     <PageContainer className={className}>
-      <PageHeader mobileTabsFirst tabs={<DoctorTabs active={tab} doctorKey={key} live={live} />} actions={actions} />
+      <PageHeader mobileTabsFirst tabs={<DoctorTabs active={tab} doctorKey={key} live={live} on={role === "nurse" ? NURSE_TABS : role === "therapist" ? THERAPIST_TABS : LIVE_TABS} />} actions={actions} />
       {children}
     </PageContainer>
   )
@@ -186,7 +190,7 @@ function MobileBar({ name, doctorKey, live }: { name: Bi; doctorKey: string; liv
 }
 
 /** Doctor tabs: muted track, active = card pill + shadow-xs (text only). Scrolls on mobile; the active tab scrolls into view. */
-function DoctorTabs({ active, doctorKey, live }: { active: DoctorTab; doctorKey: string; live: boolean }) {
+function DoctorTabs({ active, doctorKey, live, on: open }: { active: DoctorTab; doctorKey: string; live: boolean; on: readonly DoctorTab[] }) {
   const t = useTranslations("doctors.page")
   const tc = useTranslations("common.availability")
   const activeRef = React.useRef<HTMLAnchorElement>(null)
@@ -207,7 +211,7 @@ function DoctorTabs({ active, doctorKey, live }: { active: DoctorTab; doctorKey:
         {DOCTOR_TABS.map((key) => {
           const on = key === active
           // Real session: only the Overview, Credentials, Schedule, Patients, Performance and Settings tabs are on the API; the others stay visible and switched off (D49).
-          if (live && !on && !LIVE_TABS.includes(key)) {
+          if (live && !on && !open.includes(key)) {
             return (
               <span
                 key={key}

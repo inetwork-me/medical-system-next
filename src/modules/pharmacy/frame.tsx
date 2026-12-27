@@ -6,7 +6,8 @@ import * as React from "react"
 import { EmptyState } from "@/components/ds/states"
 import { usePageTitle } from "@/components/shell/page-title"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
-import { PHARMACY_HREF } from "./href"
+import { isTabEnabled } from "@/lib/modules"
+import { PHARMACY_HREF, PRODUCTS_HREF } from "./href"
 
 export type PharmacyTab = "counter" | "products" | "batches" | "pnl" | "suppliers"
 
@@ -29,7 +30,9 @@ export function PharmacyFrame({
   children?: React.ReactNode
 }) {
   const t = useTranslations("pharmacy")
-  usePageTitle(tab ? { title: t("title"), crumbs: [{ label: t("title"), href: PHARMACY_HREF }, { label: crumb ?? t(`tabs.${tab}`), href: tab === "counter" ? PHARMACY_HREF : `${PHARMACY_HREF}/${tab}` }] } : null)
+  // The counter is not on the API yet: there the module opens on Products.
+  const home = isTabEnabled("pharmacy", "counter") ? PHARMACY_HREF : PRODUCTS_HREF
+  usePageTitle(tab ? { title: t("title"), crumbs: [{ label: t("title"), href: home }, { label: crumb ?? t(`tabs.${tab}`), href: tab === "counter" ? PHARMACY_HREF : `${PHARMACY_HREF}/${tab}` }] } : null)
   return (
     <PageContainer>
       <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="pharmacy" counts={counts} />} actions={actions} />

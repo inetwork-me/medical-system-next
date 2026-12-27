@@ -1288,7 +1288,8 @@
       "new": "New patient",
       "urgent": "Urgent",
       "procedure": "Procedure",
-      "labOnly": "Lab only"
+      "labOnly": "Lab only",
+      "session": "Physiotherapy session"
     },
     "missing": {
       "nationality": "No nationality",

@@ -134,7 +134,15 @@
       "checkIn": "Check in",
       "rescan": "Rescan",
       "start": "Start scan"
-    }
+    },
+    "loading": "Loading orders",
+    "loadFailed": "The orders didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "summaryFailed": "The counts didn't load",
+    "retry": "Try again",
+    "exportFailed": "The worklist didn't export",
+    "exportFailedText": "Nothing was downloaded. Try again.",
+    "printFailed": "The list didn't load for printing"
   },
   "start": {
     "title": "Start scan · {name}",
@@ -155,7 +163,34 @@
     "leftOne": "{exam} stays on the list for later",
     "leftMany": "{n} exams stay on the list for later",
     "toast": "Scan started",
-    "toastText": "{exams} · {scanner}"
+    "toastText": "{exams} · {scanner}",
+    "pregnancy": "Asked: she is not pregnant",
+    "allergy": "Allergy on file: {name}",
+    "needRadiologist": "A radiologist must decide before this scan",
+    "overrideReason": "Why go on?",
+    "scannerOf": "Scanner for {exam}",
+    "noScanner": "No free scanner",
+    "scannerTaken": "That scanner is in use. Pick another one.",
+    "changed": "This order changed. Check it and try again.",
+    "timeError": "The time can't be in the future",
+    "loading": "Loading the order",
+    "loadFailed": "The order didn't load",
+    "failed": "The scan didn't start",
+    "failedText": "Check your connection and try again."
+  },
+  "done": {
+    "title": "Scan done · {name}",
+    "action": "Scan done",
+    "time": "End time",
+    "timeError": "The end time must be after the start and not in the future",
+    "dose": "Dose (mSv)",
+    "images": "Number of images",
+    "contrast": "Contrast given",
+    "contrastMl": "Amount (ml)",
+    "reaction": "The patient had a reaction",
+    "reactionNote": "What happened and what was done",
+    "toast": "Scan done",
+    "failed": "The scan wasn't ended"
   },
   "call": {
     "title": "Log critical finding call",
@@ -180,7 +215,9 @@
     "instruction": "Doctor's instruction",
     "instructionHint": "e.g. Surgery consult now, keep the patient in ER",
     "toast": "Critical finding call saved",
-    "toastText": "{doctor} · {time} · {n} min after the finding"
+    "toastText": "{doctor} · {time} · {n} min after the finding",
+    "beforeFound": "The call time is before the finding.",
+    "future": "This time hasn't come yet."
   },
   "rescan": {
     "title": "Ask to rescan",
@@ -213,7 +250,8 @@
     "later": "Not signed yet — these go out later",
     "note": "Note to the doctor",
     "noteHint": "Optional",
-    "toast": "Report signed"
+    "toast": "Report signed",
+    "changed": "The report changed. Open it again before you sign."
   },
   "send": {
     "title": "Send report",
@@ -269,7 +307,14 @@
       "held": "Held · {time}"
     },
     "toast": "{n, plural, one {# patient} other {# patients}} checked in",
-    "toastText": "They're on the scan list now."
+    "toastText": "They're on the scan list now.",
+    "waitKidney": "Waiting for the kidney test",
+    "lowKidney": "eGFR {egfr} is under the limit of {n}",
+    "needsApproval": "The insurer must approve this first",
+    "changed": "This patient's orders changed. Check them and try again.",
+    "noDoctor": "This order has no doctor to order the test for",
+    "failed": "Nothing was saved",
+    "failedText": "Check your connection and try again."
   },
   "viewer": {
     "title": "Image viewer",
@@ -325,7 +370,8 @@
         "signed": "Ready to send",
         "sent": "Sent",
         "done": "Done"
-      }
+      },
+      "countOf": "{n} of {m}"
     },
     "rescan": "Ask to rescan",
     "signSend": "Sign & send",
@@ -388,9 +434,36 @@
       "historyText": "Last 2 years",
       "all": "See all",
       "noHistory": "No previous imaging"
+    },
+    "imagesCount": "{n} images on the scanner",
+    "addendum": {
+      "action": "Add addendum",
+      "reason": "Why is it added?",
+      "text": "Addendum",
+      "line": "Addendum · {name} · {time}",
+      "critical": "This is a critical finding",
+      "toast": "Addendum added"
+    },
+    "cancel": {
+      "action": "Cancel exam",
+      "reason": "Why cancel?",
+      "invoiced": "This exam is already invoiced. Billing must make a credit note.",
+      "toast": "Exam cancelled"
     }
   },
   "write": {
+    "failed": "Nothing was saved",
+    "failedText": "Your text is still here. Check your connection and try again.",
+    "loadFailed": "The report didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "scannedAt": "Scanned {time} · {where}",
+    "changed": "Someone changed this report. Your text is still here.",
+    "leave": "Leave without saving?",
+    "leaveText": "What you typed since the last save will be lost.",
+    "stay": "Keep writing",
+    "leaveNow": "Leave",
+    "criticalNeedsText": "Write the critical finding",
+    "criticalOffReason": "Why isn't it critical any more?",
     "notWritable": "This exam can't be reported now.",
     "saved": "Draft saved",
     "savedText": "{exam} · {no}",
@@ -466,8 +539,12 @@
       "kidney": "eGFR {egfr} · within 3 months",
       "kidneyNone": "No recent kidney test",
       "noContrast": "Not needed · plain scan",
-      "allergy": "Contrast allergy"
-    }
+      "allergy": "Contrast allergy",
+      "passed": "Passed by {name} · {reason}",
+      "notAsked": "Not asked"
+    },
+    "reaction": "Reaction to contrast",
+    "contrastGiven": "{agent} · {ml} ml"
   },
   "report": {
     "callLine": "Critical finding called to {doctor} at {time}",
@@ -555,7 +632,27 @@
     "covers": "{payer} covers",
     "pays": "Patient pays",
     "info": "The patient is told the time and prep for {room} by SMS.",
-    "infoPartner": "The partner centre calls the patient with the time."
+    "infoPartner": "The partner centre calls the patient with the time.",
+    "side": "Side",
+    "sideOpt": {
+      "left": "Left",
+      "right": "Right",
+      "both": "Both"
+    },
+    "needSide": "Pick the side for {exam}",
+    "notForPatient": "{exam} isn't for this age or sex",
+    "repeatWarn": "Done {n} days ago. The limit is {m} days.",
+    "weightWarn": "Over the weight limit of {n} kg",
+    "sedationWarn": "May need sedation (under {n} years)",
+    "needsApproval": "{payer} must approve imaging first",
+    "doctorRequired": "Only a doctor of this branch can order a scan",
+    "loading": "Loading…",
+    "loadFailed": "Could not load the list",
+    "retry": "Try again",
+    "errTitle": "Could not create the order",
+    "errForbidden": "You do not have permission to order scans.",
+    "errCheck": "Check the patient, exams and diagnosis, then try again.",
+    "errGeneric": "Something went wrong. Your entries are kept; try again."
   },
   "scanners": {
     "title": "Scanners",
@@ -591,7 +688,22 @@
     "attentionText": "{n} scanners",
     "rescanning": "Rescan waiting",
     "prep": "Prep reminders",
-    "prepText": "Check these before each scan."
+    "prepText": "Check these before each scan.",
+    "prepCt": "Fast 4 h · kidney test from the last 3 months",
+    "none": "No scanners yet",
+    "setStatus": "Change status of {scanner}",
+    "attentionCount": "{n, plural, one {# line} other {# lines}} today",
+    "reaction": "Contrast reaction · {type}",
+    "held": "Held for today",
+    "loading": "Loading scanners",
+    "loadFailed": "The scanners didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "nobodyToCall": "Everyone in the queue was called",
+    "callFailed": "The patient wasn't called",
+    "statusFailed": "The status of {scanner} didn't change",
+    "saveFailedText": "Nothing was saved. Try again.",
+    "scannerRunning": "A scan is running on {scanner}. End it first.",
+    "printFailed": "The lists didn't load for printing"
   },
   "reading": {
     "title": "Exams to read",
@@ -658,7 +770,17 @@
     "activeFor": "{exam} active",
     "sar": "SAR {n}",
     "showing": "Showing {shown} of {total} exams",
-    "showMore": "Show more"
+    "showMore": "Show more",
+    "emptyAll": "No exams yet",
+    "live": {
+      "loading": "Loading the exam catalog",
+      "loadFailed": "The catalog didn't load",
+      "loadFailedText": "Check your connection and try again.",
+      "switchFailed": "{exam} wasn't changed",
+      "switchFailedText": "Nothing was saved. Try again.",
+      "exportFailed": "The catalog didn't export",
+      "exportFailedText": "Nothing was downloaded. Try again."
+    }
   },
   "addExam": {
     "title": "Add exam",
@@ -728,7 +850,15 @@
     "orderNowHint": "Turn off to add it as inactive",
     "toast": "Exam added",
     "toastText": "{exam} · {code}",
-    "toastOff": "{exam} · {code} · inactive"
+    "toastOff": "{exam} · {code} · inactive",
+    "ageOrder": "Age to must be higher than Age from",
+    "noScanner": "No scanner of this type in this branch",
+    "live": {
+      "loading": "Loading the form",
+      "optionsFailed": "The rooms and report templates didn't load",
+      "saveFailed": "The exam wasn't added. Everything you typed is kept; try again.",
+      "noClinic": "This branch has no imaging clinic to keep the price in. Import the scanners sheet first."
+    }
   },
   "reports": {
     "month": "This month",

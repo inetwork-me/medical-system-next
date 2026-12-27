@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import type { ApiImagingCritical, ApiImagingReportPage, ApiImagingStep } from "@/lib/api"
+import type { ApiImagingCritical, ApiImagingOrderPage, ApiImagingReportPage, ApiImagingStep } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
@@ -11,9 +11,9 @@ import { isModuleEnabled } from "@/lib/modules"
 import { can } from "@/lib/permissions"
 import { Icon } from "@/components/ds/icon"
 import { StatusBadge } from "@/components/ds/status-badge"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import { useNow } from "@/modules/labs/order/use-live"
 import { riyadhTime } from "@/modules/labs/worklist-source"
 import { patientHref } from "@/modules/patients/href"
 import { MODALITY } from "../data"
@@ -38,14 +38,19 @@ const STEPS: { from: ApiImagingStep; key: "ordered" | "checkedIn" | "scanned" | 
   { from: "sent", key: "sent" },
 ]
 
-/** Widget / Imaging Exam Header on the real API: patient, order line, tags and the six steps with the time of each. */
-export function ExamHeaderLive({ order: o, criticals }: { order: Order; criticals: number }) {
+/**
+ * Widget / Imaging Exam Header on the real API: patient, order line, tags and the six steps with the time of each. A step is done when every exam that is
+ * not cancelled has reached it; until then `progress` words how many have.
+ */
+export function ExamHeaderLive({ order: o, criticals, progress }: { order: Order; criticals: number; progress?: ApiImagingOrderPage["order"]["progress"] }) {
   const t = useTranslations("imaging.exam")
   const ts = useTranslations("imaging.step")
   const { age } = useImgText()
   const name = useApiName()
   const linked = isModuleEnabled("patients") && can("patients")
   const nowIdx = STEPS.findIndex((s) => !o.steps[s.from])
+  const countOf = (step: ApiImagingStep) => (progress && step !== "ordered" && progress[step] > 0 && progress[step] < progress.total ? t("header.countOf", { n: progress[step], m: progress.total }) : null)
+  const nowText = [t(`header.now.${nowIdx === -1 ? "done" : STEPS[nowIdx].key}`), nowIdx === -1 ? null : countOf(STEPS[nowIdx].from)].filter(Boolean).join(" · ")
   const sub = { age: o.patient.age_months === null ? "—" : age({ ageMonths: o.patient.age_months }), sex: t(`sex.${o.patient.sex}`), mrn: ltrRun(o.patient.mrn) }
 
   return (
@@ -114,41 +119,46 @@ export function ExamHeaderLive({ order: o, criticals }: { order: Order; critical
                 {ts(s.key)}
                 <span className="sr-only">{state === "done" ? " ✓" : ""}</span>
               </span>
-              {state !== "todo" && <span className="hidden text-xs text-muted-foreground tabular-nums @4xl/oh:block">{at ? riyadhTime(at) : t("header.nowStep")}</span>}
+              {state !== "todo" && <span className="hidden text-xs text-muted-foreground tabular-nums @4xl/oh:block">{at ? riyadhTime(at) : (countOf(s.from) ?? t("header.nowStep"))}</span>}
             </li>
           )
         })}
       </ol>
-      <p className="text-xs text-muted-foreground @4xl/oh:hidden">{t("header.stepOf", { n: nowIdx === -1 ? 6 : nowIdx + 1, text: t(`header.now.${nowIdx === -1 ? "done" : STEPS[nowIdx].key}`) })}</p>
+      <p className="text-xs text-muted-foreground @4xl/oh:hidden">{t("header.stepOf", { n: nowIdx === -1 ? 6 : nowIdx + 1, text: nowText })}</p>
     </section>
   )
 }
 
-/** Critical banner on the real API. Logging the call is not on the API yet: the button is off and says so. */
-export function CriticalBannerLive({ order: o, critical }: { order: Order; critical: ApiImagingCritical }) {
+/** Critical banner on the real API: the earliest finding nobody called in, then the next. `onLog` is left out for a reader who may not log the call. */
+export function CriticalBannerLive({ order: o, critical, onLog }: { order: Order; critical: ApiImagingCritical; onLog?: () => void }) {
   const t = useTranslations("imaging.exam.critical")
+  const tc = useTranslations("imaging.call")
+  const now = useNow()
   const name = useApiName()
   if (!critical.next) return null
+  const time = riyadhTime(critical.next.call_by)
+  const late = Math.floor((now - new Date(critical.next.call_by).getTime()) / 60_000)
+  const doctor = o.doctor ? name(o.doctor) : "—"
   return (
     <Notice
       tone="destructive"
       title={<bdi>{t("title", { text: critical.next.text })}</bdi>}
       action={
-        <UnavailableTip>
-          <Button variant="destructive" disabled className="shrink-0">
+        onLog && (
+          <Button data-flow="im-exam-call" variant="destructive" onClick={onLog} className="shrink-0">
             <Icon name="call-calling" size={20} />
             {t("log")}
           </Button>
-        </UnavailableTip>
+        )
       }
     >
-      <bdi>{t("text", { doctor: o.doctor ? name(o.doctor) : "—", time: riyadhTime(critical.next.call_by) })}</bdi>
+      <bdi>{late > 0 ? `${doctor} · ${tc("callBy")} ${tc("overdue", { time, n: late })}` : t("text", { doctor, time })}</bdi>
     </Notice>
   )
 }
 
 /** Widget / Imaging Exam Side on the real API. The clinical rows and the history stay out for a file the reader may not see. */
-export function ExamSideLive({ page }: { page: ApiImagingReportPage }) {
+export function ExamSideLive({ page }: { page: Pick<ApiImagingReportPage, "order" | "clinical" | "previous"> }) {
   const t = useTranslations("imaging.exam.side")
   const tp = useTranslations("patients.edit.fields")
   const { b, ar } = useImgText()
@@ -199,7 +209,7 @@ export function ExamSideLive({ page }: { page: ApiImagingReportPage }) {
           action={
             linked && (
               <Button variant="outline" size="sm" asChild>
-                <Link href={patientHref(String(o.patient.id))}>
+                <Link href={patientHref(String(o.patient.id), "files")}>
                   {t("all")}
                   <Icon name="arrow-right-1" size={20} />
                 </Link>

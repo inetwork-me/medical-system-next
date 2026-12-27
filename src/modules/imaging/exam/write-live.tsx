@@ -7,17 +7,14 @@ import { useTranslations } from "next-intl"
 
 import { ApiError, type ApiImagingFlag, type ApiImagingReportPage, type ApiImagingReportSection } from "@/lib/api"
 import { cn } from "@/lib/utils"
-import { Link, useRouter } from "@/i18n/navigation"
+import { useRouter } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
-import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
-import { EmptyState, SkeletonCard } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
-import { PageContainer, PageHeader } from "@/components/shell/page"
+import { PageContainer } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { NoAccessCard } from "@/components/shell/permissions"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -28,13 +25,14 @@ import { IMAGING_HREF } from "../href"
 import { ImgCard, Notice, ltrRun } from "../parts"
 import { useImgText } from "../text"
 import { CriticalBannerLive, ExamHeaderLive, ExamSideLive, useApiName } from "./header-live"
+import { LivePage, LiveProblem, LiveSkeleton, MobileBarLive } from "./live-frame"
 import { useImagingReport, useReportSaver } from "./write-source"
 
+const CallFromReport = dynamic(() => import("./live/call").then((m) => m.CallFromReport), { ssr: false })
 const LeaveDialog = dynamic(() => import("./write-dialogs").then((m) => m.LeaveDialog), { ssr: false })
 const CriticalOffDialog = dynamic(() => import("./write-dialogs").then((m) => m.CriticalOffDialog), { ssr: false })
 
 const FLAGS: ApiImagingFlag[] = ["normal", "mild", "abnormal", "critical"]
-const TABS = ["images", "prep", "report"] as const
 const TEXT_MAX = 10_000
 const PLACE_MAX = 200
 
@@ -42,12 +40,11 @@ type Row = ApiImagingReportSection & { finding: string; place: string }
 
 /**
  * Exam page · Write report on the real API (`/imaging/exam/write?no=…&exam=…`): one read gives the whole page. Save draft keeps the text,
- * Send for sign-off needs every section and the impression. The other pages of the exam are not on the API yet: their tabs are off.
+ * Send for sign-off needs every section and the impression.
  */
 export function ExamWriteLive() {
   const t = useTranslations("imaging.write")
   const te = useTranslations("imaging.exam")
-  const tc = useTranslations("common.actions")
   const tn = useTranslations("shell.nav")
   const query = useSearchParams()
   const examNo = query.get("exam") ?? ""
@@ -71,34 +68,10 @@ export function ExamWriteLive() {
     )
   }
   if (problem) {
-    const missing = problem === "missing"
     return (
       <>
         {title}
-        <PageContainer>
-          <div className="rounded-xl border bg-card">
-            <EmptyState
-              icon="scan"
-              title={missing ? te("notFound") : t("loadFailed")}
-              description={missing ? te("notFoundText") : t("loadFailedText")}
-              className="py-16"
-              actions={
-                missing ? (
-                  <Button variant="outline" asChild>
-                    <Link href={IMAGING_HREF}>
-                      <Icon name="arrow-left" size={16} />
-                      {te("backToList")}
-                    </Link>
-                  </Button>
-                ) : (
-                  <Button variant="outline" onClick={retry}>
-                    {tc("tryAgain")}
-                  </Button>
-                )
-              }
-            />
-          </div>
-        </PageContainer>
+        <LiveProblem missing={problem === "missing"} failedTitle={t("loadFailed")} onRetry={retry} />
       </>
     )
   }
@@ -108,30 +81,16 @@ export function ExamWriteLive() {
       {title}
       <MobileBarLive no={no} />
       {!page ? (
-        <PageLive>
-          <div aria-busy className="flex flex-col gap-4 md:gap-6">
-            <SkeletonCard />
-            <SkeletonCard />
-          </div>
-        </PageLive>
+        <LiveSkeleton no={no} />
       ) : page.writable && page.report ? (
         <WriteForm key={page.exam.exam_no} page={page} report={page.report} />
       ) : (
-        <PageLive>
+        <LivePage no={no}>
           <ExamHeaderLive order={page.order} criticals={0} />
           <Notice tone="info">{t("notWritable")}</Notice>
-        </PageLive>
+        </LivePage>
       )}
     </>
-  )
-}
-
-function PageLive({ actions, children }: { actions?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <PageContainer>
-      <PageHeader mobileTabsFirst className="md:flex-row md:items-center md:*:last:ms-auto" tabs={<ExamTabsLive />} actions={actions} />
-      {children}
-    </PageContainer>
   )
 }
 
@@ -153,6 +112,8 @@ function WriteForm({ page, report }: { page: ApiImagingReportPage; report: NonNu
   const [saving, setSaving] = React.useState(false)
   // Set when this text can not be saved any more: somebody else saved, or the exam moved on.
   const [blocked, setBlocked] = React.useState<{ by: string | null } | "not_ready" | null>(null)
+  const mayCall = useHolds("imaging.critical.log")
+  const [calling, setCalling] = React.useState(false)
   const [asking, setAsking] = React.useState<{ keys: string[]; submit: boolean } | null>(null)
   const refs = React.useRef<Record<string, HTMLInputElement | HTMLTextAreaElement | null>>({})
   // The table and the stacked list are both in the page; the hidden one can not take the focus.
@@ -268,7 +229,8 @@ function WriteForm({ page, report }: { page: ApiImagingReportPage; report: NonNu
   const off = saving || blocked !== null
 
   return (
-    <PageLive
+    <LivePage
+      no={page.order.no}
       actions={
         <>
           <Button variant="outline" onClick={() => start(false)} disabled={off}>
@@ -283,7 +245,17 @@ function WriteForm({ page, report }: { page: ApiImagingReportPage; report: NonNu
       }
     >
       <ExamHeaderLive order={page.order} criticals={critical.total} />
-      <CriticalBannerLive order={page.order} critical={critical} />
+      <CriticalBannerLive order={page.order} critical={critical} onLog={mayCall ? () => setCalling(true) : undefined} />
+      {calling && (
+        <CallFromReport
+          no={page.order.no}
+          onClose={() => setCalling(false)}
+          onSaved={(left) => {
+            setCalling(false)
+            setCritical(left ?? { total: 0, next: null })
+          }}
+        />
+      )}
       {blocked && (
         <Notice tone="destructive" title={blocked === "not_ready" ? t("notWritable") : t("changed")}>
           {blocked !== "not_ready" && blocked.by && <bdi>{blocked.by}</bdi>}
@@ -399,7 +371,7 @@ function WriteForm({ page, report }: { page: ApiImagingReportPage; report: NonNu
           }}
         />
       )}
-    </PageLive>
+    </LivePage>
   )
 }
 
@@ -424,65 +396,5 @@ function FlagSelect({ value, onChange, label }: { value: ApiImagingFlag; onChang
         ))}
       </SelectContent>
     </Select>
-  )
-}
-
-function MobileBarLive({ no }: { no: string }) {
-  const t = useTranslations("imaging.exam")
-  const tav = useTranslations("common.availability")
-  const items = TABS.map((k): ActionItem => ({
-    key: k,
-    icon: k === "images" ? "gallery" : k === "prep" ? "shield-tick" : "document-text",
-    disabled: true,
-    label: (
-      <span className="flex flex-col items-start">
-        {t(`tabs.${k}`)}
-        <span className="text-xs text-muted-foreground">{tav("notAvailable")}</span>
-      </span>
-    ),
-  }))
-  return (
-    <div data-mobile-page-bar className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-card px-3 md:hidden">
-      <Button variant="ghost" size="icon" asChild>
-        <Link href={IMAGING_HREF} aria-label={t("back")}>
-          <Icon name="arrow-left" size={24} />
-        </Link>
-      </Button>
-      <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{t("mobileTitle")}</h1>
-      <ActionMenu
-        title={no}
-        trigger={
-          <Button variant="ghost" size="icon" aria-label={t("more")}>
-            <Icon name="more" size={20} />
-          </Button>
-        }
-        groups={[items]}
-      />
-    </div>
-  )
-}
-
-/** Exam tabs as the design; Write report belongs to Images & findings. None of the three pages is on the API yet, so all are switched off. */
-function ExamTabsLive() {
-  const t = useTranslations("imaging.exam.tabs")
-  return (
-    <nav aria-label={t("label")} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
-      <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
-        {TABS.map((key) => {
-          const on = key === "images"
-          return (
-            <UnavailableTip key={key}>
-              <span
-                aria-disabled="true"
-                aria-current={on ? "page" : undefined}
-                className={cn("inline-flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap", on ? "bg-card text-primary shadow-xs" : "text-muted-foreground opacity-50")}
-              >
-                {t(key)}
-              </span>
-            </UnavailableTip>
-          )
-        })}
-      </div>
-    </nav>
   )
 }

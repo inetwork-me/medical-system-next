@@ -8,7 +8,8 @@ type Named = { id: number; name_en: string; name_ar: string }
 export type ApiStockOrder = {
   id: number
   /** PO-2612-014 */
-  number: string
+  /** Null until a person sends the order: a draft has none. */
+  number: string | null
   supplier: Named
   branch: Named
   items: number
@@ -66,7 +67,8 @@ export type ApiStockOrderLine = {
 
 export type ApiStockOrderPage = {
   id: number
-  number: string
+  /** Null until a person sends the order: a draft has none. */
+  number: string | null
   supplier: Named
   branch: Named
   status: ApiStockOrderStatus

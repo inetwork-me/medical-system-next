@@ -14,7 +14,6 @@ import { EmptyState } from "@/components/ds/states"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ds/button-group"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { PCard } from "../profile/side"
 import { usePatient, useText } from "../profile/use-patient"
 import { dentalSummary, patientShare, specialtyHref, type DentalChartRecord, type InsuranceStatus, type PlanItem, type PreApproval } from "./data"
@@ -80,8 +79,8 @@ type TabHistory = {
 }
 
 /**
- * The cards of the tab. `live` is the real session: the 3D view is not on the API and no insurer is connected, so both stay visible and
- * say so (D49). `tooth` is the tooth the chart opens with.
+ * The cards of the tab. `live` is the real session: no insurer is connected and the picture of the 3D card is not of this patient, so both
+ * stay visible and say so (D49). `tooth` is the tooth the chart opens with.
  */
 export function DentalCards({
   id,
@@ -109,21 +108,12 @@ export function DentalCards({
         <DentalChartView chart={rec.chart} size="compact" className="@min-[45rem]/tab:hidden" />
         <DentalLegend />
         <ButtonGroup className="*:flex-1 @min-[45rem]/tab:*:flex-none @min-[45rem]/tab:ltr:justify-start @min-[45rem]/tab:rtl:justify-end">
-          {live ? (
-            <UnavailableTip>
-              <Button variant="outline" disabled className="w-full">
-                <Icon name="3dcube" size={20} />
-                {t("chart.view3d")}
-              </Button>
-            </UnavailableTip>
-          ) : (
-            <Button variant="outline" asChild>
-              <Link href={specialtyHref.dental3d(id)}>
-                <Icon name="3dcube" size={20} />
-                {t("chart.view3d")}
-              </Link>
-            </Button>
-          )}
+          <Button variant="outline" asChild>
+            <Link href={specialtyHref.dental3d(id)}>
+              <Icon name="3dcube" size={20} />
+              {t("chart.view3d")}
+            </Link>
+          </Button>
           <Button asChild className="max-md:hidden">
             <Link href={specialtyHref.dentalChart(id, tooth)}>
               {t("chart.open")}
@@ -267,7 +257,7 @@ export function PlanCompact({ rec, addHref, className }: { rec: DentalChartRecor
 
 /* ---------------------------------------------------------------- 3D card */
 
-/** The still is the same for every patient; `live` says the view is not there yet. */
+/** The still is the same for every patient; `live` says it is not this patient's mouth. */
 function Mouth3dCard({ id, live, className }: { id: string; live?: boolean; className?: string }) {
   const t = useTranslations("specialties.dental.card3d")
   return (
@@ -279,21 +269,12 @@ function Mouth3dCard({ id, live, className }: { id: string; live?: boolean; clas
         <h2 className="text-base font-semibold">{t("title")}</h2>
         <p className="text-xs text-muted-foreground">{t("text")}</p>
         {live && <p className="text-xs text-muted-foreground">{t("viewOff")}</p>}
-        {live ? (
-          <UnavailableTip className="flex w-full cursor-not-allowed rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-            <Button variant="outline" disabled className="w-full">
-              <Icon name="3dcube" size={20} />
-              {t("open")}
-            </Button>
-          </UnavailableTip>
-        ) : (
-          <Button variant="outline" asChild className="w-full">
-            <Link href={specialtyHref.dental3d(id)}>
-              <Icon name="3dcube" size={20} />
-              {t("open")}
-            </Link>
-          </Button>
-        )}
+        <Button variant="outline" asChild className="w-full">
+          <Link href={specialtyHref.dental3d(id)}>
+            <Icon name="3dcube" size={20} />
+            {t("open")}
+          </Link>
+        </Button>
       </div>
     </section>
   )

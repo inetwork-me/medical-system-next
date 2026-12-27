@@ -21,10 +21,10 @@ export type ApiInboxMailbox = {
 /** `unread` and `mine` count the Inbox view; every number follows the same rule as the lists. */
 export type ApiInboxCounts = { unread: number; mine: number; flagged: number; sent: number; drafts: number; mailboxes: ApiInboxMailbox[] }
 
-export type ApiMailLinkKind = "patient" | "visit" | "invoice" | "claim" | "request"
+export type ApiMailLinkKind = "patient" | "visit" | "invoice" | "claim" | "contract" | "request"
 export type ApiMailPatient = { id: number; name_en: string; name_ar: string; sex: "m" | "f" }
-/** `ref` is the record's number; a claim that was not submitted is `draft:{invoice number}`. `patient` is set for kind `patient` only. */
-export type ApiMailLink = { kind: ApiMailLinkKind; ref: string; patient: ApiMailPatient | null }
+/** `ref` is the record's number; a claim that was not submitted is `draft:{invoice number}`. `patient` is set for kind `patient` only; `auto`: found by a number in the mail. */
+export type ApiMailLink = { kind: ApiMailLinkKind; ref: string; patient: ApiMailPatient | null; auto?: boolean }
 
 export type ApiMailRow = {
   id: number
@@ -41,7 +41,8 @@ export type ApiMailRow = {
   link: ApiMailLink | null
 }
 
-export type ApiMailFile = { id: number; name: string; kind: string; size: number }
+/** `stored`: the file itself is on the API and can be downloaded. */
+export type ApiMailFile = { id: number; name: string; kind: string; size: number; stored: boolean }
 export type ApiMailMessage = {
   id: number
   at: string
@@ -75,6 +76,7 @@ export type ApiMailLinkable =
   | { kind: "patient"; ref: string; patient: ApiMailPatient }
   | { kind: "visit"; ref: string; at: string | null; clinic_en: string | null; clinic_ar: string | null }
   | { kind: "invoice" | "claim"; ref: string; at: string | null; payer: string; payer_en: string | null; payer_ar: string | null }
+  | { kind: "contract"; ref: string; party_en: string | null; party_ar: string | null }
   | { kind: "request"; ref: string; asked_by: string | null }
 
 export type MailChange = { unread?: false; flagged?: boolean; archived?: true }
@@ -96,7 +98,8 @@ export const changeMailThread = (id: number, change: MailChange) => api.patch<{ 
 
 export const listMailAssignees = (id: number, signal?: AbortSignal) => api.get<{ data: ApiMailCandidate[] }>(`${base}/threads/${id}/assignees`, { signal })
 
-export const assignMailThread = (id: number, userId: number, note: string | null) => api.put<{ data: ApiMailAssignee }>(`${base}/threads/${id}/assignee`, { user_id: userId, note })
+/** `remind`: keep tomorrow as the day of the reminder. Nothing sends it yet. */
+export const assignMailThread = (id: number, userId: number, note: string | null, remind: boolean) => api.put<{ data: ApiMailAssignee }>(`${base}/threads/${id}/assignee`, { user_id: userId, note, remind })
 
 export const searchMailLinkables = (q: string, signal?: AbortSignal) => api.get<{ data: ApiMailLinkable[] }>(`${base}/linkables`, { query: { q }, signal })
 

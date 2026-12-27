@@ -10,6 +10,7 @@ import {
   startEyeExamDraft,
   type ApiEyeExam,
   type ApiEyeExamChanges,
+  type ApiEyeExamPage,
   type ApiEyeExams,
   type ApiEyeExamView,
   type ApiEyeFindings,
@@ -94,7 +95,16 @@ function toChanges(exam: EyeExam, p: Partial<EyeExam>): ApiEyeExamChanges {
   return c
 }
 
-const viewToApi = (v: EyeView): ApiEyeExamView => ({ gaze: v.gaze, angle: v.angle, eye: v.eye, together: v.together, show_muscles: v.showMuscles, show_lines: v.showLines })
+const viewToApi = (v: EyeView): ApiEyeExamView => ({
+  gaze: v.gaze,
+  angle: v.angle,
+  eye: v.eye,
+  together: v.together,
+  show_muscles: v.showMuscles,
+  show_lines: v.showLines,
+  muscle: v.muscle,
+  muscle_eye: v.muscleEye,
+})
 
 function viewFromApi(v: Partial<ApiEyeExamView> | null | undefined): EyeView {
   return {
@@ -105,6 +115,8 @@ function viewFromApi(v: Partial<ApiEyeExamView> | null | undefined): EyeView {
     together: v?.together ?? DEFAULT_VIEW.together,
     showMuscles: v?.show_muscles ?? DEFAULT_VIEW.showMuscles,
     showLines: v?.show_lines ?? DEFAULT_VIEW.showLines,
+    muscle: v?.muscle ?? DEFAULT_VIEW.muscle,
+    muscleEye: v?.muscle_eye ?? DEFAULT_VIEW.muscleEye,
   }
 }
 
@@ -119,6 +131,8 @@ function rowOf(page: ApiEyeExams, examId: string | undefined) {
 export function useEyeExam({
   patient,
   examId,
+  page: from,
+  startView,
   mobile,
   allowed,
   onSaveError,
@@ -126,6 +140,10 @@ export function useEyeExam({
   patient: string
   /** A past exam from the history (`?exam=`). */
   examId?: string
+  /** The page that shows the exam. */
+  page: ApiEyeExamPage
+  /** A view to open with, over the one saved with the exam. */
+  startView?: Partial<EyeView>
   /** Phones are view-only and never start an exam. */
   mobile: boolean
   /** May the user read the medical record? Without it nothing is requested. */
@@ -137,7 +155,7 @@ export function useEyeExam({
   const [got, setGot] = React.useState<{ attempt: number; state: Exclude<EyeExamsState, "loading">; page: ApiEyeExams | null } | null>(null)
   /** Changes the server has not confirmed yet, over the last answer. */
   const [unsaved, setUnsaved] = React.useState<ApiEyeExamChanges>({})
-  const [picked, setPicked] = React.useState<Partial<EyeView>>({})
+  const [picked, setPicked] = React.useState<Partial<EyeView>>(startView ?? {})
 
   // The save queue lives outside the render: changes still to send, the draft's id, the timer and the request in flight.
   const waiting = React.useRef<ApiEyeExamChanges>({})
@@ -149,7 +167,7 @@ export function useEyeExam({
   React.useEffect(() => {
     if (!allowed || !isPatientId(patient)) return
     const ctl = new AbortController()
-    getEyeExams(patient, examId, ctl.signal).then(
+    getEyeExams(patient, { exam: examId, page: from }, ctl.signal).then(
       (page) => {
         draftId.current = page.data.find((e) => e.status === "draft")?.id ?? null
         setGot({ attempt, state: "ready", page })
@@ -161,7 +179,7 @@ export function useEyeExam({
       },
     )
     return () => ctl.abort()
-  }, [patient, examId, allowed, attempt])
+  }, [patient, examId, from, allowed, attempt])
 
   const reload = React.useCallback(() => {
     clearTimeout(timer.current)
@@ -297,6 +315,8 @@ export function useEyeExam({
     state,
     reload,
     exam,
+    /** The patient has an exam in the file; `exam` can also be one that is not saved yet. */
+    hasExams: (page?.data.length ?? 0) > 0,
     view,
     setView,
     patch,

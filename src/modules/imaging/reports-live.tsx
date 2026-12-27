@@ -82,8 +82,8 @@ function useFigures(): (r: ApiImagingMonthReport) => ReportFigures {
       perDay,
       days: r.per_day.map((x) => letters[new Date(`${x.day}T00:00:00Z`).getUTCDay()] ?? ""),
       max: { perDay: scaleEnd(Math.max(...perDay, 1)), top: longest(top), reasons: longest(reasons), types: longest(types) },
-      empty: exams.done === 0 ? <EmptyState icon="reports" title={t("empty")} className="py-8" /> : undefined,
-      noUse: r.scanners === null ? <EmptyState icon="reports" title={tc("availability.notAvailable")} description={t("noHours")} className="py-8" /> : undefined,
+      empty: exams.done === 0 ? <EmptyState icon="scan" title={t("empty")} className="py-8" /> : undefined,
+      noUse: r.scanners === null ? <EmptyState icon="scan" title={tc("availability.notAvailable")} description={t("noHours")} className="py-8" /> : undefined,
     }
   }
 }

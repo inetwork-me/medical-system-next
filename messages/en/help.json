@@ -350,6 +350,9 @@
       "fixed": "Fixed"
     },
     "none": "No updates match.",
+    "noneYet": "No releases have been published yet.",
+    "showing": "Showing {n} of {total}",
+    "moreFailed": "Couldn't load more releases",
     "release": "Release {v}",
     "latest": "Latest",
     "showMe": "Show me",

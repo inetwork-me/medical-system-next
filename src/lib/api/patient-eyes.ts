@@ -53,6 +53,18 @@ export type ApiEyeExams = {
   }
 }
 
+/** One row of the history on the Eyes tab (PAT-08). */
+export type ApiEyeExamRow = Pick<ApiEyeExam, "id" | "date" | "status" | "kind" | "doctor" | "cover_test" | "deviation_near"> & {
+  /** The weakest muscle; null when none is weak. */
+  worst: { eye: ApiEyeSide; muscle: ApiEyeMuscle; grade: number } | null
+}
+
+/** The Eyes tab (PAT-08): the latest signed exam, else the newest, and the newest 20 as a short list. */
+export type ApiEyeSummary = {
+  data: { latest: (Omit<ApiEyeExam, "notes" | "view"> & { icd10_name: { name_en: string; name_ar: string } | null }) | null; history: ApiEyeExamRow[] }
+  meta: { today: string; total: number; can: { edit: boolean } }
+}
+
 /** Only the fields that changed. */
 export type ApiEyeExamChanges = Partial<EditableFindings> & {
   grades?: Partial<Record<ApiEyeSide, Partial<Record<ApiEyeMuscle, number>>>>
@@ -62,6 +74,8 @@ export type ApiEyeExamChanges = Partial<EditableFindings> & {
 const eyeExamsPath = (patient: string) => `/api/patients/${encodeURIComponent(patient)}/eyes/exams`
 
 export const getEyeExams = (patient: string, exam?: string, signal?: AbortSignal) => api.get<ApiEyeExams>(eyeExamsPath(patient), { query: { exam }, signal })
+
+export const getEyeSummary = (patient: string, signal?: AbortSignal) => api.get<ApiEyeSummary>(`/api/patients/${encodeURIComponent(patient)}/eye-exams`, { signal })
 
 /** The first change makes the draft. */
 export const startEyeExamDraft = (patient: string, changes: ApiEyeExamChanges) => api.post<{ data: ApiEyeExam }>(eyeExamsPath(patient), changes)

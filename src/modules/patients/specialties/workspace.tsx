@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { BottomNav } from "@/components/shell/mobile-nav"
+import type { Bi } from "@/lib/mock/bi"
 import { usePatient, useText } from "../profile/use-patient"
 import { specialtyHref } from "./data"
 
@@ -36,8 +37,23 @@ const MODES: Record<WorkspaceKind, { key: string; href: (id: string) => string }
   ],
 }
 
+/** The modes that are on the API. */
+const LIVE_MODES: Record<WorkspaceKind, readonly string[]> = { eye: [], dental: ["chart", "plan"] }
+
 /** The patient of the workspace bar. */
 export type WorkspacePatient = { id: string; name: string; initials: string; age: number | null; mrn: string; insurance: string | null }
+
+/** The same patient with both languages; the shell picks the one on screen. */
+export type WorkspacePerson = Omit<WorkspacePatient, "name" | "insurance"> & { name: Bi; insurance: Bi | null }
+
+/** A page-sized message instead of the workspace. */
+export function WorkspaceMessage(props: React.ComponentProps<typeof EmptyState>) {
+  return (
+    <main className="flex min-h-svh items-center justify-center bg-background p-4">
+      <EmptyState {...props} />
+    </main>
+  )
+}
 
 /** The patient is not in the user's files (or does not exist). */
 export function WorkspaceNotFound() {
@@ -111,17 +127,22 @@ export function Workspace({
 export function WorkspaceShell({
   kind,
   mode,
-  patient: p,
-  back,
-  offModes,
+  patient,
+  person,
+  live,
+  back: backTo,
+  offModes: off,
   actions,
   mobileTitle,
   children,
 }: {
   kind: WorkspaceKind
   mode: string
-  patient: WorkspacePatient | null
-  back: string
+  patient?: WorkspacePatient | null
+  person?: WorkspacePerson
+  /** The real session: the modes that are not on the API yet are switched off and Back opens the Dental tab. */
+  live?: boolean
+  back?: string
   /** Modes whose page is not connected yet: shown, switched off and labelled. */
   offModes?: string[]
   actions?: React.ReactNode
@@ -130,6 +151,10 @@ export function WorkspaceShell({
 }) {
   const t = useTranslations("specialties.ws")
   const tp = useTranslations("patients")
+  const { b } = useText()
+  const p: WorkspacePatient | null = person ? { ...person, name: b(person.name), insurance: person.insurance ? b(person.insurance) : null } : (patient ?? null)
+  const back = backTo ?? (p ? (kind === "dental" ? specialtyHref.dental(p.id) : patientHref(p.id)) : "/patients")
+  const offModes = live ? MODES[kind].filter((m) => m.key !== mode && !LIVE_MODES[kind].includes(m.key)).map((m) => m.key) : off
   const title = t(kind === "eye" ? "titleEye" : "titleDental")
   return (
     <div className="flex min-h-svh flex-col bg-background">

@@ -17,12 +17,15 @@ export function DropZone({
   maxBytes = 10 * 1024 * 1024,
   multiple = true,
   onFiles,
+  hint,
   className,
 }: {
   accept?: string
   maxBytes?: number
   multiple?: boolean
   onFiles: (files: File[]) => void
+  /** What is accepted, when it is not the usual PDF, JPG or PNG up to 10 MB. */
+  hint?: string
   className?: string
 }) {
   const t = useTranslations("common.upload")
@@ -74,7 +77,7 @@ export function DropZone({
           <span className="font-medium text-primary">{t("browse")}</span>
         </span>
       )}
-      <span className="text-xs text-muted-foreground">{t("hint")}</span>
+      <span className="text-xs text-muted-foreground">{hint ?? t("hint")}</span>
       <input
         ref={input}
         type="file"

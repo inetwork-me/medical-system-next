@@ -5,6 +5,7 @@ import dynamic from "next/dynamic"
 import { useTranslations } from "next-intl"
 
 import { useDates } from "@/i18n/dates"
+import { Link } from "@/i18n/navigation"
 import { cn } from "@/lib/utils"
 import { getPhysioMeasures, type ApiPhysioMeasureGroup, type ApiPhysioMeasureRow, type ApiPhysioMeasures, type ApiPhysioMeasureType, type ApiPhysioPlanFlag, type ApiPhysioPlanFrame } from "@/lib/api"
 import { Icon } from "@/components/ds/icon"
@@ -12,11 +13,14 @@ import { EmptyState, SkeletonCard } from "@/components/ds/states"
 import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Button } from "@/components/ui/button"
 import { riyadhTime, riyadhToday, useHolds } from "@/modules/labs/worklist-source"
+import { planHref } from "../href"
 import { Notice, PtCard, TREND_TEXT, TrendChip, ltrRun } from "../parts"
 import { SessionChip } from "./frame"
 import { PauseToggle, PlanMore, PlanPageLive, riyadhDay, useApiName, usePlanLive } from "./frame-live"
 
 const AddMeasureLive = dynamic(() => import("../dialogs/measure-live").then((m) => m.AddMeasureLive), { ssr: false })
+const FlagCallLive = dynamic(() => import("../dialogs/red-flag-live").then((m) => m.FlagCallLive), { ssr: false })
+const CloseFlagLive = dynamic(() => import("../dialogs/red-flag-live").then((m) => m.CloseFlagLive), { ssr: false })
 const VoidMeasureLive = dynamic(() => import("../dialogs/measure-live").then((m) => m.VoidMeasureLive), { ssr: false })
 
 /** Areas that name a part of the body, so the first table can say "Shoulder range of motion". */
@@ -78,12 +82,12 @@ export function PlanAssessmentLive() {
               {t("startSession")}
             </Button>
           ) : mayWrite && (s?.status === "in_session" || s?.status === "note_to_write") ? (
-            <UnavailableTip>
-              <Button disabled>
+            <Button asChild>
+              <Link href={planHref(p.no, "notes", s.no)}>
                 <Icon name="edit-2" size={24} />
                 {t("writeNote")}
-              </Button>
-            </UnavailableTip>
+              </Link>
+            </Button>
           ) : null}
         </>
       }
@@ -133,9 +137,16 @@ export function PlanAssessmentLive() {
   )
 }
 
-/** Red banner per open red flag, the earliest first: what was found, who was called and the instruction. The first one carries "Cleared · resume plan". */
+/**
+ * Red banner per open red flag, the earliest first: what was found, who was called and the instruction. The first one carries "Cleared · resume plan";
+ * each has "Log the call", and for a senior therapist "Logged by mistake".
+ */
 export function FlagBanners({ p, onClear }: { p: ApiPhysioPlanFrame; onClear: () => void }) {
   const t = useTranslations("physiotherapy.plan")
+  const tf = useTranslations("physiotherapy.redFlag")
+  const textOf = useFlagText()
+  const { apply, refresh } = usePlanLive()
+  const [step, setStep] = React.useState<{ kind: "call" | "close"; flag: ApiPhysioPlanFlag } | null>(null)
   const flags = p.clinical?.red_flags ?? []
   if (!p.paused_by_flag) return null
   const action = p.can.clear && (
@@ -144,7 +155,36 @@ export function FlagBanners({ p, onClear }: { p: ApiPhysioPlanFrame; onClear: ()
     </Button>
   )
   if (flags.length === 0) return <Notice tone="destructive" title={t("pausedFlag")} action={action} />
-  return flags.map((f, i) => <FlagBanner key={f.id} f={f} action={i === 0 && action} />)
+  const dialog = step && { flag: step.flag, text: textOf(step.flag), onOpenChange: (o: boolean) => !o && setStep(null), onDone: apply, onChanged: refresh }
+  return (
+    <>
+      {flags.map((f, i) => (
+        <FlagBanner
+          key={f.id}
+          f={f}
+          action={
+            (p.can.call || p.can.close || (i === 0 && action)) && (
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                {p.can.close && (
+                  <Button variant="ghost" size="sm" onClick={() => setStep({ kind: "close", flag: f })}>
+                    {tf("mistake")}
+                  </Button>
+                )}
+                {p.can.call && (
+                  <Button variant="outline" onClick={() => setStep({ kind: "call", flag: f })} className="bg-card">
+                    {tf("logCall")}
+                  </Button>
+                )}
+                {i === 0 && action}
+              </div>
+            )
+          }
+        />
+      ))}
+      {step && dialog && step.kind === "call" && <FlagCallLive plan={p} {...dialog} />}
+      {step && dialog && step.kind === "close" && <CloseFlagLive {...dialog} />}
+    </>
+  )
 }
 
 /** "Swelling and pain · possible clot · Left", or what was typed for Other. */
@@ -169,7 +209,7 @@ function FlagBanner({ f, action }: { f: ApiPhysioPlanFlag; action: React.ReactNo
 }
 
 /** Why a person paused the plan, as typed. */
-function PausedNote({ p }: { p: ApiPhysioPlanFrame }) {
+export function PausedNote({ p }: { p: ApiPhysioPlanFrame }) {
   const t = useTranslations("physiotherapy.plan")
   if (p.status !== "paused" || p.paused_by_flag || !p.clinical?.pause_note) return null
   return (

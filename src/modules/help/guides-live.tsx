@@ -289,7 +289,7 @@ function LiveGuides() {
       toast.success(t("restored"))
       reload()
     } catch (e) {
-      toast.error(t("actionFailed"))
+      toast.error(t("actionFailed"), { retry: () => void bringBack(id) })
       if (e instanceof ApiError && (e.status === 404 || e.code === "guide_not_archived")) reload()
     }
     setBusy(null)

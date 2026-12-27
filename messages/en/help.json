@@ -7,6 +7,8 @@
   "tabs": {
     "home": "Home",
     "guides": "Al Noor guides",
+    "guidesOf": "{name} guides",
+    "guidesPlain": "Guides",
     "news": "What's new",
     "status": "System status",
     "requests": "Support requests"
@@ -252,7 +254,24 @@
     "allBranches": "All branches",
     "reviewDueShort": "review due",
     "updatedOn": "updated {date}",
-    "showing": "Showing {n} of {total} guides"
+    "showing": "Showing {n} of {total} guides",
+    "subOf": "Your own how-tos. Only {name} staff can see them.",
+    "subPlain": "Your own how-tos. Only your staff can see them.",
+    "reviewPassed": "Review date has passed",
+    "archived": "Archived",
+    "filterArchived": "Archived · {n}",
+    "restore": "Bring back as a draft",
+    "restored": "The guide is back as a draft",
+    "asked": "Asked for by colleagues",
+    "askedCount": "Asked for by colleagues · {n}",
+    "writeIt": "Write it",
+    "notNeeded": "Not needed",
+    "noRequests": "No guide is asked for now",
+    "requestAnswered": "A colleague already answered this request.",
+    "actionFailed": "That didn't work. Try again.",
+    "none": "No guides yet",
+    "noneText": "Guides shared with your branch and role show here.",
+    "noMatch": "No guide matches"
   },
   "guide": {
     "notFound": "Guide not found",

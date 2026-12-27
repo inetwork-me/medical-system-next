@@ -539,8 +539,12 @@
       "kidney": "eGFR {egfr} · خلال 3 شهور",
       "kidneyNone": "ما فيه تحليل كلى حديث",
       "noContrast": "ما يحتاج · بدون صبغة",
-      "allergy": "حساسية الصبغة"
-    }
+      "allergy": "حساسية الصبغة",
+      "passed": "سمح به {name} · {reason}",
+      "notAsked": "ما انسأل"
+    },
+    "reaction": "تحسس من الصبغة",
+    "contrastGiven": "{agent} · {ml} مل"
   },
   "report": {
     "callLine": "انبلّغت النتيجة الحرجة لـ {doctor} الساعة {time}",

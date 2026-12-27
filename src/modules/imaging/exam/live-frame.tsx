@@ -16,13 +16,13 @@ import { IMAGING_HREF, examHref } from "../href"
 const TABS = ["images", "prep", "report"] as const
 type Tab = (typeof TABS)[number]
 /** The pages of the exam that are on the API; the tabs of the others are off and say so. */
-const READY: Record<Tab, boolean> = { images: true, prep: false, report: false }
+const READY: Record<Tab, boolean> = { images: true, prep: true, report: false }
 
-/** Page body of an exam page on the real API: the tabs row with the page's actions, and the content. */
-export function LivePage({ no, active = "images", actions, children }: { no: string; active?: Tab; actions?: React.ReactNode; children: React.ReactNode }) {
+/** Page body of an exam page on the real API: the tabs row with the page's actions, and the content. `prep` is false for a reader without the safety part. */
+export function LivePage({ no, active = "images", prep = true, actions, children }: { no: string; active?: Tab; prep?: boolean; actions?: React.ReactNode; children: React.ReactNode }) {
   return (
     <PageContainer>
-      <PageHeader mobileTabsFirst className="md:flex-row md:items-center md:*:last:ms-auto" tabs={<ExamTabsLive no={no} active={active} />} actions={actions} />
+      <PageHeader mobileTabsFirst className="md:flex-row md:items-center md:*:last:ms-auto" tabs={<ExamTabsLive no={no} active={active} prep={prep} />} actions={actions} />
       {children}
     </PageContainer>
   )
@@ -72,10 +72,10 @@ export function LiveProblem({ missing, failedTitle, onRetry }: { missing: boolea
   )
 }
 
-export function MobileBarLive({ no, more = [] }: { no: string; more?: ActionItem[] }) {
+export function MobileBarLive({ no, prep = true, more = [] }: { no: string; prep?: boolean; more?: ActionItem[] }) {
   const t = useTranslations("imaging.exam")
   const tav = useTranslations("common.availability")
-  const items = TABS.map((k): ActionItem => {
+  const items = TABS.filter((k) => prep || k !== "prep").map((k): ActionItem => {
     const icon = k === "images" ? "gallery" : k === "prep" ? "shield-tick" : "document-text"
     if (READY[k]) return { key: k, icon, label: t(`tabs.${k}`), href: examHref(no, k) }
     return {
@@ -112,13 +112,13 @@ export function MobileBarLive({ no, more = [] }: { no: string; more?: ActionItem
 }
 
 /** Exam tabs as the design; Write report belongs to Images & findings. */
-function ExamTabsLive({ no, active }: { no: string; active: Tab }) {
+function ExamTabsLive({ no, active, prep }: { no: string; active: Tab; prep: boolean }) {
   const t = useTranslations("imaging.exam.tabs")
   const cls = "inline-flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap"
   return (
     <nav aria-label={t("label")} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
       <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
-        {TABS.map((key) => {
+        {TABS.filter((k) => prep || k !== "prep").map((key) => {
           const on = key === active
           return READY[key] ? (
             <Link

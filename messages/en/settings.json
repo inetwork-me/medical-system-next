@@ -69,7 +69,11 @@
     "view": "View",
     "plan": "Plan",
     "none": "Nothing needs your attention",
-    "noneText": "Certificates, 2-step, invites and usage are all fine."
+    "noneText": "Certificates, 2-step, invites and usage are all fine.",
+    "zatcaEnded": "ZATCA certificate expired",
+    "twoStepNoDate": "Required for the roles chosen in Security",
+    "loading": "Loading settings",
+    "loadError": "Couldn't load what needs attention"
   },
   "actions": {
     "auditLog": "Audit log",

@@ -69,7 +69,7 @@ const reports = (id: number) => `/api/physiotherapy/reports/${id}`
 export const getPhysioReport = (plan: string, report: string | null, signal?: AbortSignal) => api.get<Answer>(plans(plan), { query: { report: report ?? undefined }, signal })
 export const savePhysioReport = (plan: string, body: ApiPhysioReportDraft) => api.put<Answer>(`${plans(plan)}/draft`, body)
 export const signPhysioReport = (id: number, body: ApiPhysioReportSign) => api.post<Answer>(`${reports(id)}/sign`, body)
-export const addPhysioReportAddendum = (id: number, body: { reason: ApiAddendumReason; text: string; locale: ApiPhysioReportLocale }) => api.post<Answer>(`${reports(id)}/addenda`, body)
+export const addPhysioReportAddendum = (id: number, body: { reason: ApiAddendumReason; text: string }) => api.post<Answer>(`${reports(id)}/addenda`, body)
 export const sendPhysioReport = (id: number, body: ApiPhysioReportSend) => api.post<Answer>(`${reports(id)}/send`, body)
 /** Before a PDF is made: the audit entry of the copy that leaves the system. */
 export const recordPhysioReportCopy = (id: number, language: ApiPhysioReportLanguage) => api.post<Answer>(`${reports(id)}/downloaded`, { kind: "download", language })

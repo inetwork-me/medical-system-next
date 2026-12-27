@@ -312,7 +312,6 @@ export function SendReportLive({ plan: p, page, report: r, onOpenChange, onDone,
 /** Overlay · Add addendum: a correction of a signed report, with its reason. The report stays as it was. */
 export function ReportAddendumLive({ plan: p, report: r, onOpenChange, onDone, onFailed }: Props) {
   const t = useTranslations("records.addendum")
-  const locale = useLocale() === "ar" ? "ar" : "en"
   const tr = useTranslations("physiotherapy.report")
   const [why, setWhy] = React.useState<ApiAddendumReason | "">("")
   const [text, setText] = React.useState("")
@@ -324,7 +323,7 @@ export function ReportAddendumLive({ plan: p, report: r, onOpenChange, onDone, o
     if (!why || !text.trim() || busy || r.id === null) return
     setBusy(true)
     try {
-      const { data } = await addPhysioReportAddendum(r.id, { reason: why, text: text.trim(), locale })
+      const { data } = await addPhysioReportAddendum(r.id, { reason: why, text: text.trim() })
       onOpenChange(false)
       onDone(data)
       toast.success(t("toast"), { description: tr("addendumDone") })

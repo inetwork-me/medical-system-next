@@ -369,7 +369,7 @@ function LiveGuides() {
                 const text = (
                   <>
                     <span dir="auto" className="truncate text-start text-sm text-foreground">
-                      {g.title}
+                      {g.title || t("untitled")}
                     </span>
                     <span className="truncate text-xs text-muted-foreground">{by(g)}</span>
                   </>
@@ -401,7 +401,7 @@ function LiveGuides() {
             <MobileList>
               {rows.map((g) => (
                 <React.Fragment key={g.id}>
-                  <MobileRow icon="buildings" title={<span dir="auto">{g.title}</span>} sub={[where(g), who(g)].filter(Boolean).join(" · ")} badge={badge(g)} href={opens(g) ?? undefined} label={g.title} />
+                  <MobileRow icon="buildings" title={<span dir="auto">{g.title || t("untitled")}</span>} sub={[where(g), who(g)].filter(Boolean).join(" · ")} badge={badge(g)} href={opens(g) ?? undefined} label={g.title || t("untitled")} />
                   {g.status === "archived" && restores && <li className="pb-3">{action(g)}</li>}
                 </React.Fragment>
               ))}

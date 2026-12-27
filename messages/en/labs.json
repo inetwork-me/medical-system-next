@@ -401,7 +401,14 @@
       "normal": "Normal"
     },
     "empty": "Nothing is waiting for validation",
-    "emptyText": "Submitted results show up here."
+    "emptyText": "Submitted results show up here.",
+    "loading": "Loading results",
+    "loadFailed": "The results didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "callFailed": "The order didn't open",
+    "callFailedText": "The call isn't logged yet. Try again.",
+    "exportFailed": "The validation list didn't export",
+    "exportFailedText": "Nothing was downloaded. Try again."
   },
   "entry": {
     "title": "Enter results · {panel}",

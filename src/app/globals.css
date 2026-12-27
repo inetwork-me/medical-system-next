@@ -349,6 +349,13 @@ html[lang="ar"] {
   }
 }
 
+/* Help › Article › Download PDF: only the article prints, over as many pages as it needs. */
+@media print {
+  html:has([data-help-article]) body > *:not([data-help-article]) {
+    display: none !important;
+  }
+}
+
 /* A copy of a receipt, printed from the invoice page: the page behind it (the invoice paper too) takes no space, so one sheet prints. */
 @media print {
   html[data-printing]:has(body > [data-print-area="copy"]) body > :not([data-print-area="copy"]) {

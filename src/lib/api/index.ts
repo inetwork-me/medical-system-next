@@ -224,5 +224,7 @@ export { exportAppointmentReport, getAppointmentReport, warnRepeatNoShow } from 
 export type { ApiAppointmentCancelReason, ApiAppointmentLeadBucket, ApiAppointmentLongWait, ApiAppointmentNoShowWarning, ApiAppointmentRepeatNoShow, ApiAppointmentReport, ApiAppointmentReportFigures, ApiAppointmentReportFile, ApiAppointmentReportFilters, ApiAppointmentReportKey, ApiAppointmentReportName, ApiAppointmentReportPeriodKey, ApiAppointmentUtilisationRow, ApiAppointmentVolumeRow } from "./appointment-report.ts"
 export { createStockProduct, getStockLookups, listStockProducts } from "./stock-products.ts"
 export type { ApiStockBranch, ApiStockCategory, ApiStockLookups, ApiStockName, ApiStockProduct, ApiStockProductFilter, ApiStockProductInput, ApiStockProductList, ApiStockProductSaved, ApiStockTotals, ApiStockVatClass } from "./stock-products.ts"
+export { createStockSupplier, listStockSuppliers } from "./stock-suppliers.ts"
+export type { ApiStockPayDays, ApiStockSupplier, ApiStockSupplierInput, ApiStockSupplierList } from "./stock-suppliers.ts"
 export { getEyeExams, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"
 export type { ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide } from "./patient-eyes.ts"

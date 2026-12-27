@@ -277,6 +277,8 @@ function FormCards({
   const dates = useDates()
   const tc = useTranslations("common.availability")
   const preview = previewOf({ lines: f.lines, payer: f.payer, vatRule: f.patient?.vat_rule })
+  /** The refused line comes from a physiotherapy session (its number starts with PT-), not from a scan. */
+  const sessionBilled = !!f.lines.find((l) => l.service.code === unpricedCode)?.sources?.some((x) => x.startsWith("PT-"))
   const remove = (i: number) => {
     patch({ lines: f.lines.filter((_, j) => j !== i) })
     toast.info(t("removedToast"), { description: t("removedToastText") })
@@ -411,7 +413,7 @@ function FormCards({
         {errors.lines && <p className="text-xs text-destructive">{te("lines")}</p>}
         {errors.priced && <p className="text-xs text-destructive">{te("notPriced")}</p>}
         {errors.unknown && <p className="text-xs text-destructive">{te("unknownService", { code: unpricedCode ?? "" })}</p>}
-        {errors.billed && <p className="text-xs text-destructive">{te("scanBilled", { code: unpricedCode ?? "" })}</p>}
+        {errors.billed && <p className="text-xs text-destructive">{te(sessionBilled ? "sessionBilled" : "scanBilled", { code: unpricedCode ?? "" })}</p>}
       </Card>
 
       <Card title={t("noteTitle")} description={t("noteText")}>

@@ -1379,7 +1379,8 @@
       "open_meals": "Open each meal before you sign.",
       "allergy": "A meal may hold an allergy of this patient. Confirm it to sign.",
       "pin": "The signing PIN is needed.",
-      "not_signed": "A dietitian must sign before the patient gets it."
+      "not_signed": "A dietitian must sign before the patient gets it.",
+      "no_meals": "Type the meals before you sign."
     }
   }
 }

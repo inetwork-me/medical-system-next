@@ -51,6 +51,8 @@ export type ApiSupportOptions = {
   release: string | null
   notice_version: number
   source: ApiSupportSuggestion | null
+  /** The closed request a new one follows. */
+  follows: { number: string; area: string } | null
   /** Why nobody here can send now; null when sending is open. */
   closed: "not_live" | "not_agreed" | null
 }
@@ -70,10 +72,12 @@ export type ApiSupportSend = ApiSupportNotice & {
   priority: ApiSupportPriority | null
   article: string | null
   guide: number | null
+  /** The number of the closed request this one follows. */
+  follows: string | null
   technical: { browser: string; page: string | null; error_code: string | null; error_at: string | null } | null
 }
 
-export const getSupportOptions = (from: { article?: string | null; guide?: string | null }, signal?: AbortSignal) => api.get<{ data: ApiSupportOptions }>("/api/help/requests/options", { query: from, signal })
+export const getSupportOptions = (from: { article?: string | null; guide?: string | null; follows?: string | null }, signal?: AbortSignal) => api.get<{ data: ApiSupportOptions }>("/api/help/requests/options", { query: from, signal })
 export const sendSupportRequest = (body: ApiSupportSend) => api.post<{ data: { number: string } }>("/api/help/requests", body)
 export const discardSupportFile = (id: number) => api.delete<null>(`/api/help/requests/files/${id}`)
 /** POST, so what is typed stays out of the access logs. */

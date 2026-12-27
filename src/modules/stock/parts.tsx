@@ -80,6 +80,8 @@ export function CellCode({ children, className }: { children: React.ReactNode; c
 }
 /** A Latin run inside a translated string (Unicode LTR isolate). */
 export const ltr = (s: string) => `⁦${s}⁩`
+/** The number of a purchase order: a draft has none until a person sends it (STK-07). */
+export const orderNo = (o: { number: string | null }) => o.number ?? "—"
 
 /* ------------------------------------------------------------------ badges */
 

@@ -69,6 +69,7 @@ function NoAccess() {
 
 function Form({ initial }: { initial: NewAppointmentInitial }) {
   const t = useTranslations("appointments.new")
+  const th = useTranslations("appointments.home")
   const ta = useTranslations("common.availability")
   const tn = useTranslations("shell.nav")
   const locale = useLocale()
@@ -365,15 +366,20 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
                       <span className="text-xs font-medium" id="visit-type">
                         {t("service.visitType")}
                       </span>
-                      <Segmented
+                      <Segmented<"inPerson" | "telehealth" | "home">
                         aria-labelledby="visit-type"
                         value={visit}
-                        onValueChange={setVisit}
+                        onValueChange={(v) => v !== "home" && setVisit(v)}
                         options={[
                           { value: "inPerson", label: t("service.inPerson") },
                           { value: "telehealth", label: t("service.telehealth") },
+                          // D106: home visits wait for Home care; the choice stays, switched off (D49).
+                          { value: "home", label: th("visit"), disabled: true, title: ta("notAvailable") },
                         ]}
                       />
+                      <p className="text-xs text-muted-foreground">
+                        {th("visit")} · {ta("notAvailable")}
+                      </p>
                     </div>
                   </div>
                 )}

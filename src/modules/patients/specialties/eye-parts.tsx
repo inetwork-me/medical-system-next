@@ -41,6 +41,7 @@ import {
 } from "./data"
 import { signExam, useTodayExam, type EyeView } from "./eye-store"
 import { LiveEye, type ViewerApi } from "./three/live"
+import { WorkspaceUnavailable } from "./workspace"
 
 /** −3 / 0 / +1 grade chip: under-acting warning, over-acting info, normal muted. Always LTR. */
 export function GradeChip({ grade, className }: { grade: number; className?: string }) {
@@ -570,8 +571,8 @@ export function FindingsForm({
 
 /* ================================================================== anatomy info */
 
-/** Muscle info card (Anatomy): what the selected muscle does, its nerve, this patient's grade, what they notice. */
-export function MuscleInfo({ id, exam, view, className }: { id: string; exam: EyeExam; view: EyeView; className?: string }) {
+/** Muscle info card (Anatomy): what the selected muscle does, its nerve, this patient's grade, what they notice. `live`: Patient view is not connected yet. */
+export function MuscleInfo({ id, exam, view, live = false, className }: { id: string; exam: EyeExam; view: EyeView; live?: boolean; className?: string }) {
   const t = useTranslations("specialties.eyes.ews")
   const { b } = useText()
   const m = MUSCLES.find((x) => x.key === view.muscle)
@@ -617,12 +618,21 @@ export function MuscleInfo({ id, exam, view, className }: { id: string; exam: Ey
           </div>
         ))}
       </dl>
-      <Button variant="outline" asChild className="w-full">
-        <Link href={specialtyHref.eyePatientView(id)}>
-          <Icon name="presention-chart" size={20} />
-          {t("info.show")}
-        </Link>
-      </Button>
+      {live ? (
+        <WorkspaceUnavailable className="w-full">
+          <Button variant="outline" disabled className="w-full">
+            <Icon name="presention-chart" size={20} />
+            {t("info.show")}
+          </Button>
+        </WorkspaceUnavailable>
+      ) : (
+        <Button variant="outline" asChild className="w-full">
+          <Link href={specialtyHref.eyePatientView(id)}>
+            <Icon name="presention-chart" size={20} />
+            {t("info.show")}
+          </Link>
+        </Button>
+      )}
     </PCard>
   )
 }

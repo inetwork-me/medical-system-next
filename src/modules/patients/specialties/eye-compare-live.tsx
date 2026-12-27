@@ -14,7 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { usePatientId } from "../href"
 import { isPatientId, pickName, usePatientFile } from "../profile/file-source"
 import { specialtyHref } from "./data"
-import { LiveEyeActions, OFF_MODES, useHolds, type FinishSource } from "./eye-exam-live"
+import { LiveEyeActions, useHolds, type FinishSource } from "./eye-exam-live"
 import { DEFAULT_VIEW, type EyeView } from "./eye-store"
 import { EyeCompareBody, EyeCompareWorkspace, NoExams, type CompareExam } from "./eye-ws"
 import { WorkspaceNotFound, WorkspaceShell, type WorkspacePatient } from "./workspace"
@@ -135,7 +135,6 @@ function LiveEyeCompare({ id }: { id: string }) {
       mode="compare"
       patient={patient}
       back={specialtyHref.eyes(id)}
-      offModes={OFF_MODES}
       actions={finish && patient && <LiveEyeActions ws={finish} patientName={patient.name} />}
     >
       {state === "error" || compare.state === "error" ? (

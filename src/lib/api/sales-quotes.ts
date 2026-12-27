@@ -87,8 +87,6 @@ export type ApiAccountQuoteLine = ApiStockName & {
   vat: number
 }
 export type ApiAccountQuote = ApiAccountQuoteRow & {
-  shown_version: number
-  versions: { version: number; sent_at: string; total: number }[]
   valid_days: number
   valid_until: string | null
   extra: ApiAccountQuoteExtra

@@ -81,7 +81,7 @@ export function QuotePaper({ quote, onDone }: { quote: ApiAccountQuote; onDone: 
           <p>
             {t("no")} <Latin>{quote.no}</Latin>
           </p>
-          <p>{t("version", { v: quote.shown_version })}</p>
+          <p>{t("version", { v: quote.version })}</p>
           {quote.sent_at && (
             <p>
               {t("date")} <bdi>{dates.doc(quote.sent_at)}</bdi>

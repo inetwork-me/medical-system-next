@@ -95,7 +95,8 @@ export type ApiInvoice = {
   issued_at: string
   status: ApiInvoiceStatus
   center: { name_en: string; name_ar: string; vat_no: string; cr: string; billing_email: string; city_en: string | null; city_ar: string | null; refund_days: number }
-  patient: { id: number; mrn: string; name_en: string; name_ar: string; mobile: string | null; email: string | null; gender: string | null }
+  /** `id` and `mrn` are null for a walk-in customer of the pharmacy (PHA-04). */
+  patient: { id: number | null; mrn: string | null; name_en: string; name_ar: string; mobile: string | null; email: string | null; gender: string | null }
   visit: { id: number; number: string; at: string | null } | null
   clinic: { name_en: string; name_ar: string } | null
   doctor: { name_en: string; name_ar: string } | null

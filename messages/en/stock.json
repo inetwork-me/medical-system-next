@@ -199,7 +199,13 @@
     "main": "main",
     "notFound": "This product isn't in the catalogue",
     "notFoundText": "It may have been removed. Search the product list.",
-    "back": "Products"
+    "back": "Products",
+    "live": {
+      "errorTitle": "Could not load the product",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "saveFailed": "The change was not saved. Try again."
+    }
   },
   "batches": {
     "title": "Batches and expiry",
@@ -369,7 +375,9 @@
       "errBelow": "{branch} has only {n}",
       "errSign": "{reason} takes stock away: use a minus",
       "errSignUp": "Found adds stock: use a number above 0",
-      "errFix": "Fix the fields marked in red to save."
+      "errFix": "Fix the fields marked in red to save.",
+      "changed": "The stock changed while you were typing. Check the new number and save again.",
+      "noBatch": "This branch has no batch of this product. Receive a delivery first."
     },
     "writeOff": {
       "title": "Write off expired stock?",

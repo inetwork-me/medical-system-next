@@ -234,6 +234,8 @@ export { acceptTreasuryShift, addTreasuryShiftNote, getTreasuryShift, handOverTr
 export type { ApiTreasuryAcceptInput, ApiTreasuryCountInput, ApiTreasuryCountLine, ApiTreasuryHandover, ApiTreasuryLine, ApiTreasuryOut, ApiTreasuryOutcome, ApiTreasuryShiftNote } from "./treasury-shift.ts"
 export { createStockProduct, getStockLookups, listStockProducts } from "./stock-products.ts"
 export type { ApiStockBranch, ApiStockCategory, ApiStockLookups, ApiStockName, ApiStockProduct, ApiStockProductFilter, ApiStockProductInput, ApiStockProductList, ApiStockProductSaved, ApiStockTotals, ApiStockVatClass } from "./stock-products.ts"
+export { adjustStockProduct, getStockProduct, updateStockPrices, updateStockReorder } from "./stock-product.ts"
+export type { ApiStockAdjustReason, ApiStockPriceKey, ApiStockProductBatch, ApiStockProductBranch, ApiStockProductPage, ApiStockProductSupplier } from "./stock-product.ts"
 export { createStockSupplier, listStockSuppliers } from "./stock-suppliers.ts"
 export type { ApiStockPayDays, ApiStockSupplier, ApiStockSupplierInput, ApiStockSupplierList } from "./stock-suppliers.ts"
 export { getEyeExams, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"

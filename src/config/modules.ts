@@ -373,7 +373,7 @@ export const API_OFF_TABS: string[] = [
   "imaging.reading", "imaging.reports",
   "physiotherapy.today", "physiotherapy.therapists", "physiotherapy.plans", "physiotherapy.reports",
   "pharmacy.counter", "pharmacy.pnl", "pharmacy.suppliers",
-  "homeCare.map", "homeCare.history",
+  "homeCare.map",
 ]
 
 export const NAV_GROUPS: NavGroup[] = ["main", "clinical", "admin"]

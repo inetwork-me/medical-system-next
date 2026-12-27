@@ -348,7 +348,7 @@ export function AccessBadge({ level }: { level: AccessLevel }) {
  * Patient message state on the list: Replied (amber, needs reception), Read (green), Failed (red). Delivered / sent and
  * handled replies show no badge (as drawn).
  */
-export function DeliveryBadge({ state, needsAction, female }: { state: Delivery; needsAction?: boolean; female?: boolean }) {
+export function DeliveryBadge({ state, needsAction, female }: { state: Delivery | "queued"; needsAction?: boolean; female?: boolean }) {
   const t = useTranslations("messages.delivery")
   if (state === "failed") return <StatusBadge tone="destructive">{t("failed")}</StatusBadge>
   if (state === "read") return <StatusBadge tone="success">{t("read")}</StatusBadge>

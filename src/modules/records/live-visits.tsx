@@ -40,7 +40,7 @@ const isFilter = (x: string | null): x is ApiVisitFilter => !!x && (VISIT_FILTER
 
 const STATUS: Record<ApiVisitRow["status"], VisitStatus> = { waiting: "waiting", with_doctor: "withDoctor", checked_out: "checkedOut", not_checked_out: "notCheckedOut" }
 const STATUS_TONE: Record<VisitStatus, StatusTone> = { waiting: "neutral", withDoctor: "info", checkedOut: "success", notCheckedOut: "warning" }
-const TYPE_KEY: Record<string, "followUp" | "new" | "urgent" | "procedure" | "labOnly"> = { follow_up: "followUp", new: "new", urgent: "urgent", procedure: "procedure", lab_only: "labOnly" }
+const TYPE_KEY: Record<string, "followUp" | "new" | "urgent" | "procedure" | "labOnly" | "session"> = { follow_up: "followUp", new: "new", urgent: "urgent", procedure: "procedure", lab_only: "labOnly", session: "session" }
 
 const initialsOf = (name: string) => {
   const w = name.replace(/^(Dr\.|د\.)\s*/, "").split(/\s+/).filter(Boolean)

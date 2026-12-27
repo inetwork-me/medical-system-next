@@ -228,6 +228,8 @@ export { addPhysioFoodTemplate, exportPhysioFoodTemplates, listPhysioFoodTemplat
 export type { ApiPhysioFoodGoal, ApiPhysioFoodTemplate, ApiPhysioFoodTemplateInput, ApiPhysioFoodTemplateList, ApiPhysioFoodTemplateQuery } from "./physio-food.ts"
 export { checkImagingOrder, createImagingOrder, pickImagingExams, searchImagingDiagnoses, searchImagingOrderPatients } from "./imaging-orders.ts"
 export type { ApiImagingOrderCheck, ApiImagingOrderCreated, ApiImagingOrderExam, ApiImagingOrderExamPick, ApiImagingOrderInput, ApiImagingOrderMoney, ApiImagingOrderPatient, ApiImagingOrderScanner, ApiImagingOrderWarning, ApiImagingPayer, ApiImagingSide } from "./imaging-orders.ts"
+export { getImagingReport, saveImagingReport, submitImagingReport } from "./imaging-report.ts"
+export type { ApiImagingCritical, ApiImagingEarlierReport, ApiImagingFlag, ApiImagingReportInput, ApiImagingReportPage, ApiImagingReportSaved, ApiImagingReportSection, ApiImagingStep } from "./imaging-report.ts"
 export { callNextImagingPatient, getImagingScannerBoard, setImagingScannerStatus } from "./imaging-scanners.ts"
 export type { ApiImagingAttentionLine, ApiImagingBoardExam, ApiImagingBoardScanner, ApiImagingCalled, ApiImagingQueueRow, ApiImagingScannerBoard, ApiImagingScannerSet, ApiImagingScannerState } from "./imaging-scanners.ts"
 export { checkInImagingPatient, exportImagingWorklist, findImagingCheckIn, finishImagingScan, getImagingStartSheet, getImagingWorklistSummary, holdImagingExam, listImagingWorklist, orderImagingKidneyTest, overrideImagingSafety, startImagingScan } from "./imaging-worklist.ts"

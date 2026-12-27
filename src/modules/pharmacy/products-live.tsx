@@ -5,6 +5,7 @@ import dynamic from "next/dynamic"
 import { useLocale, useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
+import { Link, useRouter } from "@/i18n/navigation"
 import { ApiError, exportPharmacyProducts, getPharmacyLookups, listPharmacyProducts, type ApiPharmacyLookups, type ApiPharmacyProduct, type ApiPharmacyRx, type ApiPharmacyTiles, type ApiStockCategory } from "@/lib/api"
 import { saveBlob } from "@/lib/export/files"
 import { can } from "@/lib/permissions"
@@ -19,6 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton"
 import { usePaged } from "@/modules/stock/use-paged"
 import { PharmacyFrame } from "./frame"
+import { productHref } from "./href"
 import { Cap, Card, Chip, KpiGrid, Note, NUM, PnlCell, TD, Table, XL, expiryTone, num, usePharmacyText } from "./parts"
 import { expiryBucket } from "./rules"
 
@@ -66,7 +68,7 @@ function RowsSkeleton() {
 
 /**
  * Pharmacy · Products on the API: the tiles count the whole catalogue, the search and the filters run on the server. Avg sold, P&L and the profit tile stay
- * empty with "Not available yet" until the counter sells on the API (PHA-04). The product page is not on the API yet, so a row opens nothing.
+ * empty with "Not available yet" until the counter sells on the API (PHA-04). A row opens the product.
  */
 export function PharmacyProductsLive() {
   const t = useTranslations("pharmacy")
@@ -75,6 +77,7 @@ export function PharmacyProductsLive() {
   const tt = useTranslations("pharmacy.toast")
   const later = useTranslations("common.availability")("notAvailable")
   const locale = useLocale()
+  const router = useRouter()
   const { money, n2, packMonth, ar } = usePharmacyText()
   const lookups = useLookups()
   const [tiles, setTiles] = React.useState<ApiPharmacyTiles | null>(null)
@@ -260,12 +263,12 @@ export function PharmacyProductsLive() {
               cols={["w-[17%]", "w-[16%]", "w-[7%] num xl", "w-[8%] num", "w-[8%] num xl", "w-[8%] num xl", "w-[8%] num xl", "w-[10%] num", "w-[11%]"]}
             >
               {rows.map((p) => (
-                <tr key={p.id}>
+                <tr key={p.id} className="cursor-pointer hover:bg-muted/40" onClick={() => router.push(productHref(String(p.id)))}>
                   <td className={TD}>
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <span className="text-sm font-medium text-foreground" title={later}>
+                      <Link href={productHref(String(p.id))} className="text-sm font-medium text-foreground outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50" onClick={(e) => e.stopPropagation()}>
                         {side(p)}
-                      </span>
+                      </Link>
                       <span className="text-xs text-muted-foreground">{sub(p)}</span>
                     </div>
                   </td>
@@ -303,21 +306,23 @@ export function PharmacyProductsLive() {
             </Table>
             <ul className="flex flex-col overflow-hidden rounded-lg border md:hidden">
               {rows.map((p) => (
-                <li key={p.id} className="flex items-start gap-3 border-b px-3.5 py-3 last:border-b-0">
-                  <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-                    <span className="text-sm font-medium text-foreground">{side(p)}</span>
-                    <span className="text-xs text-muted-foreground">{tp("mobileLine", { supplier: p.supplier ? side(p.supplier) : "—", n: p.open_batches, stock: num(p.in_stock) })}</span>
-                    {p.next ? (
-                      <Chip tone={tone(p.next.expires_on)} dot>
-                        {`${p.next.batch_no} · ${packMonth(p.next.expires_on)}`}
-                      </Chip>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">{tp("noBatch")}</span>
-                    )}
-                  </div>
-                  <span className="shrink-0 text-sm font-semibold text-foreground tabular-nums">
-                    <bdi>{p.price !== null ? money(p.price) : "—"}</bdi>
-                  </span>
+                <li key={p.id} className="border-b last:border-b-0">
+                  <Link href={productHref(String(p.id))} className="flex items-start gap-3 px-3.5 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                    <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                      <span className="text-sm font-medium text-foreground">{side(p)}</span>
+                      <span className="text-xs text-muted-foreground">{tp("mobileLine", { supplier: p.supplier ? side(p.supplier) : "—", n: p.open_batches, stock: num(p.in_stock) })}</span>
+                      {p.next ? (
+                        <Chip tone={tone(p.next.expires_on)} dot>
+                          {`${p.next.batch_no} · ${packMonth(p.next.expires_on)}`}
+                        </Chip>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">{tp("noBatch")}</span>
+                      )}
+                    </div>
+                    <span className="shrink-0 text-sm font-semibold text-foreground tabular-nums">
+                      <bdi>{p.price !== null ? money(p.price) : "—"}</bdi>
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>

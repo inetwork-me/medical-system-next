@@ -1216,7 +1216,8 @@
     "kinds": {
       "followUp": "Follow-up",
       "newPatient": "New patient",
-      "echo": "Echo review"
+      "echo": "Echo review",
+      "homeVisit": "Home visit"
     },
     "cancel": "Cancel",
     "create": "Start the note",

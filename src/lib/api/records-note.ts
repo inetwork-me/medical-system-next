@@ -60,7 +60,7 @@ export type ApiNoteOpen = {
   id: number
   restricted: false
   status: "draft" | "overdue" | "signed" | "addendum"
-  kind: "follow_up" | "new_patient" | "echo_review"
+  kind: "follow_up" | "new_patient" | "echo_review" | "home_visit"
   created_at: string
   signed_at: string | null
   signed_by: Person | null

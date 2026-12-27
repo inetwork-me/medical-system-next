@@ -611,7 +611,16 @@
     "representedCr": "Represented by {name}, {role} · CR {cr}",
     "employeeIds": "{role} · National ID ending {tail} · SCFHS {licence}",
     "employeeId": "{role} · National ID ending {tail}",
-    "employeeLower": "employee"
+    "employeeLower": "employee",
+    "live": {
+      "loading": "Loading the contract",
+      "errorTitle": "Could not load the contract",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "downloadFailed": "Couldn't download the document",
+      "downloadFailedText": "Nothing was saved. Try again.",
+      "downloaded": "Document downloaded"
+    }
   },
   "sign": {
     "title": "Sign with Nafath",
@@ -842,6 +851,7 @@
       "search": "Search",
       "searchPlaceholder": "Search clauses…",
       "inForm": "Already in this contract",
+      "inTemplate": "Already in this template",
       "none": "No clauses match",
       "note": "Library clauses come in Arabic and English, checked by our lawyer.",
       "ownTitle": "Clause title",
@@ -905,7 +915,28 @@
     "gosi": "Register with GOSI",
     "gosiText": "From the start date",
     "papersStaff": "Licence and certificates · checked by HR",
-    "sentStaffText": "{name} gets the SMS link first · HR adds {g, select, female {her} other {him}} to payroll after both sign"
+    "sentStaffText": "{name} gets the SMS link first · HR adds {g, select, female {her} other {him}} to payroll after both sign",
+    "live": {
+      "errorTitle": "We couldn't load the form",
+      "errorText": "Check the connection and try again.",
+      "retry": "Try again",
+      "partiesFailed": "We couldn't load the list.",
+      "noTemplates": "No published template of this type yet",
+      "templateGone": "This version is no longer published. Reload the page and choose the template again.",
+      "noSignatory": "Nobody at the center is an authorized signatory yet, so the contract can't be sent",
+      "samePerson": "This employee is the center's signatory, and can't sign for both sides",
+      "priceList": "Our {year} price list",
+      "saveFailed": "We couldn't save the draft",
+      "sendFailed": "We couldn't send the contract",
+      "refused": "The contract wasn't saved",
+      "refusedText": "Check the clauses, the signers and the amounts.",
+      "stale": "This contract is no longer a draft",
+      "staleText": "It was sent already. Open it from the contracts list.",
+      "fileType": "Only PDF, Word and Excel files",
+      "fileSize": "Files can be up to 10 MB",
+      "fileMany": "A contract holds up to {n} papers",
+      "fileRefused": "This file can't be attached. Remove it and try again"
+    }
   },
   "overview": {
     "kpi": {
@@ -1452,7 +1483,8 @@
       "lines": "Add at least one service",
       "notPriced": "Some services have no price for this payer. Remove them or pick another payer.",
       "visitBilled": "This visit is already invoiced. Choose another or none.",
-      "unknownService": "{code} is no longer in the price list. Remove it."
+      "unknownService": "{code} is no longer in the price list. Remove it.",
+      "scanBilled": "A scan on {code} is already invoiced. Remove the line."
     },
     "summary": {
       "title": "Invoice summary",
@@ -1470,6 +1502,18 @@
     }
   },
   "templateEditor": {
+    "live": {
+      "errorTitle": "Could not load this version",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "savedOn": "saved {date}",
+      "noClauses": "Add at least one clause",
+      "saveFailed": "Could not save the draft",
+      "publishFailed": "Could not publish the version",
+      "stale": "This version is no longer a draft",
+      "staleText": "Someone published it meanwhile. Your changes were not saved.",
+      "libraryFailed": "Could not load the clause library."
+    },
     "titleDraft": "{name} · draft v{v}",
     "titleVersion": "{name} · v{v}",
     "mobileTitle": "Template editor",

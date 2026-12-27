@@ -129,7 +129,7 @@ function Tile({ icon, label, value, sub, tone }: { icon: IconName; label: string
   )
 }
 
-const TYPE_KEY: Record<string, "followUp" | "new" | "urgent" | "procedure" | "labOnly"> = { follow_up: "followUp", new: "new", urgent: "urgent", procedure: "procedure", lab_only: "labOnly" }
+const TYPE_KEY: Record<string, "followUp" | "new" | "urgent" | "procedure" | "labOnly" | "session"> = { follow_up: "followUp", new: "new", urgent: "urgent", procedure: "procedure", lab_only: "labOnly", session: "session" }
 
 function useRowText() {
   const t = useTranslations("records.completion")

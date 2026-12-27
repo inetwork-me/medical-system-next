@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { formatMoney } from "@/modules/billing/money"
 import { poHref } from "./frame"
 import { keepOpenOrders } from "./open-orders"
-import { Card, Latin, MobileList, MobileRow, PoStatusBadge, Table, TD, ltr, num } from "./parts"
+import { Card, Latin, MobileList, MobileRow, PoStatusBadge, Table, TD, ltr, num, orderNo } from "./parts"
 import { usePaged } from "./use-paged"
 
 const COLS = [undefined, "w-[22%]", "w-[14%]", "w-[18%]", "w-[96px]"]
@@ -93,7 +93,7 @@ export function OrdersCardLive({ list, first = Infinity }: { list: ReturnType<ty
                     <td className={TD}>
                       <div className="flex min-w-0 flex-col gap-0.5">
                         <span className="truncate text-sm text-foreground">{name(x.supplier)}</span>
-                        <Latin className="self-start text-xs text-muted-foreground">{x.number}</Latin>
+                        <Latin className="self-start text-xs text-muted-foreground">{orderNo(x)}</Latin>
                       </div>
                     </td>
                     <td className={cn(TD, "truncate text-muted-foreground")}>{items(x)}</td>
@@ -101,7 +101,7 @@ export function OrdersCardLive({ list, first = Infinity }: { list: ReturnType<ty
                     <td className={TD}>{badge(x)}</td>
                     <td className={cn(TD, "text-end")}>
                       <Button variant="outline" size="sm" asChild>
-                        <Link href={poHref(String(x.id))} aria-label={t("open", { no: x.number })}>
+                        <Link href={poHref(String(x.id))} aria-label={t("open", { no: x.number ?? name(x.supplier) })}>
                           {ta("open")}
                         </Link>
                       </Button>
@@ -123,10 +123,10 @@ export function OrdersCardLive({ list, first = Infinity }: { list: ReturnType<ty
                     key={x.id}
                     icon="truck"
                     title={name(x.supplier)}
-                    sub={t("rowSub", { no: ltr(x.number), total: total(x) })}
+                    sub={t("rowSub", { no: ltr(orderNo(x)), total: total(x) })}
                     badge={badge(x)}
                     href={poHref(String(x.id))}
-                    label={t("open", { no: x.number })}
+                    label={t("open", { no: x.number ?? name(x.supplier) })}
                   />
                 ))}
               </MobileList>

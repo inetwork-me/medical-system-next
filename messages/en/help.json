@@ -85,7 +85,10 @@
   },
   "toast": {
     "linkCopied": "Link copied",
-    "linkCopiedText": "Only people at Al Noor can open it",
+    "linkCopiedText": "Only people at {name} can open it",
+    "linkFailed": "Couldn't copy the link",
+    "answerChanged": "Your answer is updated.",
+    "answerFailed": "Couldn't save your answer",
     "pdf": "Downloaded",
     "thanks": "Thanks for telling us",
     "thanksText": "Glad it helped",
@@ -469,6 +472,8 @@
   "dialog": {
     "feedback": {
       "title": "What was missing?",
+      "noPatient": "Do not write patient names or numbers.",
+      "failed": "Couldn't send it. Your text is still here; try again.",
       "mismatch": "Steps didn't match my screen",
       "missing": "Missing a step",
       "hard": "Hard to follow",

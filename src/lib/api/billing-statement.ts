@@ -4,15 +4,15 @@ import type { ApiClaimStatus, ApiPayMethod, ApiZatcaStatus } from "./billing-inv
 /** Billing > Patient statement (BIL-14): shapes and calls of the statement page (docs/api/billing-statement.md in the API repo). */
 
 export type ApiStatementKind = "invoice" | "insurer" | "payment"
-export type ApiStatementWhat = "invoice" | "insurer_share" | "payment" | "refund"
+export type ApiStatementWhat = "invoice" | "insurer_share" | "payment" | "refund" | "discount"
 export type ApiStatementFilter = "all" | "invoices" | "payments" | "insurer"
 export type ApiStatementInsurer = { key: string; name_en: string; name_ar: string }
 
 export type ApiStatementRow = {
   at: string
-  /** The document: invoice number, claim number (null when not claimed), credit note number; null on a payment. */
+  /** The document: invoice number, claim number (null when not claimed), credit note number, receipt number, request number of a discount. */
   doc: string | null
-  /** Always null until receipt numbers are allocated by the server (D9). */
+  /** The receipt number of a payment; null on the others. */
   receipt_no: string | null
   /** The invoice number to open, or null. */
   link: string | null
@@ -27,7 +27,7 @@ export type ApiStatementRow = {
   credited: number
   balance: number
   insurer?: ApiStatementInsurer & { pct: number }
-  detail: { zatca_status?: ApiZatcaStatus; claimed?: boolean; claim_status?: ApiClaimStatus | null; method?: ApiPayMethod; by_name?: string | null }
+  detail: { zatca_status?: ApiZatcaStatus; claimed?: boolean; claim_status?: ApiClaimStatus | null; method?: ApiPayMethod; by_name?: string | null; cancelled?: boolean }
 }
 
 export type ApiStatement = {

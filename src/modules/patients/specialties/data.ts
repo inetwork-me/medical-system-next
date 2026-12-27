@@ -335,8 +335,10 @@ export type PlanItem = {
   coveragePct: number
   insuranceStatus: InsuranceStatus
   status: "planned" | "done"
+  /** False on the real session for work that was finished on an earlier day. */
+  doneToday?: boolean
 }
-export const patientShare = (i: PlanItem) => Math.round((i.fee * (100 - i.coveragePct)) / 100)
+export const patientShare = (i: Pick<PlanItem, "fee" | "coveragePct">) => Math.round((i.fee * (100 - i.coveragePct)) / 100)
 
 const FAHAD_PLAN: PlanItem[] = [
   {
@@ -474,6 +476,9 @@ export type DentalRecord = {
   history: DentalVisit[]
   gums: Record<number, GumSite>
 }
+
+/** What the chart, the tooth panel and the plan table read of a dental file. */
+export type DentalChartRecord = Pick<DentalRecord, "chart" | "plan"> & { insurance: Pick<DentalInsurance, "insured" | "payerShort" | "className"> }
 
 /* ---------------------------------------------------------------- sample patients (testing) */
 
@@ -772,7 +777,7 @@ export function dentalRecord(patientId: string): DentalRecord | null {
 }
 
 /** Summary figures for the Dental tab tiles (computed, so they follow the chart and plan). */
-export function dentalSummary(r: DentalRecord) {
+export function dentalSummary(r: Pick<DentalRecord, "chart" | "plan">) {
   const all = [...FDI_ROWS.upper.flat(), ...FDI_ROWS.lower.flat()]
   const unerupted = all.filter((f) => r.chart.teeth[f]?.state === "unerupted").length
   const missing = all.filter((f) => r.chart.teeth[f]?.state === "missing").length
@@ -785,7 +790,7 @@ export function dentalSummary(r: DentalRecord) {
     missing,
     planned: planned.length,
     plannedFees: planned.reduce((s, i) => s + i.fee, 0),
-    doneToday: r.plan.filter((i) => i.status === "done").length,
+    doneToday: r.plan.filter((i) => i.status === "done" && i.doneToday !== false).length,
     fees,
     patientPays: pays,
     insurancePays: fees - pays,

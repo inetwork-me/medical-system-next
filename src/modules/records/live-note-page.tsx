@@ -300,9 +300,9 @@ function Plan({ n, form, set, editable }: { n: ApiNoteOpen; form: Form; set: (p:
         {n.orders.length ? (
           <ul className="rounded-lg border">
             {n.orders.map((o) => (
-              <li key={o.id} className="flex items-center gap-3 border-b px-3 py-2.5 last:border-b-0">
+              <li key={`${o.kind}-${o.id}`} className="flex items-center gap-3 border-b px-3 py-2.5 last:border-b-0">
                 <span aria-hidden className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
-                  <Icon name="glass" size={20} />
+                  <Icon name={o.kind === "imaging" ? "gallery" : "glass"} size={20} />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="text-sm text-foreground">

@@ -100,11 +100,11 @@ export function Chip({ tone = "neutral", icon, dot, className, children }: { ton
 /** Tone for a batch by how soon it expires: expired / within 30 days = red, within 90 = amber, later = green. */
 export const expiryTone = (b: ExpiryBucket): StatusTone => (b === "expired" || b === "in30" ? "destructive" : b === "in90" ? "warning" : "success")
 
-/** "in 82 days" chip under a pack expiry; "expired" in red. Later than 90 days = neutral. */
-export function DaysChip({ expiry, className }: { expiry: string; className?: string }) {
+/** "in 82 days" chip under a pack expiry; "expired" in red. Later than 90 days = neutral. A page on the API passes the server's `today`. */
+export function DaysChip({ expiry, className, today = PHARMACY_TODAY }: { expiry: string; className?: string; today?: string }) {
   const t = useTranslations("pharmacy.expiry")
-  const bucket = expiryBucket({ expiry }, PHARMACY_TODAY)
-  const d = daysUntil(expiry, PHARMACY_TODAY)
+  const bucket = expiryBucket({ expiry }, today)
+  const d = daysUntil(expiry, today)
   if (bucket === "expired") return <StatusBadge tone="destructive" className={className}>{t("expired")}</StatusBadge>
   if (bucket === "later") return <Chip className={cn("rounded-sm", className)}>{t("inDays", { n: d })}</Chip>
   return (

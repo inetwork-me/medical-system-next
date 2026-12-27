@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import dynamic from "next/dynamic"
 import { useSearchParams } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
@@ -9,7 +10,7 @@ import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { isTabEnabled } from "@/lib/modules"
 import { holdsPermission } from "@/lib/permissions"
-import { ApiError, getBillingInvoice, type ApiInvoice, type ApiInvoiceEvent } from "@/lib/api"
+import { ApiError, getBillingInvoice, type ApiInvoice, type ApiInvoiceEvent, type ApiInvoiceRequestType } from "@/lib/api"
 import { Unavailable } from "@/components/auth/parts"
 import { ActionMenu } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
@@ -24,6 +25,12 @@ import { ClaimStatusBadge, InvoiceStatusBadge, Latin, ltrRun } from "./parts"
 import { RecordPaymentLive } from "./payment-live"
 import { CreditNoteDialogLive } from "./credit-dialog-live"
 import { creditedPositions } from "./credit-preview"
+
+/** The three requests load when one is opened first. */
+const AskDiscountLive = dynamic(() => import("./request-dialogs-live").then((m) => m.AskDiscountLive), { ssr: false })
+const ReprintLive = dynamic(() => import("./request-dialogs-live").then((m) => m.ReprintLive), { ssr: false })
+const CancelPaymentLive = dynamic(() => import("./request-dialogs-live").then((m) => m.CancelPaymentLive), { ssr: false })
+const CopyReceipt = dynamic(() => import("./copy-receipt").then((m) => m.CopyReceipt), { ssr: false })
 
 /** The Claims role opens this page from a claim and nothing else of Invoices: it goes back to Claims, and has no statement (D247). */
 const readsInvoices = () => holdsPermission("billing.invoices.view")
@@ -57,6 +64,8 @@ function useInvoiceData(no: string) {
       setData({ state: "loading" })
       setTick((n) => n + 1)
     },
+    /** Read it again behind an open dialog. */
+    refresh: () => setTick((n) => n + 1),
     set: (inv: ApiInvoice) => setData({ state: "ready", inv }),
   }
 }
@@ -196,7 +205,7 @@ function Paper({ inv }: { inv: ApiInvoice }) {
               }
               value={money(tt.patient_share)}
             />
-            {inv.payments.map((pay) => (
+            {inv.payments.filter((pay) => !pay.cancelled).map((pay) => (
               <SumRow key={pay.id} label={t("sum.paid", { method: methodWord(pay.method), date: dates.dayMonth(pay.paid_at) })} value={money(pay.amount)} tone="success" />
             ))}
             {inv.credits.map((c) => (
@@ -257,11 +266,43 @@ function useEventText() {
       const known = KNOWN_METHODS.find((m) => m === method)
       return t("paid", { amount: money(amount, { whole: true }), method: known ? tm(`methodIn.${known}`) : "", name })
     }
+    if (e.kind === "cancelled") {
+      const known = KNOWN_METHODS.find((m) => m === String(e.meta?.method ?? ""))
+      return t("cancelled", { amount: money(Number(e.meta?.amount ?? 0), { whole: true }), method: known ? tm(`methodIn.${known}`) : "", name })
+    }
     return t("other", { name })
   }
 }
 
-function Side({ inv, onRecord }: { inv: ApiInvoice; onRecord: () => void }) {
+/** What was asked on this invoice and is still open, and the last one of each kind that was refused, with the reason. Nothing changes until it is approved. */
+function RequestStrips({ inv }: { inv: ApiInvoice }) {
+  const t = useTranslations("billing.req")
+  const money = useMoney()
+  const strip = "rounded-lg px-3 py-2 text-xs"
+  const last = (type: ApiInvoiceRequestType) => inv.requests.filter((r) => r.type === type).reduce<ApiInvoice["requests"][number] | null>((a, r) => (a === null || r.id > a.id ? r : a), null)
+  const refused = (["discount", "cancel_receipt", "reprint"] as const).map(last).filter((r) => r?.status === "rejected")
+  return (
+    <>
+      {inv.requests
+        .filter((r) => r.status === "waiting" && r.type !== "reprint")
+        .map((r) => (
+          <p key={r.id} className={cn(strip, "bg-warning-soft text-warning-soft-foreground")}>
+            {r.type === "discount" ? t("discountWaiting", { amount: money(r.amount), id: ltrRun(r.no) }) : t("cancelWaiting", { id: ltrRun(r.no) })}
+          </p>
+        ))}
+      {refused.map(
+        (r) =>
+          r && (
+            <p key={r.id} className={cn(strip, "bg-destructive-soft text-destructive-soft-foreground")}>
+              <bdi>{t("live.rejected", { type: r.type, id: ltrRun(r.no), why: r.decision_note ?? "—" })}</bdi>
+            </p>
+          )
+      )}
+    </>
+  )
+}
+
+function Side({ inv, onRecord, onAsk }: { inv: ApiInvoice; onRecord: () => void; onAsk: (type: ApiInvoiceRequestType) => void }) {
   const t = useTranslations("billing.invoice")
   const tr = useTranslations("billing.req")
   const locale = useLocale()
@@ -275,6 +316,18 @@ function Side({ inv, onRecord }: { inv: ApiInvoice; onRecord: () => void }) {
   const collect = holdsPermission("billing.payments.create") && (inv.status === "unpaid" || inv.status === "part") && tt.balance > 0
   const cls = ltrRun(inv.class ?? "—")
   const claim = inv.claim
+  const discount = inv.credits.reduce((n, c) => n + c.discount, 0)
+  // Treasury with its Requests tab decides them; without it the three buttons stay off and say so (D120). With it, only who may ask sees them.
+  const decided = isTabEnabled("treasury", "requests")
+  const asks = decided && inv.request_limits !== null
+  const askButtons = !decided || holdsPermission("billing.payments.create")
+  const waits = (type: ApiInvoiceRequestType, payment?: number) => inv.requests.some((r) => r.type === type && r.status === "waiting" && (payment === undefined || r.payment_id === payment))
+  const paid = inv.payments.filter((p) => !p.cancelled)
+  const free: Record<ApiInvoiceRequestType, boolean> = {
+    discount: !waits("discount") && tt.balance > 0,
+    reprint: paid.length > 0,
+    cancel_receipt: paid.some((p) => !waits("cancel_receipt", p.id)),
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -290,7 +343,8 @@ function Side({ inv, onRecord }: { inv: ApiInvoice; onRecord: () => void }) {
         }
       >
         <div data-flow="bl-inv-paid" className="flex flex-col">
-          <SumRow label={t("pay.patientPays")} value={money(tt.net.patient)} />
+          <SumRow label={t("pay.patientPays")} value={money(tt.net.patient + discount)} />
+          {discount > 0 && <SumRow label={tr("discountRow")} value={money(-discount)} tone="success" />}
           <SumRow label={t("pay.paid")} value={money(tt.paid)} tone="success" />
           {tt.refunded > 0 && <SumRow label={t("pay.refunded")} value={money(tt.refunded)} />}
           <SumRow label={t("pay.balance")} value={money(tt.balance)} tone={tt.balance > 0 ? "destructive" : undefined} last />
@@ -301,22 +355,29 @@ function Side({ inv, onRecord }: { inv: ApiInvoice; onRecord: () => void }) {
             {t("record")}
           </Button>
         )}
-        {/* Payment requests come with Treasury (D120); the statement is its own page. Shown, switched off, labelled. */}
+        <RequestStrips inv={inv} />
         <div className="flex flex-col gap-3">
-          {(
+          {askButtons && (
             [
-              ["receipt-discount", tr("askDiscount")],
-              ["printer", tr("reprintReceipt")],
-              ["receipt-minus", tr("cancelPayment")],
+              ["discount", "receipt-discount", tr("askDiscount")],
+              ["reprint", "printer", tr("reprintReceipt")],
+              ["cancel_receipt", "receipt-minus", tr("cancelPayment")],
             ] as const
-          ).map(([icon, label]) => (
-            <Unavailable key={label} reason="notAvailable">
-              <Button variant="outline" className="w-full" disabled>
+          ).map(([type, icon, label]) => {
+            const button = (
+              <Button key={type} variant="outline" className="w-full" disabled={!asks || !free[type]} onClick={() => onAsk(type)}>
                 <Icon name={icon} size={18} />
                 {label}
               </Button>
-            </Unavailable>
-          ))}
+            )
+            return asks ? (
+              button
+            ) : (
+              <Unavailable key={type} reason="notAvailable">
+                {button}
+              </Unavailable>
+            )
+          })}
           {readsInvoices() && (
             <Button variant="outline" className="w-full" asChild>
               <Link href={`/billing/invoices/statement?${new URLSearchParams({ id: String(inv.patient.id) })}`}>
@@ -404,9 +465,11 @@ export function InvoicePageLive() {
   const tt = useTranslations("shell.tabs.billing")
   const locale = useLocale()
   const no = useSearchParams().get("no") ?? ""
-  const { data, retry, set } = useInvoiceData(no)
+  const { data, retry, refresh, set } = useInvoiceData(no)
   const [paying, setPaying] = React.useState(false)
   const [crediting, setCrediting] = React.useState(false)
+  const [asking, setAsking] = React.useState<ApiInvoiceRequestType | null>(null)
+  const [printing, setPrinting] = React.useState<{ paymentId: number; copy: number; mark: boolean } | null>(null)
 
   if (data.state === "loading") {
     return (
@@ -446,6 +509,8 @@ export function InvoicePageLive() {
   const collect = holdsPermission("billing.payments.create") && (inv.status === "unpaid" || inv.status === "part") && inv.totals.balance > 0
   // Credit note: for the roles that hold billing.creditnotes.create, while some line is not credited yet.
   const credit = holdsPermission("billing.creditnotes.create") && creditedPositions(inv).size < inv.lines.length
+  const limits = inv.request_limits
+  const ask = { inv, onOpenChange: (open: boolean) => !open && setAsking(null), onAsked: (asked: { invoice: ApiInvoice }) => set(asked.invoice), onStale: refresh }
   return (
     <>
       <PageTitle
@@ -488,10 +553,14 @@ export function InvoicePageLive() {
         />
         <div className="grid gap-4 @[68rem]/ip:grid-cols-[minmax(0,1fr)_360px] @[68rem]/ip:items-start @[68rem]/ip:gap-6">
           <Paper inv={inv} />
-          <Side inv={inv} onRecord={() => setPaying(true)} />
+          <Side inv={inv} onRecord={() => setPaying(true)} onAsk={setAsking} />
         </div>
       </PageContainer>
       {paying && <RecordPaymentLive inv={inv} onOpenChange={setPaying} onSaved={set} />}
+      {asking === "discount" && limits && <AskDiscountLive {...ask} limit={limits.discount} />}
+      {asking === "reprint" && limits && <ReprintLive {...ask} limit={limits.reprint} onPrint={setPrinting} />}
+      {asking === "cancel_receipt" && limits && <CancelPaymentLive {...ask} limit={limits.cancel_receipt} />}
+      {printing && <CopyReceipt inv={inv} {...printing} onDone={() => setPrinting(null)} />}
       {crediting && <CreditNoteDialogLive inv={inv} onOpenChange={setCrediting} onStale={retry} />}
     </>
   )

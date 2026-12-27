@@ -32,7 +32,7 @@ import { useImgText } from "./text"
 
 const MIN_REASON = 3
 
-type Props = { order: ApiImagingWorklistOrder; onOpenChange: (open: boolean) => void; onStarted: (order: ApiImagingWorklistOrder) => void; onChanged: () => void }
+type Props = { order: Pick<ApiImagingWorklistOrder, "no" | "patient">; onOpenChange: (open: boolean) => void; onStarted: (order: ApiImagingWorklistOrder) => void; onChanged: () => void }
 
 /**
  * Overlay · Start scan on the real API: the exams that can start with their scanners, the checks each one needs and the technologists come

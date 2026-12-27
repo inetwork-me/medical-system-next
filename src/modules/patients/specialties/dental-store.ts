@@ -213,17 +213,17 @@ export function markChartSaved(id: string) {
 }
 
 /** "2026-11-17T13:14" in clinic time (Asia/Riyadh), like the design's step times. */
-function clinicNow() {
+export function clinicTime(at: Date) {
   const p = Object.fromEntries(
     new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-      .formatToParts(new Date())
+      .formatToParts(at)
       .map((x) => [x.type, x.value]),
   )
   return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`
 }
 
 export function sendPreApproval(id: string, notifyGuardian: boolean) {
-  update(id, (e) => ({ ...e, preApproval: { sentAt: clinicNow(), notifyGuardian } }))
+  update(id, (e) => ({ ...e, preApproval: { sentAt: clinicTime(new Date()), notifyGuardian } }))
 }
 
 export function setConsent(id: string, status: "sent" | "signed") {

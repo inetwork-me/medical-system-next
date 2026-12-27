@@ -369,14 +369,10 @@ export const API_OFF_MODULES: ModuleId[] = [, "homeCare", "sales", "pharmacy"]
 
 /** Tabs of a live module whose page does not run on the API yet ("<module>.<tab>"): off on a real session, shown in the sample build. */
 export const API_OFF_TABS: string[] = [
-  ...["overview", "custody", "reconciliation", "requests", "ledger", "reports"].map((k) => `treasury.${k}`),
-  "stock.overview", "stock.transfers", "stock.purchasing",
-  "imaging.scanners", "imaging.reading", "imaging.reports",
-  "physiotherapy.today", "physiotherapy.therapists", "physiotherapy.plans", "physiotherapy.foodplans", "physiotherapy.reports",
-  ...["overview", "custody", "reconciliation", "requests", "ledger", "reports"].map((k) => `treasury.${k}`),
-  "stock.overview", "stock.transfers", "stock.purchasing",
-  "imaging.scanners", "imaging.reading", "imaging.reports",
-  "physiotherapy.today", "physiotherapy.therapists", "physiotherapy.plans", "physiotherapy.foodplans", "physiotherapy.reports",
+  ...["overview", "custody", "reconciliation", "requests", "ledger", "reports", "overview", "custody", "reconciliation", "requests", "ledger", "reports"].map((k) => `treasury.${k}`),
+  "stock.overview", "stock.transfers", "stock.purchasing", "stock.overview", "stock.transfers", "stock.purchasing",
+  "imaging.scanners", "imaging.reading", "imaging.reports", "imaging.scanners", "imaging.reading", "imaging.reports",
+  "physiotherapy.today", "physiotherapy.therapists", "physiotherapy.plans", "physiotherapy.reports", "physiotherapy.today", "physiotherapy.therapists", "physiotherapy.plans", "physiotherapy.reports",
 ]
 
 export const NAV_GROUPS: NavGroup[] = ["main", "clinical", "admin"]

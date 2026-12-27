@@ -8,6 +8,8 @@ import type { ModuleId } from "./modules"
 export type BranchConfig = {
   hiddenModules: ModuleId[]
   hiddenTabs: string[]
+  /** Tabs the signed-in user may not open: out of the navigation, but on for the branch. */
+  closedTabs?: string[]
   /** v13.6: outside systems the branch is linked to. Missing = on; `nabdi: false` hides every Nabdi switch, chip and badge. */
   integrations?: { nabdi?: boolean }
 }

@@ -571,7 +571,17 @@
     "pdfFailed": "Couldn't make the PDF",
     "pdfFailedText": "Try again in a moment.",
     "download": "Download PDF",
-    "send": "Send"
+    "send": "Send",
+    "moh": "MOH licence",
+    "cr": "Commercial registration",
+    "notSignedPdf": "Sign the report first",
+    "partnerUpload": "Upload the partner's report",
+    "partnerHint": "PDF · up to 20 MB",
+    "partnerCritical": "It has a critical finding",
+    "partnerSeen": "Mark as seen",
+    "partnerSeenBy": "Seen by {name} · {time}",
+    "partnerUploaded": "The partner's report is in",
+    "partnerSeenToast": "Marked as seen"
   },
   "newOrder": {
     "title": "New scan order",
@@ -730,7 +740,11 @@
     "read": "Read",
     "openExam": "Open order {no}",
     "waitingFor": "Waiting {time}",
-    "showing": "Showing {shown} of {total} exams"
+    "showing": "Showing {shown} of {total} exams",
+    "exportFailed": "The reading list didn't export",
+    "loading": "Loading exams",
+    "loadFailed": "The exams didn't load",
+    "bannerPerson": "{name} · call {doctor} by {time}"
   },
   "catalog": {
     "title": "Exam catalog",

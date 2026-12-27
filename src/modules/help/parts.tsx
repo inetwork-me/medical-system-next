@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { dateFormatter } from "@/i18n/dates"
 import { Link, usePathname } from "@/i18n/navigation"
 import { PageContainer, PageHeader } from "@/components/shell/page"
+import { useSampleData } from "@/components/shell/session"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
@@ -17,6 +18,7 @@ import { readOrgBranding } from "@/lib/org"
 import { can } from "@/lib/permissions"
 import { HELP_TODAY, OWNERS, type ChangeKind, type GuideStatus, type Priority, type ReqStatus, type RoadmapStatus } from "./data"
 import { useRequests } from "./store"
+import { useOpenSupportRequests } from "./support-badge"
 
 export { Card, IconTile, KvRows, Latin, MiniStat, MobileList, MobileRow, Note, StatGrid, Table, TD, TH, ltr } from "@/modules/stock/parts"
 export { MobilePageBar } from "@/modules/stock/frame"
@@ -166,15 +168,16 @@ const TABS = [
 
 /**
  * Help & support tabs (top-level screens only): Home · guides of the group · What's new · System status · Support requests. The sample build shows the
- * design's group and its 3 open requests; a real session names its own group and has no count until requests are on the API (HLP-10).
+ * design's group and its 3 open requests; a real session names its own group and counts its own requests (HLP-08).
  */
 function HelpTabs() {
   const t = useTranslations("help.tabs")
   const pathname = usePathname()
   const sample = useSampleData()
-  const { b } = useHelpText()
   const sampleOpen = useRequests().filter((r) => r.status !== "solved").length
-  const open = sample ? sampleOpen : 0
+  const liveOpen = useOpenSupportRequests(!sample && pathname !== REQUESTS_HREF)
+  const open = sample ? sampleOpen : liveOpen
+  const { b } = useHelpText()
   const brand = readOrgBranding()
   const group = brand ? b(brand.short) : ""
   const label = (key: (typeof TABS)[number]["key"]) => (key !== "guides" || sample ? t(key) : group ? t("guidesOf", { name: group }) : t("guidesPlain"))

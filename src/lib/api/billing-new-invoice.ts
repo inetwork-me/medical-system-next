@@ -33,14 +33,18 @@ export type ApiNiCompany = { id: number; name_en: string; name_ar: string }
 /** The Insurance payer is off until the insurers page (BIL-06): the API serves the company accounts only. */
 export type ApiNiPayers = { companies: ApiNiCompany[] }
 
-export type ApiNiLine = { code: string; qty: number }
+/** `sources`: the scans (exam numbers) this line invoices, never more than its quantity. */
+export type ApiNiLine = { code: string; qty: number; sources?: string[] }
+
+/** A line the patient already had done and is not invoiced for: the checked-in scans of this branch. */
+export type ApiNiReadyLine = { service: ApiNiService; qty: number; sources: string[] }
 
 export type ApiNiDraft = {
   patient: ApiNiPatient
   visit: ApiNiVisit | null
   payer: "cash" | "company"
   company_id: number | null
-  lines: { service: ApiNiService; qty: number }[]
+  lines: { service: ApiNiService; qty: number; sources?: string[] }[]
   note: string
   saved_at: string | null
 }
@@ -66,7 +70,7 @@ export type ApiIssuedInvoice = {
 
 export const searchBillingPatients = (q: string, signal?: AbortSignal) => api.get<{ data: ApiNiPatient[] }>("/api/billing/lookups/patients", { query: { q }, signal })
 
-export const listOpenVisits = (patientId: number, signal?: AbortSignal) => api.get<{ data: ApiNiVisit[] }>(`/api/patients/${patientId}/open-visits`, { signal })
+export const listOpenVisits = (patientId: number, signal?: AbortSignal) => api.get<{ data: ApiNiVisit[]; ready: ApiNiReadyLine[] }>(`/api/patients/${patientId}/open-visits`, { signal })
 
 export const searchBillingServices = (q: string, signal?: AbortSignal) => api.get<{ data: ApiNiService[] }>("/api/billing/lookups/services", { query: { q }, signal })
 

@@ -120,24 +120,58 @@ export function EyeAnatomyWorkspace() {
       {!exam ? (
         <NoExams />
       ) : (
-        <div className={cn("flex flex-col gap-4 xl:grid xl:grid-cols-[360px_minmax(0,1fr)_340px]", FILL)}>
-          {mobile && <ViewOnly />}
-          <EyeViewport exam={exam} view={view} mode="anatomy" onSelectMuscle={(m) => setView({ muscle: m })} className="h-[300px] md:h-[420px] xl:order-2 xl:h-full" />
-          <div className="grid items-start gap-4 md:grid-cols-2 xl:contents">
-            <MuscleInfo id={id} exam={exam} view={view} className="xl:order-3 xl:self-start" />
-            <MuscleEditor
-              exam={exam}
-              patch={patch}
-              view={view}
-              set={setView}
-              readOnly={readOnly}
-              selectable
-              className="xl:order-1 xl:max-h-full xl:self-start xl:overflow-y-auto"
-            />
-          </div>
-        </div>
+        <EyeAnatomyBody id={id} exam={exam} patch={patch} view={view} setView={setView} mobile={mobile} readOnly={readOnly} />
       )}
     </Workspace>
+  )
+}
+
+/** The three columns of Anatomy: muscles · viewport · muscle info. `live`: the pictures are not this patient's eyes, so they are labelled, and the left eye has none. */
+export function EyeAnatomyBody({
+  id,
+  exam,
+  patch,
+  view,
+  setView,
+  mobile,
+  readOnly,
+  live = false,
+}: {
+  id: string
+  exam: EyeExam
+  patch: (p: Partial<EyeExam>) => void
+  view: EyeView
+  setView: (p: Partial<EyeView>) => void
+  mobile: boolean
+  readOnly: boolean
+  live?: boolean
+}) {
+  const tg = useTranslations("specialties.eyes.gaze")
+  return (
+    <div className={cn("flex flex-col gap-4 xl:grid xl:grid-cols-[360px_minmax(0,1fr)_340px]", FILL)}>
+      {mobile && <ViewOnly />}
+      <EyeViewport
+        exam={exam}
+        view={view}
+        mode="anatomy"
+        still={live && view.muscleEye === "OS" ? null : undefined}
+        stillNote={live ? tg("viewOff") : undefined}
+        onSelectMuscle={(m) => setView({ muscle: m })}
+        className="h-[300px] md:h-[420px] xl:order-2 xl:h-full"
+      />
+      <div className="grid items-start gap-4 md:grid-cols-2 xl:contents">
+        <MuscleInfo id={id} exam={exam} view={view} live={live} className="xl:order-3 xl:self-start" />
+        <MuscleEditor
+          exam={exam}
+          patch={patch}
+          view={view}
+          set={setView}
+          readOnly={readOnly}
+          selectable
+          className="xl:order-1 xl:max-h-full xl:self-start xl:overflow-y-auto"
+        />
+      </div>
+    </div>
   )
 }
 

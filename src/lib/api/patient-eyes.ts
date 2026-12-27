@@ -8,7 +8,20 @@ export type ApiEyeGaze = "upR" | "up" | "upL" | "right" | "primary" | "left" | "
 export type ApiEyeGrades = Record<ApiEyeSide, Record<ApiEyeMuscle, number>>
 
 /** The view of the 3D picture, kept with the exam (D10). */
-export type ApiEyeExamView = { gaze: ApiEyeGaze; angle: number; eye: "both" | ApiEyeSide; together: boolean; show_muscles: boolean; show_lines: boolean }
+export type ApiEyeExamView = {
+  gaze: ApiEyeGaze
+  angle: number
+  eye: "both" | ApiEyeSide
+  together: boolean
+  show_muscles: boolean
+  show_lines: boolean
+  /** The muscle studied on Anatomy (PWS-06) and its eye. */
+  muscle: ApiEyeMuscle | null
+  muscle_eye: ApiEyeSide
+}
+
+/** The page that reads the exams, for the audit entry. */
+export type ApiEyeExamPage = "exam" | "anatomy"
 
 type EditableFindings = {
   icd10: string
@@ -88,7 +101,7 @@ export type ApiEyeExamChanges = Partial<EditableFindings> & {
 
 const eyeExamsPath = (patient: string) => `/api/patients/${encodeURIComponent(patient)}/eyes/exams`
 
-export const getEyeExams = (patient: string, exam?: string, signal?: AbortSignal) => api.get<ApiEyeExams>(eyeExamsPath(patient), { query: { exam }, signal })
+export const getEyeExams = (patient: string, query: { exam?: string; page?: ApiEyeExamPage }, signal?: AbortSignal) => api.get<ApiEyeExams>(eyeExamsPath(patient), { query, signal })
 
 export const getEyeSummary = (patient: string, signal?: AbortSignal) => api.get<ApiEyeSummary>(`/api/patients/${encodeURIComponent(patient)}/eye-exams`, { signal })
 

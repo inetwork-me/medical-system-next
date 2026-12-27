@@ -873,7 +873,8 @@
       "repeat": "Repeat scans",
       "under": "keep under {n}",
       "critical": "Critical calls in 30 min",
-      "late": "{n} late · longest {min} min"
+      "late": "{n} late · longest {min} min",
+      "lateOnly": "{n} late"
     },
     "perDay": "Exams per day",
     "perDayText": "Last 2 weeks · today highlighted",
@@ -887,7 +888,14 @@
     "use": "Scanner use",
     "useText": "% of opening hours busy",
     "export": "Export",
-    "exported": "Report exported"
+    "exported": "Report exported",
+    "empty": "No scans this month",
+    "noHours": "No opening hours for the imaging clinic",
+    "loading": "Loading the imaging report",
+    "loadFailed": "The imaging report didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "exportFailed": "The imaging report didn't export",
+    "exportFailedText": "Nothing was downloaded. Try again."
   },
   "flows": {
     "checkIn": {

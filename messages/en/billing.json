@@ -905,7 +905,28 @@
     "gosi": "Register with GOSI",
     "gosiText": "From the start date",
     "papersStaff": "Licence and certificates · checked by HR",
-    "sentStaffText": "{name} gets the SMS link first · HR adds {g, select, female {her} other {him}} to payroll after both sign"
+    "sentStaffText": "{name} gets the SMS link first · HR adds {g, select, female {her} other {him}} to payroll after both sign",
+    "live": {
+      "errorTitle": "We couldn't load the form",
+      "errorText": "Check the connection and try again.",
+      "retry": "Try again",
+      "partiesFailed": "We couldn't load the list.",
+      "noTemplates": "No published template of this type yet",
+      "templateGone": "This version is no longer published. Reload the page and choose the template again.",
+      "noSignatory": "Nobody at the center is an authorized signatory yet, so the contract can't be sent",
+      "samePerson": "This employee is the center's signatory, and can't sign for both sides",
+      "priceList": "Our {year} price list",
+      "saveFailed": "We couldn't save the draft",
+      "sendFailed": "We couldn't send the contract",
+      "refused": "The contract wasn't saved",
+      "refusedText": "Check the clauses, the signers and the amounts.",
+      "stale": "This contract is no longer a draft",
+      "staleText": "It was sent already. Open it from the contracts list.",
+      "fileType": "Only PDF, Word and Excel files",
+      "fileSize": "Files can be up to 10 MB",
+      "fileMany": "A contract holds up to {n} papers",
+      "fileRefused": "This file can't be attached. Remove it and try again"
+    }
   },
   "overview": {
     "kpi": {

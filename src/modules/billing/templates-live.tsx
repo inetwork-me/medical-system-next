@@ -4,7 +4,7 @@ import * as React from "react"
 import { useSearchParams } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useRouter } from "@/i18n/navigation"
+import { Link, useRouter } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { holdsPermission } from "@/lib/permissions"
 import {
@@ -21,16 +21,15 @@ import {
   type ApiContractTemplateVersion,
   type ApiContractTemplateVersionLine,
 } from "@/lib/api"
-import { Unavailable } from "@/components/auth/parts"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { riyadhToday } from "@/modules/appointments/new/booking-day"
-import { templateEditHref, templatesHref } from "./href"
+import { newContractHref, templateEditHref, templatesHref } from "./href"
 import { NewTemplateView, type NewTemplateValues } from "./template-new-view"
-import { appendTemplateRows, draftableKinds, parseTemplateKey, templateKey, templateSources } from "./templates-rules"
+import { appendTemplateRows, contractKinds, draftableKinds, parseTemplateKey, templateKey, templateSources } from "./templates-rules"
 import { scrollToPreview, TemplatePreviewView, TemplatesLayout, TemplatesLibraryView } from "./templates-view"
 
 const useNamed = () => {
@@ -159,7 +158,7 @@ function useTemplateVersion(key: string | null, onMissing: (key: string) => void
 
 /* ------------------------------------------------------------------ preview */
 
-/** The preview's actions, for who may draft the type. Use template waits for New contract to be on the API (D49). */
+/** The preview's actions, for who may draft the type. Use template opens New contract with it. */
 function PreviewActions({ v, name, onVersion, onDuplicated }: { v: ApiContractTemplateVersion; name: string; onVersion: (id: number, version: number) => void; onDuplicated: (key: string) => void }) {
   const t = useTranslations("billing.templates.preview")
   const tt = useTranslations("billing.templates")
@@ -196,13 +195,13 @@ function PreviewActions({ v, name, onVersion, onDuplicated }: { v: ApiContractTe
 
   return (
     <div className="flex items-start gap-2">
-      {v.status === "published" && (
-        <Unavailable reason="notAvailable" align="start">
-          <Button size="sm" disabled>
+      {v.status === "published" && contractKinds(holdsPermission).includes(v.kind) && (
+        <Button size="sm" asChild>
+          <Link href={newContractHref(v.kind, String(v.id))}>
             <Icon name="add" size={18} />
             {t("use")}
-          </Button>
-        </Unavailable>
+          </Link>
+        </Button>
       )}
       <Button size="sm" variant="outline" onClick={() => void makeVersion()} loading={busy === "version"} disabled={busy !== null}>
         <Icon name="edit-2" size={18} />

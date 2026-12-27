@@ -369,7 +369,7 @@ export const API_OFF_MODULES: ModuleId[] = ["homeCare", "sales"]
 
 /** Tabs of a live module whose page does not run on the API yet ("<module>.<tab>"): off on a real session, shown in the sample build. */
 export const API_OFF_TABS: string[] = [
-  "physiotherapy.therapists", "physiotherapy.reports",
+  "physiotherapy.therapists",
   "imaging.reading", "imaging.reports",
   ...["ledger", "reports"].map((k) => `treasury.${k}`),
   "pharmacy.counter", "pharmacy.pnl", "pharmacy.suppliers",

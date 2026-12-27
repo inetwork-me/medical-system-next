@@ -234,6 +234,8 @@ export { addPhysioAddendum, closePhysioRedFlag, getPhysioFlagOptions, getPhysioN
 export type { ApiPhysioFlagCall, ApiPhysioFlagFinding, ApiPhysioFlagInput, ApiPhysioFlagOptions, ApiPhysioNoteChange, ApiPhysioNoteInput, ApiPhysioNoteList, ApiPhysioNotePage, ApiPhysioNoteRow, ApiPhysioNoteState, ApiPhysioNoteText } from "./physio-notes.ts"
 export { addPhysioMeasure, bookPhysioSessions, clearPhysioRedFlag, dischargePhysioPlan, getPhysioMeasureTypes, getPhysioMeasures, getPhysioNextTimes, getPhysioPlan, pausePhysioPlan, resumePhysioPlan, voidPhysioMeasure } from "./physio-plan.ts"
 export type { ApiPhysioCallHow, ApiPhysioClearInput, ApiPhysioDischargeInput, ApiPhysioDischargeReason, ApiPhysioMeasureGroup, ApiPhysioMeasureInput, ApiPhysioMeasureRow, ApiPhysioMeasureSide, ApiPhysioMeasureType, ApiPhysioMeasures, ApiPhysioNextTimes, ApiPhysioPauseAction, ApiPhysioPauseInput, ApiPhysioPlanClinical, ApiPhysioPlanFlag, ApiPhysioPlanFrame, ApiPhysioPlanSession, ApiPhysioPlanStatus } from "./physio-plan.ts"
+export { exportPhysioMonthReport, getPhysioMonthReport } from "./physio-month-report.ts"
+export type { ApiPhysioMonthReport } from "./physio-month-report.ts"
 export { exportPhysioPlans, listPhysioPlans } from "./physio-plan-list.ts"
 export type { ApiPhysioPlanBanner, ApiPhysioPlanPage, ApiPhysioPlanProgress, ApiPhysioPlanRow, ApiPhysioPlanSummary } from "./physio-plan-list.ts"
 export { createPhysioPlan, getPhysioPlanOptions, quotePhysioPlan, searchPhysioDiagnoses, searchPhysioPlanPatients } from "./physio-plans.ts"

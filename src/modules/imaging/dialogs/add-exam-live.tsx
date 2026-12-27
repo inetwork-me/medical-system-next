@@ -301,7 +301,7 @@ export function AddExamLive({
               </Field>
               <Field label={t("type")} required>
                 {(p) => (
-                  <Select value={f.type} onValueChange={(v) => pickType(v as Modality)}>
+                  <Select value={f.type} onValueChange={(v) => pickType(v as ApiImagingModality)}>
                     <SelectTrigger {...p} data-flow="im-ae-type" className="w-full">
                       <SelectValue />
                     </SelectTrigger>

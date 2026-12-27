@@ -230,6 +230,8 @@ export { addPhysioExercise, exportPhysioExercises, getPhysioExerciseOptions, lis
 export type { ApiPhysioArea, ApiPhysioAreaFilter, ApiPhysioEquipment, ApiPhysioExercise, ApiPhysioExerciseCounts, ApiPhysioExerciseInput, ApiPhysioExerciseList, ApiPhysioExerciseOptions, ApiPhysioExerciseQuery, ApiPhysioExerciseSaved, ApiPhysioGroupKind, ApiPhysioLevel } from "./physio-exercises.ts"
 export { addPhysioFoodTemplate, exportPhysioFoodTemplates, listPhysioFoodTemplates, setPhysioFoodTemplateActive } from "./physio-food.ts"
 export type { ApiPhysioFoodGoal, ApiPhysioFoodTemplate, ApiPhysioFoodTemplateInput, ApiPhysioFoodTemplateList, ApiPhysioFoodTemplateQuery } from "./physio-food.ts"
+export { addPhysioMeasure, bookPhysioSessions, clearPhysioRedFlag, dischargePhysioPlan, getPhysioMeasureTypes, getPhysioMeasures, getPhysioNextTimes, getPhysioPlan, pausePhysioPlan, resumePhysioPlan, voidPhysioMeasure } from "./physio-plan.ts"
+export type { ApiPhysioCallHow, ApiPhysioClearInput, ApiPhysioDischargeInput, ApiPhysioDischargeReason, ApiPhysioMeasureGroup, ApiPhysioMeasureInput, ApiPhysioMeasureRow, ApiPhysioMeasureSide, ApiPhysioMeasureType, ApiPhysioMeasures, ApiPhysioNextTimes, ApiPhysioPauseAction, ApiPhysioPauseInput, ApiPhysioPlanClinical, ApiPhysioPlanFlag, ApiPhysioPlanFrame, ApiPhysioPlanSession, ApiPhysioPlanStatus } from "./physio-plan.ts"
 export { exportPhysioPlans, listPhysioPlans } from "./physio-plan-list.ts"
 export type { ApiPhysioPlanBanner, ApiPhysioPlanPage, ApiPhysioPlanProgress, ApiPhysioPlanRow, ApiPhysioPlanSummary } from "./physio-plan-list.ts"
 export { createPhysioPlan, getPhysioPlanOptions, quotePhysioPlan, searchPhysioDiagnoses, searchPhysioPlanPatients } from "./physio-plans.ts"

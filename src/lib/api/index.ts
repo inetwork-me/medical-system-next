@@ -305,18 +305,4 @@ export type { ApiEyeCompare, ApiEyeCompareExam, ApiEyeDiagnosis, ApiEyeExam, Api
 export { checkSupportRequest, closeSupportRequest, countOpenSupportRequests, discardSupportFile, downloadSupportFile, getSupportOptions, getSupportRequest, listSupportRequests, olderSupportMessages, removeSupportFile, removeSupportMessage, replySupportRequest, sendSupportRequest, suggestHelp, uploadSupportFile } from "./help-requests.ts"
 export type { ApiSupportDetails, ApiSupportFile, ApiSupportFilter, ApiSupportMessage, ApiSupportNotice, ApiSupportOptions, ApiSupportPriority, ApiSupportReply, ApiSupportReplyTime, ApiSupportRequestList, ApiSupportRequestRow, ApiSupportSend, ApiSupportStatus, ApiSupportSuggestion, ApiSupportThread, ApiSupportThreadFile, ApiSupportType } from "./help-requests.ts"
 export { answerHelpGuideRequest, getHelpArticle, getHelpTopic, listHelpGuideRequests, listHelpGuides, listHelpTopics, readHelpArticle, restoreHelpGuide, saveHelpAnswer } from "./help.ts"
-export type {
-  ApiHelpAnswer,
-  ApiHelpArticle,
-  ApiHelpArticleRow,
-  ApiHelpGuideFilter,
-  ApiHelpGuideList,
-  ApiHelpGuideRequest,
-  ApiHelpGuideRow,
-  ApiHelpGuideStatus,
-  ApiHelpNamed,
-  ApiHelpPerson,
-  ApiHelpReason,
-  ApiHelpTopic,
-  ApiHelpTopicRow,
-} from "./help.ts"
+export type { ApiHelpAnswer, ApiHelpArticle, ApiHelpArticleRow, ApiHelpGuideFilter, ApiHelpGuideList, ApiHelpGuideRequest, ApiHelpGuideRow, ApiHelpGuideStatus, ApiHelpNamed, ApiHelpPerson, ApiHelpReason, ApiHelpTopic, ApiHelpTopicRow } from "./help.ts"

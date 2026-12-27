@@ -371,7 +371,7 @@ export const API_OFF_MODULES: ModuleId[] = ["homeCare", "sales", "pharmacy"]
 export const API_OFF_TABS: string[] = [
   ...["overview", "reconciliation", "ledger", "reports"].map((k) => `treasury.${k}`),
   "stock.overview",
-  "imaging.scanners", "imaging.reading", "imaging.reports",
+  "imaging.reading", "imaging.reports",
   "physiotherapy.today", "physiotherapy.therapists", "physiotherapy.plans", "physiotherapy.reports",
 ]
 

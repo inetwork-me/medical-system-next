@@ -20,7 +20,7 @@ import { formatMoney } from "@/modules/billing/money"
 import { MobilePageBar, PURCHASING_HREF } from "./frame"
 import { refreshOpenOrders } from "./open-orders"
 import { DeliveryCard, side, toCome, worth } from "./order-parts-live"
-import { Card, KvRows, Latin, MobileList, MobileRow, Note, Table, TD, ltr, num } from "./parts"
+import { Card, KvRows, Latin, MobileList, MobileRow, Note, Table, TD, ltr, num, orderNo } from "./parts"
 
 const Waiting = () => (
   <PageContainer>
@@ -211,10 +211,10 @@ function OrderLive({ id }: { id: string }) {
 
   if (problem) return <Problem onRetry={problem === "error" ? retry : undefined} />
 
-  const title = p ? <Latin>{p.number}</Latin> : t("back")
+  const title = p ? <Latin>{orderNo(p)}</Latin> : t("back")
   const pageTitle = (
     <PageTitle
-      title={p?.number ?? t("back")}
+      title={p ? orderNo(p) : t("back")}
       crumbs={[
         { label: tn("stock"), href: "/stock" },
         { label: tabs("purchasing"), href: PURCHASING_HREF },
@@ -261,7 +261,7 @@ function OrderLive({ id }: { id: string }) {
   }
   const approve = () =>
     change(approveStockOrder, (x) =>
-      toast.success(tt("poSent", { supplier: side(ar, x.supplier), id: ltr(x.number) }), {
+      toast.success(tt("poSent", { supplier: side(ar, x.supplier), id: ltr(orderNo(x)) }), {
         description: (
           <>
             {x.expected_on && tt("poSentText", { date: `${dates.weekdayShort(x.expected_on)} ${dates.dayMonth(x.expected_on)}` })}
@@ -270,7 +270,7 @@ function OrderLive({ id }: { id: string }) {
         ),
       })
     )
-  const sendBack = () => change(sendBackStockOrder, (x) => toast.success(tt("poSentBack", { id: ltr(x.number) })))
+  const sendBack = () => change(sendBackStockOrder, (x) => toast.success(tt("poSentBack", { id: ltr(orderNo(x)) })))
 
   const items: ActionItem[] = !p
     ? []
@@ -312,7 +312,7 @@ function OrderLive({ id }: { id: string }) {
         <div aria-busy={!p} className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_336px] xl:items-start xl:gap-6">
           {p ? (
             <Card
-              title={t("title", { id: ltr(p.number) })}
+              title={t("title", { id: ltr(orderNo(p)) })}
               description={
                 p.delivery_note
                   ? t("sub", { supplier, branch, dn: ltr(p.delivery_note) })

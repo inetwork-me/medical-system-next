@@ -5,7 +5,7 @@ import dynamic from "next/dynamic"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 
-import { orderHomecareQueue, stepHomecareVisit, type ApiHomecareDay, type ApiHomecareDayVisit } from "@/lib/api"
+import { arriveHomecareVisit, orderHomecareQueue, stepHomecareVisit, type ApiHomecareDay, type ApiHomecareDayVisit } from "@/lib/api"
 import { holdsPermission } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
 import { Unavailable } from "@/components/auth/parts"
@@ -40,7 +40,7 @@ const tel = (phone: string) => `tel:${phone.replace(/\s/g, "")}`
 const runs = (v: Visit) => v.status === "on_the_way" || v.status === "at_patient"
 
 /** What every card of the page needs: the day and what to do with it. */
-type Day = { day: ApiHomecareDay; busy: boolean; open: (o: Open) => void; step: (v: Visit, step: "leave" | "undo" | "seen" | "told") => void; put: (d: ApiHomecareDay) => void; read: () => void; done: (d: ApiHomecareDay, number: string, title: React.ReactNode) => void }
+type Day = { day: ApiHomecareDay; busy: boolean; open: (o: Open) => void; step: (v: Visit, step: "leave" | "arrive" | "undo" | "seen" | "told") => void; put: (d: ApiHomecareDay) => void; read: () => void; done: (d: ApiHomecareDay, number: string, title: React.ReactNode) => void }
 
 /**
  * Home care · Ambulance on the API (`?id=`): the queue of today in the saved order with planned times, the steps of the crew, whom to call about a new time, and
@@ -117,8 +117,9 @@ function Loaded({ day, put, read }: { day: ApiHomecareDay; put: (d: ApiHomecareD
   const step: Day["step"] = async (v, what) => {
     setBusy(true)
     try {
-      const next = await stepHomecareVisit(v.number, what)
+      const next = what === "arrive" ? await arriveHomecareVisit(v.number, {}) : await stepHomecareVisit(v.number, what)
       if (what === "leave") done(next, v.number, <bdi>{t("progress.left", { unit, name: name(v.patient) })}</bdi>)
+      else if (what === "arrive") done(next, v.number, <bdi>{t("progress.arrived", { unit, name: name(v.patient) })}</bdi>)
       else {
         put(next)
         if (what === "undo") toast.success(t("steps.undone"))
@@ -515,11 +516,14 @@ function RowSteps({ v, p, off, next }: { v: Visit; p: Day; off: boolean; next: b
   const { t, name } = useHcLive()
   const { can, role } = p.day.meta
   const steps: { key: string; label: string; icon: IconName; run: () => void; disabled?: boolean }[] = []
+  // A driver does not see the date of birth: the nurse or paramedic confirms the patient, also after the driver's Arrived.
+  const confirm = v.identity !== null
   if (v.status === "on_the_way") {
     if (can.not_home) steps.push({ key: "notHome", label: t("notHome.button"), icon: "house", run: () => p.open({ kind: "notHome", visit: v }) })
-    if (can.arrive) steps.push({ key: "arrive", label: t("progress.arrive"), icon: "location", run: () => p.open({ kind: "arrive", visit: v }) })
+    if (can.arrive) steps.push({ key: "arrive", label: t("progress.arrive"), icon: "location", run: () => (confirm ? p.open({ kind: "arrive", visit: v }) : p.step(v, "arrive")) })
   }
-  if (v.status === "at_patient" && can.finish) steps.push({ key: "finish", label: t("progress.finish"), icon: "tick-circle", run: () => p.open({ kind: "finish", visit: v }) })
+  if (v.status === "at_patient" && confirm && can.arrive) steps.push({ key: "arrive", label: t("progress.arrive"), icon: "location", run: () => p.open({ kind: "arrive", visit: v }) })
+  if (v.status === "at_patient" && !confirm && can.finish) steps.push({ key: "finish", label: t("progress.finish"), icon: "tick-circle", run: () => p.open({ kind: "finish", visit: v }) })
   if (v.status === "assigned" && next && can.leave) steps.push({ key: "leave", label: t("progress.leave"), icon: "routing-2", run: () => p.step(v, "leave"), disabled: off || v.order_missing })
   if (v.status === "cancelled" && role !== null) steps.push({ key: "seen", label: t("steps.seen"), icon: "tick-circle", run: () => p.step(v, "seen") })
   if (steps.length === 0) return null

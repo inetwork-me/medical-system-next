@@ -17,6 +17,7 @@ import { EmptyState, SkeletonCard, SkeletonRow } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { STATUS_TONE } from "../calendar/agenda"
 import type { ApptStatus } from "../data"
 import { AppointmentsFrame } from "../frame"
@@ -49,6 +50,7 @@ const STATUS: Record<ApiApptStatus, ApptStatus> = {
  */
 export function LiveAppointmentsList() {
   const t = useTranslations("appointments.list")
+  const tv = useTranslations("appointments")
   const tc = useTranslations("common.availability")
   const dates = useDates()
   // `?status=noShow` opens the list on that chip (Reports drill-down); an unknown value means All.
@@ -119,6 +121,20 @@ export function LiveAppointmentsList() {
               {t(`chips.${c}`)}
             </FilterChip>
           ))}
+          {/* The server does not filter by visit type yet and home visits wait for Home care (D106): the choices stay, switched off (D49). */}
+          <Select value="all">
+            <SelectTrigger size="sm" className="ms-auto h-8 w-auto min-w-40" aria-label={t("visitFilter.label")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              <SelectItem value="all">{t("visitFilter.all")}</SelectItem>
+              {[tv("new.service.inPerson"), tv("new.service.telehealth"), tv("home.filter")].map((label) => (
+                <SelectItem key={label} value={label} disabled>
+                  {label} · {tc("notAvailable")}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         {data.failed ? null : rows === null ? (

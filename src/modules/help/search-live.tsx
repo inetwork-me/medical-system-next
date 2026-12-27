@@ -189,7 +189,7 @@ function Hit({ hit, group }: { hit: ApiHelpHit; group: string }) {
           <span className="text-xs text-muted-foreground">{where}</span>
         </span>
         <span dir="auto" className="text-sm text-primary">
-          {b(both(hit.title_en, hit.title_ar))}
+          {b(both(hit.title_en, hit.title_ar)) || "—"}
         </span>
         {text && (
           <span dir="auto" className="text-xs text-muted-foreground">

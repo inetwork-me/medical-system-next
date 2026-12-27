@@ -12,8 +12,8 @@ export type ApiTreasuryRow = ApiTreasuryPerson & { code: string; kind: ApiTreasu
 export type ApiTreasuryBankAccount = { id: number; bank_en: string; bank_ar: string; iban_last4: string }
 /** What the money of a voucher is for (TRY-04): one list for the group. */
 export type ApiTreasuryCategory = ApiTreasuryPerson
-/** `tabs` are the numbers on the tabs: handovers that wait for a review, vouchers to approve. */
-export type ApiTreasuryLookups = { treasuries: ApiTreasuryRow[]; bank_accounts: ApiTreasuryBankAccount[]; voucher_categories: ApiTreasuryCategory[]; tabs: { shifts: number; vouchers: number } }
+/** `tabs` are the numbers on the tabs: handovers that wait for a review, requests that wait, vouchers to approve. */
+export type ApiTreasuryLookups = { treasuries: ApiTreasuryRow[]; bank_accounts: ApiTreasuryBankAccount[]; voucher_categories: ApiTreasuryCategory[]; tabs: { shifts: number; requests: number; vouchers: number } }
 
 export type ApiTreasuryShiftStatus = "open" | "handed_over" | "returned" | "accepted"
 export type ApiTreasuryPlace = ApiTreasuryName & { kind: ApiTreasuryKind; night: boolean }

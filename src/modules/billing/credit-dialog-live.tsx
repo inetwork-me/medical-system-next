@@ -73,8 +73,9 @@ export function CreditNoteDialogLive({ inv, onOpenChange, onStale }: { inv: ApiI
   const sex = inv.patient.gender === "female" ? "f" : "m"
   const patientName = named(inv.patient, locale)
   const brand = cardBrandOf(inv)
-  const lastPay = inv.payments[inv.payments.length - 1]
-  const paidByCard = inv.payments.length > 0 && inv.payments.every((p) => p.method !== "cash" && p.method !== "transfer")
+  const taken = inv.payments.filter((p) => !p.cancelled)
+  const lastPay = taken[taken.length - 1]
+  const paidByCard = taken.length > 0 && taken.every((p) => p.method !== "cash" && p.method !== "transfer")
   const own = limit?.limit ?? null
   const limitText = own !== null ? formatMoney(own, locale, { whole: true }) : ""
   const approvers = limit?.approvers ?? []
@@ -118,6 +119,11 @@ export function CreditNoteDialogLive({ inv, onOpenChange, onStale }: { inv: ApiI
           toast.warning(tl("lineTaken"))
           onOpenChange(false)
           onStale()
+          return
+        }
+        if (e instanceof ApiError && e.code === "nothing_to_credit") {
+          toast.warning(tl("nothingToCredit"))
+          setStep(1)
           return
         }
         if (e instanceof ApiError && e.code === "card_not_paid") {

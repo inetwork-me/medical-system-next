@@ -154,6 +154,7 @@ export type ApiErrorCode =
   | "took_part"
   | "invoice_changed"
   | "nothing_to_credit"
+  | "own_entry"
   | "network"
   | "server"
   | "unknown"
@@ -301,6 +302,7 @@ const KNOWN: readonly string[] = [
   "took_part",
   "invoice_changed",
   "nothing_to_credit",
+  "own_entry",
 ]
 
 export class ApiError extends Error {
@@ -322,8 +324,8 @@ export class ApiError extends Error {
   readonly matches?: ApiPatientMatch[]
   /** The reason a 422 gave in `code` that is not one of the known codes (a clinic pause refused: from_past, too_long, name_taken ...). */
   readonly reason?: string
-  /** What a 409 or 422 with a code that is not one of the known ones said: the parts it is about, and who changed the row (writing an imaging report). */
-  readonly refused?: { code: string; keys: string[]; by: { name_en: string | null; name_ar: string | null } | null }
+  /** What a 409 or 422 with a code that is not one of the known ones said: the parts it is about, and who changed the row (writing an imaging report), the month and how many (closing a ledger month). */
+  readonly refused?: { code: string; keys: string[]; by: { name_en: string | null; name_ar: string | null } | null; month?: string; count?: number }
 
   /** The bookings a change leaves at risk, and the ones with no decision yet (422 affected_bookings). */
   readonly affected?: ApiAffected
@@ -436,6 +438,8 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
           code: sent,
           keys: Array.isArray(b?.keys) ? (b.keys as unknown[]).filter((k): k is string => typeof k === "string") : [],
           by: byBody && { name_en: typeof byBody.name === "string" ? byBody.name : null, name_ar: typeof byBody.name_ar === "string" ? byBody.name_ar : null },
+          month: typeof b?.month === "string" ? b.month : undefined,
+          count: num(b?.count),
         }
       : undefined
   const therapists = code === "slot_taken" && Array.isArray(b?.therapists) ? (b?.therapists as ApiPhysioTherapistTime[]) : undefined

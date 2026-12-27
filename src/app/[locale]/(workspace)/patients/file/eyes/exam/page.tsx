@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server"
 import { notFound } from "next/navigation"
 
 import { isTabEnabled } from "@/lib/modules"
-import { EyeExamWorkspace } from "@/modules/patients/specialties/eye-ws"
+import { EyeExamRoute } from "@/modules/patients/specialties/eye-exam-live"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
@@ -14,5 +14,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
   if (!isTabEnabled("patients", "eyes")) notFound()
-  return <EyeExamWorkspace />
+  return <EyeExamRoute />
 }

@@ -362,6 +362,22 @@
     "sendIdea": "Send an idea"
   },
   "statusPage": {
+    "nothing": "No problems or maintenance have been announced.",
+    "byTeam": "Written by our team · last update {time}",
+    "notMeasured": "The state of the services is not measured yet.",
+    "sinceDay": "Since {time}",
+    "showing": "Showing {n} of {total}",
+    "moreFailed": "Couldn't load more",
+    "service": {
+      "app": { "name": "Nabdi app", "usedFor": "Everything you use every day" },
+      "nphies": { "name": "NPHIES claims", "usedFor": "Insurance checks, pre-auth and claims" },
+      "zatca": { "name": "ZATCA · Fatoora", "usedFor": "E-invoices" },
+      "nafath": { "name": "Nafath", "usedFor": "Sign-in and e-signatures" },
+      "yakeen": { "name": "Yakeen", "usedFor": "ID and nationality checks" },
+      "sms": { "name": "SMS · Unifonic", "usedFor": "Reminders and codes" },
+      "whatsapp": { "name": "WhatsApp", "usedFor": "Patient messages" },
+      "email": { "name": "Email", "usedFor": "Outlook and Gmail mailboxes" }
+    },
     "getUpdates": "Get updates",
     "getStatusUpdates": "Get status updates",
     "bannerSub": "Everything else is working · updated {time}",

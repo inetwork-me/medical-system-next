@@ -129,6 +129,13 @@ export type ApiErrorCode =
   | "outcome_required"
   | "outcome_invalid"
   | "already_waiting"
+  | "unknown_person"
+  | "own_custody"
+  | "already_settled"
+  | "custody_changed"
+  | "spent_over"
+  | "receipts_required"
+  | "rest_required"
   | "nothing_left"
   | "unknown_payment"
   | "payment_cancelled"
@@ -260,6 +267,13 @@ const KNOWN: readonly string[] = [
   "outcome_required",
   "outcome_invalid",
   "already_waiting",
+  "unknown_person",
+  "own_custody",
+  "already_settled",
+  "custody_changed",
+  "spent_over",
+  "receipts_required",
+  "rest_required",
   "nothing_left",
   "unknown_payment",
   "payment_cancelled",

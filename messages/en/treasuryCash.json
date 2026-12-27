@@ -198,7 +198,32 @@
     "settle": "Settle",
     "remind": "{g, select, f {Remind} other {Remind}}",
     "showing": "Showing {shown} of {total}",
-    "empty": "No custody matches."
+    "empty": "No custody matches.",
+    "live": {
+      "errorTitle": "We couldn't load the custody",
+      "moreFailed": "We couldn't load more custody. Try again.",
+      "giveFailed": "We couldn't give the custody",
+      "settleFailed": "We couldn't settle the custody",
+      "failedText": "Check your connection and try again.",
+      "pickPerson": "Choose",
+      "searchPerson": "Search by name…",
+      "noPerson": "No one found.",
+      "peopleFailed": "We couldn't load the people. Try again.",
+      "errPerson": "Pick who gets the cash",
+      "unknownPerson": "This person isn't active at your branch any more. Choose another.",
+      "unknownTreasury": "This treasury isn't here any more. Choose another.",
+      "own": "You hold this cash, so someone else settles it.",
+      "ownGive": "Someone else gives you cash.",
+      "alreadySettled": "Someone has already settled this custody.",
+      "changed": "This custody changed since you opened it.",
+      "spent": "Spent",
+      "spentOver": "This is more than the {amount} given.",
+      "errSpent": "Enter what was spent, or 0",
+      "errReceipts": "Add the receipts",
+      "remove": "Remove {name}",
+      "openReceipt": "Open {name}",
+      "receiptFailed": "We couldn't open the receipt"
+    }
   },
   "dialog": {
     "close": "Close",

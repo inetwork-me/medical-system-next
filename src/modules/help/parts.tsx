@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { dateFormatter } from "@/i18n/dates"
 import { Link, usePathname } from "@/i18n/navigation"
 import { PageContainer, PageHeader } from "@/components/shell/page"
+import { useSampleData } from "@/components/shell/session"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
@@ -15,6 +16,7 @@ import { Button } from "@/components/ui/button"
 import { can } from "@/lib/permissions"
 import { HELP_TODAY, OWNERS, type ChangeKind, type GuideStatus, type Priority, type ReqStatus, type RoadmapStatus } from "./data"
 import { useRequests } from "./store"
+import { useOpenSupportRequests } from "./support-badge"
 
 export { Card, IconTile, KvRows, Latin, MiniStat, MobileList, MobileRow, Note, StatGrid, Table, TD, TH, ltr } from "@/modules/stock/parts"
 export { MobilePageBar } from "@/modules/stock/frame"
@@ -166,7 +168,10 @@ const TABS = [
 function HelpTabs() {
   const t = useTranslations("help.tabs")
   const pathname = usePathname()
-  const open = useRequests().filter((r) => r.status !== "solved").length
+  const sample = useSampleData()
+  const sampleOpen = useRequests().filter((r) => r.status !== "solved").length
+  const liveOpen = useOpenSupportRequests(!sample && pathname !== REQUESTS_HREF)
+  const open = sample ? sampleOpen : liveOpen
   const navRef = React.useRef<HTMLElement>(null)
   const current = [...TABS].reverse().find((x) => pathname === x.href || (x.href !== HELP_HREF && pathname.startsWith(x.href)))?.key ?? "home"
   React.useEffect(() => {

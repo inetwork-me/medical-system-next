@@ -13,6 +13,10 @@ import { formatMoney, type MoneyOpts } from "@/modules/billing/money"
 
 type Named = { name_en: string; name_ar: string }
 
+const RIYADH = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+/** "2026-12-27T08:12" in Riyadh of an API time, whatever its offset. */
+const riyadh = (iso: string) => RIYADH.format(new Date(iso)).replace(", ", "T")
+
 /** The words of the person's language for what the API sends, the branch of the session and amounts in SAR. */
 export function useSalesLive() {
   const locale = useLocale()
@@ -27,10 +31,13 @@ export function useSalesLive() {
     branch: ar ? user.branch.ar : user.branch.en,
     me: ar ? user.name.ar : user.name.en,
     money: (n: number, opts?: MoneyOpts) => formatMoney(n, locale, opts),
-    /** "08:12" of an API time (Asia/Riyadh). */
-    clock: (iso: string) => iso.slice(11, 16),
+    /** "08:12" of an API time, in Riyadh. */
+    clock: (iso: string) => riyadh(iso).slice(11),
     /** "27 Jumada II 1448". */
-    longDay: (iso: string) => `${dates.dayMonth(iso.slice(0, 10))} ${dates.year(iso.slice(0, 10))}`,
+    longDay: (iso: string) => {
+      const day = riyadh(iso).slice(0, 10)
+      return `${dates.dayMonth(day)} ${dates.year(day)}`
+    },
   }
 }
 

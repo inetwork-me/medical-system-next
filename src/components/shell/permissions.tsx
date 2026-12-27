@@ -4,7 +4,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import { setBranchGate } from "@/config/branches"
-import { API_OFF_MODULES, API_OFF_TABS, MODULES, moduleById, type ModuleId } from "@/config/modules"
+import { API_OFF_MODULES, API_OFF_TABS, MODULES, TAB_PERMISSIONS, moduleById, type ModuleId } from "@/config/modules"
 import { can, readSignedIn, setGate, subscribeSignedIn, type Access, type PermAction, type PermModule } from "@/lib/permissions"
 import { setFormatsGate } from "@/lib/numbering"
 import { readOrgBranding, setOrgGate, subscribeOrgBranding } from "@/lib/org"
@@ -44,10 +44,11 @@ export function PermissionsGate({ children }: { children: React.ReactNode }) {
   // not built yet stay off on the API (the sample build shows them), so no sample data looks real; their tabs too.
   // Imaging, Treasury, Physiotherapy, Pharmacy, Stock and Sales start off at every branch, so they stay off when the switches are not known.
   const live = signed?.modules
+  const closedTabs = signed?.held ? Object.keys(TAB_PERMISSIONS).filter((k) => !signed.held?.includes(TAB_PERMISSIONS[k])) : []
   const config = live
-    ? { hiddenModules: [...(live.hiddenModules as ModuleId[]), ...API_OFF_MODULES.filter((m) => !live.hiddenModules.includes(m))], hiddenTabs: [...live.hiddenTabs, ...API_OFF_TABS], integrations: { nabdi: false } }
+    ? { hiddenModules: [...(live.hiddenModules as ModuleId[]), ...API_OFF_MODULES.filter((m) => !live.hiddenModules.includes(m))], hiddenTabs: [...live.hiddenTabs, ...API_OFF_TABS], closedTabs, integrations: { nabdi: false } }
     : signed?.held
-      ? { hiddenModules: [...API_OFF_MODULES, "physiotherapy" as ModuleId, "imaging" as ModuleId, "treasury" as ModuleId, "stock" as ModuleId, "pharmacy" as ModuleId, "sales" as ModuleId], hiddenTabs: [...API_OFF_TABS], integrations: { nabdi: false } }
+      ? { hiddenModules: [...API_OFF_MODULES, "physiotherapy" as ModuleId, "imaging" as ModuleId, "treasury" as ModuleId, "stock" as ModuleId, "pharmacy" as ModuleId, "sales" as ModuleId], hiddenTabs: [...API_OFF_TABS], closedTabs, integrations: { nabdi: false } }
       : modules
         ? { hiddenModules: modules.hiddenModules as ModuleId[], hiddenTabs: modules.hiddenTabs, integrations: modules.integrations }
         : null

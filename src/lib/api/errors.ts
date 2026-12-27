@@ -131,6 +131,11 @@ export type ApiErrorCode =
   | "check_needed"
   | "sale_gone"
   | "prescription_closed"
+  | "swap_gone"
+  | "nothing_now"
+  | "agree_needed"
+  | "plan_changed"
+  | "step_changed"
   | "request_key_used"
   | "shift_cash_short"
   | "shift_open"
@@ -295,6 +300,11 @@ const KNOWN: readonly string[] = [
   "check_needed",
   "sale_gone",
   "prescription_closed",
+  "swap_gone",
+  "nothing_now",
+  "agree_needed",
+  "plan_changed",
+  "step_changed",
   "request_key_used",
   "shift_cash_short",
   "shift_open",

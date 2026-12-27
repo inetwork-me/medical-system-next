@@ -216,27 +216,29 @@ export function HelpFrame({ actions, children }: { actions?: React.ReactNode; ch
 
 export function useHelpToasts() {
   const t = useTranslations("help.toast")
+  const { b } = useHelpText()
   return {
     linkCopied: () => {
       try {
         void navigator.clipboard?.writeText(window.location.href)
       } catch {}
-      toast.info(t("linkCopied"), { description: t("linkCopiedText") })
+      toast.info(t("linkCopied"), { description: t("linkCopiedText", { name: b({ en: "Al Noor", ar: "مجمع النور" }) }) })
     },
     pdf: (file: string) => toast.info(t("pdf"), { description: file }),
   }
 }
 
 /** Was this helpful? Yes → thanks toast · No → "What was missing?" dialog (opened by the caller). */
-export function Helpful({ onNo, onYes, label, className }: { onNo: () => void; onYes: () => void; label?: string; className?: string }) {
+export function Helpful({ onNo, onYes, label, answer, className }: { onNo: () => void; onYes: () => void; label?: string; /** What the reader answered before; it may be changed. */ answer?: boolean; className?: string }) {
   const t = useTranslations("help.helpful")
+  const picked = "border-primary text-primary"
   return (
     <div className={cn("flex items-center gap-3 rounded-[10px] border p-3 ps-4", className)}>
       <span className="flex-1 text-sm text-foreground">{label ?? t("question")}</span>
-      <Button variant="outline" size="sm" onClick={onYes}>
+      <Button variant="outline" size="sm" aria-pressed={answer === undefined ? undefined : answer} className={cn(answer === true && picked)} onClick={onYes}>
         {t("yes")}
       </Button>
-      <Button variant="outline" size="sm" onClick={onNo}>
+      <Button variant="outline" size="sm" aria-pressed={answer === undefined ? undefined : !answer} className={cn(answer === false && picked)} onClick={onNo}>
         {t("no")}
       </Button>
     </div>

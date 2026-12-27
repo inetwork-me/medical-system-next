@@ -7,6 +7,8 @@
   "tabs": {
     "home": "الرئيسية",
     "guides": "أدلة المجمع",
+    "guidesOf": "أدلة {name}",
+    "guidesPlain": "الأدلة",
     "news": "وش الجديد",
     "status": "حالة الأنظمة",
     "requests": "طلبات الدعم"

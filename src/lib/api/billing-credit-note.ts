@@ -15,7 +15,8 @@ export type ApiCreditNote = {
   no: string
   issued_at: string
   status: ApiCreditStatus
-  reason: ApiCreditReason
+  /** `discount`: made by an approved discount (TRY-03), never picked in the dialog. */
+  reason: ApiCreditReason | "discount"
   by_name: string | null
   center: { name_en: string; name_ar: string; vat_no: string; cr: string; city_en: string | null; city_ar: string | null }
   patient: { id: number; mrn: string; name_en: string; name_ar: string; gender: string | null }

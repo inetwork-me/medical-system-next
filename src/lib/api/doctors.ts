@@ -6,6 +6,9 @@ export type ApiCredentialType = "scfhs" | "moh" | "bls" | "pals" | "acls" | "mal
 /** The most urgent credential of a doctor that is expired or due within 45 days; `days` is negative once expired. */
 export type ApiCredentialAlert = { type: ApiCredentialType; expires: string; days: number; expired: boolean; required: boolean }
 
+/** The staff list holds doctors, nurses and therapists (DOC-12). Nurses and therapists are listed only: no booking, hours or credentials. */
+export type ApiStaffRole = "doctor" | "nurse" | "therapist"
+
 /** `status`, `today`, `next_free`, `rating` and `month_visits` are null until check-in, appointments, hours, leave and reviews exist. */
 export type ApiDoctorRow = {
   id: number
@@ -14,7 +17,9 @@ export type ApiDoctorRow = {
   initials: string
   title_en: string | null
   title_ar: string | null
-  grade: "consultant" | "specialist" | "resident"
+  staff_role: ApiStaffRole
+  /** Null for a nurse or a therapist. */
+  grade: "consultant" | "specialist" | "resident" | null
   clinic: { id: number; name_en: string; name_ar: string } | null
   room: string | null
   credential_alert: ApiCredentialAlert | null
@@ -50,9 +55,10 @@ export type DoctorsSummary = {
   pending_leave: number | null
 }
 
-export type DoctorQuery = { search: string; clinicId: number | null }
+/** `staffRole` left out is every role; a list that is for doctors only asks for them. */
+export type DoctorQuery = { search: string; clinicId: number | null; staffRole?: ApiStaffRole }
 
-const query = (q: DoctorQuery) => ({ search: q.search.trim() || undefined, clinic_id: q.clinicId ?? undefined })
+const query = (q: DoctorQuery) => ({ search: q.search.trim() || undefined, clinic_id: q.clinicId ?? undefined, staff_role: q.staffRole })
 
 export const listDoctors = (q: DoctorQuery, page: number, perPage: number, signal?: AbortSignal) =>
   api.get<DoctorList>("/api/doctors", { query: { ...query(q), page, per_page: perPage }, signal })
@@ -76,6 +82,8 @@ export type NewDoctorInput = {
   name_en: string
   name_ar: string
   gender: "male" | "female"
+  /** ISO day (Gregorian); the server computes the Hijri date. */
+  birth_date: string
   nationality?: string
   languages: string[]
   specialty_id: number
@@ -124,18 +132,22 @@ export const createDoctor = (body: NewDoctorInput) => api.post<{ data: ApiDoctor
 
 /* ---- Doctor Settings (DOC-11): GET and PATCH /api/doctors/{id}, the deactivation preview and POST /api/doctors/{id}/deactivate ---- */
 
-/** The form's doctor. `account` (the mobile, email and roles of the user account, D18) is sent to people who may edit doctors only. */
+/** The form's doctor, nurse or therapist. `account` (the mobile, email and roles of the user account, D18) and the date of birth are sent to people who may edit doctors only. */
 export type ApiDoctorProfile = {
   id: number
+  staff_role: ApiStaffRole
   name_en: string
   name_ar: string
   title_en: string | null
   title_ar: string | null
-  female: boolean
+  /** Null for a nurse or a therapist until it is chosen. */
+  female: boolean | null
+  birth_date: string | null
+  birth_hijri: string | null
   nationality: string | null
   languages: string[]
   specialty: { id: number; name_en: string; name_ar: string } | null
-  grade: "consultant" | "specialist" | "resident"
+  grade: "consultant" | "specialist" | "resident" | null
   scfhs: string | null
   years_experience: number | null
   clinic: { id: number; name_en: string; name_ar: string } | null
@@ -148,17 +160,18 @@ export type ApiDoctorProfile = {
   deactivation: { deactivated_at: string; last_working_day: string | null; reason: string | null; left: boolean } | null
 }
 
-/** The body of PATCH /api/doctors/{id}: only what the form saves. The SCFHS number, mobile, email and role are never sent. */
+/** The body of PATCH /api/doctors/{id}: only what the form saves. A nurse or a therapist may have no gender, specialty, grade or clinic. The SCFHS number, mobile, email and role are never sent. */
 export type DoctorProfileInput = {
   name_en: string
   name_ar: string
-  gender: "male" | "female"
+  gender?: "male" | "female"
+  birth_date: string
   nationality?: string | null
   languages: string[]
-  specialty_id: number
-  grade: "consultant" | "specialist" | "resident"
+  specialty_id: number | null
+  grade: "consultant" | "specialist" | "resident" | null
   years_experience?: number | null
-  main_clinic_id: number
+  main_clinic_id: number | null
   room?: string | null
   accepts_online: boolean
   accepts_new: boolean

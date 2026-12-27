@@ -74,6 +74,8 @@ export type ApiErrorCode =
   | "stock_changed"
   | "stock_not_enough"
   | "stock_no_batch"
+  | "receipt_other_branch"
+  | "receipt_too_many"
   | "transfer_other_branch"
   | "transfer_own"
   | "transfer_expired"
@@ -217,6 +219,8 @@ const KNOWN: readonly string[] = [
   "stock_changed",
   "stock_not_enough",
   "stock_no_batch",
+  "receipt_other_branch",
+  "receipt_too_many",
   "transfer_other_branch",
   "transfer_own",
   "transfer_expired",

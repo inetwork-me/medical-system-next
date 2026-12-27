@@ -221,6 +221,8 @@ export { exportPharmacyBatches, listExpiredPharmacyBatches, listPharmacyBatches,
 export type { ApiPharmacyBatchesClosed, ApiPharmacyBatchesInput, ApiPharmacyBatchFilters, ApiPharmacyBatchList, ApiPharmacyBatchRow, ApiPharmacyBatchShort, ApiPharmacyBatchSummary, ApiPharmacyBatchView } from "./pharmacy-batches.ts"
 export { clearHeldSale, getCounterPatient, getCounterPrescription, getSaleReceipt, holdPharmacySale, listHeldSales, openHeldSale, payPharmacySale, quotePharmacySale, searchCounterPatients, searchCounterProducts } from "./pharmacy-counter.ts"
 export type { ApiCollectorId, ApiCounterBatch, ApiCounterPatient, ApiCounterPatientCard, ApiCounterPatientHit, ApiCounterPrescription, ApiCounterProduct, ApiHeldSale, ApiHeldSaleOpened, ApiSaleInput, ApiSaleLineInput, ApiSaleMethod, ApiSalePaid, ApiSalePayInput, ApiSaleProblem, ApiSaleProblemCode, ApiSaleQuote, ApiSaleReceipt, ApiSaleWarning, ApiSkipReason } from "./pharmacy-counter.ts"
+export { exportPharmacyPnl, getPharmacyPnl, listPharmacyPnlBatches } from "./pharmacy-pnl.ts"
+export type { ApiPharmacyPnl, ApiPnlBatch, ApiPnlFigures, ApiPnlFilters, ApiPnlPeriod, ApiPnlSupplier, ApiPnlTotal, ApiPnlWeek } from "./pharmacy-pnl.ts"
 export { exportTreasuryInvoices, getTreasuryOverview, listTreasuryInvoices } from "./treasury-overview.ts"
 export type { ApiTreasuryDrawer, ApiTreasuryInvoice, ApiTreasuryInvoiceFilter, ApiTreasuryInvoiceList, ApiTreasuryInvoiceQuery, ApiTreasuryInvoiceState, ApiTreasuryMethod, ApiTreasuryOverview, ApiTreasurySum } from "./treasury-overview.ts"
 export { exportTreasuryShifts, getTreasuryLookups, getTreasuryOpenOptions, listTreasuryShifts, openTreasuryShift, TREASURY_FILTERS } from "./treasury-shifts.ts"

@@ -611,7 +611,9 @@
       "wo": "Write-offs",
       "woCap": "{n} batches expired",
       "profit": "Profit",
-      "profitCap": "Margin {pct} · up {pts} pts"
+      "profitCap": "Margin {pct} · up {pts} pts",
+      "profitDown": "Margin {pct} · down {pts} pts",
+      "profitNoPrev": "Margin {pct}"
     },
     "week": {
       "title": "Profit by week",
@@ -651,7 +653,11 @@
       "mobileLine": "{batch} · {supplier} · {n} sold",
       "totalBranch": "{branch} branch · {n, plural, one {# batch} other {# batches}}"
     },
-    "file": "pharmacy-pnl"
+    "file": "pharmacy-pnl",
+    "empty": "No sales in this period yet",
+    "live": {
+      "errorTitle": "Could not load the profit and loss"
+    }
   },
   "supplierTab": {
     "title": "Suppliers",

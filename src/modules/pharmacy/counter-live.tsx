@@ -45,6 +45,7 @@ import { useSessionUser } from "@/components/shell/session"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { riyadhTime } from "@/modules/labs/worklist-source"
 import type { CounterAnswers } from "./counter-check-live"
 import { NOTHING_KNOWN, addPack, batchesFor, learn, moveLine, setQty, type Known } from "./counter-lines"
 import { CounterPatientMenu } from "./counter-patient-menu"
@@ -427,7 +428,7 @@ export function PharmacyCounterLive() {
       ? [{ key: "retry", icon: "rotate-left", label: `${tv("heldFailed")} · ${tl("retry")}`, onSelect: held.reload }]
       : !waiting.length
         ? [{ key: "none", icon: "info-circle", label: tc("noHeld"), disabled: true }]
-        : waiting.map((h) => ({ key: String(h.id), icon: "receipt-2", label: <bdi>{tc("heldItem", { id: h.no, n: h.items, time: h.held_at.slice(11, 16) })}</bdi>, onSelect: () => void open(h) }))
+        : waiting.map((h) => ({ key: String(h.id), icon: "receipt-2", label: <bdi>{tc("heldItem", { id: h.no, n: h.items, time: riyadhTime(h.held_at) })}</bdi>, onSelect: () => void open(h) }))
   const change = dlg?.kind === "change" ? known.products[dlg.line.product_id] : undefined
 
   return (

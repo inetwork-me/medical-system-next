@@ -11,6 +11,8 @@ export type PdfBlock =
   | { kind: "kv"; rows: [string, string][] }
   | { kind: "table"; head: string[]; rows: string[][]; weights?: number[]; endAlign?: number[] }
   | { kind: "note"; text: string }
+  /** A numbered clause or a short titled paragraph; long texts wrap and go on over the page. */
+  | { kind: "clause"; title: string; text: string }
 
 const PT_W = 595
 const PT_H = 842
@@ -118,6 +120,28 @@ function drawPages(blocks: PdfBlock[], dir: "ltr" | "rtl") {
         for (const l of lines) {
           text(l, b.kind === "note" ? PT_W / 2 : sx(0), y + 10, b.kind === "note" ? "center" : "start", C.muted)
           y += 13
+        }
+        y += 10
+        break
+      }
+      case "clause": {
+        ensure(15 + 14)
+        font(10.5, 600)
+        for (const l of wrap(b.title, inner)) {
+          ensure(15)
+          text(l, sx(0), y + 11, "start")
+          y += 15
+        }
+        for (const para of b.text.split("\n")) {
+          font(10)
+          for (const l of wrap(para, inner)) {
+            if (y + 14 > PT_H - M) {
+              newPage()
+              font(10)
+            }
+            text(l, sx(0), y + 10, "start")
+            y += 14
+          }
         }
         y += 10
         break

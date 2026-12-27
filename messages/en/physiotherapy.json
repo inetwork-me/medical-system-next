@@ -960,7 +960,7 @@
     "loadFailed": "The list didn't load",
     "loading": "Loading the list",
     "mistake": "Logged by mistake",
-    "mistakeText": "The red flag is closed and the plan can go on. The entry stays in the record.",
+    "mistakeText": "The red flag is closed and the plan goes back to how it was before. The entry stays in the record.",
     "mistakeWhy": "What was wrong?",
     "mistakeToast": "Red flag closed"
   },

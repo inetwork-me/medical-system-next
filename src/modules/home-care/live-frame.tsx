@@ -26,7 +26,7 @@ export function HomeCareLiveFrame({ actions, children }: { actions?: React.React
   useHomeCareTitle()
   return (
     <PageContainer>
-      <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="homeCare" />} actions={actions} />
+      <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="homeCare" always />} actions={actions} />
       {children}
     </PageContainer>
   )

@@ -10,7 +10,7 @@ import { Link } from "@/i18n/navigation"
 import { isModuleEnabled } from "@/lib/modules"
 import { can } from "@/lib/permissions"
 import { ApiError, getPhysioPlan, resumePhysioPlan, type ApiPhysioName, type ApiPhysioPlanFrame } from "@/lib/api"
-import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
+import { type ActionItem } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState, SkeletonCard } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
@@ -207,23 +207,16 @@ function usePlanSteps(p: ApiPhysioPlanFrame | null, open: (kind: PlanStepKind) =
   return items
 }
 
-/** "More actions" next to the page buttons; on a phone the same steps are in the menu of the bar. */
-export function PlanMore() {
-  const t = useTranslations("physiotherapy.plan")
+/** "Discharge" and "Book the next sessions" next to Pause plan (D397, D402); on a phone they are in the drawn menu of the bar. */
+export function PlanSteps() {
   const { plan, open } = usePlanLive()
   const steps = usePlanSteps(plan, open)
-  if (steps.length === 0) return null
-  return (
-    <ActionMenu
-      title={plan.no}
-      groups={[steps]}
-      trigger={
-        <Button variant="outline" size="icon" aria-label={t("more")} className="max-md:hidden">
-          <Icon name="more" size={20} />
-        </Button>
-      }
-    />
-  )
+  return steps.map((s) => (
+    <Button key={s.key} variant="outline" onClick={s.onSelect} className="max-md:hidden">
+      <Icon name={s.icon} size={24} />
+      {s.label}
+    </Button>
+  ))
 }
 
 /** Pause plan, or Resume plan when a person paused it. After a red flag Resume is not offered. */

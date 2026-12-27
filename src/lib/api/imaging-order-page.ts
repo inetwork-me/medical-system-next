@@ -80,7 +80,7 @@ export type ApiImagingOrderPage = {
   clinical: ApiImagingReportPage["clinical"]
   previous: ApiImagingEarlierReport[] | null
   pin_required: boolean
-  can: { log_call: boolean; sign: boolean; send: boolean }
+  can: { log_call: boolean; sign: boolean; send: boolean; prep: boolean }
 }
 
 export type ApiImagingCallInput = { finding_id: number; spoke_to: number; how: ApiImagingCallHow; time: string; read_back: true; instruction: string | null }

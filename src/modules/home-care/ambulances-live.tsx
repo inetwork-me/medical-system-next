@@ -152,6 +152,7 @@ export function AmbulancesLive() {
       )}
       {phase === "ready" && meta && meta.page < meta.last_page && (
         <div className="flex flex-col items-center gap-2">
+          <p className="text-xs text-muted-foreground tabular-nums">{tl("showing", { shown: rows.length, total: meta.total })}</p>
           {more === "failed" && <p className="text-xs text-destructive">{tl("loadFailed")}</p>}
           <Button variant="outline" size="sm" onClick={showMore} loading={more === "loading"}>
             {tl("showMore")}

@@ -427,7 +427,7 @@ export function RequestFormLive({
                 )
               )}
             </div>
-            <Field label={t("newRequest.needs")} helper={fixed.length > 0 && !lead ? tl("req.needLocked") : undefined}>
+            <Field label={t("newRequest.needs")}>
               {(c) => (
                 <DropdownMenu>
                   <DropdownMenuTrigger

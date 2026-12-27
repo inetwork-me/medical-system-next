@@ -115,7 +115,6 @@ export function AssignLive({ row, onOpenChange, onSaved, onStale }: { row: ApiHo
       s?.after ? t("assign.arrivesAfter", { time, name: name(s.after).split(" ")[0] }) : t("assign.arrives", { time }),
       s?.same_area && t("assign.sameArea"),
       u.visits_left === 0 ? t("assign.free") : t("assign.left", { n: u.visits_left }),
-      u.no_check && tl("req.notChecked"),
       s && !s.fits && t("assign.cantArrive"),
     ]
       .filter(Boolean)
@@ -245,7 +244,6 @@ export function AssignLive({ row, onOpenChange, onSaved, onStale }: { row: ApiHo
         </div>
       )}
       {!waiting && slot && !slot.fits && <HcNotice tone="warning">{tl(unit?.slots.some((s) => s.fits) ? "req.pickPlace" : "req.pickWindow")}</HcNotice>}
-      {!waiting && slot?.fits && slot.delays_others && <HcNotice tone="warning">{tl("req.delaysOthers")}</HcNotice>}
       {moved && phase !== "error" && (
         <label htmlFor={`${id}-agreed`} className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
           <Checkbox id={`${id}-agreed`} checked={agreed} onCheckedChange={(x) => setAgreed(x === true)} />

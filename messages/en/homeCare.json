@@ -819,7 +819,6 @@
       "addressPick": "Choose the address",
       "noWindow": "The clinic has no hours left on this day",
       "addressSaved": "Address saved",
-      "pin": "Map pin",
       "searching": "Searching…",
       "searchHint": "Type a name, file number or mobile",
       "openServices": "Open the clinic's services",
@@ -834,10 +833,8 @@
       "crewCalled": "I called the crew",
       "pickWindow": "This ambulance can't make the window. Pick a new one and ask the patient.",
       "pickPlace": "This place misses the window. Pick another place or a new window.",
-      "delaysOthers": "A later visit of this ambulance would miss its window.",
       "agreeFirst": "Tick that the patient agreed to the new time",
       "noCrew": "No crew now",
-      "notChecked": "no check for this shift yet",
       "notReady": "{need} is in service",
       "lowOxygen": "Oxygen is too low",
       "coldOut": "The cold box is outside 2–8 °C",
@@ -856,6 +853,7 @@
         "notAssigned": "Assign an ambulance first",
         "unit": "{unit} can't take this visit: {why}"
       }
-    }
+    },
+    "showing": "Showing {shown} of {total}"
   }
 }

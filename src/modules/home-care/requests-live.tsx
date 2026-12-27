@@ -190,11 +190,12 @@ function FilterSeg({ filter, setFilter, meta }: { filter: ApiHomecareRequestFilt
   )
 }
 
-function More({ list }: { list: { phase: string; more: string; meta: { page: number; last_page: number } | null; showMore: () => void } }) {
+function More({ list }: { list: { rows: unknown[]; phase: string; more: string; meta: { page: number; last_page: number; total: number } | null; showMore: () => void } }) {
   const { tl } = useHcLive()
   if (list.phase !== "ready" || !list.meta || list.meta.page >= list.meta.last_page) return null
   return (
     <div className="flex flex-col items-center gap-2">
+      <p className="text-xs text-muted-foreground tabular-nums">{tl("showing", { shown: list.rows.length, total: list.meta.total })}</p>
       {list.more === "failed" && <p className="text-xs text-destructive">{tl("loadFailed")}</p>}
       <Button variant="outline" size="sm" onClick={list.showMore} loading={list.more === "loading"}>
         {tl("showMore")}

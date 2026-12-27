@@ -157,7 +157,7 @@ function PatientCell({ row }: { row: ApiInvoiceRow }) {
     <div className="flex min-w-0 items-center gap-2.5">
       <InitialsAvatar initials={initialsOf(name)} />
       <div className="flex min-w-0 flex-col">
-        {isModuleEnabled("patients") ? (
+        {isModuleEnabled("patients") && row.patient.id !== null ? (
           <Link href={patientHref(String(row.patient.id))} className="truncate rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
             {text}
           </Link>

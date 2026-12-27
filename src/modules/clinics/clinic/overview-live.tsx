@@ -93,14 +93,14 @@ export function LiveMonth({ ov, className }: { ov: Overview; className?: string 
   )
 }
 
-export function LiveOnDuty({ ov, className }: { ov: Overview; className?: string }) {
+export function LiveOnDuty({ ov, staff = false, className }: { ov: Overview; staff?: boolean; className?: string }) {
   const t = useTranslations("clinics.duty")
   const na = useTranslations("common.availability")("notAvailable")
   const { b } = useClinicText()
   const duty = ov.data?.doctors_on_duty
   const description = !duty ? undefined : duty.on === null ? t("textNa", { all: duty.all }) : t("text", { on: duty.on, all: duty.all })
   return (
-    <Widget title={t("title")} description={description} className={cn("gap-2 p-5", className)}>
+    <Widget title={t(staff ? "titleStaff" : "title")} description={description} className={cn("gap-2 p-5", className)}>
       <Body ov={ov} height="h-32">
         {(d) =>
           d.doctors_on_duty.rows.length === 0 ? (
@@ -158,6 +158,29 @@ export function LiveQueue({ ov, className }: { ov: Overview; className?: string 
       <Body ov={ov} height="h-24">
         {() => <NotAvailable />}
       </Body>
+    </Widget>
+  )
+}
+
+/** Home care's visits of today, in place of the queue (v13.2). Home visits are not built yet, so the card says so (D49, D106). */
+export function LiveHomeVisits({ className }: { className?: string }) {
+  const t = useTranslations("clinics.homeVisits")
+  return (
+    <Widget
+      title={t("title")}
+      className={cn("gap-2 p-5", className)}
+      action={
+        <IfModule id="appointments">
+          <Button variant="outline" size="sm" className="shrink-0" asChild>
+            <Link href="/appointments/list">
+              {t("all")}
+              <Icon name="arrow-right-1" size={16} />
+            </Link>
+          </Button>
+        </IfModule>
+      }
+    >
+      <NotAvailable />
     </Widget>
   )
 }

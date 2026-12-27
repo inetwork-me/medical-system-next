@@ -429,6 +429,7 @@ function RowAction({ s, now, on, block }: { s: ApiPhysioSession; now: number; on
   const t = useTranslations("physiotherapy.today.action")
   const te = useTranslations("physiotherapy.end")
   const mayRun = useHolds("physiotherapy.sessions.run")
+  const mayWrite = useHolds("physiotherapy.notes.write")
   const mayCheckIn = useHolds("physiotherapy.checkin")
   const w = block ? "w-full" : undefined
 
@@ -457,7 +458,7 @@ function RowAction({ s, now, on, block }: { s: ApiPhysioSession; now: number; on
         {t("rebook")}
       </Button>
     )
-  const label = s.status === "note_to_write" && mayRun ? "write" : s.status === "done" ? "view" : "open"
+  const label = s.status === "note_to_write" && mayWrite ? "write" : s.status === "done" ? "view" : "open"
   return (
     <UnavailableTip className={block ? "flex w-full cursor-not-allowed rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" : undefined}>
       <Button size="sm" variant="outline" className={w} disabled>

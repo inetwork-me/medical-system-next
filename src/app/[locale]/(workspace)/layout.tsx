@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 
 import { routing } from "@/i18n/routing"
 import { AuthGate } from "@/components/auth/client-guards"
+import { PermissionsGate } from "@/components/shell/permissions"
 import { SessionProvider } from "@/components/shell/session"
 import { authMode } from "@/lib/auth-mode"
 import { STATIC_EXPORT } from "@/lib/static"
@@ -15,8 +16,10 @@ export default async function WorkspaceLayout({ children, params }: LayoutProps<
   setRequestLocale(locale)
   return (
     <SessionProvider mode={authMode()}>
-      {STATIC_EXPORT && <AuthGate />}
-      {children}
+      <PermissionsGate>
+        {STATIC_EXPORT && <AuthGate />}
+        {children}
+      </PermissionsGate>
     </SessionProvider>
   )
 }

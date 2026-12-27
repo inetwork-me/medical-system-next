@@ -240,5 +240,7 @@ export { exportStockExpiry, listStockExpiry, writeOffStockBatch } from "./stock-
 export type { ApiStockExpiryList, ApiStockExpiryRow, ApiStockExpiryState, ApiStockExpiryTiles } from "./stock-batches.ts"
 export { createStockSupplier, listStockSuppliers } from "./stock-suppliers.ts"
 export type { ApiStockPayDays, ApiStockSupplier, ApiStockSupplierInput, ApiStockSupplierList } from "./stock-suppliers.ts"
+export { approveStockCount, assignStockRecount, enterStockCount, finishStockCount, getStockCount, getStockCountOptions, listStockCountLines, pauseStockCount, sendBackStockCount, startStockCount } from "./stock-counts.ts"
+export type { ApiStockCount, ApiStockCountBranch, ApiStockCountInput, ApiStockCountLine, ApiStockCountLines, ApiStockCountPage, ApiStockCountPerson, ApiStockCountStatus } from "./stock-counts.ts"
 export { getEyeExams, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"
 export type { ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide } from "./patient-eyes.ts"

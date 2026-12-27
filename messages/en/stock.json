@@ -286,7 +286,28 @@
     "paused": "Paused. The counters pick it up from the same item.",
     "awaiting": "Waiting for the branch manager to approve the differences ({amount}).",
     "none": "No count running",
-    "noneText": "Start a count for a branch and an area. Sales keep working while you count."
+    "noneText": "Start a count for a branch and an area. Sales keep working while you count.",
+    "enter": "Enter count",
+    "damagedLabel": "Damaged",
+    "approve": "Approve differences",
+    "sendBack": "Send back",
+    "noOther": "No one else can recount. Add another counter.",
+    "live": {
+      "errorTitle": "Could not load the count",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more items.",
+      "saveFailed": "The change was not saved. Try again.",
+      "changed": "The count changed meanwhile. The page shows how it stands now.",
+      "allProducts": "All products",
+      "closing": "Updating the stock. The count closes when it is done.",
+      "closeFailed": "The stock was not updated. Try again.",
+      "noBatch": "{product}: more was counted than the system has, and this branch has no batch to put it on. Receive a delivery first.",
+      "itemChanged": "{product}: so much has left since it was counted that the count no longer fits. Count it again.",
+      "empty": "This branch keeps no product of this area.",
+      "noPeople": "No one at this branch can count.",
+      "errNumber": "Enter a whole number from 0"
+    }
   },
   "po": {
     "receiveTitle": "Receive {id}",

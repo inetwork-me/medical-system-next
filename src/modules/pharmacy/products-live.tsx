@@ -67,18 +67,17 @@ function RowsSkeleton() {
 }
 
 /**
- * Pharmacy · Products on the API: the tiles count the whole catalogue, the search and the filters run on the server. Avg sold, P&L and the profit tile stay
- * empty with "Not available yet" until the counter sells on the API (PHA-04). A row opens the product.
+ * Pharmacy · Products on the API: the tiles count the whole catalogue, the search and the filters run on the server. Avg sold, P&L and the profit tile
+ * are those of the last 30 days. A row opens the product.
  */
 export function PharmacyProductsLive() {
   const t = useTranslations("pharmacy")
   const tp = useTranslations("pharmacy.products")
   const tl = useTranslations("pharmacy.products.live")
   const tt = useTranslations("pharmacy.toast")
-  const later = useTranslations("common.availability")("notAvailable")
   const locale = useLocale()
   const router = useRouter()
-  const { money, n2, packMonth, ar } = usePharmacyText()
+  const { money, n2, packMonth, pct, ar } = usePharmacyText()
   const lookups = useLookups()
   const [tiles, setTiles] = React.useState<ApiPharmacyTiles | null>(null)
   const [dlg, setDlg] = React.useState<"receive" | "add" | null>(null)
@@ -140,12 +139,6 @@ export function PharmacyProductsLive() {
 
   /** A figure of a tile: a grey bar until it is known, a dash when it could not be loaded. */
   const figure = (v: (x: ApiPharmacyTiles) => React.ReactNode) => (tiles ? v(tiles) : phase === "error" ? "—" : <Skeleton className="h-7 w-24" />)
-  const soon = (text: string) => (
-    <span className="flex flex-col">
-      {text}
-      <span className="text-[11px] leading-tight">{later}</span>
-    </span>
-  )
 
   return (
     <PharmacyFrame
@@ -183,7 +176,13 @@ export function PharmacyProductsLive() {
           caption={tiles && <Cap tone="warning">{tp("kpi.nearCap", { amount: money(tiles.near.cost, { whole: true }) })}</Cap>}
         />
         <StatCard icon="wallet-money" tile="accent" label={tp("kpi.value")} value={figure((x) => money(x.stock.cost, { whole: true }))} caption={tiles && tp("kpi.valueCap", { amount: money(tiles.stock.sells, { whole: true }) })} />
-        <StatCard icon="trend-up" tile="success" label={tp("kpi.profit")} value="—" caption={later} />
+        <StatCard
+          icon="trend-up"
+          tile="success"
+          label={tp("kpi.profit")}
+          value={figure((x) => money(Math.round(x.profit_30.amount), { whole: true }))}
+          caption={tiles && <Cap tone={tiles.profit_30.amount < 0 ? "destructive" : "success"}>{tp("kpi.profitCap", { pct: tiles.profit_30.margin === null ? "—" : pct(tiles.profit_30.margin) })}</Cap>}
+        />
       </KpiGrid>
       <Card title={tp("title")} description={tp("text")}>
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
@@ -258,7 +257,7 @@ export function PharmacyProductsLive() {
         ) : (
           <>
             <Table
-              head={[tp("col.product"), tp("col.supplier"), tp("col.batches"), tp("col.stock"), tp("col.avgCost"), tp("col.price"), soon(tp("col.avgSold")), soon(tp("col.pnl")), tp("col.next")]}
+              head={[tp("col.product"), tp("col.supplier"), tp("col.batches"), tp("col.stock"), tp("col.avgCost"), tp("col.price"), tp("col.avgSold"), tp("col.pnl"), tp("col.next")]}
               from="md"
               cols={["w-[17%]", "w-[16%]", "w-[7%] num xl", "w-[8%] num", "w-[8%] num xl", "w-[8%] num xl", "w-[8%] num xl", "w-[10%] num", "w-[11%]"]}
             >

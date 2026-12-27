@@ -14,7 +14,7 @@ import { PageTitle } from "@/components/shell/page-title"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { patientHref } from "@/modules/patients/href"
-import { LAB_NOW, analyteOf, minsBetween, testOf, timeOf, type LabOrder } from "./data"
+import { LAB_NOW, analyteOf, minsBetween, testOf, timeOf, type Flag, type LabOrder } from "./data"
 import { dayCounts } from "./counts"
 import { LabFrame } from "./frame"
 import { orderHref } from "./href"
@@ -27,7 +27,7 @@ import { useLabOrders, useLabRole } from "./store"
 import { useLabText } from "./text"
 
 /** Waiting time turns red past an hour. */
-const LATE_MIN = 60
+export const LATE_MIN = 60
 
 /** Orders waiting for the pathologist: the newest result time among their submitted panels. */
 const resultedOf = (o: LabOrder) =>
@@ -44,7 +44,7 @@ export function validationQueue(orders: LabOrder[]) {
     .sort((a, z) => Number(uncalledCriticals(z).length > 0) - Number(uncalledCriticals(a).length > 0) || z.no.localeCompare(a.no))
 }
 
-function useWait() {
+export function useWait() {
   const t = useTranslations("labs.results")
   return (mins: number) => {
     const h = Math.floor(mins / 60)
@@ -54,13 +54,17 @@ function useWait() {
 }
 
 /** Flags summary badge: "1 critical · 3 high" (destructive), any high/low (warning), Normal (success). */
-function useFlags() {
+export function useFlagText() {
   const t = useTranslations("labs.results.flags")
-  return (o: LabOrder): { text: string; tone: StatusTone } => {
-    const c = flagCounts(o)
+  return (c: Record<Flag, number>): { text: string; tone: StatusTone } => {
     const parts = [c.C && t("critical", { n: c.C }), c.H && t("high", { n: c.H }), c.L && t("low", { n: c.L })].filter(Boolean) as string[]
     return { text: parts.length ? parts.join(" · ") : t("normal"), tone: c.C ? "destructive" : c.H || c.L ? "warning" : "success" }
   }
+}
+
+function useFlags() {
+  const text = useFlagText()
+  return (o: LabOrder) => text(flagCounts(o))
 }
 
 /**

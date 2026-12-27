@@ -18,6 +18,7 @@ import { orderHref } from "../href"
 import { useLabText } from "../text"
 import { EntryLive } from "./entry-live"
 import { OrderActionsLive, OrderDialogsLive, OrderResultsLive, type OrderDialog } from "./results-live"
+import { OrderSampleLive, SampleActionsLive, usePrintLabels } from "./sample-live"
 
 const TABS = ["results", "sample", "report"] as const
 type OrderTab = (typeof TABS)[number]
@@ -54,8 +55,9 @@ function useOrderPage(no: string, wanted: boolean) {
 }
 
 /**
- * Lab order page frame on the real API (`/lab/order?no=LAB-261116-0142`): one call gives the Results page and the form of Enter
- * results (`/lab/order/entry`). Sample and Report are not on the API yet: their tabs are switched off, and their own address says so.
+ * Lab order page frame on the real API (`/lab/order?no=LAB-261116-0142`): one call gives the Results page, the Sample tab
+ * (`/lab/order/sample`) and the form of Enter results (`/lab/order/entry`). Report is not on the API yet: its tab is switched off, and its
+ * own address says so.
  */
 export function OrderFrameLive() {
   const t = useTranslations("labs.order")
@@ -67,8 +69,10 @@ export function OrderFrameLive() {
   const no = useSearchParams().get("no") ?? ""
   const segment = useSelectedLayoutSegment()
   const entry = segment === "entry"
+  const sample = segment === "sample"
   const [dialog, setDialog] = React.useState<OrderDialog>(null)
-  const { order, problem, retry, reload, patch } = useOrderPage(no, !segment || entry)
+  const { order, problem, retry, reload, patch } = useOrderPage(no, !segment || entry || sample)
+  const print = usePrintLabels(order)
 
   const title = (text: string) => <PageTitle title={text} crumbs={[{ label: tn("lab"), href: "/lab" }]} back="/lab" />
   const backToList = (
@@ -90,7 +94,7 @@ export function OrderFrameLive() {
     )
   }
 
-  if (segment && !entry) {
+  if (segment && !entry && !sample) {
     const tab = (TABS as readonly string[]).includes(segment) ? (segment as OrderTab) : null
     return (
       <>
@@ -169,8 +173,15 @@ export function OrderFrameLive() {
       {title(order ? t("title", { no: order.no, name: ar ? order.patient.name_ar : order.patient.name_en }) : no)}
       <MobileBarLive no={no} />
       <PageContainer>
-        <PageHeader mobileTabsFirst className="md:flex-row md:items-center md:*:last:ms-auto" tabs={<OrderTabsLive active="results" no={no} />} actions={order && <OrderActionsLive order={order} onOpen={setDialog} />} />
-        {order ? (
+        <PageHeader
+          mobileTabsFirst
+          className="md:flex-row md:items-center md:*:last:ms-auto"
+          tabs={<OrderTabsLive active={sample ? "sample" : "results"} no={no} />}
+          actions={order && (sample ? <SampleActionsLive order={order} print={print} onReject={() => setDialog("reject")} /> : <OrderActionsLive order={order} onOpen={setDialog} />)}
+        />
+        {order && sample ? (
+          <OrderSampleLive order={order} print={print} />
+        ) : order ? (
           <OrderResultsLive order={order} onOpen={setDialog} />
         ) : (
           <div aria-busy className="flex flex-col gap-4 md:gap-6">
@@ -189,9 +200,10 @@ function MobileBarLive({ no }: { no: string }) {
   const tav = useTranslations("common.availability")
   const items: ActionItem[] = [
     { key: "results", icon: "glass", label: t("tabs.results"), href: orderHref(no) },
-    ...(["sample", "report"] as const).map((k): ActionItem => ({
+    { key: "sample", icon: "drop", label: t("tabs.sample"), href: orderHref(no, "sample") },
+    ...(["report"] as const).map((k): ActionItem => ({
       key: k,
-      icon: k === "sample" ? "drop" : "document-text",
+      icon: "document-text",
       disabled: true,
       label: (
         <span className="flex flex-col items-start">
@@ -224,21 +236,24 @@ function MobileBarLive({ no }: { no: string }) {
 
 const TAB = "inline-flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none transition-[color,background-color,box-shadow]"
 
-/** Order tabs Results · Sample · Report as the design; Sample and Report are switched off until their pages are on the API. */
+/** Order tabs Results · Sample · Report as the design; Report is switched off until its page is on the API. */
 function OrderTabsLive({ active, no }: { active: OrderTab | null; no: string }) {
   const t = useTranslations("labs.order.tabs")
   return (
     <nav aria-label={t("label")}>
       <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
-        <Link
-          href={orderHref(no)}
-          aria-current={active === "results" ? "page" : undefined}
-          data-state={active === "results" ? "active" : "inactive"}
-          className={cn(TAB, "hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-xs")}
-        >
-          {t("results")}
-        </Link>
-        {(["sample", "report"] as const).map((key) => (
+        {(["results", "sample"] as const).map((key) => (
+          <Link
+            key={key}
+            href={orderHref(no, key)}
+            aria-current={active === key ? "page" : undefined}
+            data-state={active === key ? "active" : "inactive"}
+            className={cn(TAB, "hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-xs")}
+          >
+            {t(key)}
+          </Link>
+        ))}
+        {(["report"] as const).map((key) => (
           <UnavailableTip key={key}>
             <span aria-disabled="true" aria-current={active === key ? "page" : undefined} className={cn(TAB, "opacity-50")}>
               {t(key)}

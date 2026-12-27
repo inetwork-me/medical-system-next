@@ -657,7 +657,8 @@
     "file": "pharmacy-pnl",
     "empty": "No sales in this period yet",
     "live": {
-      "errorTitle": "Could not load the profit and loss"
+      "errorTitle": "Could not load the profit and loss",
+      "moreSuppliersFailed": "Could not load more suppliers."
     }
   },
   "supplierTab": {

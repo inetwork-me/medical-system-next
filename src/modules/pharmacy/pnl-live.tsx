@@ -5,7 +5,7 @@ import dynamic from "next/dynamic"
 import { useLocale, useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
-import { ApiError, exportPharmacyPnl, getPharmacyPnl, listPharmacyPnlBatches, type ApiPharmacyPnl, type ApiPnlBatch, type ApiPnlPeriod, type ApiPnlTotal } from "@/lib/api"
+import { ApiError, exportPharmacyPnl, getPharmacyPnl, listPharmacyPnlBatches, listPharmacyPnlSuppliers, type ApiPharmacyPnl, type ApiPnlBatch, type ApiPnlPeriod, type ApiPnlSupplier, type ApiPnlTotal } from "@/lib/api"
 import { saveBlob } from "@/lib/export/files"
 import { can } from "@/lib/permissions"
 import { Icon } from "@/components/ds/icon"
@@ -63,14 +63,13 @@ export function PharmacyPnlLive() {
   const tl = useTranslations("pharmacy.products.live")
   const tt = useTranslations("pharmacy.toast")
   const locale = useLocale()
-  const { money, pct, ar } = usePharmacyText()
+  const { money, pct } = usePharmacyText()
   const [period, setPeriod] = React.useState<ApiPnlPeriod>("last30")
   // Null until the user picks one: the server then uses the branch of the session.
   const [branch, setBranch] = React.useState<number | "all" | null>(null)
   const [exporting, setExporting] = React.useState(false)
   const { data, failed, retry } = useFigures(period)
 
-  const side = (v: { name_en: string; name_ar: string } | null | undefined) => (v ? (ar ? v.name_ar : v.name_en) : "—")
   // The branch on screen: the one picked, else the branch of the session when the user may see it, else every branch.
   const shown = branch ?? (data?.branches.some((x) => x.id === data.session_branch_id) ? data.session_branch_id : null) ?? "all"
 
@@ -180,25 +179,7 @@ export function PharmacyPnlLive() {
           ) : suppliers.rows.length === 0 ? (
             nothing
           ) : (
-            <ul className="flex flex-col overflow-hidden rounded-lg border">
-              {suppliers.rows.map((s) => {
-                const share = s.margin === null ? "—" : pct(s.margin)
-                return (
-                  <li key={s.id} data-flow={s.most_write_offs ? "ph-sup-most" : undefined} className="flex items-center gap-3 border-b px-3.5 py-3 last:border-b-0">
-                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="text-sm font-medium text-foreground">{side(s)}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {s.most_write_offs ? tp("sup.lineWo", { n: num(s.batches), pct: share, amount: money(s.write_offs, { whole: true }) }) : tp("sup.line", { n: num(s.batches), pct: share })}
-                      </span>
-                    </div>
-                    <div className="flex shrink-0 flex-col items-end gap-0.5">
-                      <PnlCell value={s.profit} />
-                      {s.most_write_offs && <span className="text-xs text-warning">{tp("sup.most")}</span>}
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
+            <Suppliers first={suppliers} />
           )}
           {suppliers && suppliers.rows.length > 0 && (
             <div className="mt-auto flex items-center gap-3 rounded-lg bg-muted px-3.5 py-3">
@@ -221,6 +202,92 @@ function Rows({ n }: { n: number }) {
         <Skeleton key={i} className="h-14" />
       ))}
     </div>
+  )
+}
+
+/**
+ * The suppliers by profit: the first ones as drawn, then 20 at a time (D84). The one with the most write-offs stays last until the list reaches its place.
+ * Further rows belong to the answer they follow: a new one starts from its own first rows.
+ */
+function Suppliers({ first }: { first: ApiPharmacyPnl["suppliers"] }) {
+  const t = useTranslations("pharmacy")
+  const tp = useTranslations("pharmacy.pnl")
+  const showing = useTranslations("pharmacy.products")
+  const { money, pct, ar } = usePharmacyText()
+  const [added, setAdded] = React.useState<{ to: typeof first; rows: ApiPnlSupplier[]; next: number | null; total: number } | null>(null)
+  const [busy, setBusy] = React.useState(false)
+  const [moreFailed, setMoreFailed] = React.useState(false)
+  const ctl = React.useRef<AbortController | null>(null)
+  React.useEffect(
+    () => () => {
+      ctl.current?.abort()
+      setBusy(false)
+      setMoreFailed(false)
+    },
+    [first]
+  )
+
+  const extra = added?.to === first ? added : null
+  const next = extra ? extra.next : first.next
+  const total = extra ? extra.total : first.total
+  // In the order of profit first; what is left of the first answer is the one with the most write-offs.
+  const rows = [...new Map([...first.rows.slice(0, first.next ?? first.rows.length), ...(extra?.rows ?? []), ...first.rows].map((s) => [s.id, s])).values()]
+
+  const showMore = () => {
+    if (busy || next === null) return
+    const c = new AbortController()
+    ctl.current = c
+    setBusy(true)
+    setMoreFailed(false)
+    listPharmacyPnlSuppliers(next, c.signal).then(
+      (res) => {
+        if (c.signal.aborted) return
+        setAdded({ to: first, rows: [...(extra?.rows ?? []), ...res.data], next: res.meta.next, total: res.meta.total })
+        setBusy(false)
+      },
+      () => {
+        if (c.signal.aborted) return
+        setBusy(false)
+        setMoreFailed(true)
+      }
+    )
+  }
+
+  return (
+    <>
+      <ul tabIndex={extra ? 0 : undefined} className={cn("flex flex-col rounded-lg border", extra ? "max-h-[560px] overflow-y-auto" : "overflow-hidden")}>
+        {rows.map((s) => {
+          const share = s.margin === null ? "—" : pct(s.margin)
+          return (
+            <li key={s.id} data-flow={s.most_write_offs ? "ph-sup-most" : undefined} className="flex items-center gap-3 border-b px-3.5 py-3 last:border-b-0">
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-sm font-medium text-foreground">{ar ? s.name_ar : s.name_en}</span>
+                <span className="text-xs text-muted-foreground">
+                  {s.most_write_offs ? tp("sup.lineWo", { n: num(s.batches), pct: share, amount: money(s.write_offs, { whole: true }) }) : tp("sup.line", { n: num(s.batches), pct: share })}
+                </span>
+              </div>
+              <div className="flex shrink-0 flex-col items-end gap-0.5">
+                <PnlCell value={s.profit} />
+                {s.most_write_offs && <span className="text-xs text-warning">{tp("sup.most")}</span>}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      {next !== null && rows.length < total && (
+        <div className="flex flex-col items-center gap-2">
+          <Button variant="outline" onClick={showMore} disabled={busy}>
+            {t("actions.showMore")}
+          </Button>
+          {moreFailed && (
+            <p role="alert" className="text-xs text-destructive">
+              {tp("live.moreSuppliersFailed")}
+            </p>
+          )}
+          <p className="text-xs text-muted-foreground tabular-nums">{showing("showing", { shown: num(rows.length), total: num(total) })}</p>
+        </div>
+      )}
+    </>
   )
 }
 

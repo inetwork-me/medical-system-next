@@ -22,8 +22,11 @@ export type ApiPharmacyPnl = {
   tiles: ApiPnlFigures & { write_off_batches: number; margin: number | null; points: number | null }
   /** The weeks and the suppliers are always those of the last 30 days. */
   weeks: ApiPnlWeek[]
-  /** The first ones by profit; `profit` counts every supplier. */
-  suppliers: { rows: ApiPnlSupplier[]; profit: number }
+  /**
+   * The first ones by profit, then the one with the most write-offs when it is not among them. `total` and `profit` count every supplier; `next` is the offset
+   * of the next ones, and so also the number of `rows` in the order of profit.
+   */
+  suppliers: { rows: ApiPnlSupplier[]; total: number; next: number | null; profit: number }
 }
 
 export type ApiPnlBatch = { id: number; short_en: string; short_ar: string; batch_no: string; supplier: ApiStockName | null; unit_cost: number | null; avg_sold: number | null; margin: number | null } & ApiPnlFigures
@@ -37,6 +40,10 @@ export type ApiPnlFilters = { period: ApiPnlPeriod; branch_id: number | "all" | 
 const query = (f: ApiPnlFilters) => ({ period: f.period, branch_id: f.branch_id ?? undefined })
 
 export const getPharmacyPnl = (period: ApiPnlPeriod, signal?: AbortSignal) => api.get<{ data: ApiPharmacyPnl }>("/api/pharmacy/pnl", { query: { period }, signal })
+
+/** The next 20 suppliers by profit, always of the last 30 days. `offset` is `next` of the answer before. */
+export const listPharmacyPnlSuppliers = (offset: number, signal?: AbortSignal) =>
+  api.get<{ data: ApiPnlSupplier[]; meta: { total: number; next: number | null } }>("/api/pharmacy/pnl/suppliers", { query: { offset }, signal })
 
 /** 20 batches after `offset`; the first page also has the total row. */
 export const listPharmacyPnlBatches = (f: ApiPnlFilters, offset: number, signal?: AbortSignal) =>

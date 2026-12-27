@@ -657,7 +657,8 @@
     "file": "pharmacy-pnl",
     "empty": "ما فيه مبيعات في هذي الفترة للحين",
     "live": {
-      "errorTitle": "تعذر تحميل الربح والخسارة"
+      "errorTitle": "تعذر تحميل الربح والخسارة",
+      "moreSuppliersFailed": "تعذر تحميل المزيد من الموردين."
     }
   },
   "supplierTab": {

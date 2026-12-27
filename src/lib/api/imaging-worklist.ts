@@ -19,7 +19,8 @@ export type ApiImagingPatient = ApiImagingName & {
 
 export type ApiImagingWorklistSummary = {
   date: string
-  counts: Record<ApiImagingWorklistFilter, number>
+  /** `reading`: the orders of the reading list, the number on its tab. */
+  counts: Record<ApiImagingWorklistFilter | "reading", number>
   /** Against the same weekday of last week; null when that day had none. */
   change_pct: number | null
   to_scan_stat: number

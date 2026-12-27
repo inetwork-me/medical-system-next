@@ -730,7 +730,11 @@
     "read": "Read",
     "openExam": "Open order {no}",
     "waitingFor": "Waiting {time}",
-    "showing": "Showing {shown} of {total} exams"
+    "showing": "Showing {shown} of {total} exams",
+    "exportFailed": "The reading list didn't export",
+    "loading": "Loading exams",
+    "loadFailed": "The exams didn't load",
+    "bannerPerson": "{name} · call {doctor} by {time}"
   },
   "catalog": {
     "title": "Exam catalog",

@@ -41,6 +41,7 @@ import {
 } from "./data"
 import { signExam, useTodayExam, type EyeView } from "./eye-store"
 import { LiveEye, type ViewerApi } from "./three/live"
+import { WorkspaceUnavailable } from "./workspace"
 
 /** −3 / 0 / +1 grade chip: under-acting warning, over-acting info, normal muted. Always LTR. */
 export function GradeChip({ grade, className }: { grade: number; className?: string }) {
@@ -123,16 +124,19 @@ export function EyeViewport({
   className,
   compact,
   still,
+  stillNote,
   onSelectMuscle,
 }: {
-  exam: EyeExam
+  exam: Pick<EyeExam, "grades" | "limited">
   view: EyeView
   mode: "exam" | "anatomy"
   className?: string
   /** Cards (Compare): no tools, legend or callout. */
   compact?: boolean
-  /** Override the still (Compare cards). */
-  still?: Still
+  /** Override the still (Compare cards); null shows none. */
+  still?: Still | null
+  /** A label over the still. It goes away with the still when the live 3D is ready. */
+  stillNote?: string
   /** Anatomy: tap a muscle in the 3D scene. */
   onSelectMuscle?: (m: MuscleKey) => void
 }) {
@@ -173,7 +177,7 @@ export function EyeViewport({
       className={cn("relative overflow-hidden rounded-[14px] bg-[radial-gradient(circle_at_50%_40%,#1e293b,#020617)]", className)}
     >
       <div className={cn("absolute inset-0 transition-[transform,opacity] duration-300", ready && "opacity-0")} style={{ transform: `scale(${zoom})` }}>
-        {still ? (
+        {still === null ? null : still ? (
           <Image src={still.src} alt={readout} fill sizes="600px" className={still.fit === "cover" ? "object-cover" : "object-contain"} />
         ) : (
           <>
@@ -182,6 +186,11 @@ export function EyeViewport({
           </>
         )}
       </div>
+      {stillNote && !ready && (
+        <div className="absolute inset-0 flex items-center justify-center p-4">
+          <Glass className="text-center">{stillNote}</Glass>
+        </div>
+      )}
       <LiveEye
         grades={exam.grades}
         gaze={view.gaze}
@@ -562,8 +571,8 @@ export function FindingsForm({
 
 /* ================================================================== anatomy info */
 
-/** Muscle info card (Anatomy): what the selected muscle does, its nerve, this patient's grade, what they notice. */
-export function MuscleInfo({ id, exam, view, className }: { id: string; exam: EyeExam; view: EyeView; className?: string }) {
+/** Muscle info card (Anatomy): what the selected muscle does, its nerve, this patient's grade, what they notice. `live`: Patient view is not connected yet. */
+export function MuscleInfo({ id, exam, view, live = false, className }: { id: string; exam: EyeExam; view: EyeView; live?: boolean; className?: string }) {
   const t = useTranslations("specialties.eyes.ews")
   const { b } = useText()
   const m = MUSCLES.find((x) => x.key === view.muscle)
@@ -609,12 +618,21 @@ export function MuscleInfo({ id, exam, view, className }: { id: string; exam: Ey
           </div>
         ))}
       </dl>
-      <Button variant="outline" asChild className="w-full">
-        <Link href={specialtyHref.eyePatientView(id)}>
-          <Icon name="presention-chart" size={20} />
-          {t("info.show")}
-        </Link>
-      </Button>
+      {live ? (
+        <WorkspaceUnavailable className="w-full">
+          <Button variant="outline" disabled className="w-full">
+            <Icon name="presention-chart" size={20} />
+            {t("info.show")}
+          </Button>
+        </WorkspaceUnavailable>
+      ) : (
+        <Button variant="outline" asChild className="w-full">
+          <Link href={specialtyHref.eyePatientView(id)}>
+            <Icon name="presention-chart" size={20} />
+            {t("info.show")}
+          </Link>
+        </Button>
+      )}
     </PCard>
   )
 }
@@ -685,7 +703,7 @@ export function FinishExamDialog({
   busy,
   children,
 }: {
-  exam: EyeExam
+  exam: Pick<EyeExam, "icd10" | "grades">
   patientName: string
   /** Name of the exam's diagnosis code. */
   diagnosis: string

@@ -4,9 +4,9 @@ import * as React from "react"
 import dynamic from "next/dynamic"
 import { useLocale, useTranslations } from "next-intl"
 
+import { isTabEnabled } from "@/lib/modules"
 import { cn } from "@/lib/utils"
 import { listStockSuppliers, type ApiStockSupplier, type ApiStockSupplierList } from "@/lib/api"
-import { Unavailable } from "@/components/auth/parts"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { Button } from "@/components/ui/button"
@@ -19,20 +19,11 @@ import { usePaged } from "./use-paged"
 /** The Add supplier form, loaded when the button is pressed. */
 const AddSupplierLive = dynamic(() => import("./add-supplier-live").then((m) => m.AddSupplierLive), { ssr: false })
 
+/** The New purchase order form, loaded when Order is pressed. */
+const OrderDialogLive = dynamic(() => import("./order-dialog-live").then((m) => m.OrderDialogLive), { ssr: false })
+
 const COLS = [undefined, "w-[11%]", "w-[11%]", "w-[14%]", "w-[96px]"]
 const SKELETON_ROWS = 7
-
-/** Order opens the purchase order form, which is not on the API yet. */
-function OrderOff() {
-  const ta = useTranslations("stock.actions")
-  return (
-    <Unavailable reason="notAvailable">
-      <Button variant="outline" size="sm" disabled>
-        {ta("order")}
-      </Button>
-    </Unavailable>
-  )
-}
 
 /**
  * Suppliers on the API, 20 a page. Delivers in and Fill rate show a dash without a delivery in 90 days, We owe until supplier bills are in the system.
@@ -46,7 +37,8 @@ function SuppliersListLive({ added, version }: { added: ApiStockSupplier[]; vers
   const ts = useTranslations("stock")
   const tv = useTranslations("common.availability")
   const ar = useLocale() === "ar"
-  const canOrder = stockCan("create")
+  const canOrder = stockCan("create") && isTabEnabled("stock", "purchasing")
+  const [ordering, setOrdering] = React.useState<number | null>(null)
   // `version` goes up when a supplier was added: the list is asked for again.
   const load = React.useCallback((page: number, signal: AbortSignal) => (void version, listStockSuppliers(page, signal)), [version])
   const { rows, meta, phase, more, moreFailed, showMore, reload } = usePaged<ApiStockSupplier, ApiStockSupplierList>(load, 0)
@@ -58,6 +50,12 @@ function SuppliersListLive({ added, version }: { added: ApiStockSupplier[]; vers
     return what ? t("about", { about: what, n: num(s.products) }) : tl("products", { n: num(s.products) })
   }
   const days = (s: ApiStockSupplier) => (s.delivers_in === null ? "—" : ts("days", { n: s.delivers_in }))
+  const order = (s: ApiStockSupplier) =>
+    canOrder && (
+      <Button variant="outline" size="sm" onClick={() => setOrdering(s.id)}>
+        {ta("order")}
+      </Button>
+    )
   const rate = (s: ApiStockSupplier) => (s.fill_rate === null ? "—" : tl("rate", { rate: s.fill_rate }))
 
   return (
@@ -112,7 +110,7 @@ function SuppliersListLive({ added, version }: { added: ApiStockSupplier[]; vers
                         <span className="text-xs text-muted-foreground">{tv("notAvailable")}</span>
                       </div>
                     </td>
-                    <td className={cn(TD, "text-end")}>{canOrder && <OrderOff />}</td>
+                    <td className={cn(TD, "text-end")}>{order(s)}</td>
                   </tr>
                 ))}
           </Table>
@@ -136,7 +134,7 @@ function SuppliersListLive({ added, version }: { added: ApiStockSupplier[]; vers
                         {t("col.weOwe")}: {tv("notAvailable")}
                       </span>
                     }
-                    end={canOrder ? <OrderOff /> : undefined}
+                    end={order(s) || undefined}
                   />
                 ))}
               </MobileList>
@@ -157,6 +155,7 @@ function SuppliersListLive({ added, version }: { added: ApiStockSupplier[]; vers
           )}
         </>
       )}
+      {ordering !== null && <OrderDialogLive supplierId={ordering} onOpenChange={(o) => !o && setOrdering(null)} />}
     </Card>
   )
 }

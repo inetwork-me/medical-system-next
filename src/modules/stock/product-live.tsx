@@ -7,10 +7,9 @@ import { useLocale, useTranslations } from "next-intl"
 
 import { Link } from "@/i18n/navigation"
 import { isTabEnabled } from "@/lib/modules"
-import { holdsPermission, readSignedIn } from "@/lib/permissions"
+import { holdsPermission } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
 import { ApiError, getStockProduct, type ApiStockProductBatch, type ApiStockProductPage } from "@/lib/api"
-import { Unavailable } from "@/components/auth/parts"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
@@ -26,8 +25,10 @@ import { Card, KvRows, Latin, MiniStat, MobileList, MobileRow, StatGrid, Table, 
 const AdjustLive = dynamic(() => import("./product-dialogs-live").then((m) => m.AdjustLive), { ssr: false })
 const PricesLive = dynamic(() => import("./product-dialogs-live").then((m) => m.PricesLive), { ssr: false })
 const ReorderLive = dynamic(() => import("./product-dialogs-live").then((m) => m.ReorderLive), { ssr: false })
+const OrderDialogLive = dynamic(() => import("./order-dialog-live").then((m) => m.OrderDialogLive), { ssr: false })
+const TransferDialogLive = dynamic(() => import("./transfer-dialog-live").then((m) => m.TransferDialogLive), { ssr: false })
 
-type Dlg = "adjust" | "prices" | "reorder" | null
+type Dlg = "adjust" | "prices" | "reorder" | "move" | "order" | null
 /** Null while the product loads: a card then shows its heading over grey bars. */
 type Loaded = { p: ApiStockProductPage | null }
 
@@ -314,17 +315,6 @@ function NotFound() {
   )
 }
 
-/** Label of a menu entry that is switched off, with the reason under it. */
-function OffLabel({ children }: { children: React.ReactNode }) {
-  const tv = useTranslations("common.availability")
-  return (
-    <span className="flex flex-col items-start">
-      <span>{children}</span>
-      <span className="text-xs text-muted-foreground">{tv("notAvailable")}</span>
-    </span>
-  )
-}
-
 function ProductLive({ id }: { id: string }) {
   const t = useTranslations("stock.product")
   const tl = useTranslations("stock.product.live")
@@ -360,10 +350,8 @@ function ProductLive({ id }: { id: string }) {
   const canEdit = stockCan("edit")
   const everyBranch = holdsPermission("stock.edit")
   const here = p?.branches.find((b) => b.id === p.session_branch_id)
-  // Orders and transfers do not run on the API yet: switched off, and gone where the hospital turned the tab off itself.
-  const hidden = readSignedIn()?.modules?.hiddenTabs ?? []
-  const canOrder = stockCan("create") && !hidden.includes("stock.purchasing")
-  const canMove = stockCan("create") && !hidden.includes("stock.transfers")
+  const canOrder = stockCan("create") && isTabEnabled("stock", "purchasing")
+  const canMove = stockCan("create") && isTabEnabled("stock", "transfers")
 
   return (
     <>
@@ -380,8 +368,8 @@ function ProductLive({ id }: { id: string }) {
         title={title}
         items={[
           canEdit && { key: "adjust", icon: "box" as const, label: ta("adjust"), disabled: !here, onSelect: () => setDlg("adjust") },
-          canOrder && { key: "order", icon: "truck" as const, label: <OffLabel>{ta("orderMore")}</OffLabel>, disabled: true },
-          canMove && { key: "move", icon: "arrow-swap-horizontal" as const, label: <OffLabel>{ta("moveBranch")}</OffLabel>, disabled: true },
+          canOrder && { key: "order", icon: "truck" as const, label: ta("orderMore"), disabled: !p, onSelect: () => setDlg("order") },
+          canMove && { key: "move", icon: "arrow-swap-horizontal" as const, label: ta("moveBranch"), disabled: !p, onSelect: () => setDlg("move") },
         ].filter((x): x is Exclude<typeof x, false> => !!x)}
       />
       <PageContainer>
@@ -395,9 +383,9 @@ function ProductLive({ id }: { id: string }) {
                 </Button>
               )}
               {canOrder && (
-                <Unavailable reason="notAvailable">
-                  <Button disabled>{ta("orderMore")}</Button>
-                </Unavailable>
+                <Button onClick={() => setDlg("order")} disabled={!p}>
+                  {ta("orderMore")}
+                </Button>
               )}
             </>
           }
@@ -416,6 +404,8 @@ function ProductLive({ id }: { id: string }) {
         </div>
       </PageContainer>
       {p && here && dlg === "adjust" && <AdjustLive p={p} branch={here} onOpenChange={close} onSaved={setP} onStale={refresh} />}
+      {p && dlg === "order" && <OrderDialogLive supplierId={(p.suppliers.find((s) => s.is_main) ?? p.suppliers[0])?.id} onOpenChange={close} />}
+      {p && dlg === "move" && <TransferDialogLive product={{ id: p.id, name: side(ar, p) }} onOpenChange={close} onSent={refresh} />}
       {p && dlg === "prices" && <PricesLive p={p} onOpenChange={close} onSaved={setP} />}
       {p && dlg === "reorder" && <ReorderLive p={p} branches={everyBranch ? p.branches : p.branches.filter((b) => b.id === p.session_branch_id)} onOpenChange={close} onSaved={setP} />}
     </>

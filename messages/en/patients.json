@@ -423,7 +423,8 @@
         "new": "New visit",
         "urgent": "Urgent visit",
         "procedure": "Procedure",
-        "lab_only": "Lab only"
+        "lab_only": "Lab only",
+        "session": "Physiotherapy session"
       }
     },
     "payments": {

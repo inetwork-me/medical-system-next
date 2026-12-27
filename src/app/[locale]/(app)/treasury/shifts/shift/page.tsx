@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { HandoverPage } from "@/modules/treasury/shifts"
+import { HandoverRoute } from "@/modules/treasury/shifts-route"
 import { TabGuard, treasuryTitle } from "../../tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -15,7 +15,7 @@ export default async function TreasuryHandoverPageRoute({ params }: { params: Pr
   return (
     <TabGuard tab="shifts">
       <Suspense>
-        <HandoverPage />
+        <HandoverRoute />
       </Suspense>
     </TabGuard>
   )

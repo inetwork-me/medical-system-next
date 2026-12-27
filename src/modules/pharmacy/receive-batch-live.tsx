@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { ApiError, pickPharmacyProducts, receivePharmacyBatch, type ApiPharmacyLookups, type ApiPharmacyPick } from "@/lib/api"
+import { ApiError, pickPharmacyProducts, receivePharmacyBatch, type ApiPharmacyBatchSaved, type ApiPharmacyLookups, type ApiPharmacyPick } from "@/lib/api"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { Combobox } from "@/components/ds/pickers"
@@ -29,7 +29,7 @@ function around(batches: Batch[], draft: Batch) {
  * Receive a batch on the API. The product is searched on the server; picking one fills its supplier, last cost and price. The server checks the batch
  * number and the SFDA maximum again. A failed save keeps the form open with what was typed.
  */
-export function ReceiveBatchLive({ lookups, productId, onOpenChange, onSaved }: { lookups: ApiPharmacyLookups; productId?: number; onOpenChange: (open: boolean) => void; onSaved: () => void }) {
+export function ReceiveBatchLive({ lookups, productId, onOpenChange, onSaved }: { lookups: ApiPharmacyLookups; productId?: number; onOpenChange: (open: boolean) => void; onSaved: (batch: ApiPharmacyBatchSaved) => void }) {
   const t = useTranslations("pharmacy.receive")
   const tl = useTranslations("pharmacy.products.live")
   const tt = useTranslations("pharmacy.toast")
@@ -144,7 +144,7 @@ export function ReceiveBatchLive({ lookups, productId, onOpenChange, onSaved }: 
         const at = branches.find((x) => x.id === data.branch_id)
         const where = { branch: at ? side(at) : "", month: packMonth(data.expires_on) }
         toast.success(tt("received", { batch: data.batch_no, qty: data.qty }), { description: data.sells_after ? tt("receivedText", { ...where, after: data.sells_after }) : tt("receivedFirst", where) })
-        onSaved()
+        onSaved(data)
         onOpenChange(false)
       },
       (e: unknown) => {

@@ -33,20 +33,26 @@ export function RegisterDialogLive({ onOpenChange }: { onOpenChange: (open: bool
   const given = usePaged<ApiRegisterLine, Awaited<ReturnType<typeof listRegisterLines>>>(lines, 0)
   const stock = usePaged<ApiRegisterBalance, Awaited<ReturnType<typeof listRegisterBalances>>>(balances, 0)
   const [exporting, setExporting] = React.useState(false)
+  const waiting = React.useRef<AbortController | null>(null)
+  React.useEffect(() => () => waiting.current?.abort(), [])
   const short = (x: { short_en: string; short_ar: string }) => (ar ? x.short_ar : x.short_en)
 
   const download = () => {
     if (exporting) return
     setExporting(true)
+    const c = new AbortController()
+    waiting.current = c
     const file = `controlled-register-${dayOf.format(new Date())}.csv`
-    exportControlledRegister(locale).then(
+    exportControlledRegister(locale, c.signal).then(
       (blob) => {
+        if (c.signal.aborted) return
         setExporting(false)
         saveBlob(blob, file)
         toast.success(t("exported", { file: ltr(file) }))
         onOpenChange(false)
       },
       (e: unknown) => {
+        if (c.signal.aborted) return
         setExporting(false)
         if (e instanceof ApiError && e.code === "export_too_large") toast.warning(t("exportTooLarge"))
         else toast.error(t("exportFailed"), { retry: download })

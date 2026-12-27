@@ -296,10 +296,12 @@ export function MuscleSummary({ exam }: { exam: EyeExam }) {
 
 /* ---------------------------------------------------------------- nine gaze */
 
-export function NineGaze({ exam }: { exam: EyeExam }) {
+/** The pictures are the same for every patient; only the limited positions come from the exam. `live` says so on the card. */
+export function NineGaze({ exam, live = false }: { exam: EyeExam; live?: boolean }) {
   const t = useTranslations("specialties.eyes.gaze")
   return (
     <PCard title={t("title")} description={t("description")}>
+      {live && <p className="text-xs text-muted-foreground">{t("viewOff")}</p>}
       <div dir="ltr" className="flex flex-col gap-2">
         <ul className="grid grid-cols-3 gap-2">
           {GAZES.map((g: Gaze) => {

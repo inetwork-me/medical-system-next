@@ -49,6 +49,7 @@
     "gaze": {
       "title": "Nine gaze positions",
       "description": "From the last exam · as you face the patient",
+      "viewOff": "Pictures of this patient's eyes: Not available yet",
       "patientRight": "← Patient's right",
       "patientLeft": "Patient's left →",
       "pos": {

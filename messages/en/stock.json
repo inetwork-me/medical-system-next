@@ -41,6 +41,12 @@
     "cancel": "Cancel",
     "save": "Save"
   },
+  "overview": {
+    "errorTitle": "Could not load the overview",
+    "errorText": "Check your connection and try again.",
+    "retry": "Try again",
+    "countOn": "Started {date} {time}"
+  },
   "kpi": {
     "value": "Stock value",
     "atCost": "at cost",
@@ -82,7 +88,15 @@
     },
     "itemsAt": "{items} · {branch}",
     "rowSub": "{no} · {total}",
-    "open": "Open {no}"
+    "open": "Open {no}",
+    "live": {
+      "errorTitle": "Could not load the orders",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "moreFailed": "Could not load more orders.",
+      "saveFailed": "The order was not sent. Try again.",
+      "changed": "The items changed since you opened this. Check them and send again."
+    }
   },
   "status": {
     "po": {
@@ -268,6 +282,7 @@
       "stockChanged": "The stock changed. Check the batch and the quantity, then send again.",
       "productSearch": "Search name, SKU or barcode…",
       "productLoading": "Searching…",
+      "otherBranch": "This is sent from {branch}. Sign in to that branch to send it.",
       "productEmpty": "No products match"
     }
   },
@@ -367,7 +382,26 @@
     "billWaiting": "Comes with the delivery and is matched to the PO",
     "notFound": "This purchase order doesn't exist",
     "notFoundText": "It may have been removed. Open the purchase orders list.",
-    "back": "Purchasing"
+    "back": "Purchasing",
+    "live": {
+      "errorTitle": "Could not load the order",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "approve": "Approve",
+      "sendBack": "Send back",
+      "changed": "The order changed meanwhile. Look at it again.",
+      "saveFailed": "The change was not saved. Try again."
+    }
+  },
+  "receive": {
+    "splitBatch": "Add another batch",
+    "tooMany": "Only {n} are still to come",
+    "deliveryNote": "Delivery note number",
+    "required": "Fill this in",
+    "expired": "This date has passed: the pack is expired",
+    "fix": "Fix the highlighted fields to confirm the receipt.",
+    "changed": "The order changed meanwhile. Check the lines, then confirm again.",
+    "saveFailed": "The receipt was not saved. Try again."
   },
   "suppliers": {
     "title": "Suppliers",
@@ -588,7 +622,8 @@
     "reorderSaved": "Reorder points saved",
     "reorderSavedText": "Drafts are suggested from the new points",
     "receiving": "Delivery scanned in",
-    "receivingText": "Check the lines, then confirm receipt"
+    "receivingText": "Check the lines, then confirm receipt",
+    "poSentBack": "Sent back · {id}"
   },
   "and": "{a} and {b}",
   "flows": {

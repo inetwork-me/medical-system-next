@@ -175,11 +175,11 @@ export function SendToPatient({
         <CheckRow
           flow={flow && `${flow}-app`}
           id={`${id}-app`}
-          checked={!switchedOff && c.app && r.app}
-          disabled={switchedOff || !r.app}
+          checked={!switchedOff && !state.live && c.app && r.app}
+          disabled={switchedOff || state.live || !r.app}
           onChange={(v) => set({ app: v })}
           label={t("app")}
-          hint={switchedOff ? ta("thirdParty") : !r.app ? t("noApp") : r.child ? t("appGuardian", { name: first }) : t("appPatient", { name: first })}
+          hint={switchedOff || state.live ? ta("thirdParty") : !r.app ? t("noApp") : r.child ? t("appGuardian", { name: first }) : t("appPatient", { name: first })}
         />
       </div>
 

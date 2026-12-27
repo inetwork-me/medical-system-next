@@ -18,8 +18,9 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PIN_LENGTH, validPinShape } from "@/modules/records/pin"
-import { patientHref, usePatientId } from "../href"
+import { usePatientId } from "../href"
 import { pickName, usePatientFile } from "../profile/file-source"
+import { specialtyHref } from "./data"
 import { useEyeExam } from "./eye-exam-source"
 import { FinishExamDialog } from "./eye-parts"
 import { EyeExamBody, EyeExamWorkspace, NoExams } from "./eye-ws"
@@ -28,8 +29,8 @@ import { WorkspaceNotFound, WorkspaceShell, WorkspaceUnavailable, type Workspace
 /**
  * Patients > Eyes > Eye movement exam (PWS-05): on the API when the app is signed in for real, on the sample store in the sample build.
  * Two requests per view: the patient file for the bar and the exams. Anatomy, Compare and Patient view are pages of their own that are
- * not on the API yet, so they stay visible, switched off and labelled (D49); the back button goes to the patient file until the Eyes tab
- * is on the API. The API checks every permission again (D2).
+ * not on the API yet, so they stay visible, switched off and labelled (D49); the back button goes to the
+ * Eyes tab. The API checks every permission again (D2).
  */
 export function EyeExamRoute() {
   const id = usePatientId()
@@ -98,7 +99,7 @@ function LiveEyeExam({ id, examId }: { id: string; examId?: string }) {
   )
 
   return (
-    <WorkspaceShell kind="eye" mode="exam" patient={patient} back={patientHref(id)} offModes={OFF_MODES} actions={ws.exam && patient && <LiveEyeActions ws={ws} patientName={patient.name} />}>
+    <WorkspaceShell kind="eye" mode="exam" patient={patient} back={specialtyHref.eyes(id)} offModes={OFF_MODES} actions={ws.exam && patient && <LiveEyeActions ws={ws} patientName={patient.name} />}>
       {failed ? (
         message(state === "error" ? tl("loadFailedTitle") : t("loadFailed"), tl("loadFailedText"), () => {
           if (state === "error") reload()

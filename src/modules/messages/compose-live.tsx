@@ -41,9 +41,10 @@ import { useLive } from "./chat-live"
 import { loadCompose, type ComposeStart } from "./compose-live-store"
 import { NoAccess } from "./frame"
 import { inboxHref } from "./href"
-import { LiveLinkDialog, MAIL_LINK_ICON } from "./inbox-live-dialogs"
+import { LiveLinkDialog, MAIL_LINK_ICON, useLinkText } from "./inbox-live-dialogs"
 import { LoadFailed } from "./inbox-live-parts"
 import { reloadInboxCounts } from "./inbox-live-store"
+import { FILES_MAX, FILE_MAX, FILE_TYPES, newKey } from "./mail-files"
 import { ChoiceCard, ChoiceGroup, IconTile, KvRows, MsgCard, Note } from "./parts"
 
 /*
@@ -54,9 +55,6 @@ import { ChoiceCard, ChoiceGroup, IconTile, KvRows, MsgCard, Note } from "./part
  */
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const FILE_TYPES = ["application/pdf", "image/jpeg", "image/png"]
-const FILE_MAX = 10 * 1024 * 1024
-const FILES_MAX = 20
 const PEOPLE_MAX = 50
 
 type Person = { name: Bi; email: string; short?: Bi; staff?: boolean; mobile?: boolean }
@@ -132,32 +130,10 @@ function lightScan(form: Form, outside: string[]): ApiMailFinding[] {
   return found
 }
 
-/** One key per form, sent with every try of Send. `randomUUID` is missing on a page without https. */
-function newKey() {
-  if (typeof crypto.randomUUID === "function") return crypto.randomUUID()
-  const b = crypto.getRandomValues(new Uint8Array(16))
-  b[6] = (b[6] & 0x0f) | 0x40
-  b[8] = (b[8] & 0x3f) | 0x80
-  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("")
-  return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join("-")
-}
-
 /** Text that goes into the form or to the server: the plain value, without the direction marks the screen adds. */
 function usePlain() {
   const { locale } = useLive()
   return (v: Bi) => (locale === "ar" ? v.ar || v.en : v.en || v.ar)
-}
-
-/** "Fahad Al-Otaibi" · "Patient · MRN-17654"; a claim without a number is named by its invoice. */
-function useLinkText() {
-  const { t, personName } = useLive()
-  return (x: FormLink): { title: string; sub: string } => {
-    if (x.text) return x.text
-    if (x.patient) return { title: personName(x.patient), sub: t("inboxLive.patientSub", { mrn: x.ref }) }
-    if (x.ref.startsWith("draft:")) return { title: t("inboxLive.claimOf", { no: x.ref.slice(6) }), sub: t("inboxLive.claimDraft") }
-    const title = x.kind === "visit" ? t("inboxLive.visit", { no: x.ref }) : x.kind === "invoice" ? t("inboxLive.invoice", { no: x.ref }) : x.kind === "claim" ? t("inboxLive.claim", { no: x.ref }) : t("inboxLive.request", { no: x.ref })
-    return { title, sub: "" }
-  }
 }
 
 /* ------------------------------------------------------------------ page */

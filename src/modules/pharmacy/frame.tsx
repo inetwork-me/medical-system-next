@@ -30,7 +30,7 @@ export function PharmacyFrame({
   children?: React.ReactNode
 }) {
   const t = useTranslations("pharmacy")
-  // The counter is not on the API yet: there the module opens on Products.
+  // A branch can have the counter off: there the module opens on Products.
   const home = isTabEnabled("pharmacy", "counter") ? PHARMACY_HREF : PRODUCTS_HREF
   usePageTitle(tab ? { title: t("title"), crumbs: [{ label: t("title"), href: home }, { label: crumb ?? t(`tabs.${tab}`), href: tab === "counter" ? PHARMACY_HREF : `${PHARMACY_HREF}/${tab}` }] } : null)
   return (

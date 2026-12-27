@@ -41,6 +41,12 @@
     "cancel": "Cancel",
     "save": "Save"
   },
+  "overview": {
+    "errorTitle": "Could not load the overview",
+    "errorText": "Check your connection and try again.",
+    "retry": "Try again",
+    "countOn": "Started {date} {time}"
+  },
   "kpi": {
     "value": "Stock value",
     "atCost": "at cost",
@@ -276,6 +282,7 @@
       "stockChanged": "The stock changed. Check the batch and the quantity, then send again.",
       "productSearch": "Search name, SKU or barcode…",
       "productLoading": "Searching…",
+      "otherBranch": "This is sent from {branch}. Sign in to that branch to send it.",
       "productEmpty": "No products match"
     }
   },

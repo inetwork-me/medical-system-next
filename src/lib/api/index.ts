@@ -262,6 +262,8 @@ export { getStockTransferOptions, listStockTransfers, receiveStockTransfer, send
 export type { ApiStockTransfer, ApiStockTransferInput, ApiStockTransferList, ApiStockTransferOptions, ApiStockTransferStatus } from "./stock-transfers.ts"
 export { approveStockOrder, getOpenStockOrders, getStockOrder, getStockOrderSuggestion, listStockOrders, receiveStockOrder, sendBackStockOrder, sendStockOrder } from "./stock-orders.ts"
 export type { ApiStockOrder, ApiStockOrderInput, ApiStockOrderLine, ApiStockOrderList, ApiStockOrderPage, ApiStockOrderStatus, ApiStockOrderSuggestion, ApiStockReceiptInput } from "./stock-orders.ts"
+export { getStockOverview } from "./stock-overview.ts"
+export type { ApiStockOverview, ApiStockOverviewProduct } from "./stock-overview.ts"
 export { createStockSupplier, listStockSuppliers } from "./stock-suppliers.ts"
 export type { ApiStockPayDays, ApiStockSupplier, ApiStockSupplierInput, ApiStockSupplierList } from "./stock-suppliers.ts"
 export { approveStockCount, assignStockRecount, enterStockCount, finishStockCount, getStockCount, getStockCountOptions, listStockCountLines, pauseStockCount, sendBackStockCount, startStockCount } from "./stock-counts.ts"

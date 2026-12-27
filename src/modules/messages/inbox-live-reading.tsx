@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import { patientHref } from "@/modules/patients/href"
 import { visitHref } from "@/modules/records/href"
 import { initialsOf, useLive } from "./chat-live"
+import { composeHref } from "./href"
 import { LiveAssignDialog, LiveLinkDialog } from "./inbox-live-dialogs"
 import { BoxChip, LoadFailed, Off, SenderMark, useLinkChip } from "./inbox-live-parts"
 import { reloadInboxCounts } from "./inbox-live-store"
@@ -100,16 +101,18 @@ function Thread({ th, counts, staysAfterArchive, dropRow, patchRow, onChange }: 
     <div className="flex min-h-full flex-col gap-4 p-6">
       <div className="flex items-start gap-2">
         <Off label={tc("availability.notAvailable")}>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" disabled>
-              {t("actions.reply")}
-            </Button>
-            <Button variant="outline" size="sm" disabled>
+          <Button variant="outline" size="sm" disabled>
+            {t("actions.reply")}
+          </Button>
+        </Off>
+        {holdsPermission("messages.mail.send") && (
+          <Button variant="outline" size="sm" asChild>
+            <Link href={composeHref({ forward: String(th.id) })}>
               <Icon name="forward" size={18} />
               {t("actions.forward")}
-            </Button>
-          </div>
-        </Off>
+            </Link>
+          </Button>
+        )}
         {holdsPermission("messages.mail.assign") && (
           <Button variant="outline" size="sm" onClick={() => setDlg("assign")}>
             <Icon name="user-tag" size={18} />
@@ -129,6 +132,7 @@ function Thread({ th, counts, staysAfterArchive, dropRow, patchRow, onChange }: 
       <h3 className="text-lg font-semibold text-foreground">{pick(th.subject, th.subject)}</h3>
       {m && <FromLine th={th} m={m} />}
       <Chips counts={counts} th={th} />
+      {m?.delivery === "queued" && <Note icon="clock">{t("composeLive.queued", { label: tc("availability.thirdParty") })}</Note>}
       {patient && <Note icon="lock">{t("inbox.lock", { sex: patient.sex })}</Note>}
       {m && (
         <div className="flex flex-col gap-4 text-sm text-foreground">

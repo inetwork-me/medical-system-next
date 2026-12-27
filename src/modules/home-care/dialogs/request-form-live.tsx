@@ -7,7 +7,6 @@ import {
   ApiError,
   changeHomecareRequest,
   createHomecareRequest,
-  listPatientAddresses,
   type ApiHomecareNeed,
   type ApiHomecareRequest,
   type ApiHomecareRequestChange,
@@ -33,40 +32,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { clinicHref } from "@/modules/clinics/href"
 import { HcNotice, Latin, ltrRun } from "../parts"
 import { NEEDS, dayOf, fieldDay, hhmm, isoDay, useHcLive } from "../live-text"
+import { useAddresses } from "../use-addresses"
 import { usePatientSearch, type Lookups } from "../use-requests"
+import { nextHour, openWindows } from "../windows"
 import { AddressLive } from "./address-live"
 
 const PRIORITIES: ApiHomecareRequestPriority[] = ["routine", "high", "urgent"]
-const nextHour = (from: string) => `${String((Number(from.slice(0, 2)) + 1) % 24).padStart(2, "0")}:${from.slice(3)}`
-
-/** The saved addresses of the picked patient, and the ones added here. */
-function useAddresses(patient: number | null) {
-  const [found, setFound] = React.useState<{ patient: number; rows: ApiPatientAddress[]; failed: boolean } | null>(null)
-  const [tick, setTick] = React.useState(0)
-  React.useEffect(() => {
-    if (patient === null) return
-    const c = new AbortController()
-    listPatientAddresses(patient, c.signal).then(
-      (res) => {
-        if (!c.signal.aborted) setFound({ patient, rows: res.data, failed: false })
-      },
-      () => {
-        if (!c.signal.aborted) setFound({ patient, rows: [], failed: true })
-      }
-    )
-    return () => c.abort()
-  }, [patient, tick])
-  const mine = found !== null && found.patient === patient ? found : null
-  return {
-    state: patient === null ? "none" : mine === null ? "loading" : mine.failed ? "error" : "ready",
-    rows: mine?.rows ?? [],
-    add: (a: ApiPatientAddress) => setFound((old) => (old ? { ...old, failed: false, rows: [...old.rows, a] } : old)),
-    retry: () => {
-      setFound(null)
-      setTick((n) => n + 1)
-    },
-  } as const
-}
 
 /**
  * New home care request, or a change of one that has not left yet. Services, needs and hours come from the Home care clinic; the address from the
@@ -124,7 +95,7 @@ export function RequestFormLive({
 
   // The windows of the day: the clinic's hours, without the ones that have ended. The request's own window stays in the list.
   const clock = hhmm(now)
-  const open = !date || !meta || date < today || meta.closed.includes(date) ? [] : (meta.week[String(fieldDay(date).getDay())] ?? []).filter((w) => date !== today || w === "23:00" || nextHour(w) > clock)
+  const open = date && meta ? openWindows(meta, date, today, clock) : []
   const windows = own && date === own.date && !open.includes(own.from) ? [own.from, ...open].sort() : open
   const from = pickedFrom && windows.includes(pickedFrom) ? pickedFrom : (windows[0] ?? null)
   const address = addresses.rows.find((a) => a.id === pickedAddress) ?? (pickedAddress === null ? (addresses.rows.find((a) => a.is_default) ?? addresses.rows[0]) : undefined)

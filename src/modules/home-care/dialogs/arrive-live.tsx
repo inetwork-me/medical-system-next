@@ -23,10 +23,37 @@ export type StepWindow = {
   onStale: () => void
 }
 
-/** Arrived: the crew asks for the full name and the date of birth and ticks that they match; for a patient under 18 it notes which adult is there (D433). */
+type Arrival = { confirmed: true; adult_name?: string; adult_relation?: string }
+
+/** Arrived for a visit of the ambulance's day. */
 export function ArriveLive({ visit, unit, onOpenChange, onSaved, onStale }: StepWindow & { visit: ApiHomecareDayVisit }) {
+  const { t, name } = useHcLive()
+  const save = async (body: Arrival) => onSaved(await arriveHomecareVisit(visit.number, body), visit.number, <bdi>{t("progress.arrived", { unit: ltrRun(unit), name: name(visit.patient) })}</bdi>)
+  return <IdentityDialog patient={visit.patient} born={visit.identity?.birth_date ?? null} adults={visit.identity?.adults ?? []} minor={visit.patient.minor} save={save} onOpenChange={onOpenChange} onStale={onStale} />
+}
+
+/** Arrived, by ambulance or by a nurse or therapist: the crew asks for the full name and the date of birth and ticks that they match; for a patient under 18 it notes which adult is there (D433). */
+export function IdentityDialog({
+  patient,
+  born,
+  adults,
+  minor,
+  save: send,
+  refused,
+  onOpenChange,
+  onStale,
+}: {
+  patient: { name_en: string | null; name_ar: string | null }
+  born: string | null
+  adults: { name: string; relation: string | null }[]
+  minor: boolean
+  save: (body: Arrival) => Promise<void>
+  /** What the server's refusal says, for a flow with its own reasons. */
+  refused?: (e: unknown) => string | null
+  onOpenChange: (open: boolean) => void
+  onStale: () => void
+}) {
   const { t, tl, d, name, refusal } = useHcLive()
-  const adults = visit.identity?.adults ?? []
   const [match, setMatch] = React.useState(false)
   const [pick, setPick] = React.useState(adults.length ? "" : OTHER)
   const [adult, setAdult] = React.useState("")
@@ -36,21 +63,19 @@ export function ArriveLive({ visit, unit, onOpenChange, onSaved, onStale }: Step
   const [failed, setFailed] = React.useState<string | null>(null)
   const known = pick !== "" && pick !== OTHER ? adults[Number(pick)] : undefined
   const who = known ? known.name : pick === OTHER ? adult.trim() : ""
-  const born = visit.identity?.birth_date
 
   const save = async () => {
     setTried(true)
     setFailed(null)
-    if (!match || (visit.patient.minor && !who)) return
+    if (!match || (minor && !who)) return
     setBusy(true)
     const with_ = known ? known.relation : relation.trim()
     try {
-      const day = await arriveHomecareVisit(visit.number, { confirmed: true, ...(visit.patient.minor ? { adult_name: who, ...(with_ ? { adult_relation: with_ } : {}) } : {}) })
-      onSaved(day, visit.number, <bdi>{t("progress.arrived", { unit: ltrRun(unit), name: name(visit.patient) })}</bdi>)
+      await send({ confirmed: true, ...(minor ? { adult_name: who, ...(with_ ? { adult_relation: with_ } : {}) } : {}) })
       onOpenChange(false)
     } catch (e) {
       setBusy(false)
-      const why = refusal(e)
+      const why = refused?.(e) ?? refusal(e)
       setFailed(why ?? t("steps.notSaved"))
       if (why) onStale()
     }
@@ -78,7 +103,7 @@ export function ArriveLive({ visit, unit, onOpenChange, onSaved, onStale }: Step
       <dl className="grid grid-cols-1 gap-3 rounded-lg bg-muted p-3 sm:grid-cols-2">
         {(
           [
-            [t("identity.name"), name(visit.patient)],
+            [t("identity.name"), name(patient)],
             [t("identity.birth"), born ? d.short(born) : "—"],
           ] as const
         ).map(([k, v]) => (
@@ -97,7 +122,7 @@ export function ArriveLive({ visit, unit, onOpenChange, onSaved, onStale }: Step
         </label>
         {tried && !match && <p className="text-xs text-destructive">{t("identity.matchBad")}</p>}
       </div>
-      {visit.patient.minor && (
+      {minor && (
         <fieldset className="flex flex-col gap-2">
           <legend className="pb-2 text-sm font-medium">{t("identity.adult")}</legend>
           {adults.length > 0 && (

@@ -1,4 +1,5 @@
 import { api } from "./client.ts"
+import type { ApiClinicHomeCounts } from "./home-visits.ts"
 import type { ApiAffected, ApiPlanRun, ApiPlanRunRef } from "./doctor-schedule.ts"
 
 /** Clinics > Clinics (CLN-01): shapes and calls of /api/clinics (docs/api/clinics.md in the API repo). */
@@ -26,6 +27,8 @@ export type ApiClinicRow = {
   doctors: number | null
   rooms: number | null
   today: { seen: number; booked: number; waiting: number; avg_wait: number } | null
+  /** Today's home visits of the Home care clinic, null for the others. */
+  home: ApiClinicHomeCounts | null
 }
 
 export type ApiClinicCounts = { all: number; open: number; busy: number; paused: number }
@@ -136,6 +139,9 @@ export type ApiClinicPage = {
   eyes_tool: boolean
   dental_tool: boolean
   pause_reason: ClinicPauseReason | null
+  offers_home_visits: boolean
+  /** Why the switch cannot be on: the branch has no home visits, or this kind of clinic does not switch them here. */
+  home_visits_off: "clinic" | "branch" | null
 }
 
 /** One doctor of the clinic. `status` (today's state) has no source yet and is null. */
@@ -158,7 +164,7 @@ export type ClinicPauseReason = "leave" | "renovation" | "training" | "other"
 /* ---- Clinic settings, pause and archive (CLN-04): /api/clinics/{id} ---- */
 
 /** The settings form. The branch is fixed for the clinic and is not sent. */
-export type ClinicSettingsInput = NewClinicInput
+export type ClinicSettingsInput = NewClinicInput & { offers_home_visits?: boolean }
 
 /** Where the bookings of the paused days go: `spread` = each keeps its doctor and takes the next free time after the pause. */
 export type ClinicPlan = { mode: "spread" | "cancel" }
@@ -298,6 +304,9 @@ export type ApiClinicDoctor = {
   name_ar: string
   initials: string
   role: ApiClinicDoctorRole
+  staff_role: "doctor" | "nurse" | "therapist"
+  title_en: string | null
+  title_ar: string | null
   visiting_head: boolean
   room: string | null
   days: ApiClinicDoctorDays | null

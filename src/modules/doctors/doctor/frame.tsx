@@ -103,9 +103,8 @@ export function DoctorFrame({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** A nurse is listed only (D268): the other tabs stay visible and switched off (D49). A therapist also has working hours (PHY-03). */
-const NURSE_TABS: readonly DoctorTab[] = ["overview", "settings"]
-const THERAPIST_TABS: readonly DoctorTab[] = ["overview", "schedule", "settings"]
+/** A therapist (PHY-03) and a nurse who does home visits (HOM-06) also have working hours; the other tabs stay visible and switched off (D49, D268). */
+const MEMBER_TABS: readonly DoctorTab[] = ["overview", "schedule", "settings"]
 
 /** Page body of a doctor tab: tabs row (+ the tab's actions) and the content. `role`: whose page it is, a doctor's by default. */
 export function DoctorPage({ actions, className, role = "doctor", children }: { actions?: React.ReactNode; role?: "doctor" | "nurse" | "therapist"; className?: string; children: React.ReactNode }) {
@@ -114,7 +113,7 @@ export function DoctorPage({ actions, className, role = "doctor", children }: { 
   const live = React.useContext(Ctx)?.doctor === null
   return (
     <PageContainer className={className}>
-      <PageHeader mobileTabsFirst tabs={<DoctorTabs active={tab} doctorKey={key} live={live} on={role === "nurse" ? NURSE_TABS : role === "therapist" ? THERAPIST_TABS : LIVE_TABS} />} actions={actions} />
+      <PageHeader mobileTabsFirst tabs={<DoctorTabs active={tab} doctorKey={key} live={live} on={role === "doctor" ? LIVE_TABS : MEMBER_TABS} />} actions={actions} />
       {children}
     </PageContainer>
   )

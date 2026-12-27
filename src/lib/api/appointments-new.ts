@@ -1,4 +1,5 @@
 import { api } from "./client.ts"
+import type { ApiHomeFeeBand } from "./home-visits.ts"
 
 /** Appointments > New appointment (APT-03): shapes and calls of the booking form (docs/api/appointments-new.md in the API repo). */
 
@@ -25,10 +26,12 @@ export type ApiBookingDoctor = {
   title_en: string | null
   title_ar: string | null
   initials: string
+  /** The nurses and therapists of the home visits come with `place=home`. */
+  role: "doctor" | "nurse" | "therapist"
   clinic: { id: number | null; name_en: string | null; name_ar: string | null }
 }
 
-export type ApiBookingService = { id: number; name_en: string; name_ar: string; minutes: number; fee_sar: number }
+export type ApiBookingService = { id: number; /** "PT-ASSESS" is the first assessment, the one visit of physiotherapy without a plan. */ code: string | null; name_en: string; name_ar: string; minutes: number; fee_sar: number }
 
 export type ApiBookingOptions = {
   doctor_id: number | null
@@ -38,6 +41,8 @@ export type ApiBookingOptions = {
   working_weekdays: number[]
   /** The last day the clinic books (YYYY-MM-DD), or null when there is no limit. */
   last_date: string | null
+  /** The branch's home visits (HOM-06). */
+  home: { on: boolean; arrival_minutes: number; buffer_minutes: number; fee_bands: ApiHomeFeeBand[] }
 }
 
 export type ApiSlot = {
@@ -46,6 +51,8 @@ export type ApiSlot = {
   held: boolean
   past: boolean
   taken: boolean
+  /** Kept free for the way to or from another home visit. */
+  travel?: boolean
   conflict: { start: string; end: string; patient_name_en: string | null; patient_name_ar: string | null } | null
 }
 
@@ -62,6 +69,7 @@ export type NewAppointmentInput = {
   whatsapp_reminder: boolean
   note: string | null
   double_book_reason: string | null
+  home?: { address_id: number; phone: string; access: string | null; fee_km: number }
 }
 
 export type ApiBookedAppointment = {
@@ -80,10 +88,10 @@ export type ApiBookedAppointment = {
 export const searchBookingPatients = (q: string, signal?: AbortSignal) =>
   api.get<{ data: ApiBookingPatient[] }>("/api/patients/search", { query: { q, limit: 5 }, signal })
 
-export const getBookingOptions = (doctorId?: number, signal?: AbortSignal) =>
-  api.get<{ data: ApiBookingOptions }>("/api/appointments/booking-options", { query: { doctor_id: doctorId }, signal })
+export const getBookingOptions = (doctorId?: number, home?: boolean, signal?: AbortSignal) =>
+  api.get<{ data: ApiBookingOptions }>("/api/appointments/booking-options", { query: { doctor_id: doctorId, place: home ? "home" : undefined }, signal })
 
-export const getBookingSlots = (doctorId: number, date: string, minutes: number | undefined, signal?: AbortSignal) =>
-  api.get<{ data: ApiSlotsDay }>(`/api/doctors/${doctorId}/slots`, { query: { date, minutes }, signal })
+export const getBookingSlots = (doctorId: number, date: string, minutes: number | undefined, home?: boolean, signal?: AbortSignal) =>
+  api.get<{ data: ApiSlotsDay }>(`/api/doctors/${doctorId}/slots`, { query: { date, minutes, home: home ? 1 : undefined }, signal })
 
 export const bookAppointment = (body: NewAppointmentInput) => api.post<{ data: ApiBookedAppointment }>("/api/appointments", body)

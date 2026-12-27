@@ -1,4 +1,5 @@
 import { api } from "./client.ts"
+import type { ApiHomeOverdue, ApiHomeVisitDetail, ApiHomeVisitStatus } from "./home-visits.ts"
 
 /** Appointments > Calendar (APT-01): shapes and calls of /api/appointments (docs/api/appointments-calendar.md in the API repo). */
 
@@ -27,11 +28,14 @@ export type ApiApptRow = {
   called_in_at: string | null
   room: string | null
   version: number
+  place: "clinic" | "home"
+  /** Of a home visit (HOM-06). */
+  home: { district: string; status: ApiHomeVisitStatus; overdue: boolean } | null
 }
 
 export type ApiRows = {
   data: ApiApptRow[]
-  meta: { page: number; per_page: number; total: number; last_page: number }
+  meta: { page: number; per_page: number; total: number; last_page: number; /** Home visits that should have ended half an hour ago (D440). */ home_overdue: ApiHomeOverdue[] }
 }
 
 /** `today` is the date in Riyadh; `calendar` and `list` are the same number (today's appointments that are not cancelled). */
@@ -106,6 +110,8 @@ export type ApiApptDetail = ApiApptRow & {
     by: string | null
     room: string | null
   }[]
+  /** The home side of the visit (HOM-06). */
+  visit: ApiHomeVisitDetail | null
 }
 
 export type ApiSlotState = "free" | "taken" | "held" | "past"

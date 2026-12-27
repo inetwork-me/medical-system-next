@@ -1,10 +1,14 @@
 import type { ApiApptStatus, ApiTabCounts } from "./appointments.ts"
 import { api } from "./client.ts"
+import type { ApiHomeVisitStatus } from "./home-visits.ts"
 
 /** Appointments > List (APT-02): shapes and calls of today's list and its CSV export (docs/api/appointments-list.md in the API repo). */
 
 export type ApiApptChip = "all" | "waiting" | "withDoctor" | "completed" | "noShow" | "cancelled"
 export const APPT_CHIPS: ApiApptChip[] = ["all", "waiting", "withDoctor", "completed", "noShow", "cancelled"]
+
+/** The visit type filter: at the clinic, by video or at home. */
+export type ApiApptPlace = "clinic" | "telehealth" | "home"
 
 type Named = { name_en: string; name_ar: string }
 
@@ -20,6 +24,8 @@ export type ApiApptListRow = {
   /** The row's version: the status changes take it, so a stale click is refused. */
   version: number
   telehealth: boolean
+  place: "clinic" | "home"
+  home: { district: string; status: ApiHomeVisitStatus; overdue: boolean } | null
   patient: ({ id: number; mrn: string } & Named) | null
   doctor: ({ id: number; title_en: string | null; title_ar: string | null } & Named) | null
   clinic: ({ id: number } & Named) | null
@@ -43,12 +49,12 @@ export type ApiApptList = {
   meta: { date: string; page: number; per_page: number; total: number; last_page: number; counts: Record<ApiApptChip, number>; kpis: ApiApptKpis }
 }
 
-export const listAppointments = (chip: ApiApptChip, page: number, perPage: number, signal?: AbortSignal) =>
-  api.get<ApiApptList>("/api/appointments/list", { query: { date: "today", status: chip, page, per_page: perPage }, signal })
+export const listAppointments = (chip: ApiApptChip, page: number, perPage: number, place: ApiApptPlace | null, signal?: AbortSignal) =>
+  api.get<ApiApptList>("/api/appointments/list", { query: { date: "today", status: chip, page, per_page: perPage, place: place ?? undefined }, signal })
 
 /** The CSV of the chip on screen, built on the server (more than 5,000 rows is a 422 `export_too_large`). */
-export const exportAppointmentList = (chip: ApiApptChip, locale: "en" | "ar") =>
-  api.blob("/api/appointments/list/export", { query: { status: chip, locale, format: "csv" } })
+export const exportAppointmentList = (chip: ApiApptChip, locale: "en" | "ar", place: ApiApptPlace | null) =>
+  api.blob("/api/appointments/list/export", { query: { status: chip, locale, format: "csv", place: place ?? undefined } })
 
 /** The numbers on the module tabs (APT-01). */
 export type ApiApptTabCounts = ApiTabCounts["data"]

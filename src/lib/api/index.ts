@@ -107,7 +107,7 @@ export { getPatientEdit, updatePatient } from "./patient-edit.ts"
 export type { ApiPatientEdit, ApiPatientSaved, UpdatePatientInput } from "./patient-edit.ts"
 
 export { APPT_CHIPS, exportAppointmentList, listAppointments } from "./appointments-list.ts"
-export type { ApiApptChip, ApiApptKpis, ApiApptList, ApiApptListRow, ApiApptTabCounts } from "./appointments-list.ts"
+export type { ApiApptChip, ApiApptKpis, ApiApptList, ApiApptListRow, ApiApptPlace, ApiApptTabCounts } from "./appointments-list.ts"
 
 export { getWaitingRoom } from "./appointments-waiting.ts"
 export type { ApiWaitingBoard, ApiWaitingCard, ApiWaitingColumn } from "./appointments-waiting.ts"
@@ -292,3 +292,5 @@ export { arriveHomecareVisit, finishHomecareVisit, getHomecareDay, getHomecareVi
 export type { ApiHomecareAction, ApiHomecareBatch, ApiHomecareDay, ApiHomecareDayVisit, ApiHomecareMeasure, ApiHomecareResult, ApiHomecareSite, ApiHomecareStepsOff, ApiHomecareTubeType, ApiHomecareVisitDraft, ApiHomecareVisitForm } from "./homecare-day.ts"
 export { addPatientAddress, assignHomecareRequest, cancelHomecareRequest, changeHomecareRequest, createHomecareRequest, findHomecareRequestPatients, getHomecareRequestLookups, getHomecareRequestOptions, linkHomecareRequestOrder, listHomecareRequests, listHomecareRequestsLater, listPatientAddresses, tellHomecareRequest } from "./homecare-requests.ts"
 export type { ApiHomecareCancelReason, ApiHomecareNeed, ApiHomecareRequest, ApiHomecareRequestChange, ApiHomecareRequestFilter, ApiHomecareRequestInput, ApiHomecareRequestLater, ApiHomecareRequestList, ApiHomecareRequestLookups, ApiHomecareRequestOption, ApiHomecareRequestOptions, ApiHomecareRequestPatient, ApiHomecareRequestPriority, ApiHomecareRequestService, ApiHomecareRequestSlot, ApiHomecareRequestSource, ApiHomecareRequestStatus, ApiPatientAddress, ApiPatientAddressInput, ApiPatientAddressLabel } from "./homecare-requests.ts"
+export { arriveAtHomeVisit, finishHomeVisit, getHomeVisitForm, getHomeVisitSettings, leaveForHomeVisit, listClinicHomeVisits, notHomeForHomeVisit, saveHomeVisitSettings } from "./home-visits.ts"
+export type { ApiClinicHomeCounts, ApiClinicHomeVisit, ApiClinicHomeVisits, ApiHomeFeeBand, ApiHomeFinishInput, ApiHomeOpenBooking, ApiHomeOverdue, ApiHomeVisitDetail, ApiHomeVisitForm, ApiHomeVisitSettings, ApiHomeVisitSettingsInput, ApiHomeVisitStatus } from "./home-visits.ts"

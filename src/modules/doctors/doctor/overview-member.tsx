@@ -36,14 +36,10 @@ export function MemberOverview({ data }: { data: ApiMemberOverview }) {
           <div className="contents @5xl/ov:flex @5xl/ov:flex-col @5xl/ov:gap-6">
             <WorksIn data={data} className="order-2 @xl/ov:order-3 @5xl/ov:order-none" />
             <Off title={t("creds.title")} className="order-3 @xl/ov:order-4 @5xl/ov:order-none" />
-            {data.doctor.staff_role === "therapist" ? (
-              <LeaveCardLive
-                doctor={{ id: data.doctor.id, name_en: data.doctor.name_en, name_ar: data.doctor.name_ar, clinic: data.doctor.clinic }}
-                className="order-6 @5xl/ov:order-none"
-              />
-            ) : (
-              <Off title={t("leave.title")} className="order-6 @5xl/ov:order-none" />
-            )}
+            <LeaveCardLive
+              doctor={{ id: data.doctor.id, name_en: data.doctor.name_en, name_ar: data.doctor.name_ar, clinic: data.doctor.clinic }}
+              className="order-6 @5xl/ov:order-none"
+            />
           </div>
         </div>
       </div>

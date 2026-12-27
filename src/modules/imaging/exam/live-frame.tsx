@@ -16,9 +16,9 @@ import { IMAGING_HREF, examHref } from "../href"
 const TABS = ["images", "prep", "report"] as const
 type Tab = (typeof TABS)[number]
 /** The pages of the exam that are on the API; the tabs of the others are off and say so. */
-const READY: Record<Tab, boolean> = { images: true, prep: true, report: false }
+const READY: Record<Tab, boolean> = { images: true, prep: true, report: true }
 
-/** Page body of an exam page on the real API: the tabs row with the page's actions, and the content. `prep` is false for a reader without the safety part. */
+/** Page body of an exam page on the real API: the tabs row with the page's actions, and the content. `prep` is false for a reader without the clinical part: Prep and Printed report are not for them. */
 export function LivePage({ no, active = "images", prep = true, actions, children }: { no: string; active?: Tab; prep?: boolean; actions?: React.ReactNode; children: React.ReactNode }) {
   return (
     <PageContainer>
@@ -75,7 +75,7 @@ export function LiveProblem({ missing, failedTitle, onRetry }: { missing: boolea
 export function MobileBarLive({ no, prep = true, more = [] }: { no: string; prep?: boolean; more?: ActionItem[] }) {
   const t = useTranslations("imaging.exam")
   const tav = useTranslations("common.availability")
-  const items = TABS.filter((k) => prep || k !== "prep").map((k): ActionItem => {
+  const items = TABS.filter((k) => prep || k === "images").map((k): ActionItem => {
     const icon = k === "images" ? "gallery" : k === "prep" ? "shield-tick" : "document-text"
     if (READY[k]) return { key: k, icon, label: t(`tabs.${k}`), href: examHref(no, k) }
     return {
@@ -118,7 +118,7 @@ function ExamTabsLive({ no, active, prep }: { no: string; active: Tab; prep: boo
   return (
     <nav aria-label={t("label")} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
       <div className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-[3px]">
-        {TABS.filter((k) => prep || k !== "prep").map((key) => {
+        {TABS.filter((k) => prep || k === "images").map((key) => {
           const on = key === active
           return READY[key] ? (
             <Link

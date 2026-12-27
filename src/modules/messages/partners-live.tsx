@@ -1,15 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { useTranslations } from "next-intl"
 
-import { cn } from "@/lib/utils"
 import {
   ApiError,
   addPartnerContact,
   checkPartnerContact,
   listMsgPartnerOptions,
   listMsgPartners,
+  type ApiPartnerContact,
   type ApiPartnerFilter,
   type ApiPartnerOption,
   type ApiPartnerPage,
@@ -17,6 +16,8 @@ import {
   type ApiPartnerTopic,
 } from "@/lib/api"
 import { holdsPermission } from "@/lib/permissions"
+import { cn } from "@/lib/utils"
+import { Link } from "@/i18n/navigation"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
@@ -30,13 +31,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton"
 import { useLive } from "./chat-live"
 import { MessagesFrame } from "./frame"
-import { LoadFailed, Off } from "./inbox-live-parts"
+import { partnerHref } from "./href"
+import { LoadFailed } from "./inbox-live-parts"
+import { newKey } from "./mail-files"
 import { CountPill, LogoTile, MsgCard, Note, PartnerTypeChip } from "./parts"
 
 /*
  * Messages > Partners on the API (MSG-09): the same screen as partners.tsx, reading and writing through /api/messages/partners. The page
- * opens with six partners; Show more reads the rest, fifty at a time. The page of one partner is not on the API yet, so its links are
- * switched off with "Not available yet".
+ * opens with six partners; Show more reads the rest, fifty at a time. Each partner opens its own page (MSG-10).
  */
 
 const SEARCH_WAIT_MS = 120
@@ -218,7 +220,6 @@ function useRowText() {
 
 function PartnerTable({ rows }: { rows: ApiPartnerRow[] }) {
   const { t, l, personName } = useLive()
-  const tc = useTranslations("common")
   const text = useRowText()
   return (
     <div className="hidden overflow-hidden rounded-[10px] border xl:block">
@@ -239,13 +240,13 @@ function PartnerTable({ rows }: { rows: ApiPartnerRow[] }) {
           {rows.map((p) => (
             <tr key={p.id} className="border-t">
               <td className="px-4 py-2.5">
-                <span className="flex items-center gap-2.5">
+                <Link href={partnerHref(String(p.id))} className="flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                   <LogoTile initials={p.initials} tone={p.tone} size={36} />
                   <span className="flex min-w-0 flex-col">
                     <span className="text-foreground">{personName(p)}</span>
                     {p.domain && <span className="text-xs text-muted-foreground">{l(p.domain)}</span>}
                   </span>
-                </span>
+                </Link>
               </td>
               <td className="px-2 py-2.5">
                 <PartnerTypeChip type={p.type} />
@@ -259,11 +260,9 @@ function PartnerTable({ rows }: { rows: ApiPartnerRow[] }) {
                 </span>
               </td>
               <td className="px-4 py-2.5 text-end">
-                <Off label={tc("availability.notAvailable")} className="items-end">
-                  <Button variant="outline" size="sm" disabled>
-                    {t("partners.open")}
-                  </Button>
-                </Off>
+                <Button variant="outline" size="sm" asChild>
+                  <Link href={partnerHref(String(p.id))}>{t("partners.open")}</Link>
+                </Button>
               </td>
             </tr>
           ))}
@@ -275,27 +274,25 @@ function PartnerTable({ rows }: { rows: ApiPartnerRow[] }) {
 
 function PartnerList({ rows }: { rows: ApiPartnerRow[] }) {
   const { t, personName } = useLive()
-  const tc = useTranslations("common")
   const text = useRowText()
   return (
     <ul className="flex flex-col xl:hidden">
       {rows.map((p) => (
-        <li key={p.id} className="flex items-center gap-3 border-b py-3 last:border-b-0">
-          <LogoTile initials={p.initials} tone={p.tone} size={36} />
-          <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-            <span className="text-sm font-medium text-foreground">{personName(p)}</span>
-            <span className="text-xs text-muted-foreground">{t("partners.line", { type: t(`partnerType.${p.type}`), when: text.last(p) })}</span>
-            {p.open_count > 0 && (
-              <span className="inline-flex h-5 items-center gap-1.5 rounded-sm bg-info-soft px-2 text-xs font-medium text-info-soft-foreground">
-                <span className="size-1.5 rounded-full bg-info" />
-                {t("partners.openN", { n: p.open_count })}
-              </span>
-            )}
-          </span>
-          <span className="flex shrink-0 flex-col items-end gap-1">
-            <Icon name="arrow-right-1" size={20} className="text-muted-foreground opacity-50 rtl:-scale-x-100" />
-            <span className="text-xs text-muted-foreground">{tc("availability.notAvailable")}</span>
-          </span>
+        <li key={p.id} className="border-b last:border-b-0">
+          <Link href={partnerHref(String(p.id))} className="flex items-center gap-3 py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+            <LogoTile initials={p.initials} tone={p.tone} size={36} />
+            <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+              <span className="text-sm font-medium text-foreground">{personName(p)}</span>
+              <span className="text-xs text-muted-foreground">{t("partners.line", { type: t(`partnerType.${p.type}`), when: text.last(p) })}</span>
+              {p.open_count > 0 && (
+                <span className="inline-flex h-5 items-center gap-1.5 rounded-sm bg-info-soft px-2 text-xs font-medium text-info-soft-foreground">
+                  <span className="size-1.5 rounded-full bg-info" />
+                  {t("partners.openN", { n: p.open_count })}
+                </span>
+              )}
+            </span>
+            <Icon name="arrow-right-1" size={20} className="shrink-0 text-foreground rtl:-scale-x-100" />
+          </Link>
         </li>
       ))}
     </ul>
@@ -306,14 +303,15 @@ function PartnerList({ rows }: { rows: ApiPartnerRow[] }) {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-/** Overlay · Add a contact, on the API. One key goes with the dialog, so a second try after a lost answer adds nothing twice. */
-function LiveAddContactDialog({ onOpenChange, onAdded }: { onOpenChange: (open: boolean) => void; onAdded: () => void }) {
+/** Overlay · Add a contact, on the API. One key goes with the dialog, so a second try after a lost answer adds nothing twice. On a partner's own page the partner is `fixed`. */
+export function LiveAddContactDialog({ fixed, onOpenChange, onAdded }: { fixed?: ApiPartnerOption; onOpenChange: (open: boolean) => void; onAdded: (contact: ApiPartnerContact) => void }) {
   const { t, l, personName } = useLive()
-  const [options, setOptions] = React.useState<ApiPartnerOption[] | null>(null)
+  const [options, setOptions] = React.useState<ApiPartnerOption[] | null>(fixed ? [fixed] : null)
   const [optionsFailed, setOptionsFailed] = React.useState(false)
   const [round, setRound] = React.useState(0)
-  const [requestKey] = React.useState(() => crypto.randomUUID())
-  const [partner, setPartner] = React.useState("")
+  const [requestKey] = React.useState(newKey)
+  const [partner, setPartner] = React.useState(fixed ? String(fixed.id) : "")
+  const pickPartner = !fixed
   const [name, setName] = React.useState("")
   const [role, setRole] = React.useState("")
   const [email, setEmail] = React.useState("")
@@ -329,6 +327,7 @@ function LiveAddContactDialog({ onOpenChange, onAdded }: { onOpenChange: (open: 
   const valid = EMAIL.test(mail) && mail.length <= 190
 
   React.useEffect(() => {
+    if (!pickPartner) return
     const ctl = new AbortController()
     listMsgPartnerOptions(ctl.signal)
       .then((r) => {
@@ -339,7 +338,7 @@ function LiveAddContactDialog({ onOpenChange, onAdded }: { onOpenChange: (open: 
         if (!ctl.signal.aborted && !(e instanceof ApiError && e.status === 401)) setOptionsFailed(true)
       })
     return () => ctl.abort()
-  }, [round])
+  }, [round, pickPartner])
 
   // Say early that the address is a contact already; the server checks it again on save.
   React.useEffect(() => {
@@ -371,9 +370,9 @@ function LiveAddContactDialog({ onOpenChange, onAdded }: { onOpenChange: (open: 
     if (invalid || !p || busy) return
     setBusy(true)
     try {
-      await addPartnerContact(p.id, { name: name.trim(), role: role.trim() || undefined, email: mail, mobile: mobile.replace(/\s+/g, "") || undefined, topic, suggest, request_key: requestKey })
+      const { data } = await addPartnerContact(p.id, { name: name.trim(), role: role.trim() || undefined, email: mail, mobile: mobile.replace(/\s+/g, "") || undefined, topic, suggest, request_key: requestKey })
       toast.success(t("toasts.contactAdded"), { description: t("toasts.contactAddedText", { name: name.trim(), topic: t(`contact.${topic}`).toLowerCase() }) })
-      onAdded()
+      onAdded(data)
       onOpenChange(false)
     } catch (e) {
       setBusy(false)
@@ -407,22 +406,24 @@ function LiveAddContactDialog({ onOpenChange, onAdded }: { onOpenChange: (open: 
     >
       {tried && invalid && <Note tone="destructive">{t("contact.strip")}</Note>}
       {optionsFailed && !options && <LoadFailed title={t("partnersLive.loadFailed")} onRetry={() => setRound((n) => n + 1)} />}
-      <Field label={t("contact.partner")} required error={tried ? errors.partner : undefined}>
-        {(c) => (
-          <Select value={partner} onValueChange={setPartner} disabled={!options}>
-            <SelectTrigger {...c} className="w-full">
-              <SelectValue placeholder={t("contact.pickPartner")} />
-            </SelectTrigger>
-            <SelectContent>
-              {(options ?? []).map((x) => (
-                <SelectItem key={x.id} value={String(x.id)}>
-                  {personName(x)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-      </Field>
+      {pickPartner && (
+        <Field label={t("contact.partner")} required error={tried ? errors.partner : undefined}>
+          {(c) => (
+            <Select value={partner} onValueChange={setPartner} disabled={!options}>
+              <SelectTrigger {...c} className="w-full">
+                <SelectValue placeholder={t("contact.pickPartner")} />
+              </SelectTrigger>
+              <SelectContent>
+                {(options ?? []).map((x) => (
+                  <SelectItem key={x.id} value={String(x.id)}>
+                    {personName(x)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </Field>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("contact.name")} required error={tried ? errors.name : undefined}>
           <Input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} />

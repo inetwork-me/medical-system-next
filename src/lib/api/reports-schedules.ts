@@ -10,7 +10,7 @@ export type ApiScheduleFailure = "bounced" | "no_access" | "build_failed"
 /** One row of the list. */
 export type ApiReportScheduleRow = {
   id: number
-  /** "report:12", "dash:operations" or "treasury:deposits". */
+  /** "report:12" or "dash:operations". */
   target: string
   name: Text
   frequency: ApiScheduleFrequency
@@ -48,8 +48,8 @@ export type ApiReportSchedulesPage = { data: ApiReportScheduleRow[]; meta: { pag
 export const listReportSchedules = (page: number, signal?: AbortSignal) => api.get<ApiReportSchedulesPage>("/api/reports/schedules", { query: { page }, signal })
 /** The schedule of one report or dashboard; null when it has none. */
 export const getTargetSchedule = (target: string, signal?: AbortSignal) => api.get<{ data: ApiScheduleDetail | null }>("/api/reports/schedules/target", { query: { target }, signal })
-/** The newest reports without a schedule, for New schedule, then the treasury reports that have none (their `id` is null). */
-export const getReportsToSchedule = (signal?: AbortSignal) => api.get<{ data: { id: number | null; target: string; name: Text }[]; meta: { total: number } }>("/api/reports/schedules/available-reports", { signal })
+/** The newest reports without a schedule, for New schedule. */
+export const getReportsToSchedule = (signal?: AbortSignal) => api.get<{ data: { id: number; name: Text }[]; meta: { total: number } }>("/api/reports/schedules/available-reports", { signal })
 export const searchScheduleRecipients = (q: string, signal?: AbortSignal) => api.get<{ data: ApiSchedulePerson[] }>("/api/reports/recipients", { query: { q }, signal })
 export const createReportSchedule = (target: string, input: ApiScheduleInput) => api.post<{ data: ApiScheduleDetail }>("/api/reports/schedules", { target, ...input })
 export const updateReportSchedule = (id: number, input: ApiScheduleInput) => api.put<{ data: ApiScheduleDetail }>(`/api/reports/schedules/${id}`, input)

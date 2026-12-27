@@ -16,7 +16,7 @@ export type ApiTreasuryReportRow = {
   /** `day`: weekly 0 = Sunday to 6, monthly 1 to 28, daily 0. `time` is Riyadh time, "08:00". */
   schedule: { frequency: ApiScheduleFrequency; day: number; time: string } | null
 }
-/** A long report the queue makes, or made, for the signed-in person. */
+/** A report the queue makes, or made, for the signed-in person. The list holds the large ones. */
 export type ApiTreasuryReportFile = {
   id: number
   key: string
@@ -26,6 +26,8 @@ export type ApiTreasuryReportFile = {
   treasury_id: number | null
   status: "queued" | "ready" | "failed"
   rows: number | null
+  /** More than 5,000 rows. */
+  large: boolean
   at: string
   by: By
 }
@@ -44,12 +46,27 @@ const ROOT = "/api/treasury/reports"
 
 export const listTreasuryReports = (signal?: AbortSignal) => api.get<{ data: ApiTreasuryReportList }>(ROOT, { signal })
 
-/** The CSV, or the queued run when the report is long: ask `getTreasuryReportRun` until it is ready. */
-export async function runTreasuryReport(key: string, { treasury, ...body }: ApiTreasuryReportInput): Promise<{ file: Blob; run: null } | { file: null; run: ApiTreasuryReportFile }> {
-  const blob = await api.postBlob(`${ROOT}/${key}/run`, treasury === null ? body : { ...body, treasury })
-  if (!blob.type.includes("json")) return { file: blob, run: null }
-  return { file: null, run: (JSON.parse(await blob.text()) as { data: ApiTreasuryReportFile }).data }
-}
 export const getTreasuryReportRun = (id: number, signal?: AbortSignal) => api.get<{ data: ApiTreasuryReportFile }>(`${ROOT}/runs/${id}`, { signal })
 export const getTreasuryReportFile = (id: number) => api.blob(`${ROOT}/runs/${id}/file`)
+
+const POLLS = 80
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
+
+/**
+ * Asks for a report; the queue makes it. A large one comes back as its run at once (it gets a line in the list). For any other this asks until it is
+ * ready (two minutes at most) and gives the CSV. `signal` stops the asking.
+ */
+export async function runTreasuryReport(key: string, { treasury, ...body }: ApiTreasuryReportInput, signal: AbortSignal): Promise<{ file: Blob | null; run: ApiTreasuryReportFile }> {
+  const { data: run } = await api.post<{ data: ApiTreasuryReportFile }>(`${ROOT}/${key}/run`, treasury === null ? body : { ...body, treasury })
+  if (run.large) return { file: null, run }
+  for (let i = 0; i < POLLS; i++) {
+    await wait(i < 5 ? 500 : 1600)
+    signal.throwIfAborted()
+    const { status } = (await getTreasuryReportRun(run.id, signal)).data
+    if (status === "ready") return { file: await getTreasuryReportFile(run.id), run }
+    if (status === "failed") break
+  }
+  throw new Error("The report was not made.")
+}
+
 export const getTreasuryLedgerFile = (code: string, lang: "ar" | "en") => api.blob(`/api/treasury/ledger/exports/${code}/file`, { query: { lang } })

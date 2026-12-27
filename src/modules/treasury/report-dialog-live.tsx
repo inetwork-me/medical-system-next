@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { runTreasuryReport, type ApiTreasuryReportFile, type ApiTreasuryReportRow, type ApiTreasuryRow } from "@/lib/api"
+import { runTreasuryReport, type ApiTreasuryReportRow, type ApiTreasuryRow } from "@/lib/api"
 import { saveBlob } from "@/lib/export/files"
 import { Field } from "@/components/ds/field"
 import { DatePicker } from "@/components/ds/pickers"
@@ -26,11 +26,11 @@ type Props = {
   report: ApiTreasuryReportRow
   treasuries: ApiTreasuryRow[]
   onOpenChange: (open: boolean) => void
-  /** The report ran: `run` is set when the queue still makes the file. */
-  onRan: (run: ApiTreasuryReportFile | null) => void
+  /** The report ran, or a large one was queued: the list has changed. */
+  onRan: () => void
 }
 
-/** Open on a report: which treasury and which days. A report of a normal size downloads at once; a long one is made in the queue and kept in the list. */
+/** Open on a report: which treasury and which days. The queue makes the report: the dialog waits and downloads it, a large one joins the list instead. */
 export function RunReportLive({ report, treasuries, onOpenChange, onRan }: Props) {
   const t = useTranslations("treasuryChecks.rep.run")
   const tt = useTranslations("treasuryChecks.toast")
@@ -46,6 +46,10 @@ export function RunReportLive({ report, treasuries, onOpenChange, onRan }: Props
   const [busy, setBusy] = React.useState(false)
   const [failed, setFailed] = React.useState(false)
 
+  /** Closing the dialog stops the waiting. */
+  const waiting = React.useRef<AbortController | null>(null)
+  React.useEffect(() => () => waiting.current?.abort(), [])
+
   const days = from && to ? daysOf(from, to) : 0
   const rangeError = days < 1 ? t("rangeError") : days > MAX_DAYS ? t("tooLong", { n: MAX_DAYS }) : undefined
   const change = (set: (v: string) => void) => (v: string) => {
@@ -59,16 +63,20 @@ export function RunReportLive({ report, treasuries, onOpenChange, onRan }: Props
     if (!treasury || rangeError) return
     setBusy(true)
     setFailed(false)
-    runTreasuryReport(report.key, { treasury: treasury === "all" ? null : Number(treasury), from, to, locale }).then(
-      ({ file, run: queued }) => {
+    const c = new AbortController()
+    waiting.current = c
+    runTreasuryReport(report.key, { treasury: treasury === "all" ? null : Number(treasury), from, to, locale }, c.signal).then(
+      ({ file }) => {
+        if (c.signal.aborted) return onRan()
         if (file) {
           saveBlob(file, `${report.key}-${from === to ? from : `${from}-${to}`}.csv`)
           toast.success(tt("reportReady"), { description: tt("reportReadyText", { name: b(report.name) }) })
         } else toast.info(t("queuedTitle"), { description: t("queued") })
-        onRan(queued)
+        onRan()
         onOpenChange(false)
       },
       () => {
+        if (c.signal.aborted) return
         setBusy(false)
         setFailed(true)
       }

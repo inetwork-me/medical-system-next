@@ -27,6 +27,7 @@ import { Segmented } from "@/components/ds/segmented"
 import { EmptyState } from "@/components/ds/states"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
+import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { usePageTitle } from "@/components/shell/page-title"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -50,8 +51,8 @@ const MAIN_TREASURY = "1101"
 const POLL_MS = 4000
 const POLLS = 90
 
-/** A line of the list, whatever it stands for. `open` is null while the file is still made. */
-type Row = { id: string; name: Bi; desc: Bi; area: ApiTreasuryReportArea; at: string | null; schedule: ApiTreasuryReportRow["schedule"]; open: (() => void) | null }
+/** A line of the list, whatever it stands for. `open` is null while the file is still made; `missing` when there is no file to download. */
+type Row = { id: string; name: Bi; desc: Bi; area: ApiTreasuryReportArea; at: string | null; schedule: ApiTreasuryReportRow["schedule"]; open: (() => void) | null; missing?: boolean }
 
 function useReports() {
   const [list, setList] = React.useState<ApiTreasuryReportList | null>(null)
@@ -114,14 +115,15 @@ function useQueuedFile(files: ApiTreasuryReportFile[] | undefined, onDone: (run:
 }
 
 /**
- * Treasury > Reports on the real API. Open asks for the treasury and the days, then downloads the report; a long one is made in the queue and joins the
- * list. With the Ledger tab on, the general ledger and its kept exports are in the list as well. Without the Export permission the list only reads.
+ * Treasury > Reports on the real API. Open asks for the treasury and the days, the queue makes the report and it downloads; a large one joins the list.
+ * With the Ledger tab on, the general ledger and its kept exports are in the list as well. Without the Export permission the list only reads.
  */
 export function ReportsTabLive() {
   const t = useTranslations("treasuryChecks.rep")
   const tt = useTranslations("treasuryChecks.toast")
   const tg = useTranslations("treasury.ledger.reports")
   const tl = useTranslations("treasury.live")
+  const tc = useTranslations("common.availability")
   const tn = useTranslations("shell.nav")
   const tp = useTranslations("shell.tabs.treasury")
   const { ar, b, locale } = useLiveText()
@@ -157,10 +159,8 @@ export function ReportsTabLive() {
     )
   }
   const downloadFile = (f: ApiTreasuryReportFile) => download(b(f.name), async () => [{ blob: await getTreasuryReportFile(f.id), as: `${f.key}-${f.from === f.to ? f.from : `${f.from}-${f.to}`}.csv` }])
-  const openCopy = (c: ApiTreasuryReportCopy, name: string) => {
-    if (c.format === "pdf") return router.push(ledgerHref(c.accounts[0] ?? MAIN_TREASURY, c.month))
+  const openCopy = (c: ApiTreasuryReportCopy, name: string) =>
     download(name, () => Promise.all(c.languages.map(async (lang) => ({ blob: await getTreasuryLedgerFile(c.code, lang), as: `general-ledger-${c.month}-${c.code}-${lang}.csv` }))))
-  }
   const openReport = (r: ApiTreasuryReportRow) => {
     if (!lookups) reloadLookups()
     setRunning(r)
@@ -182,7 +182,9 @@ export function ReportsTabLive() {
         ...copies.map((c): Row => {
           const accounts = c.accounts.length > 3 ? `${c.accounts[0]}–${c.accounts[c.accounts.length - 1]}` : c.accounts.join(", ")
           const name = tg("copy", { accounts, month: periodText(c.month, locale).month })
-          return { id: `ledger:${c.code}`, name: own(name), desc: own(tg("copyDesc", { format: c.format.toUpperCase(), code: c.code, by: byOf(c.by) })), area: "treasury", at: c.at, schedule: null, open: () => openCopy(c, name) }
+          // A print is drawn in the browser and its file is not kept, so there is nothing to download again.
+          const kept = c.format === "csv"
+          return { id: `ledger:${c.code}`, name: own(name), desc: own(tg("copyDesc", { format: c.format.toUpperCase(), code: c.code, by: byOf(c.by) })), area: "treasury", at: c.at, schedule: null, open: kept ? () => openCopy(c, name) : null, missing: !kept }
         }),
         ...list.files.map(
           (f): Row => ({
@@ -277,9 +279,17 @@ export function ReportsTabLive() {
                   <td className={TD}>{scheduleBadge(r)}</td>
                   {canOpen && (
                     <td className={cn(TD, "text-end")}>
-                      <Button variant="outline" size="sm" onClick={r.open ?? undefined} disabled={!r.open}>
-                        {t("open")}
-                      </Button>
+                      {r.missing ? (
+                        <UnavailableTip>
+                          <Button variant="outline" size="sm" disabled>
+                            {t("open")}
+                          </Button>
+                        </UnavailableTip>
+                      ) : (
+                        <Button variant="outline" size="sm" onClick={r.open ?? undefined} disabled={!r.open}>
+                          {t("open")}
+                        </Button>
+                      )}
                     </td>
                   )}
                 </tr>
@@ -296,6 +306,7 @@ export function ReportsTabLive() {
                     <span className="flex flex-wrap gap-1.5">
                       {areaBadge(r)}
                       {scheduleBadge(r)}
+                      {canOpen && r.missing && <span className="self-center text-xs text-muted-foreground">{tc("notAvailable")}</span>}
                     </span>
                   }
                   onClick={canOpen && r.open ? r.open : undefined}

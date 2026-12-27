@@ -130,7 +130,76 @@
     "methodLabel": "Payment method",
     "heldTitle": "Held sales",
     "heldItem": "{id} · {n, plural, one {# item} other {# items}} · {time}",
-    "noHeld": "No held sales"
+    "noHeld": "No held sales",
+    "findPatient": "Name, MRN, mobile or prescription code",
+    "noPatient": "No patient or prescription found",
+    "noRx": "No open prescription",
+    "notOnRx": "{name} is not on this prescription",
+    "rxLeft": "Only {n} left to give on this prescription",
+    "warnTitle": "Check before you sell",
+    "warnReason": "Why the sale goes on",
+    "idCheck": "ID of the person collecting",
+    "controlled": "Controlled drug · saved in the register",
+    "noCover": "No valid cover · pays in full",
+    "needsApproval": "The insurer must approve first · pays in full",
+    "splitCash": "Cash",
+    "splitCard": "Card",
+    "splitSum": "Cash and card must add up to {amount}",
+    "live": {
+      "saleTitle": "Current sale",
+      "patientInsured": "MRN {mrn} · {age} years · insured",
+      "patientPlain": "MRN {mrn} · {age} years",
+      "patientInsuredNoAge": "MRN {mrn} · insured",
+      "patientNoAge": "MRN {mrn}",
+      "heldText": "Find it under Held sales.",
+      "heldFailed": "Could not load the held sales",
+      "holdFailed": "Could not hold the sale",
+      "saleGone": "This sale is already open on another counter, or it was finished.",
+      "patientFailed": "Could not open the patient",
+      "patientSearchFailed": "Could not search. Type again.",
+      "productGone": "{name} is not sold any more. Remove it from the sale.",
+      "batchGone": "{batch} can't be sold any more. Pick another batch.",
+      "noPrice": "{name} has no price yet",
+      "controlledNo": "{name} is a controlled drug. Only a pharmacist can sell it.",
+      "amountChanged": "The amount changed",
+      "amountChangedText": "Check the new amount, then take the payment.",
+      "quoteFailed": "Could not work out the amounts. Check your connection and try again.",
+      "payFailed": "We could not confirm the payment",
+      "payFailedText": "Try again. The same sale is never saved twice.",
+      "receiptFailed": "Could not load the receipt",
+      "allergy": "{name}: the patient has an allergy to {allergy}",
+      "reasonNeeded": "Write why the sale goes on, or remove the item",
+      "idType": "ID type",
+      "idTypeNeeded": "Pick the ID type",
+      "last4": "Last 4 digits of the ID",
+      "last4Needed": "Enter the last 4 digits",
+      "ids": {
+        "national": "National ID",
+        "iqama": "Iqama",
+        "passport": "Passport"
+      }
+    },
+    "paper": {
+      "title": "Simplified tax invoice",
+      "vatNo": "VAT no. {no}",
+      "cr": "CR no. {no}",
+      "invoice": "Invoice",
+      "sale": "Sale",
+      "date": "Date",
+      "customer": "Customer",
+      "walkin": "Walk-in customer",
+      "mrn": "MRN",
+      "seller": "Sold by",
+      "exp": "Exp {month}",
+      "rate": "VAT {pct}%",
+      "subtotal": "Subtotal",
+      "vat": "VAT",
+      "total": "Total",
+      "insurer": "Insurance share",
+      "pays": "Patient pays",
+      "paidBy": "Paid · {method}",
+      "qr": "ZATCA QR code"
+    }
   },
   "toast": {
     "paid": "{id} paid · {amount}",
@@ -522,7 +591,8 @@
       "moreFailed": "Could not load more batches.",
       "exportFailed": "Could not export the batches",
       "exportTooLarge": "Too many batches for one file"
-    }
+    },
+    "controlledOne": "Controlled drugs are closed one batch at a time, by a pharmacist."
   },
   "pnl": {
     "range": {
@@ -541,7 +611,9 @@
       "wo": "Write-offs",
       "woCap": "{n} batches expired",
       "profit": "Profit",
-      "profitCap": "Margin {pct} · up {pts} pts"
+      "profitCap": "Margin {pct} · up {pts} pts",
+      "profitDown": "Margin {pct} · down {pts} pts",
+      "profitNoPrev": "Margin {pct}"
     },
     "week": {
       "title": "Profit by week",
@@ -581,7 +653,12 @@
       "mobileLine": "{batch} · {supplier} · {n} sold",
       "totalBranch": "{branch} branch · {n, plural, one {# batch} other {# batches}}"
     },
-    "file": "pharmacy-pnl"
+    "file": "pharmacy-pnl",
+    "empty": "No sales in this period yet",
+    "live": {
+      "errorTitle": "Could not load the profit and loss",
+      "moreSuppliersFailed": "Could not load more suppliers."
+    }
   },
   "supplierTab": {
     "title": "Suppliers",

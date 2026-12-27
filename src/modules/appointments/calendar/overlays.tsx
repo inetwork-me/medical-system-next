@@ -207,6 +207,11 @@ function Overlay({
 
   const fail = (e: unknown, again: () => void) => {
     const code = e instanceof ApiError ? e.code : "unknown"
+    // A physiotherapy session runs in its own module: trying again would not help.
+    if (e instanceof ApiError && e.reason === "physio_session") {
+      toast.warning(t("errors.physioSession"))
+      return
+    }
     const map: Record<string, string> = {
       stale_appointment: t("errors.stale"),
       status_not_allowed: t("errors.status"),

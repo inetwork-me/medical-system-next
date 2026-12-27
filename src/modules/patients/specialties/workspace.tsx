@@ -86,13 +86,13 @@ const LIVE_MODES: Record<WorkspaceKind, readonly string[]> = { eye: [], dental: 
 
 /**
  * The workspace around any patient. `live` is the real session: the modes that are not on the API yet stay visible and switched
- * off (D49), and Back opens the patient file because its specialty tab is not on the API yet.
+ * off (D49). Back opens the Dental tab; for the eyes it opens the patient file, because the Eyes tab is not on the API yet.
  */
 export function WorkspaceShell({ kind, mode, actions, mobileTitle, children, person: p, live }: WorkspaceProps & { person: WorkspacePerson; live?: boolean }) {
   const t = useTranslations("specialties.ws")
   const tp = useTranslations("patients")
   const { b } = useText()
-  const back = live ? patientHref(p.id) : kind === "eye" ? specialtyHref.eyes(p.id) : specialtyHref.dental(p.id)
+  const back = live && kind === "eye" ? patientHref(p.id) : kind === "eye" ? specialtyHref.eyes(p.id) : specialtyHref.dental(p.id)
   const title = t(kind === "eye" ? "titleEye" : "titleDental")
   return (
     <div className="flex min-h-svh flex-col bg-background">

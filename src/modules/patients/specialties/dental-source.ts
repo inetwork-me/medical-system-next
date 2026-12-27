@@ -1,8 +1,11 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 
-import { ApiError, getDentalHistory, getDentalPlan, getDentalProcedures, getPatientDental, type ApiDentalChart, type ApiDentalHistory, type ApiDentalPlan, type ApiDentalProcedure, type ApiDentalXray } from "@/lib/api"
+import { ApiError, getDentalHistory, getDentalPlan, getDentalProcedures, getPatientDental, type ApiDentalChart, type ApiDentalHistory, type ApiDentalHistoryRow, type ApiDentalPlan, type ApiDentalProcedure, type ApiDentalXray } from "@/lib/api"
+import { useText } from "../profile/use-patient"
+import type { HistoryRow } from "./dental-chart-layout"
 import type { DentalChartRecord, Procedure, Surface, ToothRecord } from "./data"
 import type { ToothDraft } from "./dental-store"
 
@@ -141,6 +144,25 @@ export function useDentalHistory(id: string) {
   const load = React.useCallback(() => setAttempt((n) => n + 1), [])
   const now = got?.attempt === attempt ? got : null
   return { state: !now ? ("loading" as const) : now.data ? ("ready" as const) : ("error" as const), data: now?.data ?? null, load }
+}
+
+/** The rows of the history as the sheet and the Dental tab draw them. */
+export function useHistoryRows(): (rows: ApiDentalHistoryRow[]) => HistoryRow[] {
+  const tt = useTranslations("specialties.tooth")
+  const td = useTranslations("specialties.dental")
+  const { b } = useText()
+  return (rows) =>
+    rows.map((r) => {
+      const what = r.procedure ? b({ en: r.procedure.name_en, ar: r.procedure.name_ar }) : r.condition ? tt(`cond.${r.condition}`) : null
+      const surfaces = r.surfaces.length ? ` (${r.surfaces.join(", ")})` : ""
+      return {
+        key: String(r.id),
+        date: r.date,
+        title: what ? `${what} · ${r.fdi}${surfaces}` : `${td("toothN", { n: r.fdi })}${surfaces}`,
+        by: b({ en: r.by.name_en, ar: r.by.name_ar }),
+        status: r.status,
+      }
+    })
 }
 
 /* ---------------------------------------------------------------- shapes */

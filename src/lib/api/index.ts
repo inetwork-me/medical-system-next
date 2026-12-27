@@ -77,8 +77,8 @@ export type { ApiPatientReport, ApiPatientReportKey } from "./patients-reports.t
 export { addPatientNote, exportPatientActivity, getPatientActivity, getPatientFile, getPatientOverview, recordPatientProfileExport } from "./patient-file.ts"
 export type { ApiActivityEvent, ApiActivityKind, ApiPatientActivity, ApiPatientActivityPage, PatientActivityFilter, ApiPatientFile, ApiPatientMissing, ApiPatientName, ApiPatientNote, ApiPatientNoteType, ApiPatientOverview, NewPatientNoteInput } from "./patient-file.ts"
 
-export { fetchDentalXray, getDentalHistory, getDentalPlan, getDentalProcedures, getPatientDental, recordDentalPrint, requestDentalConsent, saveDentalChart, sendDentalPreApproval, signDentalConsent, updateDentalTooth, uploadDentalXrays } from "./patient-dental.ts"
-export type { ApiDentalChart, ApiDentalCondition, ApiDentalConsent, ApiDentalHistory, ApiDentalHistoryRow, ApiDentalInsurance, ApiDentalMark, ApiDentalPlan, ApiDentalPlanItem, ApiDentalPreApproval, ApiDentalPreApprovalStep, ApiDentalProcedure, ApiDentalStatus, ApiDentalSurface, ApiDentalSurfaceState, ApiDentalTooth, ApiDentalXray, DentalToothInput } from "./patient-dental.ts"
+export { fetchDentalXray, getDentalHistory, getDentalPlan, getDentalProcedures, getDentalTab, getPatientDental, recordDentalPrint, requestDentalConsent, saveDentalChart, sendDentalPreApproval, signDentalConsent, updateDentalTooth, uploadDentalXrays } from "./patient-dental.ts"
+export type { ApiDentalChart, ApiDentalCondition, ApiDentalConsent, ApiDentalHistory, ApiDentalHistoryRow, ApiDentalInsurance, ApiDentalMark, ApiDentalPlan, ApiDentalPlanItem, ApiDentalPreApproval, ApiDentalPreApprovalStep, ApiDentalProcedure, ApiDentalStatus, ApiDentalSurface, ApiDentalSurfaceState, ApiDentalTab, ApiDentalTooth, ApiDentalXray, DentalToothInput } from "./patient-dental.ts"
 
 export { FILE_CATEGORIES, FILE_GROUPS, fetchPatientFile, listPatientFiles, uploadPatientFile } from "./patient-files.ts"
 export type { ApiFileCategory, ApiFileGroup, ApiPatientFileRow, ApiPatientFiles } from "./patient-files.ts"

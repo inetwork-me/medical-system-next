@@ -29,6 +29,8 @@ export type ApiPatientFile = {
   vip: boolean
   duplicate_of: { id: number; mrn: string } | null
   completeness: { complete: number; total: number; missing: ApiPatientMissing[] }
+  /** The Eyes and Dental tabs of the session branch: on there and used by at least one clinic (D10). */
+  specialty_tabs: { eyes: boolean; dental: boolean }
 }
 
 export type ApiPatientMissing = "gender" | "birthDate" | "phone" | "nationalId" | "nationality" | "address"

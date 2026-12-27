@@ -1,7 +1,7 @@
 import { api } from "./client.ts"
 
 /**
- * Patients > Dental chart (PWS-01) and treatment plan (PWS-02): shapes and calls of /api/patients/{id}/dental
+ * Patients > Dental chart (PWS-01), treatment plan (PWS-02) and Dental tab (PAT-09): shapes and calls of /api/patients/{id}/dental
  * (docs/api/patient-dental-chart.md and patient-dental-plan.md in the API repo).
  */
 
@@ -170,3 +170,14 @@ export function signDentalConsent(patient: string, body: { key: string; version:
   if (body.pin) form.append("pin", body.pin)
   return api.upload<{ data: ApiDentalPlan }>(`${base(patient)}/consent/sign`, form)
 }
+
+/* ---------------------------------------------------------------- the Dental tab of the file (PAT-09) */
+
+/** The whole tab in one answer. `history.rows` holds the newest 20 changes. */
+export type ApiDentalTab = Pick<ApiDentalChart, "started" | "teeth" | "plan" | "insurance"> & {
+  pre_approval: Pick<ApiDentalPreApproval, "teeth" | "steps" | "current" | "status"> | null
+  history: { rows: ApiDentalHistoryRow[] } & ApiDentalHistory["meta"]
+}
+
+export const getDentalTab = (patient: string, signal?: AbortSignal) =>
+  api.get<{ data: ApiDentalTab; meta: { can_edit: boolean } }>(base(patient), { query: { view: "tab" }, signal })

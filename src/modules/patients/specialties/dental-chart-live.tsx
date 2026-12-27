@@ -21,7 +21,7 @@ import { useText } from "../profile/use-patient"
 import type { Procedure } from "./data"
 import { DentalActionButtons } from "./dental-actions"
 import { DentalChartLayout, HistorySheet, NoDentalChart } from "./dental-chart-layout"
-import { liveDraft, toChartRecord, toothFrom, useDentalHistory, useDentalProcedures, usePatientDental } from "./dental-source"
+import { liveDraft, toChartRecord, toothFrom, useDentalHistory, useDentalProcedures, useHistoryRows, usePatientDental } from "./dental-source"
 import type { ToothDraft } from "./dental-store"
 import { NoTooth, ToothForm, XRAY_FRAME } from "./tooth-panel"
 import { WorkspaceMessage, WorkspaceNotFound, WorkspaceShell } from "./workspace"
@@ -52,7 +52,6 @@ const signedOut = (e: unknown) => e instanceof ApiError && e.status === 401
 function Chart({ id }: { id: string }) {
   const t = useTranslations("specialties.chartWs")
   const tt = useTranslations("specialties.tooth")
-  const td = useTranslations("specialties.dental")
   const tryAgain = useTranslations("common.actions")("tryAgain")
   const locale = useLocale()
   const { b } = useText()
@@ -64,6 +63,7 @@ function Chart({ id }: { id: string }) {
   const dental = usePatientDental(id)
   const procedures = useDentalProcedures()
   const history = useDentalHistory(id)
+  const toRows = useHistoryRows()
 
   const [selected, setSelected] = React.useState<number | null>(() => toothFrom(sp.get("tooth")))
   const [historyOpen, setHistoryOpen] = React.useState(false)
@@ -212,17 +212,7 @@ function Chart({ id }: { id: string }) {
     mrn: file.mrn,
     insurance: file.insurance ? { en: file.insurance.name_en, ar: file.insurance.name_ar } : null,
   }
-  const rows = history.data?.data.map((r) => {
-    const what = r.procedure ? b({ en: r.procedure.name_en, ar: r.procedure.name_ar }) : r.condition ? tt(`cond.${r.condition}`) : null
-    const surfaces = r.surfaces.length ? ` (${r.surfaces.join(", ")})` : ""
-    return {
-      key: String(r.id),
-      date: r.date,
-      title: what ? `${what} · ${r.fdi}${surfaces}` : `${td("toothN", { n: r.fdi })}${surfaces}`,
-      by: b({ en: r.by.name_en, ar: r.by.name_ar }),
-      status: r.status,
-    }
-  })
+  const rows = history.data && toRows(history.data.data)
 
   return (
     <WorkspaceShell

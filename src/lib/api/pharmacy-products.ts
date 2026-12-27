@@ -35,8 +35,9 @@ export type ApiPharmacyProduct = {
   low: boolean
   avg_cost: number | null
   price: number | null
-  /** Null until the counter sells on the API (PHA-04). */
+  /** Of the last 30 days, before VAT with the insurer's part in it; null when nothing was sold. */
   avg_sold: number | null
+  /** After write-offs; null when nothing was sold or written off. */
   profit_30: number | null
   next: { batch_no: string; expires_on: string } | null
 }
@@ -47,7 +48,8 @@ export type ApiPharmacyTiles = {
   low: number
   near: { batches: number; cost: number }
   stock: { cost: number; sells: number }
-  profit_30: number | null
+  /** `margin` is null without sales. */
+  profit_30: { amount: number; margin: number | null }
 }
 
 export type ApiPharmacyProductList = { data: ApiPharmacyProduct[]; meta: { total: number; shown: number; more: boolean; tiles?: ApiPharmacyTiles } }

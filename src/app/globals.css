@@ -349,6 +349,13 @@ html[lang="ar"] {
   }
 }
 
+/* Physiotherapy today › Print list: only the list prints, over as many pages as it needs. */
+@media print {
+  html:has([data-physio-list]) body > *:not([data-physio-list]) {
+    display: none !important;
+  }
+}
+
 /* Lab report (Order page · Report) and Billing papers (tax invoice, contract): printing the page prints only the A4
    paper, edge to edge. */
 @media print {

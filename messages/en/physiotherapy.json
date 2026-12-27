@@ -142,7 +142,15 @@
     "showMore": "Show more",
     "showMoreMobile": "Show {n} more",
     "rebooked": "{name} rebooked",
-    "rebookedText": "Next free slot: {day}"
+    "rebookedText": "Next free slot: {day}",
+    "loading": "Loading sessions",
+    "loadFailed": "The sessions didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "summaryFailed": "The counts didn't load",
+    "retry": "Try again",
+    "exportFailed": "The list didn't export",
+    "exportFailedText": "Nothing was downloaded. Try again.",
+    "printFailed": "The list didn't load for printing"
   },
   "therapists": {
     "pageTitle": "Therapists",
@@ -735,7 +743,43 @@
     "toast": "Session started",
     "toastTodo": "{room} · to do: {todo}",
     "reportDue": "Progress report due",
-    "reportDueText": "{n} sessions done · write the progress report."
+    "reportDueText": "{n} sessions done · write the progress report.",
+    "textShort": "{no} · session {n} of {of}",
+    "loading": "Loading the session",
+    "loadFailed": "The session didn't load",
+    "timeError": "The time can't be in the future",
+    "therapistError": "Pick a therapist of this branch",
+    "changed": "This session changed. Check it and try again.",
+    "closed": "This plan is closed.",
+    "failed": "The session didn't start",
+    "failedText": "Check your connection and try again.",
+    "painPick": "Pick 0–10",
+    "doubleReason": "Why two patients at the same time?"
+  },
+  "end": {
+    "title": "End session · {name}",
+    "action": "End session",
+    "time": "End time",
+    "pain": "Pain after (0–10)",
+    "timeError": "The end time must be after the start and not in the future",
+    "toast": "Session ended",
+    "failed": "The session wasn't ended"
+  },
+  "approval": {
+    "enter": "Enter approval",
+    "no": "Approval number",
+    "sessions": "Sessions approved",
+    "until": "Valid until",
+    "none": "No approval on file · the insurer may refuse to pay",
+    "openLine": "{no} · {n, plural, one {# session} other {# sessions}} · until {date}",
+    "end": "End",
+    "endReason": "Why is this approval ended?",
+    "saved": "Approval saved",
+    "savedText": "{n} sessions approved",
+    "ended": "Approval ended",
+    "exists": "This approval number is already entered with other details.",
+    "notInsured": "This patient has no insurance today.",
+    "failed": "The approval wasn't saved"
   },
   "missed": {
     "title": "Mark as missed",
@@ -758,7 +802,22 @@
     "toast": "Marked missed",
     "toastText": "The next free slot was sent by SMS.",
     "toastNoSms": "Offer the next free slot by phone.",
-    "toastDoctor": "{doctor} was told."
+    "toastDoctor": "{doctor} was told.",
+    "sms": "SMS: {state}",
+    "doctorNotTold": "The referring doctor couldn't be told. Call the doctor.",
+    "slotTaken": "That time was just taken. Check the next one.",
+    "failed": "It wasn't marked missed",
+    "rebooked": "New time: {slot}"
+  },
+  "rebook": {
+    "title": "Book a new time · {name}",
+    "agreed": "The patient agreed to this time",
+    "day": "Day",
+    "time": "Time",
+    "loading": "Loading free times",
+    "none": "No free time to book",
+    "noneText": "Check the hours of the therapist, or book in Appointments.",
+    "failed": "The new time wasn't booked"
   },
   "checkIn": {
     "title": "Check in patients",
@@ -790,7 +849,12 @@
     "close": "Close",
     "done": "Done · {n} checked in",
     "toast": "Patients checked in",
-    "toastText": "{name} is waiting for {therapist}"
+    "toastText": "{name} is waiting for {therapist}",
+    "tooEarly": "A session can be marked missed from 10 minutes after the booked time.",
+    "changed": "This session changed. Check it and try again.",
+    "failed": "Nothing was saved",
+    "failedText": "Check your connection and try again.",
+    "qr": "App QR: {state}"
   },
   "redFlag": {
     "title": "Report a red flag",

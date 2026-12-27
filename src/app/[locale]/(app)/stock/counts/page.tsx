@@ -1,6 +1,6 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { CountsTab } from "@/modules/stock/operations"
+import { CountsRoute } from "@/modules/stock/counts-route"
 import { TabGuard, stockTitle } from "../tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -13,7 +13,7 @@ export default async function StockCountsTabPage({ params }: { params: Promise<{
   await setLocaleFrom(params)
   return (
     <TabGuard tab="counts">
-      <CountsTab />
+      <CountsRoute />
     </TabGuard>
   )
 }

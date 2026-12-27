@@ -42,7 +42,7 @@ const initialsOf = (name: string) => {
   return `${w[0]?.[0] ?? ""}${w.length > 1 ? (w.at(-1)?.[0] ?? "") : ""}`.toUpperCase()
 }
 const VIA: Record<string, "app" | "phone" | "reception" | "callCentre"> = { app: "app", phone: "phone", reception: "reception", call_centre: "callCentre" }
-const TYPE_KEY: Record<string, "followUp" | "new" | "urgent" | "procedure" | "labOnly"> = { follow_up: "followUp", new: "new", urgent: "urgent", procedure: "procedure", lab_only: "labOnly" }
+const TYPE_KEY: Record<string, "followUp" | "new" | "urgent" | "procedure" | "labOnly" | "session"> = { follow_up: "followUp", new: "new", urgent: "urgent", procedure: "procedure", lab_only: "labOnly", session: "session" }
 const isOpen = (v: ApiVisitPage) => v.status === "waiting" || v.status === "with_doctor"
 
 type State = { kind: "loading" } | { kind: "ready"; visit: ApiVisitPage } | { kind: "notFound" } | { kind: "noAccess" } | { kind: "error" }

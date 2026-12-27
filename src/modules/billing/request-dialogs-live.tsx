@@ -359,7 +359,8 @@ export function CancelPaymentLive({ inv, limit, onOpenChange, onAsked, onStale }
   const pay = lastPayment(inv, (p) => !waitsFor(inv, "cancel_receipt", p.id))
   if (!pay) return null
   const cash = pay.method === "cash"
-  const alone = covers(limit.limit, 1)
+  // Who took the payment never cancels it alone, whatever their limit.
+  const alone = !pay.taken_by_me && covers(limit.limit, 1)
   const errWhy = !why ? t("errWhy") : undefined
   const submit = () => {
     setTried(true)

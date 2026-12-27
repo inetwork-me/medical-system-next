@@ -16,7 +16,7 @@ import { contractHref } from "@/modules/billing/href"
 import { patientHref } from "@/modules/patients/href"
 import { visitHref } from "@/modules/records/href"
 import { initialsOf, useLive } from "./chat-live"
-import { composeHref, threadHref } from "./href"
+import { composeHref, partnerHref, threadHref } from "./href"
 import { LiveAssignDialog, LiveLinkDialog } from "./inbox-live-dialogs"
 import { BoxChip, LoadFailed, Off, SenderMark, useLinkChip } from "./inbox-live-parts"
 import { reloadInboxCounts } from "./inbox-live-store"
@@ -218,8 +218,8 @@ export function linkHref(x: ApiMailLink): string | undefined {
   return undefined
 }
 
-/** Mailbox · assigned (amber when you) · links (blue). Visits show only on the "Linked to" card of the Message page, as drawn. */
-export function Chips({ box, th }: { box: React.ReactNode; th: Pick<ApiMailThread, "assignee" | "links"> }) {
+/** Mailbox · assigned (amber when you) · partner (Message page) · links (blue). Visits show only on the "Linked to" card of the Message page, as drawn. */
+export function Chips({ box, th, partner }: { box: React.ReactNode; th: Pick<ApiMailThread, "assignee" | "links">; partner?: { id: number; name_en: string; name_ar: string } | null }) {
   const { t, personName } = useLive()
   const chip = useLinkChip()
   const mine = th.assignee !== null && String(th.assignee.id) === readSignedIn()?.user
@@ -230,6 +230,13 @@ export function Chips({ box, th }: { box: React.ReactNode; th: Pick<ApiMailThrea
         <MiniChip icon="user-tag" tone={mine ? "warning" : undefined}>
           {mine ? t("chips.assignedYou") : t("message.assignedTo", { name: personName(th.assignee) })}
         </MiniChip>
+      )}
+      {partner && (
+        <Link href={partnerHref(String(partner.id))} className="rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+          <MiniChip icon="buildings" tone="info">
+            {t("chips.partner", { name: personName(partner) })}
+          </MiniChip>
+        </Link>
       )}
       {th.links
         .filter((x) => x.kind !== "visit")

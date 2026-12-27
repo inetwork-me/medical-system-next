@@ -1062,7 +1062,11 @@
     "addFailed": "ما قدرنا نضيف جهة التواصل",
     "contactOf": "{name} · {topic}",
     "agreement": "الاتفاقية {no}",
-    "noAgreement": "ما فيه اتفاقية للحين"
+    "noAgreement": "ما فيه اتفاقية للحين",
+    "openFailed": "ما قدرنا نحمّل هالشريك",
+    "convFailed": "ما قدرنا نحمّل المحادثات",
+    "convSub": "من صناديق {centre} · ⁦{n}⁩ هالسنة",
+    "convSubAll": "من كل الصناديق · ⁦{n}⁩ هالسنة"
   },
   "pmLive": {
     "loadFailed": "ما قدرنا نحمّل المحادثات",

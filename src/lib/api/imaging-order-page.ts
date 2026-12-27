@@ -103,4 +103,4 @@ export const signImagingReports = (no: string, input: ApiImagingSignInput) => ap
 
 export const addImagingAddendum = (examNo: string, input: ApiImagingAddendumInput) => api.post<{ data: { exam_no: string; signed_at: string } }>(`${examPath(examNo)}/addenda`, input)
 
-export const sendImagingReports = (no: string, input: { request_key: string; channels: "printed"[] }) => api.post<{ data: { channels: string[] } }>(`${orderPath(no)}/send`, input)
+export const sendImagingReports = (no: string, input: { request_key: string; channels: ("doctor" | "printed")[]; language?: "both" | "ar" | "en" }) => api.post<{ data: { channels: string[] } }>(`${orderPath(no)}/send`, input)

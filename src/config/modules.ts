@@ -371,9 +371,12 @@ export const API_OFF_MODULES: ModuleId[] = ["homeCare", "sales"]
 export const API_OFF_TABS: string[] = [
   "pharmacy.pnl", "pharmacy.suppliers",
   ...["ledger", "reports"].map((k) => `treasury.${k}`),
-  "imaging.reading", "imaging.reports",
-  "physiotherapy.today", "physiotherapy.therapists", "physiotherapy.plans", "physiotherapy.reports",
+  "imaging.reports",
+  "physiotherapy.therapists", "physiotherapy.reports",
 ]
+
+/** Tabs that need a named permission of their own on a real session: without it they are not in the navigation, and their page shows "no access". */
+export const TAB_PERMISSIONS: Record<string, string> = { "imaging.reading": "imaging.unreleased.view" }
 
 export const NAV_GROUPS: NavGroup[] = ["main", "clinical", "admin"]
 

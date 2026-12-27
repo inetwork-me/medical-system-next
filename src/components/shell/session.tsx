@@ -9,7 +9,7 @@ import type { ModuleId } from "@/config/modules"
 import { NAV_BADGES, SESSION_USER } from "@/lib/mock/shell"
 import { brandingFromApi, NO_BRANDING } from "@/lib/hospital-branding"
 import { setOrgBranding } from "@/lib/org"
-import { clearSignedIn, PERM_ACTIONS, writeSignedIn, type ModuleGrants } from "@/lib/permissions"
+import { clearSignedIn, PERM_ACTIONS, seesOnlyHomeCareRequests, writeSignedIn, type ModuleGrants } from "@/lib/permissions"
 import { toSessionUser, type SessionUser } from "@/lib/session-user"
 import { accessFor } from "@/modules/settings/access"
 import { EmptyState, LoadingState } from "@/components/ds/states"
@@ -90,6 +90,8 @@ async function fetchSession(): Promise<SessionUser> {
     if (Object.keys(grants).length > 0) access.modules[mod] = grants
     else delete access.modules[mod]
   }
+  // D513: reception opens Home care for its Requests tab only; PermissionsGate hides the other tabs.
+  if (seesOnlyHomeCareRequests(held)) access.modules.homeCare = { ...access.modules.homeCare, view: "own" }
   writeSignedIn({ user: String(cur.user.id), roles: cur.user.roles, access, at: new Date().toISOString(), held: cur.user.permissions, modules: cur.modules ? modulesFromApi(cur.modules) : undefined, calendar: cur.calendar })
   return toSessionUser(cur)
 }

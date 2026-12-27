@@ -89,7 +89,7 @@ export const DEFAULT_ACCESS: Record<RoleKey, Access> = {
   // Design (Reception, 14 people): Patients V C E · Appointments V C E A · Billing V + own-branch Create · Records own-branch
   // View · Lab V · Messages V C E · Reports and Settings none.
   reception: {
-    modules: { patients: g("VCE"), appointments: g("VCEA"), doctors: g("V"), clinics: g("V"), billing: g("Vc"), treasury: g("Vc"), records: g("v"), lab: g("V"), imaging: g("V"), physiotherapy: g("VE"), homeCare: g("V"), messages: g("VCE") },
+    modules: { patients: g("VCE"), appointments: g("VCEA"), doctors: g("V"), clinics: g("V"), billing: g("Vc"), treasury: g("Vc"), records: g("v"), lab: g("V"), imaging: g("V"), physiotherapy: g("VE"), messages: g("VCE") },
     settings: {},
   },
   billing: {

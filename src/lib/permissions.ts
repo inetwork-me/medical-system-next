@@ -150,6 +150,9 @@ export function holdsPermission(name: string): boolean {
   return readSignedIn()?.held?.includes(name) ?? false
 }
 
+/** Reception (D513): `homecare.requests.view` without Home care's own View opens the Requests tab and no other. */
+export const seesOnlyHomeCareRequests = (held: { has(name: string): boolean }) => held.has("homecare.requests.view") && !held.has("homecare.view") && !held.has("homecare.view.own")
+
 export function subscribeSignedIn(l: () => void) {
   listeners.add(l)
   return () => {

@@ -31,7 +31,7 @@ import { ChoosePartyView } from "./contract-dialogs-view"
 import { useBi } from "./contract-form-parts"
 import { ContractSourceProvider, type ContractSource } from "./contract-source"
 import type { BillDocument, ContractKind, PartyCandidate } from "./data"
-import { CONTRACTS_HREF } from "./href"
+import { contractHref } from "./href"
 import {
   ContractFormBody,
   NewContractFrame,
@@ -459,7 +459,7 @@ function Form({ kinds, first, asked }: { kinds: ContractKind[]; first: ContractK
         toast.success(t("draftToast"), { description: t("draftToastText") })
         return
       }
-      await saveContractDraft(draft.current, input(true))
+      const saved = await saveContractDraft(draft.current, input(true))
       const side = f.signers[0]
       const signs = side === "party" ? partySignerOf(f, chosen)?.name : side === "center" ? signer?.name : f.extras.find((x) => x.id === side)?.name
       const name = typeof signs === "string" ? signs : signs ? b(signs) : ""
@@ -467,8 +467,7 @@ function Form({ kinds, first, asked }: { kinds: ContractKind[]; first: ContractK
       const sms = ta("thirdParty")
       if (f.kind === "staff") toast.success(t("sentToast"), { description: `${t("sentStaffText", { name: other, g: chosen?.female ? "female" : "male" })} · ${sms}` })
       else toast.success(f.kind === "insurer" ? t("sentInsurerToast", { insurer: other }) : t("sentToast"), { description: `${t("sentToastText", { name })} · ${sms}` })
-      // The contract's own page still shows the samples, so the list with the new contract on it opens.
-      router.push(CONTRACTS_HREF)
+      router.push(contractHref(saved.data.no))
     } catch (e) {
       failed(e, sent)
     } finally {

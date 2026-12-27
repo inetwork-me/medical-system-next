@@ -19,7 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { appendContractRows, contractAction, mayReadContracts } from "./contracts-rules"
 import { ExportListDialog } from "./export-live"
 import { BillingFrame } from "./frame"
-import { TEMPLATES_HREF, newContractHref } from "./href"
+import { TEMPLATES_HREF, contractHref, newContractHref } from "./href"
 import { usePublishListView } from "./list-view"
 import { ContractStatusBadge, InitialsAvatar, KindChip, Latin, SignatureDots, ltrRun } from "./parts"
 import { contractKinds } from "./templates-rules"
@@ -107,14 +107,20 @@ function usePeriod() {
   return (c: ApiContractRow) => `${date(c.start)} – ${date(c.end)}`
 }
 
-/** Sign needs Nafath, which is not connected; Renew and Open wait for the New contract and contract pages. All three are switched off and say so. */
+/** Open leads to the contract page and Renew to New contract. Sign needs Nafath, which is not connected: it is switched off and says so. */
 function RowAction({ c }: { c: ApiContractRow }) {
   const t = useTranslations("billing.contracts")
   const action = contractAction(c, holdsPermission)
+  if (action !== "sign")
+    return (
+      <Button size="sm" variant="outline" asChild>
+        <Link href={action === "renew" ? newContractHref(c.kind) : contractHref(c.no)}>{t(action)}</Link>
+      </Button>
+    )
   return (
-    <Unavailable reason={action === "sign" ? "thirdParty" : "notAvailable"}>
-      <Button data-flow={action === "sign" && c.kind === "staff" ? "bl-ct-sign" : undefined} size="sm" variant={action === "sign" ? "default" : "outline"} disabled>
-        {action === "sign" ? t("sign") : action === "renew" ? t("renew") : t("open")}
+    <Unavailable reason="thirdParty">
+      <Button data-flow={c.kind === "staff" ? "bl-ct-sign" : undefined} size="sm" disabled>
+        {t("sign")}
       </Button>
     </Unavailable>
   )
@@ -154,9 +160,10 @@ function ContractsTableLive({ rows }: { rows: ApiContractRow[] }) {
         <tbody>
           {rows.map((c) => (
             <tr key={c.no} className={cn("border-t", c.status === "awaitingYou" && "bg-warning-soft")}>
-              {/* The number opens the contract page, which is not on the API yet: plain text until then. */}
-              <td className={cn(td, "text-xs text-foreground")}>
-                <Latin>{c.no}</Latin>
+              <td className={td}>
+                <Link href={contractHref(c.no)} className="rounded-sm text-xs text-foreground outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                  <Latin>{c.no}</Latin>
+                </Link>
               </td>
               <td className={td}>
                 <div className="flex min-w-0 items-center gap-2.5">
@@ -191,7 +198,6 @@ function ContractsTableLive({ rows }: { rows: ApiContractRow[] }) {
 function ContractCardsLive({ rows }: { rows: ApiContractRow[] }) {
   const t = useTranslations("billing.contracts")
   const tk = useTranslations("billing.kind")
-  const tc = useTranslations("common.availability")
   const side = useSide()
   return (
     <ul className="flex flex-col @4xl/ct:hidden">
@@ -205,10 +211,11 @@ function ContractCardsLive({ rows }: { rows: ApiContractRow[] }) {
               <ContractStatusBadge status={c.status} days={c.days_left ?? 0} />
               <SignatureDots signed={c.signed} total={c.signers} />
             </span>
-            <span className="text-xs text-muted-foreground">{tc("notAvailable")}</span>
           </div>
-          <Button variant="ghost" size="icon-sm" disabled aria-label={t("openLabel", { no: c.no })}>
-            <Icon name="arrow-right-1" size={24} />
+          <Button variant="ghost" size="icon-sm" asChild>
+            <Link href={contractHref(c.no)} aria-label={t("openLabel", { no: c.no })}>
+              <Icon name="arrow-right-1" size={24} />
+            </Link>
           </Button>
         </li>
       ))}

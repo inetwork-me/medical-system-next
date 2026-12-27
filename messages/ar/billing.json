@@ -611,7 +611,16 @@
     "representedCr": "يمثله {name}، {role} · السجل {cr}",
     "employeeIds": "{role} · الهوية تنتهي بـ {tail} · الهيئة {licence}",
     "employeeId": "{role} · الهوية تنتهي بـ {tail}",
-    "employeeLower": "{female, select, yes {الموظفة} other {الموظف}}"
+    "employeeLower": "{female, select, yes {الموظفة} other {الموظف}}",
+    "live": {
+      "loading": "جاري تحميل العقد",
+      "errorTitle": "تعذر تحميل العقد",
+      "errorText": "تحقق من الاتصال ثم حاول مرة أخرى.",
+      "retry": "حاول مرة أخرى",
+      "downloadFailed": "تعذر تحميل المستند",
+      "downloadFailedText": "ما انحفظ شي. حاول مرة أخرى.",
+      "downloaded": "نزل المستند"
+    }
   },
   "sign": {
     "title": "التوقيع عبر نفاذ",

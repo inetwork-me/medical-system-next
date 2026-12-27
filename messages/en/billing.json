@@ -611,7 +611,16 @@
     "representedCr": "Represented by {name}, {role} · CR {cr}",
     "employeeIds": "{role} · National ID ending {tail} · SCFHS {licence}",
     "employeeId": "{role} · National ID ending {tail}",
-    "employeeLower": "employee"
+    "employeeLower": "employee",
+    "live": {
+      "loading": "Loading the contract",
+      "errorTitle": "Could not load the contract",
+      "errorText": "Check your connection and try again.",
+      "retry": "Try again",
+      "downloadFailed": "Couldn't download the document",
+      "downloadFailedText": "Nothing was saved. Try again.",
+      "downloaded": "Document downloaded"
+    }
   },
   "sign": {
     "title": "Sign with Nafath",

@@ -10,7 +10,7 @@ const REFRESH_MS = 20_000
 /** Lines of the waiting room and of Needs attention at first, and added by each Show more. */
 const STEP = 20
 /** The most lines the server gives (used for the printed list). */
-const MAX = 500
+const MAX = 10_000
 
 const FIRST = { waiting: STEP, attention: STEP }
 export type TherapistList = keyof typeof FIRST

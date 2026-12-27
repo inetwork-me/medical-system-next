@@ -33,7 +33,7 @@ export type ApiPharmacyBatchRow = ApiPharmacyBatchShort &
     /** Between 31 and 90 days before its expiry: the counter takes it next at its branch, and the product is low at another branch. */
     sell_first: boolean
     low_elsewhere: boolean
-    /** Null until the counter sells on the API (PHA-04). */
+    /** What the batch earned so far; null when nothing was sold or written off. */
     profit: number | null
   }
 
@@ -44,7 +44,7 @@ export type ApiPharmacyBatchSummary = {
     expired: { batches: number; cost: number }
     in30: number
     in90: number
-    /** The last 30 days. `share` of the cost of what was sold: null until the counter sells on the API (PHA-04). */
+    /** The last 30 days. `share` of the cost of what was sold: null when nothing was sold. */
     write_offs: { batches: number; cost: number; share: number | null }
   }
   /** The first ones only; `counts.expired` has them all. */

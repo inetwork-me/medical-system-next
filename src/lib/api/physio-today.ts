@@ -5,7 +5,7 @@ import type { ApiPhysioEquipment } from "./physio-exercises.ts"
 
 export type ApiPhysioSessionStatus = "upcoming" | "checked_in" | "in_session" | "note_to_write" | "done" | "missed" | "cancelled"
 export type ApiPhysioSessionFilter = "all" | "checked_in" | "notes" | "missed" | "done"
-export type ApiPhysioCareType = "post_op" | "clinic" | "pediatric"
+export type ApiPhysioCareType = "after_surgery" | "clinic" | "pediatric"
 export type ApiPhysioMissReason = "forgot" | "pain" | "transport" | "work" | "insurance"
 export type ApiPhysioName = { name_en: string; name_ar: string }
 

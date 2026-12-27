@@ -19,6 +19,7 @@ import { riyadhTime, useHolds } from "@/modules/labs/worklist-source"
 import { validTime } from "@/modules/imaging/dialogs/start-scan"
 import { Latin, Notice, ltrRun } from "../parts"
 import { usePtText } from "../text"
+import { CARE_TYPE } from "../today-source"
 import { ApprovalLive } from "./approval-live"
 
 export type SessionDialogProps = { session: ApiPhysioSession; onOpenChange: (open: boolean) => void; onDone: (session: ApiPhysioSession) => void; onChanged: () => void }
@@ -49,7 +50,7 @@ export function useSessionText() {
   const tt = useTranslations("physiotherapy.type")
   return (s: ApiPhysioSession) => {
     const base = { no: ltrRun(s.plan.no), n: s.n, of: s.of }
-    return s.plan.care_type ? t("text", { ...base, type: tt(s.plan.care_type) }) : t("textShort", base)
+    return s.plan.care_type ? t("text", { ...base, type: tt(CARE_TYPE[s.plan.care_type]) }) : t("textShort", base)
   }
 }
 

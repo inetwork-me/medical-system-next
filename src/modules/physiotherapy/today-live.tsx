@@ -32,7 +32,7 @@ import { PhysioFrame } from "./frame"
 import { NEW_PLAN_HREF } from "./href"
 import { Latin, PtChip, SessionBadge, TypeChip } from "./parts"
 import { usePtText } from "./text"
-import { allPhysioSessions, usePhysioToday, type PhysioTodaySource } from "./today-source"
+import { allPhysioSessions, CARE_TYPE, usePhysioToday, type PhysioTodaySource } from "./today-source"
 
 /** First page: 8 rows on desktop (table), 6 cards on tablet / mobile. The table shows from a 896px container (as the design). */
 const PAGE_WIDE = 8
@@ -532,7 +532,7 @@ function SessionsTable({ rows, now, on }: { rows: ApiPhysioSession[]; now: numbe
                   <Program items={s.program} n={2} />
                 </td>
                 <td className={cn(td, "truncate text-muted-foreground")}>{s.therapist ? (ar ? s.therapist.name_ar : s.therapist.name_en) : ""}</td>
-                <td className={td}>{s.plan.care_type && <TypeChip type={s.plan.care_type} />}</td>
+                <td className={td}>{s.plan.care_type && <TypeChip type={CARE_TYPE[s.plan.care_type]} />}</td>
                 <td className={td}>
                   <div className="flex flex-col items-start gap-0.5">
                     <SessionBadge status={s.status} />
@@ -582,7 +582,7 @@ function SessionCards({ rows, now, on }: { rows: ApiPhysioSession[]; now: number
             <Program items={s.program} n={3} />
             <div className="flex flex-wrap items-center gap-1.5">
               <SessionBadge status={s.status} />
-              {s.plan.care_type && <TypeChip type={s.plan.care_type} />}
+              {s.plan.care_type && <TypeChip type={CARE_TYPE[s.plan.care_type]} />}
               <span className="text-xs text-muted-foreground tabular-nums">{lineOf(s, now)}</span>
             </div>
             <RowAction s={s} now={now} on={on} block />
@@ -643,7 +643,7 @@ function PrintedList({ rows, title, subtitle, now, onDone }: { rows: ApiPhysioSe
               </td>
               <td className={cell}>{s.program.map(name).join(tr("listSep"))}</td>
               <td className={cell}>{name(s.therapist)}</td>
-              <td className={cell}>{s.plan.care_type ? tr(`type.${s.plan.care_type}`) : ""}</td>
+              <td className={cell}>{s.plan.care_type ? tr(`type.${CARE_TYPE[s.plan.care_type]}`) : ""}</td>
               <td className={cell}>{[tr(`status.${s.status}`), lineOf(s, now)].filter(Boolean).join(" · ")}</td>
             </tr>
           ))}

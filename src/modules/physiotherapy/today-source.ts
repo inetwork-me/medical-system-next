@@ -5,10 +5,12 @@ import * as React from "react"
 import {
   getPhysioTodaySummary,
   listPhysioSessions,
+  type ApiPhysioCareType,
   type ApiPhysioSessionFilter,
   type ApiPhysioSession,
   type ApiPhysioTodaySummary,
 } from "@/lib/api"
+import type { CareType } from "./types"
 
 /** Data of the Physiotherapy day on the real API: one summary call and one list call, refreshed every 20 seconds while the tab is visible. */
 
@@ -17,6 +19,9 @@ const REFRESH_MS = 20_000
 const SEARCH_WAIT = 150
 /** The largest page the server gives (used for the printed list). */
 const PRINT_PAGE = 50
+
+/** The kind of care of the API as the chips and texts name it. */
+export const CARE_TYPE: Record<ApiPhysioCareType, CareType> = { after_surgery: "post_op", clinic: "clinic", pediatric: "pediatric" }
 
 const aborted = (e: unknown) => e instanceof DOMException && e.name === "AbortError"
 

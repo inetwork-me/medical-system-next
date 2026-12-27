@@ -130,4 +130,4 @@ export const bookPhysioSessions = (no: string, times: { date: string; start: str
 export const pausePhysioPlan = (no: string, body: ApiPhysioPauseInput) => api.post<Frame>(`${planPath(no)}/pause`, body)
 export const resumePhysioPlan = (no: string) => api.post<Frame>(`${planPath(no)}/resume`, {})
 export const clearPhysioRedFlag = (no: string, body: ApiPhysioClearInput) => api.post<Frame>(`${planPath(no)}/red-flag/clear`, body)
-export const dischargePhysioPlan = (no: string, body: ApiPhysioDischargeInput) => api.post<Frame & { doctor_told: ApiPhysioName | null }>(`${planPath(no)}/discharge`, body)
+export const dischargePhysioPlan = (no: string, body: ApiPhysioDischargeInput) => api.post<Frame & { doctor_told: boolean }>(`${planPath(no)}/discharge`, body)

@@ -457,9 +457,10 @@ export function LiveRequestDialog({
   React.useEffect(() => {
     if (fixed) return
     const ctl = new AbortController()
-    // Every doctor of the branch, not the first page: a large clinic must still find its doctor (D94).
-    loadAll((n) => listDoctors({ search: "", clinicId: null }, n, 100, ctl.signal))
-      .then((all) => {
+    // Every doctor and therapist (PHY-03) of the branch, not the first page: a large clinic must still find its doctor (D94).
+    Promise.all((["doctor", "therapist"] as const).map((staffRole) => loadAll((n) => listDoctors({ search: "", clinicId: null, staffRole }, n, 100, ctl.signal))))
+      .then((lists) => {
+        const all = lists.flat()
         // A doctor who may only request for themselves sees their own row and nothing else (D94).
         const rows = ownOnly ? all.filter((d) => d.mine) : all
         setDoctors(rows)

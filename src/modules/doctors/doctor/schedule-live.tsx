@@ -98,7 +98,7 @@ export function LiveSchedule() {
   return (
     <>
       {data && <LiveDoctorHeader name={{ en: data.doctor.name_en, ar: data.doctor.name_ar }} doctorKey={id} />}
-      <DoctorPage>
+      <DoctorPage role={data?.doctor.staff_role}>
         {src.state === "loading" ? (
           <Loading />
         ) : src.state === "error" ? (

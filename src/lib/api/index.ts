@@ -159,6 +159,8 @@ export { assignMailThread, changeMailThread, getInboxCounts, linkMailThread, lis
 export type { ApiInboxCounts, ApiInboxFilter, ApiInboxMailbox, ApiInboxView, ApiMailAssignee, ApiMailCandidate, ApiMailFile, ApiMailLink, ApiMailLinkable, ApiMailLinkKind, ApiMailMessage, ApiMailPage, ApiMailPatient, ApiMailQuery, ApiMailRow, ApiMailThread, MailChange } from "./messages-inbox.ts"
 export { getComposeContext, getComposeStart, listMailPatientFiles, saveMailDraft, scanMail, sendMail, uploadMailFile } from "./messages-compose.ts"
 export type { ApiComposeContact, ApiComposeContext, ApiComposeDraft, ApiComposeFile, ApiComposeForward, ApiComposeMailbox, ApiComposeParty, ApiComposeSignature, ApiComposeStaff, ApiComposeStart, ApiComposeTemplate, ApiMailFinding, ApiMailScan, ApiSendMode, ApiSentMail, MailFormInput, SendMailInput } from "./messages-compose.ts"
+export { downloadMailFile, openMailMessage, openMessagePage, replyToMail } from "./messages-message.ts"
+export type { ApiMailEvent, ApiMailEventPerson, ApiMailFull, ApiMailLine, ApiMailLinkRow, ApiMailReplyCard, ApiMailShort, ApiMessageMailbox, ApiMessagePage, MailReplyInput } from "./messages-message.ts"
 export { createMsgTemplate, listMsgSignatures, listMsgTemplates, saveMsgSignature, updateMsgTemplate } from "./messages-templates.ts"
 export type { ApiMsgSignature, ApiMsgTemplate, ApiTemplateAudience, ApiTemplateChannel, ApiTemplateCounts, ApiTemplatePage, SaveMsgSignatureInput, SaveMsgTemplateInput } from "./messages-templates.ts"
 export { addPartnerContact, checkPartnerContact, listMsgPartnerOptions, listMsgPartners } from "./messages-partners.ts"

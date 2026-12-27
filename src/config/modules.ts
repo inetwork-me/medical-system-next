@@ -371,7 +371,6 @@ export const API_OFF_MODULES: ModuleId[] = ["homeCare", "sales"]
 export const API_OFF_TABS: string[] = [
   "pharmacy.suppliers",
   "physiotherapy.reports",
-  "treasury.reports",
 ]
 
 /** Tabs that need a named permission of their own on a real session: without it they are not in the navigation, and their page shows "no access". */

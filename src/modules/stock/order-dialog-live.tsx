@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatMoney } from "@/modules/billing/money"
 import { refreshOpenOrders } from "./open-orders"
-import { KvRows, Note, ltr } from "./parts"
+import { KvRows, Note, ltr, orderNo } from "./parts"
 
 type Props = {
   onOpenChange: (open: boolean) => void
@@ -104,9 +104,9 @@ export function OrderDialogLive({ onOpenChange, onSent, supplierId, branchId: dr
     sendStockOrder(keyFor(body), body).then(
       (res) => {
         const x = res.data
-        if (x.status === "awaiting_approval") toast.success(tt("poApproval", { id: ltr(x.number) }), { description: tt("poApprovalText") })
+        if (x.status === "awaiting_approval") toast.success(tt("poApproval", { id: ltr(orderNo(x)) }), { description: tt("poApprovalText") })
         else
-          toast.success(tt("poSent", { supplier, id: ltr(x.number) }), {
+          toast.success(tt("poSent", { supplier, id: ltr(orderNo(x)) }), {
             description: (
               <>
                 {x.expected_on && tt("poSentText", { date: arrives(x.expected_on) })}

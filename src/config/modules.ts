@@ -372,7 +372,6 @@ export const API_OFF_TABS: string[] = [
   "pharmacy.suppliers",
   "sales.overview", "sales.pharmacy", "sales.orders", "sales.subscriptions", "sales.offers",
   ...["ledger", "reports"].map((k) => `treasury.${k}`),
-  "imaging.reports",
   "physiotherapy.therapists", "physiotherapy.reports",
 ]
 

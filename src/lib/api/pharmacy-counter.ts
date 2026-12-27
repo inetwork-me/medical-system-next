@@ -50,7 +50,7 @@ export type ApiSaleQuote = {
   products: ApiCounterProduct[]
   totals: { subtotal: number; vat: number; total: number; insurer_share: number; patient_pays: number }
   /** Null for a walk-in customer. */
-  cover: { pct: number; amount: number; reason: "no_cover" | "not_this_branch" | "needs_approval" | null } | null
+  cover: { pct: number; amount: number; reason: "no_cover" | "needs_approval" | null } | null
   warnings: ApiSaleWarning[]
   /** The ID of the person collecting is needed. */
   controlled: boolean

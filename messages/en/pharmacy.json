@@ -141,6 +141,7 @@
     "idCheck": "ID of the person collecting",
     "controlled": "Controlled drug · saved in the register",
     "noCover": "No valid cover · pays in full",
+    "notThisBranch": "Agreement not confirmed for this branch · pays in full",
     "needsApproval": "The insurer must approve first · pays in full",
     "splitCash": "Cash",
     "splitCard": "Card",

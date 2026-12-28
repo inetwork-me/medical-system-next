@@ -82,5 +82,5 @@ export function FeePayLive({ toPay, patient, saving, onPay, onOpenChange }: { to
     return () => c.abort()
   }, [])
   const pay = (method: ApiSalesMethod, cash: number | null, card: number | null) => onPay({ method, cash, card, expected: toPay })
-  return <PayLive toPay={toPay} customer={{ id: 0, mrn: "", mobile: null, insurer: null, points: null, ...patient }} cashOff={!!shift && shift.needed && !shift.open} ready={shift !== null} saving={saving} onPay={pay} onOpenChange={onOpenChange} />
+  return <PayLive toPay={toPay} points={null} customer={{ ...patient, mobile: null }} cashOff={!!shift && shift.needed && !shift.open} ready={shift !== null} saving={saving} onPay={pay} onOpenChange={onOpenChange} />
 }

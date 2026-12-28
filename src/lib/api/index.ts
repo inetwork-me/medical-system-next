@@ -386,6 +386,8 @@ export type {
   ApiHelpTopic,
   ApiHelpTopicRow,
 } from "./help.ts"
+export { exportSalesOrders, listSalesOrders } from "./sales-orders.ts"
+export type { ApiSalesChannel, ApiSalesOrderCustomer, ApiSalesOrderFilter, ApiSalesOrderHow, ApiSalesOrderRow, ApiSalesOrders, ApiSalesOrderStatus } from "./sales-orders.ts"
 export { askSalesCancel, clearSalesHeld, discountSale, findSalesCustomers, getSalesLookups, getSalesReceipt, getSalesReturnable, holdSale, listSalesHeld, listSalesItems, openSalesHeld, paySale, quoteSale, returnSaleItem } from "./sales-counter.ts"
 export type { ApiSalesCancelReason, ApiSalesCategory, ApiSalesCustomer, ApiSalesDiscounted, ApiSalesHeld, ApiSalesHeldOpened, ApiSalesInput, ApiSalesItem, ApiSalesItems, ApiSalesLineInput, ApiSalesLookups, ApiSalesMethod, ApiSalesPaid, ApiSalesPayInput, ApiSalesProblem, ApiSalesQuote, ApiSalesQuoteDiscount, ApiSalesReceipt, ApiSalesReturnable, ApiSalesReturned, ApiSalesReturnItem, ApiSalesPoints } from "./sales-counter.ts"
 export { createSaleOffer, getLoyalty, listSaleOffers, saveLoyaltyRules } from "./sales-offers.ts"

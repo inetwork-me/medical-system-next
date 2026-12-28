@@ -126,6 +126,7 @@
     "versionUsed": "Version {n} is now the draft"
   },
   "panel": {
+    "none": "There is no article for this page yet.",
     "button": "Help for this screen",
     "title": "Help",
     "home": "Home",
@@ -150,6 +151,11 @@
     "showMeStart": "Start the guide"
   },
   "home": {
+    "noPhone": "Send a request and we will answer here.",
+    "supportHours": "{days} {from}–{to}",
+    "supportUrgent": "urgent issues 24/7",
+    "urgentPhone": "Patients can't be seen? Call {phone}.",
+    "mostReadSubOf": "By people at {name}",
     "hello": "How can we help, {name}?",
     "heroSub": "Guides, your clinic's own how-tos, what's new and your requests, in one search.",
     "popular": "Popular:",

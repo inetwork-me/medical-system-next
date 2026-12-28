@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input"
 import { BRANCH_NAME } from "@/modules/stock/data"
 import { INCIDENT, MOST_READ, POPULAR, RELEASES, SERVICES, TOPICS, VIEWER, articleBySlug, shownTopics, type Guide } from "./data"
 import { useGuides, useRequests } from "./store"
-import { FlowRow } from "./panel"
+import { FlowRow } from "./panel-parts"
 import { allFlows, startFlow } from "@/components/flows/flow-host"
 import { moduleById, type ModuleId } from "@/config/modules"
 import {
@@ -124,7 +124,7 @@ function Topics() {
  * Help center · "Do it step by step" (v17.0): every guided workflow the user can run here, grouped by module. Each one
  * walks them through the real task on the real screens. Hidden when none is available (modules off, no permission).
  */
-function StepByStep() {
+export function StepByStep() {
   const t = useTranslations("help.panel")
   const tn = useTranslations("shell.nav")
   const groups = allFlows()

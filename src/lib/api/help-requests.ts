@@ -51,6 +51,8 @@ export type ApiSupportOptions = {
   release: string | null
   notice_version: number
   source: ApiSupportSuggestion | null
+  /** The closed request a new one follows. */
+  follows: { number: string; area: string } | null
   /** Why nobody here can send now; null when sending is open. */
   closed: "not_live" | "not_agreed" | null
 }
@@ -70,10 +72,12 @@ export type ApiSupportSend = ApiSupportNotice & {
   priority: ApiSupportPriority | null
   article: string | null
   guide: number | null
+  /** The number of the closed request this one follows. */
+  follows: string | null
   technical: { browser: string; page: string | null; error_code: string | null; error_at: string | null } | null
 }
 
-export const getSupportOptions = (from: { article?: string | null; guide?: string | null }, signal?: AbortSignal) => api.get<{ data: ApiSupportOptions }>("/api/help/requests/options", { query: from, signal })
+export const getSupportOptions = (from: { article?: string | null; guide?: string | null; follows?: string | null }, signal?: AbortSignal) => api.get<{ data: ApiSupportOptions }>("/api/help/requests/options", { query: from, signal })
 export const sendSupportRequest = (body: ApiSupportSend) => api.post<{ data: { number: string } }>("/api/help/requests", body)
 export const discardSupportFile = (id: number) => api.delete<null>(`/api/help/requests/files/${id}`)
 /** POST, so what is typed stays out of the access logs. */
@@ -84,3 +88,67 @@ export function uploadSupportFile(file: File, onProgress?: (percent: number) => 
   form.append("file", file)
   return api.upload<{ data: ApiSupportFile }>("/api/help/requests/files", form, { onProgress })
 }
+
+/* ------------------------------------------------------------------ one request (HLP-10) */
+
+type Name = { name: string; name_ar: string | null }
+type Named = { name_en: string; name_ar: string | null }
+
+export type ApiSupportThreadFile = { id: number; name: string | null; size: number | null; mime: string | null; removed: boolean }
+
+export type ApiSupportMessage = {
+  id: number
+  side: "staff" | "support" | "system"
+  at: string
+  by: Name | null
+  role: Named | null
+  /** Null when it was removed, and for a system line. */
+  body: string | null
+  event: "opened" | "closed" | "reopened" | null
+  event_data: { priority: ApiSupportPriority | null; reply_time: ApiSupportReplyTime | null } | null
+  removed: { at: string; side: "staff" | "support" | "system"; by: Name | null } | null
+  may_remove: boolean
+  files: ApiSupportThreadFile[]
+}
+
+export type ApiSupportDetails = {
+  number: string
+  /** Empty 24 months after closing. */
+  subject: string
+  type: ApiSupportType
+  area: string
+  priority: ApiSupportPriority | null
+  status: ApiSupportStatus
+  /** Null: every branch. */
+  branch: Named | null
+  opened_by: { name: string | null; name_ar: string | null }
+  opened_at: string
+  support_name: string | null
+  first_reply_at: string | null
+  first_reply_minutes: number | null
+  reply_time: ApiSupportReplyTime | null
+  technical: { release: string | null; browser: string | null; page: string | null; branch: Named | null; error_code: string | null; error_at: string | null } | null
+  source: ApiSupportSuggestion | null
+  follows: string | null
+  closed_at: string | null
+  revision: number
+  sending_closed: "not_live" | "not_agreed" | null
+  notice_version: number
+}
+
+export type ApiSupportThread = { data: ApiSupportDetails; messages: ApiSupportMessage[]; more: boolean }
+
+export type ApiSupportReply = ApiSupportNotice & { request_key: string; details: string }
+
+const one = (number: string) => `/api/help/requests/${encodeURIComponent(number)}`
+
+export const getSupportRequest = (number: string, signal?: AbortSignal) => api.get<ApiSupportThread>(one(number), { signal })
+export const olderSupportMessages = (number: string, before: number) => api.get<{ messages: ApiSupportMessage[]; more: boolean }>(`${one(number)}/messages`, { query: { before } })
+/** Anything new since `revision`? The whole thread comes back only when there is. */
+export const checkSupportRequest = (number: string, revision: number, signal?: AbortSignal) =>
+  api.get<{ changed: false } | ({ changed: true } & ApiSupportThread)>(`${one(number)}/messages`, { query: { revision }, signal })
+export const replySupportRequest = (number: string, body: ApiSupportReply) => api.post<ApiSupportThread>(`${one(number)}/messages`, body)
+export const downloadSupportFile = (number: string, file: number) => api.blob(`${one(number)}/files/${file}`)
+export const removeSupportMessage = (number: string, message: number) => api.delete<null>(`${one(number)}/messages/${message}`)
+export const removeSupportFile = (number: string, file: number) => api.delete<null>(`${one(number)}/files/${file}`)
+export const closeSupportRequest = (number: string, body: { rating: number | null; skip: boolean; comment: string | null; not_patient: { comment: boolean } }) => api.post<null>(`${one(number)}/close`, body)

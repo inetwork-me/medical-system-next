@@ -7,7 +7,8 @@ import type { ApiTreasuryApproverRole } from "./treasury-vouchers.ts"
 export type ApiTreasuryRequestFilter = "all" | "discounts" | "cancellations" | "reprints" | "done"
 export type ApiTreasuryRequestType = "discount" | "cancel_receipt" | "reprint"
 export type ApiTreasuryRequestStatus = "waiting" | "approved" | "rejected" | "logged"
-export type ApiTreasuryCancelReason = "wrong_patient" | "paid_twice" | "wrong_amount"
+/** `wrong_customer` and `wrong_items` are for the receipt of a counter sale (SAL-01). */
+export type ApiTreasuryCancelReason = "wrong_patient" | "paid_twice" | "wrong_amount" | "wrong_customer" | "wrong_items"
 export type ApiTreasuryReprintReason = "patient" | "lost" | "insurer"
 
 /** Times are Asia/Riyadh with the offset. `can_review` is worked out by the server for the person who reads. */
@@ -17,7 +18,10 @@ export type ApiTreasuryRequest = {
   type: ApiTreasuryRequestType
   status: ApiTreasuryRequestStatus
   /** `share` is what the patient paid of the invoice when it was asked. */
-  invoice: { id: number; no: string; share: number }
+  /** `id` is null and `no` is the number of the sale for a discount on a counter sale that is not paid yet (SAL-01). */
+  invoice: { id: number | null; no: string; share: number }
+  /** The counter sale it is about. */
+  sale_no: string | null
   receipt: { no: string; method: ApiPayMethod } | null
   /** `id` is null for a walk-in customer of the pharmacy (PHA-04). */
   patient: { id: number | null; name_en: string; name_ar: string }

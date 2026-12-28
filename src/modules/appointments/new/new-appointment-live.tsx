@@ -5,11 +5,16 @@ import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
-import { can } from "@/lib/permissions"
+import { isModuleEnabled } from "@/lib/modules"
+import { can, holdsPermission } from "@/lib/permissions"
+import { useRequestKey } from "@/lib/request-key"
 import {
+  ApiError,
   bookAppointment,
+  createHomecareRequest,
   type ApiBookingPatient,
   type ApiBookingService,
+  type ApiHomecareRequestInput,
   type ApiSlot,
 } from "@/lib/api"
 import { Link, useRouter } from "@/i18n/navigation"
@@ -29,10 +34,22 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import { fieldDay, hhmm, isoDay, useHcLive } from "@/modules/home-care/live-text"
+import { HcNotice, ltrRun } from "@/modules/home-care/parts"
+import { useLookups } from "@/modules/home-care/use-requests"
+import { nextHour, openWindows } from "@/modules/home-care/windows"
 import { UnsavedDialog, useLeaveGuard } from "@/modules/patients/edit/leave-guard"
 import { addMonths, monthCells } from "../data"
 import { bookFailure, otherBranchName, riyadhToday, useBookingOptions, useDoctorDay, usePatientSearch, usePrefilledPatient, weekdayOf, type BookFailure } from "./booking-source"
+import { HomeStep, useHomePart } from "./home-step"
 import { Step, type NewAppointmentInitial } from "./new-appointment"
+
+/** The day `n` days after an API day. */
+const addDays = (iso: string, n: number) => {
+  const d = fieldDay(iso)
+  d.setDate(d.getDate() + n)
+  return isoDay(d)
+}
 
 /** The name of a bilingual API row in the page language. */
 const pick = (o: { name_en: string | null; name_ar: string | null }, locale: string) => (locale === "ar" ? o.name_ar || o.name_en : o.name_en || o.name_ar) ?? ""
@@ -40,7 +57,7 @@ const pick = (o: { name_en: string | null; name_ar: string | null }, locale: str
 const insuranceOf = (p: ApiBookingPatient, locale: string) =>
   p.insurance ? [locale === "ar" ? p.insurance.insurer_ar : p.insurance.insurer_en, locale === "ar" ? p.insurance.class_ar : p.insurance.class_en].filter(Boolean).join(" ") : null
 
-/** Why the booking was refused; a taken time shows on the time itself. */
+/** Why the booking was refused; a taken time, or one kept for the way, shows on the time itself. */
 const FAILURE_TEXT = {
   forbidden: "error.forbidden",
   plan_first: "error.planFirst",
@@ -48,12 +65,13 @@ const FAILURE_TEXT = {
   plan_paused: "error.planPaused",
   plan_full: "error.planFull",
   failed: "error.failed",
-} as const satisfies Record<Exclude<BookFailure, "taken">, string>
+} as const satisfies Record<Exclude<BookFailure, "taken" | "travel">, string>
 
 /**
  * Appointments · New appointment on the real session (APT-03): the same four cards and summary as the design, filled from the
  * API: patient search, the branch's doctors and the clinic's services, the doctor's free times for the day, the refused-slot and
  * double-book flow, and the booking itself. The server decides what a time is worth: it refuses a time taken a moment ago (409).
+ * Visit type "Home visit" (HOM-06) books a nurse or therapist who goes to the patient. A service that needs an ambulance becomes a request of Home care (D415).
  */
 export function NewAppointmentLive({ initial }: { initial: NewAppointmentInitial }) {
   if (!can("appointments", "create")) return <NoAccess />
@@ -89,14 +107,15 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
   const today = React.useState(() => riyadhToday())[0]
   const startDoctor = initial.doctor && /^\d{1,12}$/.test(initial.doctor) ? Number(initial.doctor) : undefined
   const [wanted, setWanted] = React.useState<number | undefined>(startDoctor)
-  const options = useBookingOptions(wanted)
+  const [visit, setVisit] = React.useState<"inPerson" | "telehealth" | "home">("inPerson")
+  const home = visit === "home"
+  const options = useBookingOptions(wanted, home)
 
   const prefilled = usePrefilledPatient(initial.patient)
   const [chosen, setChosen] = React.useState<ApiBookingPatient | null | undefined>(undefined)
   const patient = chosen === undefined ? prefilled.patient : chosen
 
   const [serviceId, setServiceId] = React.useState<number | null>(null)
-  const [visit, setVisit] = React.useState<"inPerson" | "telehealth">("inPerson")
   const [date, setDate] = React.useState(initial.date && initial.date >= today ? initial.date : today)
   const [time, setTime] = React.useState<string | null>(null)
   const [urgent, setUrgent] = React.useState(false)
@@ -112,12 +131,42 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
   // An unknown ?doctor= falls back to the API's own pick, then to the first doctor; `wanted` only drives the request.
   const doctorId = (wanted !== undefined && doctors.some((d) => d.id === wanted) ? wanted : (options.data?.doctor_id ?? doctors[0]?.id)) ?? null
   const doctor = doctors.find((d) => d.id === doctorId) ?? null
-  const services = options.data?.services ?? []
+  // The services of the ambulances are offered next to those of the staff, to whoever may create a request while Home care is on.
+  const mayRequest = isModuleEnabled("homeCare") && holdsPermission("homecare.requests.create")
+  const lookups = useLookups(mayRequest && options.homeVisits !== null && (home || !options.homeVisits.on))
+  const units = mayRequest ? lookups.res : null
+  const homeReady = !!options.homeVisits?.on || !!units?.data.length
+  const [clinicPick, setClinicPick] = React.useState<number | null>(null)
+  const clinics = React.useMemo(() => {
+    const out: { id: number | null; name: string }[] = []
+    for (const d of doctors) if (!out.some((c) => c.id === d.clinic.id)) out.push({ id: d.clinic.id, name: pick(d.clinic, locale) })
+    const own = units?.data.length ? units.meta.clinic_id : null
+    if (own !== null && !out.some((c) => c.id === own)) out.push({ id: own, name: tn("homeCare") })
+    return out
+  }, [doctors, units, locale, tn])
+  const clinicId = clinics.some((c) => c.id === clinicPick) ? clinicPick : (doctor?.clinic.id ?? clinics[0]?.id ?? null)
+  const staff = home ? doctors.filter((d) => d.clinic.id === clinicId) : doctors
+
+  const own: ApiBookingService[] = home && !staff.length ? [] : (options.data?.services ?? [])
+  const rides = home && units && clinicId === units.meta.clinic_id ? units.data.filter((s) => !own.some((o) => o.id === s.id)) : []
+  const services = [...own, ...rides.map((s) => ({ ...s, code: null }))]
   const service: ApiBookingService | null = services.find((s) => s.id === serviceId) ?? services[0] ?? null
-  const day = useDoctorDay(doctor ? doctor.id : null, date, service ? service.minutes : null)
-  const slot: ApiSlot | undefined = day.day?.slots.find((s) => s.start === time)
+  /** The service goes with an ambulance: no staff is asked, and the time is a window of one hour. */
+  const ride = rides.find((s) => s.id === service?.id) ?? null
+  const day = useDoctorDay(doctor && !ride ? doctor.id : null, date, service ? service.minutes : null, home)
+  const windows = ride && units ? openWindows(units.meta, date, today, hhmm(new Date())) : []
+  const slots: ApiSlot[] = ride ? windows.map((w) => ({ start: w, end: nextHour(w), held: false, past: false, taken: false, conflict: null })) : (day.day?.slots ?? [])
+  const slot: ApiSlot | undefined = slots.find((s) => s.start === time)
   const clash = slot?.taken ? slot.conflict : null
   const docName = doctor ? pick(doctor, locale) : "—"
+  const forStaff = locale === "ar" ? `ل${docName.startsWith("ال") ? docName.slice(1) : docName}` : docName
+  const role = doctor?.role === "nurse" ? "nurse" : "therapist"
+  const part = useHomePart(patient, home, options.homeVisits?.fee_bands ?? [])
+  const { t: hc, tl, name: hcName, when, refusal } = useHcLive()
+  const keyOf = useRequestKey()
+  /** Another visit of the patient around this time; the next press creates the request anyway. */
+  const [overlap, setOverlap] = React.useState<string | null>(null)
+  const [why, setWhy] = React.useState<string | null>(null)
 
   const dirty = !!patient || time !== null || !!note.trim()
   const guard = useLeaveGuard(dirty)
@@ -126,11 +175,30 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
     setTime(null)
     setUrgent(false)
     setFailure(null)
+    setOverlap(null)
+    setWhy(null)
   }
   const pickDoctor = (id: number) => {
     setWanted(id)
     setServiceId(null)
     reset()
+  }
+  const pickClinic = (id: number | null) => {
+    setClinicPick(id)
+    const first = doctors.find((d) => d.clinic.id === id)
+    if (first) return pickDoctor(first.id)
+    setServiceId(null)
+    reset()
+  }
+  const pickVisit = (v: typeof visit) => {
+    // The people of a home visit are others than those of the clinic; in person and telehealth share theirs.
+    if ((v === "home") !== home) {
+      setWanted(undefined)
+      setClinicPick(null)
+      setServiceId(null)
+      reset()
+    }
+    setVisit(v)
   }
   const pickDate = (d: string) => {
     setDate(d)
@@ -142,13 +210,48 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
     time: time === null ? t("when.required") : undefined,
     reason: clash && urgent && !urgentReason.trim() ? t("when.reasonRequired") : undefined,
   }
-  const blocked = !!clash && !urgent
+  // A home visit is never booked over another appointment.
+  const blocked = home ? !!slot?.taken : !!clash && !urgent
+
+  /** An ambulance service: a request of Home care, which picks the ambulance. */
+  const askForUnit = async () => {
+    if (!patient || !ride || !part.address || time === null) return
+    const body: ApiHomecareRequestInput = {
+      patient_id: patient.id,
+      service_id: ride.id,
+      priority: "routine",
+      date,
+      from: time,
+      address_id: part.address.id,
+      source: "appointments",
+      phone: part.phone.trim(),
+      access: part.access.trim() || undefined,
+      fee_km: part.band?.max_km,
+      confirm_overlap: overlap !== null || undefined,
+    }
+    try {
+      const { data } = await createHomecareRequest(body, keyOf(body))
+      guard.allow()
+      toast.success(hc("newRequest.done"), { description: <bdi>{`${ltrRun(data.number)} · ${hcName(data.patient)}${data.status === "waiting_order" ? ` · ${hc("requests.waitingOrder")}` : ""}`}</bdi> })
+      router.push(can("homeCare", "view") ? "/home-care/requests" : "/appointments")
+    } catch (e) {
+      setBusy(false)
+      if (e instanceof ApiError && e.reason === "homecare_overlap") return setOverlap(typeof e.details?.at === "string" ? e.details.at : "")
+      const said = refusal(e)
+      setWhy(said)
+      setFailure(said === null && e instanceof ApiError && e.status === 403 ? "forbidden" : "failed")
+    }
+  }
 
   const submit = async () => {
     setTried(true)
-    if (errors.patient || errors.time || errors.reason || blocked || !patient || !doctor || !service || time === null || busy) return
+    if (errors.patient || errors.time || errors.reason || blocked || !patient || !service || time === null || busy) return
+    if (home && (!part.ok || !part.address)) return
+    if (!ride && !doctor) return
     setBusy(true)
     setFailure(null)
+    setWhy(null)
+    if (ride || !doctor) return askForUnit()
     try {
       const res = await bookAppointment({
         patient_id: patient.id,
@@ -160,7 +263,8 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
         sms_reminder: sms,
         whatsapp_reminder: whatsapp,
         note: note.trim() || null,
-        double_book_reason: clash && urgent ? urgentReason.trim() : null,
+        double_book_reason: !home && clash && urgent ? urgentReason.trim() : null,
+        ...(home && part.address && part.band ? { home: { address_id: part.address.id, phone: part.phone.trim(), access: part.access.trim() || null, fee_km: part.band.max_km } } : {}),
       })
       guard.allow()
       toast.success(t("booked"), {
@@ -174,14 +278,17 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
       })
       router.push(res.data.date === today ? "/appointments" : `/appointments?date=${res.data.date}`)
     } catch (e) {
-      const why = bookFailure(e)
-      setFailure(why)
-      if (why === "taken") {
+      const reason = bookFailure(e)
+      setFailure(reason)
+      if (reason === "taken" || reason === "travel") {
         // Someone took the time first: keep everything typed, drop the time and read the day again.
         setTime(null)
         setUrgent(false)
         setTried(false)
         day.refresh()
+      } else if (home) {
+        // The fee bands, the staff or the services may have changed in Settings.
+        options.reload()
       }
       setBusy(false)
     }
@@ -189,6 +296,29 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
 
   const fee = service ? t("summary.feeValue", { n: service.fee_sar }) : "—"
   const plan = patient ? insuranceOf(patient, locale) : null
+  const visitFee = part.band?.fee ?? null
+  const rows: [string, string][] = home
+    ? [
+        [t("summary.patient"), patient ? pick(patient, locale) : "—"],
+        [th("summary.staff"), ride ? tn("homeCare") : docName],
+        [t("summary.date"), `${dates.weekdayShort(date)} ${dates.short(date)}`],
+        [t("summary.time"), slot ? `${slot.start}–${slot.end}` : "—"],
+        [t("summary.service"), service ? pick(service, locale) : "—"],
+        [th("summary.where"), part.address ? th("summary.whereValue", { label: th(`label.${part.address.label}`), district: part.address.district }) : "—"],
+        [t("summary.fee"), fee],
+        [th("summary.homeFee"), visitFee !== null ? t("summary.feeValue", { n: visitFee }) : "—"],
+        // The plan is named, not what it pays: the visit fee is always the patient's.
+        [t("summary.insurance"), !patient ? "—" : visitFee === null ? (plan ?? t("summary.selfPay")) : plan ? th("details.insured", { plan, fee: visitFee }) : th("details.selfPay", { fee: visitFee })],
+      ]
+    : [
+        [t("summary.patient"), patient ? pick(patient, locale) : "—"],
+        [t("summary.doctor"), docName],
+        [t("summary.date"), `${dates.weekdayShort(date)} ${dates.short(date)}`],
+        [t("summary.time"), slot ? `${slot.start}–${slot.end}` : "—"],
+        [t("summary.service"), service ? t("summary.serviceValue", { name: pick(service, locale), n: service.minutes }) : "—"],
+        [t("summary.fee"), fee],
+        [t("summary.insurance"), !patient ? "—" : plan ? t("summary.insuredUnknown", { plan, na: ta("notAvailable") }) : t("summary.selfPay")],
+      ]
   const summary = (
     <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 md:p-6" aria-labelledby="summary-title">
       <header className="flex flex-col gap-1">
@@ -198,17 +328,7 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
         <span className="text-xs text-muted-foreground">{t("summary.text")}</span>
       </header>
       <dl className="flex flex-col divide-y divide-card overflow-hidden rounded-lg bg-muted text-xs">
-        {(
-          [
-            [t("summary.patient"), patient ? pick(patient, locale) : "—"],
-            [t("summary.doctor"), docName],
-            [t("summary.date"), `${dates.weekdayShort(date)} ${dates.short(date)}`],
-            [t("summary.time"), slot ? `${slot.start}–${slot.end}` : "—"],
-            [t("summary.service"), service ? t("summary.serviceValue", { name: pick(service, locale), n: service.minutes }) : "—"],
-            [t("summary.fee"), fee],
-            [t("summary.insurance"), !patient ? "—" : plan ? t("summary.insuredUnknown", { plan, na: ta("notAvailable") }) : t("summary.selfPay")],
-          ] as [string, string][]
-        ).map(([k, v]) => (
+        {rows.map(([k, v]) => (
           <div key={k} className="flex items-start gap-3 px-3 py-2.5">
             <dt className="shrink-0 text-muted-foreground">{k}</dt>
             <dd className="min-w-0 flex-1 text-end font-medium">{v}</dd>
@@ -221,15 +341,20 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
           {t("summary.conflict")}
         </p>
       )}
-      {failure && failure !== "taken" && (
+      {overlap !== null && (
+        <HcNotice tone="warning" title={hc("newRequest.overlap", { name: patient ? pick(patient, locale) : "", time: overlap ? when(overlap) : "—" })}>
+          {tl("req.overlapText")}
+        </HcNotice>
+      )}
+      {failure && failure !== "taken" && failure !== "travel" && (
         <p role="alert" className="flex items-start gap-2.5 rounded-lg bg-destructive-soft p-3 text-xs text-destructive-soft-foreground">
           <Icon name="danger" size={18} className="shrink-0" />
-          {t(FAILURE_TEXT[failure])}
+          {why !== null ? why : t(FAILURE_TEXT[failure])}
         </p>
       )}
-      <Button className="h-10 w-full" onClick={submit} disabled={blocked || options.state !== "ready"} loading={busy}>
+      <Button className="h-10 w-full" onClick={submit} disabled={blocked || options.state !== "ready" || (home && !service)} loading={busy}>
         <Icon name="tick-circle" size={20} />
-        {t("summary.book")}
+        {overlap !== null ? tl("req.anyway") : t("summary.book")}
       </Button>
     </section>
   )
@@ -288,57 +413,78 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
           <div className="flex min-w-0 flex-col gap-4">
             {/* 1 · Patient */}
             <Step n={1} title={t("patient.title")} text={t("patient.text")}>
-              <PatientPicker value={patient} loading={chosen === undefined && prefilled.loading} onChange={setChosen} error={tried ? errors.patient : undefined} />
+              <PatientPicker value={patient} loading={chosen === undefined && prefilled.loading} onChange={(p) => {
+                  setChosen(p)
+                  setOverlap(null)
+                }} error={tried ? errors.patient : undefined} />
             </Step>
 
             {/* 2 · Service */}
             <Step n={2} title={t("service.title")} text={t("service.text")}>
               <div className="@container/svc">
-                {options.state === "loading" && !options.doctors ? (
+                {options.state === "loading" && !options.doctors && !home ? (
                   <div className="grid gap-4 @min-[30rem]/svc:grid-cols-2">
                     {[0, 1, 2, 3].map((i) => (
                       <Skeleton key={i} className="h-14 w-full" />
                     ))}
                   </div>
-                ) : !doctors.length ? (
+                ) : !doctors.length && !home ? (
                   <p className="rounded-lg bg-muted p-4 text-sm text-muted-foreground">{t("service.noDoctors")}</p>
                 ) : (
                   <div className="grid gap-4 @min-[30rem]/svc:grid-cols-2">
                     <Field label={t("service.clinic")} required>
-                      {(p) => (
-                        <Select
-                          value={doctorId === null ? "" : String(doctorId)}
-                          onValueChange={(v) => pickDoctor(Number(v))}
-                        >
-                          <SelectTrigger {...p} className="w-full">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {doctors.map((d) => (
-                              <SelectItem key={d.id} value={String(d.id)}>
-                                {pick(d.clinic, locale)}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      )}
+                      {(p) =>
+                        home ? (
+                          <Select value={clinicId === null ? "" : String(clinicId)} onValueChange={(v) => pickClinic(Number(v))} disabled={!clinics.length}>
+                            <SelectTrigger {...p} className="w-full">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {clinics
+                                .filter((c) => c.id !== null)
+                                .map((c) => (
+                                  <SelectItem key={c.id} value={String(c.id)}>
+                                    {c.name}
+                                  </SelectItem>
+                                ))}
+                            </SelectContent>
+                          </Select>
+                        ) : (
+                          <Select value={doctorId === null ? "" : String(doctorId)} onValueChange={(v) => pickDoctor(Number(v))}>
+                            <SelectTrigger {...p} className="w-full">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {doctors.map((d) => (
+                                <SelectItem key={d.id} value={String(d.id)}>
+                                  {pick(d.clinic, locale)}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )
+                      }
                     </Field>
-                    <Field label={t("service.doctor")} required>
-                      {(p) => (
-                        <Select value={doctorId === null ? "" : String(doctorId)} onValueChange={(v) => pickDoctor(Number(v))}>
-                          <SelectTrigger {...p} className="w-full">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {doctors.map((d) => (
-                              <SelectItem key={d.id} value={String(d.id)}>
-                                {pick(d, locale)}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      )}
-                    </Field>
+                    {ride ? (
+                      <p className="self-end rounded-lg bg-muted p-3 text-xs text-muted-foreground">{th("toAmbulance")}</p>
+                    ) : (
+                      <Field label={home ? th("staff") : t("service.doctor")} required>
+                        {(p) => (
+                          <Select value={doctorId === null ? "" : String(doctorId)} onValueChange={(v) => pickDoctor(Number(v))} disabled={!staff.length}>
+                            <SelectTrigger {...p} className="w-full">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {staff.map((d) => (
+                                <SelectItem key={d.id} value={String(d.id)}>
+                                  {pick(d, locale)}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </Field>
+                    )}
                     <Field label={t("service.service")} required>
                       {(p) =>
                         options.state === "loading" ? (
@@ -379,33 +525,45 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
                       <Segmented<"inPerson" | "telehealth" | "home">
                         aria-labelledby="visit-type"
                         value={visit}
-                        onValueChange={(v) => v !== "home" && setVisit(v)}
+                        onValueChange={pickVisit}
                         options={[
                           { value: "inPerson", label: t("service.inPerson") },
                           { value: "telehealth", label: t("service.telehealth") },
-                          // D106: home visits wait for Home care; the choice stays, switched off (D49).
-                          { value: "home", label: th("visit"), disabled: true, title: ta("notAvailable") },
+                          // Off while the branch has no home visits and no ambulance services (Settings > Branches).
+                          { value: "home", label: th("visit"), disabled: !homeReady && !home, title: homeReady ? undefined : ta("notAvailable") },
                         ]}
                       />
-                      <p className="text-xs text-muted-foreground">
-                        {th("visit")} · {ta("notAvailable")}
-                      </p>
+                      {options.homeVisits && !homeReady && lookups.state !== "loading" && (
+                        <p className="text-xs text-muted-foreground">
+                          {th("visit")} · {ta("notAvailable")}
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}
               </div>
             </Step>
 
-            {/* 3 · Date & time */}
-            <Step n={3} title={t("when.title")} text={t("when.text", { doctor: docName })}>
+            {/* 3 · Home visit: where we go and how to reach them */}
+            {home && <HomeStep part={part} patient={patient} first={patient ? (pick(patient, locale).split(" ")[0] ?? "") : ""} tried={tried} />}
+
+            {/* 3 / 4 · Date & time */}
+            <Step n={home ? 4 : 3} title={t("when.title")} text={ride ? th("toAmbulance") : home ? th("slots", { staff: forStaff }) : t("when.text", { doctor: docName })}>
               <div className="@container/when flex flex-col gap-4">
                 <div className="grid gap-5 @min-[36rem]/when:grid-cols-[17.5rem_minmax(0,1fr)]">
-                  <LiveMonthPicker date={date} today={today} weekdays={options.data?.working_weekdays ?? null} last={options.data?.last_date ?? null} onPick={pickDate} />
+                  <LiveMonthPicker
+                    date={date}
+                    today={today}
+                    weekdays={ride && units ? Object.keys(units.meta.week).filter((d) => units.meta.week[d].length).map(Number) : (options.data?.working_weekdays ?? null)}
+                    last={ride && units ? addDays(units.meta.today, units.meta.days_ahead) : (options.data?.last_date ?? null)}
+                    onPick={pickDate}
+                  />
                   <LiveSlots
                     label={`${dates.weekdayShort(date)} ${dates.dayMonth(date)}`}
-                    state={day.state}
-                    slots={day.day?.slots ?? []}
-                    reason={day.day?.reason ?? null}
+                    state={ride ? "ready" : day.state}
+                    slots={slots}
+                    reason={ride ? "closed" : (day.day?.reason ?? null)}
+                    windows={!!ride}
                     doctor={docName}
                     value={time}
                     onRetry={day.refresh}
@@ -413,17 +571,19 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
                       setTime(s)
                       setUrgent(false)
                       setFailure(null)
+                      setOverlap(null)
+                      setWhy(null)
                     }}
                     error={tried ? errors.time : undefined}
                   />
                 </div>
-                {failure === "taken" && (
+                {(failure === "taken" || failure === "travel") && (
                   <p role="alert" className="flex items-start gap-2.5 rounded-lg bg-destructive-soft p-3 text-xs text-destructive-soft-foreground">
                     <Icon name="danger" size={18} className="shrink-0" />
-                    {t("when.taken")}
+                    {failure === "travel" ? th("buffer") : t("when.taken")}
                   </p>
                 )}
-                {clash && (
+                {!home && clash && (
                   <>
                     <p role="alert" className="flex items-start gap-2.5 rounded-lg bg-destructive-soft p-3 text-xs text-destructive-soft-foreground">
                       <Icon name="danger" size={18} className="shrink-0" />
@@ -451,15 +611,16 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
               </div>
             </Step>
 
-            {/* 4 · Reminders & notes */}
-            <Step n={4} title={t("reminders.title")} text={t("reminders.text")}>
+            {/* 4 / 5 · Reminders & notes */}
+            <Step n={home ? 5 : 4} title={t("reminders.title")} text={t("reminders.text")}>
               <div className="@container/rem flex flex-col gap-4">
                 <div className="grid gap-4 @min-[30rem]/rem:grid-cols-2">
                   <SwitchCard label={t("reminders.sms")} hint={t("reminders.smsText")} note={ta("thirdParty")} checked={sms} onChange={setSms} />
                   <SwitchCard label={t("reminders.whatsapp")} hint={t("reminders.whatsappText")} note={ta("thirdParty")} checked={whatsapp} onChange={setWhatsapp} />
                 </div>
-                <Field label={t("reminders.note")}>
-                  <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("reminders.notePlaceholder")} className="min-h-16" maxLength={2000} />
+                {/* A request of Home care has no note of its own. */}
+                <Field label={home ? th("noteFor", { role: ride ? "nurse" : role }) : t("reminders.note")} helper={ride ? ta("notAvailable") : undefined}>
+                  <Textarea value={ride ? "" : note} onChange={(e) => setNote(e.target.value)} placeholder={home ? th("notePlaceholder", { role: ride ? "nurse" : role }) : t("reminders.notePlaceholder")} className="min-h-16" maxLength={2000} disabled={!!ride} />
                 </Field>
               </div>
             </Step>
@@ -661,6 +822,7 @@ function LiveSlots({
   state,
   slots,
   reason,
+  windows,
   doctor,
   value,
   onPick,
@@ -671,6 +833,8 @@ function LiveSlots({
   state: "loading" | "error" | "ready"
   slots: ApiSlot[]
   reason: "not_working" | "leave" | "closed" | "too_far" | null
+  /** The times of an ambulance are windows of one hour: both ends are shown. */
+  windows?: boolean
   doctor: string
   value: string | null
   onPick: (start: string) => void
@@ -678,6 +842,7 @@ function LiveSlots({
   error?: string
 }) {
   const t = useTranslations("appointments.new.when")
+  const th = useTranslations("appointments.home")
   if (state === "loading")
     return (
       <div className="flex flex-col gap-2" role="status" aria-label={t("loading")}>
@@ -713,7 +878,7 @@ function LiveSlots({
           <span className="text-sm font-medium">{g.title}</span>
           <div className="flex flex-wrap gap-2">
             {g.list.map((s) => {
-              const off = s.held || s.past
+              const off = s.held || s.past || !!s.travel
               const on = value === s.start
               return (
                 <button
@@ -722,7 +887,7 @@ function LiveSlots({
                   role="radio"
                   aria-checked={on}
                   disabled={off}
-                  title={s.held ? t("held") : s.past ? t("past") : undefined}
+                  title={s.held ? t("held") : s.past ? t("past") : s.travel ? th("buffer") : undefined}
                   onClick={() => onPick(s.start)}
                   className={cn(
                     "h-8 min-w-14 rounded-md border px-3 text-xs font-medium tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
@@ -730,7 +895,7 @@ function LiveSlots({
                     off && "border-border/60 text-muted-foreground/50 hover:bg-card"
                   )}
                 >
-                  {s.start}
+                  {windows ? <bdi dir="ltr">{`${s.start}–${s.end}`}</bdi> : s.start}
                 </button>
               )
             })}

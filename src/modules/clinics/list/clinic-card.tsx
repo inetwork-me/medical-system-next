@@ -35,8 +35,8 @@ export function ClinicCard({ clinic: c }: { clinic: CardClinic }) {
   const paused = c.status === "paused"
   // v13.2 (Figma · Clinic Card · Home care): visits today / on the way / left today / staff.
   const home = c.kind === "homecare"
-  // The real session has no opening hours on the card, and no home visits yet: the home parts stay and say so (D49, D106).
-  const homeOff = home && !c.hours
+  // The real session measures no distance (D421), so its place line has no "up to n km".
+  const noArea = home && !c.hours
   const seenLabel = home ? t("card.visitsToday") : t("card.seenToday")
   // v15.2: Doctors, Therapists, Dietitians or Practitioners — from the clinic's Nabdi specialty.
   const staff = c.staff
@@ -54,7 +54,7 @@ export function ClinicCard({ clinic: c }: { clinic: CardClinic }) {
               <UnavailableTip className="inline-block cursor-not-allowed rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">{b(c.name)}</UnavailableTip>
             )}
           </h3>
-          <p className="truncate text-xs text-muted-foreground">{homeOff ? `${t("placeHome", { place: place({ ...c, kind: "clinic" }) })} · ${na}` : place(c)}</p>
+          <p className="truncate text-xs text-muted-foreground">{noArea ? t("placeHome", { place: place({ ...c, kind: "clinic" }) }) : place(c)}</p>
         </div>
         <ActionMenu
           title={b(c.name)}

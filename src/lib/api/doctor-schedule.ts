@@ -76,7 +76,7 @@ export type ApiScheduleBooking = {
 }
 
 export type ApiDoctorSchedule = {
-  doctor: { id: number; name_en: string; name_ar: string; female: boolean; staff_role: "doctor" | "therapist"; room: string | null; clinic: (ApiBi & { id: number }) | null }
+  doctor: { id: number; name_en: string; name_ar: string; female: boolean; staff_role: "doctor" | "therapist" | "nurse"; room: string | null; clinic: (ApiBi & { id: number }) | null }
   week: ApiWeek
   /** True while no hours version exists: the week is the clinic's hours cut to the doctor's days. */
   derived: boolean

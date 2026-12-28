@@ -128,7 +128,7 @@ export function LiveWaitingRoom() {
           {meta && <p className="text-xs text-muted-foreground">{t("summary", { avg: meta.kpis.average_wait_minutes ?? "—", max: meta.longest_wait_minutes ?? "—" })}</p>}
         </div>
 
-        {exporting && <ExportListDialog open={exporting} onOpenChange={setExporting} chip="all" count={meta?.total ?? 0} day={meta?.date ?? ""} />}
+        {exporting && <ExportListDialog open={exporting} onOpenChange={setExporting} chip="all" place={null} count={meta?.total ?? 0} day={meta?.date ?? ""} />}
         {paying && (
           <RecordPaymentLive
             inv={paying}

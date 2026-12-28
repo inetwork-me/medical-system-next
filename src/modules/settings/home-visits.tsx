@@ -2,8 +2,6 @@
 
 import * as React from "react"
 
-import { useTranslations } from "next-intl"
-
 import { useSampleData } from "@/components/shell/session"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
@@ -17,6 +15,7 @@ import { setHomeVisits, useHomeVisits, type HomeVisitSettings } from "@/lib/home
 import { HOME_STAFF, servicesFor } from "@/modules/appointments/data"
 import { canEditSection } from "./access"
 import { useSetText } from "./frame"
+import { HomeVisitsCardLive, type HomeBranch } from "./home-visits-live"
 import { Note, SetCard } from "./parts"
 import { useBranches, writeAudit } from "./store"
 
@@ -30,19 +29,9 @@ const HOME_SERVICES = HOME_STAFF.flatMap((d) => servicesFor(d.id).map((s) => ({ 
  * arrival window, and which staff and services may be booked at home. Appointments reads it; off → Visit type shows only
  * In person · Telehealth there.
  */
-export function HomeVisitsCard() {
-  // D98, D49: on the real session the card stays visible and switched off (the API has no home visits yet).
-  return useSampleData() ? <HomeVisitsCardOn /> : <HomeVisitsCardOff />
-}
-
-function HomeVisitsCardOff() {
-  const { t } = useSetText()
-  const ta = useTranslations("common.availability")
-  return (
-    <SetCard title={t("homeVisits.title")} sub={t("homeVisits.sub")}>
-      <Note icon="info-circle">{ta("notAvailable")}</Note>
-    </SetCard>
-  )
+export function HomeVisitsCard({ branches = [], loading }: { branches?: HomeBranch[]; loading?: boolean }) {
+  // On the real session the card reads and saves on the API, for the branches the page gives it (HOM-06).
+  return useSampleData() ? <HomeVisitsCardOn /> : <HomeVisitsCardLive branches={branches} loading={loading} />
 }
 
 function HomeVisitsCardOn() {

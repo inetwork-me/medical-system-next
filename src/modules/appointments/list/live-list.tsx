@@ -5,8 +5,8 @@ import { useLocale, useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
 
 import { cn } from "@/lib/utils"
-import { APPT_CHIPS, ApiError, callInAppointment, finishAppointment, undoAppointment, type ApiApptChip, type ApiApptKpis, type ApiApptListRow, type ApiApptStatus } from "@/lib/api"
-import { can } from "@/lib/permissions"
+import { APPT_CHIPS, ApiError, callInAppointment, finishAppointment, undoAppointment, type ApiApptChip, type ApiApptKpis, type ApiApptListRow, type ApiApptPlace, type ApiApptStatus } from "@/lib/api"
+import { can, scopeOf } from "@/lib/permissions"
 import { useRouter } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
@@ -21,6 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { STATUS_TONE } from "../calendar/agenda"
 import type { ApptStatus } from "../data"
 import { AppointmentsFrame } from "../frame"
+import { useHomeSub } from "../home-text"
 import { useCalOverlay } from "../calendar/overlays"
 import { ExportListDialog } from "./export-dialog"
 import { ListOverlayData } from "./overlay-data"
@@ -58,7 +59,8 @@ export function LiveAppointmentsList() {
   const [chip, setChip] = React.useState<ApiApptChip>(asked && APPT_CHIPS.includes(asked) ? asked : "all")
   const [wanted, setPage] = React.useState(1)
   const [exporting, setExporting] = React.useState(false)
-  const data = useTodayList(chip, wanted)
+  const [place, setPlace] = React.useState<ApiApptPlace | null>(null)
+  const data = useTodayList(chip, place, wanted)
   const page = data.page
   const meta = data.list?.meta
   const total = meta?.total ?? 0
@@ -121,18 +123,22 @@ export function LiveAppointmentsList() {
               {t(`chips.${c}`)}
             </FilterChip>
           ))}
-          {/* The server does not filter by visit type yet and home visits wait for Home care (D106): the choices stay, switched off (D49). */}
-          <Select value="all">
+          <Select
+            value={place ?? "all"}
+            onValueChange={(v) => {
+              setPlace(v === "all" ? null : (v as ApiApptPlace))
+              setPage(1)
+              data.forgetAll()
+            }}
+          >
             <SelectTrigger size="sm" className="ms-auto h-8 w-auto min-w-40" aria-label={t("visitFilter.label")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="end">
               <SelectItem value="all">{t("visitFilter.all")}</SelectItem>
-              {[tv("new.service.inPerson"), tv("new.service.telehealth"), tv("home.filter")].map((label) => (
-                <SelectItem key={label} value={label} disabled>
-                  {label} · {tc("notAvailable")}
-                </SelectItem>
-              ))}
+              <SelectItem value="clinic">{tv("new.service.inPerson")}</SelectItem>
+              <SelectItem value="telehealth">{tv("new.service.telehealth")}</SelectItem>
+              <SelectItem value="home">{tv("home.filter")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -200,7 +206,7 @@ export function LiveAppointmentsList() {
         )}
       </section>
 
-      {exporting && <ExportListDialog open={exporting} onOpenChange={setExporting} chip={chip} count={counts?.[chip] ?? 0} day={day ?? ""} />}
+      {exporting && <ExportListDialog open={exporting} onOpenChange={setExporting} chip={chip} place={place} count={counts?.[chip] ?? 0} day={day ?? ""} />}
     </AppointmentsFrame>
     </ListOverlayData>
   )
@@ -265,7 +271,9 @@ function useRowText(a: ApiApptListRow) {
   const locale = useLocale()
   const ar = locale === "ar"
   const pick = (n: { name_en: string; name_ar: string } | null) => (n ? (ar ? n.name_ar : n.name_en) : "—")
+  const home = useHomeSub()(a)
   return {
+    home,
     name: pick(a.patient),
     doctor: pick(a.doctor),
     clinic: pick(a.clinic),
@@ -307,8 +315,16 @@ function TableRow({ a, onChanged }: { a: ApiApptListRow; onChanged: () => void }
       </td>
       <td className="px-2">
         <span className="flex items-center gap-1.5">
-          <Icon name={a.telehealth ? "video" : "hospital"} size={14} className="shrink-0 text-muted-foreground" aria-label={a.telehealth ? t("video") : t("inClinic")} />
-          <span className="truncate">{x.reason}</span>
+          <Icon
+            name={a.home ? "house" : a.telehealth ? "video" : "hospital"}
+            size={14}
+            className="shrink-0 text-muted-foreground"
+            aria-label={a.home ? x.home : a.telehealth ? t("video") : t("inClinic")}
+          />
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate">{x.reason}</span>
+            {x.home && <span className="truncate text-xs text-muted-foreground">{x.home}</span>}
+          </span>
         </span>
       </td>
       <td className="px-2">
@@ -364,6 +380,12 @@ function CompactRow({ a, onChanged }: { a: ApiApptListRow; onChanged: () => void
               <span className="text-xs text-muted-foreground">
                 {x.doctor} · {x.reason}
               </span>
+              {x.home && (
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Icon name="house" size={14} className="shrink-0" aria-hidden />
+                  {x.home}
+                </span>
+              )}
             </span>
             <StatusBadge tone={STATUS_TONE[STATUS[a.status] ?? "booked"]}>{x.status}</StatusBadge>
           </button>
@@ -377,7 +399,7 @@ function CompactRow({ a, onChanged }: { a: ApiApptListRow; onChanged: () => void
  * Row actions by status: check in (booked / confirmed) → call in (arrived) → finish (with doctor); send reminder,
  * reschedule, mark no-show and cancel while the visit hasn't started. Call in and Finish visit use the endpoints of the calendar
  * story (APT-01). View details, Check in, Reschedule, Mark no-show and Cancel open the calendar's dialogs, which run on the API; the list is read
- * again after each change. "Show in calendar" works. Send reminder stays switched off (D49). A view-only role gets View details and Show in calendar only.
+ * again after each change. A home visit has its steps (On my way, Arrived, Complete) in View details. "Show in calendar" works. Send reminder stays switched off (D49). A view-only role gets View details and Show in calendar only.
  */
 function RowMenu({ a, trigger, onChanged }: { a: ApiApptListRow; trigger: React.ReactElement; onChanged: () => void }) {
   const t = useTranslations("appointments.list")
@@ -388,7 +410,12 @@ function RowMenu({ a, trigger, onChanged }: { a: ApiApptListRow; trigger: React.
   const x = useRowText(a)
   const editable = can("appointments", "edit")
   const open = a.status === "booked" || a.status === "confirmed"
-  const early = open || a.status === "arrived"
+  const home = a.home !== null
+  // The steps of a home visit belong to its nurse or therapist, whose list holds their own visits only.
+  const mine = scopeOf("appointments", "view") === "own"
+  // Somebody at the door cannot be moved or cancelled.
+  const early = open || (a.status === "arrived" && !home)
+  const th = useTranslations("appointments.home")
 
   const vars = { name: x.name, doctor: x.doctor, time: a.start }
 
@@ -433,9 +460,9 @@ function RowMenu({ a, trigger, onChanged }: { a: ApiApptListRow; trigger: React.
   const items: (ActionItem | false)[][] = [
     [
       { key: "details", icon: "document-text", label: t("menu.details"), onSelect: () => overlay.open("details", a) },
-      editable && open && { key: "checkIn", icon: "tick-circle", label: t("menu.checkIn"), onSelect: () => overlay.open("checkIn", a) },
-      editable && a.status === "arrived" && { key: "callIn", icon: "people", label: t("menu.callIn"), onSelect: () => void move(() => callInAppointment(a.id, a.version), t("toast.calledIn"), t("toast.calledInText", vars)) },
-      editable && a.status === "with_doctor" && { key: "finish", icon: "tick-square", label: t("menu.finish"), onSelect: () => void move(() => finishAppointment(a.id, a.version), t("toast.finished"), t("toast.finishedText", vars)) },
+      editable && open && !home && { key: "checkIn", icon: "tick-circle", label: t("menu.checkIn"), onSelect: () => overlay.open("checkIn", a) },
+      editable && a.status === "arrived" && !home && { key: "callIn", icon: "people", label: t("menu.callIn"), onSelect: () => void move(() => callInAppointment(a.id, a.version), t("toast.calledIn"), t("toast.calledInText", vars)) },
+      editable && a.status === "with_doctor" && !home && { key: "finish", icon: "tick-square", label: t("menu.finish"), onSelect: () => void move(() => finishAppointment(a.id, a.version), t("toast.finished"), t("toast.finishedText", vars)) },
       { key: "day", icon: "calendar-2", label: t("menu.openDay"), onSelect: () => router.push("/appointments") },
     ],
     [
@@ -453,7 +480,13 @@ function RowMenu({ a, trigger, onChanged }: { a: ApiApptListRow; trigger: React.
       editable && early && { key: "reschedule", icon: "calendar-add", label: t("menu.reschedule"), onSelect: () => overlay.open("reschedule", a) },
     ],
     [
-      editable && early && { key: "noShow", icon: "close-circle", label: t("menu.noShow"), destructive: true, onSelect: () => overlay.open("noShow", a) },
+      editable && (home ? mine && a.home?.status === "on_the_way" : early) && {
+        key: "noShow",
+        icon: "close-circle",
+        label: home ? th("details.notHome") : t("menu.noShow"),
+        destructive: true,
+        onSelect: () => overlay.open(home ? "notHome" : "noShow", a),
+      },
       editable && early && { key: "cancel", icon: "trash", label: t("menu.cancel"), destructive: true, onSelect: () => overlay.open("cancel", a) },
     ],
   ]

@@ -53,7 +53,7 @@ export function LiveAppointmentsReportsIndex() {
           </article>
         ))}
       </div>
-      {exporting && <ExportListDialog open={exporting} onOpenChange={setExporting} chip="all" count={tabs?.list ?? 0} day={day} />}
+      {exporting && <ExportListDialog open={exporting} onOpenChange={setExporting} chip="all" place={null} count={tabs?.list ?? 0} day={day} />}
     </AppointmentsFrame>
   )
 }

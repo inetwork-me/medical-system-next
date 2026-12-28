@@ -1,4 +1,5 @@
 import { api } from "./client.ts"
+import type { ApiHomeOverdue } from "./home-visits.ts"
 import type { ApiHomecareService, ApiHomecareUnitStatus } from "./homecare-units.ts"
 
 /** Home care > Requests (HOM-02): shapes and calls of /api/homecare/requests (docs/api/homecare-requests.md in the API repo). */
@@ -57,11 +58,13 @@ export type ApiHomecareRequestList = {
       assign_minutes: number | null
       assign_target: number
     }
+    /** Home visits by a nurse or therapist that should have ended half an hour ago (D440). */
+    home_overdue: ApiHomeOverdue[]
   }
 }
 export type ApiHomecareRequestLater = { data: ApiHomecareRequest[]; meta: { page: number; per_page: number; total: number; last_page: number } }
 
-export type ApiHomecareRequestService = { id: number; name_en: string; name_ar: string; minutes: number; needs: ApiHomecareNeed[]; needs_order: boolean }
+export type ApiHomecareRequestService = { id: number; name_en: string; name_ar: string; minutes: number; /** The cash price of today. */ fee_sar: number; needs: ApiHomecareNeed[]; needs_order: boolean }
 export type ApiHomecareRequestLookups = {
   data: ApiHomecareRequestService[]
   meta: {
@@ -102,6 +105,11 @@ export type ApiHomecareRequestInput = {
   /** The number of a signed prescription, lab order or visit note. */
   order?: string
   confirm_overlap?: boolean
+  /** From Appointments > New appointment, with what its form asks. */
+  source?: "appointments"
+  phone?: string
+  access?: string
+  fee_km?: number
 }
 export type ApiHomecareRequestChange = { version: number; date?: string; from?: string; priority?: ApiHomecareRequestPriority; address_id?: number; needs?: ApiHomecareNeed[]; confirm_overlap?: boolean }
 

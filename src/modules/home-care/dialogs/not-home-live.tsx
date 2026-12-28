@@ -18,9 +18,15 @@ const WAIT = 10
 /** The longest wait the server takes. */
 const MOST = 240
 
-/** Patient not home: two calls and the waiting time are noted. The visit is free. */
+/** Patient not home, in the ambulance's day. */
 export function NotHomeLive({ visit, onOpenChange, onSaved, onStale }: StepWindow & { visit: ApiHomecareDayVisit }) {
-  const { t, tl, name, refusal } = useHcLive()
+  const { t, name } = useHcLive()
+  return <NotHomeDialog save={async (body) => onSaved(await notHomeHomecareVisit(visit.number, body), visit.number, t("notHome.done", { name: name(visit.patient) }))} onOpenChange={onOpenChange} onStale={onStale} />
+}
+
+/** Patient not home, by ambulance or by a nurse or therapist: two calls and the waiting time are noted. The visit is free. */
+export function NotHomeDialog({ save: send, refused, onOpenChange, onStale }: { save: (body: { called: true; waited: number }) => Promise<void>; /** What the server's refusal says, for a flow with its own reasons. */ refused?: (e: unknown) => string | null; onOpenChange: (open: boolean) => void; onStale: () => void }) {
+  const { t, tl, refusal } = useHcLive()
   const [called, setCalled] = React.useState(false)
   const [waited, setWaited] = React.useState("")
   const [tried, setTried] = React.useState(false)
@@ -35,12 +41,11 @@ export function NotHomeLive({ visit, onOpenChange, onSaved, onStale }: StepWindo
     if (!called || short || long) return
     setBusy(true)
     try {
-      const day = await notHomeHomecareVisit(visit.number, { called: true, waited: Number(waited) })
-      onSaved(day, visit.number, t("notHome.done", { name: name(visit.patient) }))
+      await send({ called: true, waited: Number(waited) })
       onOpenChange(false)
     } catch (e) {
       setBusy(false)
-      const why = refusal(e)
+      const why = refused?.(e) ?? refusal(e)
       setFailed(why ?? t("steps.notSaved"))
       if (why) onStale()
     }

@@ -75,6 +75,8 @@ export type LiveClinic = {
   /** The stored floor and wing (null when empty): the Settings form saves them back as they are when its place box is not touched. */
   floor: number | null
   wing: string | null
+  /** Why "Offers home visits" cannot be switched (HOM-06): the branch has home visits off, or a Home care clinic, which does nothing else. Null = it can. */
+  homeOff: "branch" | "clinic" | null
 }
 
 export type Clinic = {

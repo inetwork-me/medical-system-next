@@ -11,6 +11,7 @@ import {
   type ApiApptStatus,
   type ApiBoardDoctor,
   type ApiDayCount,
+  type ApiHomeOverdue,
 } from "@/lib/api"
 import type { Bi } from "@/lib/mock/bi"
 import { addDays, addMonths, weekStart, type ApptStatus } from "../data"
@@ -34,6 +35,8 @@ export type CalAppt = {
   since?: number
   room: string | null
   version: number
+  /** Where a home visit goes and how far it is (HOM-06). */
+  home: ApiApptRow["home"]
 }
 
 export type CalDoctor = {
@@ -77,6 +80,7 @@ export const toAppt = (r: ApiApptRow): CalAppt => ({
   since: r.since ?? undefined,
   room: r.room,
   version: r.version,
+  home: r.home,
 })
 
 const toDoctor = (d: ApiBoardDoctor, i: number): CalDoctor => ({
@@ -307,11 +311,15 @@ function useEntry<T>(
 
 export type RowsMeta = { from: string; to: string; ids: number[] }
 
+/** The rows of a range and the home visits that should have ended by now, which come with every range. */
+type Range = { rows: CalAppt[]; overdue: ApiHomeOverdue[] }
+const NONE: Range = { rows: [], overdue: [] }
+
 /** Every page of the range, one after the other (a day of the busiest branch is one page). */
 export async function fetchRange(
   { from, to, ids }: RowsMeta,
   signal?: AbortSignal,
-): Promise<CalAppt[]> {
+): Promise<Range> {
   const first = await getAppointmentRows(from, to, ids, 1, signal)
   const rows = first.data.map(toAppt)
   for (let page = 2; page <= first.meta.last_page; page++)
@@ -320,7 +328,7 @@ export async function fetchRange(
         toAppt,
       ),
     )
-  return rows
+  return { rows, overdue: first.meta.home_overdue }
 }
 
 const rowsKey = (m: RowsMeta) => `rows|${m.from}|${m.to}|${m.ids.join(",")}`
@@ -347,6 +355,8 @@ export type CalendarData = {
     refreshing: boolean
     reload: () => void
   }
+  /** Home visits that should have ended half an hour ago (D440). */
+  overdue: ApiHomeOverdue[]
   rowsOn: (date: string) => CalAppt[]
   rowById: (id: number) => CalAppt | undefined
   /** The Day-view counts of the month grid. */
@@ -405,7 +415,7 @@ export function useCalendarData({
         : null
   const key = meta ? rowsKey(meta) : null
   const rowsQ = useEntry(store, key, (s) => fetchRange(meta!, s), meta)
-  const rows = React.useMemo(() => rowsQ.data ?? [], [rowsQ.data])
+  const { rows, overdue } = rowsQ.data ?? NONE
 
   const month = date.slice(0, 7)
   const daysQ = useEntry(
@@ -453,16 +463,22 @@ export function useCalendarData({
       const row = toAppt(api)
       store.patch("rows|", (data, m) => {
         const { from, to, ids } = m as RowsMeta
-        const next = (data as CalAppt[]).filter((r) => r.id !== row.id)
+        const old = data as Range
+        const next = old.rows.filter((r) => r.id !== row.id)
         if (
           row.date >= from &&
           row.date <= to &&
           (!ids.length || ids.includes(row.doctor))
         )
           next.push(row)
-        return next.sort(
-          (a, b) => a.date.localeCompare(b.date) || a.start - b.start,
-        )
+        return {
+          rows: next.sort(
+            (a, b) => a.date.localeCompare(b.date) || a.start - b.start,
+          ),
+          overdue: old.overdue.filter(
+            (o) => o.appointment_id !== row.id || row.home?.overdue,
+          ),
+        }
       })
       store.stale("days|")
       store.stale("doctors|")
@@ -507,6 +523,7 @@ export function useCalendarData({
       refreshing: rowsQ.refreshing,
       reload: rowsQ.reload,
     },
+    overdue,
     rowsOn,
     rowById,
     days: daysQ.data ?? [],

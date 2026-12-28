@@ -515,7 +515,7 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
     code === "not_enough_cash" && available !== undefined && typeof b?.name_en === "string"
       ? { available, name_en: b.name_en, name_ar: typeof b.name_ar === "string" ? b.name_ar : b.name_en }
       : undefined
-  const takenBody = (code === "barcode_taken" || code === "supplier_taken") && b?.taken_by && typeof b.taken_by === "object" ? (b.taken_by as Record<string, unknown>) : null
+  const takenBody = (code === "barcode_taken" || code === "supplier_taken" || sent === "cr_taken" || sent === "name_taken") && b?.taken_by && typeof b.taken_by === "object" ? (b.taken_by as Record<string, unknown>) : null
   const takenBy =
     typeof takenBody?.name_en === "string" ? { name_en: takenBody.name_en, name_ar: typeof takenBody.name_ar === "string" ? takenBody.name_ar : takenBody.name_en } : undefined
   const productBody = (code === "count_no_batch" || code === "count_changed") && b?.product && typeof b.product === "object" ? (b.product as Record<string, unknown>) : null

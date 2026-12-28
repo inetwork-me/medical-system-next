@@ -22,7 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { riyadhTime, riyadhToday, useHolds } from "@/modules/labs/worklist-source"
 import { patientHref } from "@/modules/patients/href"
 import { PhysioFrame } from "./frame"
-import { NEW_PLAN_HREF, PHYSIO_HREF } from "./href"
+import { NEW_PLAN_HREF, PHYSIO_HREF, planHref } from "./href"
 import { Latin, ProgressBadge, PtChip } from "./parts"
 
 /** Rows of the first page, for the skeleton (the server gives 10 at a time). */
@@ -242,12 +242,21 @@ function Banner({ plan, n }: { plan: ApiPhysioPlanBanner; n: number }) {
           <bdi>{t("bannerText", { name: name(plan.patient), n: plan.sessions_used, of: plan.sessions_planned, doctor: name(plan.doctor), day })}</bdi>
         </span>
       </div>
-      <UnavailableTip className="flex cursor-not-allowed rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 max-sm:w-full">
-        <Button variant="destructive" className="max-sm:w-full" disabled data-flow="pt-write-report">
-          <Icon name="document-text" size={24} />
-          {t(mayWrite ? "write" : "open")}
+      {mayWrite ? (
+        <UnavailableTip className="flex cursor-not-allowed rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 max-sm:w-full">
+          <Button variant="destructive" className="max-sm:w-full" disabled data-flow="pt-write-report">
+            <Icon name="document-text" size={24} />
+            {t("write")}
+          </Button>
+        </UnavailableTip>
+      ) : (
+        <Button variant="destructive" className="max-sm:w-full" asChild>
+          <Link href={planHref(plan.no)}>
+            <Icon name="document-text" size={24} />
+            {t("open")}
+          </Link>
         </Button>
-      </UnavailableTip>
+      )}
     </div>
   )
 }
@@ -355,11 +364,11 @@ function PlansTable({ rows, clinical }: { rows: ApiPhysioPlanRow[]; clinical: bo
               </td>
               <td className={cn(td, "tabular-nums", p.late_to_book ? "text-destructive" : "text-foreground")}>{next(p.next_session_at)}</td>
               <td className={cn(td, "text-end")}>
-                <UnavailableTip>
-                  <Button size="sm" variant={p.report_due ? "default" : "outline"} disabled aria-label={t("openPlan", { no: p.no })} data-flow={`pt-plan-${p.no}`}>
+                <Button size="sm" variant={p.report_due ? "default" : "outline"} asChild>
+                  <Link href={planHref(p.no)} aria-label={t("openPlan", { no: p.no })} data-flow={`pt-plan-${p.no}`}>
                     {t("open")}
-                  </Button>
-                </UnavailableTip>
+                  </Link>
+                </Button>
               </td>
             </tr>
           ))}
@@ -381,11 +390,11 @@ function PlanCards({ rows, clinical }: { rows: ApiPhysioPlanRow[]; clinical: boo
             <div className="min-w-0 flex-1">
               <PatientCell p={p} sub={<Latin>{p.no}</Latin>} />
             </div>
-            <UnavailableTip>
-              <Button variant="ghost" size="icon-sm" disabled aria-label={t("openPlan", { no: p.no })} data-flow={`pt-plan-${p.no}`}>
+            <Button variant="ghost" size="icon-sm" asChild>
+              <Link href={planHref(p.no)} aria-label={t("openPlan", { no: p.no })} data-flow={`pt-plan-${p.no}`}>
                 <Icon name="arrow-right-1" size={24} />
-              </Button>
-            </UnavailableTip>
+              </Link>
+            </Button>
           </div>
           {clinical ? <Condition p={p} /> : <span className="text-xs text-muted-foreground">{name(p.therapist)}</span>}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground tabular-nums">

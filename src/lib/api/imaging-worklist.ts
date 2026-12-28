@@ -1,4 +1,5 @@
 import { api } from "./client.ts"
+import { queuedExport } from "./queued-export.ts"
 
 /** Imaging > Worklist (IMG-03): shapes and calls of the list, check-in and the start and end of a scan (docs/api/imaging-worklist.md in the API repo). */
 
@@ -133,8 +134,9 @@ export const listImagingWorklist = (q: ApiImagingWorklistQuery, signal?: AbortSi
     signal,
   })
 
-export const exportImagingWorklist = (q: { status: ApiImagingWorklistFilter; search: string; locale: "en" | "ar" }) =>
-  api.blob("/api/imaging/orders/export", { query: { status: q.status === "all" ? undefined : q.status, search: q.search.trim() || undefined, locale: q.locale } })
+/** The xlsx of the filtered list, made by the queue. Null when it takes longer than two minutes. */
+export const exportImagingWorklist = (q: { status: ApiImagingWorklistFilter; search: string; locale: "en" | "ar" }, signal: AbortSignal) =>
+  queuedExport("/api/imaging/orders/export", { status: q.status === "all" ? undefined : q.status, search: q.search.trim() || undefined, locale: q.locale }, signal)
 
 export const findImagingCheckIn = (mrn: string) => api.get<{ data: ApiImagingCheckIn }>("/api/imaging/check-in", { query: { mrn } })
 

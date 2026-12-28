@@ -214,6 +214,7 @@ export function CustomerDialog({ onOpenChange, current }: Open & { current?: Cus
 /** Return items: scan the receipt; unopened non-medicines go back on the shelf; refund to cash, points or store credit. */
 export function ReturnDialog({ onOpenChange }: Open) {
   const t = useTranslations("sales.dialog.return")
+  const tm = useTranslations("billing.method")
   const tt = useTranslations("sales.toast")
   const ta = useTranslations("sales.actions")
   const [cancelling, setCancelling] = React.useState(false)
@@ -226,7 +227,7 @@ export function ReturnDialog({ onOpenChange }: Open) {
   const past = PAST_RECEIPTS.find((r) => r.id === key)
   const session = orders.find((o) => o.id === key && o.channel === "counter" && o.status === "paid")
   const line = past
-    ? { productId: past.productId, qty: past.qty, price: past.price, when: b(past.when), how: past.paid === "cash" ? t("cash") : t("card") }
+    ? { productId: past.productId, qty: past.qty, price: past.price, when: b(past.when), how: past.paid === "cash" ? t("cash") : tm("card") }
     : session
       ? (() => {
           const l = session.lines.find((x) => x.productId && !product(x.productId)?.rxOnly && product(x.productId)?.category !== "medicines") ?? session.lines.find((x) => x.productId)

@@ -30,12 +30,12 @@ export function useDialogActions({ onCancel, primary, label, saving, disabled, f
   }
 }
 
-/** How a receipt was paid. Cash and card have a text of their own on each screen; the other methods read as on the invoice. */
+/** How a receipt was paid. Cash has a text of its own on each screen; the other methods read as on the invoice, so a card payment is "Card" everywhere (D546). */
 export function usePaidBy() {
   const tm = useTranslations("billing.method")
   const tc = useTranslations("sales.biz.edit.paysByOpts")
-  return (methods: ApiSalesReturnable["paid_by"], own: (m: "cash" | "card") => string) =>
-    methods.map((m) => (m === "cash" || m === "card" ? own(m) : m === "cheque" ? tc(m) : tm(m))).join(" + ") || "—"
+  return (methods: ApiSalesReturnable["paid_by"], own: (m: "cash") => string) =>
+    methods.map((m) => (m === "cash" ? own(m) : m === "cheque" ? tc(m) : tm(m))).join(" + ") || "—"
 }
 
 export type RadioChoice<T extends string> = { value: T; title: React.ReactNode; description?: React.ReactNode; disabled?: boolean }

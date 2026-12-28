@@ -255,6 +255,7 @@ export function CancelReceiptDialog({
   customer,
 }: Open & { receipt: string; amount: number; method: "cash" | "mada"; time: string; cashier: string; customer: { en: string; ar: string } }) {
   const t = useTranslations("sales.dialog.cancelReceipt")
+  const tm = useTranslations("billing.method")
   const tt = useTranslations("sales.toast")
   const ta = useTranslations("sales.actions")
   const { money } = useSalesText()
@@ -277,7 +278,7 @@ export function CancelReceiptDialog({
   return (
     <ResponsiveDialog open onOpenChange={onOpenChange} icon="receipt-minus" title={t("title")} description={<bdi>{t("sub", { id: receipt, amount: money(amount) })}</bdi>} width={W} {...a}>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Shown label={t("sale")}>{t("saleValue", { amount: money(amount), how: method === "cash" ? t("cash") : t("card"), time })}</Shown>
+        <Shown label={t("sale")}>{t("saleValue", { amount: money(amount), how: method === "cash" ? t("cash") : tm("card"), time })}</Shown>
         <Shown label={t("cashier")}>{cashier}</Shown>
       </div>
       <Field label={t("reason")} required error={tried ? errReason : undefined}>

@@ -126,3 +126,74 @@ export const getHelpGuidePicture = (id: number, picture: number, signal?: AbortS
 export const readHelpGuide = (id: number) => api.post<void>(`${guide(id)}/read`)
 export const confirmHelpGuide = (id: number, version: number) => api.post<{ data: { confirmed_at: string } }>(`${guide(id)}/confirm`, { version })
 export const saveHelpGuideAnswer = (id: number, answer: { helpful: true } | { helpful: false; reason: ApiHelpReason; comment: string | null }) => api.put<{ data: ApiHelpAnswer }>(`${guide(id)}/feedback`, answer)
+
+/** Write and publish a guide (HLP-07). `editor` is the open page: its own saves never conflict with each other. */
+export type ApiHelpDraftBody = {
+  editor: string
+  title: string
+  summary: string
+  branches: number[]
+  roles: number[]
+  screens: string[]
+  owner: number | null
+  review_months: number
+  blocks: ApiHelpBlock[]
+}
+export type ApiHelpDraft = {
+  id: number | null
+  revision: number
+  title: string
+  summary: string
+  language: "en" | "ar" | null
+  blocks: ApiHelpBlock[]
+  /** The writer's own branches that are on. */
+  branches: number[]
+  all_branches: boolean
+  other_branches: ApiHelpNamed[]
+  roles: number[]
+  screens: string[]
+  owner: number | null
+  review_months: number
+  saved_at: string | null
+  saved_by: ApiHelpPerson | null
+  state: "draft" | "published"
+  version: number | null
+  published_since: string | null
+  last_published: string | null
+  next_review: string | null
+  reads: number
+  /** Null when the published version does not ask for a confirmation. */
+  confirmed: { n: number; m: number } | null
+  request: { id: number; topic: string } | null
+}
+export type ApiHelpDraftChoices = {
+  branches: ApiHelpNamed[]
+  roles: ApiHelpNamed[]
+  owners: ApiHelpPerson[]
+  /** Who may publish; null for a person who may do it. */
+  publishers: ApiHelpPerson[] | null
+  chat: { rooms: ApiHelpNamed[]; why: "off" | "none" | null }
+}
+export type ApiHelpDraftPage = { data: ApiHelpDraft; choices: ApiHelpDraftChoices }
+export type ApiHelpDraftSaved = { id: number; revision: number; saved_at: string; language: "en" | "ar" }
+export type ApiHelpGuideVersionRow = { number: number; title: string; by: ApiHelpPerson | null; published_at: string }
+export type ApiHelpGuideVersion = { number: number; title: string; summary: string; language: "en" | "ar"; blocks: ApiHelpBlock[] }
+export type ApiHelpReaders = { data: ApiHelpPerson[]; meta: { asked: boolean; n: number; m: number; missing: number } }
+
+export const newHelpDraft = (request: number | null, signal?: AbortSignal) => api.get<ApiHelpDraftPage>(`/api/help/guides/draft${request ? `?request=${request}` : ""}`, { signal })
+export const getHelpDraft = (id: number, signal?: AbortSignal) => api.get<ApiHelpDraftPage>(`${guide(id)}/draft`, { signal })
+export const createHelpGuide = (body: ApiHelpDraftBody & { language: "en" | "ar"; request: number | null }) => api.post<{ data: ApiHelpDraftSaved }>("/api/help/guides", body)
+export const saveHelpDraft = (id: number, body: ApiHelpDraftBody & { revision: number }) => api.patch<{ data: ApiHelpDraftSaved }>(`${guide(id)}/draft`, body)
+export const publishHelpGuide = (id: number, body: { revision: number; key: string; confirm: boolean; chat: number | null }) => api.post<{ data: { version: number; told: boolean | null } }>(`${guide(id)}/publish`, body)
+export const deleteHelpGuide = (id: number, archive: boolean) => api.delete<void>(`${guide(id)}?archive=${archive ? 1 : 0}`)
+export const listHelpGuideVersions = (id: number, offset: number, signal?: AbortSignal) => api.get<{ data: ApiHelpGuideVersionRow[]; meta: { total: number } }>(`${guide(id)}/versions?offset=${offset}`, { signal })
+export const getHelpGuideVersion = (id: number, number: number, signal?: AbortSignal) => api.get<{ data: ApiHelpGuideVersion }>(`${guide(id)}/versions/${number}`, { signal })
+export const listHelpGuideReaders = (id: number, offset: number, signal?: AbortSignal) => api.get<ApiHelpReaders>(`${guide(id)}/confirmations?offset=${offset}`, { signal })
+export const removeHelpGuidePicture = (id: number, picture: number) => api.delete<void>(`${guide(id)}/pictures/${picture}`)
+export function addHelpGuidePicture(id: number, file: File, onProgress?: (percent: number) => void) {
+  const form = new FormData()
+  form.append("file", file)
+  // "There is no patient on this picture" (D457): the page sends a picture only with the tick.
+  form.append("no_patient", "1")
+  return api.upload<{ data: { id: number; width: number; height: number } }>(`${guide(id)}/pictures`, form, { onProgress })
+}

@@ -16,7 +16,7 @@ import { useB } from "./parts"
 
 const useHolds = (name: string) => React.useSyncExternalStore(subscribeSignedIn, () => holdsPermission(name), () => false)
 
-const KIND_KEY: Record<ApiNoteRowKind, "followUp" | "newPatient" | "echo" | "physio"> = { follow_up: "followUp", new_patient: "newPatient", echo_review: "echo", physio_session: "physio" }
+const KIND_KEY: Record<ApiNoteRowKind, "followUp" | "newPatient" | "echo" | "physio" | "homeVisit"> = { follow_up: "followUp", new_patient: "newPatient", echo_review: "echo", physio_session: "physio", home_visit: "homeVisit" }
 
 type Picks = { state: "loading" } | { state: "failed" } | { state: "ready"; rows: ApiNoteRow[] }
 

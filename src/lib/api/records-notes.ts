@@ -7,7 +7,7 @@ export type ApiNoteFilter = "mine" | "drafts" | "overdue" | "signed" | "all"
 export const NOTE_FILTERS: ApiNoteFilter[] = ["mine", "drafts", "overdue", "signed", "all"]
 
 export type ApiNoteStatus = "draft" | "overdue" | "signed" | "addendum"
-export type ApiNoteKind = "follow_up" | "new_patient" | "echo_review"
+export type ApiNoteKind = "follow_up" | "new_patient" | "echo_review" | "home_visit"
 /** A row can also be the note of a physiotherapy session, which is written on its plan of care. */
 export type ApiNoteRowKind = ApiNoteKind | "physio_session"
 
@@ -46,5 +46,5 @@ export const listVisitNotes = (view: ApiNoteQuery, page: number, perPage: number
 export const searchNotePatients = (q: string, signal?: AbortSignal) => api.get<{ data: ApiRequestPatient[] }>("/api/records/patients/lookup", { query: { q }, signal })
 
 /** The draft goes on the patient's open visit of today; `walk_in` is true when the server had to open a visit for it (D122). */
-export const createVisitNote = (body: { patient_id: number; kind: ApiNoteKind }) =>
+export const createVisitNote = (body: { patient_id: number; kind: Exclude<ApiNoteKind, "home_visit"> }) =>
   api.post<{ data: ApiNoteRow; meta: { counts: ApiNoteCounts; walk_in: boolean } }>("/api/records/notes", body)

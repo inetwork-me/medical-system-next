@@ -15,7 +15,7 @@
   },
   "status": {
     "guide": { "published": "منشور", "draft": "مسودة", "reviewDue": "يبي مراجعة" },
-    "req": { "waiting": "ينتظر ردكم", "inProgress": "قيد المتابعة", "planned": "مخطط له", "solved": "انحل" },
+    "req": { "sent": "تم الإرسال", "closed": "مغلق", "waiting": "ينتظر ردكم", "inProgress": "قيد المتابعة", "planned": "مخطط له", "solved": "انحل" },
     "change": { "new": "جديد", "improved": "تحسين", "changed": "تغيير", "fixed": "إصلاح" },
     "road": { "planned": "مخطط له", "testing": "تحت التجربة", "exploring": "ندرسها", "later": "لاحقاً" },
     "service": { "ok": "شغّال", "delays": "فيه تأخير", "down": "واقف" }
@@ -392,6 +392,12 @@
     "solved": "{date} · انحلت"
   },
   "requests": {
+    "subAll": "كل اللي طلبه {group} من دعم نبضي",
+    "ownOnly": "طلباتك إلى الدعم",
+    "noReplyYet": "لا يوجد رد بعد هذا الشهر",
+    "hm": "{h} س {m} د",
+    "none": "ما فيه طلبات للحين",
+    "noMatch": "ما فيه طلبات تطابق البحث",
     "title": "طلبات الدعم",
     "sub": "كل اللي طلبه مجمع النور من دعم نبضي",
     "open": "مفتوحة",

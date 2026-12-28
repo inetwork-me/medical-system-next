@@ -203,7 +203,12 @@
     "wasfaty": "وصفتي",
     "controlled": "مراقب",
     "laterWaits": "{n} ينتظر {insurer}",
-    "empty": "ما فيه وصفات تنتظر."
+    "empty": "ما فيه وصفات تنتظر.",
+    "cash": "كاش",
+    "showing": "المعروض {n} من {total}",
+    "errorTitle": "تعذّر تحميل الوصفات",
+    "errorText": "تأكد من اتصالك وجرّب مرة ثانية.",
+    "moreFailed": "تعذّر تحميل المزيد من الوصفات."
   },
   "dispense": {
     "checked": "انفحصت مع {sex, select, m {ملفه} f {ملفها} other {الملف}}: ما {sex, select, m {عنده} f {عندها} other {فيه}} حساسية منها، وما تتعارض مع {sex, select, m {أدويته} f {أدويتها} other {الأدوية}} الحالية.",
@@ -639,7 +644,15 @@
       "balance": "مطابقة الرصيد",
       "balanceText": "{product}: {n} بالرف = {n} بالنظام",
       "export": "صدّر للهيئة",
-      "empty": "ما فيه صرف لأدوية مراقبة اليوم."
+      "empty": "ما فيه صرف لأدوية مراقبة اليوم.",
+      "noCount": "{product}: {n} بالنظام · ما انجرد للحين",
+      "lastCount": "{product}: {shelf} بجرد {date} · {n} بالنظام",
+      "lineNoId": "{time} · {product} × {qty} · {patient} · {rx}",
+      "loadFailed": "تعذّر تحميل السجل",
+      "moreFailed": "تعذّر تحميل المزيد من السطور.",
+      "exported": "تم تنزيل {file}",
+      "exportFailed": "تعذّر تصدير السجل",
+      "exportTooLarge": "السطور كثيرة على ملف واحد"
     },
     "cancel": {
       "title": "تلغي الطلب؟",

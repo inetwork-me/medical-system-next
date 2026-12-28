@@ -203,7 +203,12 @@
     "wasfaty": "Wasfaty",
     "controlled": "controlled",
     "laterWaits": "{n} waits for {insurer}",
-    "empty": "No prescriptions waiting."
+    "empty": "No prescriptions waiting.",
+    "cash": "cash",
+    "showing": "Showing {n} of {total}",
+    "errorTitle": "Could not load the prescriptions",
+    "errorText": "Check your connection and try again.",
+    "moreFailed": "Could not load more prescriptions."
   },
   "dispense": {
     "checked": "Checked against {sex, select, m {his} f {her} other {their}} file: no allergies to these, no interactions with {sex, select, m {his} f {her} other {their}} current medicines.",
@@ -599,7 +604,15 @@
       "balance": "Balance check",
       "balanceText": "{product}: {n} on shelf = {n} in system",
       "export": "Export for SFDA",
-      "empty": "No controlled dispenses today."
+      "empty": "No controlled dispenses today.",
+      "noCount": "{product}: {n} in system · not counted yet",
+      "lastCount": "{product}: {shelf} counted on {date} · {n} in system",
+      "lineNoId": "{time} · {product} × {qty} · {patient} · {rx}",
+      "loadFailed": "Could not load the register",
+      "moreFailed": "Could not load more lines.",
+      "exported": "{file} downloaded",
+      "exportFailed": "Could not export the register",
+      "exportTooLarge": "Too many lines for one file"
     },
     "cancel": {
       "title": "Cancel this order?",

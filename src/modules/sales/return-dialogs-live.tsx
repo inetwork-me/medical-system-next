@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
-import { Radios, Shown, WIDTH, useDialogActions, type Open } from "./dialog-parts-live"
+import { Radios, Shown, WIDTH, useDialogActions, usePaidBy, type Open } from "./dialog-parts-live"
 import { codeOf, useSalesLive } from "./live"
 import { KvRows, Note, ltr } from "./parts"
 
@@ -37,6 +37,7 @@ export function ReturnLive({ onOpenChange, treasury, onReturned }: Open & { trea
   const av = useTranslations("common.availability")
   const { money, named, longDay, clock } = useSalesLive()
   const saveKey = useRequestKey()
+  const paidBy = usePaidBy()
   const [text, setText] = React.useState("")
   const [found, setFound] = React.useState<{ key: string; data: ApiSalesReturnable | null } | null>(null)
   const [failed, setFailed] = React.useState("")
@@ -194,7 +195,7 @@ export function ReturnLive({ onOpenChange, treasury, onReturned }: Open & { trea
           boxed
           rows={[
             [t("item"), t("unopened", { name: named(item) })],
-            [t("bought"), t("boughtText", { when: `${longDay(r.sold_at)} ${clock(r.sold_at)}`, how: r.paid_by.map((m) => t(m)).join(" + ") || "—" })],
+            [t("bought"), t("boughtText", { when: `${longDay(r.sold_at)} ${clock(r.sold_at)}`, how: paidBy(r.paid_by, t) })],
           ]}
         />
       )}
@@ -251,6 +252,7 @@ export function CancelReceiptLive({ onOpenChange, sale, treasury, onAsked }: Ope
   const tv = useTranslations("sales.counter.live")
   const { money, named, clock } = useSalesLive()
   const saveKey = useRequestKey()
+  const paidBy = usePaidBy()
   const [why, setWhy] = React.useState<ApiSalesCancelReason | "">("")
   const [details, setDetails] = React.useState("")
   const [tried, setTried] = React.useState(false)
@@ -298,7 +300,7 @@ export function CancelReceiptLive({ onOpenChange, sale, treasury, onAsked }: Ope
   return (
     <ResponsiveDialog open onOpenChange={(o) => !saving && onOpenChange(o)} icon="receipt-minus" title={t("title")} description={<bdi>{t("sub", { id: ltr(sale.invoice_no), amount: money(sale.total) })}</bdi>} width={WIDTH} {...a}>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Shown label={t("sale")}>{t("saleValue", { amount: money(sale.total), how: sale.paid_by.map((m) => t(m)).join(" + ") || "—", time: clock(sale.sold_at) })}</Shown>
+        <Shown label={t("sale")}>{t("saleValue", { amount: money(sale.total), how: paidBy(sale.paid_by, t), time: clock(sale.sold_at) })}</Shown>
         <Shown label={t("cashier")}>{sale.seller ? named(sale.seller) : "—"}</Shown>
       </div>
       <Field label={t("reason")} required error={tried ? errReason : undefined}>

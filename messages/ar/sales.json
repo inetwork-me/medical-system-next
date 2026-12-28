@@ -513,7 +513,16 @@
     "notFound": "ما لقينا الحساب",
     "notFoundText": "يمكن انقفل.",
     "back": "حسابات الشركات",
-    "today": "اليوم"
+    "today": "اليوم",
+    "noContacts": "ما فيه جهات تواصل للحين",
+    "noPrices": "ما فيه أسعار للحين.",
+    "loadFailed": "ما قدرنا نحمّل الحساب",
+    "moreFailed": "ما قدرنا نحمّل الباقي",
+    "rejected": "ما انوافق على الخصم: {reason}",
+    "statementHint": "يفتح كشف الحساب للطباعة. بالإيميل:",
+    "statementFailed": "ما قدرنا نفتح كشف الحساب",
+    "quoteFailed": "ما قدرنا نفتح العرض",
+    "showing": "معروض {n} من {total}"
   },
   "offers": {
     "title": "العروض والكوبونات",
@@ -1227,14 +1236,22 @@
       "errPrice": "0 أو أكثر",
       "errFix": "صلّح الحقول اللي بالأحمر",
       "errCDesc": "اكتب وصف السطر",
-      "errCPrice": "اكتب سعر 0 أو أكثر"
+      "errCPrice": "اكتب سعر 0 أو أكثر",
+      "whole": "العرض كامل",
+      "changed": "في أحد غيّر العرض. سكّر النافذة وافتحه مرة ثانية.",
+      "closed": "العرض مقفول، فما يتعدّل.",
+      "itemGone": "{name} ما عاد ينباع لهم. شيله من العرض.",
+      "loadFailed": "ما قدرنا نحمّل العرض",
+      "moment": "العرض ما عاد ينتظر ردهم."
     },
     "qmenu": {
       "title": "إجراءات العرض",
       "open": "افتح",
       "edit": "عدّل العرض",
       "duplicate": "كرّر العرض",
-      "cancel": "ألغِ العرض"
+      "cancel": "ألغِ العرض",
+      "accept": "وافقوا عليه",
+      "decline": "رفضوه"
     },
     "cancelQ": {
       "title": "تلغي {id}؟",
@@ -1259,7 +1276,13 @@
       "duplicated": "تكرر العرض · {id}",
       "duplicatedText": "انحفظ كمسودة",
       "cancelled": "انلغى العرض · {id}",
-      "cancelledText": "يبقى في القائمة"
+      "cancelledText": "يبقى في القائمة",
+      "approvalAdmin": "يروح لمدير النظام",
+      "accepted": "انعمل الطلب · {id}",
+      "acceptedText": "ينتظر التجهيز في الطلبات",
+      "declined": "انرفض العرض · {id}",
+      "failed": "ما قدرنا نحفظ العرض",
+      "printText": "يفتح للطباعة"
     },
     "amenu": {
       "title": "إجراءات الحساب",
@@ -1323,7 +1346,69 @@
       "deleted": "انحذف الحساب",
       "deletedText": "{name} ما عادت موجودة"
     },
-    "inactiveNote": "هالحساب موقوف: ما فيه عروض ولا طلبات جديدة، وكشف الحساب والتحصيل يكملون."
+    "inactiveNote": "هالحساب موقوف: ما فيه عروض ولا طلبات جديدة، وكشف الحساب والتحصيل يكملون.",
+    "accept": {
+      "title": "وافقوا على {id}؟",
+      "note": "بينعمل طلب بأسعار العرض، والفاتورة تطلع بعد التجهيز.",
+      "blocked": "طلبات الآجل موقفة على {name}.",
+      "address": "عنوان التوصيل",
+      "date": "تاريخ التوصيل",
+      "submit": "اعمل الطلب"
+    },
+    "paper": {
+      "quote": {
+        "title": "عرض سعر · Quotation",
+        "no": "رقم العرض · Quote no.",
+        "version": "النسخة {v} · Version {v}",
+        "date": "التاريخ · Date",
+        "valid": "صالح حتى · Valid until",
+        "to": "إلى · To",
+        "vat": "الرقم الضريبي · VAT no. {no}",
+        "cr": "السجل التجاري · CR {no}",
+        "item": "الصنف · Item",
+        "qty": "الكمية · Qty",
+        "price": "سعر الوحدة · Unit price",
+        "lineVat": "الضريبة · VAT",
+        "lineTotal": "الإجمالي · Total",
+        "subtotal": "المجموع · Subtotal",
+        "discount": "الخصم · Discount",
+        "vatSum": "ضريبة القيمة المضافة · VAT",
+        "total": "الإجمالي شامل الضريبة · Total with VAT",
+        "sar": "المبالغ بالريال السعودي · Amounts in SAR",
+        "notes": "ملاحظات · Notes",
+        "pay": "السداد خلال {n} يوم · Payment within {n} days",
+        "notValid": "ملغي · Cancelled",
+        "units": {
+          "each": "للحبة · each",
+          "person": "للشخص · per person",
+          "day": "لكل يوم · per day",
+          "visit": "لكل زيارة · per visit"
+        }
+      },
+      "statement": {
+        "title": "كشف حساب",
+        "to": "إلى",
+        "period": "الفترة",
+        "opening": "المستحق في البداية",
+        "closing": "المستحق في النهاية",
+        "date": "التاريخ",
+        "what": "المستند",
+        "charged": "عليهم",
+        "paid": "المدفوع",
+        "owed": "المستحق",
+        "due": "يستحق {date}",
+        "folded": "{n, plural, one {# حركة أقدم} other {# حركات أقدم}} داخلة في مبلغ البداية.",
+        "none": "ما فيه حركة في هالفترة.",
+        "kinds": {
+          "invoice": "فاتورة",
+          "credit_note": "إشعار دائن",
+          "payment": "دفعة",
+          "refund": "مبلغ مرجّع"
+        },
+        "vat": "الرقم الضريبي {no}",
+        "cr": "السجل التجاري {no}"
+      }
+    }
   },
   "flows": {
     "sell": {

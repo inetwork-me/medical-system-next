@@ -19,11 +19,12 @@ import { DatePicker } from "@/components/ds/pickers"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { WIDTH, parseMoney, useDialogActions, type Open } from "./dialog-parts-live"
 import { codeOf, useSalesLive } from "./live"
-import { KvRows, Note } from "./parts"
+import { KvRows, Latin, Note } from "./parts"
 
 /* The dialogs of Business accounts on the API. The server checks everything again; a failed save keeps the dialog open with everything typed. */
 
@@ -248,7 +249,7 @@ function useConfirm({ onCancel, onSubmit, label, saving, disabled }: { onCancel:
   }
 }
 
-/** Stops new invoices on the account. What it owes stays. Its open quotes show when quotes are on the API. */
+/** Stops new invoices on the account. What it owes stays, and its open quotes are cancelled with it when asked. */
 export function DeactivateAccountLive({ account, onOpenChange, onSaved }: Open & { account: ApiSalesAccount; onSaved: (a: ApiSalesAccount) => void }) {
   const t = useTranslations("sales.biz.deact")
   const tt = useTranslations("sales.biz.acctToast")
@@ -256,12 +257,14 @@ export function DeactivateAccountLive({ account, onOpenChange, onSaved }: Open &
   const tc = useTranslations("sales.counter.live")
   const tv = useTranslations("common.availability")
   const { money, named } = useSalesLive()
+  const quotes = account.open_quotes
+  const [cancelQuotes, setCancelQuotes] = React.useState(true)
   const [saving, setSaving] = React.useState(false)
   const [failed, setFailed] = React.useState<"gone" | "save" | null>(null)
   const go = () => {
     setFailed(null)
     setSaving(true)
-    deactivateSalesAccount(account.id).then(
+    deactivateSalesAccount(account.id, quotes.length > 0 && cancelQuotes).then(
       (res) => {
         onSaved(res.data)
         toast.success(tt("deactivated"), { description: tt("deactivatedText", { name: named(account) }) })
@@ -276,14 +279,23 @@ export function DeactivateAccountLive({ account, onOpenChange, onSaved }: Open &
   const a = useConfirm({ onCancel: () => onOpenChange(false), onSubmit: go, label: t("submit"), saving })
   const owed = account.owed ? t("owedValue", { amount: money(account.owed, { whole: true }), due: account.late ? t("late", { n: account.late.days }) : t("notDue") }) : t("nothing")
   return (
-    <ResponsiveDialog open onOpenChange={(o) => !saving && onOpenChange(o)} icon="pause-circle" tone="destructive" title={t("title", { name: named(account) })} width={WIDTH} {...a}>
+    <ResponsiveDialog open onOpenChange={(o) => !saving && onOpenChange(o)} icon="pause-circle" tone="destructive" title={t("title", { name: named(account) })} description={t("sub", { amount: money(account.owed, { whole: true }), n: quotes.length })} width={WIDTH} {...a}>
       <KvRows
         boxed
         rows={[
           [t("owed"), owed],
-          [t("open"), tv("notAvailable")],
+          [t("open"), quotes.length ? <Latin key="q">{`${quotes.length} · ${quotes.join(" · ")}`}</Latin> : t("none")],
         ]}
       />
+      {quotes.length > 0 && (
+        <label className="flex items-start gap-2.5 text-sm text-foreground">
+          <Checkbox checked={cancelQuotes} onCheckedChange={(v) => setCancelQuotes(v === true)} disabled={saving} className="mt-0.5" />
+          <span className="flex flex-col">
+            {t("cancelOpen", { name: named(account) })}
+            <span className="text-xs text-muted-foreground">{tv("thirdParty")}</span>
+          </span>
+        </label>
+      )}
       {failed ? <Note tone="destructive">{failed === "gone" ? tl("gone") : tc("nothingSaved")}</Note> : <Note>{t("note")}</Note>}
     </ResponsiveDialog>
   )

@@ -38,7 +38,7 @@ const readsInvoices = () => holdsPermission("billing.invoices.view")
 const timeOf = (iso: string) => iso.slice(11, 16)
 const pctRun = (n: number) => ltrRun(`${n}%`)
 const named = (o: { name_en: string; name_ar: string }, locale: string) => (locale === "ar" ? o.name_ar || o.name_en : o.name_en || o.name_ar)
-const KNOWN_METHODS = ["cash", "mada", "card", "applepay", "transfer"] as const
+const KNOWN_METHODS = ["cash", "mada", "card", "applepay", "transfer", "cheque"] as const
 
 type Loaded = { state: "loading" } | { state: "ready"; inv: ApiInvoice } | { state: "missing" } | { state: "error" }
 
@@ -95,6 +95,7 @@ function Paper({ inv }: { inv: ApiInvoice }) {
   const t = useTranslations("billing.invoice")
   const tm = useTranslations("billing")
   const tc = useTranslations("common.availability")
+  const ts = useTranslations("sales.account")
   const locale = useLocale()
   const dates = useDates()
   const money = useMoney()
@@ -106,7 +107,7 @@ function Paper({ inv }: { inv: ApiInvoice }) {
   const uuid = z.uuid ? `${z.uuid.slice(0, 4)}…${z.uuid.slice(-4)}` : "—"
   const methodWord = (m: ApiInvoice["payments"][number]["method"]) => {
     const w = tm(`method.${m}`)
-    return m === "cash" || m === "card" || m === "transfer" ? w.toLowerCase() : w
+    return m === "cash" || m === "card" || m === "transfer" || m === "cheque" ? w.toLowerCase() : w
   }
   const city = locale === "ar" ? inv.center.city_ar : inv.center.city_en
   const insurer = named(inv.payer, locale)
@@ -152,6 +153,11 @@ function Paper({ inv }: { inv: ApiInvoice }) {
             <Latin>{inv.patient.mrn ?? "—"}</Latin>
           </Info>
           <Info label={t("field.insurer")}>{insured && !inv.payer.company ? t("insurerClass", { name: insurer, cls: ltrRun(inv.class ?? "—") }) : insurer}</Info>
+          {inv.payer.vat_number && (
+            <Info label={ts("vat")}>
+              <Latin>{inv.payer.vat_number}</Latin>
+            </Info>
+          )}
           <Info label={t("field.visit")}>
             {inv.visit && inv.visit.at ? t("visit", { date: `${dates.dayMonth(inv.visit.at)} ${dates.year(inv.visit.at)}`, clinic: inv.clinic ? named(inv.clinic, locale) : "—" }) : "—"}
           </Info>
@@ -343,7 +349,7 @@ function Side({ inv, onRecord, onAsk }: { inv: ApiInvoice; onRecord: () => void;
         }
       >
         <div data-flow="bl-inv-paid" className="flex flex-col">
-          <SumRow label={t("pay.patientPays")} value={money(tt.net.patient + discount)} />
+          <SumRow label={inv.payer.account ? payer : t("pay.patientPays")} value={money((inv.payer.account ? tt.net.total : tt.net.patient) + discount)} />
           {discount > 0 && <SumRow label={tr("discountRow")} value={money(-discount)} tone="success" />}
           <SumRow label={t("pay.paid")} value={money(tt.paid)} tone="success" />
           {tt.refunded > 0 && <SumRow label={t("pay.refunded")} value={money(tt.refunded)} />}

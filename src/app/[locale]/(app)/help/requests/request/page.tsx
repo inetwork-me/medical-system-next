@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { RequestPage } from "@/modules/help/requests"
+import { RequestRoute } from "@/modules/help/request-live"
 import { helpTitle } from "../../title"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -14,7 +14,7 @@ export default async function HelpRequestPageRoute({ params }: { params: Promise
   await setLocaleFrom(params)
   return (
     <Suspense>
-      <RequestPage />
+      <RequestRoute />
     </Suspense>
   )
 }

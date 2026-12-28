@@ -316,6 +316,8 @@ export { getHelpStatus, listPastHelpIncidents } from "./help-status.ts"
 export type { ApiHelpIncident, ApiHelpIncidentStep, ApiHelpMaintenance, ApiHelpPastIncident, ApiHelpPastIncidents, ApiHelpService, ApiHelpStatus } from "./help-status.ts"
 export { exportPharmacyBatches, listExpiredPharmacyBatches, listPharmacyBatches, offerPharmacyBatch, returnPharmacyBatches, writeOffPharmacyBatches } from "./pharmacy-batches.ts"
 export type { ApiPharmacyBatchesClosed, ApiPharmacyBatchesInput, ApiPharmacyBatchFilters, ApiPharmacyBatchList, ApiPharmacyBatchRow, ApiPharmacyBatchShort, ApiPharmacyBatchSummary, ApiPharmacyBatchView } from "./pharmacy-batches.ts"
+export { getHelpRoadmap, listHelpReleases } from "./help-releases.ts"
+export type { ApiHelpChange, ApiHelpRelease, ApiHelpReleaseKind, ApiHelpReleases, ApiHelpRoadmapItem } from "./help-releases.ts"
 export { getEyeCompare, getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"
 export type { ApiEyeCompare, ApiEyeCompareExam, ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExamPage, ApiEyeExamRow, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide, ApiEyeSummary } from "./patient-eyes.ts"
 export {

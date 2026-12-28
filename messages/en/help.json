@@ -20,6 +20,8 @@
       "reviewDue": "Review due"
     },
     "req": {
+      "sent": "Sent",
+      "closed": "Closed",
       "waiting": "Waiting for you",
       "inProgress": "In progress",
       "planned": "Planned",
@@ -382,6 +384,9 @@
       "fixed": "Fixed"
     },
     "none": "No updates match.",
+    "noneYet": "No releases have been published yet.",
+    "showing": "Showing {n} of {total}",
+    "moreFailed": "Couldn't load more releases",
     "release": "Release {v}",
     "latest": "Latest",
     "showMe": "Show me",
@@ -431,6 +436,12 @@
     "solved": "{date} · solved"
   },
   "requests": {
+    "subAll": "Everything {group} asked Nabdi support",
+    "ownOnly": "Your requests to support",
+    "noReplyYet": "No reply yet this month",
+    "hm": "{h} h {m} min",
+    "none": "No requests yet",
+    "noMatch": "No requests match",
     "title": "Support requests",
     "sub": "Everything Al Noor asked Nabdi support",
     "open": "Open",

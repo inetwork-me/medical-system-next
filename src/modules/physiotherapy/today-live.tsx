@@ -29,7 +29,7 @@ import { MissedLive } from "./dialogs/missed-live"
 import { RebookLive } from "./dialogs/rebook-live"
 import { StartSessionLive } from "./dialogs/start-session-live"
 import { PhysioFrame } from "./frame"
-import { NEW_PLAN_HREF } from "./href"
+import { NEW_PLAN_HREF, planHref } from "./href"
 import { Latin, PtChip, SessionBadge, TypeChip } from "./parts"
 import { usePtText } from "./text"
 import { allPhysioSessions, CARE_TYPE, usePhysioToday, type PhysioTodaySource } from "./today-source"
@@ -424,7 +424,7 @@ function Program({ items, n }: { items: ApiPhysioName[]; n: number }) {
   )
 }
 
-/** The row's action, by status and permission. The plan pages are not on the API yet, so Open, Write note and View are off and say so. */
+/** The row's action, by status and permission. The notes page is not on the API yet, so Write note is off and says so. */
 function RowAction({ s, now, on, block }: { s: ApiPhysioSession; now: number; on: RowOn; block?: boolean }) {
   const t = useTranslations("physiotherapy.today.action")
   const te = useTranslations("physiotherapy.end")
@@ -458,11 +458,16 @@ function RowAction({ s, now, on, block }: { s: ApiPhysioSession; now: number; on
         {t("rebook")}
       </Button>
     )
-  const label = s.status === "note_to_write" && mayWrite ? "write" : s.status === "done" ? "view" : "open"
+  if (s.status !== "note_to_write" || !mayWrite)
+    return (
+      <Button size="sm" variant="outline" className={w} asChild>
+        <Link href={planHref(s.plan.no)}>{t(s.status === "done" ? "view" : "open")}</Link>
+      </Button>
+    )
   return (
     <UnavailableTip className={block ? "flex w-full cursor-not-allowed rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" : undefined}>
       <Button size="sm" variant="outline" className={w} disabled>
-        {t(label)}
+        {t("write")}
       </Button>
     </UnavailableTip>
   )
@@ -519,12 +524,10 @@ function SessionsTable({ rows, now, on }: { rows: ApiPhysioSession[]; now: numbe
             return (
               <tr key={s.no} className={cn("border-t", alert && "bg-destructive-soft")}>
                 <td className={td}>
-                  <UnavailableTip>
-                    <span dir="ltr" className="inline-flex items-center gap-1.5 text-xs text-foreground tabular-nums">
-                      {alert && <AlertMark size={16} />}
-                      {s.plan.no}
-                    </span>
-                  </UnavailableTip>
+                  <Link href={planHref(s.plan.no)} dir="ltr" className="inline-flex items-center gap-1.5 rounded-sm text-xs text-foreground tabular-nums outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                    {alert && <AlertMark size={16} />}
+                    {s.plan.no}
+                  </Link>
                 </td>
                 <td className={td}>
                   <PatientCell s={s} sub={sub} />
@@ -574,11 +577,11 @@ function SessionCards({ rows, now, on }: { rows: ApiPhysioSession[]; now: number
                 <PatientCell s={s} sub={sub} />
               </div>
               {alert && <AlertMark size={18} />}
-              <UnavailableTip>
-                <Button variant="ghost" size="icon-sm" disabled aria-label={t("openPlan", { no: s.plan.no })}>
+              <Button variant="ghost" size="icon-sm" asChild>
+                <Link href={planHref(s.plan.no)} aria-label={t("openPlan", { no: s.plan.no })}>
                   <Icon name="arrow-right-1" size={24} />
-                </Button>
-              </UnavailableTip>
+                </Link>
+              </Button>
             </div>
             <Program items={s.program} n={3} />
             <div className="flex flex-wrap items-center gap-1.5">

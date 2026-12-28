@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { dateFormatter } from "@/i18n/dates"
 import { Link, usePathname } from "@/i18n/navigation"
 import { PageContainer, PageHeader } from "@/components/shell/page"
+import { useSampleData } from "@/components/shell/session"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
@@ -17,6 +18,7 @@ import { readOrgBranding } from "@/lib/org"
 import { can } from "@/lib/permissions"
 import { HELP_TODAY, OWNERS, type ChangeKind, type GuideStatus, type Priority, type ReqStatus, type RoadmapStatus } from "./data"
 import { useRequests } from "./store"
+import { useOpenSupportRequests } from "./support-badge"
 
 export { Card, IconTile, KvRows, Latin, MiniStat, MobileList, MobileRow, Note, StatGrid, Table, TD, TH, ltr } from "@/modules/stock/parts"
 export { MobilePageBar } from "@/modules/stock/frame"
@@ -174,7 +176,8 @@ function HelpTabs() {
   const sample = useSampleData()
   const { b } = useHelpText()
   const sampleOpen = useRequests().filter((r) => r.status !== "solved").length
-  const open = sample ? sampleOpen : 0
+  const liveOpen = useOpenSupportRequests(!sample && pathname !== REQUESTS_HREF)
+  const open = sample ? sampleOpen : liveOpen
   const brand = readOrgBranding()
   const group = brand ? b(brand.short) : ""
   const label = (key: (typeof TABS)[number]["key"]) => (key !== "guides" || sample ? t(key) : group ? t("guidesOf", { name: group }) : t("guidesPlain"))

@@ -32,6 +32,8 @@ import { can } from "@/lib/permissions"
 import { useRequestKey } from "@/lib/request-key"
 import { cn } from "@/lib/utils"
 import { ActionMenu } from "@/components/ds/action-menu"
+import { toLatinDigits } from "@/components/ds/date-field"
+import { Field } from "@/components/ds/field"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { Segmented } from "@/components/ds/segmented"
 import { EmptyState } from "@/components/ds/states"
@@ -53,6 +55,8 @@ const SalesReceipt = dynamic(() => import("./counter-receipt").then((m) => m.Sal
 
 const SEARCH_WAIT = 150
 const QUOTE_WAIT = 200
+/** A code is typed letter by letter, so it is asked for a little later. */
+const COUPON_WAIT = 500
 
 const CAT_ICON: Record<ApiSalesCategory, IconName> = { medicines: "drop", vitamins: "sun-1", diabetes: "health", optical: "eye", skin: "sun-1", supplies: "health" }
 type Cat = ApiSalesCategory | "all"
@@ -60,8 +64,8 @@ const CATEGORIES: Cat[] = ["all", "medicines", "vitamins", "diabetes", "optical"
 const COMPACT: Cat[] = ["all", "medicines", "vitamins", "diabetes"]
 
 /** The sale on this counter. `held` is the row the server keeps for it: a held sale that came back, or one with a discount. */
-type Sale = { lines: CounterLine[]; customer: ApiSalesCustomer | null; held: { id: number; no: string } | null }
-const EMPTY: Sale = { lines: [], customer: null, held: null }
+type Sale = { lines: CounterLine[]; customer: ApiSalesCustomer | null; coupon: string; held: { id: number; no: string } | null }
+const EMPTY: Sale = { lines: [], customer: null, coupon: "", held: null }
 
 type Blocked = { text: string; rx?: boolean } | null
 type Quoted = { of: string; data: ApiSalesQuote }
@@ -144,6 +148,7 @@ export function SalesCounterLive() {
   const asked = askedOf(sale, round)
   const has = sale.lines.length > 0
   const fresh = has && quote?.of === asked
+  const couponMoved = !!quote && (quote.data.coupon?.code ?? "") !== sale.coupon
   const shortOf = (x: ApiSalesItem | undefined) => (x ? (ar ? x.short_ar || x.name_ar : x.short_en || x.name_en) || named(x) : "")
 
   const requote = () => setRound((n) => n + 1)
@@ -185,12 +190,12 @@ export function SalesCounterLive() {
   React.useEffect(() => {
     if (!has || fresh) return
     const c = new AbortController()
-    const timer = window.setTimeout(() => ask(asked, c.signal), QUOTE_WAIT)
+    const timer = window.setTimeout(() => ask(asked, c.signal), couponMoved ? COUPON_WAIT : QUOTE_WAIT)
     return () => {
       window.clearTimeout(timer)
       c.abort()
     }
-  }, [asked, has, fresh])
+  }, [asked, has, fresh, couponMoved])
 
   /* ---------------------------------------------------------------- lines */
 
@@ -264,7 +269,7 @@ export function SalesCounterLive() {
     try {
       const { data } = await openSalesHeld(h.id)
       finish()
-      const next: Sale = { lines: linesOf(data.quote), customer: data.customer, held: { id: data.id, no: data.no } }
+      const next: Sale = { lines: linesOf(data.quote), customer: data.customer, coupon: data.coupon ?? "", held: { id: data.id, no: data.no } }
       setKnown((k) => learnItems(k, data.quote.items))
       setSale(next)
       setQuote({ of: askedOf(next, round), data: data.quote })
@@ -293,14 +298,16 @@ export function SalesCounterLive() {
   }
   const pay = async (method: ApiSalesMethod, cash: number | null, card: number | null) => {
     if (busy || !quote || !fresh) return
-    const input = { ...body, method, cash, card, expected: quote.data.totals.to_pay }
+    const use = quote.data.points?.use
+    if (method === "points" && !use) return
+    const input = { ...body, method, cash, card, expected: method === "points" && use ? use.to_pay : quote.data.totals.to_pay }
     const walkIn = !sale.customer
     setBusy("pay")
     try {
       const { data } = await paySale({ ...input, request_key: payKey({ turn, input }) })
       finish()
       setMoved((n) => n + 1)
-      toast.success(tt("paid", { id: ltr(data.invoice_no) }), walkIn ? { description: tt("paidWalkIn") } : { action: { label: tv("print"), onClick: () => print(data.no) } })
+      toast.success(tt("paid", { id: ltr(data.invoice_no) }), walkIn ? { description: tt("paidWalkIn") } : { description: tt("paidNoSms", { n: num(data.points_earned) }), action: { label: tv("print"), onClick: () => print(data.no) } })
       if (walkIn) print(data.no)
     } catch (e) {
       payRefused(e, () => void pay(method, cash, card))
@@ -311,6 +318,7 @@ export function SalesCounterLive() {
   const payRefused = (e: unknown, retry: () => void) => {
     switch (codeOf(e)) {
       case "amount_changed":
+      case "no_points":
         toast.warning(tv("amountChanged"), { description: tv("amountChangedText") })
         return requote()
       case "split_sum":
@@ -405,6 +413,7 @@ export function SalesCounterLive() {
             problemText={(p, l) => problemText(p, shortOf(known[keyOf(l)]))}
             onStep={step}
             onRetry={requote}
+            onCoupon={(coupon) => setSale((s) => ({ ...s, coupon }))}
             onHold={() => void hold()}
             onOpen={setDlg}
           />
@@ -421,7 +430,7 @@ export function SalesCounterLive() {
         />
       )}
       {dlg === "pay" && totals && (
-        <PayLive toPay={totals.to_pay} customer={sale.customer} cashOff={!!lookups.data?.shift.needed && !lookups.data.shift.open} ready={fresh} saving={busy === "pay"} onPay={(m, cash, card) => void pay(m, cash, card)} onOpenChange={close} />
+        <PayLive toPay={totals.to_pay} points={quote?.data.points?.use ?? null} customer={sale.customer} cashOff={!!lookups.data?.shift.needed && !lookups.data.shift.open} ready={fresh} saving={busy === "pay"} onPay={(m, cash, card) => void pay(m, cash, card)} onOpenChange={close} />
       )}
       {dlg === "discount" && totals && lookups.data && (
         <DiscountLive body={body} total={totals.total} items={sale.lines.reduce((n, l) => n + l.qty, 0)} customer={sale.customer} limit={lookups.data.discount} onDone={discounted} onGone={gone} onStale={requote} onOpenChange={close} />
@@ -650,6 +659,7 @@ function Cart({
   problemText,
   onStep,
   onRetry,
+  onCoupon,
   onHold,
   onOpen,
 }: {
@@ -666,6 +676,7 @@ function Cart({
   problemText: (p: ApiSalesProblem, l: CounterLine) => string
   onStep: (l: CounterLine, by: 1 | -1) => void
   onRetry: () => void
+  onCoupon: (code: string) => void
   onHold: () => void
   onOpen: (d: "customer" | "pay" | "discount") => void
 }) {
@@ -680,6 +691,9 @@ function Cart({
   const c = sale.customer
   const has = sale.lines.length > 0
   const totals = quote?.totals
+  const points = c ? (quote?.points ?? null) : null
+  const pointsText = c ? num(points?.balance ?? c.points.balance) : ""
+  const couponBad = fresh && quote?.coupon?.ok === false
   const state = fresh ? quote?.discount?.state : undefined
   const discounted = state === "approved" || state === "waiting"
   const problem = fresh && !!quote?.lines.some((l) => l.problem)
@@ -701,10 +715,10 @@ function Cart({
             )}
           </span>
           {c ? (
-            <span className="truncate text-xs text-muted-foreground">{c.insurer ? tc("insuranceText", { insurer: named(c.insurer), cls: c.insurer.class ?? "—" }) : tc("cash")}</span>
+            <span className="truncate text-xs text-muted-foreground">{c.insurer ? t("customerSub", { insurer: named(c.insurer), cls: c.insurer.class ?? "—", points: pointsText }) : t("customerNoIns", { points: pointsText })}</span>
           ) : (
             <span className="text-xs text-muted-foreground">
-              {t("walkInSub")} · {later}
+              {t("walkInSub")} · {tc("insurance")}: {later}
             </span>
           )}
         </div>
@@ -742,7 +756,7 @@ function Cart({
                   <span className="min-w-0 text-foreground">{name}</span>
                   <span className={cn("shrink-0 tabular-nums text-foreground", !same && "opacity-60")}>{money(same && row ? row.total : (x?.price ?? 0) * l.qty)}</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Button variant="outline" size="icon" className="size-8" disabled={!!busy} aria-label={ta("decrease", { name })} onClick={() => onStep(l, -1)}>
                     <Icon name="minus" size={16} />
                   </Button>
@@ -752,12 +766,35 @@ function Cart({
                   <Button data-flow="sl-plus" variant="outline" size="icon" className="size-8" disabled={!!busy} aria-label={ta("increase", { name })} onClick={() => onStep(l, 1)}>
                     <Icon name="add" size={16} />
                   </Button>
+                  {same && row?.offer && (
+                    <Chip tone="info" className="ms-auto max-w-full">
+                      <span className="truncate">{row.offer.type === "secondHalf" ? t("offer") : named(row.offer)}</span>
+                    </Chip>
+                  )}
                 </div>
                 {wrong && <Note tone="warning">{problemText(wrong, l)}</Note>}
               </li>
             )
           })}
         </ul>
+      )}
+      {(has || sale.coupon) && (
+        <Field label={t("coupon")} error={couponBad ? t("couponBad") : undefined}>
+          <Input
+            dir="ltr"
+            maxLength={20}
+            autoComplete="off"
+            disabled={!!busy}
+            value={sale.coupon}
+            onChange={(e) =>
+              onCoupon(
+                toLatinDigits(e.target.value)
+                  .toUpperCase()
+                  .replace(/[^\p{L}\p{N}_-]/gu, "")
+              )
+            }
+          />
+        </Field>
       )}
       <dl data-flow="sl-totals" aria-busy={has && !fresh} className={cn("flex flex-col gap-2.5 rounded-[10px] border p-3 text-sm transition-opacity", has && !fresh && "opacity-60")}>
         <Row k={t("subtotal")} v={money(totals?.subtotal ?? 0)} />
@@ -774,6 +811,11 @@ function Cart({
           <bdi>{money(totals?.to_pay ?? 0)}</bdi>
         </span>
       </div>
+      {points && !!totals && totals.to_pay > 0 && (
+        <p className={cn("text-xs text-muted-foreground transition-opacity", !fresh && "opacity-60")}>
+          {points.use ? t("orUse", { n: num(points.earns), p: num(points.use.points), amount: money(points.use.value) }) : t("earns", { n: num(points.earns) })}
+        </p>
+      )}
       {shift?.needed && (
         <p className="text-xs text-muted-foreground">
           <bdi>{shift.open ? t("cashierLine", { name: me, shift: shift.no ? ltr(shift.no) : "—" }) : t("noShift")}</bdi>

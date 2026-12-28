@@ -1,5 +1,6 @@
 import type { ApiInvoiceRequestLimit } from "./billing-invoice.ts"
 import { api } from "./client.ts"
+import type { ApiLoyaltyTier, ApiSaleOfferType } from "./sales-offers.ts"
 import type { ApiStockName } from "./stock-products.ts"
 
 /** Sales > Counter (SAL-01): shapes and calls of /api/sales/counter (docs/api/sales-counter.md in the API repo). Everything is the branch of the session; amounts are in SAR. */
@@ -35,29 +36,36 @@ export type ApiSalesLookups = {
   counts: { pharmacy: number | null; orders: number | null }
 }
 
-/** `mobile` is masked. `points` is null until loyalty is built. */
-export type ApiSalesCustomer = ApiStockName & { id: number; mrn: string; mobile: string | null; insurer: (ApiStockName & { class: string | null }) | null; points: number | null }
+/** `mobile` is masked. `points` of the hospital group (SAL-08). */
+export type ApiSalesCustomer = ApiStockName & { id: number; mrn: string; mobile: string | null; insurer: (ApiStockName & { class: string | null }) | null; points: { balance: number; tier: ApiLoyaltyTier } }
 
 export type ApiSalesLineInput = { product_id: number; qty: number } | { service_id: number; qty: number }
-export type ApiSalesInput = { sale_id: number | null; patient_id: number | null; lines: ApiSalesLineInput[] }
+export type ApiSalesInput = { sale_id: number | null; patient_id: number | null; /** One coupon a sale, in capitals. */ coupon: string | null; lines: ApiSalesLineInput[] }
 export type ApiSalesProblem = { code: "product_gone" | "not_sold_here" | "rx_only" | "no_price" } | { code: "not_enough"; left: number }
 
 /** `dropped`: the items changed since the discount was asked for. */
 export type ApiSalesQuoteDiscount = { state: "approved" | "waiting" | "rejected" | "dropped"; percent: number | null; amount: number }
+/** What the points of the customer do on this sale. `use` is null when none can be used; `to_pay` is the rest by card. */
+export type ApiSalesPoints = { balance: number; tier: ApiLoyaltyTier; earns: number; use: { points: number; value: number; to_pay: number } | null }
 export type ApiSalesQuote = {
-  lines: { product_id: number | null; service_id: number | null; qty: number; price: number | null; total: number; problem: ApiSalesProblem | null }[]
+  lines: { product_id: number | null; service_id: number | null; qty: number; price: number | null; total: number; offer: (ApiStockName & { id: number; type: ApiSaleOfferType }) | null; problem: ApiSalesProblem | null }[]
   items: ApiSalesItem[]
   totals: { subtotal: number; vat: number; total: number; offer: number; insurer_share: number; discount: number; to_pay: number }
   discount: ApiSalesQuoteDiscount | null
+  /** `ok` is false when the code does nothing on this sale. */
+  coupon: { code: string; ok: boolean } | null
+  /** Null for a walk-in, and when this person may not see patients. */
+  points: ApiSalesPoints | null
 }
 
 /** `open`: this person took it back and did not finish it. */
 export type ApiSalesHeld = { id: number; no: string; items: number; held_at: string; open: boolean; customer: ApiStockName | null; discount: "approved" | "waiting" | "rejected" | null }
-export type ApiSalesHeldOpened = { id: number; no: string; customer: ApiSalesCustomer | null; quote: ApiSalesQuote }
+export type ApiSalesHeldOpened = { id: number; no: string; coupon: string | null; customer: ApiSalesCustomer | null; quote: ApiSalesQuote }
 
 export type ApiSalesDiscounted = { id: number; no: string; state: "approved" | "waiting"; request_no: string }
 
-export type ApiSalesMethod = "card" | "cash" | "split"
+/** `points`: all the points that fit, the rest by card. */
+export type ApiSalesMethod = "card" | "cash" | "split" | "points"
 export type ApiSalesPayInput = ApiSalesInput & {
   request_key: string
   method: ApiSalesMethod
@@ -66,7 +74,7 @@ export type ApiSalesPayInput = ApiSalesInput & {
   /** What the screen says the customer pays: compared by the server, never used. */
   expected: number
 }
-export type ApiSalesPaid = { id: number; no: string; invoice_no: string; paid: number }
+export type ApiSalesPaid = { id: number; no: string; invoice_no: string; paid: number; points_earned: number }
 
 export type ApiSalesReturnItem = ApiStockName & {
   product_id: number
@@ -93,7 +101,7 @@ export type ApiSalesReturnable = {
   paid_by: ApiSalesPaidBy[]
   items: ApiSalesReturnItem[]
 }
-export type ApiSalesReturned = { state: "requested" | "refunded"; credit_note: string; amount: number; back_on_shelf: boolean }
+export type ApiSalesReturned = { state: "requested" | "refunded"; /** Null when points paid for all of it. */ credit_note: string | null; amount: number; back_on_shelf: boolean }
 
 export type ApiSalesCancelReason = "wrong_customer" | "paid_twice" | "wrong_items"
 

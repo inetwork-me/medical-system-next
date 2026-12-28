@@ -4,6 +4,7 @@ import * as React from "react"
 import { RadioGroup } from "radix-ui"
 import { useTranslations } from "next-intl"
 
+import type { ApiSalesReturnable } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { RadioOption } from "@/components/ds/radio-option"
 import { Button } from "@/components/ui/button"
@@ -27,6 +28,14 @@ export function useDialogActions({ onCancel, primary, label, saving, disabled, f
       </Button>
     ),
   }
+}
+
+/** How a receipt was paid. Cash and card have a text of their own on each screen; the other methods read as on the invoice. */
+export function usePaidBy() {
+  const tm = useTranslations("billing.method")
+  const tc = useTranslations("sales.biz.edit.paysByOpts")
+  return (methods: ApiSalesReturnable["paid_by"], own: (m: "cash" | "card") => string) =>
+    methods.map((m) => (m === "cash" || m === "card" ? own(m) : m === "cheque" ? tc(m) : tm(m))).join(" + ") || "—"
 }
 
 export type RadioChoice<T extends string> = { value: T; title: React.ReactNode; description?: React.ReactNode; disabled?: boolean }

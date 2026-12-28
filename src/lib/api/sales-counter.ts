@@ -85,6 +85,8 @@ export type ApiSalesReturnItem = ApiStockName & {
   /** The refund of one pack, of two packs and so on. */
   amounts: number[]
 }
+/** How a receipt was paid. The counter takes cash and card; an order can be paid the other ways too. */
+type ApiSalesPaidBy = "cash" | "card" | "mada" | "applepay" | "transfer" | "cheque"
 export type ApiSalesReturnable = {
   no: string
   invoice_no: string
@@ -96,7 +98,7 @@ export type ApiSalesReturnable = {
   total: number
   customer: ApiStockName | null
   seller: ApiStockName | null
-  paid_by: ("card" | "cash")[]
+  paid_by: ApiSalesPaidBy[]
   items: ApiSalesReturnItem[]
 }
 export type ApiSalesReturned = { state: "requested" | "refunded"; /** Null when points paid for all of it. */ credit_note: string | null; amount: number; back_on_shelf: boolean }
@@ -115,7 +117,7 @@ export type ApiSalesReceipt = {
   lines: (ApiStockName & { code: string | null; qty: number; price: number; vat_rate: number; total: number })[]
   /** The discount is before VAT. */
   totals: { subtotal: number; discount: number; vat: number; total: number }
-  payments: { method: "card" | "cash"; amount: number }[]
+  payments: { method: ApiSalesPaidBy; amount: number }[]
   /** The ZATCA payload. */
   qr: string | null
 }

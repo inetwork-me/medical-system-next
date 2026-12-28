@@ -244,6 +244,8 @@ export { getPhysioFoodPlan, pickPhysioFoodTemplates, recordPhysioFoodPrint, save
 export type { ApiPhysioAllergyHit, ApiPhysioFoodPick, ApiPhysioFoodPlan, ApiPhysioFoodPlanInput, ApiPhysioFoodRules, ApiPhysioFoodVersion, ApiPhysioMeal, ApiPhysioMealSlot } from "./physio-food-plan.ts"
 export { addPhysioMeasure, bookPhysioSessions, clearPhysioRedFlag, dischargePhysioPlan, getPhysioMeasureTypes, getPhysioMeasures, getPhysioNextTimes, getPhysioPlan, pausePhysioPlan, resumePhysioPlan, voidPhysioMeasure } from "./physio-plan.ts"
 export type { ApiPhysioCallHow, ApiPhysioClearInput, ApiPhysioDischargeInput, ApiPhysioDischargeReason, ApiPhysioMeasureGroup, ApiPhysioMeasureInput, ApiPhysioMeasureRow, ApiPhysioMeasureSide, ApiPhysioMeasureType, ApiPhysioMeasures, ApiPhysioNextTimes, ApiPhysioPauseAction, ApiPhysioPauseInput, ApiPhysioPlanClinical, ApiPhysioPlanFlag, ApiPhysioPlanFrame, ApiPhysioPlanSession, ApiPhysioPlanStatus } from "./physio-plan.ts"
+export { exportPhysioMonthReport, getPhysioMonthReport } from "./physio-month-report.ts"
+export type { ApiPhysioMonthReport } from "./physio-month-report.ts"
 export { checkPhysioProgramExercise, getPhysioProgram, pickPhysioProgramExercises, recordPhysioProgramPrint, savePhysioProgram } from "./physio-program.ts"
 export type { ApiPhysioAid, ApiPhysioAidInput, ApiPhysioAidKind, ApiPhysioHandOver, ApiPhysioPrescription, ApiPhysioProgram, ApiPhysioProgramExercise, ApiPhysioProgramInput, ApiPhysioProgramItem, ApiPhysioProgramLimits, ApiPhysioProgramPick, ApiPhysioProgramStop } from "./physio-program.ts"
 export { exportPhysioPlans, listPhysioPlans } from "./physio-plan-list.ts"

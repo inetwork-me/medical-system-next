@@ -377,7 +377,15 @@
       "insurance": "Insurance not approved"
     },
     "export": "Export",
-    "exported": "Report exported"
+    "exported": "Report exported",
+    "perDayTextAny": "Last 2 weeks",
+    "none": "No sessions in this period",
+    "other": "Other",
+    "loading": "Loading the physiotherapy report",
+    "loadFailed": "The physiotherapy report didn't load",
+    "loadFailedText": "Check your connection and try again.",
+    "exportFailed": "The physiotherapy report didn't export",
+    "exportFailedText": "Nothing was downloaded. Try again."
   },
   "newPlan": {
     "title": "New plan of care",

@@ -1217,7 +1217,8 @@
       "followUp": "Follow-up",
       "newPatient": "New patient",
       "echo": "Echo review",
-      "homeVisit": "Home visit"
+      "homeVisit": "Home visit",
+      "physio": "Physiotherapy session"
     },
     "cancel": "Cancel",
     "create": "Start the note",

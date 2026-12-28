@@ -5,8 +5,9 @@ import { useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
 
 import { cn } from "@/lib/utils"
-import { ApiError, NOTE_FILTERS, listVisitNotes, type ApiNoteFilter, type ApiNoteKind, type ApiNoteList, type ApiNoteQuery, type ApiNoteRow } from "@/lib/api"
+import { ApiError, NOTE_FILTERS, listVisitNotes, type ApiNoteFilter, type ApiNoteRowKind, type ApiNoteList, type ApiNoteQuery, type ApiNoteRow } from "@/lib/api"
 import { useDates } from "@/i18n/dates"
+import { Link } from "@/i18n/navigation"
 import { Unavailable } from "@/components/auth/parts"
 import { Icon } from "@/components/ds/icon"
 import { Segmented } from "@/components/ds/segmented"
@@ -14,6 +15,7 @@ import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { planHref } from "@/modules/physiotherapy/href"
 import { DiagnosisLabel, InitialsAvatar, Latin, NoteStatusBadge, RestrictedMark, useB } from "./parts"
 import { riyadhParts } from "./live-access"
 
@@ -21,6 +23,7 @@ import { riyadhParts } from "./live-access"
  * Records > Visit notes on the API (REC-06). The same screen as the sample list in notes.tsx: the server filters, searches, counts and pages
  * (6 a page). Search waits 150 ms after the last key. "Show more" reads the next server page and adds it below. The page of one note
  * (REC-07) is not built, so Open, Sign and Addendum (which open its dialogs) are visible and switched off, labelled "Not available yet".
+ * The note of a physiotherapy session (PHY-08) opens on its plan of care.
  */
 
 const FILTERS_COMPACT: ApiNoteFilter[] = ["mine", "drafts", "overdue"]
@@ -84,7 +87,7 @@ function useNoteList(view: ApiNoteQuery) {
   }
 }
 
-const KIND_KEY: Record<ApiNoteKind, "followUp" | "newPatient" | "echo" | "homeVisit"> = { follow_up: "followUp", new_patient: "newPatient", echo_review: "echo", home_visit: "homeVisit" }
+const KIND_KEY: Record<ApiNoteRowKind, "followUp" | "newPatient" | "echo" | "physio" | "homeVisit"> = { follow_up: "followUp", new_patient: "newPatient", echo_review: "echo", physio_session: "physio", home_visit: "homeVisit" }
 
 const initialsOf = (name: string) =>
   name
@@ -280,6 +283,15 @@ function RowAction({ r }: { r: ApiNoteRow }) {
   const t = useTranslations("records.notes")
   const names = useNames()
   const kind = r.mine ? (r.status === "overdue" ? "sign" : r.status === "signed" || r.status === "addendum" ? "addendum" : "open") : "open"
+  // The note of a physiotherapy session is written, signed and added to on its plan of care.
+  if (r.physio)
+    return (
+      <Button size="sm" variant={kind === "sign" ? "default" : "outline"} asChild>
+        <Link href={planHref(r.physio.plan, "notes", r.physio.session)} aria-label={kind === "open" ? t("openLabel", { name: names.patient(r) }) : t(kind)}>
+          {t(kind)}
+        </Link>
+      </Button>
+    )
   return (
     <Unavailable reason="notAvailable" align="start" className="items-end">
       <Button size="sm" variant={kind === "sign" ? "default" : "outline"} disabled aria-label={kind === "open" ? t("openLabel", { name: names.patient(r) }) : t(kind)}>
@@ -329,7 +341,7 @@ function LiveNotesTable({ rows }: { rows: ApiNoteRow[] }) {
               <td className={cn(td, "truncate text-muted-foreground")}>
                 {tk(KIND_KEY[r.kind])} · {names.clinic(r)}
               </td>
-              <td className={cn(td, "truncate")}>{r.main_dx_code ? <DiagnosisLabel code={r.main_dx_code} /> : <span className="text-muted-foreground">{t("noDiagnosis")}</span>}</td>
+              <td className={cn(td, "truncate")}>{r.main_dx_code ? <DiagnosisLabel code={r.main_dx_code} /> : <span className="text-muted-foreground">{r.physio ? "—" : t("noDiagnosis")}</span>}</td>
               <td className={td}>
                 <NoteStatusBadge status={r.status} className={r.status === "overdue" ? "bg-transparent px-0.5" : undefined} />
               </td>
@@ -352,9 +364,9 @@ function LiveNoteCards({ rows }: { rows: ApiNoteRow[] }) {
   const names = useNames()
   return (
     <ul className="flex flex-col @4xl/notes:hidden">
-      {rows.map((r) => (
-        <li key={r.id} className="border-b last:border-b-0">
-          <div className="flex items-center gap-2.5 py-3" aria-label={t("openLabel", { name: names.patient(r) })}>
+      {rows.map((r) => {
+        const body = (
+          <>
             <InitialsAvatar initials={initialsOf(r.patient?.name_en ?? "")} className="self-start" />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="truncate text-sm text-foreground">{names.patient(r)}</span>
@@ -368,11 +380,28 @@ function LiveNoteCards({ rows }: { rows: ApiNoteRow[] }) {
                 )}
               </span>
               <NoteStatusBadge status={r.status} />
-              <span className="text-xs text-muted-foreground">{ta("notAvailable")}</span>
+              {!r.physio && <span className="text-xs text-muted-foreground">{ta("notAvailable")}</span>}
             </div>
-          </div>
-        </li>
-      ))}
+          </>
+        )
+        const label = t("openLabel", { name: names.patient(r) })
+        return (
+          <li key={r.id} className="border-b last:border-b-0">
+            {r.physio ? (
+              <Link href={planHref(r.physio.plan, "notes", r.physio.session)} aria-label={label} className="flex items-center gap-2.5 rounded-sm py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                {body}
+                <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center text-foreground">
+                  <Icon name="arrow-right-1" size={24} />
+                </span>
+              </Link>
+            ) : (
+              <div className="flex items-center gap-2.5 py-3" aria-label={label}>
+                {body}
+              </div>
+            )}
+          </li>
+        )
+      })}
     </ul>
   )
 }

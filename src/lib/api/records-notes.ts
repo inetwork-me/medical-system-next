@@ -8,6 +8,8 @@ export const NOTE_FILTERS: ApiNoteFilter[] = ["mine", "drafts", "overdue", "sign
 
 export type ApiNoteStatus = "draft" | "overdue" | "signed" | "addendum"
 export type ApiNoteKind = "follow_up" | "new_patient" | "echo_review" | "home_visit"
+/** A row can also be the note of a physiotherapy session, which is written on its plan of care. */
+export type ApiNoteRowKind = ApiNoteKind | "physio_session"
 
 export type ApiNoteRow = {
   id: number
@@ -17,12 +19,14 @@ export type ApiNoteRow = {
   day: string
   time: string
   status: ApiNoteStatus
-  kind: ApiNoteKind
+  kind: ApiNoteRowKind
   main_dx_code: string | null
   mine: boolean
   patient: { id: number; mrn: string; name_en: string; name_ar: string; restricted: "vip" | null } | null
   clinic: { id: number; name_en: string; name_ar: string } | null
   author: { id: number; name_en: string; name_ar: string } | null
+  /** Where the note of a physiotherapy session opens; null for every other note. */
+  physio: { plan: string; session: string } | null
 }
 
 /** The numbers on the filters: they follow the signed-in user and the branch, not the search. `mine` is my unsigned notes and those started today. */

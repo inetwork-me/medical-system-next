@@ -91,7 +91,7 @@ export type SignedInModules = { hiddenModules: string[]; hiddenTabs: string[] }
 /** The hospital's calendar setting from the API (D102): `main` is the main calendar, `second` where the other one shows. */
 export type SignedInCalendar = { main: "hijri" | "gregorian"; second: "documents" | "everywhere" | "off" }
 
-export type SignedIn = { user: string; roles: string[]; access: Access; at: string; branch?: string; held?: string[]; modules?: SignedInModules; calendar?: SignedInCalendar }
+export type SignedIn = { user: string; roles: string[]; access: Access; at: string; branch?: string; held?: string[]; modules?: SignedInModules; calendar?: SignedInCalendar; /** Help & support is switched on (HLP-12). */ helpOpen?: boolean }
 
 const KEY = "ms.session.access"
 let cache: SignedIn | null | undefined

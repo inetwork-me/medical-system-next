@@ -1,5 +1,6 @@
 {
   "title": "Sales",
+  "overviewError": "Could not load the sales",
   "counterTitle": "Counter · {branch}",
   "items": "{n, plural, one {# item} other {# items}}",
   "medicines": "{n, plural, one {# medicine} other {# medicines}}",
@@ -77,12 +78,15 @@
     "renewals": "Renewals this week",
     "failed": "{n} failed",
     "subscriptions": "subscriptions",
-    "up": "+{n}%"
+    "up": "+{n}%",
+    "down": "−{n}%"
   },
   "channel": {
     "title": "Sales by channel",
-    "sub": "November so far · all branches",
-    "up": "Up {n}% on October at the same day",
+    "sub": "{month} so far · all branches",
+    "subBranch": "{month} so far · {branch}",
+    "up": "Up {n}% on {month} at the same day",
+    "down": "−{n}% on {month} at the same day",
     "counter": "Counter and pharmacy",
     "online": "Online orders",
     "business": "Business accounts",
@@ -96,7 +100,8 @@
     "title": "Sales per day",
     "sub": "Last 14 days · SAR thousands",
     "note": "Fridays are quiet: only Olaya opens in the evening.",
-    "bar": "{date}: {amount}"
+    "bar": "{date}: {amount}",
+    "empty": "No sales in the last 14 days."
   },
   "attention": {
     "title": "Needs attention",
@@ -108,11 +113,12 @@
     "overdueSub": "{amount} · {n} days late",
     "low": "{n} products low at {branch}",
     "lowSub": "Reorder or move from {other}",
+    "lowReorder": "Reorder them",
     "none": "Nothing needs you right now."
   },
   "top": {
     "title": "Top products",
-    "sub": "November · by revenue",
+    "sub": "{month} · by revenue",
     "sold": "{n} sold"
   },
   "category": {
@@ -432,7 +438,35 @@
     "tierTop": "{tier} · top tier",
     "notFound": "Subscription not found",
     "notFoundText": "It may have been cancelled.",
-    "back": "Subscriptions"
+    "back": "Subscriptions",
+    "noPast": "No refills yet.",
+    "outOfStock": "{name} is out of stock at {branch}.",
+    "leaveOut": "Leave it out this time",
+    "payCounter": "At the counter",
+    "hiddenItems": "{n} items",
+    "live": {
+      "errorTitle": "Could not load the subscription",
+      "theDoctor": "The doctor",
+      "showing": "Showing {n} of {total}",
+      "moreFailed": "Could not load more refills",
+      "plansFailed": "Could not load the plans",
+      "skipFailed": "Could not skip this month",
+      "resumeFailed": "Could not resume the refills",
+      "qty": "Number of {name}",
+      "addFrom": "From {rx}",
+      "addFailed": "Could not load the prescriptions",
+      "notLeft": "{name} was already given for this refill.",
+      "controlled": "{name} is a controlled drug, so it is only given out at the pharmacy counter.",
+      "noPrice": "{name} has no price yet.",
+      "refillMoved": "The next refill has moved. Close this and check the new date.",
+      "itemsChanged": "The items changed. Check them again.",
+      "noRefills": "The prescription has no refills left.",
+      "nothingToSend": "None of the items can go now.",
+      "planEnded": "The plan has ended, so there is no next refill.",
+      "notPaused": "This subscription is not paused any more.",
+      "oneRx": "A refill holds the medicines of one prescription. Leave the others out.",
+      "overRx": "That is more than the prescription allows at a time."
+    }
   },
   "tier": {
     "silver": "Silver",
@@ -485,7 +519,16 @@
     "notFound": "Account not found",
     "notFoundText": "It may have been closed.",
     "back": "Business accounts",
-    "today": "today"
+    "today": "today",
+    "noContacts": "No contacts yet",
+    "noPrices": "No prices yet.",
+    "loadFailed": "Could not load the account",
+    "moreFailed": "Could not load the next rows",
+    "rejected": "Discount not approved: {reason}",
+    "statementHint": "Opens the statement to print. By email:",
+    "statementFailed": "Could not open the statement",
+    "quoteFailed": "Could not open the quote",
+    "showing": "Showing {n} of {total}"
   },
   "offers": {
     "title": "Offers and coupons",
@@ -1199,14 +1242,22 @@
       "errPrice": "0 or more",
       "errFix": "Fix the fields marked in red",
       "errCDesc": "Describe the line",
-      "errCPrice": "Enter a price of 0 or more"
+      "errCPrice": "Enter a price of 0 or more",
+      "whole": "The whole quote",
+      "changed": "Somebody changed this quote meanwhile. Close this window and open it again.",
+      "closed": "This quote is closed, so it cannot change.",
+      "itemGone": "{name} is not sold to them any more. Remove it from the quote.",
+      "loadFailed": "Could not load the quote",
+      "moment": "This quote does not wait for an answer any more."
     },
     "qmenu": {
       "title": "Quote actions",
       "open": "Open",
       "edit": "Edit quote",
       "duplicate": "Duplicate",
-      "cancel": "Cancel quote"
+      "cancel": "Cancel quote",
+      "accept": "Mark as accepted",
+      "decline": "Mark as declined"
     },
     "cancelQ": {
       "title": "Cancel {id}?",
@@ -1231,7 +1282,13 @@
       "duplicated": "Quote duplicated · {id}",
       "duplicatedText": "Saved as a draft",
       "cancelled": "Quote cancelled · {id}",
-      "cancelledText": "It stays in the list"
+      "cancelledText": "It stays in the list",
+      "approvalAdmin": "It goes to the admin",
+      "accepted": "Order made · {id}",
+      "acceptedText": "It waits to be packed in Orders",
+      "declined": "Quote declined · {id}",
+      "failed": "Could not save the quote",
+      "printText": "It opens to print"
     },
     "amenu": {
       "title": "Account actions",
@@ -1295,7 +1352,69 @@
       "deleted": "Account deleted",
       "deletedText": "{name} is gone"
     },
-    "inactiveNote": "This account is inactive: no new quotes or orders. Statements and collections continue."
+    "inactiveNote": "This account is inactive: no new quotes or orders. Statements and collections continue.",
+    "accept": {
+      "title": "They accepted {id}?",
+      "note": "This makes an order at the quoted prices. The invoice comes when it is packed.",
+      "blocked": "New orders on credit are on hold for {name}.",
+      "address": "Delivery address",
+      "date": "Delivery date",
+      "submit": "Make the order"
+    },
+    "paper": {
+      "quote": {
+        "title": "عرض سعر · Quotation",
+        "no": "رقم العرض · Quote no.",
+        "version": "النسخة {v} · Version {v}",
+        "date": "التاريخ · Date",
+        "valid": "صالح حتى · Valid until",
+        "to": "إلى · To",
+        "vat": "الرقم الضريبي · VAT no. {no}",
+        "cr": "السجل التجاري · CR {no}",
+        "item": "الصنف · Item",
+        "qty": "الكمية · Qty",
+        "price": "سعر الوحدة · Unit price",
+        "lineVat": "الضريبة · VAT",
+        "lineTotal": "الإجمالي · Total",
+        "subtotal": "المجموع · Subtotal",
+        "discount": "الخصم · Discount",
+        "vatSum": "ضريبة القيمة المضافة · VAT",
+        "total": "الإجمالي شامل الضريبة · Total with VAT",
+        "sar": "المبالغ بالريال السعودي · Amounts in SAR",
+        "notes": "ملاحظات · Notes",
+        "pay": "السداد خلال {n} يوم · Payment within {n} days",
+        "notValid": "ملغي · Cancelled",
+        "units": {
+          "each": "للحبة · each",
+          "person": "للشخص · per person",
+          "day": "لكل يوم · per day",
+          "visit": "لكل زيارة · per visit"
+        }
+      },
+      "statement": {
+        "title": "Statement of account",
+        "to": "To",
+        "period": "Period",
+        "opening": "Owed at the start",
+        "closing": "Owed at the end",
+        "date": "Date",
+        "what": "Document",
+        "charged": "Charged",
+        "paid": "Paid",
+        "owed": "Owed",
+        "due": "due {date}",
+        "folded": "{n, plural, one {# older line is} other {# older lines are}} inside the amount at the start.",
+        "none": "Nothing moved in this period.",
+        "kinds": {
+          "invoice": "Invoice",
+          "credit_note": "Credit note",
+          "payment": "Payment",
+          "refund": "Refund"
+        },
+        "vat": "VAT number {no}",
+        "cr": "CR {no}"
+      }
+    }
   },
   "flows": {
     "sell": {

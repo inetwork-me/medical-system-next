@@ -170,7 +170,7 @@ export function GuidesTab() {
 
 /* ================================================================== blocks (reader + editor) */
 
-const BLOCK_ICON: Record<BlockKind, IconName> = { heading: "text", steps: "task-square", picture: "gallery", tip: "info-circle", link: "link-2" }
+export const BLOCK_ICON: Record<BlockKind, IconName> = { heading: "text", steps: "task-square", picture: "gallery", tip: "info-circle", link: "link-2" }
 
 function BlockView({ block, onOpen }: { block: Block; onOpen?: () => void }) {
   const { b } = useHelpText()
@@ -435,7 +435,7 @@ function BlockEditor({ block, onChange }: { block: Block; onChange: (b: Block) =
   }
 }
 
-function ToggleChip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+export function ToggleChip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
       type="button"

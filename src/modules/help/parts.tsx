@@ -167,14 +167,14 @@ const TABS = [
 
 /**
  * Help & support tabs (top-level screens only): Home · guides of the group · What's new · System status · Support requests. The sample build shows the
- * design's group and its 3 open requests; a real session names its own group and counts its own requests (HLP-08).
+ * design's group and its 3 open requests; a real session names its own group and counts its own requests (HLP-08); the home and the list bring that number themselves.
  */
 function HelpTabs() {
   const t = useTranslations("help.tabs")
   const pathname = usePathname()
   const sample = useSampleData()
   const sampleOpen = useRequests().filter((r) => r.status !== "solved").length
-  const liveOpen = useOpenSupportRequests(!sample && pathname !== REQUESTS_HREF)
+  const liveOpen = useOpenSupportRequests(!sample && pathname !== REQUESTS_HREF && pathname !== HELP_HREF)
   const open = sample ? sampleOpen : liveOpen
   const { b } = useHelpText()
   const brand = readOrgBranding()

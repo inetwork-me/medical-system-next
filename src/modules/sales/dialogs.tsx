@@ -227,7 +227,7 @@ export function ReturnDialog({ onOpenChange }: Open) {
   const past = PAST_RECEIPTS.find((r) => r.id === key)
   const session = orders.find((o) => o.id === key && o.channel === "counter" && o.status === "paid")
   const line = past
-    ? { productId: past.productId, qty: past.qty, price: past.price, when: b(past.when), how: past.paid === "cash" ? t("cash") : tm("card") }
+    ? { productId: past.productId, qty: past.qty, price: past.price, when: b(past.when), how: tm(past.paid === "cash" ? "cash" : "card") }
     : session
       ? (() => {
           const l = session.lines.find((x) => x.productId && !product(x.productId)?.rxOnly && product(x.productId)?.category !== "medicines") ?? session.lines.find((x) => x.productId)

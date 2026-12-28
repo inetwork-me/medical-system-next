@@ -14,7 +14,6 @@ import { Latin, ltr } from "./parts"
 /** The receipt of a sale on paper, in the user's language. It opens the browser's print once and shows on paper only. `copy` marks a reprint. */
 export function SalesReceipt({ sale, copy, onDone }: { sale: ApiSalesReceipt; copy?: React.ReactNode; onDone: () => void }) {
   const t = useTranslations("pharmacy.counter.paper")
-  const tm = useTranslations("pharmacy.counter.method")
   const paidBy = usePaidBy()
   const ts = useTranslations("sales.counter")
   const { named, money, longDay, clock } = useSalesLive()
@@ -51,7 +50,7 @@ export function SalesReceipt({ sale, copy, onDone }: { sale: ApiSalesReceipt; co
     ...(sale.totals.discount > 0 ? ([[ts("discountRow"), `− ${money(sale.totals.discount)}`]] as [string, string][]) : []),
     [t("vat"), money(sale.totals.vat)],
     [t("total"), money(sale.totals.total)],
-    ...sale.payments.map((p): [string, string] => [t("paidBy", { method: paidBy([p.method], tm) }), money(p.amount)]),
+    ...sale.payments.map((p): [string, string] => [t("paidBy", { method: paidBy([p.method]) }), money(p.amount)]),
   ]
   return createPortal(
     <div data-print-area="copy" className="hidden w-80 bg-white p-4 text-xs text-black print:block">

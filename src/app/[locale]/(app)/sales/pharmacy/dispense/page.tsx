@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { DispensePage } from "@/modules/sales/pharmacy"
+import { DispenseRoute } from "@/modules/sales/pharmacy-route"
 import { TabGuard, salesTitle } from "../../tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -15,7 +15,7 @@ export default async function SalesDispensePageRoute({ params }: { params: Promi
   return (
     <TabGuard tab="pharmacy">
       <Suspense>
-        <DispensePage />
+        <DispenseRoute />
       </Suspense>
     </TabGuard>
   )

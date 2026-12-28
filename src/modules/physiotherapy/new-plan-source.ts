@@ -11,7 +11,7 @@ export type LookupState = "loading" | "ready" | "error"
 const aborted = (e: unknown) => e instanceof DOMException && e.name === "AbortError"
 
 /** A picker's answer to the typed text (at most 20 rows), asked 250 ms after the last key. */
-function useLookup<T>(run: (q: string, signal: AbortSignal) => Promise<T>, q: string) {
+export function useLookup<T>(run: (q: string, signal: AbortSignal) => Promise<T>, q: string) {
   const term = q.trim()
   const [got, setGot] = React.useState<{ key: string; res: T | null; failed: boolean } | null>(null)
   const [attempt, setAttempt] = React.useState(0)

@@ -27,9 +27,29 @@ import type { JournalEntry } from "./types"
 
 export const ROWS_PER_PAGE = 10
 type Lang = "en" | "ar"
+/** Where the names on the paper come from: the sample chart and people here, the server's on the real session (print-live.ts). */
+export type PrintNames = {
+  account: (code: string, lang: Lang) => string
+  kind: (code: string, lang: Lang) => string
+  centre: (code: string, lang: Lang) => string
+  /** Who approved or posted an entry. */
+  poster: (e: JournalEntry, lang: Lang) => string
+  head: (lang: Lang) => { name: string; initialsOf: string; branch: string; cr: string; vat: string; reviewedBy: string; approvedBy: string; today: string }
+}
 type PrintText = (typeof en)["ledger"]["print"]
 const TEXT: Record<Lang, PrintText> = { en: en.ledger.print, ar: ar.ledger.print }
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""))
+
+const SAMPLE: PrintNames = {
+  account: (code, lang) => accountName(code, lang),
+  kind: (code, lang) => accountKind(code)[lang],
+  centre: (code, lang) => (COST_CENTRES as Record<string, Bi>)[code]?.[lang] ?? code,
+  poster: (e, lang) => personOf(e.approvedBy ?? e.createdBy).name[lang],
+  head: (lang) => {
+    const o = org()
+    return { name: o.name[lang], initialsOf: o.name.en, branch: fill(TEXT[lang].branch, { branch: BRANCH[lang] }), cr: o.cr, vat: o.vat, reviewedBy: who(SIGNERS.reviewedBy, lang), approvedBy: who(SIGNERS.approvedBy, lang), today: TODAY }
+  },
+}
 
 const W = 1123
 const H = 794
@@ -96,14 +116,13 @@ function painter(lang: Lang) {
   return { canvas, ctx, text, rect, line, rtl }
 }
 
-type Frame = { lang: Lang; code: string; page: number; pages: number; title: string; subtitle: string; preparedBy: string; time: string }
+type Frame = { lang: Lang; code: string; page: number; pages: number; title: string; subtitle: string; preparedBy: string; time: string; names: PrintNames }
 
 /** Header, footer, note and the three signature boxes: the same on every page of every printed ledger document. */
 function frame(d: Draw, f: Frame, noteY: number) {
   const t = TEXT[f.lang]
-  const o = org()
-  const b = (v: Bi) => v[f.lang]
-  const initials = o.name.en
+  const o = f.names.head(f.lang)
+  const initials = o.initialsOf
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
@@ -113,8 +132,8 @@ function frame(d: Draw, f: Frame, noteY: number) {
   // Entity
   d.rect(55, 61, 38, 18, C.badge, undefined, 9)
   d.text(initials, 74, 70.5, { size: 12, weight: 700, color: C.primary, align: "center" })
-  d.text(b(o.name), 103, 56, { size: 16, weight: 600 })
-  d.text(fill(t.branch, { branch: b(BRANCH) }), 103, 73, { size: 11, color: C.muted })
+  d.text(o.name, 103, 56, { size: 16, weight: 600 })
+  d.text(o.branch, 103, 73, { size: 11, color: C.muted })
   d.text(fill(t.crVat, { cr: o.cr, vat: o.vat }), 103, 87, { size: 11, color: C.muted })
   // Title
   d.text(f.title, W / 2, 63, { size: 20, weight: 700, align: "center" })
@@ -129,8 +148,8 @@ function frame(d: Draw, f: Frame, noteY: number) {
   const boxW = 322
   const people: [string, string][] = [
     [t.prepared, f.preparedBy],
-    [t.reviewed, who(SIGNERS.reviewedBy, f.lang)],
-    [t.approved, who(SIGNERS.approvedBy, f.lang)],
+    [t.reviewed, o.reviewedBy],
+    [t.approved, o.approvedBy],
   ]
   people.forEach(([label, name], i) => {
     const x = 55 + i * (boxW + 23.5)
@@ -140,20 +159,22 @@ function frame(d: Draw, f: Frame, noteY: number) {
     d.text(t.signLine, x + 12, boxY + 61, { size: 11, color: C.muted })
   })
   const fd = dateFormatter(f.lang)
-  const printed = `${fd.h.dayMonth(TODAY)} ${fd.h.year(TODAY)}${t.ah} · ${fd.g.dayMonth(TODAY)} ${fd.g.year(TODAY)}`
+  const printed = `${fd.h.dayMonth(o.today)} ${fd.h.year(o.today)}${t.ah} · ${fd.g.dayMonth(o.today)} ${fd.g.year(o.today)}`
   d.text(fill(t.printed, { date: printed, time: f.time, user: f.preparedBy }), 55, 748, { size: 10, color: C.muted })
   d.text(fill(t.footer, { code: f.code, x: f.page, y: f.pages }), 1068, 748, { size: 10, color: C.muted, align: "end" })
 }
 
+/** A signer the system does not know: the name is written by hand. */
+export const BLANK = "________________"
 /** "Nawaf Al-Mutlaq · accountant": a signer by id, or blank lines when the role has nobody. */
 function who(id: string | undefined, lang: Lang) {
-  if (!id) return "________________"
+  if (!id) return BLANK
   const p = personOf(id)
   return p.role ? `${p.name[lang]} · ${p.role[lang]}` : p.name[lang]
 }
 
 /** How many printed pages an account's ledger takes. */
-export const pagesOf = (l: AccountLedger) => Math.max(1, Math.ceil(l.rows.length / ROWS_PER_PAGE))
+export const pagesOf = (l: Pick<AccountLedger, "rows">) => Math.max(1, Math.ceil(l.rows.length / ROWS_PER_PAGE))
 
 type Cell = string
 function tableRow(d: Draw, y: number, h: number, cells: Cell[], o: { bold?: boolean; fill?: string; span?: [number, number] } = {}) {
@@ -168,13 +189,14 @@ function tableRow(d: Draw, y: number, h: number, cells: Cell[], o: { bold?: bool
   }
 }
 
+type PrintLedger = Pick<AccountLedger, "account" | "period" | "opening" | "debit" | "credit" | "rows">
 /** Draw one account's ledger pages (starting at page `first` of `total`). */
-function ledgerPages(l: AccountLedger, lang: Lang, base: Omit<Frame, "page" | "lang" | "title" | "subtitle">, first: number) {
+function ledgerPages(l: PrintLedger, lang: Lang, base: Omit<Frame, "page" | "lang" | "title" | "subtitle">, first: number) {
   const t = TEXT[lang]
   const p = periodText(l.period, lang)
   const out: HTMLCanvasElement[] = []
   const n = pagesOf(l)
-  const ccName = (cc?: string) => (cc ? (COST_CENTRES as Record<string, Bi>)[cc]?.[lang] ?? cc : "—")
+  const ccName = (cc?: string) => (cc ? base.names.centre(cc, lang) : "—")
   let carried = l.opening
   let prevDate = new Date(Date.parse(`${p.from}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
   for (let i = 0; i < n; i++) {
@@ -182,11 +204,11 @@ function ledgerPages(l: AccountLedger, lang: Lang, base: Omit<Frame, "page" | "l
     const rows = l.rows.slice(i * ROWS_PER_PAGE, (i + 1) * ROWS_PER_PAGE)
     const last = i === n - 1
     // Account block
-    const acct = lang === "ar" ? `${accountName(l.account, "ar")} · ${l.account}` : `${l.account} · ${accountName(l.account, "en")}`
+    const acct = lang === "ar" ? `${base.names.account(l.account, "ar")} · ${l.account}` : `${l.account} · ${base.names.account(l.account, "en")}`
     const period = `${p.hSpan}${t.ah} · ${p.gSpan}`
     const blocks: [number, string, string][] = [
       [55, t.account, acct],
-      [278, t.accountType, accountKind(l.account)[lang]],
+      [278, t.accountType, base.names.kind(l.account, lang)],
       [472, t.period, period],
       [893, t.currency, t.currencyValue],
     ]
@@ -239,13 +261,13 @@ function ledgerPages(l: AccountLedger, lang: Lang, base: Omit<Frame, "page" | "l
 }
 
 /** The printed ledger for one or more accounts in one language: one PDF, pages numbered through. */
-export async function ledgerPdf(ledgers: AccountLedger[], o: { lang: Lang; code: string; preparedBy: Bi }) {
+export async function ledgerPdf(ledgers: PrintLedger[], o: { lang: Lang; code: string; preparedBy: Bi; names?: PrintNames }) {
   const pages = ledgers.reduce((n, l) => n + pagesOf(l), 0)
   const time = clock()
   const blob = await pdfFromCanvases(
     () => {
       const out: HTMLCanvasElement[] = []
-      for (const l of ledgers) out.push(...ledgerPages(l, o.lang, { code: o.code, pages, preparedBy: o.preparedBy[o.lang], time }, out.length + 1))
+      for (const l of ledgers) out.push(...ledgerPages(l, o.lang, { code: o.code, pages, preparedBy: o.preparedBy[o.lang], time, names: o.names ?? SAMPLE }, out.length + 1))
       return out
     },
     { title: `General ledger ${ledgers.map((l) => l.account).join(" ")} ${ledgers[0]?.period ?? ""}`, size: A4.landscape },
@@ -254,9 +276,10 @@ export async function ledgerPdf(ledgers: AccountLedger[], o: { lang: Lang; code:
 }
 
 /** Print entry: one journal entry as a one-page voucher in the same formal style. */
-export async function entryPdf(e: JournalEntry, o: { lang: Lang; preparedBy: Bi }) {
+export async function entryPdf(e: JournalEntry, o: { lang: Lang; preparedBy: Bi; code?: string; names?: PrintNames }) {
   const t = TEXT[o.lang]
   const lang = o.lang
+  const names = o.names ?? SAMPLE
   const time = clock()
   return pdfFromCanvases(
     () => {
@@ -287,7 +310,7 @@ export async function entryPdf(e: JournalEntry, o: { lang: Lang; preparedBy: Bi 
       row(y, [t.col.code, t.col.account, t.col.cc, t.col.memo, t.col.debit, t.col.credit], false, C.head)
       y += ROW_H
       for (const l of e.lines) {
-        row(y, [l.accountCode, accountName(l.accountCode, lang), l.costCentre ? (COST_CENTRES as Record<string, Bi>)[l.costCentre][lang] : "—", l.memo?.[lang] ?? "", l.debit ? amount2(l.debit) : "—", l.credit ? amount2(l.credit) : "—"])
+        row(y, [l.accountCode, names.account(l.accountCode, lang), l.costCentre ? names.centre(l.costCentre, lang) : "—", l.memo?.[lang] ?? "", l.debit ? amount2(l.debit) : "—", l.credit ? amount2(l.credit) : "—"])
         y += ROW_H
       }
       const td = e.lines.reduce((n, l) => n + l.debit, 0)
@@ -299,10 +322,10 @@ export async function entryPdf(e: JournalEntry, o: { lang: Lang; preparedBy: Bi 
       y += 22
       d.text(t.col.desc, 55, y, { size: 10, color: C.muted })
       d.text((e.printDescription ?? e.description)[lang], 55, y + 16, { size: 12, weight: 600, max: 1000 })
-      const posted = e.postedAt ? `${personOf(e.approvedBy ?? e.createdBy).name[lang]} · ${e.postedAt.slice(11)}` : "—"
+      const posted = e.postedAt ? `${names.poster(e, lang)} · ${e.postedAt.slice(11)}` : "—"
       d.text(t.postedBy, 600, y, { size: 10, color: C.muted })
       d.text(posted, 600, y + 16, { size: 12, weight: 600 })
-      frame(d, { lang, code: e.id, page: 1, pages: 1, title: t.voucherTitle, subtitle: fill(t.voucherSub, { id: e.id }), preparedBy: o.preparedBy[lang], time }, Math.max(y + 50, 530))
+      frame(d, { lang, code: o.code ?? e.id, page: 1, pages: 1, title: t.voucherTitle, subtitle: fill(t.voucherSub, { id: e.id }), preparedBy: o.preparedBy[lang], time, names }, Math.max(y + 50, 530))
       return [d.canvas]
     },
     { title: `Journal entry ${e.id}`, size: A4.landscape },

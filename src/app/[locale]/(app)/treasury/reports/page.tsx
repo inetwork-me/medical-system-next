@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { ReportsTab } from "@/modules/treasury/reports"
+import { ReportsRoute } from "@/modules/treasury/reports-route"
 import { TabGuard, treasuryTitle } from "../tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -15,7 +15,7 @@ export default async function TreasuryReportsTabRoute({ params }: { params: Prom
   return (
     <TabGuard tab="reports">
       <Suspense>
-        <ReportsTab />
+        <ReportsRoute />
       </Suspense>
     </TabGuard>
   )

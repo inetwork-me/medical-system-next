@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { isModuleEnabled } from "@/lib/modules"
-import { ActionMenu } from "@/components/ds/action-menu"
+import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
@@ -40,7 +40,7 @@ export function usePlanPage(): Ctx {
   return c
 }
 
-function useSegmentTab(): PlanTab {
+export function useSegmentTab(): PlanTab {
   const seg = useSelectedLayoutSegment()
   return (PLAN_TABS as readonly string[]).includes(seg ?? "") ? (seg as PlanTab) : "assessment"
 }
@@ -64,26 +64,7 @@ export function PlanFrame({ children }: { children: React.ReactNode }) {
   const value = React.useMemo(() => (plan ? { plan, session, tab, open } : null), [plan, session, tab, open])
 
   if (!plan || !value) {
-    return (
-      <PageContainer>
-        <div className="rounded-xl border bg-card">
-          <EmptyState
-            icon="activity"
-            title={t("notFound")}
-            description={t("notFoundText")}
-            className="py-16"
-            actions={
-              <Button variant="outline" asChild>
-                <Link href={PHYSIO_HREF}>
-                  <Icon name="arrow-left" size={16} />
-                  {t("backToList")}
-                </Link>
-              </Button>
-            }
-          />
-        </div>
-      </PageContainer>
-    )
+    return <PlanNotFound />
   }
 
   const close = (o: boolean) => !o && setDialog(null)
@@ -98,6 +79,31 @@ export function PlanFrame({ children }: { children: React.ReactNode }) {
       {dialog?.kind === "sign" && <SignSendDialog planId={plan.id} onOpenChange={close} />}
       {dialog?.kind === "send" && <SendReportDialog planId={plan.id} onOpenChange={close} />}
     </Context.Provider>
+  )
+}
+
+/** An unknown plan, one of another group or one out of the user's reach. */
+export function PlanNotFound() {
+  const t = useTranslations("physiotherapy.plan")
+  return (
+    <PageContainer>
+      <div className="rounded-xl border bg-card">
+        <EmptyState
+          icon="activity"
+          title={t("notFound")}
+          description={t("notFoundText")}
+          className="py-16"
+          actions={
+            <Button variant="outline" asChild>
+              <Link href={PHYSIO_HREF}>
+                <Icon name="arrow-left" size={16} />
+                {t("backToList")}
+              </Link>
+            </Button>
+          }
+        />
+      </div>
+    </PageContainer>
   )
 }
 
@@ -129,8 +135,13 @@ const TAB_ICON: Record<PlanTab, "chart-2" | "note-2" | "clipboard-text" | "healt
 }
 
 function MobileBar({ plan, session, open }: { plan: PlanOfCare; session?: Session; open: Ctx["open"] }) {
-  const t = useTranslations("physiotherapy.plan")
   const running = session && (session.status === "in_session" || session.status === "checked_in")
+  return <PlanMobileBar no={plan.id} onRedFlag={running && ptCan("redFlag") ? () => open("redFlag", session!.id) : undefined} />
+}
+
+/** Phone: Back, "Plan of care" and a menu with the tabs, the steps that have no button there (`more`) and, while a session runs, Report a red flag. */
+export function PlanMobileBar({ no, tabs = true, more = [], onRedFlag }: { no: string; tabs?: boolean; more?: ActionItem[]; onRedFlag?: () => void }) {
+  const t = useTranslations("physiotherapy.plan")
   return (
     <div data-mobile-page-bar className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-card px-3 md:hidden">
       <Button variant="ghost" size="icon" asChild>
@@ -139,24 +150,27 @@ function MobileBar({ plan, session, open }: { plan: PlanOfCare; session?: Sessio
         </Link>
       </Button>
       <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{t("mobileTitle")}</h1>
-      <ActionMenu
-        title={plan.id}
-        trigger={
-          <Button variant="ghost" size="icon" aria-label={t("more")}>
-            <Icon name="more" size={20} />
-          </Button>
-        }
-        groups={[
-          PLAN_TABS.map((k) => ({ key: k, icon: TAB_ICON[k], label: t(`tabs.${k}`), href: planHref(plan.id, k) })),
-          ...(running && ptCan("redFlag") ? [[{ key: "flag", icon: "danger" as const, label: t("redFlag"), onSelect: () => open("redFlag", session!.id), destructive: true }]] : []),
-        ]}
-      />
+      {tabs && (
+        <ActionMenu
+          title={no}
+          trigger={
+            <Button variant="ghost" size="icon" aria-label={t("more")}>
+              <Icon name="more" size={20} />
+            </Button>
+          }
+          groups={[
+            PLAN_TABS.map((k) => ({ key: k, icon: TAB_ICON[k], label: t(`tabs.${k}`), href: planHref(no, k) })),
+            more,
+            ...(onRedFlag ? [[{ key: "flag", icon: "danger" as const, label: t("redFlag"), onSelect: onRedFlag, destructive: true }]] : []),
+          ]}
+        />
+      )}
     </div>
   )
 }
 
 /** Plan tabs Assessment & progress · Session notes · Prescriptions · Food plan · Progress report. */
-function PlanTabs({ active, no }: { active: PlanTab; no: string }) {
+export function PlanTabs({ active, no }: { active: PlanTab; no: string }) {
   const t = useTranslations("physiotherapy.plan.tabs")
   return (
     <nav aria-label={t("label")} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
@@ -186,6 +200,7 @@ function PlanTabs({ active, no }: { active: PlanTab; no: string }) {
 
 type StepKey = "referred" | "assessed" | "sessions" | "session" | "report" | "discharge"
 type StepState = "done" | "now" | "todo"
+export type PlanStep = { key: StepKey; state: StepState; label: string; sub: string }
 
 /** Week n of the plan (from the surgery / start week when the plan has one). */
 function weekOf(p: PlanOfCare) {
@@ -212,7 +227,7 @@ export function PlanHeader({ plan: p }: { plan: PlanOfCare }) {
   const status = planStatus(p)
   const today = sessions.find((s) => s.planId === p.id && s.n === k && s.start.slice(0, 10) === PT_TODAY)
   const w = weekOf(p)
-  const steps: { key: StepKey; state: StepState; label: string; sub: string }[] = [
+  const steps: PlanStep[] = [
     { key: "referred", state: "done", label: t("step.referred"), sub: t("step.week", { n: 0 }) },
     { key: "assessed", state: k >= 1 ? "done" : "now", label: t("step.assessed"), sub: t("step.week", { n: 1 }) },
     { key: "sessions", state: k >= 2 ? "done" : "todo", label: k >= 3 ? t("step.sessionsRange", { to: k - 1 }) : t("step.sessions"), sub: w > 2 ? t("step.weeks", { to: w - 1 }) : t("step.week", { n: 1 }) },
@@ -220,6 +235,29 @@ export function PlanHeader({ plan: p }: { plan: PlanOfCare }) {
     { key: "report", state: due ? "now" : p.lastReportAt > 0 ? "done" : "todo", label: t("step.report"), sub: "" },
     { key: "discharge", state: status === "completed" || status === "discharged" ? "done" : "todo", label: t("step.discharge"), sub: "" },
   ]
+  return (
+    <PlanHeaderView
+      initials={p.patient.initials}
+      name={name}
+      href={linked ? patientHref(p.patient.patientId!) : undefined}
+      sub={p.patient.payer ? t("sub.payer", { ...sub, payer: b(p.patient.payer) }) : t("sub.cash", sub)}
+      line={t("line", { no: ltrRun(p.id), doctor: doctorName(p.referral.doctorId), clinic: b(p.referral.clinic), therapist: staffName(p.therapistId) })}
+      chips={
+        <>
+          <TypeChip type={p.type} />
+          <StatusBadge tone="warning">{t("sessionOf", { n: Math.max(1, k), of: p.sessionsPlanned })}</StatusBadge>
+          {status === "paused" && <StatusBadge tone="destructive">{t(p.pausedReason === "red_flag" ? "pausedFlag" : "paused")}</StatusBadge>}
+          {due && status !== "paused" && <StatusBadge tone="destructive">{t("reportDue")}</StatusBadge>}
+        </>
+      }
+      steps={steps}
+    />
+  )
+}
+
+/** The header as drawn: who, the plan line, the tags and the 6-step stepper. The caller works out the texts and the steps. */
+export function PlanHeaderView({ initials, name, href, sub, line, chips, steps }: { initials: string; name: string; href?: string; sub: React.ReactNode; line: React.ReactNode; chips: React.ReactNode; steps: PlanStep[] }) {
+  const t = useTranslations("physiotherapy.plan")
   const nowIdx = steps.findIndex((s) => s.state === "now")
 
   return (
@@ -227,30 +265,25 @@ export function PlanHeader({ plan: p }: { plan: PlanOfCare }) {
       <div className="flex flex-col gap-4 @4xl/oh:flex-row @4xl/oh:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-3.5">
           <Avatar className="size-10 @4xl/oh:size-12">
-            <AvatarFallback className="@4xl/oh:text-sm">{p.patient.initials}</AvatarFallback>
+            <AvatarFallback className="@4xl/oh:text-sm">{initials}</AvatarFallback>
           </Avatar>
           <div className="flex min-w-0 flex-col gap-1">
-            {linked ? (
-              <Link href={patientHref(p.patient.patientId!)} className="w-fit rounded-sm text-lg font-semibold outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 @4xl/oh:text-xl">
+            {href ? (
+              <Link href={href} className="w-fit rounded-sm text-lg font-semibold outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 @4xl/oh:text-xl">
                 {name}
               </Link>
             ) : (
               <span className="text-lg font-semibold @4xl/oh:text-xl">{name}</span>
             )}
             <span className="text-sm text-muted-foreground tabular-nums">
-              <bdi>{p.patient.payer ? t("sub.payer", { ...sub, payer: b(p.patient.payer) }) : t("sub.cash", sub)}</bdi>
+              <bdi>{sub}</bdi>
             </span>
             <span className="text-xs text-muted-foreground tabular-nums">
-              <bdi>{t("line", { no: ltrRun(p.id), doctor: doctorName(p.referral.doctorId), clinic: b(p.referral.clinic), therapist: staffName(p.therapistId) })}</bdi>
+              <bdi>{line}</bdi>
             </span>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <TypeChip type={p.type} />
-          <StatusBadge tone="warning">{t("sessionOf", { n: Math.max(1, k), of: p.sessionsPlanned })}</StatusBadge>
-          {status === "paused" && <StatusBadge tone="destructive">{t(p.pausedReason === "red_flag" ? "pausedFlag" : "paused")}</StatusBadge>}
-          {due && status !== "paused" && <StatusBadge tone="destructive">{t("reportDue")}</StatusBadge>}
-        </div>
+        <div className="flex flex-wrap items-center gap-1.5">{chips}</div>
       </div>
 
       <ol className="flex">

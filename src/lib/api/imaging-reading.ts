@@ -1,4 +1,5 @@
 import { api } from "./client.ts"
+import { queuedExport } from "./queued-export.ts"
 import type { ApiImagingExamStatus, ApiImagingName, ApiImagingPatient } from "./imaging-worklist.ts"
 
 /** Imaging > Reading (IMG-08): the scans that wait for a report or a signature (docs/api/imaging-reading.md in the API repo). */
@@ -33,4 +34,5 @@ export type ApiImagingReadingList = {
 export const getImagingReading = (q: { perPage: number; cursor?: string; refresh: boolean }, signal?: AbortSignal) =>
   api.get<{ data: ApiImagingReadingList }>("/api/imaging/reading", { query: { per_page: q.perPage, cursor: q.cursor, refresh: q.refresh ? 1 : undefined }, signal })
 
-export const exportImagingReading = (locale: "en" | "ar") => api.blob("/api/imaging/reading/export", { query: { locale } })
+/** The xlsx of the whole list, made by the queue. Null when it takes longer than two minutes. */
+export const exportImagingReading = (locale: "en" | "ar", signal: AbortSignal) => queuedExport("/api/imaging/reading/export", { locale }, signal)

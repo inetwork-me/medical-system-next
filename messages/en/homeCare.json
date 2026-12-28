@@ -157,7 +157,9 @@
     "onSite": "{unit} · on site {n} min",
     "stopped": "{unit} · stopped",
     "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out"
+    "zoomOut": "Zoom out",
+    "textNoGps": "{city} · {n} ambulances on duty",
+    "lastRead": "Last read at {time}"
   },
   "unit": {
     "to": "To {name} · {area}",
@@ -166,13 +168,16 @@
     "onSite": "On site {n} min · {service}",
     "baseReady": "{base} · crew ready",
     "doneOf": "{done} of {total} visits done today",
-    "backAt": "Back at {time} · GPS off"
+    "backAt": "Back at {time} · GPS off",
+    "baseNoCheck": "{base} · no check for this shift yet"
   },
   "units": {
     "title": "Ambulances",
     "text": "{n} units · tap one to follow it",
     "follow": "Follow {unit} on the map",
-    "open": "Open {unit}"
+    "open": "Open {unit}",
+    "noneOnDuty": "No ambulances on duty now",
+    "textOpen": "{n} units · tap one to open it"
   },
   "waiting": {
     "title": "Waiting to assign",
@@ -188,7 +193,13 @@
     "delayed": "Stopped for {n} min near {near}. ETA for {name} moved to {time} and {sex, select, f {she} other {he}} got an SMS.",
     "oxygen": "Oxygen at {n}%. Swap the cylinder before the next visit.",
     "coldBox": "{box} at {n} °C. Bring it back to 2–8 °C before the next visit.",
-    "gpsOff": "GPS is off for maintenance until {time}."
+    "gpsOff": "GPS is off for maintenance until {time}.",
+    "textNoGps": "From the steps and checks of the crew",
+    "late": "{unit} should have arrived at {time}",
+    "urgentWaiting": "Urgent request waiting for {n} min",
+    "overTime": "{unit} has been with a patient for {n} min, planned {of}",
+    "noCheck": "{unit} has no check for this shift",
+    "enteredAt": "Entered at {time} by {name}"
   },
   "delayed": {
     "title": "{unit} is running {n} min late",
@@ -971,5 +982,8 @@
     "labNotHome": "This lab order isn't marked as taken at home",
     "cancelled": "Cancelled",
     "seen": "Seen"
+  },
+  "late": {
+    "notTold": "{name} doesn't know the new time yet. Call them."
   }
 }

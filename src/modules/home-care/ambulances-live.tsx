@@ -17,7 +17,7 @@ import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { HomeCareLiveFrame } from "./live-frame"
-import { initials, useHcLive } from "./live-text"
+import { initials, minutesSince, useHcLive } from "./live-text"
 import { Initials, Latin, ServiceChip, UnitBadge, UnitTile, ltrRun } from "./parts"
 import type { ServiceKey } from "./types"
 import { useUnits } from "./use-units"
@@ -36,12 +36,13 @@ const FILTERS = [
   ["maintenance", "maintenance"],
 ] as const satisfies readonly (readonly [ApiHomecareUnitFilter, string])[]
 const KEY: Record<ApiHomecareUnit["services"][number], ServiceKey> = { ecg: "ecg", defib: "defib", oxygen: "oxygen", iv_pump: "ivPump", ventilator: "ventilator", nebuliser: "nebuliser", lab_cold_box: "labColdBox", vaccine_cold_box: "vaccineColdBox", wound_kit: "woundKit" }
+const STATUS = { available: "available", on_the_way: "onTheWay", at_patient: "atPatient", delayed: "delayed", maintenance: "maintenance" } as const
 const ALL = "__all__"
 
 type Open = { kind: "add" } | { kind: "change" | "crew" | "check" | "maintenance" | "log"; unit: ApiHomecareUnit } | null
 
 /**
- * Home care · Ambulances on the API: the ambulances of the session branch, 12 at a time, with the server's counts. GPS is not connected and the
+ * Home care · Ambulances on the API: the ambulances of the session branch, 12 at a time, with the server's counts and today's visits. GPS is not connected and the
  * ambulance page is not built, so both say so and show no figure.
  */
 export function AmbulancesLive() {
@@ -151,6 +152,7 @@ export function AmbulancesLive() {
       )}
       {phase === "ready" && meta && meta.page < meta.last_page && (
         <div className="flex flex-col items-center gap-2">
+          <p className="text-xs text-muted-foreground tabular-nums">{tl("showing", { shown: rows.length, total: meta.total })}</p>
           {more === "failed" && <p className="text-xs text-destructive">{tl("loadFailed")}</p>}
           <Button variant="outline" size="sm" onClick={showMore} loading={more === "loading"}>
             {tl("showMore")}
@@ -177,20 +179,27 @@ function UnitCard({ u, minOxygen, canEdit, onOpen, onEnd }: { u: ApiHomecareUnit
   const check = u.check
   const hours = u.shift ? `${ltrRun(`${when(u.shift.starts_at)} – ${when(u.shift.ends_at)}`)}` : null
 
-  const nowTitle = repair ? repair.reason : u.status === "available" ? t("unit.baseReady", { base: u.base }) : tl("noShift")
+  const visit = u.visit
+  const patient = visit && name({ name_en: visit.patient_en, name_ar: visit.patient_ar })
+  // An ambulance on a visit names it; a free one says what waits for it, or who checked it.
+  const visitText = visit
+    ? u.status === "at_patient" && visit.arrived_at
+      ? ta("onSiteOf", { service: name({ name_en: visit.service_en, name_ar: visit.service_ar }), n: minutesSince(visit.arrived_at), of: visit.minutes })
+      : [!!visit.planned_at && ta("planned", { time: when(visit.planned_at) }), !!visit.told_at && t("assign.toldByPhone", { time: when(visit.told_at) })].filter(Boolean).join(" · ")
+    : null
+  const nowTitle = repair ? repair.reason : visit ? `${patient} · ${visit.district}` : u.status === "available" ? t("unit.baseReady", { base: u.base }) : tl("noShift")
+  const checked = check ? t("crew.checked", { time: when(check.at), name: name({ name_en: check.by_en, name_ar: check.by_ar }) }) : ta("noCheck")
   const nowText = repair
     ? ta(repair.overdue ? "backOverdue" : "backWhere", { time: when(repair.expected_back_at), where: u.base })
-    : check
-      ? t("crew.checked", { time: when(check.at), name: name({ name_en: check.by_en, name_ar: check.by_ar }) })
-      : u.status === "available"
-        ? ta("noCheck")
-        : (hours ?? u.base)
+    : (visitText ?? (u.status === "available" ? [u.waiting > 0 ? ta("suggestedFor", { n: u.waiting }) : ta("free"), checked].join(" · ") : check ? checked : (hours ?? u.base)))
   const cold = [check?.lab_out ? check.lab_temp : null, check?.vaccine_out ? check.vaccine_temp : null].filter((x): x is number => x !== null)
   const warnings = repair ? [] : [check?.oxygen_low && ta("oxygenLow", { n: minOxygen }), ...cold.map((n) => ta("coldOut", { n: ltrRun(String(n)) })), u.vaccines_aside && tl("aside")].filter((x): x is string => !!x)
 
+  const todayText = [ta("visits", { n: u.visits_today }), ta("done", { n: u.visits_done }), u.next && ta("next", { time: u.next.planned_at ? when(u.next.planned_at) : "", area: u.next.district })].filter(Boolean).join(" · ")
+
   const items: (ActionItem | false)[][] = [
     [
-      canCheck && u.status === "available" && { key: "check", icon: "clipboard-tick", label: ta("checkTitle"), onSelect: () => onOpen({ kind: "check", unit: u }) },
+      canCheck && u.status !== "maintenance" && u.status !== "no_shift" && { key: "check", icon: "clipboard-tick", label: ta("checkTitle"), onSelect: () => onOpen({ kind: "check", unit: u }) },
       canEdit && { key: "crew", icon: "people", label: tl("crewTitle"), onSelect: () => onOpen({ kind: "crew", unit: u }) },
       canEdit && { key: "change", icon: "edit-2", label: tl("change"), onSelect: () => onOpen({ kind: "change", unit: u }) },
     ],
@@ -209,7 +218,7 @@ function UnitCard({ u, minOxygen, canEdit, onOpen, onEnd }: { u: ApiHomecareUnit
             <Icon name="ambulance" size={20} />
           </span>
         ) : (
-          <UnitTile status={u.status} size={40} />
+          <UnitTile status={STATUS[u.status]} size={40} />
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h2 className="text-lg font-semibold text-foreground">
@@ -221,7 +230,7 @@ function UnitCard({ u, minOxygen, canEdit, onOpen, onEnd }: { u: ApiHomecareUnit
             </bdi>
           </span>
         </div>
-        {u.status === "no_shift" ? <StatusBadge tone="neutral">{tl("noShift")}</StatusBadge> : <UnitBadge status={u.status} />}
+        {u.status === "no_shift" ? <StatusBadge tone="neutral">{tl("noShift")}</StatusBadge> : <UnitBadge status={STATUS[u.status]} />}
         {items.some((g) => g.some(Boolean)) && (
           <ActionMenu
             title={<Latin>{u.number}</Latin>}
@@ -293,7 +302,7 @@ function UnitCard({ u, minOxygen, canEdit, onOpen, onEnd }: { u: ApiHomecareUnit
 
       <div className="mt-auto flex items-baseline gap-3 pt-2 text-sm">
         <span className="text-muted-foreground">{ta("today")}</span>
-        <span className="ms-auto text-end text-foreground">{repair ? ta("noVisits") : tc("notAvailable")}</span>
+        <span className="ms-auto text-end text-foreground">{repair ? ta("noVisits") : todayText}</span>
       </div>
 
       {repair && canLog ? (

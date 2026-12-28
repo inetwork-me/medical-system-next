@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl"
 
 import { useDates } from "@/i18n/dates"
-import { ApiError, type ApiHomecareService } from "@/lib/api"
+import { ApiError, type ApiHomecareNeed, type ApiHomecareService } from "@/lib/api"
 import { ltrRun } from "./parts"
 
 const RIYADH = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
@@ -18,6 +18,9 @@ export const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1
 export const fieldDay = (iso: string) => new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)))
 export const validTime = (v: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v)
 
+/** Whole minutes since a moment, never below 0. */
+export const minutesSince = (at: string) => Math.max(0, Math.floor((Date.now() - Date.parse(at)) / 60000))
+
 /** The first letters of the first two names. */
 export const initials = (name: string) =>
   name
@@ -28,6 +31,12 @@ export const initials = (name: string) =>
     .join("")
 
 const SERVICE = { ecg: "ecg", defib: "defib", iv_pump: "ivPump", ventilator: "ventilator", nebuliser: "nebuliser", lab_cold_box: "labColdBox", vaccine_cold_box: "vaccineColdBox", wound_kit: "woundKit" } as const satisfies Record<Exclude<ApiHomecareService, "oxygen">, string>
+const NEED = { ...SERVICE, oxygen: "oxygen", nurse: "nurse", glucose_meter: "glucoseMeter" } as const satisfies Record<ApiHomecareNeed, string>
+export const NEEDS = Object.keys(NEED) as ApiHomecareNeed[]
+/** The names of a need in the texts: `need.ivPump`, `missing.ivPump`, `has.ivPump`. */
+export const needKey = (n: ApiHomecareNeed) => NEED[n]
+/** "15:00–16:00" on the clinic's clock. */
+export const windowOf = (v: { window_from: string; window_to: string }) => `${hhmm(v.window_from)}–${hhmm(v.window_to)}`
 export const SERVICES: ApiHomecareService[] = ["ecg", "defib", "oxygen", "iv_pump", "ventilator", "nebuliser", "lab_cold_box", "vaccine_cold_box", "wound_kit"]
 
 /** Texts shared by the Home care screens on the API. */
@@ -40,6 +49,18 @@ export function useHcLive() {
   const service = (s: ApiHomecareService) => (s === "oxygen" ? tl("oxygen") : t(`service.${SERVICE[s]}`))
   /** "14:05", or "7 Jan, 14:05" when it is another day. */
   const when = (at: string) => (dayOf(at) === dayOf(new Date()) ? ltrRun(hhmm(at)) : `${d.dayMonth(dayOf(at))} ${ltrRun(hhmm(at))}`)
+
+  const need = (n: ApiHomecareNeed) => t(`need.${needKey(n)}`)
+  /** Why an ambulance cannot take a visit. */
+  const blockedBy = (b: { reason?: unknown; need?: unknown; back_at?: unknown }): string => {
+    const n = NEEDS.find((x) => x === b.need)
+    if (b.reason === "maintenance") return typeof b.back_at === "string" ? t("assign.maintenance", { time: when(b.back_at) }) : t("unitStatus.maintenance")
+    if (b.reason === "missing" && n) return t(`missing.${needKey(n)}`)
+    if (b.reason === "not_ready" && n) return tl("req.notReady", { need: need(n) })
+    if (b.reason === "oxygen_low") return tl("req.lowOxygen")
+    if (b.reason === "cold_out") return tl("req.coldOut")
+    return tl("req.noCrew")
+  }
 
   /** What a refused save says; null for an error the user can only try again. */
   const refusal = (e: unknown): string | null => {
@@ -70,9 +91,48 @@ export function useHcLive() {
         return tl("refused.inMaintenance")
       case "homecare_not_in_maintenance":
         return tl("refused.notInMaintenance")
+      case "homecare_visits_first":
+        return t("ambulances.visitsFirst", { n: Array.isArray(x.visits) ? x.visits.length : 1 })
+      case "homecare_service_gone":
+        return tl("req.refused.serviceGone")
+      case "homecare_window_closed":
+        return tl("req.refused.windowClosed")
+      case "homecare_urgent_today":
+        return tl("req.refused.urgentToday")
+      case "homecare_address_missing":
+        return t("newRequest.addressMissing")
+      case "homecare_need_required":
+        return tl("req.needLocked")
+      case "homecare_order_needed":
+        return tl("req.refused.orderNeeded")
+      case "homecare_order_not_found":
+      case "homecare_order_not_needed":
+        return tl("req.refused.orderNotFound")
+      case "homecare_already_assigned":
+        return t("assign.taken", { unit: ltrRun(String(x.unit ?? "")) })
+      case "homecare_request_changed":
+        return tl("req.refused.changed")
+      case "homecare_queue_changed":
+        return tl("req.refused.queueChanged")
+      case "homecare_outside_window":
+        return tl("req.pickPlace")
+      case "homecare_not_agreed":
+        return tl("req.agreeFirst")
+      case "homecare_unit_blocked":
+        return tl("req.refused.unit", { unit: ltrRun(String(x.unit ?? "")), why: blockedBy(x) })
+      case "homecare_not_today":
+        return tl("req.refused.notToday")
+      case "homecare_not_assigned":
+        return tl("req.refused.notAssigned")
+      case "homecare_left":
+        return tl("req.refused.left")
+      case "homecare_cannot_cancel":
+        return tl("req.refused.cannotCancel")
+      case "homecare_call_crew":
+        return tl("req.callCrew", { unit: ltrRun(String(x.unit ?? "")) })
       default:
         return null
     }
   }
-  return { t, tl, ar, d, name, service, when, refusal }
+  return { t, tl, ar, d, name, service, need, blockedBy, when, refusal }
 }

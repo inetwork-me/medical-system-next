@@ -20,6 +20,8 @@
       "reviewDue": "Review due"
     },
     "req": {
+      "sent": "Sent",
+      "closed": "Closed",
       "waiting": "Waiting for you",
       "inProgress": "In progress",
       "planned": "Planned",
@@ -58,6 +60,8 @@
     "claims": "Claims"
   },
   "actions": {
+    "askGuideOf": "Ask {name} for a guide",
+    "askGuidePlain": "Ask for a guide",
     "cancel": "Cancel",
     "all": "All",
     "details": "Details",
@@ -118,9 +122,11 @@
     "reply": "Reply sent",
     "replyText": "{name} gets it right away",
     "requestSent": "Request sent · {id}",
-    "requestSentText": "First reply within {target}"
+    "requestSentText": "First reply within {target}",
+    "versionUsed": "Version {n} is now the draft"
   },
   "panel": {
+    "none": "There is no article for this page yet.",
     "button": "Help for this screen",
     "title": "Help",
     "home": "Home",
@@ -145,6 +151,11 @@
     "showMeStart": "Start the guide"
   },
   "home": {
+    "noPhone": "Send a request and we will answer here.",
+    "supportHours": "{days} {from}–{to}",
+    "supportUrgent": "urgent issues 24/7",
+    "urgentPhone": "Patients can't be seen? Call {phone}.",
+    "mostReadSubOf": "By people at {name}",
     "hello": "How can we help, {name}?",
     "heroSub": "Guides, your clinic's own how-tos, what's new and your requests, in one search.",
     "popular": "Popular:",
@@ -168,6 +179,17 @@
     "more": "{n} more working normally"
   },
   "search": {
+    "short": "Type at least two letters.",
+    "noneNeutral": "Try other words, or ask support.",
+    "noneHere": "Nothing of this kind. The other filters have results.",
+    "asked": "Your request is on the list of the people who write guides.",
+    "showing": "Showing {n} of {total} results",
+    "moreFailed": "Couldn't load more. Try again.",
+    "notWhatDays": "Not what you need? Support answers within {time} on working days.",
+    "notWhatIn": "Not what you need? Support answers within {time}.",
+    "notWhatPlain": "Not what you need?",
+    "noorPathOf": "{name} guide · {what}",
+    "noorPathPlain": "Clinic guide · {what}",
     "label": "Search help",
     "placeholder": "Search help…",
     "placeholderHome": "Search help, e.g. “claim rejected”",
@@ -185,6 +207,8 @@
     "tryList": "zakat|VAT on invoices|doctor payouts",
     "notWhat": "Not what you need? Support answers within 4 hours on working days.",
     "filter": {
+      "noorOf": "{name} · {n}",
+      "noorPlain": "Clinic guides · {n}",
       "all": "All · {n}",
       "guide": "Guides · {n}",
       "noor": "Al Noor · {n}",
@@ -192,6 +216,9 @@
       "request": "Requests · {n}"
     },
     "kind": {
+      "noorOf": "{name} guide",
+      "noorPlain": "Clinic guide",
+      "requestOther": "Support request",
       "guide": "Guide",
       "noor": "Al Noor guide",
       "news": "What's new",
@@ -269,7 +296,8 @@
     "actionFailed": "That didn't work. Try again.",
     "none": "No guides yet",
     "noneText": "Guides shared with your branch and role show here.",
-    "noMatch": "No guide matches"
+    "noMatch": "No guide matches",
+    "untitled": "Guide without a title"
   },
   "guide": {
     "notFound": "Guide not found",
@@ -369,7 +397,40 @@
     "owner": "Owner and review",
     "ownerLabel": "Owner",
     "review": "Review every",
-    "reviewEvery": "{n} months · next {date}"
+    "reviewEvery": "{n} months · next {date}",
+    "noAccessPlain": "Only roles that may write guides can open this page.",
+    "noPatient": "Do not put patient names, numbers or pictures in a guide.",
+    "pictureTick": "There is no patient on this picture",
+    "choosePicture": "Choose a picture",
+    "pictureLimits": "PNG or JPG, up to 10 MB",
+    "uploading": "Uploading · {n}%",
+    "pictureBad": "This picture can't be used. Choose a PNG or JPG of up to 10 MB.",
+    "pictureLarge": "This picture is too large. Choose a smaller one.",
+    "uploadFailed": "The picture didn't upload. Try again.",
+    "noPicture": "No picture yet",
+    "conflict": "{name} changed this draft at {time}",
+    "colleague": "A colleague",
+    "loadTheirs": "Load their version",
+    "keepMine": "Keep mine",
+    "notSaved": "Not saved yet · saves as you type",
+    "saveFailedShort": "Not saved",
+    "saveFailed": "Your last changes are not saved yet. We keep trying; stay on this page.",
+    "saveRefused": "Your last changes could not be saved. Check the text and the choices, then try again.",
+    "gone": "This guide is not available any more. Copy your text before you leave.",
+    "needs": "Before you publish: {list}.",
+    "needTitle": "add a title",
+    "needBlock": "add a block",
+    "needFinish": "finish or remove the empty blocks",
+    "needRole": "choose a role",
+    "needOwner": "choose an owner",
+    "whoPublishes": "Can be published by: {names}",
+    "confirmedCount": "{n} of {m} read it",
+    "history": "History",
+    "otherBranches": "Also shared with: {names}",
+    "full": "A guide has at most {n} blocks.",
+    "previewDraft": "Draft",
+    "backToEdit": "Back to editing",
+    "branchesElsewhere": "the branches you don't belong to"
   },
   "news": {
     "emailMe": "Email me updates",
@@ -382,6 +443,9 @@
       "fixed": "Fixed"
     },
     "none": "No updates match.",
+    "noneYet": "No releases have been published yet.",
+    "showing": "Showing {n} of {total}",
+    "moreFailed": "Couldn't load more releases",
     "release": "Release {v}",
     "latest": "Latest",
     "showMe": "Show me",
@@ -431,6 +495,12 @@
     "solved": "{date} · solved"
   },
   "requests": {
+    "subAll": "Everything {group} asked Nabdi support",
+    "ownOnly": "Your requests to support",
+    "noReplyYet": "No reply yet this month",
+    "hm": "{h} h {m} min",
+    "none": "No requests yet",
+    "noMatch": "No requests match",
     "title": "Support requests",
     "sub": "Everything Al Noor asked Nabdi support",
     "open": "Open",
@@ -452,6 +522,33 @@
     "showing": "Showing {n} of {total} requests"
   },
   "request": {
+    "keepOut": "Please keep patient data out of messages and files.",
+    "remove": "Remove",
+    "removed": "Removed by {name} on {date}",
+    "removedByUs": "Removed by support: it held patient data",
+    "skip": "Skip",
+    "follow": "Follows {number}",
+    "kept": "Files are removed 90 days after closing, messages after 24 months.",
+    "waitFirst": "Waiting for the first reply",
+    "send": "Send",
+    "older": "Show older messages",
+    "sysPriority": "{p} priority",
+    "sysWithin": "first reply within {target}",
+    "sysClosed": "Closed by {name}",
+    "sysReopened": "Opened again by {name}",
+    "followsLabel": "Follows",
+    "fileRemoved": "File removed",
+    "downloadFile": "Download {name}",
+    "downloadFailed": "Couldn't download the file",
+    "removeNamed": "Remove {name}",
+    "removeTitle": "Remove this message?",
+    "removeFileTitle": "Remove this file?",
+    "removeText": "It is deleted for support too. You can't undo this.",
+    "removeFailed": "Couldn't remove it",
+    "replyFailed": "Couldn't send your reply",
+    "closeFailed": "Couldn't close the request",
+    "olderFailed": "Couldn't load older messages",
+    "tryLater": "Check your connection and try again.",
     "notFound": "Request not found",
     "notFoundText": "It may belong to another clinic account.",
     "support": "Support",
@@ -476,6 +573,37 @@
     "screen": "Screen: {screen}",
     "release": "Release {v} · {browser}",
     "lastError": "Last error: {error}"
+  },
+  "new": {
+    "notice": "This goes to our support team, outside your clinic. Do not write a patient's name, ID, phone or results.",
+    "tick": "There is no patient data in my text or file",
+    "looksLike": "This looks like an ID, phone number or email. Remove it if it belongs to a patient.",
+    "notPatient": "It is not a patient's",
+    "checkPicture": "Check the picture: is there a patient's name or number on it?",
+    "details": "This is what we send",
+    "notAgreed": "Your group has not agreed to support access yet. Ask your admin.",
+    "whereReplies": "Replies show here and in the bell.",
+    "errTick": "Confirm that there is no patient data in your text or file.",
+    "fromArticle": "About the article: {title}",
+    "fromGuide": "About the guide: {title}",
+    "removeSource": "Remove",
+    "removeFile": "Remove file",
+    "pictureOk": "No patient on it",
+    "uploading": "Uploading… {n}%",
+    "fileRule": "Only one PNG, JPG or PDF up to 10 MB.",
+    "fileUnreadable": "We can't read this picture. Save it again or take a new screenshot.",
+    "fileFailed": "Couldn't add the file",
+    "fileGone": "The file is no longer there. Add it again.",
+    "branchLine": "Branch: {branch}",
+    "noConnection": "No connection",
+    "tooMany": "You can send at most 10 requests an hour.",
+    "sendFailed": "Couldn't send your request"
+  },
+  "times": {
+    "minutes": "{n} min",
+    "hours": "{n, plural, one {# hour} other {# hours}}",
+    "working_days": "{n, plural, one {# working day} other {# working days}}",
+    "anyTime": "any time"
   },
   "newRequest": {
     "title": "New support request",
@@ -534,14 +662,28 @@
       "branchChat": "{branch} reception chat",
       "confirm": "Ask them to confirm they read it",
       "note": "Readers see the new version right away. The old one stays in the history.",
-      "publish": "Publish"
+      "publish": "Publish",
+      "chatLabel": "Chat",
+      "tellNone": "Tell them in the staff chat",
+      "chatOff": "Staff chat is off here, or you can't post in it.",
+      "chatNone": "You are not in a group of the staff chat.",
+      "notTold": "We couldn't post it in the chat. Send the link yourself.",
+      "errors": {
+        "failed": "Couldn't publish the guide. Try again.",
+        "guide_owner": "Choose an owner who may write guides.",
+        "guide_incomplete": "The guide needs a title, a block, a branch and a role.",
+        "guide_block_empty": "Finish or remove the empty blocks first."
+      }
     },
     "delete": {
       "title": "Delete this guide?",
       "text": "{n} people read this guide. It disappears from search and from the help panel.",
       "textNone": "It disappears from search and from the help panel.",
       "archive": "Keep a copy in the archive",
-      "delete": "Delete"
+      "delete": "Delete",
+      "month": "This guide was read {n, plural, one {# time} other {# times}} this month. It disappears from search and from the help panel.",
+      "forGood": "Without the copy it is removed for good after 30 days.",
+      "failed": "Couldn't delete the guide. Try again."
     },
     "block": {
       "title": "Add a block",
@@ -600,6 +742,14 @@
       "save": "Save"
     },
     "ask": {
+      "titleOf": "Ask {name} for a guide",
+      "titlePlain": "Ask for a guide",
+      "adminsOf": "Admins · {name}",
+      "adminsPlain": "Admins",
+      "errWhy": "Say why the guide would help.",
+      "errFixBoth": "Add a topic and a reason to send the request.",
+      "failed": "Couldn't send the request.",
+      "refused": "Your role cannot ask for a guide.",
       "title": "Ask for an Al Noor guide",
       "sub": "Your admins get the request",
       "topic": "Topic",
@@ -610,6 +760,20 @@
       "errTopic": "Say what the guide should be about.",
       "errFix": "Add a topic to send the request.",
       "send": "Send"
+    },
+    "history": {
+      "title": "History",
+      "version": "Version {n}",
+      "view": "View",
+      "viewN": "View version {n}",
+      "use": "Use as draft",
+      "useN": "Use version {n} as draft",
+      "none": "Nothing published yet",
+      "failed": "Couldn't open this version. Try again."
+    },
+    "readers": {
+      "missing": "Still missing",
+      "all": "Everyone confirmed"
     }
   }
 }

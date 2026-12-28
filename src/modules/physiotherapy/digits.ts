@@ -15,3 +15,6 @@ export const decimal = (v: string, max: number) => {
 
 export const numberOrNull = (v: string) => (v === "" || v === "." ? null : Number(v))
 export const textOrNull = (v: string) => v.trim() || null
+
+/** A number with a minus sign and two decimals, as typed. The range is checked apart, so the typed text stays. */
+export const signed = (v: string) => /^-?\d{0,6}(?:\.\d{0,2})?/.exec(latin(v).replace(/[^\d.-]/g, ""))?.[0] ?? ""

@@ -1,3 +1,4 @@
+import { forgetLastSeen, noteError } from "../last-seen.ts"
 import { ApiError, apiErrorFrom, networkError } from "./errors.ts"
 
 /**
@@ -47,6 +48,7 @@ export function loginUrlFor(pathname: string, search = ""): string {
 }
 
 function endSession() {
+  forgetLastSeen()
   for (const fn of endedListeners) fn()
   if (typeof window !== "undefined") {
     const target = loginUrlFor(window.location.pathname, window.location.search)
@@ -107,6 +109,7 @@ async function send<T>(method: Method, path: string, opts: RequestOptions, isPub
     res = await fetch(buildUrl(path, opts.query), init)
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e
+    noteError(0)
     throw networkError()
   }
 
@@ -122,6 +125,7 @@ async function send<T>(method: Method, path: string, opts: RequestOptions, isPub
   const body = await readBody(res)
   if (res.ok) return dropToken(body) as T
 
+  noteError(res.status)
   const error = apiErrorFrom(res.status, body, res.headers.get("Retry-After"))
   if (!isPublic) {
     if (res.status === 401) endSession()
@@ -143,7 +147,10 @@ function upload<T>(path: string, body: FormData, opts: { signal?: AbortSignal; o
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) opts.onProgress?.(Math.min(100, Math.round((e.loaded / e.total) * 100)))
     }
-    xhr.onerror = () => reject(networkError())
+    xhr.onerror = () => {
+      noteError(0)
+      reject(networkError())
+    }
     xhr.onabort = () => reject(new DOMException("Aborted", "AbortError"))
     xhr.onload = () => {
       let parsed: unknown = null
@@ -153,6 +160,7 @@ function upload<T>(path: string, body: FormData, opts: { signal?: AbortSignal; o
         parsed = null
       }
       if (xhr.status >= 200 && xhr.status < 300) return resolve(dropToken(parsed) as T)
+      noteError(xhr.status)
       const error = apiErrorFrom(xhr.status, parsed, xhr.getResponseHeader("Retry-After"))
       if (xhr.status === 401) endSession()
       else if (xhr.status === 403) reloadUserOnce()

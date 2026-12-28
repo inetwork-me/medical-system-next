@@ -22,7 +22,7 @@ export type CounterAnswers = Pick<ApiSalePayInput, "override_keys" | "override_r
  * What the pharmacist answers before the payment: why the sale goes on with an allergy or an interaction (D324), and the ID of the person who takes a controlled
  * drug away (D323; its type and last four characters, never the whole number).
  */
-export function CounterCheckLive({ warnings, controlled, saving, onSubmit, onOpenChange }: { warnings: ApiSaleWarning[]; controlled: boolean; saving: boolean; onSubmit: (a: CounterAnswers) => void; onOpenChange: (open: boolean) => void }) {
+export function CounterCheckLive({ warnings, controlled, saving, label, onSubmit, onOpenChange }: { /** The button, when it is not the payment that goes on (packing an order of Sales). */ label?: string; warnings: ApiSaleWarning[]; controlled: boolean; saving: boolean; onSubmit: (a: CounterAnswers) => void; onOpenChange: (open: boolean) => void }) {
   const t = useTranslations("pharmacy.counter")
   const tl = useTranslations("pharmacy.counter.live")
   const ta = useTranslations("pharmacy.actions")
@@ -60,7 +60,7 @@ export function CounterCheckLive({ warnings, controlled, saving, onSubmit, onOpe
       }
       primary={
         <Button data-flow="ph-pay-confirm" onClick={submit} loading={saving}>
-          {ta("takePayment")}
+          {label ?? ta("takePayment")}
         </Button>
       }
     >

@@ -10,9 +10,10 @@ export type KnownItems = Record<string, ApiSalesItem>
 export const learnItems = (known: KnownItems, items: ApiSalesItem[]): KnownItems => (items.length ? { ...known, ...Object.fromEntries(items.map((x) => [keyOf(x), x])) } : known)
 
 export const toLineInput = (l: CounterLine): ApiSalesLineInput => (l.kind === "service" ? { service_id: l.id, qty: l.qty } : { product_id: l.id, qty: l.qty })
-export const toInput = (sale: { held: { id: number } | null; customer: { id: number } | null; lines: CounterLine[] }): ApiSalesInput => ({
+export const toInput = (sale: { held: { id: number } | null; customer: { id: number } | null; coupon: string; lines: CounterLine[] }): ApiSalesInput => ({
   sale_id: sale.held?.id ?? null,
   patient_id: sale.customer?.id ?? null,
+  coupon: sale.coupon || null,
   lines: sale.lines.map(toLineInput),
 })
 

@@ -185,7 +185,24 @@
     "attention": "Needs attention",
     "attentionText": "{n, plural, one {# issue today} other {# issues today}}",
     "before": "Before the first session",
-    "beforeText": "Tell patients before they come"
+    "beforeText": "Tell patients before they come",
+    "none": "No therapists in this branch yet",
+    "waitingLong": "Waiting {n} min",
+    "missedAt": "Missed {time}",
+    "rebook": "Rebook",
+    "rebookFor": "Rebook {name}",
+    "doctorTold": "Doctor told {time}",
+    "pain": "Pain {score}",
+    "calledNoRoom": "Ticket {ticket}",
+    "nobodyToCall": "Everyone who is waiting was called",
+    "callFailed": "The patient wasn't called",
+    "callFailedText": "Nothing was saved. Try again.",
+    "showing": "Showing {shown} of {total}",
+    "showMore": "Show more",
+    "loading": "Loading the waiting room and the therapists",
+    "loadFailed": "The page didn't load",
+    "loadFailedText": "Check the connection and try again.",
+    "printFailed": "The list didn't load for printing"
   },
   "plans": {
     "pageTitle": "Plans of care",
@@ -543,7 +560,8 @@
       "write": "Write progress report",
       "flag": "Red flag: {text}",
       "flagText": "{doctor} was called at {time} · {instruction} · the plan is paused",
-      "cleared": "Cleared · resume plan"
+      "cleared": "Cleared · resume plan",
+      "notCalled": "Doctor not called yet"
     },
     "clips": {
       "title": "Videos & photos",
@@ -568,7 +586,13 @@
       "planned": "Planned tests",
       "add": "Add measure",
       "added": "Measure added",
-      "addedText": "It shows in the table and the next progress report."
+      "addedText": "It shows in the table and the next progress report.",
+      "loading": "Loading the measures",
+      "loadFailed": "Couldn't load the measures",
+      "rom": "Range of motion",
+      "romOf": "{area} range of motion",
+      "today": "Measured today {time}",
+      "on": "Measured {date} {time}"
     },
     "side": {
       "referral": "Referral details",
@@ -584,8 +608,14 @@
       "history": "Previous plans",
       "historyText": "Last 2 years",
       "all": "All",
-      "noHistory": "No earlier plans."
-    }
+      "noHistory": "No earlier plans.",
+      "historyLine": "{diagnosis} · {n, plural, one {# session} other {# sessions}} · {status, select, active {active} paused {paused} completed {completed} other {discharged}}"
+    },
+    "loadFailed": "Couldn't load the plan",
+    "loadFailedText": "Check your connection and try again.",
+    "loading": "Loading the plan",
+    "discharged": "Discharged",
+    "noSessions": "No sessions booked yet."
   },
   "note": {
     "title": "Session note · session {n}",
@@ -654,7 +684,34 @@
     "aidsText": "Given with the plan",
     "noAids": "No aids or advice yet.",
     "readOnly": "Read only",
-    "medNote": "Medicines come from {doctor}'s prescription · a physiotherapist can't change them · {no}"
+    "medNote": "Medicines come from {doctor}'s prescription · a physiotherapist can't change them · {no}",
+    "weightKg": "Weight (kg)",
+    "notForPatient": "This exercise isn't for this age or sex",
+    "tooEarly": "Not before week {n}",
+    "overLevel": "Over the max level for this stage",
+    "goOnReason": "Why go on?",
+    "offLibrary": "Not in the library any more",
+    "addAid": "Add aid or advice",
+    "pausedPrint": "The plan is paused. Clear the red flag first.",
+    "kind": "Kind",
+    "kinds": {
+      "brace": "Brace",
+      "crutches": "Crutches",
+      "ice": "Ice pack",
+      "sport": "Return to sport",
+      "other": "Other"
+    },
+    "aidText": "Advice",
+    "until": "Until (optional)",
+    "untilDay": "Until {date}",
+    "end": "End",
+    "endAid": "End {name}",
+    "restN": "{n} s rest",
+    "kgN": "{n} kg",
+    "saved": "Home program saved",
+    "loading": "Loading the home program",
+    "loadFailed": "Couldn't load the home program",
+    "medNoteNoNumber": "Medicines come from {doctor}'s prescription · a physiotherapist can't change them"
   },
   "food": {
     "edit": "Edit food plan",
@@ -1221,6 +1278,95 @@
           "text": "The program says how it was sent. The patient opens it at home and ticks each day they do it."
         }
       }
+    }
+  },
+  "measure": {
+    "title": "Add measure",
+    "which": "Measure",
+    "choose": "Choose",
+    "side": "Side",
+    "sides": {
+      "left": "Left",
+      "right": "Right"
+    },
+    "result": "Result",
+    "goal": "Goal",
+    "goalKept": "The goal set for this plan",
+    "range": "Between {min} and {max}",
+    "date": "Date",
+    "time": "Time",
+    "tool": "Tool",
+    "loading": "Loading the measures",
+    "loadFailed": "Couldn't load the measures",
+    "none": "No measures for this area",
+    "noneText": "The list of measures is set for the group.",
+    "mistake": "Entered by mistake",
+    "mistakeText": "This result leaves the table and the progress. The entry stays in the record.",
+    "mistakeReason": "What was wrong?",
+    "voided": "Result taken out"
+  },
+  "book": {
+    "title": "Book the next sessions",
+    "over": "Not approved yet",
+    "row": "Booking {n}",
+    "skip": "Leave without a booking",
+    "confirm": "{n, plural, =0 {Book} one {Book # session} other {Book # sessions}}",
+    "full": "Every planned session is booked",
+    "noTherapist": "No active therapist leads this plan",
+    "done": "Sessions booked",
+    "doneText": "{n, plural, one {# session is booked} other {# sessions are booked}}"
+  },
+  "pause": {
+    "reason": "Why pause the plan?",
+    "bookings": "Bookings of the next 7 days",
+    "keep": "Keep",
+    "move": "Move",
+    "cancel": "Cancel the booking"
+  },
+  "clear": {
+    "who": "Who cleared it?",
+    "when": "When?",
+    "instruction": "What did the doctor say?",
+    "emergency": "Emergency doctor"
+  },
+  "discharge": {
+    "title": "Discharge · {name}",
+    "action": "Discharge",
+    "reason": "Reason",
+    "goals": "Goals reached",
+    "home": "Goes on at home",
+    "stopped": "The patient stopped",
+    "back": "Sent back to the doctor",
+    "summary": "Short summary",
+    "cancels": "{n, plural, one {This booking is cancelled} other {These # bookings are cancelled}}",
+    "final": "A discharged plan can't be opened again.",
+    "done": "Plan discharged",
+    "doneTold": "{doctor} was told."
+  },
+  "planSteps": {
+    "changed": "This plan changed. Check it and try again.",
+    "failed": "Nothing was saved",
+    "failedText": "Check your connection and try again.",
+    "refused": {
+      "plan_paused": "The plan is paused. Resume it first.",
+      "plan_closed": "This plan is closed.",
+      "plan_full": "Every planned session is already booked.",
+      "no_therapist": "No active therapist leads this plan.",
+      "red_flag": "A red flag is open. A doctor has to clear it first.",
+      "before_found": "The time is before the red flag was found.",
+      "time_in_future": "The time can't be in the future.",
+      "before_plan": "The date is before the plan started.",
+      "same_time": "This measure already has a result at this time.",
+      "measure_area": "This measure isn't for the area of this plan.",
+      "measure_side": "Check the side of this measure.",
+      "out_of_range": "The number is out of range.",
+      "session_open": "The patient is here for a session. End it first.",
+      "doctor": "This doctor isn't active now. Choose another one.",
+      "forbidden": "You can't do this on this plan.",
+      "stopped": "A limit stops this exercise for this patient. A senior therapist can go on with a reason.",
+      "exercise_off": "This exercise was switched off in the library.",
+      "unknown_exercise": "This exercise isn't in the library.",
+      "restricted": "This patient file is restricted. Ask for access first."
     }
   }
 }

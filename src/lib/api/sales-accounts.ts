@@ -28,8 +28,10 @@ export type ApiSalesAccount = ApiStockName & {
   late: { amount: number; days: number } | null
   state: ApiSalesAccountState
   active: boolean
-  /** True with an invoice or a balance: it can be deactivated, not deleted. */
+  /** True with a quote, an invoice or a balance: it can be deactivated, not deleted. */
   used: boolean
+  /** The numbers of the quotes they have and can still answer. */
+  open_quotes: string[]
 }
 
 export type ApiSalesAccountList = {
@@ -39,8 +41,8 @@ export type ApiSalesAccountList = {
     per_page: number
     total: number
     last_page: number
-    /** The whole group. `open_quotes` is null until quotes are on the API. */
-    tiles: { accounts: number; owed: number; overdue: { amount: number; accounts: number }; open_quotes: number | null }
+    /** The whole group. */
+    tiles: { accounts: number; owed: number; overdue: { amount: number; accounts: number }; open_quotes: number }
   }
 }
 
@@ -59,9 +61,10 @@ export const addSalesAccount = (input: ApiSalesAccountInput & { request_key: str
 
 export const updateSalesAccount = (id: number, input: ApiSalesAccountInput & { pays_by: ApiSalesPaysBy; contract_until: string | null }) => api.put<One>(`/api/sales/accounts/${id}`, input)
 
-export const deactivateSalesAccount = (id: number) => api.post<One>(`/api/sales/accounts/${id}/deactivate`)
+/** `cancelQuotes` also cancels their open quotes. */
+export const deactivateSalesAccount = (id: number, cancelQuotes: boolean) => api.post<One>(`/api/sales/accounts/${id}/deactivate`, { cancel_quotes: cancelQuotes })
 
 export const reactivateSalesAccount = (id: number) => api.post<One>(`/api/sales/accounts/${id}/reactivate`)
 
-/** 422 `account_used` when it has an invoice or a balance by now. */
+/** 422 `account_used` when it has a quote, an invoice or a balance by now. */
 export const deleteSalesAccount = (id: number) => api.delete<{ data: null }>(`/api/sales/accounts/${id}`)

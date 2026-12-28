@@ -33,7 +33,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { MobilePageBar, ORDERS_HREF } from "./frame"
+import { MobilePageBar, ORDERS_HREF, accountHref } from "./frame"
 import { codeOf, useSalesLive } from "./live"
 import { ORDER_STATUS } from "./orders-live"
 import { Card, KvRows, Latin, Note, Totals, ltr, num } from "./parts"
@@ -189,7 +189,7 @@ function Order({ o, set, reload }: { o: ApiSalesOrder; set: React.Dispatch<React
   const tu = useTranslations("common.availability")
   const tc = useTranslations("billing.req.live.paper")
   const crumbs = useCrumbs()
-  const { named, branch, money, clock, when } = useSalesLive()
+  const { named, branch, money, clock, when, longDay } = useSalesLive()
   const moveKey = useRequestKey()
   const [dlg, setDlg] = React.useState<"cancel" | "reprint" | Check | null>(null)
   const [moving, setMoving] = React.useState(false)
@@ -258,6 +258,10 @@ function Order({ o, set, reload }: { o: ApiSalesOrder; set: React.Dispatch<React
     if (code === "short") {
       setDlg(null)
       return void toast.warning(products.map((p) => t("short", { name: named(p), branch })).join(" ") || tv("moveFailed"))
+    }
+    if (code === "credit_blocked") {
+      setDlg(null)
+      return void toast.warning(ts("biz.accept.blocked", { name: o.customer?.kind === "business" ? named({ name_en: o.customer.name_en ?? "", name_ar: o.customer.name_ar ?? "" }) : ts("status.channel.business") }))
     }
     if (code === "pick_first") {
       toast.warning(t("pickFirst"))
@@ -334,6 +338,8 @@ function Order({ o, set, reload }: { o: ApiSalesOrder; set: React.Dispatch<React
   const paid = o.paid_with.map((m) => tm(m)).join(" + ")
   const slot = () => {
     if (!o.delivery?.slot_from) return null
+    // A business order has a day without hours.
+    if (o.channel === "business") return longDay(o.delivery.slot_from)
     const from = clock(o.delivery.slot_from)
     const day = when(o.delivery.slot_from)
     const hours = ltr(o.delivery.slot_to ? `${from}–${clock(o.delivery.slot_to)}` : from)
@@ -423,12 +429,10 @@ function Order({ o, set, reload }: { o: ApiSalesOrder; set: React.Dispatch<React
           <div className="flex min-w-0 flex-col gap-4 xl:gap-6">
             <Card title={who} description={patient ? t("customer", { kind: t("patient", { sex: patient.sex === "male" ? "m" : "f" }), mrn: ltr(patient.mrn), n: patient.orders }) : undefined}>
               {facts.length > 0 && <KvRows rows={facts} />}
-              {o.channel === "business" && (
-                <UnavailableTip className="flex cursor-not-allowed rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                  <Button variant="outline" className="w-full" disabled>
-                    {t("account")}
-                  </Button>
-                </UnavailableTip>
+              {c?.kind === "business" && c.account_id !== null && (
+                <Button variant="outline" className="w-full" asChild>
+                  <Link href={accountHref(String(c.account_id))}>{t("account")}</Link>
+                </Button>
               )}
             </Card>
             {delivery && (

@@ -1,14 +1,9 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { SampleTab } from "@/modules/physiotherapy/plan/frame-route"
-import { PlanReport } from "@/modules/physiotherapy/plan/report"
+import { PlanReportRoute } from "@/modules/physiotherapy/plan/report-route"
 
 /** Plan of care · Progress report. */
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
-  return (
-    <SampleTab>
-      <PlanReport />
-    </SampleTab>
-  )
+  return <PlanReportRoute />
 }

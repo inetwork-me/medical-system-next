@@ -64,6 +64,8 @@ export type ApiErrorCode =
   | "slot_taken"
   | "plan_first"
   | "several_plans"
+  | "plan_paused"
+  | "plan_full"
   | "not_available"
   | "session_line_required"
   | "no_second_time"
@@ -240,6 +242,8 @@ const KNOWN: readonly string[] = [
   "slot_taken",
   "plan_first",
   "several_plans",
+  "plan_paused",
+  "plan_full",
   "not_available",
   "session_line_required",
   "no_second_time",

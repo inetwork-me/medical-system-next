@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { LedgerTab } from "@/modules/treasury/ledger/ledger-tab"
+import { LedgerRoute } from "@/modules/treasury/ledger/ledger-route"
 import { TabGuard, treasuryTitle } from "../tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -15,7 +15,7 @@ export default async function TreasuryLedgerTabRoute({ params }: { params: Promi
   return (
     <TabGuard tab="ledger">
       <Suspense>
-        <LedgerTab />
+        <LedgerRoute />
       </Suspense>
     </TabGuard>
   )

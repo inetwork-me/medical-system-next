@@ -33,7 +33,7 @@ function Kpis() {
   const today = useToday()
   const ph = usePharmacyFigures()
   const failed = withDelta(SUBSCRIBERS.failed, useSubscriptions().filter((x) => x.status === "paymentFailed").length, SEED_FAILED)
-  const lastWed = ar ? "الأربعاء اللي فات" : "Wed"
+  const lastWed = ar ? "الأربعاء" : "Wed"
   return (
     <div className="grid auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-4 xl:gap-6">
       <StatCard
@@ -41,9 +41,9 @@ function Kpis() {
         tile="accent"
         label={t("today")}
         value={money(today.total, { whole: true })}
-        delta={ar ? `زيادة ${OVERVIEW.vsLastWeek}%` : t("up", { n: OVERVIEW.vsLastWeek })}
+        delta={t("up", { n: OVERVIEW.vsLastWeek })}
         deltaTone="success"
-        caption={ar ? `عن ${lastWed}` : t("vsLast", { day: lastWed })}
+        caption={t("vsLast", { day: lastWed })}
       />
       <StatCard icon="shop" tile="accent" label={t("receipts")} value={num(today.receipts)} delta={t("avg", { amount: money(Math.round(today.total / today.receipts), { whole: true }) })} deltaTone="info" caption={t("allChannels")} />
       <StatCard icon="document-text" tile="warning" label={t("waiting")} value={num(ph.waiting)} delta={ph.waiting ? t("minutes", { n: 14 }) : undefined} deltaTone="warning" caption={t("longest")} />
@@ -56,16 +56,16 @@ const BAR_TONE = ["bg-primary", "bg-info", "bg-warning", "bg-success"]
 /** Sales by channel: month total, change, one bar per channel (its share of the month). */
 function ByChannel() {
   const t = useTranslations("sales.channel")
-  const { money } = useSalesText()
+  const { money, ar } = useSalesText()
   const total = OVERVIEW.month.total
   const sub = (id: string, n: number) => t(`${id}Sub` as "counterSub", { n: num(n) })
   return (
-    <Card title={t("title")} description={t("sub")} className="h-full">
+    <Card title={t("title")} description={t("sub", { month: ar ? "نوفمبر" : "November" })} className="h-full">
       <div className="flex flex-col gap-3">
         <span className="text-2xl font-semibold tabular-nums text-foreground">
           <bdi>{money(total, { whole: true })}</bdi>
         </span>
-        <span className="text-xs text-success">{t("up", { n: OVERVIEW.month.vsLast })}</span>
+        <span className="text-xs text-success">{t("up", { n: OVERVIEW.month.vsLast, month: ar ? "أكتوبر" : "October" })}</span>
       </div>
       <ul className="flex flex-col gap-4">
         {OVERVIEW.channels.map((c, i) => (
@@ -208,11 +208,11 @@ function NeedsAttention() {
 function TopProducts() {
   const t = useTranslations("sales.top")
   const ta = useTranslations("sales.actions")
-  const { money, b, product } = useSalesText()
+  const { money, b, ar, product } = useSalesText()
   return (
     <Card
       title={t("title")}
-      description={t("sub")}
+      description={t("sub", { month: ar ? "نوفمبر" : "November" })}
       className="h-full"
       action={
         isTabEnabled("stock", "products") && (

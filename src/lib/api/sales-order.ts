@@ -13,8 +13,7 @@ export type ApiSalesOrderLine = { id: number; qty: number; shelf: string | null;
 export type ApiSalesOrderPerson =
   | ({ kind: "patient"; hidden: false; sex: "male" | "female"; mrn: string; mobile: string | null; orders: number } & ApiStockName)
   | { kind: "patient"; hidden: true; name_en: null; name_ar: null }
-  /** No name before its invoice is made. */
-  | { kind: "business"; hidden: false; name_en: string | null; name_ar: string | null }
+  | { kind: "business"; hidden: false; account_id: number | null; name_en: string | null; name_ar: string | null }
 
 export type ApiSalesDeliverer = ApiStockName & { id: number; kind: "own" | "courier" }
 
@@ -31,7 +30,7 @@ export type ApiSalesOrder = {
   items: number
   /** All but `total` only for an online order. `delivery` 0 is free. */
   totals: { total: number; items: number | null; coupon: number | null; delivery: number | null }
-  paid_with: ("cash" | "mada" | "card" | "applepay" | "transfer")[]
+  paid_with: ("cash" | "mada" | "card" | "applepay" | "transfer" | "cheque")[]
   cashier: (ApiStockName & { shift: string }) | null
   /** Null for a walk-in. */
   customer: ApiSalesOrderPerson | null

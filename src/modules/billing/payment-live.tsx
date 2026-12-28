@@ -20,6 +20,9 @@ import { ltrRun } from "./parts"
 
 const METHODS: ApiPayMethod[] = ["cash", "mada", "card", "applepay", "transfer"]
 const METHODS_MOBILE: ApiPayMethod[] = ["cash", "mada", "card", "applepay"]
+/** A business account may also pay by cheque; on a phone there is room for four (SAL-07). */
+const METHODS_ACCOUNT: ApiPayMethod[] = ["cash", "mada", "card", "applepay", "transfer", "cheque"]
+const METHODS_ACCOUNT_MOBILE: ApiPayMethod[] = ["mada", "card", "transfer", "cheque"]
 const isCard = (m: ApiPayMethod) => m === "mada" || m === "card" || m === "applepay"
 
 type Problem = "amount" | "overBalance" | "approval"
@@ -108,9 +111,11 @@ export function RecordPaymentLive({ inv, madaNote = false, onOpenChange, onSaved
   }
 
   const unit = <span className="shrink-0 text-sm text-foreground ltr:-me-1 rtl:-ms-1">{ar ? "ر.س" : "SAR"}</span>
-  const options = (mobile ? METHODS_MOBILE : METHODS).map((m) => ({ value: m, label: tm(`method.${m}`) }))
+  const options = (inv.payer.account ? (mobile ? METHODS_ACCOUNT_MOBILE : METHODS_ACCOUNT) : mobile ? METHODS_MOBILE : METHODS).map((m) => ({ value: m, label: tm(`method.${m}`) }))
   const rows: [string, string, string][] = [
-    [tp("patientPays"), money(inv.totals.net.patient), "text-foreground"],
+    inv.payer.account
+      ? [ar ? inv.payer.name_ar || inv.payer.name_en : inv.payer.name_en || inv.payer.name_ar, money(inv.totals.net.total), "text-foreground"]
+      : [tp("patientPays"), money(inv.totals.net.patient), "text-foreground"],
     [tp("paid"), money(inv.totals.paid), "text-success"],
     [tp("balance"), money(balance), balance > 0 ? "text-destructive" : "text-foreground"],
   ]

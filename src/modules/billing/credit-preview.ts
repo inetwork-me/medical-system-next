@@ -24,6 +24,8 @@ export type CreditPreview = {
 const CARD = ["mada", "card", "applepay"]
 
 function shareOf(inv: ApiInvoice, total: number): number {
+  // A business account pays all of it (SAL-07).
+  if (inv.payer.account) return round2(total)
   if (inv.payer.key === "cash") return inv.payer.company ? 0 : round2(total)
   return round2(Math.min((total * inv.copay.pct) / 100, inv.copay.cap ?? Number.POSITIVE_INFINITY))
 }
@@ -34,7 +36,8 @@ export const creditedPositions = (inv: ApiInvoice): Set<number> => new Set(inv.c
 export function previewCredit(inv: ApiInvoice, positions: number[]): CreditPreview {
   const picked = inv.lines.filter((l) => positions.includes(l.position))
   const lines = round2(picked.reduce((s, l) => s + l.total, 0))
-  const before = inv.totals.net
+  // The paper of a business account names the company as the insurer, but the company owes the whole.
+  const before = inv.payer.account ? { ...inv.totals.net, insurer: 0, patient: inv.totals.net.total } : inv.totals.net
   // A discount given before comes off the patient's share alone, as far as that share goes.
   const given = round2(inv.credits.reduce((s, c) => s + c.discount, 0))
   const linesLeft = round2(before.total + given - lines)

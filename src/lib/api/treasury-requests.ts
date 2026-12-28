@@ -18,7 +18,7 @@ export type ApiTreasuryRequest = {
   type: ApiTreasuryRequestType
   status: ApiTreasuryRequestStatus
   /** `share` is what the patient paid of the invoice when it was asked. */
-  /** `id` is null and `no` is the number of the sale for a discount on a counter sale that is not paid yet (SAL-01). */
+  /** `id` is null and `no` is the number of the sale for a discount on a counter sale that is not paid yet (SAL-01), or on the quote of a business account (SAL-07). */
   invoice: { id: number | null; no: string; share: number }
   /** The counter sale it is about. */
   sale_no: string | null

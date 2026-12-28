@@ -136,8 +136,8 @@
     "live": {
       "role": "{role, select, cashier {Cashier} treasurer {Treasurer} branch_manager {Branch manager} finance {Finance manager} other {Admin}}",
       "byWho": "by {names}",
-      "cancelReason": "{reason, select, wrong_patient {wrong patient} paid_twice {paid twice} other {wrong amount}}",
-      "cancelReasonFull": "{reason, select, wrong_patient {Entered for the wrong patient} paid_twice {Paid twice} other {Wrong amount}}",
+      "cancelReason": "{reason, select, wrong_patient {wrong patient} paid_twice {paid twice} wrong_customer {wrong customer} wrong_items {wrong items} other {wrong amount}}",
+      "cancelReasonFull": "{reason, select, wrong_patient {Entered for the wrong patient} paid_twice {Paid twice} wrong_customer {Wrong customer} wrong_items {Wrong items} other {Wrong amount}}",
       "reprintReason": "{reason, select, lost {Receipt was lost} insurer {Insurer asked for a copy} other {Patient asked for a copy}}",
       "approveReprint": "Approve reprint",
       "sendTo": "Send to {role, select, cashier {cashier} treasurer {treasurer} branch_manager {branch manager} finance {finance manager} other {admin}}",
@@ -182,7 +182,8 @@
       "paymentCancelled": "This receipt is already cancelled.",
       "paymentRefunded": "Money of this invoice was refunded, so this payment can't be cancelled.",
       "shiftClosed": "The shift that took this cash is handed over. Use the refund on a credit note.",
-      "shiftShort": "The drawer that took this cash no longer holds {amount}."
+      "shiftShort": "The drawer that took this cash no longer holds {amount}.",
+      "withdrawn": "No longer needed · the sale changed"
     }
   },
   "rep": {

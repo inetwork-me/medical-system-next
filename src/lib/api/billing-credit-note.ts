@@ -16,7 +16,7 @@ export type ApiCreditNote = {
   issued_at: string
   status: ApiCreditStatus
   /** `discount`: made by an approved discount (TRY-03), never picked in the dialog. */
-  reason: ApiCreditReason | "discount"
+  reason: ApiCreditReason | "discount" | "returned"
   by_name: string | null
   center: { name_en: string; name_ar: string; vat_no: string; cr: string; city_en: string | null; city_ar: string | null }
   /** `id` and `mrn` are null for a walk-in customer of the pharmacy (PHA-04). */

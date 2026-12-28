@@ -320,8 +320,8 @@ export { getHelpRoadmap, listHelpReleases } from "./help-releases.ts"
 export type { ApiHelpChange, ApiHelpRelease, ApiHelpReleaseKind, ApiHelpReleases, ApiHelpRoadmapItem } from "./help-releases.ts"
 export { getEyeCompare, getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"
 export type { ApiEyeCompare, ApiEyeCompareExam, ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExamPage, ApiEyeExamRow, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide, ApiEyeSummary } from "./patient-eyes.ts"
-export { countOpenSupportRequests, discardSupportFile, getSupportOptions, listSupportRequests, sendSupportRequest, suggestHelp, uploadSupportFile } from "./help-requests.ts"
-export type { ApiSupportFile, ApiSupportFilter, ApiSupportNotice, ApiSupportOptions, ApiSupportPriority, ApiSupportReplyTime, ApiSupportRequestList, ApiSupportRequestRow, ApiSupportSend, ApiSupportStatus, ApiSupportSuggestion, ApiSupportType } from "./help-requests.ts"
+export { checkSupportRequest, closeSupportRequest, countOpenSupportRequests, discardSupportFile, downloadSupportFile, getSupportOptions, getSupportRequest, listSupportRequests, olderSupportMessages, removeSupportFile, removeSupportMessage, replySupportRequest, sendSupportRequest, suggestHelp, uploadSupportFile } from "./help-requests.ts"
+export type { ApiSupportDetails, ApiSupportFile, ApiSupportFilter, ApiSupportMessage, ApiSupportNotice, ApiSupportOptions, ApiSupportPriority, ApiSupportReply, ApiSupportReplyTime, ApiSupportRequestList, ApiSupportRequestRow, ApiSupportSend, ApiSupportStatus, ApiSupportSuggestion, ApiSupportThread, ApiSupportThreadFile, ApiSupportType } from "./help-requests.ts"
 export {
   answerHelpGuideRequest,
   confirmHelpGuide,
@@ -337,20 +337,39 @@ export {
   restoreHelpGuide,
   saveHelpAnswer,
   saveHelpGuideAnswer,
+  addHelpGuidePicture,
+  createHelpGuide,
+  deleteHelpGuide,
+  getHelpDraft,
+  getHelpGuideVersion,
+  listHelpGuideReaders,
+  listHelpGuideVersions,
+  newHelpDraft,
+  publishHelpGuide,
+  removeHelpGuidePicture,
+  saveHelpDraft,
 } from "./help.ts"
 export type {
   ApiHelpAnswer,
   ApiHelpArticle,
   ApiHelpArticleRow,
   ApiHelpBlock,
+  ApiHelpDraft,
+  ApiHelpDraftBody,
+  ApiHelpDraftChoices,
+  ApiHelpDraftPage,
+  ApiHelpDraftSaved,
   ApiHelpGuide,
   ApiHelpGuideFilter,
   ApiHelpGuideList,
   ApiHelpGuideRequest,
   ApiHelpGuideRow,
   ApiHelpGuideStatus,
+  ApiHelpGuideVersion,
+  ApiHelpGuideVersionRow,
   ApiHelpNamed,
   ApiHelpPerson,
+  ApiHelpReaders,
   ApiHelpReason,
   ApiHelpTopic,
   ApiHelpTopicRow,

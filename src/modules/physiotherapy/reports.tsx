@@ -73,7 +73,7 @@ function useReportText() {
  */
 export function PhysioReportView({ tiles, conditions, reasons, missedTotal, range, prev, perDay, days, perDayText, max, empty }: ReportFigures) {
   const t = useTranslations("physiotherapy.reports")
-  const none = <EmptyState icon="reports" title={t("none")} className="py-8" />
+  const none = <EmptyState icon="activity" title={t("none")} className="py-8" />
   return (
     <div className="@container/pr flex min-w-0 flex-col gap-4 md:gap-6">
       <PtCard title={t("month")} text={<bdi>{t("monthText", { range: ltrRun(range), prev })}</bdi>}>

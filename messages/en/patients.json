@@ -507,7 +507,8 @@
         "insurance": "Insurance",
         "prescription": "Prescription",
         "referral": "Referral",
-        "consent": "Consent"
+        "consent": "Consent",
+        "reports": "Progress report"
       },
       "uploadedBy": "Uploaded by {by}",
       "download": "Download {name}",

@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { HelpLoadFailed, both, keepForSession, useHelpRead } from "./live"
 import { NewsTab } from "./news"
-import { Card, ChangeChip, Chip, HelpFrame, RoadBadge, useHelpText } from "./parts"
+import { Card, ChangeChip, Chip, HelpFrame, RoadBadge, askHref, useHelpText } from "./parts"
 
 const KINDS: ApiHelpReleaseKind[] = ["all", "new", "improved", "fixed"]
 
@@ -205,11 +205,9 @@ export function LiveNewsTab() {
             </Unavailable>
           </Card>
           <Card title={t("idea")} description={t("ideaSub")}>
-            <Unavailable reason="notAvailable">
-              <Button variant="outline" disabled className="w-full">
-                {t("sendIdea")}
-              </Button>
-            </Unavailable>
+            <Button variant="outline" className="w-full" asChild>
+              <Link href={askHref(undefined, "idea")}>{t("sendIdea")}</Link>
+            </Button>
           </Card>
         </div>
       </div>

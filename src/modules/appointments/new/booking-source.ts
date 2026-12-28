@@ -27,18 +27,23 @@ const aborted = (e: unknown) => e instanceof DOMException && e.name === "AbortEr
 
 type OptionsGot = { key: string; state: "ready" | "error"; data?: ApiBookingOptions }
 
-/** The doctors, the chosen doctor's services and working weekdays. Asking for another doctor replaces the services only. */
-export function useBookingOptions(wanted: number | undefined) {
+/**
+ * The doctors, the chosen doctor's services and working weekdays. Asking for another doctor replaces the services only. `home` asks for the nurses and
+ * therapists of the home visits instead; `homeVisits` (are they on, the fee bands) comes with every answer and stays while the next one loads.
+ */
+export function useBookingOptions(wanted: number | undefined, home: boolean) {
   const [attempt, setAttempt] = React.useState(0)
   const [got, setGot] = React.useState<OptionsGot | null>(null)
-  const [doctors, setDoctors] = React.useState<ApiBookingDoctor[] | null>(null)
-  const key = `${wanted ?? ""}:${attempt}`
+  const [listed, setListed] = React.useState<{ home: boolean; rows: ApiBookingDoctor[] } | null>(null)
+  const [homeVisits, setHomeVisits] = React.useState<ApiBookingOptions["home"] | null>(null)
+  const key = `${wanted ?? ""}:${home}:${attempt}`
 
   React.useEffect(() => {
     const ctl = new AbortController()
-    getBookingOptions(wanted, ctl.signal).then(
+    getBookingOptions(wanted, home, ctl.signal).then(
       (res) => {
-        setDoctors((cur) => cur ?? res.data.doctors)
+        setListed({ home, rows: res.data.doctors })
+        setHomeVisits(res.data.home)
         setGot({ key, state: "ready", data: res.data })
       },
       (e) => {
@@ -46,33 +51,33 @@ export function useBookingOptions(wanted: number | undefined) {
       }
     )
     return () => ctl.abort()
-  }, [wanted, attempt, key])
+  }, [wanted, home, key])
 
   const reload = React.useCallback(() => setAttempt((n) => n + 1), [])
   const state: LoadState = !got || got.key !== key ? "loading" : got.state
-  return { state, data: state === "ready" ? (got?.data ?? null) : null, doctors, reload }
+  return { state, data: state === "ready" ? (got?.data ?? null) : null, doctors: listed && listed.home === home ? listed.rows : null, homeVisits, reload }
 }
 
 type SlotsGot = { key: string; state: "ready" | "error"; data?: ApiSlotsDay }
 
 /** One doctor's day for a visit length. `refresh` re-reads it (after a refused booking). */
-export function useDoctorDay(doctorId: number | null, date: string, minutes: number | null) {
+export function useDoctorDay(doctorId: number | null, date: string, minutes: number | null, home: boolean) {
   const [attempt, setAttempt] = React.useState(0)
   const [got, setGot] = React.useState<SlotsGot | null>(null)
-  const key = `${doctorId}|${date}|${minutes}|${attempt}`
+  const key = `${doctorId}|${date}|${minutes}|${home}|${attempt}`
   const wanted = doctorId !== null && minutes !== null
 
   React.useEffect(() => {
     if (doctorId === null || minutes === null) return
     const ctl = new AbortController()
-    getBookingSlots(doctorId, date, minutes, ctl.signal).then(
+    getBookingSlots(doctorId, date, minutes, home, ctl.signal).then(
       (res) => setGot({ key, state: "ready", data: res.data }),
       (e) => {
         if (!aborted(e)) setGot({ key, state: "error" })
       }
     )
     return () => ctl.abort()
-  }, [doctorId, date, minutes, key])
+  }, [doctorId, date, minutes, home, key])
 
   const refresh = React.useCallback(() => setAttempt((n) => n + 1), [])
   const state: LoadState = !wanted || !got || got.key !== key ? "loading" : got.state

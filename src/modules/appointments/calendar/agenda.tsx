@@ -6,10 +6,12 @@ import { useLocale, useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import { bi } from "@/lib/mock/bi"
 import { useDates } from "@/i18n/dates"
+import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { StatusBadge, type StatusTone } from "@/components/ds/status-badge"
 import { Button } from "@/components/ui/button"
 import { addDays, hhmm, isClosed, weekStart, type ApptStatus } from "../data"
+import { useHomeSub } from "../home-text"
 import { useCalendarContext, type CalAppt } from "./data"
 import { useCalOverlay } from "./overlays"
 import { CalendarError, CalendarLoading } from "./status"
@@ -182,6 +184,7 @@ function Item({ a }: { a: CalAppt }) {
   const locale = useLocale()
   const { doctors } = useCalendarContext()
   const doc = doctors.find((d) => d.id === a.doctor)
+  const home = useHomeSub()(a)
   return (
     <li>
       <button
@@ -215,6 +218,12 @@ function Item({ a }: { a: CalAppt }) {
             {doc && bi(doc.name, locale)}
             {a.reason && ` · ${bi(a.reason, locale)}`}
           </span>
+          {home && (
+            <span className="flex max-w-full items-center gap-1 text-xs text-muted-foreground">
+              <Icon name="house" size={12} className="shrink-0" />
+              <span className="truncate">{home}</span>
+            </span>
+          )}
           <StatusBadge tone={STATUS_TONE[a.status]} className="mt-1">
             {t(`status.${a.status}`)}
           </StatusBadge>

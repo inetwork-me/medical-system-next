@@ -80,7 +80,7 @@ function DoctorsCard({ clinic: c }: { clinic: Clinic }) {
         key: String(d.id),
         initials: d.initials,
         name: { en: d.name_en, ar: d.name_ar },
-        role: d.visiting_head ? { en: t("headRole"), ar: t("headRole") } : { en: td(`roles.${d.role}`), ar: td(`roles.${d.role}`) },
+        role: d.staff_role !== "doctor" ? { en: d.title_en ?? "", ar: d.title_ar ?? d.title_en ?? "" } : d.visiting_head ? { en: t("headRole"), ar: t("headRole") } : { en: td(`roles.${d.role}`), ar: td(`roles.${d.role}`) },
         days: d.days ? { en: td(`dayOptions.${DAY_OF[d.days]}`), ar: td(`dayOptions.${DAY_OF[d.days]}`) } : null,
         hours: d.hours ? showHours(d.hours) : null,
         today: d.starts_tomorrow ? { tone: "neutral", label: { en: t("startsTomorrow"), ar: t("startsTomorrow") } } : null,
@@ -121,7 +121,8 @@ function DoctorsCard({ clinic: c }: { clinic: Clinic }) {
   }
   const menu = !live || canEdit
   // A head with another main clinic, or none, is not a member here, so there is nothing to remove (D249, D253).
-  const removable = (r: Row) => menu && !r.api?.visiting_head
+  // Nurses and therapists are placed in their clinic from Settings > Users, not here.
+  const removable = (r: Row) => menu && !r.api?.visiting_head && (r.api?.staff_role ?? "doctor") === "doctor"
   return (
     <Widget
       title={t("title")}

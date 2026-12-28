@@ -16,6 +16,7 @@ import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { HomeCareLiveFrame } from "./live-frame"
+import { HomeOverdue } from "./home-overdue"
 import { useHcLive, windowOf } from "./live-text"
 import { HcCard, HcNotice, Kpi, Latin, PriorityChip, SOURCE_ICON, VisitBadge, ltrRun } from "./parts"
 import type { Source, VisitStatus } from "./types"
@@ -102,6 +103,7 @@ export function RequestsLive() {
         />
       ) : (
         <>
+          {meta && <HomeOverdue list={meta.home_overdue} />}
           <Cards meta={meta} />
           <HcCard
             title={t("requests.title")}

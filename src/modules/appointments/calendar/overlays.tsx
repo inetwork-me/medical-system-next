@@ -25,6 +25,7 @@ import {
 import { can } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
 import { bi } from "@/lib/mock/bi"
+import dynamic from "next/dynamic"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { useIsMobile } from "@/hooks/use-media-query"
@@ -68,13 +69,19 @@ import {
   type ApptStatus,
 } from "../data"
 import { STATUS_TONE } from "./agenda"
+import { useHomeRefusal } from "../home-text"
 import { withNotConnected } from "./notes"
 import { toAppt, useCalendarContext, type CalAppt } from "./data"
+
+const HomeDetails = dynamic(() => import("./home-live").then((m) => m.HomeDetails), { ssr: false })
+const HomeArrive = dynamic(() => import("./home-live").then((m) => m.HomeArrive), { ssr: false })
+const HomeNotHome = dynamic(() => import("./home-live").then((m) => m.HomeNotHome), { ssr: false })
+const CompleteHome = dynamic(() => import("./home-complete").then((m) => m.CompleteHome), { ssr: false })
 
 /* ================================================================== context */
 
 export type OverlayKind =
-  "details" | "checkIn" | "noShow" | "cancel" | "reschedule" | "sms"
+  "details" | "checkIn" | "noShow" | "cancel" | "reschedule" | "sms" | "arrive" | "notHome" | "complete"
 type Open = { kind: OverlayKind; id: number }
 const Ctx = React.createContext<{ open: (o: Open) => void } | null>(null)
 
@@ -84,7 +91,7 @@ type Detail =
   | { state: "ready"; data: ApiApptDetail }
 
 /** What every dialog needs: the appointment as the API holds it now (details), the row's latest version, and the calendar to update. */
-type Shared = {
+export type Shared = {
   a: CalAppt
   d: ApiApptDetail
   doctorName: string
@@ -99,6 +106,8 @@ type Shared = {
   fail: (e: unknown, again: () => void) => void
   after: (row: ApiApptRow, undoable?: boolean) => CalAppt
   undo: (id: number, name: string) => void
+  /** Reads the details again, after a step of a home visit. */
+  reread: () => void
 }
 
 /** Overlays of the Calendar screen: open("details", appointment) from a block, a card or the agenda. Everything they show and do goes through the API. */
@@ -166,6 +175,7 @@ function Overlay({
   const ts = useTranslations("appointments.status")
   const dates = useDates()
   const { rowById, apply, doctors, rowsState } = useCalendarContext()
+  const homeRefusal = useHomeRefusal()
 
   const close = React.useCallback(
     (o?: boolean) => {
@@ -210,6 +220,13 @@ function Overlay({
     // A physiotherapy session runs in its own module: trying again would not help.
     if (e instanceof ApiError && e.reason === "physio_session") {
       toast.warning(t("errors.physioSession"))
+      return
+    }
+    const home = homeRefusal(e)
+    if (home) {
+      rowsState.reload()
+      retry()
+      toast.warning(home)
       return
     }
     const map: Record<string, string> = {
@@ -260,17 +277,36 @@ function Overlay({
     fail,
     after: (row) => apply(row),
     undo,
+    reread: retry,
   }
 
   return (
     <>
-      <DetailsSheet
-        s={shared}
-        open={state.kind === "details"}
-        onOpenChange={close}
-      />
-      {state.kind === "checkIn" && <CheckInDialog s={shared} />}
-      {state.kind === "noShow" && <NoShowDialog s={shared} />}
+      {d.visit ? (
+        <>
+          <HomeDetails
+            s={shared}
+            visit={d.visit}
+            open={state.kind === "details"}
+            onOpenChange={close}
+          />
+          {state.kind === "arrive" && <HomeArrive s={shared} visit={d.visit} />}
+          {state.kind === "notHome" && <HomeNotHome s={shared} />}
+          {state.kind === "complete" && (
+            <CompleteHome s={shared} visit={d.visit} />
+          )}
+        </>
+      ) : (
+        <>
+          <DetailsSheet
+            s={shared}
+            open={state.kind === "details"}
+            onOpenChange={close}
+          />
+          {state.kind === "checkIn" && <CheckInDialog s={shared} />}
+          {state.kind === "noShow" && <NoShowDialog s={shared} />}
+        </>
+      )}
       {state.kind === "cancel" && <CancelDialog s={shared} />}
       {state.kind === "reschedule" && <RescheduleDialog s={shared} />}
       {state.kind === "sms" && <SmsDialog s={shared} />}
@@ -281,7 +317,7 @@ function Overlay({
 /* ================================================================== helpers */
 
 /** Muted key/value list (design: Details 10px radius, 12/16 rows, border between). */
-function KV({ rows }: { rows: [string, React.ReactNode][] }) {
+export function KV({ rows }: { rows: [string, React.ReactNode][] }) {
   return (
     <dl className="flex flex-col divide-y overflow-hidden rounded-lg bg-muted text-xs">
       {rows.map(([k, v]) => (
@@ -298,7 +334,7 @@ const isOpen = (s: ApptStatus) => s === "booked" || s === "confirmed"
 
 
 /** "Third-party service, not connected yet" under an SMS control: the choice is kept, nothing is sent (D49). */
-function NotConnected() {
+export function NotConnected() {
   const tc = useTranslations("common.availability")
   return (
     <span className="block text-xs text-muted-foreground">
@@ -364,7 +400,7 @@ function DetailsState({
 }
 
 /** The sheet (end, 440) on md+, bottom sheet on mobile: used for the loading and error states and for the details themselves. */
-function DetailsShell({
+export function DetailsShell({
   open,
   onOpenChange,
   header,

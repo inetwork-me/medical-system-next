@@ -10,7 +10,6 @@ import {
   payHomecareVisit,
   saveHomecareVisitForm,
   type ApiHomecareAction,
-  type ApiHomecareBatch,
   type ApiHomecareMeasure,
   type ApiHomecareResult,
   type ApiHomecareSite,
@@ -35,9 +34,9 @@ import { TUBES } from "@/modules/labs/data"
 import { hhmm, useHcLive, validTime } from "../live-text"
 import { HcNotice, Latin, ltrRun } from "../parts"
 import type { StepWindow } from "./arrive-live"
+import { AllergyNote, PainFields, PayFields, SignFields, useBatchName, VaccineFields, type Pay } from "./finish-parts"
 
 const RESULTS: ApiHomecareResult[] = ["done", "partly", "refused"]
-const SITES: ApiHomecareSite[] = ["left_arm", "right_arm", "left_thigh", "right_thigh"]
 const ACTIONS = [
   ["doctor", "doctorCalled"],
   ["ambulance", "called997"],
@@ -48,7 +47,6 @@ const POSSIBLE: Record<ApiHomecareMeasure, [number, number]> = { bp_systolic: [4
 const MEASURES = Object.keys(POSSIBLE) as ApiHomecareMeasure[]
 const NONE = "none"
 
-type Pay = "mada" | "cash" | "later"
 type Drug = { given: boolean | null; reason: string; batch: string }
 type Form = {
   result: ApiHomecareResult | ""
@@ -174,8 +172,6 @@ export function FinishLive({ number, ...shared }: StepWindow & { number: string 
 
 function VisitForm({ f, sub, onOpenChange, onSaved, onStale }: { f: ApiHomecareVisitForm; sub: string } & Omit<StepWindow, "unit">) {
   const { t, tl, name, refusal } = useHcLive()
-  const tv = useTranslations("appointments.home.complete")
-  const ts = useTranslations("records.sign")
   const locale = useLocale()
   const money = useMoney()
   const id = React.useId()
@@ -269,29 +265,10 @@ function VisitForm({ f, sub, onOpenChange, onSaved, onStale }: { f: ApiHomecareV
   }
 
   const amount = f.payment ? money(f.payment.amount) : ""
-  const batchName = (b: ApiHomecareBatch) => tv("batchOption", { name: name(b), lot: ltrRun(b.batch_no), exp: ltrRun(`${b.expires_on.slice(5, 7)}/${b.expires_on.slice(0, 4)}`) })
+  const batchName = useBatchName()
   const error = (show: boolean, message: string) => tried && show && <p className="text-xs text-destructive">{message}</p>
   const heading = "text-sm font-semibold text-foreground"
   const trigger = "w-full max-sm:h-11"
-
-  const pain = (key: "painBefore" | "painAfter") => (
-    <Field label={tv(key)} required={all}>
-      {(p) => (
-        <Select value={v[key]} onValueChange={(x) => set(key === "painBefore" ? { painBefore: x } : { painAfter: x })}>
-          <SelectTrigger {...p} className={trigger}>
-            <SelectValue placeholder="—" />
-          </SelectTrigger>
-          <SelectContent>
-            {Array.from({ length: 11 }, (_, n) => (
-              <SelectItem key={n} value={String(n)}>
-                {tv("painValue", { n })}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-    </Field>
-  )
 
   return (
     <ResponsiveDialog
@@ -312,15 +289,7 @@ function VisitForm({ f, sub, onOpenChange, onSaved, onStale }: { f: ApiHomecareV
         </Button>
       }
     >
-      {f.patient.allergies.length > 0 ? (
-        <HcNotice tone="destructive" title={t("finish.allergies")}>
-          <bdi>{f.patient.allergies.join(" · ")}</bdi>
-        </HcNotice>
-      ) : (
-        <HcNotice tone="muted" icon="info-circle">
-          {t(f.patient.no_known_allergies ? "finish.noKnown" : "finish.noneOnFile")}
-        </HcNotice>
-      )}
+      <AllergyNote patient={f.patient} />
       {locked && <HcNotice tone="warning">{t("finish.noteOther")}</HcNotice>}
       {f.order && (
         <p className="text-sm text-muted-foreground">
@@ -384,51 +353,7 @@ function VisitForm({ f, sub, onOpenChange, onSaved, onStale }: { f: ApiHomecareV
       )}
 
       {f.vaccines !== null && !refused && (
-        <section className="flex flex-col gap-3">
-          {f.vaccines.length === 0 ? (
-            <HcNotice tone="warning" title={tv("batch")}>
-              {t("finish.batchNone")}
-            </HcNotice>
-          ) : (
-            <Field label={tv("batch")} required={all} error={tried && bad.batch ? tv("batchRequired") : undefined}>
-              {(p) => (
-                <Select value={v.batch} onValueChange={(x) => set({ batch: x })}>
-                  <SelectTrigger {...p} className={trigger}>
-                    <SelectValue placeholder={tv("batchPlaceholder")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {f.vaccines!.map((b) => (
-                      <SelectItem key={b.id} value={String(b.id)}>
-                        <bdi>{batchName(b)}</bdi>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </Field>
-          )}
-          <Field label={tv("site")} required={all} error={tried && bad.site ? tv("siteRequired") : undefined}>
-            {(p) => (
-              <Select value={v.site} onValueChange={(x) => set({ site: x as ApiHomecareSite })}>
-                <SelectTrigger {...p} className={trigger}>
-                  <SelectValue placeholder={tv("sitePlaceholder")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {SITES.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {t(`finish.site.${s}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </Field>
-          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm">
-            <Checkbox checked={v.watched} onCheckedChange={(x) => set({ watched: x === true })} />
-            {t("finish.watched", { n: f.watch_minutes })}
-          </label>
-          {error(bad.watched, t("finish.watchedBad"))}
-        </section>
+        <VaccineFields batches={f.vaccines} watchMinutes={f.watch_minutes} required={all} value={v} onChange={set} bad={{ batch: tried && bad.batch, site: tried && bad.site, watched: tried && bad.watched }} />
       )}
 
       {f.drugs.length > 0 && !refused && (
@@ -508,51 +433,16 @@ function VisitForm({ f, sub, onOpenChange, onSaved, onStale }: { f: ApiHomecareV
         </section>
       )}
 
-      {f.wound && !refused && (
-        <div className="flex flex-col gap-2">
-          <div className="grid grid-cols-2 gap-3">
-            {pain("painBefore")}
-            {pain("painAfter")}
-          </div>
-          {error(bad.pain, t("finish.painBad"))}
-        </div>
-      )}
+      {f.wound && !refused && <PainFields before={v.painBefore} after={v.painAfter} onChange={set} required={all} bad={tried && bad.pain} />}
 
       <Field label={t("finish.note")} required error={tried && bad.note ? t("finish.noteBad") : undefined}>
         <Textarea value={v.note} maxLength={5000} rows={4} onChange={(e) => set({ note: e.target.value })} />
       </Field>
 
       {f.payment !== null && paid && <HcNotice tone="success">{t("finish.paid", { amount })}</HcNotice>}
-      {asksPay && (
-        <section aria-labelledby={`${id}-p`} className="flex flex-col gap-2">
-          <h3 id={`${id}-p`} className={heading}>
-            {t("finish.payment", { amount })}
-          </h3>
-          <RadioGroup value={pay} onValueChange={(x) => setPay(x as Pay)} aria-labelledby={`${id}-p`} className="gap-2">
-            <RadioOption value="mada" title={t("finish.mada")} />
-            <RadioOption value="cash" title={tv("pay.cashOnly")} />
-            <RadioOption value="later" title={tv("pay.later")} />
-          </RadioGroup>
-          {pay === "mada" && (
-            <Field label={t("finish.receipt")} required error={tried && bad.receipt ? t("finish.receiptBad") : undefined}>
-              <Input value={receipt} onChange={(e) => setReceipt(toLatinDigits(e.target.value).replace(/\D/g, "").slice(0, 6))} inputMode="numeric" dir="ltr" className="max-sm:h-11 rtl:text-right" />
-            </Field>
-          )}
-        </section>
-      )}
+      {asksPay && <PayFields title={t("finish.payment", { amount })} pay={pay} onPay={setPay} receipt={receipt} onReceipt={setReceipt} bad={tried && bad.receipt} />}
 
-      <div className="flex flex-col gap-1">
-        <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm">
-          <Checkbox checked={reviewed} onCheckedChange={(x) => setReviewed(x === true)} />
-          {t("finish.reviewed")}
-        </label>
-        {error(bad.reviewed, ts("reviewedError"))}
-      </div>
-      {f.pin_required && (
-        <Field label={ts("pin")} required error={pinWrong ? ts("pinWrong") : tried && bad.pin ? ts("pinError") : undefined}>
-          <Input type="password" autoComplete="off" value={pin} onChange={(e) => setPin(toLatinDigits(e.target.value).replace(/\D/g, "").slice(0, 4))} inputMode="numeric" dir="ltr" className="max-sm:h-11 rtl:text-right" />
-        </Field>
-      )}
+      <SignFields reviewed={reviewed} onReviewed={setReviewed} reviewedBad={tried && bad.reviewed} pinRequired={f.pin_required} pin={pin} onPin={setPin} pinBad={tried && bad.pin} pinWrong={pinWrong} />
       {tried && blocked && <p className="text-xs text-destructive">{t("steps.formIncomplete")}</p>}
       {failed && (
         <HcNotice tone="destructive" title={paid && !f.payment?.paid ? t("finish.paidNotDone") : tl("saveFailed")}>

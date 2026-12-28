@@ -80,8 +80,13 @@ const toCard = (r: ApiClinicRow): CardClinic => ({
   pauseNote: r.pause_note ? { en: r.pause_note, ar: r.pause_note } : null,
   setup: null,
   head: r.head ? { initials: r.head.initials, name: { en: r.head.name_en, ar: r.head.name_ar } } : null,
-  today: r.today && r.specialty?.code !== HOME_CARE ? { seen: r.today.seen, booked: r.today.booked, waiting: r.today.waiting, avgWait: r.today.avg_wait } : null,
-  doctorCount: r.doctors,
+  // The four boxes of the Home care card: done / all today, on the way, left today (HOM-06).
+  today: r.home
+    ? { seen: r.home.done, booked: r.home.today, waiting: r.home.on_the_way, avgWait: r.home.left }
+    : r.today && r.specialty?.code !== HOME_CARE
+      ? { seen: r.today.seen, booked: r.today.booked, waiting: r.today.waiting, avgWait: r.today.avg_wait }
+      : null,
+  doctorCount: r.home ? r.home.staff : r.doctors,
   roomCount: r.rooms,
   linked: true,
   kind: r.specialty?.code === HOME_CARE ? "homecare" : "clinic",

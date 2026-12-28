@@ -22,6 +22,8 @@ const toTone = (v: string): TileTone => ((TONES as string[]).includes(v) ? (v as
 /** The API clinic as the clinic page's `Clinic` shape. What the API has no source for yet stays empty (D49 covers it on the cards). */
 export function fromApi(a: ApiClinicPage): Clinic {
   const note = a.pause_note ? { en: a.pause_note, ar: a.pause_note } : undefined
+  // A Home care clinic: its Nabdi specialty is Home healthcare. It lists today's visits, its people are staff, and it has no rooms.
+  const homecare = a.specialty?.code === "HHC"
   const clinic = blankClinic(String(a.id), {
     name: { en: a.name_en, ar: a.name_ar },
     short: { en: a.name_en, ar: a.name_ar },
@@ -42,7 +44,10 @@ export function fromApi(a: ApiClinicPage): Clinic {
     doctorCount: a.doctors,
     roomCount: a.rooms ?? 0,
     isNew: a.is_new,
-    live: { checklist: a.checklist, doctors: a.doctors, rooms: a.rooms, headId: a.head?.id ?? null, pickedHeadId: a.head?.id ?? a.next_head?.id ?? null, floor: a.floor, wing: a.wing },
+    live: { checklist: a.checklist, doctors: a.doctors, rooms: a.rooms, headId: a.head?.id ?? null, pickedHeadId: a.head?.id ?? a.next_head?.id ?? null, floor: a.floor, wing: a.wing, homeOff: a.home_visits_off },
+    kind: homecare ? "homecare" : "clinic",
+    hasRooms: !homecare,
+    visitTypes: homecare ? ["home"] : ["inPerson", "telehealth", ...(a.offers_home_visits ? (["home"] as const) : [])],
     whatsapp: a.whatsapp ?? "",
     specialtyTools: { eyes: a.eyes_tool, dental: a.dental_tool },
   })

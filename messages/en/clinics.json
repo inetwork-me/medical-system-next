@@ -481,7 +481,8 @@
     "nabdiText": "Patients find and book this clinic on Nabdi",
     "nabdiNeedsSpecialty": "Pick a Nabdi specialty to list this clinic on Nabdi",
     "home": "Offers home visits",
-    "homeText": "Booking shows Home visit for this clinic when Home visits is on for the branch"
+    "homeText": "Booking shows Home visit for this clinic when Home visits is on for the branch",
+    "homeBranchOff": "Home visits is off for this branch. Switch it on in Settings, Branches."
   },
   "pause": {
     "title": "Pause {clinic}?",

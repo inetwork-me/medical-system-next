@@ -28,6 +28,7 @@ export function ListOverlayData({ rows, reload, clock: given, children }: { rows
       doctorsState: { loading: false, error: false, reload: noop },
       rows: [],
       rowsState: state,
+      overdue: [],
       rowsOn: () => [],
       rowById: (id) => map.get(id),
       days: [],

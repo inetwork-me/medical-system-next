@@ -57,7 +57,12 @@ export function useClinicText() {
         : c.status === "busy"
           ? t("status.busy")
           : c.kind === "homecare"
-            ? t("status.openVisits", visitHours(c))
+            ? c.live
+              ? // The real session has no visit hours of its own: the clinic's closing time, or just "Open".
+                c.closesAt
+                ? t("status.open", { time: clock12(c.closesAt, locale) })
+                : t("statusShort.open")
+              : t("status.openVisits", visitHours(c))
             : isAllDay(c)
               ? t("status.open24")
               : t("status.open", { time: clock12(c.closesAt, locale) }),

@@ -153,7 +153,7 @@ export function BranchesPage() {
         )}
       </SetCard>
       {/* Home visits per branch (v13.0): only while Appointments is on for the branch. */}
-      {isModuleEnabled("appointments") && <HomeVisitsCard />}
+      {isModuleEnabled("appointments") && <HomeVisitsCard branches={branches.flatMap((r) => (r.id && r.status === "open" ? [{ id: r.id, name: r.name }] : []))} loading={state === "loading"} />}
       {adding && <AddBranchDialog source={source} onOpenChange={setAdding} />}
       {editRow && <EditBranchDialog source={source} branch={editRow} onOpenChange={(o) => !o && setEditing(null)} />}
     </SettingsFrame>

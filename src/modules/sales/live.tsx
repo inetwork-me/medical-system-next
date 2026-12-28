@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 
 import { useDates } from "@/i18n/dates"
 import { ApiError, type ApiSalesLookups } from "@/lib/api"
@@ -22,6 +22,7 @@ export function useSalesLive() {
   const locale = useLocale()
   const ar = locale === "ar"
   const dates = useDates()
+  const t = useTranslations("sales")
   const user = useSessionUser()
   return {
     ar,
@@ -33,6 +34,15 @@ export function useSalesLive() {
     money: (n: number, opts?: MoneyOpts) => formatMoney(n, locale, opts),
     /** "08:12" of an API time, in Riyadh. */
     clock: (iso: string) => riyadh(iso).slice(11),
+    /** "Today 08:12" / "Yesterday" / "7 Nov", with the year when it is another one. */
+    when: (iso: string) => {
+      const at = riyadh(iso)
+      const day = at.slice(0, 10)
+      const today = riyadh(new Date().toISOString()).slice(0, 10)
+      if (day === today) return t("todayAt", { time: at.slice(11) })
+      if (Date.parse(today) - Date.parse(day) === 86_400_000) return t("yesterday")
+      return `${dates.dayMonth(day)}${dates.year(day) === dates.year(today) ? "" : ` ${dates.year(day)}`}`
+    },
     /** "27 Jumada II 1448". */
     longDay: (iso: string) => {
       const day = riyadh(iso).slice(0, 10)

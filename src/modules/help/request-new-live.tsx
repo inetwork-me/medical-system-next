@@ -114,7 +114,8 @@ export function LiveNewRequestPage() {
   const keyOf = useRequestKey()
   const article = params.get("article")
   const guide = params.get("guide")
-  const options = useHelpRead(`options:${article ?? ""}:${guide ?? ""}`, (_, signal) => getSupportOptions({ article, guide: article ? null : guide }, signal).then((r) => r.data))
+  const follows = params.get("follows")
+  const options = useHelpRead(`options:${article ?? ""}:${guide ?? ""}:${follows ?? ""}`, (_, signal) => getSupportOptions({ article, guide: article ? null : guide, follows }, signal).then((r) => r.data))
   const o = options.data
   // Read once: moving to Help does not change them, and the person sees exactly what would go.
   const [seen] = React.useState(lastSeen)
@@ -131,6 +132,7 @@ export function LiveNewRequestPage() {
     tech: true,
     clean: false,
     source: true,
+    follow: true,
   })
   const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }))
   const [tried, setTried] = React.useState(false)
@@ -141,11 +143,12 @@ export function LiveNewRequestPage() {
   const suggestions = useSuggestions(f.subject)
 
   // Where the person came from: the page's own link, or the last page they were on.
-  const from = params.get("area") ?? seen.page?.split("/")[0] ?? ""
+  const from = params.get("area") ?? o?.follows?.area ?? seen.page?.split("/")[0] ?? ""
   const area = f.area ?? o?.areas.find((a) => plain(a) === plain(from)) ?? o?.areas[0] ?? ""
   const branch = f.branch ?? (o ? String(o.branch_id) : "")
   const idea = f.type === "idea"
   const source = f.source ? (o?.source ?? null) : null
+  const old = f.follow ? (o?.follows?.number ?? null) : null
   const branchName = o?.branches.find((x) => x.id === o.branch_id)
   const errs = {
     subject: subjectGuess.blocks ? tw("looksLike") : tried && f.subject.trim().length < 5 ? t("errSubject") : undefined,
@@ -166,6 +169,7 @@ export function LiveNewRequestPage() {
       priority: idea ? null : f.priority,
       article: source?.kind === "article" ? source.key : null,
       guide: source?.kind === "guide" ? Number(source.key) : null,
+      follows: old,
       notice: true,
       notice_version: o.notice_version,
       not_patient: { subject: subjectGuess.confirmed, details: detailsGuess.confirmed },
@@ -270,6 +274,15 @@ export function LiveNewRequestPage() {
                 <Icon name="document-text" size={16} className="shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate text-sm text-foreground">{tw(source.kind === "guide" ? "fromGuide" : "fromArticle", { title: bi(both(source.title_en, source.title_ar), locale) })}</span>
                 <Button variant="ghost" size="sm" onClick={() => set({ source: false })}>
+                  {tw("removeSource")}
+                </Button>
+              </div>
+            )}
+            {old && (
+              <div className="flex items-center gap-2 rounded-[10px] border p-2 ps-3">
+                <Icon name="message-question" size={16} className="shrink-0 text-muted-foreground" />
+                <span className="min-w-0 flex-1 truncate text-sm text-foreground">{tr("follow", { number: `⁦${old}⁩` })}</span>
+                <Button variant="ghost" size="sm" onClick={() => set({ follow: false })}>
                   {tw("removeSource")}
                 </Button>
               </div>

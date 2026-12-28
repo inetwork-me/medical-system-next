@@ -161,6 +161,8 @@
     "heldRejected": "discount turned down",
     "noShift": "No open shift: cash is off",
     "discountDropped": "The items changed, so ask for the discount again.",
+    "coupon": "Coupon code",
+    "couponBad": "This code doesn't work for this sale.",
     "live": {
       "showing": "Showing {n} of {total}",
       "searchFailed": "Could not load the products",
@@ -375,6 +377,7 @@
     "plansSub": "{n} active subscribers",
     "active": "{n} active",
     "free": "Free · {pct}% off + free delivery",
+    "freeOnly": "Free · {pct}% off",
     "perMonth": "{amount} a month",
     "perYear": "{amount} a year",
     "subscribers": "Subscribers",
@@ -391,7 +394,14 @@
     "pickup": "Pick up · {branch}",
     "pausedTill": "Paused till {date}",
     "pausedNoEnd": "Paused",
-    "empty": "No subscribers match."
+    "empty": "No subscribers match.",
+    "noPlans": "No plans yet.",
+    "live": {
+      "plansFailed": "Could not load the plans",
+      "failed": "Could not load the subscribers",
+      "moreFailed": "Could not load more subscribers",
+      "noAccess": "Your role can't open patient records, so the subscribers are not shown."
+    }
   },
   "sub": {
     "nextRefill": "Next refill · {date}",
@@ -501,7 +511,24 @@
     "double": "2x points",
     "delivery": "free delivery",
     "never": "Points are never earned on insurance-paid amounts.",
-    "million": "{n} M"
+    "million": "{n} M",
+    "empty": "No offers yet.",
+    "allBranches": "all branches",
+    "channelText": {
+      "both": "counter and online",
+      "counter": "counter only",
+      "online": "online only"
+    },
+    "couponDetail": "Coupon {code} · {pct}",
+    "till": "Till {date}",
+    "startsOn": "Starts {date}",
+    "endedOn": "Ended {date}",
+    "noEnd": "No end date",
+    "live": {
+      "failed": "Could not load the offers",
+      "loyaltyFailed": "Could not load the points",
+      "saveFailed": "Could not save"
+    }
   },
   "status": {
     "rx": {
@@ -745,7 +772,13 @@
       "errName": "Name the offer.",
       "errDate": "Use the date format DD/MM/YYYY.",
       "errEnds": "The end date is after the start.",
-      "errFix": "Fix the highlighted fields to save the offer."
+      "errFix": "Fix the highlighted fields to save the offer.",
+      "pct": "Percent",
+      "code": "Code",
+      "errPct": "Enter 1 to 50%.",
+      "errCode": "This code is already used.",
+      "errCodeEmpty": "Enter the code.",
+      "onlineLater": "Online: {state}"
     },
     "plan": {
       "title": "New subscription plan",
@@ -804,7 +837,8 @@
       "errEarn": "Enter 1 to 5 points per SAR.",
       "errBurn": "Enter 50 to 1,000 points.",
       "errFix": "Fix the highlighted fields to save.",
-      "save": "Save"
+      "save": "Save",
+      "open": "Customers hold {n} points now."
     },
     "discount": {
       "title": "Ask for a discount",
@@ -1055,7 +1089,12 @@
       "errPlan": "Pick a plan",
       "noPlans": "No plan is open for new sign-ups right now.",
       "errFix": "Fix the fields marked in red",
-      "pickDate": "Pick a date"
+      "pickDate": "Pick a date",
+      "items": "What goes in each refill",
+      "noRx": "No open prescription with refills. You can add the items later.",
+      "address": "Delivery address",
+      "errAddress": "Write the delivery address",
+      "feeNow": "{amount} to pay now"
     },
     "change": {
       "title": "Move {name} to another plan?",
@@ -1091,7 +1130,22 @@
     },
     "endedBadge": "Ended",
     "endedOn": "Ended {date}",
-    "endSubscription": "End subscription"
+    "endSubscription": "End subscription",
+    "noRefund": "What was paid for this period is not refunded.",
+    "live": {
+      "saveFailed": "Not saved",
+      "planGone": "This plan has ended or was deleted. The list is up to date now.",
+      "planClosed": "This plan is not open for sign-ups any more. Pick another one.",
+      "subGone": "This subscription is not here any more. The list is up to date now.",
+      "alreadyEnded": "This subscription has already ended.",
+      "alreadyPaused": "This subscription is already paused.",
+      "alreadyOn": "This patient already has this plan.",
+      "itemGone": "A prescription changed. Check the items again.",
+      "patientGone": "This file can't be used any more. Pick the patient again.",
+      "patientFailed": "Could not open the patient's file.",
+      "searchFailed": "Could not search the patients. Check your connection and try again.",
+      "typeMore": "Type at least 2 letters"
+    }
   },
   "biz": {
     "builder": {

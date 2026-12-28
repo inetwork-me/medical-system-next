@@ -19,7 +19,7 @@ import { Card, HELP_HREF, LinkRow, MobilePageBar, articleHref, topicHref, useHel
 const readTopics = keepForSession(() => listHelpTopics().then((r) => r.data))
 
 /** Topics menu with the real number of articles. While it cannot be read the rest of the page still works. */
-function LiveTopicsMenu({ active }: { active: string | null }) {
+export function LiveTopicsMenu({ active }: { active: string | null }) {
   const t = useTranslations("help.topic")
   const { b } = useHelpText()
   const topics = useHelpRead("topics", readTopics)
@@ -46,6 +46,29 @@ function LiveTopicsMenu({ active }: { active: string | null }) {
           </Link>
         )
       })}
+    </nav>
+  )
+}
+
+/** The same topics in one row that scrolls sideways, for a screen without room for the menu (HLP-11). */
+export function LiveTopicsStrip() {
+  const t = useTranslations("help.topic")
+  const { b } = useHelpText()
+  const topics = useHelpRead("topics", readTopics)
+  if (topics.state !== "ready" || topics.data.length === 0) return null
+  return (
+    <nav aria-label={t("menu")} className="-mx-1 overflow-x-auto px-1 xl:hidden">
+      <ul className="flex min-w-max gap-2 py-1">
+        {topics.data.map((tp) => (
+          <li key={tp.key}>
+            <Link href={topicHref(tp.key)} className="flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-1 text-xs text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+              <Icon name={tp.icon as IconName} size={14} />
+              {b(both(tp.name_en, tp.name_ar))}
+              <span className="text-muted-foreground tabular-nums">{tp.articles}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </nav>
   )
 }

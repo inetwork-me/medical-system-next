@@ -320,8 +320,16 @@ export { getHelpStatus, listPastHelpIncidents } from "./help-status.ts"
 export type { ApiHelpIncident, ApiHelpIncidentStep, ApiHelpMaintenance, ApiHelpPastIncident, ApiHelpPastIncidents, ApiHelpService, ApiHelpStatus } from "./help-status.ts"
 export { exportPharmacyBatches, listExpiredPharmacyBatches, listPharmacyBatches, offerPharmacyBatch, returnPharmacyBatches, writeOffPharmacyBatches } from "./pharmacy-batches.ts"
 export type { ApiPharmacyBatchesClosed, ApiPharmacyBatchesInput, ApiPharmacyBatchFilters, ApiPharmacyBatchList, ApiPharmacyBatchRow, ApiPharmacyBatchShort, ApiPharmacyBatchSummary, ApiPharmacyBatchView } from "./pharmacy-batches.ts"
+export { getHelpHome, getHelpPanel } from "./help-home.ts"
+export type { ApiHelpHome, ApiHelpPanel } from "./help-home.ts"
+export { askForHelpGuide, searchHelp } from "./help-search.ts"
+export type { ApiHelpHit, ApiHelpHitKind, ApiHelpSearch } from "./help-search.ts"
+export { getHelpRoadmap, listHelpReleases } from "./help-releases.ts"
+export type { ApiHelpChange, ApiHelpRelease, ApiHelpReleaseKind, ApiHelpReleases, ApiHelpRoadmapItem } from "./help-releases.ts"
 export { getEyeCompare, getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"
 export type { ApiEyeCompare, ApiEyeCompareExam, ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExamPage, ApiEyeExamRow, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide, ApiEyeSummary } from "./patient-eyes.ts"
+export { checkSupportRequest, closeSupportRequest, countOpenSupportRequests, discardSupportFile, downloadSupportFile, getSupportOptions, getSupportRequest, listSupportRequests, olderSupportMessages, removeSupportFile, removeSupportMessage, replySupportRequest, sendSupportRequest, suggestHelp, uploadSupportFile } from "./help-requests.ts"
+export type { ApiSupportDetails, ApiSupportFile, ApiSupportFilter, ApiSupportMessage, ApiSupportNotice, ApiSupportOptions, ApiSupportPriority, ApiSupportReply, ApiSupportReplyTime, ApiSupportRequestList, ApiSupportRequestRow, ApiSupportSend, ApiSupportStatus, ApiSupportSuggestion, ApiSupportThread, ApiSupportThreadFile, ApiSupportType } from "./help-requests.ts"
 export {
   answerHelpGuideRequest,
   confirmHelpGuide,
@@ -337,21 +345,44 @@ export {
   restoreHelpGuide,
   saveHelpAnswer,
   saveHelpGuideAnswer,
+  addHelpGuidePicture,
+  createHelpGuide,
+  deleteHelpGuide,
+  getHelpDraft,
+  getHelpGuideVersion,
+  listHelpGuideReaders,
+  listHelpGuideVersions,
+  newHelpDraft,
+  publishHelpGuide,
+  removeHelpGuidePicture,
+  saveHelpDraft,
 } from "./help.ts"
 export type {
   ApiHelpAnswer,
   ApiHelpArticle,
   ApiHelpArticleRow,
   ApiHelpBlock,
+  ApiHelpDraft,
+  ApiHelpDraftBody,
+  ApiHelpDraftChoices,
+  ApiHelpDraftPage,
+  ApiHelpDraftSaved,
   ApiHelpGuide,
   ApiHelpGuideFilter,
   ApiHelpGuideList,
   ApiHelpGuideRequest,
   ApiHelpGuideRow,
   ApiHelpGuideStatus,
+  ApiHelpGuideVersion,
+  ApiHelpGuideVersionRow,
   ApiHelpNamed,
   ApiHelpPerson,
+  ApiHelpReaders,
   ApiHelpReason,
   ApiHelpTopic,
   ApiHelpTopicRow,
 } from "./help.ts"
+export { exportControlledRegister, listRegisterBalances, listRegisterLines, listSalesPrescriptions } from "./sales-prescriptions.ts"
+export type { ApiRegisterBalance, ApiRegisterLine, ApiRegisterPage, ApiSalesRxList, ApiSalesRxName, ApiSalesRxRow, ApiSalesRxStep, ApiSalesRxTiles } from "./sales-prescriptions.ts"
+export { dispenseSalesPrescription, getPrescriptionLabels, getSalesPrescription, moveSalesPrescription } from "./sales-dispense.ts"
+export type { ApiRxDispense, ApiRxDispenseChoice, ApiRxDispenseInput, ApiRxDispenseItem, ApiRxDispenseName, ApiRxDispensed, ApiRxLabels } from "./sales-dispense.ts"

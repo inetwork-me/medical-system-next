@@ -22,6 +22,8 @@ export type ApiCompletionRow = {
   /** `type` is the visit's type (new, follow_up, procedure, ...); `day` is the Asia/Riyadh day of the check-in. */
   visit: { number: string; type: string | null; day: string } | null
   doctor: { id: number; name_en: string; name_ar: string } | null
+  /** Where the note of a physiotherapy session opens; null for every other item. */
+  physio: { plan: string; session: string } | null
 }
 
 export type ApiCompletionTiles = {

@@ -14,6 +14,7 @@ import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { riyadhParts } from "./live-access"
+import { planHref } from "@/modules/physiotherapy/href"
 import { noteHref } from "./href"
 import { InitialsAvatar, useB, useWaitLabel } from "./parts"
 
@@ -165,14 +166,18 @@ function Waiting({ r, text }: { r: ApiCompletionRow; text: string }) {
   return <StatusBadge tone={r.over_48 ? "destructive" : "warning"}>{text}</StatusBadge>
 }
 
+/** Where the note of an item opens: the note of a physiotherapy session is on its plan of care. */
+const hrefOf = (r: ApiCompletionRow) => (r.physio ? planHref(r.physio.plan, "notes", r.physio.session) : r.note_id === null ? null : noteHref(String(r.note_id)))
+
 /** Open (my own item, with its note), Remind (another doctor's, for a user who may remind) or the switched-off Reminded. */
 function RowAction({ r, canRemind, busy, onRemind }: { r: ApiCompletionRow; canRemind: boolean; busy: boolean; onRemind: (r: ApiCompletionRow) => void }) {
   const t = useTranslations("records.completion")
   if (r.mine) {
-    if (r.note_id === null) return null
+    const href = hrefOf(r)
+    if (!href) return null
     return (
       <Button size="sm" variant="outline" asChild>
-        <Link href={noteHref(String(r.note_id))}>{t("open")}</Link>
+        <Link href={href}>{t("open")}</Link>
       </Button>
     )
   }
@@ -292,7 +297,7 @@ export function LiveCompletionList({ data }: { data: LiveCompletion }) {
           </div>
           <ul className="flex flex-col @4xl/cc:hidden">
             {rows.map((r) => {
-              const mine = r.mine && r.note_id !== null
+              const mine = r.mine ? hrefOf(r) : null
               const body = (
                 <>
                   <InitialsAvatar initials={text.initials(r)} className="self-start" />
@@ -308,7 +313,7 @@ export function LiveCompletionList({ data }: { data: LiveCompletion }) {
               return (
                 <li key={r.id} className="border-b last:border-b-0">
                   {mine ? (
-                    <Link href={noteHref(String(r.note_id))} className="flex items-center gap-2.5 rounded-sm py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                    <Link href={mine} className="flex items-center gap-2.5 rounded-sm py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                       {body}
                       <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center text-foreground">
                         <Icon name="arrow-right-1" size={24} />

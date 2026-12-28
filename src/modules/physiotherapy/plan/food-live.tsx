@@ -430,7 +430,7 @@ function MealsCard({
     >
       <div className="flex flex-col gap-0.5 text-sm font-medium text-foreground">
         <p>
-          <bdi>{t("allergies", { list: file.allergies.length ? list(file.allergies) : file.no_known_allergies ? tl("noneKnown") : "—" })}</bdi>
+          <bdi>{t("allergies", { list: file.allergies.length ? list(file.allergies) : file.no_known_allergies ? tl("side.noneKnown") : "—" })}</bdi>
         </p>
         {file.conditions.length > 0 && (
           <p>

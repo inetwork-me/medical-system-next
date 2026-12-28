@@ -507,7 +507,8 @@
         "insurance": "تأمين",
         "prescription": "وصفة طبية",
         "referral": "تحويل",
-        "consent": "إقرار وموافقة"
+        "consent": "إقرار وموافقة",
+        "reports": "تقرير التقدم"
       },
       "uploadedBy": "رفعه {by}",
       "download": "نزّل {name}",

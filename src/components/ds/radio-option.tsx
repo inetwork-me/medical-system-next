@@ -15,7 +15,7 @@ export function RadioOption({
   description,
   className,
   ...props
-}: React.ComponentProps<typeof RadioGroupPrimitive.Item> & {
+}: Omit<React.ComponentProps<typeof RadioGroupPrimitive.Item>, "title"> & {
   title: React.ReactNode
   description?: React.ReactNode
 }) {

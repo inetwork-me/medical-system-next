@@ -1207,7 +1207,8 @@
       "billedTwice": "Billed twice",
       "wrongPrice": "Wrong price or code",
       "other": "Other",
-      "discount": "Discount"
+      "discount": "Discount",
+      "returned": "Items returned"
     },
     "reasonNote": {
       "testsNotDone": "Samples rejected (haemolysed) and the patient declined a redraw.",
@@ -1215,7 +1216,8 @@
       "billedTwice": "The same service was billed twice.",
       "wrongPrice": "The line was billed with the wrong price or code.",
       "other": "",
-      "discount": "A discount approved in Treasury."
+      "discount": "A discount approved in Treasury.",
+      "returned": "Unopened items came back to the counter."
     },
     "refund": {
       "title": "Refund to the patient",

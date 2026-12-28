@@ -122,7 +122,8 @@
     "reply": "Reply sent",
     "replyText": "{name} gets it right away",
     "requestSent": "Request sent · {id}",
-    "requestSentText": "First reply within {target}"
+    "requestSentText": "First reply within {target}",
+    "versionUsed": "Version {n} is now the draft"
   },
   "panel": {
     "button": "Help for this screen",
@@ -289,7 +290,8 @@
     "actionFailed": "That didn't work. Try again.",
     "none": "No guides yet",
     "noneText": "Guides shared with your branch and role show here.",
-    "noMatch": "No guide matches"
+    "noMatch": "No guide matches",
+    "untitled": "Guide without a title"
   },
   "guide": {
     "notFound": "Guide not found",
@@ -389,7 +391,40 @@
     "owner": "Owner and review",
     "ownerLabel": "Owner",
     "review": "Review every",
-    "reviewEvery": "{n} months · next {date}"
+    "reviewEvery": "{n} months · next {date}",
+    "noAccessPlain": "Only roles that may write guides can open this page.",
+    "noPatient": "Do not put patient names, numbers or pictures in a guide.",
+    "pictureTick": "There is no patient on this picture",
+    "choosePicture": "Choose a picture",
+    "pictureLimits": "PNG or JPG, up to 10 MB",
+    "uploading": "Uploading · {n}%",
+    "pictureBad": "This picture can't be used. Choose a PNG or JPG of up to 10 MB.",
+    "pictureLarge": "This picture is too large. Choose a smaller one.",
+    "uploadFailed": "The picture didn't upload. Try again.",
+    "noPicture": "No picture yet",
+    "conflict": "{name} changed this draft at {time}",
+    "colleague": "A colleague",
+    "loadTheirs": "Load their version",
+    "keepMine": "Keep mine",
+    "notSaved": "Not saved yet · saves as you type",
+    "saveFailedShort": "Not saved",
+    "saveFailed": "Your last changes are not saved yet. We keep trying; stay on this page.",
+    "saveRefused": "Your last changes could not be saved. Check the text and the choices, then try again.",
+    "gone": "This guide is not available any more. Copy your text before you leave.",
+    "needs": "Before you publish: {list}.",
+    "needTitle": "add a title",
+    "needBlock": "add a block",
+    "needFinish": "finish or remove the empty blocks",
+    "needRole": "choose a role",
+    "needOwner": "choose an owner",
+    "whoPublishes": "Can be published by: {names}",
+    "confirmedCount": "{n} of {m} read it",
+    "history": "History",
+    "otherBranches": "Also shared with: {names}",
+    "full": "A guide has at most {n} blocks.",
+    "previewDraft": "Draft",
+    "backToEdit": "Back to editing",
+    "branchesElsewhere": "the branches you don't belong to"
   },
   "news": {
     "emailMe": "Email me updates",
@@ -621,14 +656,28 @@
       "branchChat": "{branch} reception chat",
       "confirm": "Ask them to confirm they read it",
       "note": "Readers see the new version right away. The old one stays in the history.",
-      "publish": "Publish"
+      "publish": "Publish",
+      "chatLabel": "Chat",
+      "tellNone": "Tell them in the staff chat",
+      "chatOff": "Staff chat is off here, or you can't post in it.",
+      "chatNone": "You are not in a group of the staff chat.",
+      "notTold": "We couldn't post it in the chat. Send the link yourself.",
+      "errors": {
+        "failed": "Couldn't publish the guide. Try again.",
+        "guide_owner": "Choose an owner who may write guides.",
+        "guide_incomplete": "The guide needs a title, a block, a branch and a role.",
+        "guide_block_empty": "Finish or remove the empty blocks first."
+      }
     },
     "delete": {
       "title": "Delete this guide?",
       "text": "{n} people read this guide. It disappears from search and from the help panel.",
       "textNone": "It disappears from search and from the help panel.",
       "archive": "Keep a copy in the archive",
-      "delete": "Delete"
+      "delete": "Delete",
+      "month": "This guide was read {n, plural, one {# time} other {# times}} this month. It disappears from search and from the help panel.",
+      "forGood": "Without the copy it is removed for good after 30 days.",
+      "failed": "Couldn't delete the guide. Try again."
     },
     "block": {
       "title": "Add a block",
@@ -705,6 +754,20 @@
       "errTopic": "Say what the guide should be about.",
       "errFix": "Add a topic to send the request.",
       "send": "Send"
+    },
+    "history": {
+      "title": "History",
+      "version": "Version {n}",
+      "view": "View",
+      "viewN": "View version {n}",
+      "use": "Use as draft",
+      "useN": "Use version {n} as draft",
+      "none": "Nothing published yet",
+      "failed": "Couldn't open this version. Try again."
+    },
+    "readers": {
+      "missing": "Still missing",
+      "all": "Everyone confirmed"
     }
   }
 }

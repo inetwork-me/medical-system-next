@@ -1,6 +1,6 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { RequestsTab } from "@/modules/help/requests"
+import { RequestsRoute } from "@/modules/help/requests-live"
 import { helpTitle } from "../title"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -12,6 +12,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function HelpRequestsTabRoute({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
   return (
-    <RequestsTab />
+    <RequestsRoute />
   )
 }

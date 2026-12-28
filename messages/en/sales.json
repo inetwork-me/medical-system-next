@@ -1,5 +1,6 @@
 {
   "title": "Sales",
+  "overviewError": "Could not load the sales",
   "counterTitle": "Counter · {branch}",
   "items": "{n, plural, one {# item} other {# items}}",
   "medicines": "{n, plural, one {# medicine} other {# medicines}}",
@@ -77,12 +78,15 @@
     "renewals": "Renewals this week",
     "failed": "{n} failed",
     "subscriptions": "subscriptions",
-    "up": "+{n}%"
+    "up": "+{n}%",
+    "down": "−{n}%"
   },
   "channel": {
     "title": "Sales by channel",
-    "sub": "November so far · all branches",
-    "up": "Up {n}% on October at the same day",
+    "sub": "{month} so far · all branches",
+    "subBranch": "{month} so far · {branch}",
+    "up": "Up {n}% on {month} at the same day",
+    "down": "−{n}% on {month} at the same day",
     "counter": "Counter and pharmacy",
     "online": "Online orders",
     "business": "Business accounts",
@@ -96,7 +100,8 @@
     "title": "Sales per day",
     "sub": "Last 14 days · SAR thousands",
     "note": "Fridays are quiet: only Olaya opens in the evening.",
-    "bar": "{date}: {amount}"
+    "bar": "{date}: {amount}",
+    "empty": "No sales in the last 14 days."
   },
   "attention": {
     "title": "Needs attention",
@@ -108,11 +113,12 @@
     "overdueSub": "{amount} · {n} days late",
     "low": "{n} products low at {branch}",
     "lowSub": "Reorder or move from {other}",
+    "lowReorder": "Reorder them",
     "none": "Nothing needs you right now."
   },
   "top": {
     "title": "Top products",
-    "sub": "November · by revenue",
+    "sub": "{month} · by revenue",
     "sold": "{n} sold"
   },
   "category": {

@@ -390,6 +390,8 @@ export { addSalesAccount, deactivateSalesAccount, deleteSalesAccount, getSalesAc
 export type { ApiSalesAccount, ApiSalesAccountInput, ApiSalesAccountList, ApiSalesAccountLookups, ApiSalesAccountState, ApiSalesPaysBy, ApiSalesPriceList } from "./sales-accounts.ts"
 export { cancelSalesOrder, getSalesOrder, listSalesDeliverers, moveSalesOrder, reprintSalesOrder, tickSalesOrder } from "./sales-order.ts"
 export type { ApiSalesDeliverer, ApiSalesOrder, ApiSalesOrderCancelled, ApiSalesOrderCancelReason, ApiSalesOrderLine, ApiSalesOrderMove, ApiSalesOrderPerson, ApiSalesReprinted, ApiSalesReprintReason, ApiSalesStep } from "./sales-order.ts"
+export { exportSalesOverview, getSalesOverview } from "./sales-overview.ts"
+export type { ApiSalesOverview, ApiSalesOverviewChannel } from "./sales-overview.ts"
 export { exportSalesOrders, listSalesOrders } from "./sales-orders.ts"
 export type { ApiSalesChannel, ApiSalesOrderCustomer, ApiSalesOrderFilter, ApiSalesOrderHow, ApiSalesOrderRow, ApiSalesOrders, ApiSalesOrderStatus } from "./sales-orders.ts"
 export { addSubscription, changeSubscriptionPlan, createSalePlan, deleteSalePlan, endSalePlan, endSaleSubscription, findSubscriberPatients, listSalePlans, listSubscribers, openSubscriberPatient, pauseSubscription, updateSalePlan, changeSubscriptionItems, getSubscription, listSubscriptionRefills, refillSubscription, resumeSubscription, skipSubscription } from "./sales-subscriptions.ts"

@@ -8,6 +8,7 @@ import { ApiError, type ApiSalesLookups } from "@/lib/api"
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
 import { useSessionUser } from "@/components/shell/session"
 import { formatMoney, type MoneyOpts } from "@/modules/billing/money"
+import { salesSessionTabs } from "./session-access"
 
 /* What every Sales page on the API shares: names, money and dates of the session, the frame and the codes of a refusal. */
 
@@ -58,7 +59,7 @@ export const codeOf = (e: unknown): string | null => (e instanceof ApiError ? (e
 export function SalesFrameLive({ counts, actions, children }: { counts?: ApiSalesLookups["counts"]; actions?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <PageContainer>
-      <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="sales" counts={{ pharmacy: counts?.pharmacy || undefined, orders: counts?.orders || undefined }} />} actions={actions} />
+      <PageHeader mobileTabsFirst tabs={<ModuleTabsNav module="sales" only={salesSessionTabs()} counts={{ pharmacy: counts?.pharmacy || undefined, orders: counts?.orders || undefined }} />} actions={actions} />
       {children}
     </PageContainer>
   )

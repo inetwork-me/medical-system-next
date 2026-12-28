@@ -351,3 +351,5 @@ export type {
   ApiHelpTopic,
   ApiHelpTopicRow,
 } from "./help.ts"
+export { exportControlledRegister, listRegisterBalances, listRegisterLines, listSalesPrescriptions } from "./sales-prescriptions.ts"
+export type { ApiRegisterBalance, ApiRegisterLine, ApiRegisterPage, ApiSalesRxList, ApiSalesRxName, ApiSalesRxRow, ApiSalesRxStep, ApiSalesRxTiles } from "./sales-prescriptions.ts"

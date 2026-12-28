@@ -4,7 +4,8 @@ import { api } from "./client.ts"
 
 export type ApiInvoiceStatus = "unpaid" | "part" | "paid" | "refunded"
 export type ApiZatcaStatus = "pending" | "reported" | "cleared" | "failed"
-export type ApiPayMethod = "cash" | "mada" | "card" | "applepay" | "transfer"
+/** `cheque` is for invoices of business accounts only (SAL-07). */
+export type ApiPayMethod = "cash" | "mada" | "card" | "applepay" | "transfer" | "cheque"
 export type ApiClaimStatus = "ready" | "review" | "approved" | "part" | "rejected" | "needsPreauth"
 
 export type ApiInvoiceLine = {
@@ -100,7 +101,8 @@ export type ApiInvoice = {
   visit: { id: number; number: string; at: string | null } | null
   clinic: { name_en: string; name_ar: string } | null
   doctor: { name_en: string; name_ar: string } | null
-  payer: { key: string; name_en: string; name_ar: string; company: boolean }
+  /** `account`: billed to a business account, so the company pays all of it (SAL-07). `vat_number` is the VAT number of that company. */
+  payer: { key: string; name_en: string; name_ar: string; company: boolean; account: boolean; vat_number: string | null }
   class: string | null
   copay: { pct: number; cap: number | null }
   lines: ApiInvoiceLine[]

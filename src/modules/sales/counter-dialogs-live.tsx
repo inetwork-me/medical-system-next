@@ -33,7 +33,7 @@ export function PayLive({
   ready,
   saving,
   onPay,
-}: Open & { toPay: number; /** The points that can be used on this sale. */ points: ApiSalesPoints["use"]; customer: ApiSalesCustomer | null; /** Treasury is on and this person has no open shift. */ cashOff: boolean; ready: boolean; saving: boolean; onPay: (method: ApiSalesMethod, cash: number | null, card: number | null) => void }) {
+}: Open & { toPay: number; /** The points that can be used on this sale. */ points: ApiSalesPoints["use"]; customer: Pick<ApiSalesCustomer, "name_en" | "name_ar" | "mobile"> | null; /** Treasury is on and this person has no open shift. */ cashOff: boolean; ready: boolean; saving: boolean; onPay: (method: ApiSalesMethod, cash: number | null, card: number | null) => void }) {
   const t = useTranslations("sales.dialog.pay")
   const ts = useTranslations("sales")
   const ta = useTranslations("common.availability")

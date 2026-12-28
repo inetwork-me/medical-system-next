@@ -377,6 +377,7 @@
     "plansSub": "{n} active subscribers",
     "active": "{n} active",
     "free": "Free · {pct}% off + free delivery",
+    "freeOnly": "Free · {pct}% off",
     "perMonth": "{amount} a month",
     "perYear": "{amount} a year",
     "subscribers": "Subscribers",
@@ -393,7 +394,14 @@
     "pickup": "Pick up · {branch}",
     "pausedTill": "Paused till {date}",
     "pausedNoEnd": "Paused",
-    "empty": "No subscribers match."
+    "empty": "No subscribers match.",
+    "noPlans": "No plans yet.",
+    "live": {
+      "plansFailed": "Could not load the plans",
+      "failed": "Could not load the subscribers",
+      "moreFailed": "Could not load more subscribers",
+      "noAccess": "Your role can't open patient records, so the subscribers are not shown."
+    }
   },
   "sub": {
     "nextRefill": "Next refill · {date}",
@@ -1072,7 +1080,12 @@
       "errPlan": "Pick a plan",
       "noPlans": "No plan is open for new sign-ups right now.",
       "errFix": "Fix the fields marked in red",
-      "pickDate": "Pick a date"
+      "pickDate": "Pick a date",
+      "items": "What goes in each refill",
+      "noRx": "No open prescription with refills. You can add the items later.",
+      "address": "Delivery address",
+      "errAddress": "Write the delivery address",
+      "feeNow": "{amount} to pay now"
     },
     "change": {
       "title": "Move {name} to another plan?",
@@ -1108,7 +1121,22 @@
     },
     "endedBadge": "Ended",
     "endedOn": "Ended {date}",
-    "endSubscription": "End subscription"
+    "endSubscription": "End subscription",
+    "noRefund": "What was paid for this period is not refunded.",
+    "live": {
+      "saveFailed": "Not saved",
+      "planGone": "This plan has ended or was deleted. The list is up to date now.",
+      "planClosed": "This plan is not open for sign-ups any more. Pick another one.",
+      "subGone": "This subscription is not here any more. The list is up to date now.",
+      "alreadyEnded": "This subscription has already ended.",
+      "alreadyPaused": "This subscription is already paused.",
+      "alreadyOn": "This patient already has this plan.",
+      "itemGone": "A prescription changed. Check the items again.",
+      "patientGone": "This file can't be used any more. Pick the patient again.",
+      "patientFailed": "Could not open the patient's file.",
+      "searchFailed": "Could not search the patients. Check your connection and try again.",
+      "typeMore": "Type at least 2 letters"
+    }
   },
   "biz": {
     "builder": {

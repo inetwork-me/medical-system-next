@@ -386,6 +386,8 @@ export type {
   ApiHelpTopic,
   ApiHelpTopicRow,
 } from "./help.ts"
+export { exportSalesOrders, listSalesOrders } from "./sales-orders.ts"
+export type { ApiSalesChannel, ApiSalesOrderCustomer, ApiSalesOrderFilter, ApiSalesOrderHow, ApiSalesOrderRow, ApiSalesOrders, ApiSalesOrderStatus } from "./sales-orders.ts"
 export { askSalesCancel, clearSalesHeld, discountSale, findSalesCustomers, getSalesLookups, getSalesReceipt, getSalesReturnable, holdSale, listSalesHeld, listSalesItems, openSalesHeld, paySale, quoteSale, returnSaleItem } from "./sales-counter.ts"
 export type { ApiSalesCancelReason, ApiSalesCategory, ApiSalesCustomer, ApiSalesDiscounted, ApiSalesHeld, ApiSalesHeldOpened, ApiSalesInput, ApiSalesItem, ApiSalesItems, ApiSalesLineInput, ApiSalesLookups, ApiSalesMethod, ApiSalesPaid, ApiSalesPayInput, ApiSalesProblem, ApiSalesQuote, ApiSalesQuoteDiscount, ApiSalesReceipt, ApiSalesReturnable, ApiSalesReturned, ApiSalesReturnItem } from "./sales-counter.ts"
 export { addHomecareUnit, changeHomecareUnit, checkHomecareUnit, endHomecareMaintenance, listHomecareMaintenance, listHomecareUnits, pickHomecareCrew, setHomecareCrew, setHomecareCrewLicence, startHomecareMaintenance } from "./homecare-units.ts"

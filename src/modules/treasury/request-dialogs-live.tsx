@@ -14,7 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { treasuryCan } from "./frame"
 import { clock, useLiveText } from "./live-parts"
 import { CodeLine, KvRows, ltr, Note, num } from "./parts"
-import { RequestBadge, useRequestText } from "./requests-live"
+import { RequestBadge, isWithdrawn, useRequestText } from "./requests-live"
 
 const WIDTH = "sm:max-w-140"
 const ICON = { discount: "receipt-discount", cancel_receipt: "receipt-minus", reprint: "printer" } as const
@@ -187,6 +187,7 @@ export function RequestLive({ row, onOpenChange, onDecided }: { row: ApiTreasury
       if (r.copy_no !== null) list.push([tl("copy"), tl("copyValue", { n: r.copy_no })])
       list.push([t("col.reason"), why], [td("askedBy", { sex: "other" }), askedAt], [tl("status"), <RequestBadge key="s" r={r} />])
       if (r.decided_by && r.status !== "logged") list.push([tl("decidedBy"), `${who(r.decided_by)}${r.decided_at ? ` · ${dates.dayMonth(r.decided_at)} ${clock(r.decided_at)}` : ""}`])
+      if (isWithdrawn(r)) list.push([tl("note"), tl("withdrawn")])
       if (r.decision_note) list.push([r.status === "rejected" ? tl("rejectedWhy") : tl("note"), <bdi key="n">{r.decision_note}</bdi>])
       return list
     }

@@ -1,7 +1,7 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 import { getTranslations } from "next-intl/server"
 
-import { Therapists } from "@/modules/physiotherapy/therapists"
+import { TherapistsRoute } from "@/modules/physiotherapy/therapists-route"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
@@ -11,5 +11,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 /** Physiotherapy · Therapists. */
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
-  return <Therapists />
+  return <TherapistsRoute />
 }

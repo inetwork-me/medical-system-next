@@ -530,7 +530,10 @@
     "late": "Late by {n} min",
     "yes": "Yes",
     "no": "No",
-    "none": "No visits for these filters"
+    "none": "No visits for these filters",
+    "notHome": "Not home",
+    "rangeMax": "Pick a year at most",
+    "textNoDone": "{n, plural, one {# visit} other {# visits}} · — of done visits on time · completed and cancelled"
   },
   "tracking": {
     "title": "Track your ambulance",

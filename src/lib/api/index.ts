@@ -410,6 +410,8 @@ export { arriveHomecareVisit, finishHomecareVisit, getHomecareDay, getHomecareVi
 export type { ApiHomecareAction, ApiHomecareBatch, ApiHomecareDay, ApiHomecareDayVisit, ApiHomecareMeasure, ApiHomecareResult, ApiHomecareSite, ApiHomecareStepsOff, ApiHomecareTubeType, ApiHomecareVisitDraft, ApiHomecareVisitForm } from "./homecare-day.ts"
 export { getHomecareOverview } from "./homecare-overview.ts"
 export type { ApiHomecareAlert, ApiHomecareOverview, ApiHomecareOverviewData } from "./homecare-overview.ts"
+export { listHomecareHistory } from "./homecare-history.ts"
+export type { ApiHomecareHistory, ApiHomecareHistoryCounts, ApiHomecareHistoryFilter, ApiHomecareHistoryRow } from "./homecare-history.ts"
 export { getHomecareLink, homeVisitState, makeHomecareLink, openHomeVisit, readHomeVisit, sendHomeVisitDirections, stopHomecareLink } from "./homecare-links.ts"
 export type { ApiHomeVisitHospital, ApiHomeVisitPage, ApiHomeVisitRead, ApiHomeVisitState, ApiHomecareLink } from "./homecare-links.ts"
 export { exportControlledRegister, listRegisterBalances, listRegisterLines, listSalesPrescriptions } from "./sales-prescriptions.ts"

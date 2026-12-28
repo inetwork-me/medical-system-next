@@ -320,6 +320,8 @@ export { getHelpRoadmap, listHelpReleases } from "./help-releases.ts"
 export type { ApiHelpChange, ApiHelpRelease, ApiHelpReleaseKind, ApiHelpReleases, ApiHelpRoadmapItem } from "./help-releases.ts"
 export { getEyeCompare, getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"
 export type { ApiEyeCompare, ApiEyeCompareExam, ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExamPage, ApiEyeExamRow, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide, ApiEyeSummary } from "./patient-eyes.ts"
+export { countOpenSupportRequests, discardSupportFile, getSupportOptions, listSupportRequests, sendSupportRequest, suggestHelp, uploadSupportFile } from "./help-requests.ts"
+export type { ApiSupportFile, ApiSupportFilter, ApiSupportNotice, ApiSupportOptions, ApiSupportPriority, ApiSupportReplyTime, ApiSupportRequestList, ApiSupportRequestRow, ApiSupportSend, ApiSupportStatus, ApiSupportSuggestion, ApiSupportType } from "./help-requests.ts"
 export {
   answerHelpGuideRequest,
   confirmHelpGuide,
@@ -355,8 +357,6 @@ export type {
 } from "./help.ts"
 export { addHomecareUnit, changeHomecareUnit, checkHomecareUnit, endHomecareMaintenance, listHomecareMaintenance, listHomecareUnits, pickHomecareCrew, setHomecareCrew, setHomecareCrewLicence, startHomecareMaintenance } from "./homecare-units.ts"
 export type { ApiHomecareCheck, ApiHomecareCheckInput, ApiHomecareCrew, ApiHomecareCrewPick, ApiHomecareCrewPicks, ApiHomecareCrewRole, ApiHomecareHours, ApiHomecareItemState, ApiHomecareLicence, ApiHomecareLog, ApiHomecareLogRow, ApiHomecareService, ApiHomecareShift, ApiHomecareUnit, ApiHomecareUnitFilter, ApiHomecareUnitInput, ApiHomecareUnitList, ApiHomecareUnitStatus } from "./homecare-units.ts"
-export { countOpenSupportRequests, listSupportRequests } from "./help-requests.ts"
-export type { ApiSupportFilter, ApiSupportPriority, ApiSupportRequestList, ApiSupportRequestRow, ApiSupportStatus, ApiSupportType } from "./help-requests.ts"
 export { exportControlledRegister, listRegisterBalances, listRegisterLines, listSalesPrescriptions } from "./sales-prescriptions.ts"
 export type { ApiRegisterBalance, ApiRegisterLine, ApiRegisterPage, ApiSalesRxList, ApiSalesRxName, ApiSalesRxRow, ApiSalesRxStep, ApiSalesRxTiles } from "./sales-prescriptions.ts"
 export { dispenseSalesPrescription, getPrescriptionLabels, getSalesPrescription, moveSalesPrescription } from "./sales-dispense.ts"

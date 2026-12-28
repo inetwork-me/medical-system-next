@@ -217,6 +217,7 @@ function Gate({ openWith, onOpen, onStop }: { openWith: (date: string) => Return
               }}
               placeholder={t("tracking.dobPh")}
               today={DAY.format(new Date())}
+              eitherCalendar
             />
           )}
         </Field>

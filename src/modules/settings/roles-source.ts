@@ -5,7 +5,7 @@ import * as React from "react"
 import { ApiError, createRole, listRoles, saveRoleGrants, type ApiRoleRow, type RoleGrantsInput } from "@/lib/api"
 import { useAuthMode } from "@/components/shell/session"
 import type { Access, ModuleGrants, PermAction } from "@/lib/permissions"
-import { PERM_ACTIONS } from "@/lib/permissions"
+import { moduleToApi, PERM_ACTIONS } from "@/lib/permissions"
 import { ROW_MODULES, SETTINGS_PERMS, type RoleDef, type RoleKey } from "./roles-data"
 import { addRole, saveRoleAccess, useRoleAccess, useRoles, useUsers } from "./store"
 
@@ -26,7 +26,7 @@ function toRole(r: ApiRoleRow): RoleDef {
 export function toAccess(r: ApiRoleRow): Access {
   const modules: Access["modules"] = {}
   for (const m of ROW_MODULES) {
-    const src = r.modules[m]
+    const src = r.modules[moduleToApi(m)]
     if (!src) continue
     const g: ModuleGrants = {}
     for (const a of PERM_ACTIONS as readonly PermAction[]) if (src[a]) g[a] = src[a]
@@ -40,7 +40,7 @@ export function toAccess(r: ApiRoleRow): Access {
 /** The screen's access -> the body of PUT /api/settings/roles/{id}/grants. */
 export function toGrants(a: Access): RoleGrantsInput {
   const modules: RoleGrantsInput["modules"] = {}
-  for (const m of ROW_MODULES) if (a.modules[m]) modules[m] = { ...a.modules[m] }
+  for (const m of ROW_MODULES) if (a.modules[m]) modules[moduleToApi(m)] = { ...a.modules[m] }
   return { modules, settings: { ...a.settings } }
 }
 

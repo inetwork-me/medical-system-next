@@ -119,6 +119,11 @@ export function writeSignedIn(s: SignedIn) {
   for (const l of listeners) l()
 }
 
+/** The API writes Home care as one word (`homecare`, `homecare.requests`); the screens write `homeCare`. Every other key is the same on both sides. */
+export const moduleToApi = (id: string) => (id === "homeCare" ? "homecare" : id)
+export const moduleFromApi = (key: string) => key.replace(/^homecare(?=\.|$)/, "homeCare")
+export const modulesFromApi = (m: { hidden_modules: string[]; hidden_tabs: string[] }): SignedInModules => ({ hiddenModules: m.hidden_modules.map((k) => moduleFromApi(k)), hiddenTabs: m.hidden_tabs.map((k) => moduleFromApi(k)) })
+
 /** Replace only the switched-off modules of the current snapshot (after a save on Settings > Modules). */
 export function setSignedInModules(modules: SignedInModules) {
   const cur = readSignedIn()

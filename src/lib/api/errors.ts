@@ -432,10 +432,13 @@ export class ApiError extends Error {
   /** Why an order could not be packed: the products it is about, and whether the ID of who collects it is needed (SAL-03). */
   readonly packing?: { products: { name_en: string; name_ar: string }[]; controlled: boolean }
 
+  /** What a Home care save was refused for: the person, the licence, the ambulance (422 homecare_*). */
+  readonly details?: Record<string, unknown>
+
   /** Who saved or published the guide in the meantime, when, and the revision it has now (422 guide_draft_changed). */
   readonly draftChanged?: { name: string | null; name_ar: string | null; at: string | null; revision: number }
 
-  constructor(status: number, code: ApiErrorCode, extra: { draftChanged?: ApiError["draftChanged"]; retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; refused?: ApiError["refused"]; allergy?: string; therapists?: ApiPhysioTherapistTime[]; cash?: ApiError["cash"]; expected?: number; takenBy?: ApiError["takenBy"]; system?: number; product?: ApiError["product"]; sale?: ApiError["sale"]; packing?: ApiError["packing"] } = {}) {
+  constructor(status: number, code: ApiErrorCode, extra: { draftChanged?: ApiError["draftChanged"]; retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; refused?: ApiError["refused"]; allergy?: string; therapists?: ApiPhysioTherapistTime[]; cash?: ApiError["cash"]; expected?: number; takenBy?: ApiError["takenBy"]; system?: number; product?: ApiError["product"]; sale?: ApiError["sale"]; packing?: ApiError["packing"]; details?: ApiError["details"] } = {}) {
     // The message is for developers and logs: the code, never text from the API.
     super(`API error ${status} ${code}`)
     this.name = "ApiError"
@@ -465,6 +468,7 @@ export class ApiError extends Error {
     this.draftChanged = extra.draftChanged
     this.sale = extra.sale
     this.packing = extra.packing
+    this.details = extra.details
   }
 }
 
@@ -552,7 +556,7 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
         }
       : undefined
   const therapists = code === "slot_taken" && Array.isArray(b?.therapists) ? (b?.therapists as ApiPhysioTherapistTime[]) : undefined
-  return new ApiError(status, code, { draftChanged, sale, packing, refused, allergy, cash, takenBy, expected: code === "expected_changed" ? num(b?.expected) : undefined, product, system: num(b?.system), therapists, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
+  return new ApiError(status, code, { draftChanged, sale, packing, refused, allergy, cash, takenBy, expected: code === "expected_changed" ? num(b?.expected) : undefined, product, system: num(b?.system), therapists, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined, details: b?.details && typeof b.details === "object" && !Array.isArray(b.details) ? (b.details as Record<string, unknown>) : undefined })
 }
 
 export const networkError = () => new ApiError(0, "network")

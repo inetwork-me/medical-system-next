@@ -2,6 +2,7 @@ import { setLocaleFrom } from "@/i18n/set-locale"
 import { getTranslations } from "next-intl/server"
 
 import { AmbulancePage } from "@/modules/home-care/ambulance-page"
+import { SampleOnly } from "@/modules/home-care/live-frame"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
@@ -11,5 +12,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 /** HomeCare · Ambulance page (`?id=AMB-02`). */
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
-  return <AmbulancePage />
+  return (
+    <SampleOnly>
+      <AmbulancePage />
+    </SampleOnly>
+  )
 }

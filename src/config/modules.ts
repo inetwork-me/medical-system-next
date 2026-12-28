@@ -365,10 +365,12 @@ export const MODULES: ModuleDef[] = [
  * D99: modules whose first page does not run on the API yet. They are off for every hospital on a real session (not in the
  * navigation; their routes show the module-off page) and show in the sample build only, so no sample data looks real.
  */
-export const API_OFF_MODULES: ModuleId[] = ["homeCare"]
+export const API_OFF_MODULES: ModuleId[] = []
 
 /** Tabs of a live module whose page does not run on the API yet ("<module>.<tab>"): off on a real session, shown in the sample build. */
-export const API_OFF_TABS: string[] = []
+export const API_OFF_TABS: string[] = [
+  "homeCare.map", "homeCare.requests", "homeCare.history",
+]
 
 /** Tabs that need a named permission of their own on a real session: without it they are not in the navigation, and their page shows "no access". */
 export const TAB_PERMISSIONS: Record<string, string> = { "imaging.reading": "imaging.unreleased.view" }

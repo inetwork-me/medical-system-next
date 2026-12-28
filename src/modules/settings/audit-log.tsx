@@ -28,6 +28,7 @@ function useWhere() {
     if (w === "signin") return t("audit.signin")
     if (["reports", "billing", "records", "messages", "patients", "clinics", "doctors", "treasury", "lab", "imaging", "physiotherapy", "homeCare", "sales", "pharmacy"].includes(w)) return t(`modules.${w as "billing"}`)
     if (SECTION_KEYS.includes(w)) return t(`sections.${w as "users"}`)
+    if (w as string === "homecare") return t("modules.homeCare")
     // A place this build does not name yet: show its key rather than a missing text.
     return w
   }

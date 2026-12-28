@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { ApiError, cancelModuleSchedule, getBranchModules, getCurrentUser, putModule, putModuleTab, type ApiModuleKey, type ApiModuleRow, type ModuleStateInput } from "@/lib/api"
 import { API_OFF_MODULES, MODULE_FALLBACKS, moduleById, type ModuleId } from "@/config/modules"
-import { readSignedIn, setSignedInModules } from "@/lib/permissions"
+import { moduleFromApi, modulesFromApi, moduleToApi, readSignedIn, setSignedInModules } from "@/lib/permissions"
 import { useAuthMode } from "@/components/shell/session"
 import type { Bi } from "@/lib/mock/bi"
 import { OPEN_ITEMS, TONIGHT, type BranchModules } from "./data"
@@ -15,8 +15,8 @@ export type RowId = ModuleId | "eyesDental"
 export const ROWS: RowId[] = ["dashboard", "patients", "appointments", "doctors", "clinics", "lab", "imaging", "physiotherapy", "homeCare", "billing", "sales", "pharmacy", "treasury", "stock", "records", "reports", "messages", "eyesDental"]
 export const EYES_DENTAL_TABS = ["patients.eyes", "patients.dental"]
 
-const toApi = (id: RowId): ApiModuleKey => (id === "eyesDental" ? "eyes_dental" : (id as ApiModuleKey))
-const fromApi = (key: ApiModuleKey): RowId => (key === "eyes_dental" ? "eyesDental" : (key as RowId))
+const toApi = (id: RowId): ApiModuleKey => (id === "eyesDental" ? "eyes_dental" : (moduleToApi(id) as ApiModuleKey))
+const fromApi = (key: ApiModuleKey): RowId => (key === "eyes_dental" ? "eyesDental" : (moduleFromApi(key) as RowId))
 
 /** Is the row on in a branch's switches (the sample build's rule)? Eyes and dental is on while both record tabs show. */
 export const isOn = (cfg: BranchModules, id: RowId) => (id === "eyesDental" ? !EYES_DENTAL_TABS.some((t) => cfg.hiddenTabs.includes(t)) : !cfg.hiddenModules.includes(id))
@@ -194,7 +194,7 @@ export function useModulesSource(ref: string | null): ModulesSource {
         replaceRow(toRow((await call(api.branchId)).data))
         // The menu reads the session's switches: take the new ones now, so it updates without a reload (a failed read keeps the old).
         getCurrentUser().then(
-          (c) => c.modules && setSignedInModules({ hiddenModules: c.modules.hidden_modules, hiddenTabs: c.modules.hidden_tabs }),
+          (c) => c.modules && setSignedInModules(modulesFromApi(c.modules)),
           () => {}
         )
         return { ok: true }

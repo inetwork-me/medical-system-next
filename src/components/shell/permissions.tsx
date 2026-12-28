@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl"
 
 import { setBranchGate } from "@/config/branches"
 import { API_OFF_MODULES, API_OFF_TABS, MODULES, TAB_PERMISSIONS, moduleById, type ModuleId } from "@/config/modules"
-import { can, readSignedIn, seesOnlyHomeCareRequests, setGate, subscribeSignedIn, type Access, type PermAction, type PermModule } from "@/lib/permissions"
+import { can, readSignedIn, setGate, subscribeSignedIn, type Access, type PermAction, type PermModule } from "@/lib/permissions"
 import { setFormatsGate } from "@/lib/numbering"
 import { readOrgBranding, setOrgGate, subscribeOrgBranding } from "@/lib/org"
 import { setCalendarGate } from "@/lib/calendar"
@@ -19,9 +19,14 @@ import { readBranchModules, readCalendarPrefs, readFormats, readOrg, subscribeSe
 import { ME_USER, USERS } from "@/modules/settings/users-data"
 import { PageContainer } from "./page"
 
-/** The Home care tabs that need its own View permission; with only `homecare.requests.view` they are hidden (D2, D513). */
-const HOME_CARE_VIEW_TABS = ["homeCare.map", "homeCare.ambulances", "homeCare.history"]
-const requestsOnly = () => seesOnlyHomeCareRequests(new Set(readSignedIn()?.held))
+/** What opens each Home care tab, the same as its API route: one of these is enough. A tab without any of them is hidden (D2, D513). */
+const HOME_CARE_TABS: Record<string, string[]> = {
+  "homeCare.map": ["homecare.view"],
+  "homeCare.ambulances": ["homecare.view", "homecare.view.own"],
+  "homeCare.requests": ["homecare.view", "homecare.requests.view"],
+  "homeCare.history": ["homecare.view"],
+}
+const closedHomeCareTabs = (held: string[] | undefined) => (held ? Object.keys(HOME_CARE_TABS).filter((k) => !HOME_CARE_TABS[k].some((p) => held.includes(p))) : [])
 
 /** Before the first sign-in of the session: the demo user's roles with the default matrix. */
 const DEMO_ACCESS: Access = accessFor(USERS.find((u) => u.id === ME_USER)?.roles ?? [])
@@ -49,7 +54,7 @@ export function PermissionsGate({ children }: { children: React.ReactNode }) {
   // Imaging, Treasury, Physiotherapy, Pharmacy, Home care and Stock start off at every branch, so they stay off when the switches are not known.
   const live = signed?.modules
   const closedTabs = signed?.held ? Object.keys(TAB_PERMISSIONS).filter((k) => !signed.held?.includes(TAB_PERMISSIONS[k])) : []
-  const noViewTabs = signed?.held && seesOnlyHomeCareRequests(new Set(signed.held)) ? HOME_CARE_VIEW_TABS : []
+  const noViewTabs = closedHomeCareTabs(signed?.held)
   const config = live
     ? { hiddenModules: [...(live.hiddenModules as ModuleId[]), ...API_OFF_MODULES.filter((m) => !live.hiddenModules.includes(m))], hiddenTabs: [...live.hiddenTabs, ...API_OFF_TABS, ...noViewTabs], closedTabs, integrations: { nabdi: false } }
     : signed?.held
@@ -90,7 +95,7 @@ export function ModuleAccess({ id, denied, children }: { id: Exclude<PermModule,
   if (!isModuleEnabled(id)) return <ModuleOff id={id} />
   const tab = tabForPath(moduleById(id), pathname)
   // Hidden by permission, not by the branch: say so.
-  if (tab && HOME_CARE_VIEW_TABS.includes(`${id}.${tab.key}`) && requestsOnly()) return denied ?? <AccessDenied module={id} />
+  if (tab && closedHomeCareTabs(readSignedIn()?.held).includes(`${id}.${tab.key}`)) return denied ?? <AccessDenied module={id} />
   if (tab && !isTabEnabled(id, tab.key)) return <ModuleOff id={id} tab={tab.key} />
   if (can(id, "view")) return children
   return denied ?? <AccessDenied module={id} />

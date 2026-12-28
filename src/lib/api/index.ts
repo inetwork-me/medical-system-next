@@ -248,6 +248,8 @@ export { checkPhysioProgramExercise, getPhysioProgram, pickPhysioProgramExercise
 export type { ApiPhysioAid, ApiPhysioAidInput, ApiPhysioAidKind, ApiPhysioHandOver, ApiPhysioPrescription, ApiPhysioProgram, ApiPhysioProgramExercise, ApiPhysioProgramInput, ApiPhysioProgramItem, ApiPhysioProgramLimits, ApiPhysioProgramPick, ApiPhysioProgramStop } from "./physio-program.ts"
 export { exportPhysioPlans, listPhysioPlans } from "./physio-plan-list.ts"
 export type { ApiPhysioPlanBanner, ApiPhysioPlanPage, ApiPhysioPlanProgress, ApiPhysioPlanRow, ApiPhysioPlanSummary } from "./physio-plan-list.ts"
+export { addPhysioReportAddendum, getPhysioReport, recordPhysioReportCopy, savePhysioReport, sendPhysioReport, signPhysioReport } from "./physio-report.ts"
+export type { ApiPhysioReport, ApiPhysioReportChannel, ApiPhysioReportDraft, ApiPhysioReportLanguage, ApiPhysioReportPage, ApiPhysioReportRow, ApiPhysioReportSend, ApiPhysioReportSign } from "./physio-report.ts"
 export { createPhysioPlan, getPhysioPlanOptions, quotePhysioPlan, searchPhysioDiagnoses, searchPhysioPlanPatients } from "./physio-plans.ts"
 export type { ApiPhysioPlanArea, ApiPhysioPlanCreated, ApiPhysioPlanInput, ApiPhysioPlanOptions, ApiPhysioPlanPatient, ApiPhysioPlanPayer, ApiPhysioPlanQuote, ApiPhysioTherapistTime, ApiPhysioTreatment } from "./physio-plans.ts"
 export { callNextPhysioPatient, getPhysioTherapists } from "./physio-therapists.ts"

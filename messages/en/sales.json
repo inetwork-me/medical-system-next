@@ -161,6 +161,8 @@
     "heldRejected": "discount turned down",
     "noShift": "No open shift: cash is off",
     "discountDropped": "The items changed, so ask for the discount again.",
+    "coupon": "Coupon code",
+    "couponBad": "This code doesn't work for this sale.",
     "live": {
       "showing": "Showing {n} of {total}",
       "searchFailed": "Could not load the products",
@@ -492,7 +494,24 @@
     "double": "2x points",
     "delivery": "free delivery",
     "never": "Points are never earned on insurance-paid amounts.",
-    "million": "{n} M"
+    "million": "{n} M",
+    "empty": "No offers yet.",
+    "allBranches": "all branches",
+    "channelText": {
+      "both": "counter and online",
+      "counter": "counter only",
+      "online": "online only"
+    },
+    "couponDetail": "Coupon {code} · {pct}",
+    "till": "Till {date}",
+    "startsOn": "Starts {date}",
+    "endedOn": "Ended {date}",
+    "noEnd": "No end date",
+    "live": {
+      "failed": "Could not load the offers",
+      "loyaltyFailed": "Could not load the points",
+      "saveFailed": "Could not save"
+    }
   },
   "status": {
     "rx": {
@@ -736,7 +755,13 @@
       "errName": "Name the offer.",
       "errDate": "Use the date format DD/MM/YYYY.",
       "errEnds": "The end date is after the start.",
-      "errFix": "Fix the highlighted fields to save the offer."
+      "errFix": "Fix the highlighted fields to save the offer.",
+      "pct": "Percent",
+      "code": "Code",
+      "errPct": "Enter 1 to 50%.",
+      "errCode": "This code is already used.",
+      "errCodeEmpty": "Enter the code.",
+      "onlineLater": "Online: {state}"
     },
     "plan": {
       "title": "New subscription plan",
@@ -795,7 +820,8 @@
       "errEarn": "Enter 1 to 5 points per SAR.",
       "errBurn": "Enter 50 to 1,000 points.",
       "errFix": "Fix the highlighted fields to save.",
-      "save": "Save"
+      "save": "Save",
+      "open": "Customers hold {n} points now."
     },
     "discount": {
       "title": "Ask for a discount",

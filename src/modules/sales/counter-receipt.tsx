@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl"
 import type { ApiSalesReceipt } from "@/lib/api"
 import { QrCode } from "@/components/ds/qr-code"
 import { amount } from "@/modules/billing/money"
+import { usePaidBy } from "./dialog-parts-live"
 import { useSalesLive } from "./live"
 import { Latin, ltr } from "./parts"
 
@@ -14,6 +15,7 @@ import { Latin, ltr } from "./parts"
 export function SalesReceipt({ sale, copy, onDone }: { sale: ApiSalesReceipt; copy?: React.ReactNode; onDone: () => void }) {
   const t = useTranslations("pharmacy.counter.paper")
   const tm = useTranslations("pharmacy.counter.method")
+  const paidBy = usePaidBy()
   const ts = useTranslations("sales.counter")
   const { named, money, longDay, clock } = useSalesLive()
   const done = React.useEffectEvent(onDone)
@@ -49,7 +51,7 @@ export function SalesReceipt({ sale, copy, onDone }: { sale: ApiSalesReceipt; co
     ...(sale.totals.discount > 0 ? ([[ts("discountRow"), `− ${money(sale.totals.discount)}`]] as [string, string][]) : []),
     [t("vat"), money(sale.totals.vat)],
     [t("total"), money(sale.totals.total)],
-    ...sale.payments.map((p): [string, string] => [t("paidBy", { method: tm(p.method) }), money(p.amount)]),
+    ...sale.payments.map((p): [string, string] => [t("paidBy", { method: paidBy([p.method], tm) }), money(p.amount)]),
   ]
   return createPortal(
     <div data-print-area="copy" className="hidden w-80 bg-white p-4 text-xs text-black print:block">

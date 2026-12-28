@@ -311,6 +311,27 @@
     "returnedNoSms": "{g, select, f {She sees} other {He sees}} your note on the shift"
   },
   "ledger": {
+    "live": {
+      "system": "System",
+      "errorTitle": "We couldn't load the ledger",
+      "entryError": "We couldn't load the entry",
+      "moreFailed": "We couldn't load more entries. Try again.",
+      "retryFailed": "We couldn't post the waiting entries",
+      "saveFailed": "We couldn't save it. Check your connection and try again.",
+      "verifyFailed": "We couldn't check the code. Check your connection and try again.",
+      "printFailed": "We couldn't make the print",
+      "newSub": "Draft · manual",
+      "tooLong": "The description or an amount is too long.",
+      "oldAccount": "An account or a cost centre is no longer in use. Pick another one.",
+      "decided": "Somebody already did this. Close the entry and open it again.",
+      "late": "Its document is dated {date}. That month was closed, so it posted to this one.",
+      "closeBlocked": "{n, plural, one {# entry of {month} still waits. Finish it first.} other {# entries of {month} still wait. Finish them first.}}",
+      "closeEarlier": "Close {month} first.",
+      "notOver": "{month} is not over yet.",
+      "alreadyClosed": "{month} is already closed.",
+      "tooManyRows": "This print is too long ({n} entries). Pick fewer accounts, or export CSV.",
+      "branch": "{branch} branch"
+    },
     "title": "Ledger · {account}",
     "sub": "Posted entries in date order · amounts in SAR · {span}",
     "subShort": "Posted entries in date order · amounts in SAR",
@@ -378,7 +399,8 @@
       "manual": "Manual entry",
       "opening": "Opening",
       "reversal": "Reversal",
-      "discount": "Discount"
+      "discount": "Discount",
+      "refund": "Refund"
     },
     "caption": {
       "auto": "Auto · {name}",

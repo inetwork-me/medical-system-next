@@ -65,6 +65,7 @@ type RowOn = { start: (o: ApiImagingWorklistOrder) => void; done: (o: ApiImaging
  */
 export function WorklistLive() {
   const t = useTranslations("imaging.worklist")
+  const tl = useTranslations("physiotherapy.plans")
   const tav = useTranslations("common.availability")
   const locale = useLocale()
   const dates = useDates()
@@ -88,14 +89,29 @@ export function WorklistLive() {
   const subtitle = t("subtitle", { date: `${dates.weekdayShort(day)} ${dates.dayMonth(day)}` })
   const on = React.useMemo<RowOn>(() => ({ start: setStarting, done: setEnding, checkIn: (mrn) => setCheckIn({ mrn }) }), [])
 
+  const [exporting, setExporting] = React.useState(false)
+  const leaving = React.useRef<AbortController | null>(null)
+  React.useEffect(() => () => leaving.current?.abort(), [])
+
   const exportList = async () => {
+    const asking = new AbortController()
+    leaving.current = asking
+    setExporting(true)
     try {
-      const blob = await exportImagingWorklist({ status: filter, search: query, locale: locale === "ar" ? "ar" : "en" })
+      const blob = await exportImagingWorklist({ status: filter, search: query, locale: locale === "ar" ? "ar" : "en" }, asking.signal)
+      if (asking.signal.aborted) return
+      if (!blob) {
+        toast.message(tl("exportLater"), { description: tl("exportLaterText") })
+        return
+      }
       const file = `imaging-worklist-${riyadhToday()}.xlsx`
       saveBlob(blob, file)
       toast.success(t("exported"), { description: t("exportedText", { file }) })
     } catch {
+      if (asking.signal.aborted) return
       toast.error(t("exportFailed"), { description: t("exportFailedText"), retry: () => void exportList() })
+    } finally {
+      if (!asking.signal.aborted) setExporting(false)
     }
   }
 
@@ -116,7 +132,7 @@ export function WorklistLive() {
       actions={
         <>
           {(exportAll || exportOwn) && (
-            <Button variant="outline" onClick={() => void exportList()}>
+            <Button variant="outline" disabled={exporting} onClick={() => void exportList()}>
               <Icon name="export" size={24} />
               {t("export")}
             </Button>

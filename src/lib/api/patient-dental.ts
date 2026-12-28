@@ -1,7 +1,7 @@
 import { api } from "./client.ts"
 
 /**
- * Patients > Dental chart (PWS-01), treatment plan (PWS-02) and Dental tab (PAT-09): shapes and calls of /api/patients/{id}/dental
+ * Patients > Dental chart (PWS-01), treatment plan (PWS-02), gum chart (PWS-03) and Dental tab (PAT-09): shapes and calls of /api/patients/{id}/dental
  * (docs/api/patient-dental-chart.md and patient-dental-plan.md in the API repo).
  */
 
@@ -93,7 +93,9 @@ export type DentalToothInput = {
 
 const base = (patient: string) => `/api/patients/${encodeURIComponent(patient)}/dental`
 
-export const getPatientDental = (patient: string, signal?: AbortSignal) => api.get<{ data: ApiDentalChart; meta: { can_edit: boolean } }>(base(patient), { signal })
+/** The chart, for the chart page and the 3D view (PWS-04). `view` only says in the audit entry which page read it. */
+export const getPatientDental = (patient: string, view: "chart" | "3d" = "chart", signal?: AbortSignal) =>
+  api.get<{ data: ApiDentalChart; meta: { can_edit: boolean } }>(base(patient), { query: { view }, signal })
 
 /** The client's procedures for the treatment field. */
 export const getDentalProcedures = (signal?: AbortSignal) => api.get<{ data: ApiDentalProcedure[] }>("/api/lookups/dental-procedures", { signal })
@@ -112,8 +114,8 @@ export const fetchDentalXray = (patient: string, id: number, size: "thumb" | "fu
 
 export const saveDentalChart = (patient: string) => api.post<{ data: { saved_at: string } }>(`${base(patient)}/save`)
 
-/** The browser prints the page; the API keeps the audit entry. */
-export const recordDentalPrint = (patient: string, page: "chart" | "plan" = "chart") => api.post<void>(`${base(patient)}/prints`, { page })
+/** The browser prints the page; the API keeps the audit entry. `advice` is the gum health card alone. */
+export const recordDentalPrint = (patient: string, page: "chart" | "3d" | "plan" | "gums" | "advice" = "chart") => api.post<void>(`${base(patient)}/prints`, { page })
 
 export const getDentalHistory = (patient: string, signal?: AbortSignal) => api.get<ApiDentalHistory>(`${base(patient)}/history`, { signal })
 
@@ -185,3 +187,29 @@ export type ApiDentalTab = Pick<ApiDentalChart, "started" | "teeth" | "plan" | "
 
 export const getDentalTab = (patient: string, signal?: AbortSignal) =>
   api.get<{ data: ApiDentalTab; meta: { can_edit: boolean } }>(base(patient), { query: { view: "tab" }, signal })
+
+/* ---------------------------------------------------------------- gum chart (PWS-03) */
+
+export type ApiDentalGumTooth = {
+  fdi: number
+  /** Pocket depth in mm and bleeding at the three sites. */
+  depth: [number, number, number]
+  bleeding: [boolean, boolean, boolean]
+  recession: number
+  mobility: number
+}
+
+/** A figure nothing was measured for is null. */
+export type ApiDentalGums = {
+  /** False: the patient has no dental chart. */
+  started: boolean
+  /** Teeth the patient no longer has. */
+  missing: number[]
+  teeth: ApiDentalGumTooth[]
+  measured_today: boolean
+  summary: { avg_depth: number | null; deep_sites: number | null; bleeding_pct: number | null; plaque_pct: number | null }
+  /** The months are counted from today by the server; null for a day that has passed. */
+  health: { risk: "low" | "moderate" | "high" | null; next_cleaning: string | null; next_cleaning_months: number | null }
+}
+
+export const getDentalGums = (patient: string, signal?: AbortSignal) => api.get<{ data: ApiDentalGums; meta: { can_edit: boolean } }>(`${base(patient)}/gums`, { signal })

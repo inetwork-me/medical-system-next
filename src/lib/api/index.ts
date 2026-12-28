@@ -85,8 +85,8 @@ export type { ApiPatientReport, ApiPatientReportKey } from "./patients-reports.t
 export { addPatientNote, exportPatientActivity, getPatientActivity, getPatientFile, getPatientOverview, recordPatientProfileExport } from "./patient-file.ts"
 export type { ApiActivityEvent, ApiActivityKind, ApiPatientActivity, ApiPatientActivityPage, PatientActivityFilter, ApiPatientFile, ApiPatientMissing, ApiPatientName, ApiPatientNote, ApiPatientNoteType, ApiPatientOverview, NewPatientNoteInput } from "./patient-file.ts"
 
-export { fetchDentalXray, getDentalHistory, getDentalPlan, getDentalProcedures, getDentalTab, getOlderDentalHistory, getPatientDental, recordDentalPrint, requestDentalConsent, saveDentalChart, sendDentalPreApproval, signDentalConsent, updateDentalTooth, uploadDentalXrays } from "./patient-dental.ts"
-export type { ApiDentalChart, ApiDentalCondition, ApiDentalConsent, ApiDentalHistory, ApiDentalHistoryRow, ApiDentalInsurance, ApiDentalMark, ApiDentalPlan, ApiDentalPlanItem, ApiDentalPreApproval, ApiDentalPreApprovalStep, ApiDentalProcedure, ApiDentalStatus, ApiDentalSurface, ApiDentalSurfaceState, ApiDentalTab, ApiDentalTooth, ApiDentalXray, DentalToothInput } from "./patient-dental.ts"
+export { fetchDentalXray, getDentalGums, getDentalHistory, getDentalPlan, getDentalProcedures, getDentalTab, getOlderDentalHistory, getPatientDental, recordDentalPrint, requestDentalConsent, saveDentalChart, sendDentalPreApproval, signDentalConsent, updateDentalTooth, uploadDentalXrays } from "./patient-dental.ts"
+export type { ApiDentalChart, ApiDentalCondition, ApiDentalConsent, ApiDentalGums, ApiDentalGumTooth, ApiDentalHistory, ApiDentalHistoryRow, ApiDentalInsurance, ApiDentalMark, ApiDentalPlan, ApiDentalPlanItem, ApiDentalPreApproval, ApiDentalPreApprovalStep, ApiDentalProcedure, ApiDentalStatus, ApiDentalSurface, ApiDentalSurfaceState, ApiDentalTab, ApiDentalTooth, ApiDentalXray, DentalToothInput } from "./patient-dental.ts"
 
 export { FILE_CATEGORIES, FILE_GROUPS, fetchPatientFile, listPatientFiles, uploadPatientFile } from "./patient-files.ts"
 export type { ApiFileCategory, ApiFileGroup, ApiPatientFileRow, ApiPatientFiles } from "./patient-files.ts"
@@ -228,6 +228,8 @@ export { exportAppointmentReport, getAppointmentReport, warnRepeatNoShow } from 
 export type { ApiAppointmentCancelReason, ApiAppointmentLeadBucket, ApiAppointmentLongWait, ApiAppointmentNoShowWarning, ApiAppointmentRepeatNoShow, ApiAppointmentReport, ApiAppointmentReportFigures, ApiAppointmentReportFile, ApiAppointmentReportFilters, ApiAppointmentReportKey, ApiAppointmentReportName, ApiAppointmentReportPeriodKey, ApiAppointmentUtilisationRow, ApiAppointmentVolumeRow } from "./appointment-report.ts"
 export { clearHeldSale, getCounterPatient, getCounterPrescription, getSaleReceipt, holdPharmacySale, listHeldSales, openHeldSale, payPharmacySale, quotePharmacySale, searchCounterPatients, searchCounterProducts } from "./pharmacy-counter.ts"
 export type { ApiCollectorId, ApiCounterBatch, ApiCounterPatient, ApiCounterPatientCard, ApiCounterPatientHit, ApiCounterPrescription, ApiCounterProduct, ApiHeldSale, ApiHeldSaleOpened, ApiSaleInput, ApiSaleLineInput, ApiSaleMethod, ApiSalePaid, ApiSalePayInput, ApiSaleProblem, ApiSaleProblemCode, ApiSaleQuote, ApiSaleReceipt, ApiSaleWarning, ApiSkipReason } from "./pharmacy-counter.ts"
+export { listPharmacySuppliers } from "./pharmacy-suppliers.ts"
+export type { ApiPharmacySupplier } from "./pharmacy-suppliers.ts"
 export { exportPharmacyPnl, getPharmacyPnl, listPharmacyPnlBatches, listPharmacyPnlSuppliers } from "./pharmacy-pnl.ts"
 export type { ApiPharmacyPnl, ApiPnlBatch, ApiPnlFigures, ApiPnlFilters, ApiPnlPeriod, ApiPnlSupplier, ApiPnlTotal, ApiPnlWeek } from "./pharmacy-pnl.ts"
 export { exportTreasuryInvoices, getTreasuryOverview, listTreasuryInvoices } from "./treasury-overview.ts"
@@ -240,10 +242,14 @@ export { getPhysioFoodPlan, pickPhysioFoodTemplates, recordPhysioFoodPrint, save
 export type { ApiPhysioAllergyHit, ApiPhysioFoodPick, ApiPhysioFoodPlan, ApiPhysioFoodPlanInput, ApiPhysioFoodRules, ApiPhysioFoodVersion, ApiPhysioMeal, ApiPhysioMealSlot } from "./physio-food-plan.ts"
 export { addPhysioMeasure, bookPhysioSessions, clearPhysioRedFlag, dischargePhysioPlan, getPhysioMeasureTypes, getPhysioMeasures, getPhysioNextTimes, getPhysioPlan, pausePhysioPlan, resumePhysioPlan, voidPhysioMeasure } from "./physio-plan.ts"
 export type { ApiPhysioCallHow, ApiPhysioClearInput, ApiPhysioDischargeInput, ApiPhysioDischargeReason, ApiPhysioMeasureGroup, ApiPhysioMeasureInput, ApiPhysioMeasureRow, ApiPhysioMeasureSide, ApiPhysioMeasureType, ApiPhysioMeasures, ApiPhysioNextTimes, ApiPhysioPauseAction, ApiPhysioPauseInput, ApiPhysioPlanClinical, ApiPhysioPlanFlag, ApiPhysioPlanFrame, ApiPhysioPlanSession, ApiPhysioPlanStatus } from "./physio-plan.ts"
+export { checkPhysioProgramExercise, getPhysioProgram, pickPhysioProgramExercises, recordPhysioProgramPrint, savePhysioProgram } from "./physio-program.ts"
+export type { ApiPhysioAid, ApiPhysioAidInput, ApiPhysioAidKind, ApiPhysioHandOver, ApiPhysioPrescription, ApiPhysioProgram, ApiPhysioProgramExercise, ApiPhysioProgramInput, ApiPhysioProgramItem, ApiPhysioProgramLimits, ApiPhysioProgramPick, ApiPhysioProgramStop } from "./physio-program.ts"
 export { exportPhysioPlans, listPhysioPlans } from "./physio-plan-list.ts"
 export type { ApiPhysioPlanBanner, ApiPhysioPlanPage, ApiPhysioPlanProgress, ApiPhysioPlanRow, ApiPhysioPlanSummary } from "./physio-plan-list.ts"
 export { createPhysioPlan, getPhysioPlanOptions, quotePhysioPlan, searchPhysioDiagnoses, searchPhysioPlanPatients } from "./physio-plans.ts"
 export type { ApiPhysioPlanArea, ApiPhysioPlanCreated, ApiPhysioPlanInput, ApiPhysioPlanOptions, ApiPhysioPlanPatient, ApiPhysioPlanPayer, ApiPhysioPlanQuote, ApiPhysioTherapistTime, ApiPhysioTreatment } from "./physio-plans.ts"
+export { callNextPhysioPatient, getPhysioTherapists } from "./physio-therapists.ts"
+export type { ApiPhysioAttentionLine, ApiPhysioCalled, ApiPhysioTherapistBoard, ApiPhysioTherapistQuery, ApiPhysioTherapistRow, ApiPhysioTherapistStatus, ApiPhysioWaitingRow } from "./physio-therapists.ts"
 export { checkInPhysioSession, endPhysioSession, exportPhysioSessions, findPhysioCheckIn, getPhysioFreeTimes, getPhysioStartOptions, getPhysioTodaySummary, listPhysioSessions, missPhysioSession, rebookPhysioSession, savePhysioApproval, startPhysioSession } from "./physio-today.ts"
 export type { ApiPhysioApproval, ApiPhysioApprovalCheck, ApiPhysioApprovalInput, ApiPhysioApprovalState, ApiPhysioCareType, ApiPhysioCheckIn, ApiPhysioFreeDay, ApiPhysioFreeTimes, ApiPhysioMissReason, ApiPhysioMissedInput, ApiPhysioName, ApiPhysioSession, ApiPhysioSessionFilter, ApiPhysioSessionPage, ApiPhysioSessionQuery, ApiPhysioSessionStatus, ApiPhysioStartExercise, ApiPhysioStartInput, ApiPhysioStartOptions, ApiPhysioTodaySummary } from "./physio-today.ts"
 export { checkImagingOrder, createImagingOrder, pickImagingExams, searchImagingDiagnoses, searchImagingOrderPatients } from "./imaging-orders.ts"
@@ -256,6 +262,8 @@ export { getImagingPrepPage, markImagingPrepPrinted } from "./imaging-prep.ts"
 export type { ApiImagingCheckAnswer, ApiImagingCheckKind, ApiImagingCheckState, ApiImagingPrepExam, ApiImagingPrepPage, ApiImagingPrepScan, ApiImagingTimelineKind, ApiImagingTimelineLine } from "./imaging-prep.ts"
 export { getImagingReport, saveImagingReport, submitImagingReport } from "./imaging-report.ts"
 export type { ApiImagingCritical, ApiImagingEarlierReport, ApiImagingFlag, ApiImagingReportInput, ApiImagingReportPage, ApiImagingReportSaved, ApiImagingReportSection, ApiImagingStep } from "./imaging-report.ts"
+export { exportImagingMonthReport, getImagingMonthReport } from "./imaging-reports.ts"
+export type { ApiImagingMonthReport } from "./imaging-reports.ts"
 export { exportImagingReading, getImagingReading } from "./imaging-reading.ts"
 export type { ApiImagingReadingFlag, ApiImagingReadingList, ApiImagingReadingRow } from "./imaging-reading.ts"
 export { callNextImagingPatient, getImagingScannerBoard, setImagingScannerStatus } from "./imaging-scanners.ts"
@@ -278,6 +286,14 @@ export { confirmTreasuryDeposit, createTreasuryDeposit, exportTreasuryDeposits, 
 export type { ApiTreasuryDeposit, ApiTreasuryDepositFilter, ApiTreasuryDepositInput, ApiTreasuryDepositList, ApiTreasuryDepositQuery, ApiTreasuryDepositSlip, ApiTreasuryDepositsMeta, ApiTreasuryDepositStatus } from "./treasury-deposits.ts"
 export { acceptTreasuryShift, addTreasuryShiftNote, getTreasuryShift, handOverTreasuryShift, returnTreasuryShift } from "./treasury-shift.ts"
 export type { ApiTreasuryAcceptInput, ApiTreasuryCountInput, ApiTreasuryCountLine, ApiTreasuryHandover, ApiTreasuryLine, ApiTreasuryOut, ApiTreasuryOutcome, ApiTreasuryShiftNote } from "./treasury-shift.ts"
+export {
+  approveTreasuryLedgerEntry, closeTreasuryLedgerMonth, exportTreasuryLedger, getTreasuryLedger, getTreasuryLedgerChart, getTreasuryLedgerEntry, rejectTreasuryLedgerEntry, retryTreasuryLedger, reverseTreasuryLedgerEntry, sendTreasuryLedgerEntry, verifyTreasuryLedgerExport,
+} from "./treasury-ledger.ts"
+export type {
+  ApiTreasuryLedgerAccount, ApiTreasuryLedgerCentre, ApiTreasuryLedgerChart, ApiTreasuryLedgerEntry, ApiTreasuryLedgerEntryInput, ApiTreasuryLedgerExported, ApiTreasuryLedgerExportInput, ApiTreasuryLedgerFilter, ApiTreasuryLedgerLang, ApiTreasuryLedgerLine, ApiTreasuryLedgerManualType, ApiTreasuryLedgerMeta, ApiTreasuryLedgerMonth, ApiTreasuryLedgerPage, ApiTreasuryLedgerPrint, ApiTreasuryLedgerPrintAccount, ApiTreasuryLedgerPrintRow, ApiTreasuryLedgerQuery, ApiTreasuryLedgerRow, ApiTreasuryLedgerSource, ApiTreasuryLedgerStatus, ApiTreasuryLedgerVerified,
+} from "./treasury-ledger.ts"
+export { getTreasuryLedgerFile, getTreasuryReportFile, getTreasuryReportRun, listTreasuryReports, runTreasuryReport } from "./treasury-reports.ts"
+export type { ApiTreasuryReportArea, ApiTreasuryReportCopy, ApiTreasuryReportFile, ApiTreasuryReportInput, ApiTreasuryReportList, ApiTreasuryReportRow } from "./treasury-reports.ts"
 export { createStockProduct, getStockLookups, listStockProducts } from "./stock-products.ts"
 export type { ApiStockBranch, ApiStockCategory, ApiStockLookups, ApiStockName, ApiStockProduct, ApiStockProductFilter, ApiStockProductInput, ApiStockProductList, ApiStockProductSaved, ApiStockTotals, ApiStockVatClass } from "./stock-products.ts"
 export { adjustStockProduct, getStockProduct, updateStockPrices, updateStockReorder } from "./stock-product.ts"
@@ -298,7 +314,42 @@ export { createPharmacyProduct, exportPharmacyProducts, getPharmacyLookups, list
 export type { ApiPharmacyBatchInput, ApiPharmacyBatchSaved, ApiPharmacyFilters, ApiPharmacyFirstBatch, ApiPharmacyKind, ApiPharmacyLookups, ApiPharmacyPick, ApiPharmacyProduct, ApiPharmacyProductInput, ApiPharmacyProductList, ApiPharmacyProductSaved, ApiPharmacyRx, ApiPharmacyTiles } from "./pharmacy-products.ts"
 export { getPharmacyProduct, listPharmacyProductBatches, updatePharmacyProductDetails } from "./pharmacy-product.ts"
 export type { ApiPharmacyBatchClosing, ApiPharmacyNextBatch, ApiPharmacyProductBatch, ApiPharmacyProductBatches, ApiPharmacyProductEdit, ApiPharmacyProductPage, ApiPharmacyProductSupplier, ApiPharmacySupplierRef } from "./pharmacy-product.ts"
+export { getHelpStatus, listPastHelpIncidents } from "./help-status.ts"
+export type { ApiHelpIncident, ApiHelpIncidentStep, ApiHelpMaintenance, ApiHelpPastIncident, ApiHelpPastIncidents, ApiHelpService, ApiHelpStatus } from "./help-status.ts"
 export { exportPharmacyBatches, listExpiredPharmacyBatches, listPharmacyBatches, offerPharmacyBatch, returnPharmacyBatches, writeOffPharmacyBatches } from "./pharmacy-batches.ts"
 export type { ApiPharmacyBatchesClosed, ApiPharmacyBatchesInput, ApiPharmacyBatchFilters, ApiPharmacyBatchList, ApiPharmacyBatchRow, ApiPharmacyBatchShort, ApiPharmacyBatchSummary, ApiPharmacyBatchView } from "./pharmacy-batches.ts"
 export { getEyeCompare, getEyeExams, getEyeSummary, saveEyeExamDraft, signEyeExam, startEyeExamDraft } from "./patient-eyes.ts"
 export type { ApiEyeCompare, ApiEyeCompareExam, ApiEyeDiagnosis, ApiEyeExam, ApiEyeExamChanges, ApiEyeExamPage, ApiEyeExamRow, ApiEyeExams, ApiEyeExamView, ApiEyeFindings, ApiEyeGaze, ApiEyeGrades, ApiEyeMuscle, ApiEyeSide, ApiEyeSummary } from "./patient-eyes.ts"
+export {
+  answerHelpGuideRequest,
+  confirmHelpGuide,
+  getHelpArticle,
+  getHelpGuide,
+  getHelpGuidePicture,
+  getHelpTopic,
+  listHelpGuideRequests,
+  listHelpGuides,
+  listHelpTopics,
+  readHelpArticle,
+  readHelpGuide,
+  restoreHelpGuide,
+  saveHelpAnswer,
+  saveHelpGuideAnswer,
+} from "./help.ts"
+export type {
+  ApiHelpAnswer,
+  ApiHelpArticle,
+  ApiHelpArticleRow,
+  ApiHelpBlock,
+  ApiHelpGuide,
+  ApiHelpGuideFilter,
+  ApiHelpGuideList,
+  ApiHelpGuideRequest,
+  ApiHelpGuideRow,
+  ApiHelpGuideStatus,
+  ApiHelpNamed,
+  ApiHelpPerson,
+  ApiHelpReason,
+  ApiHelpTopic,
+  ApiHelpTopicRow,
+} from "./help.ts"

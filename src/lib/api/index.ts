@@ -353,3 +353,5 @@ export type {
 } from "./help.ts"
 export { exportControlledRegister, listRegisterBalances, listRegisterLines, listSalesPrescriptions } from "./sales-prescriptions.ts"
 export type { ApiRegisterBalance, ApiRegisterLine, ApiRegisterPage, ApiSalesRxList, ApiSalesRxName, ApiSalesRxRow, ApiSalesRxStep, ApiSalesRxTiles } from "./sales-prescriptions.ts"
+export { dispenseSalesPrescription, getPrescriptionLabels, getSalesPrescription, moveSalesPrescription } from "./sales-dispense.ts"
+export type { ApiRxDispense, ApiRxDispenseChoice, ApiRxDispenseInput, ApiRxDispenseItem, ApiRxDispenseName, ApiRxDispensed, ApiRxLabels } from "./sales-dispense.ts"

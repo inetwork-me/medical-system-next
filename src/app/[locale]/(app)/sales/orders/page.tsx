@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { OrdersTab } from "@/modules/sales/orders"
+import { SalesOrdersRoute } from "@/modules/sales/orders-route"
 import { TabGuard, salesTitle } from "../tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -15,7 +15,7 @@ export default async function SalesOrdersTabRoute({ params }: { params: Promise<
   return (
     <TabGuard tab="orders">
       <Suspense>
-        <OrdersTab />
+        <SalesOrdersRoute />
       </Suspense>
     </TabGuard>
   )

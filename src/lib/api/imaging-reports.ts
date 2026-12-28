@@ -1,4 +1,5 @@
 import { api } from "./client.ts"
+import { queuedExport } from "./queued-export.ts"
 import type { ApiImagingModality } from "./imaging-exams.ts"
 import type { ApiImagingRescanReason } from "./imaging-order-page.ts"
 
@@ -29,4 +30,5 @@ export type ApiImagingMonthReport = {
 
 export const getImagingMonthReport = (signal?: AbortSignal) => api.get<{ data: ApiImagingMonthReport }>("/api/imaging/reports/summary", { signal })
 
-export const exportImagingMonthReport = (locale: "en" | "ar") => api.blob("/api/imaging/reports/export", { query: { locale } })
+/** The xlsx of the same figures, made by the queue. Null when it takes longer than two minutes. */
+export const exportImagingMonthReport = (locale: "en" | "ar", signal: AbortSignal) => queuedExport("/api/imaging/reports/export", { locale }, signal)

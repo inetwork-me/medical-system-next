@@ -1,6 +1,6 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { AccountsTab } from "@/modules/sales/accounts"
+import { SalesAccountsRoute } from "@/modules/sales/accounts-route"
 import { TabGuard, salesTitle } from "../tab"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -13,7 +13,7 @@ export default async function SalesAccountsTabRoute({ params }: { params: Promis
   await setLocaleFrom(params)
   return (
     <TabGuard tab="accounts">
-      <AccountsTab />
+      <SalesAccountsRoute />
     </TabGuard>
   )
 }

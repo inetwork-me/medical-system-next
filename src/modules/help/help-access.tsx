@@ -9,7 +9,7 @@ import { useSampleData } from "@/components/shell/session"
 import { Button } from "@/components/ui/button"
 
 /** The pages that run on the API. Each story adds its own. */
-const LIVE = ["/help/topics", "/help/whats-new", "/help/articles", "/help/guides", "/help/guides/guide", "/help/status"]
+const LIVE = ["/help/topics", "/help/whats-new", "/help/requests", "/help/articles", "/help/guides", "/help/guides/guide", "/help/status"]
 
 /** Does this Help page run on the API? A link to one that does not is switched off (D49). */
 export const isHelpLive = (path: string) => LIVE.includes(path)

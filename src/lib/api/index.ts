@@ -353,6 +353,8 @@ export type {
   ApiHelpTopic,
   ApiHelpTopicRow,
 } from "./help.ts"
+export { countOpenSupportRequests, listSupportRequests } from "./help-requests.ts"
+export type { ApiSupportFilter, ApiSupportPriority, ApiSupportRequestList, ApiSupportRequestRow, ApiSupportStatus, ApiSupportType } from "./help-requests.ts"
 export { exportControlledRegister, listRegisterBalances, listRegisterLines, listSalesPrescriptions } from "./sales-prescriptions.ts"
 export type { ApiRegisterBalance, ApiRegisterLine, ApiRegisterPage, ApiSalesRxList, ApiSalesRxName, ApiSalesRxRow, ApiSalesRxStep, ApiSalesRxTiles } from "./sales-prescriptions.ts"
 export { dispenseSalesPrescription, getPrescriptionLabels, getSalesPrescription, moveSalesPrescription } from "./sales-dispense.ts"

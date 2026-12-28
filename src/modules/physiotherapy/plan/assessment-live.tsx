@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils"
 import { getPhysioMeasures, type ApiPhysioMeasureGroup, type ApiPhysioMeasureRow, type ApiPhysioMeasures, type ApiPhysioMeasureType, type ApiPhysioPlanFlag, type ApiPhysioPlanFrame } from "@/lib/api"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState, SkeletonCard } from "@/components/ds/states"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Button } from "@/components/ui/button"
 import { riyadhTime, riyadhToday, useHolds } from "@/modules/labs/worklist-source"
 import { planHref } from "../href"
@@ -237,12 +236,12 @@ function DueBanner({ p }: { p: ApiPhysioPlanFrame }) {
       title={<bdi>{t("due", { doctor: p.doctor ? name(p.doctor) : "—", day })}</bdi>}
       action={
         mayReport && (
-          <UnavailableTip>
-            <Button variant="destructive" className="shrink-0" disabled>
+          <Button variant="destructive" className="shrink-0" asChild>
+            <Link href={planHref(p.no, "report")}>
               <Icon name="document-text" size={20} />
               {t("write")}
-            </Button>
-          </UnavailableTip>
+            </Link>
+          </Button>
         )
       }
     >

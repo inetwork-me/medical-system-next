@@ -149,6 +149,9 @@ const isForwarded = (r: ApiTreasuryRequest) => r.status === "waiting" && !r.can_
 
 const canReview = (r: ApiTreasuryRequest) => r.can_review && treasuryCan("approve")
 
+/** Closed by the server without a decision: nobody decided it. */
+export const isWithdrawn = (r: ApiTreasuryRequest) => r.status === "rejected" && r.decided_by === null
+
 export function RequestBadge({ r }: { r: ApiTreasuryRequest }) {
   const t = useTranslations("treasuryChecks.req.status")
   const [tone, text]: [StatusTone, string] = isForwarded(r)
@@ -183,6 +186,8 @@ export function useRequestText() {
       const asked = r.asked_today ? clock(r.asked_at) : dates.dayMonth(r.asked_at)
       if (r.status === "logged") return t("logged", { first: firstOf(r.asked_by), time: asked, n: r.copy_no ?? 2 })
       if (r.status === "waiting") return t("statusBy", { who: isForwarded(r) && r.waits_for ? tl("role", { role: r.waits_for }) : who(r.asked_by), time: asked })
+      // The items of a counter sale changed, so its discount was never decided (SAL-01).
+      if (isWithdrawn(r)) return tl("withdrawn")
       return t("statusBy", { who: firstOf(r.decided_by), time: r.decided_at ? clock(r.decided_at) : asked })
     },
   }

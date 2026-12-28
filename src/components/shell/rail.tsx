@@ -14,7 +14,7 @@ import { NabdiLogo } from "@/components/brand/nabdi-logo"
 import { tenant, tenantName } from "@/lib/tenant"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { useNavBadges, useSampleData, useSessionUser } from "./session"
+import { useNavBadges, useHelpOpen, useSessionUser } from "./session"
 import { useNav } from "./use-shell"
 
 /**
@@ -26,8 +26,8 @@ import { useNav } from "./use-shell"
 export function Rail() {
   const user = useSessionUser()
   const { current, t, inSettings, inHelp } = useNav()
-  // D222: Help stays visible and switched off on a real session until it runs on the API.
-  const sample = useSampleData()
+  // Help stays visible and switched off until our articles are ready (D222, HLP-12).
+  const helpOpen = useHelpOpen()
   const mods = visibleModules()
   const locale = useLocale()
   const tc = useTranslations("common")
@@ -58,7 +58,7 @@ export function Rail() {
         ))}
       </nav>
       <div className="flex flex-col gap-1">
-        {sample ? <RailLink href="/help" icon="message-question" label={t("nav.help")} active={inHelp} /> : <RailItemOff icon="message-question" label={t("nav.help")} />}
+        {helpOpen ? <RailLink href="/help" icon="message-question" label={t("nav.help")} active={inHelp} /> : <RailItemOff icon="message-question" label={t("nav.help")} />}
         <RailLink href="/settings" icon="setting-2" label={t("nav.settings")} active={inSettings} />
         <RailLink href="/logout" icon="logout" label={t("nav.logout")} destructive />
       </div>

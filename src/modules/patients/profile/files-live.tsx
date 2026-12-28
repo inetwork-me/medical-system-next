@@ -38,6 +38,7 @@ const ICON_FOR: Record<ApiFileCategory, IconName> = {
   insurance: "shield-tick",
   referral: "document-text",
   consent: "tick-square",
+  reports: "activity",
 }
 
 const fmtSize = (bytes: number) => (bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`)

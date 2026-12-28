@@ -17,7 +17,7 @@ import { Rail } from "./rail"
 import { SidebarPanel } from "./sidebar"
 import { useLocaleSwitch } from "./use-shell"
 import { UserMenuButton } from "./user-menu"
-import { HelpButton } from "@/modules/help/panel"
+import { HelpButton } from "@/modules/help/help-button"
 import { TourHost } from "@/components/tour/tour"
 import { FlowHost } from "@/components/flows/flow-host"
 

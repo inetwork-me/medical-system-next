@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation"
 import { NAV_GROUPS, type ModuleDef } from "@/config/modules"
 import { activeTab, visibleModules, moduleHome, moduleTabs } from "@/lib/modules"
 import { bi } from "@/lib/mock/bi"
-import { useNavBadges, useSampleData, useSessionUser } from "./session"
+import { useNavBadges, useHelpOpen, useSessionUser } from "./session"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { CustomerLogo } from "@/components/brand/customer-logo"
@@ -25,8 +25,8 @@ import { useNav } from "./use-shell"
  */
 export function SidebarPanel({ onNavigate }: { onNavigate?: () => void }) {
   const { current, t, inSettings, inHelp } = useNav()
-  // D222: Help stays visible and switched off on a real session until it runs on the API.
-  const sample = useSampleData()
+  // Help stays visible and switched off until our articles are ready (D222, HLP-12).
+  const helpOpen = useHelpOpen()
   const mods = visibleModules()
 
   return (
@@ -47,7 +47,7 @@ export function SidebarPanel({ onNavigate }: { onNavigate?: () => void }) {
         })}
       </nav>
       <div className="flex flex-col gap-0.5">
-        {sample ? (
+        {helpOpen ? (
           <NavRow href="/help" icon="message-question" label={t("nav.help")} active={inHelp} onNavigate={onNavigate} />
         ) : (
           <NavRowOff icon="message-question" label={t("nav.help")} />

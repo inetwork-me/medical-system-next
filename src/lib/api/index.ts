@@ -386,6 +386,8 @@ export type {
   ApiHelpTopic,
   ApiHelpTopicRow,
 } from "./help.ts"
+export { askSalesCancel, clearSalesHeld, discountSale, findSalesCustomers, getSalesLookups, getSalesReceipt, getSalesReturnable, holdSale, listSalesHeld, listSalesItems, openSalesHeld, paySale, quoteSale, returnSaleItem } from "./sales-counter.ts"
+export type { ApiSalesCancelReason, ApiSalesCategory, ApiSalesCustomer, ApiSalesDiscounted, ApiSalesHeld, ApiSalesHeldOpened, ApiSalesInput, ApiSalesItem, ApiSalesItems, ApiSalesLineInput, ApiSalesLookups, ApiSalesMethod, ApiSalesPaid, ApiSalesPayInput, ApiSalesProblem, ApiSalesQuote, ApiSalesQuoteDiscount, ApiSalesReceipt, ApiSalesReturnable, ApiSalesReturned, ApiSalesReturnItem } from "./sales-counter.ts"
 export { exportControlledRegister, listRegisterBalances, listRegisterLines, listSalesPrescriptions } from "./sales-prescriptions.ts"
 export type { ApiRegisterBalance, ApiRegisterLine, ApiRegisterPage, ApiSalesRxList, ApiSalesRxName, ApiSalesRxRow, ApiSalesRxStep, ApiSalesRxTiles } from "./sales-prescriptions.ts"
 export { dispenseSalesPrescription, getPrescriptionLabels, getSalesPrescription, moveSalesPrescription } from "./sales-dispense.ts"

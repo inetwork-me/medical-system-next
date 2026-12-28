@@ -158,7 +158,32 @@
     "discountRow": "Discount",
     "heldWaiting": "discount waiting",
     "heldApproved": "discount approved",
-    "heldRejected": "discount turned down"
+    "heldRejected": "discount turned down",
+    "noShift": "No open shift: cash is off",
+    "discountDropped": "The items changed, so ask for the discount again.",
+    "live": {
+      "showing": "Showing {n} of {total}",
+      "searchFailed": "Could not load the products",
+      "lookupsFailed": "Could not load the limits and the shift of this counter.",
+      "retryText": "Check your connection and try again.",
+      "retry": "Try again",
+      "productGone": "{name} is not sold any more. Remove it from the sale.",
+      "notSoldHere": "{name} is not sold at the counter. Remove it from the sale.",
+      "noPrice": "{name} has no price yet.",
+      "quoteFailed": "Could not work out the amounts. Check your connection and try again.",
+      "heldFailed": "Could not load the held sales",
+      "holdFailed": "Could not hold the sale",
+      "nothingSaved": "Nothing was saved. Try again.",
+      "saleGone": "This sale is already open on another counter, or it was finished.",
+      "amountChanged": "The amount changed",
+      "amountChangedText": "Check the new amount, then take the payment.",
+      "payFailed": "We could not confirm the payment",
+      "payFailedText": "Try again. The same sale is never saved twice.",
+      "customerGone": "This patient's file can't be used any more, so the sale is a walk-in now.",
+      "receiptFailed": "Could not load the receipt",
+      "print": "Print",
+      "printing": "Opening the receipt to print"
+    }
   },
   "pharmacy": {
     "title": "Prescriptions to dispense",
@@ -511,7 +536,8 @@
       "hint": "Not a patient? Sell as a walk-in, or add them with just a mobile number.",
       "none": "No patient with “{q}”.",
       "use": "Use",
-      "walkIn": "Sell as walk-in"
+      "walkIn": "Sell as walk-in",
+      "searchFailed": "Could not search. Type again."
     },
     "return": {
       "title": "Return items",
@@ -530,7 +556,18 @@
       "refund": "Refund {amount}",
       "errReceipt": "No receipt {id} at this branch.",
       "errMedicine": "{name} is a medicine and can't be returned.",
-      "errFix": "Scan a receipt with an item that can be returned."
+      "errFix": "Scan a receipt with an item that can be returned.",
+      "pick": "Which item is coming back?",
+      "tooLate": "This was sold more than {n} days ago and can't be returned.",
+      "waiting": "The refund waits for approval",
+      "done": "Everything on this receipt is already returned.",
+      "itemDone": "{name} is already returned.",
+      "cancelled": "This receipt is cancelled.",
+      "noItems": "Nothing on this receipt can be returned.",
+      "failed": "We couldn't save the return",
+      "loadFailed": "Could not load the receipt. Check your connection and try again.",
+      "changed": "The receipt changed. Check it, then refund.",
+      "cardUnpaid": "This receipt was not paid by card."
     },
     "swap": {
       "title": "Swap for a generic?",
@@ -735,7 +772,11 @@
       "errAmount": "Enter an amount up to {max}",
       "errReason": "Say why",
       "errFix": "Fix the fields above.",
-      "walkIn": "walk-in"
+      "walkIn": "walk-in",
+      "overAdmin": "Over your {pct}% limit, so it goes to an admin. The cart waits on Hold.",
+      "withinAny": "Within your limit: it comes off this sale now.",
+      "nothingLeft": "There is nothing to pay on this sale.",
+      "failed": "We couldn't send the request"
     },
     "reprint": {
       "title": "Reprint receipt",
@@ -776,7 +817,8 @@
       "card": "mada",
       "errReason": "Choose a reason",
       "errFix": "Choose why it should be cancelled.",
-      "already": "A cancellation for {id} is already waiting."
+      "already": "A cancellation for {id} is already waiting.",
+      "failed": "We couldn't send the request"
     }
   },
   "toast": {

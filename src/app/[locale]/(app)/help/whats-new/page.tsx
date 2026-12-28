@@ -1,6 +1,6 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 
-import { NewsTab } from "@/modules/help/news"
+import { NewsRoute } from "@/modules/help/news-live"
 import { helpTitle } from "../title"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -12,6 +12,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function HelpNewsTabRoute({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
   return (
-    <NewsTab />
+    <NewsRoute />
   )
 }

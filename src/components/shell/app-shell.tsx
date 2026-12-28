@@ -3,6 +3,8 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
+import { usePathname } from "@/i18n/navigation"
+import { notePage } from "@/lib/last-seen"
 import { cn } from "@/lib/utils"
 import { Icon } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
@@ -15,7 +17,7 @@ import { Rail } from "./rail"
 import { SidebarPanel } from "./sidebar"
 import { useLocaleSwitch } from "./use-shell"
 import { UserMenuButton } from "./user-menu"
-import { HelpButton } from "@/modules/help/panel"
+import { HelpButton } from "@/modules/help/help-button"
 import { TourHost } from "@/components/tour/tour"
 import { FlowHost } from "@/components/flows/flow-host"
 
@@ -32,6 +34,8 @@ export function AppShell({ defaultCollapsed, children }: { defaultCollapsed: boo
   const [collapsed, setCollapsed] = React.useState(defaultCollapsed)
   const [overlay, setOverlay] = React.useState(false)
   const t = useTranslations("shell.header")
+  const pathname = usePathname()
+  React.useEffect(() => notePage(pathname), [pathname])
 
   const toggle = () => {
     if (window.matchMedia("(min-width: 1024px)").matches) {

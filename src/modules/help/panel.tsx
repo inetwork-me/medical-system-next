@@ -6,31 +6,21 @@ import { useTranslations } from "next-intl"
 import { Link, usePathname, useRouter } from "@/i18n/navigation"
 import { activeModule, activeTab } from "@/lib/modules"
 import { cn } from "@/lib/utils"
-import { useIsMobile } from "@/hooks/use-media-query"
 import { Icon } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
-import { Drawer, DrawerBody, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
 import { Input } from "@/components/ui/input"
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { PANEL, SCREENS, articleBySlug, type Article, type Guide } from "./data"
 import { useGuides } from "./store"
 import { FeedbackDialog, useHelpfulYes } from "./dialogs"
 import { Chip, articleHref, askHref, guideHref, searchHref, useHelpText } from "./parts"
-import { useSampleData } from "@/components/shell/session"
 import { startTour, tourKey } from "@/components/tour/tour"
-import { HELP_OPEN_EVENT, articleFlow, screenFlows, startFlow, useFlowText } from "@/components/flows/flow-host"
-import type { FlowDef } from "@/components/flows/logic"
+import { articleFlow } from "@/components/flows/flow-host"
+import { FlowRow, HelpPanelFrame, flowsFor, helpKey, startAfterClose, useScreenName } from "./panel-parts"
 
 /**
  * Help context for a route: the module's articles (up to 3), Al Noor guides that show on its screens, the "New here"
  * change and the screen video. Panel content only covers modules that are on (an off module's pages aren't reachable).
  */
-export function helpKey(pathname: string): string {
-  if (/\/(eyes|dental)(\/|$|\?)/.test(pathname)) return "eyesdental"
-  if (pathname === "/help" || pathname.startsWith("/help/")) return "help"
-  if (pathname === "/settings" || pathname.startsWith("/settings/")) return "settings"
-  return activeModule(pathname)?.id ?? "dashboard"
-}
 export function useHelpContext() {
   const pathname = usePathname()
   const guides = useGuides()
@@ -43,50 +33,7 @@ export function useHelpContext() {
   const here = tab ? `${key}.${tab.key}` : key
   const known = SCREENS.some((s) => s.id === here)
   const list = guides.filter((g) => g.status !== "draft" && (g.id === ctx.guide || (known && g.screens.includes(here))))
-  // Guided workflows for this screen (v17.0): the module's, the current tab's first; hidden when the module, tab or permission isn't there.
-  // Settings isn't in the module registry: its flows are keyed by the settings page ("/settings/users" → "users").
-  const flows =
-    key === "help" ? [] : key === "settings" ? screenFlows("settings", pathname.split("/")[2]).slice(0, 4) : screenFlows(m?.id, tab?.key).slice(0, 4)
-  return { key, articles, guides: list.slice(0, 2), news: ctx.news, flows }
-}
-
-/** Starts a guide after the panel has closed (so the spotlight isn't under it). */
-const startAfterClose = (close: () => void, id: string) => {
-  close()
-  window.setTimeout(() => startFlow(id), 350)
-}
-
-/** One "Do it step by step" row: title, minutes · who it's for. */
-export function FlowRow({ f, onStart, className }: { f: FlowDef; onStart: () => void; className?: string }) {
-  const t = useTranslations("help.panel")
-  const x = useFlowText(f)
-  return (
-    <button type="button" className={className} onClick={onStart}>
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-        <Icon name="routing-2" size={16} />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-sm text-foreground">{x.title}</span>
-        <span className="text-xs text-muted-foreground">{t("flowLine", { mins: t("mins", { n: f.minutes }), role: x.role })}</span>
-      </span>
-      <span className="shrink-0 text-xs font-medium text-primary">{t("start")}</span>
-    </button>
-  )
-}
-
-/** Panel subtitle: the page's name ("Billing › Claims", "Home"). */
-function useScreenName() {
-  const pathname = usePathname()
-  const t = useTranslations("shell")
-  const th = useTranslations("help")
-  const m = activeModule(pathname)
-  if (pathname === "/help" || pathname.startsWith("/help/")) return t("nav.help")
-  if (pathname === "/settings" || pathname.startsWith("/settings/")) return t("nav.settings")
-  if (!m || m.id === "dashboard") return th("panel.home")
-  const label = t(`nav.${m.labelKey}` as "nav.dashboard")
-  const tab = activeTab(m, pathname)
-  if (tab && tab.href !== m.href) return `${label} › ${t(`tabs.${m.id}.${tab.key}` as "tabs.patients.list")}`
-  return label
+  return { key, articles, guides: list.slice(0, 2), news: ctx.news, flows: flowsFor(pathname) }
 }
 
 type View = { kind: "list" } | { kind: "article"; a: Article }
@@ -249,8 +196,6 @@ function PanelBody({ view, setView, close }: { view: View; setView: (v: View) =>
  */
 export function HelpPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const t = useTranslations("help.panel")
-  const mobile = useIsMobile()
-  const screen = useScreenName()
   const ctx = useHelpContext()
   const [view, setView] = React.useState<View>({ kind: "list" })
   const close = () => onOpenChange(false)
@@ -258,14 +203,14 @@ export function HelpPanel({ open, onOpenChange }: { open: boolean; onOpenChange:
     onOpenChange(o)
     if (!o) setView({ kind: "list" })
   }
-  const footer = (
+  const footer = (wide: boolean) => (
     <>
-      <Button variant="outline" asChild className={cn(mobile && "w-full")}>
+      <Button variant="outline" asChild className={cn(wide && "w-full")}>
         <Link href="/help" onClick={close}>
           {t("open")}
         </Link>
       </Button>
-      <Button asChild className={cn(mobile && "w-full")}>
+      <Button asChild className={cn(wide && "w-full")}>
         <Link href={askHref(ctx.key === "help" ? undefined : ctx.key)} onClick={close}>
           <Icon name="message-question" size={18} />
           {t("ask")}
@@ -273,75 +218,9 @@ export function HelpPanel({ open, onOpenChange }: { open: boolean; onOpenChange:
       </Button>
     </>
   )
-  const header = (
-    <div className="flex items-start gap-3">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
-        <Icon name="message-question" size={20} />
-      </span>
-      <div className="flex min-w-0 flex-col">
-        <span className="text-lg font-semibold text-foreground">{t("title")}</span>
-        <span className="text-xs text-muted-foreground">{screen}</span>
-      </div>
-    </div>
-  )
-  if (mobile) {
-    return (
-      <Drawer open={open} onOpenChange={set}>
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle className="sr-only">{t("title")}</DrawerTitle>
-            {header}
-          </DrawerHeader>
-          <DrawerBody>
-            <PanelBody view={view} setView={setView} close={close} />
-          </DrawerBody>
-          <DrawerFooter className="flex-col">{footer}</DrawerFooter>
-        </DrawerContent>
-      </Drawer>
-    )
-  }
   return (
-    <Sheet open={open} onOpenChange={set}>
-      <SheetContent side="end" className="w-[420px] gap-0 sm:max-w-[420px]">
-        <SheetTitle className="sr-only">{t("title")}</SheetTitle>
-        <div className="border-b p-5 pe-12">{header}</div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">
-          <PanelBody view={view} setView={setView} close={close} />
-        </div>
-        <div className="flex justify-end gap-2 border-t p-4">{footer}</div>
-      </SheetContent>
-    </Sheet>
-  )
-}
-
-/** Header / app bar "?" (ghost icon button): opens the help panel for the page you're on. It doesn't navigate. */
-export function HelpButton() {
-  // D99: Help is off on the API until its first page runs on it.
-  const sample = useSampleData()
-  return sample ? <HelpButtonOn /> : null
-}
-
-function HelpButtonOn() {
-  const t = useTranslations("help.panel")
-  const [open, setOpen] = React.useState(false)
-  const ref = React.useRef<HTMLButtonElement>(null)
-  // A finished guide's "Back to help" opens the panel for the page it ended on: from the ? that's on screen (the header's
-  // or the mobile app bar's), or, on pages whose own page bar hides the app bar, from the first ? on the page.
-  React.useEffect(() => {
-    const show = () => {
-      const all = [...document.querySelectorAll<HTMLElement>("[data-tour=help]")]
-      const owner = all.find((b) => b.offsetParent) ?? all[0]
-      if (owner && owner === ref.current) setOpen(true)
-    }
-    window.addEventListener(HELP_OPEN_EVENT, show)
-    return () => window.removeEventListener(HELP_OPEN_EVENT, show)
-  }, [])
-  return (
-    <>
-      <Button ref={ref} variant="ghost" size="icon" data-tour="help" aria-label={t("button")} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <Icon name="message-question" size={24} />
-      </Button>
-      <HelpPanel open={open} onOpenChange={setOpen} />
-    </>
+    <HelpPanelFrame open={open} onOpenChange={set} footer={footer}>
+      <PanelBody view={view} setView={setView} close={close} />
+    </HelpPanelFrame>
   )
 }

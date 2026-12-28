@@ -65,7 +65,7 @@ const FAILURE_TEXT = {
   plan_paused: "error.planPaused",
   plan_full: "error.planFull",
   failed: "error.failed",
-} as const satisfies Record<Exclude<BookFailure, "taken">, string>
+} as const satisfies Record<Exclude<BookFailure, "taken" | "travel">, string>
 
 /**
  * Appointments · New appointment on the real session (APT-03): the same four cards and summary as the design, filled from the

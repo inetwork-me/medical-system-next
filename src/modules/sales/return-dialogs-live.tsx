@@ -21,6 +21,8 @@ import { KvRows, Note, ltr } from "./parts"
 /* Returns at the counter and the cancelled receipt on the API (SAL-01). */
 
 const SEARCH_WAIT = 300
+/** What the API gives back to a card (D543). */
+const CARD_METHODS: ApiSalesReturnable["paid_by"] = ["card", "mada", "applepay"]
 type Refund = "cash" | "card" | "points" | "credit"
 
 /**
@@ -80,7 +82,7 @@ export function ReturnLive({ onOpenChange, treasury, onReturned }: Open & { trea
   const item = r ? (r.items.find((x) => x.product_id === picked) ?? r.items.find((x) => !x.medicine && x.left > 0) ?? r.items[0]) : undefined
   const qty = item ? Math.min(Math.max(1, count), Math.max(1, item.left)) : 1
   const amount = item?.amounts[qty - 1] ?? 0
-  const byCard = !!r?.paid_by.includes("card")
+  const byCard = !!r?.paid_by.some((m) => CARD_METHODS.includes(m))
   const method = to === "card" && byCard ? "card" : "cash"
 
   const errReceipt = (): string | undefined => {

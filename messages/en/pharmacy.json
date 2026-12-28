@@ -675,7 +675,13 @@
     "mobileLine": "{batches} batches in stock · {products} products · margin {pct}",
     "none": "—",
     "view": "Batches from {supplier}",
-    "note": "Margin and write-offs count the last 30 days of each supplier's batches. Write-offs count against the supplier's profit."
+    "note": "Margin and write-offs count the last 30 days of each supplier's batches. Write-offs count against the supplier's profit.",
+    "empty": "No suppliers yet",
+    "live": {
+      "errorTitle": "Could not load the suppliers",
+      "moreFailed": "Could not load more suppliers.",
+      "receiveFailed": "Could not open Receive batch"
+    }
   },
   "closeDlg": {
     "writeOffTitle": "Write off {n, plural, one {# batch} other {# batches}}?",

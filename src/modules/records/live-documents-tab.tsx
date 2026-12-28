@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { ApiError, listVisitNotes, type ApiNoteKind, type ApiNoteRow } from "@/lib/api"
+import { ApiError, listVisitNotes, type ApiNoteRowKind, type ApiNoteRow } from "@/lib/api"
 import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
 import { useRouter } from "@/i18n/navigation"
 import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
@@ -16,7 +16,7 @@ import { useB } from "./parts"
 
 const useHolds = (name: string) => React.useSyncExternalStore(subscribeSignedIn, () => holdsPermission(name), () => false)
 
-const KIND_KEY: Record<ApiNoteKind, "followUp" | "newPatient" | "echo"> = { follow_up: "followUp", new_patient: "newPatient", echo_review: "echo" }
+const KIND_KEY: Record<ApiNoteRowKind, "followUp" | "newPatient" | "echo" | "physio"> = { follow_up: "followUp", new_patient: "newPatient", echo_review: "echo", physio_session: "physio" }
 
 type Picks = { state: "loading" } | { state: "failed" } | { state: "ready"; rows: ApiNoteRow[] }
 
@@ -64,7 +64,7 @@ function LiveNewPrescriptionButton() {
       },
     ]
   } else {
-    const visits = picks.rows.filter((n): n is ApiNoteRow & { visit_number: string } => n.visit_number !== null).sort((x, y) => y.created_at.localeCompare(x.created_at))
+    const visits = picks.rows.filter((n): n is ApiNoteRow & { visit_number: string } => n.visit_number !== null && n.physio === null).sort((x, y) => y.created_at.localeCompare(x.created_at))
     items =
       visits.length === 0
         ? [{ key: "empty", icon: "user", label: tp("empty"), disabled: true }]

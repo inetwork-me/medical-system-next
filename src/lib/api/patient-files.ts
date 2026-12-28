@@ -2,10 +2,11 @@ import { api } from "./client.ts"
 
 /** Patients > Patient file > Files (PAT-10): shapes and calls of /api/patients/{id}/files (docs/api/patient-files.md in the API repo). */
 
-export type ApiFileCategory = "lab" | "imaging" | "prescription" | "insurance" | "referral" | "consent"
+export type ApiFileCategory = "lab" | "imaging" | "prescription" | "insurance" | "referral" | "consent" | "reports"
+/** What a person can choose at an upload; `reports` is written by the system only. */
 export const FILE_CATEGORIES: ApiFileCategory[] = ["lab", "imaging", "prescription", "insurance", "referral", "consent"]
 
-/** The chips of the tab. `prescriptions` is the category prescription; `documents` is insurance, referral and consent. */
+/** The chips of the tab. `prescriptions` is the category prescription; `documents` is insurance, referral, consent and the signed progress reports. */
 export type ApiFileGroup = "all" | "lab" | "imaging" | "prescriptions" | "documents"
 export const FILE_GROUPS: ApiFileGroup[] = ["all", "lab", "imaging", "prescriptions", "documents"]
 
@@ -14,7 +15,7 @@ export type ApiPatientFileRow = {
   id: number
   name: string
   category: ApiFileCategory
-  source: "upload" | "lab" | "imaging"
+  source: "upload" | "lab" | "imaging" | "physio"
   ext: string
   mime: string
   bytes: number

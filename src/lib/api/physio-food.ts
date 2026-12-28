@@ -10,7 +10,7 @@ export type ApiPhysioFoodTemplate = {
   goal: ApiPhysioFoodGoal
   kcal: number
   protein_g: number
-  /** Patients of the session branch who have it in an active plan of care; 0 until food plans can be given (PHY-10). */
+  /** Patients of the session branch who have it in an open plan of care. */
   patients: number
   has_meals: boolean
   active: boolean

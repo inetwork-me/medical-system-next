@@ -363,6 +363,7 @@ const EMERGENCY = "emergency"
 export function ClearFlagLive(props: PlanStepProps) {
   const { plan: p, onOpenChange, onDone } = props
   const t = useTranslations("physiotherapy.clear")
+  const tf = useTranslations("physiotherapy.redFlag")
   const tp = useTranslations("physiotherapy.plan")
   const tm = useTranslations("physiotherapy.measure")
   const tr = useTranslations("physiotherapy.planSteps.refused")
@@ -384,7 +385,9 @@ export function ClearFlagLive(props: PlanStepProps) {
       const { data } = await clearPhysioRedFlag(p.no, { flag_ids: (p.clinical?.red_flags ?? []).map((f) => f.id), doctor_id: who === EMERGENCY ? null : Number(who), date: at.date, time: at.time, instruction: instruction.trim() })
       onOpenChange(false)
       onDone(data)
-      toast.success(tp("resumed"), { description: tp("resumedText") })
+      // A plan that a person had paused before the flag stays paused (D518).
+      if (data.status === "paused") toast.success(tf("mistakeToast"))
+      else toast.success(tp("resumed"), { description: tp("resumedText") })
     } catch (e) {
       setSaving(false)
       failed(e, { again: () => void save(), changed: closeChanged })

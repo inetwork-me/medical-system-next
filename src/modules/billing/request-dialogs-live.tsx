@@ -154,7 +154,7 @@ export function AskDiscountLive({ inv, limit, onOpenChange, onAsked, onStale }: 
   const [amountText, setAmountText] = React.useState("")
   const [reason, setReason] = React.useState("")
   const [tried, setTried] = React.useState(false)
-  const base = inv.totals.net.patient
+  const base = inv.payer.account ? inv.totals.net.total : inv.totals.net.patient
   const left = inv.totals.balance
   const pct = kind === "amount" ? undefined : Number(kind)
   const typed = amountText.replace(/,/g, "").trim()

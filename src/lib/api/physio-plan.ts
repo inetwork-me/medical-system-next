@@ -71,7 +71,8 @@ export type ApiPhysioPlanFrame = {
   current: ApiPhysioSession | null
   /** A protected file that the user has no access to now. */
   restricted: boolean
-  can: { manage: boolean; clear: boolean; book: boolean; measure: boolean; clinical: boolean }
+  /** `call`: log a call for a red flag; `close`: close one that was logged by mistake. */
+  can: { manage: boolean; clear: boolean; book: boolean; measure: boolean; clinical: boolean; call: boolean; close: boolean }
   /** Null without the clinical permission and for a protected file. */
   clinical: ApiPhysioPlanClinical | null
 }

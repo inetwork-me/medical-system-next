@@ -39,6 +39,7 @@ const TARGET_MIN = 60
  */
 export function ReadingLive() {
   const t = useTranslations("imaging.reading")
+  const tl = useTranslations("physiotherapy.plans")
   const tw = useTranslations("imaging.worklist")
   const tn = useTranslations("shell.nav")
   const tr = useTranslations("records.visit")
@@ -52,14 +53,29 @@ export function ReadingLive() {
   const [calling, setCalling] = React.useState<string | null>(null)
   const next = src.list?.critical.next
 
+  const [exporting, setExporting] = React.useState(false)
+  const leaving = React.useRef<AbortController | null>(null)
+  React.useEffect(() => () => leaving.current?.abort(), [])
+
   const exportList = async () => {
+    const asking = new AbortController()
+    leaving.current = asking
+    setExporting(true)
     try {
-      const blob = await exportImagingReading(locale === "ar" ? "ar" : "en")
+      const blob = await exportImagingReading(locale === "ar" ? "ar" : "en", asking.signal)
+      if (asking.signal.aborted) return
+      if (!blob) {
+        toast.message(tl("exportLater"), { description: tl("exportLaterText") })
+        return
+      }
       const file = `imaging-reading-${riyadhToday()}.xlsx`
       saveBlob(blob, file)
       toast.success(t("exported"), { description: file })
     } catch {
+      if (asking.signal.aborted) return
       toast.error(t("exportFailed"), { description: tw("exportFailedText"), retry: () => void exportList() })
+    } finally {
+      if (!asking.signal.aborted) setExporting(false)
     }
   }
 
@@ -89,7 +105,7 @@ export function ReadingLive() {
       counts={src.list?.counts}
       actions={
         (exportAll || exportOwn) && (
-          <Button variant="outline" onClick={() => void exportList()}>
+          <Button variant="outline" disabled={exporting} onClick={() => void exportList()}>
             <Icon name="export" size={24} />
             {t("export")}
           </Button>

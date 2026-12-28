@@ -57,6 +57,16 @@ const pick = (o: { name_en: string | null; name_ar: string | null }, locale: str
 const insuranceOf = (p: ApiBookingPatient, locale: string) =>
   p.insurance ? [locale === "ar" ? p.insurance.insurer_ar : p.insurance.insurer_en, locale === "ar" ? p.insurance.class_ar : p.insurance.class_en].filter(Boolean).join(" ") : null
 
+/** Why the booking was refused; a taken time, or one kept for the way, shows on the time itself. */
+const FAILURE_TEXT = {
+  forbidden: "error.forbidden",
+  plan_first: "error.planFirst",
+  several_plans: "error.severalPlans",
+  plan_paused: "error.planPaused",
+  plan_full: "error.planFull",
+  failed: "error.failed",
+} as const satisfies Record<Exclude<BookFailure, "taken" | "travel">, string>
+
 /**
  * Appointments · New appointment on the real session (APT-03): the same four cards and summary as the design, filled from the
  * API: patient search, the branch's doctors and the clinic's services, the doctor's free times for the day, the refused-slot and
@@ -339,7 +349,7 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
       {failure && failure !== "taken" && failure !== "travel" && (
         <p role="alert" className="flex items-start gap-2.5 rounded-lg bg-destructive-soft p-3 text-xs text-destructive-soft-foreground">
           <Icon name="danger" size={18} className="shrink-0" />
-          {why !== null ? why : failure === "forbidden" ? t("error.forbidden") : failure === "plan_first" ? t("error.planFirst") : failure === "several_plans" ? t("error.severalPlans") : t("error.failed")}
+          {why !== null ? why : t(FAILURE_TEXT[failure])}
         </p>
       )}
       <Button className="h-10 w-full" onClick={submit} disabled={blocked || options.state !== "ready" || (home && !service)} loading={busy}>

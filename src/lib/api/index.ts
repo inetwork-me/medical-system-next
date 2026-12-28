@@ -386,8 +386,12 @@ export type {
   ApiHelpTopic,
   ApiHelpTopicRow,
 } from "./help.ts"
+export { cancelSalesOrder, getSalesOrder, listSalesDeliverers, moveSalesOrder, reprintSalesOrder, tickSalesOrder } from "./sales-order.ts"
+export type { ApiSalesDeliverer, ApiSalesOrder, ApiSalesOrderCancelled, ApiSalesOrderCancelReason, ApiSalesOrderLine, ApiSalesOrderMove, ApiSalesOrderPerson, ApiSalesReprinted, ApiSalesReprintReason, ApiSalesStep } from "./sales-order.ts"
 export { exportSalesOrders, listSalesOrders } from "./sales-orders.ts"
 export type { ApiSalesChannel, ApiSalesOrderCustomer, ApiSalesOrderFilter, ApiSalesOrderHow, ApiSalesOrderRow, ApiSalesOrders, ApiSalesOrderStatus } from "./sales-orders.ts"
+export { addSalesAccount, deactivateSalesAccount, deleteSalesAccount, getSalesAccountLookups, listSalesAccounts, reactivateSalesAccount, updateSalesAccount } from "./sales-accounts.ts"
+export type { ApiSalesAccount, ApiSalesAccountInput, ApiSalesAccountList, ApiSalesAccountLookups, ApiSalesAccountState, ApiSalesPaysBy, ApiSalesPriceList } from "./sales-accounts.ts"
 export { addSubscription, changeSubscriptionPlan, createSalePlan, deleteSalePlan, endSalePlan, endSaleSubscription, findSubscriberPatients, listSalePlans, listSubscribers, openSubscriberPatient, pauseSubscription, updateSalePlan } from "./sales-subscriptions.ts"
 export type { ApiSalePlan, ApiSalePlanInput, ApiSalePlanRepeats, ApiSubscriber, ApiSubscriberFile, ApiSubscriberFilter, ApiSubscriberGender, ApiSubscriberHow, ApiSubscriberInput, ApiSubscriberPatient, ApiSubscribers, ApiSubscriberStatus, ApiSubscriptionEndReason, ApiSubscriptionPayment, ApiSubscriptionSaved, ApiSubscriptionWhen } from "./sales-subscriptions.ts"
 export { askSalesCancel, clearSalesHeld, discountSale, findSalesCustomers, getSalesLookups, getSalesReceipt, getSalesReturnable, holdSale, listSalesHeld, listSalesItems, openSalesHeld, paySale, quoteSale, returnSaleItem } from "./sales-counter.ts"

@@ -12,4 +12,4 @@ export type ApiHiddenModules = { hidden_modules: string[]; hidden_tabs: string[]
 /** The hospital's calendar setting (Settings > Numbering and formats, D102): the main calendar, and where the other one shows as the second date. */
 export type ApiCalendar = { main: "hijri" | "gregorian"; second: "documents" | "everywhere" | "off" }
 
-export type CurrentUser = { user: ApiUser; tenant: ApiTenant; branch: ApiBranch | null; modules?: ApiHiddenModules; calendar?: ApiCalendar }
+export type CurrentUser = { user: ApiUser; tenant: ApiTenant; branch: ApiBranch | null; modules?: ApiHiddenModules; calendar?: ApiCalendar; /** Our articles for the modules of the branch are ready, so Help shows (HLP-12, D448). */ help_open?: boolean }

@@ -13,7 +13,7 @@ import { CustomerLogo } from "@/components/brand/customer-logo"
 import { NabdiLogo } from "@/components/brand/nabdi-logo"
 import { tenant, tenantName } from "@/lib/tenant"
 import { Button } from "@/components/ui/button"
-import { useNavBadges, useSampleData, useSessionUser } from "./session"
+import { useNavBadges, useHelpOpen, useSampleData, useSessionUser } from "./session"
 import { UnavailableTip } from "./unavailable-tip"
 import { usePageTitleValue } from "./page-title"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerBody } from "@/components/ui/drawer"
@@ -21,7 +21,7 @@ import { MobileSearch } from "./header-search"
 import { MobileNotifications } from "./notifications"
 import { MobileUserMenu } from "./user-menu"
 import { useLocaleSwitch, useNav } from "./use-shell"
-import { HelpButton } from "@/modules/help/panel"
+import { HelpButton } from "@/modules/help/help-button"
 
 /**
  * DS sheet 08 · App Bar Mobile (56px, card, border-b): avatar (→ user menu sheet) · page title (18 SemiBold) ·
@@ -168,8 +168,8 @@ function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
   const { other, switchLocale } = useLocaleSwitch()
   const tiles = visibleModules().filter((m) => m.mobile === "more")
   const ten = tenant()
-  // D222: Help stays visible and switched off on a real session until it runs on the API.
-  const sample = useSampleData()
+  // Help stays visible and switched off until our articles are ready (D222, HLP-12).
+  const helpOpen = useHelpOpen()
   const ta = useTranslations("common.availability")
   const close = () => onOpenChange(false)
   const row = "flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-sm font-medium text-foreground outline-none hover:bg-muted/60 focus-visible:bg-muted/60"
@@ -219,7 +219,7 @@ function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
               <span lang={other} className="font-normal text-muted-foreground">{tc("other")}</span>
               <Icon name="arrow-right-1" size={16} className="text-muted-foreground" />
             </button>
-            {sample ? (
+            {helpOpen ? (
               <Link href="/help" onClick={close} className={row}>
                 <Icon name="message-question" size={20} />
                 <span className="flex-1">{t("nav.help")}</span>

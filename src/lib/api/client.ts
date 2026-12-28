@@ -11,7 +11,8 @@ import { ApiError, apiErrorFrom, networkError } from "./errors.ts"
  *  - `publicApi` (sign-in and other signed-out calls): neither of those, the caller shows the error.
  */
 export type Query = Record<string, string | number | boolean | null | undefined>
-export type RequestOptions = { body?: unknown; query?: Query; signal?: AbortSignal }
+/** `headers`: only for a value that must not be in the address (the key of a tracking link, HOM-07). */
+export type RequestOptions = { body?: unknown; query?: Query; signal?: AbortSignal; headers?: Record<string, string> }
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
 
 type Listener = () => void
@@ -92,7 +93,7 @@ function dropToken(body: unknown) {
 }
 
 async function send<T>(method: Method, path: string, opts: RequestOptions, isPublic: boolean, asBlob = false): Promise<T> {
-  const headers: Record<string, string> = { Accept: "application/json", "X-Auth-Mode": "cookie" }
+  const headers: Record<string, string> = { ...opts.headers, Accept: "application/json", "X-Auth-Mode": "cookie" }
   const init: RequestInit = { method, headers, credentials: "same-origin", cache: "no-store", signal: opts.signal }
   if (opts.body !== undefined) {
     // A file upload goes as a form; the browser adds the boundary to the content type itself.

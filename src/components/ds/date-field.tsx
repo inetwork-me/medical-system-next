@@ -37,6 +37,9 @@ export function parseTyped(text: string, cal: MainCalendar): Ymd | null {
   return v.y < 1 || v.d > monthLength(v.y, v.m) ? null : v
 }
 
+/** The calendar a full typed date is in, by its year: Hijri years are far below any Gregorian year in use (1318 to 1500 against 1900 on). */
+const calendarOfTyped = (text: string): MainCalendar => (Number(text.slice(6)) < 1700 ? "hijri" : "gregory")
+
 export const dateOfYmd = (g: Ymd) => new Date(g.y, g.m - 1, g.d)
 const dayKey = (d: Date) => d.getFullYear() * 10_000 + (d.getMonth() + 1) * 100 + d.getDate()
 
@@ -53,6 +56,7 @@ export function useTypedDate({
   max,
   check,
   calendar,
+  eitherCalendar = false,
 }: {
   value?: Date
   onCommit: (d: Date | undefined) => void
@@ -62,10 +66,13 @@ export function useTypedDate({
   check?: (d: Date) => TypedError
   /** Lock the typed calendar (e.g. "gregory" for a pack expiry as printed); defaults to the main calendar from prefs. */
   calendar?: MainCalendar
+  /** Also take a date typed in the other calendar, told by its year (D544). Once committed it is shown in the field's own calendar, like a picked day. */
+  eitherCalendar?: boolean
 }) {
   const dates = useDates()
   const cal = calendar ?? dates.calendar
   const numeric = cal === "gregory" ? dates.g.numeric : dates.numeric
+  const parse = (s: string) => parseTyped(s, eitherCalendar ? calendarOfTyped(s) : cal)
   const shown = value ? numeric(value) : ""
   const [text, setText] = React.useState(shown)
   const [error, setError] = React.useState<TypedError>(null)
@@ -80,7 +87,7 @@ export function useTypedDate({
       if (value) onCommit(undefined)
       return
     }
-    const g = parseTyped(text, cal)
+    const g = parse(text)
     if (!g) return setError("invalid")
     const d = dateOfYmd(g)
     const lo = min && dayKey(d) < dayKey(min)
@@ -92,7 +99,7 @@ export function useTypedDate({
     setText(numeric(d))
     if (!value || dayKey(value) !== dayKey(d)) onCommit(d)
   }
-  const parsed = error ? null : parseTyped(text, cal)
+  const parsed = error ? null : parse(text)
   return {
     text,
     error,

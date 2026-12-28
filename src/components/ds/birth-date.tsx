@@ -467,6 +467,7 @@ export function BirthDateField({
   personType = "patient",
   defaultYear,
   today,
+  eitherCalendar,
   ...aria
 }: {
   value: BirthValue
@@ -475,6 +476,8 @@ export function BirthDateField({
   personType?: PersonType
   defaultYear?: number
   today?: string
+  /** Also take a date typed in the other calendar (D544: the tracking page, where a family types it). */
+  eitherCalendar?: boolean
   id?: string
   "aria-invalid"?: boolean
   "aria-describedby"?: string
@@ -498,6 +501,7 @@ export function BirthDateField({
     },
     min: dateOfYmd(HIJRI_RANGE.g.from),
     max: dateOfYmd(ymdOf(todayIso)),
+    eitherCalendar,
   })
   const errorText = useTypedErrorText()(typed.error, dateOfYmd(HIJRI_RANGE.g.from), dateOfYmd(ymdOf(todayIso)))
   const hint = typed.current && !value.birthEstimated && dates.hasSecond() ? dates.otherDate(typed.current) : null

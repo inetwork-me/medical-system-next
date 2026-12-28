@@ -1,15 +1,20 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
+import dynamic from "next/dynamic"
 import { getTranslations } from "next-intl/server"
 import { Suspense } from "react"
 
 import { authMode } from "@/lib/auth-mode"
-import { EmptyState } from "@/components/ds/states"
+import { TrackingFrame } from "@/modules/home-care/tracking/tracking-frame"
 
-import { TrackingPage } from "@/modules/home-care/tracking/tracking-page"
+/* The page on the API and the sample page load apart: a patient's phone never gets the sample data or the drawn map. */
+const TrackingLive = dynamic(() => import("@/modules/home-care/tracking/tracking-live").then((m) => m.TrackingLive))
+const TrackingPage = dynamic(() => import("@/modules/home-care/tracking/tracking-page").then((m) => m.TrackingPage))
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
-  return { title: (await getTranslations("homeCare.tracking"))("title") }
+  const t = await getTranslations("homeCare.tracking")
+  // No live map is connected, so the title on the API does not promise one. Never in a search engine, and the key in the address goes to no other site.
+  return { title: t(authMode() === "api" ? "titleNoMap" : "title"), robots: { index: false, follow: false }, referrer: "no-referrer" as const }
 }
 
 /**
@@ -18,11 +23,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  */
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
-  // Home care has no API yet (D99): on the real build the tracking link says so instead of showing a sample ambulance.
-  if (authMode() === "api") {
-    const t = await getTranslations("common.availability")
-    return <EmptyState icon="info-circle" title={t("notAvailable")} className="py-24" />
-  }
+  if (authMode() === "api")
+    return (
+      <TrackingFrame>
+        <TrackingLive />
+      </TrackingFrame>
+    )
   return (
     <Suspense fallback={null}>
       <TrackingPage />

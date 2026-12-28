@@ -272,7 +272,26 @@
     },
     "confirm": "Send link",
     "done": "Tracking link sent to {name}",
-    "doneText": "{via} · stops when the visit ends"
+    "doneText": "{via} · stops when the visit ends",
+    "newLink": "Make a new link",
+    "newLinkText": "The old link stops for good.",
+    "stopLink": "Stop the link",
+    "linkTitle": "Tracking link",
+    "opened": "First opened {time}",
+    "notOpened": "Not opened yet",
+    "newDone": "New link made",
+    "stopDone": "The link has stopped",
+    "linkFailed": "We couldn't load the link",
+    "notSaved": "The link wasn't changed",
+    "state": {
+      "none": "No link yet",
+      "active": "Works now",
+      "locked": "Locked after too many wrong dates",
+      "ended": "Stopped · the visit ended",
+      "cancelled": "Stopped · the visit was cancelled",
+      "over": "Stopped · it was for one visit only",
+      "stopped": "Stopped by staff"
+    }
   },
   "newRequest": {
     "button": "New request",
@@ -411,7 +430,8 @@
     "lateOne": "{name} arrives {time}, after the window",
     "noneChanged": "Nobody's arrival time changed, so no one was messaged",
     "callList": "Call these patients about the new time",
-    "conflict": "The order was changed by someone else"
+    "conflict": "The order was changed by someone else",
+    "fromPatient": "From the patient"
   },
   "crew": {
     "title": "Crew & equipment",
@@ -561,7 +581,21 @@
     "plannedTitle": "Hi {name}, your visit is planned",
     "plannedText": "The team arrives about {time}. The live map turns on when the ambulance leaves.",
     "plannedNoTime": "The live map turns on when the ambulance leaves.",
-    "about": "about {time}"
+    "about": "about {time}",
+    "openNoMap": "Open",
+    "gateTextNoMap": "To keep this private, enter the patient's date of birth to see your visit.",
+    "titleNoMap": "Your home visit",
+    "plannedNoMap": "The team arrives about {time}.",
+    "wait": "Too many tries. Wait a few minutes or call the hospital.",
+    "endedNoMap": "The visit ended at {time}. Need anything? Call the hospital.",
+    "endedNoTime": "This visit has ended. Need anything? Call the hospital.",
+    "cancelledNoMap": "This visit was cancelled. Need anything? Call the hospital.",
+    "overNoMap": "This link was for one visit only. Need anything? Call the hospital.",
+    "failed": "We couldn't load your visit",
+    "failedText": "Check your connection and try again, or call the hospital.",
+    "loading": "Loading your visit",
+    "notSent": "Your directions weren't sent",
+    "directionsFull": "You have sent directions five times. Call the hospital to change them."
   },
   "progress": {
     "leave": "Leave",
@@ -818,7 +852,9 @@
       "noShift": "This ambulance has no shift now. Set the crew first.",
       "check": "Fill in every level and every item",
       "inMaintenance": "This ambulance is in maintenance already",
-      "notInMaintenance": "This ambulance is not in maintenance"
+      "notInMaintenance": "This ambulance is not in maintenance",
+      "linkNotOpen": "This visit is not on an ambulance today, so it has no tracking link.",
+      "linkNoBirthDate": "This patient has no date of birth on file. The link asks for it, so add it first."
     },
     "req": {
       "todayText": "{appt} Appointments · {calls} calls",

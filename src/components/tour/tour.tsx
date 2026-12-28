@@ -131,9 +131,12 @@ function resolve(pg: TourPage, replay = false): Part[] {
   return PARTS.filter((p) => p === "welcome" || ((p !== "tabs" && p !== "help") || intro) && !!locate(p))
 }
 
-/** A tour never starts for a module that is off here, or for Help on the real session (no API yet, D99). */
+/** A tour never starts for a module that is off here, or for Help on a real session while Help is closed (HLP-12). */
 function tourOff(module: string) {
-  if (module === "help") return readSignedIn()?.held !== undefined
+  if (module === "help") {
+    const s = readSignedIn()
+    return s?.held !== undefined && !s.helpOpen
+  }
   return MODULES.some((m) => m.id === module) && !isModuleEnabled(module as ModuleId)
 }
 

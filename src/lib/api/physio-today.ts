@@ -41,6 +41,8 @@ export type ApiPhysioSession = {
   arrived_at: string | null
   started_at: string | null
   ended_at: string | null
+  /** The note waits for the signature of a senior therapist. */
+  sent_to_sign: boolean
 }
 
 export type ApiPhysioSessionPage = { data: ApiPhysioSession[]; meta: { total: number; page: number; per_page: number; last_page: number } }

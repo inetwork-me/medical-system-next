@@ -1,4 +1,5 @@
 import { api } from "./client.ts"
+import { queuedExport } from "./queued-export.ts"
 import type { ApiPharmacyLookups } from "./pharmacy-products.ts"
 import type { ApiStockName } from "./stock-products.ts"
 
@@ -49,4 +50,5 @@ export const listPharmacyPnlSuppliers = (offset: number, signal?: AbortSignal) =
 export const listPharmacyPnlBatches = (f: ApiPnlFilters, offset: number, signal?: AbortSignal) =>
   api.get<{ data: ApiPnlBatch[]; meta: { more: boolean; total?: ApiPnlTotal } }>("/api/pharmacy/pnl/batches", { query: { ...query(f), offset }, signal })
 
-export const exportPharmacyPnl = (f: ApiPnlFilters, locale: string) => api.blob("/api/pharmacy/pnl/export", { query: { ...query(f), locale } })
+export const exportPharmacyPnl = (f: ApiPnlFilters, locale: string, signal: AbortSignal) =>
+  queuedExport("/api/pharmacy/pnl/export", { period: f.period, branch_id: f.branch_id === null ? undefined : String(f.branch_id), locale }, signal)

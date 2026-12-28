@@ -186,6 +186,14 @@ export type ApiErrorCode =
   | "guide_changed"
   | "guide_no_confirm"
   | "guide_request_answered"
+  | "guide_draft_changed"
+  | "guide_branch"
+  | "guide_owner"
+  | "guide_incomplete"
+  | "guide_block_empty"
+  | "guide_picture_bad"
+  | "guide_picture_large"
+  | "guide_picture_used"
   | "network"
   | "server"
   | "unknown"
@@ -364,6 +372,14 @@ const KNOWN: readonly string[] = [
   "guide_changed",
   "guide_no_confirm",
   "guide_request_answered",
+  "guide_draft_changed",
+  "guide_branch",
+  "guide_owner",
+  "guide_incomplete",
+  "guide_block_empty",
+  "guide_picture_bad",
+  "guide_picture_large",
+  "guide_picture_used",
 ]
 
 export class ApiError extends Error {
@@ -416,7 +432,10 @@ export class ApiError extends Error {
   /** Why an order could not be packed: the products it is about, and whether the ID of who collects it is needed (SAL-03). */
   readonly packing?: { products: { name_en: string; name_ar: string }[]; controlled: boolean }
 
-  constructor(status: number, code: ApiErrorCode, extra: { retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; refused?: ApiError["refused"]; allergy?: string; therapists?: ApiPhysioTherapistTime[]; cash?: ApiError["cash"]; expected?: number; takenBy?: ApiError["takenBy"]; system?: number; product?: ApiError["product"]; sale?: ApiError["sale"]; packing?: ApiError["packing"] } = {}) {
+  /** Who saved or published the guide in the meantime, when, and the revision it has now (422 guide_draft_changed). */
+  readonly draftChanged?: { name: string | null; name_ar: string | null; at: string | null; revision: number }
+
+  constructor(status: number, code: ApiErrorCode, extra: { draftChanged?: ApiError["draftChanged"]; retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; refused?: ApiError["refused"]; allergy?: string; therapists?: ApiPhysioTherapistTime[]; cash?: ApiError["cash"]; expected?: number; takenBy?: ApiError["takenBy"]; system?: number; product?: ApiError["product"]; sale?: ApiError["sale"]; packing?: ApiError["packing"] } = {}) {
     // The message is for developers and logs: the code, never text from the API.
     super(`API error ${status} ${code}`)
     this.name = "ApiError"
@@ -443,6 +462,7 @@ export class ApiError extends Error {
     this.takenBy = extra.takenBy
     this.system = extra.system
     this.product = extra.product
+    this.draftChanged = extra.draftChanged
     this.sale = extra.sale
     this.packing = extra.packing
   }
@@ -513,6 +533,11 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
           count: num(b?.count),
         }
       : undefined
+  const revision = num(b?.revision)
+  const draftChanged =
+    code === "guide_draft_changed" && revision !== undefined
+      ? { name: typeof byBody?.name === "string" ? byBody.name : null, name_ar: typeof byBody?.name_ar === "string" ? byBody.name_ar : null, at: typeof b?.at === "string" ? b.at : null, revision }
+      : undefined
   const sale = SALE_CODES.includes(code)
     ? { line: num(b?.line), left: num(b?.left), batch_no: typeof b?.batch_no === "string" ? b.batch_no : undefined, warnings: Array.isArray(b?.warnings) ? (b?.warnings as ApiSaleWarning[]) : undefined }
     : undefined
@@ -527,7 +552,7 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
         }
       : undefined
   const therapists = code === "slot_taken" && Array.isArray(b?.therapists) ? (b?.therapists as ApiPhysioTherapistTime[]) : undefined
-  return new ApiError(status, code, { sale, packing, refused, allergy, cash, takenBy, expected: code === "expected_changed" ? num(b?.expected) : undefined, product, system: num(b?.system), therapists, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
+  return new ApiError(status, code, { draftChanged, sale, packing, refused, allergy, cash, takenBy, expected: code === "expected_changed" ? num(b?.expected) : undefined, product, system: num(b?.system), therapists, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
 }
 
 export const networkError = () => new ApiError(0, "network")

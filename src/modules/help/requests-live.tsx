@@ -179,7 +179,7 @@ export function LiveRequestsTab() {
                 <tr key={r.number}>
                   <td className={TD}>
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <bdi className="truncate text-sm text-foreground">{r.subject}</bdi>
+                      <bdi className="truncate text-sm text-foreground">{r.subject || "—"}</bdi>
                       <span className="truncate text-xs text-muted-foreground">{ar ? <>{area(r.area).split(" › ")[0]} · <Latin>{r.number}</Latin></> : <><Latin>{r.number}</Latin> · {area(r.area).split(" › ")[0]}</>}</span>
                     </div>
                   </td>
@@ -199,7 +199,7 @@ export function LiveRequestsTab() {
             </Table>
             <MobileList>
               {rows.map((r) => (
-                <MobileRow key={r.number} icon="message-question" title={<bdi>{r.subject}</bdi>} sub={<>{when(r.updated_at)} · <Latin>{r.number}</Latin></>} badge={<SupportStatus status={r.status} />} href={requestHref(r.number)} label={r.number} />
+                <MobileRow key={r.number} icon="message-question" title={<bdi>{r.subject || "—"}</bdi>} sub={<>{when(r.updated_at)} · <Latin>{r.number}</Latin></>} badge={<SupportStatus status={r.status} />} href={requestHref(r.number)} label={r.number} />
               ))}
             </MobileList>
             <footer className="flex items-center gap-3">

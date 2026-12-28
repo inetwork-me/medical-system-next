@@ -16,7 +16,6 @@ import { Segmented } from "@/components/ds/segmented"
 import { StatCard } from "@/components/ds/stat-card"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -347,6 +346,7 @@ function Sessions({ src, wide, on, filtered, onClear }: { src: PhysioTodaySource
 /** The status line ("Room 2 · since 09:05", "Waiting 9 min"...): the server gives the instants, the screen counts from them. */
 function useLineText() {
   const t = useTranslations("physiotherapy.today.line")
+  const tn = useTranslations("physiotherapy.note")
   const dates = useDates()
   return (s: ApiPhysioSession, now: number) => {
     const today = riyadhDay(now)
@@ -360,6 +360,7 @@ function useLineText() {
         return s.room ? t("inRoom", { room: s.room, time: at(since) }) : t("since", { time: at(since) })
       }
       case "note_to_write": {
+        if (s.sent_to_sign) return tn("sentToSign")
         const end = s.ended_at ?? start
         if (!end) return ""
         const yesterday = riyadhDay(now - 86_400_000)
@@ -424,7 +425,7 @@ function Program({ items, n }: { items: ApiPhysioName[]; n: number }) {
   )
 }
 
-/** The row's action, by status and permission. The notes page is not on the API yet, so Write note is off and says so. */
+/** The row's action, by status and permission. */
 function RowAction({ s, now, on, block }: { s: ApiPhysioSession; now: number; on: RowOn; block?: boolean }) {
   const t = useTranslations("physiotherapy.today.action")
   const te = useTranslations("physiotherapy.end")
@@ -465,11 +466,9 @@ function RowAction({ s, now, on, block }: { s: ApiPhysioSession; now: number; on
       </Button>
     )
   return (
-    <UnavailableTip className={block ? "flex w-full cursor-not-allowed rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" : undefined}>
-      <Button size="sm" variant="outline" className={w} disabled>
-        {t("write")}
-      </Button>
-    </UnavailableTip>
+    <Button size="sm" variant="outline" className={w} asChild>
+      <Link href={planHref(s.plan.no, "notes", s.no)}>{t(s.sent_to_sign ? "open" : "write")}</Link>
+    </Button>
   )
 }
 

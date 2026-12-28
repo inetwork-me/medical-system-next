@@ -36,7 +36,7 @@ export type CardClinic = {
   roomCount: number | null
   /** The clinic's own page runs on the real session (CLN-03), so the card links to it. */
   linked: boolean
-  /** v13.2: Home care has its own card figures. The real session has clinics only (home care is a module that is off, D99). */
+  /** v13.2: Home care has its own card figures. On the real session a Home healthcare clinic has them without numbers until home visits are built (D106). */
   kind: ClinicKind
   visitTypes: VisitType[]
   /** Opening hours of the sample clinics (the badge says "Open 24 hours" or "visits 8 AM-8 PM" from them); the API row has none. */
@@ -63,6 +63,9 @@ const TONES: TileTone[] = ["info", "accent", "success", "destructive", "warning"
 const toIcon = (v: string): IconName => ((ICON_NAMES as string[]).includes(v) ? (v as IconName) : "hospital")
 const toTone = (v: string): TileTone => ((TONES as string[]).includes(v) ? (v as TileTone) : "info")
 
+/** The Nabdi specialty of a Home care clinic (Home healthcare). */
+const HOME_CARE = "HHC"
+
 const toCard = (r: ApiClinicRow): CardClinic => ({
   key: String(r.id),
   name: { en: r.name_en, ar: r.name_ar },
@@ -77,11 +80,11 @@ const toCard = (r: ApiClinicRow): CardClinic => ({
   pauseNote: r.pause_note ? { en: r.pause_note, ar: r.pause_note } : null,
   setup: null,
   head: r.head ? { initials: r.head.initials, name: { en: r.head.name_en, ar: r.head.name_ar } } : null,
-  today: r.today ? { seen: r.today.seen, booked: r.today.booked, waiting: r.today.waiting, avgWait: r.today.avg_wait } : null,
+  today: r.today && r.specialty?.code !== HOME_CARE ? { seen: r.today.seen, booked: r.today.booked, waiting: r.today.waiting, avgWait: r.today.avg_wait } : null,
   doctorCount: r.doctors,
   roomCount: r.rooms,
   linked: true,
-  kind: "clinic",
+  kind: r.specialty?.code === HOME_CARE ? "homecare" : "clinic",
   visitTypes: ["inPerson"],
   staff: staffLabelOf(r.specialty?.code),
 })

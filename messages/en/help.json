@@ -60,6 +60,8 @@
     "claims": "Claims"
   },
   "actions": {
+    "askGuideOf": "Ask {name} for a guide",
+    "askGuidePlain": "Ask for a guide",
     "cancel": "Cancel",
     "all": "All",
     "details": "Details",
@@ -124,6 +126,7 @@
     "versionUsed": "Version {n} is now the draft"
   },
   "panel": {
+    "none": "There is no article for this page yet.",
     "button": "Help for this screen",
     "title": "Help",
     "home": "Home",
@@ -148,6 +151,11 @@
     "showMeStart": "Start the guide"
   },
   "home": {
+    "noPhone": "Send a request and we will answer here.",
+    "supportHours": "{days} {from}–{to}",
+    "supportUrgent": "urgent issues 24/7",
+    "urgentPhone": "Patients can't be seen? Call {phone}.",
+    "mostReadSubOf": "By people at {name}",
     "hello": "How can we help, {name}?",
     "heroSub": "Guides, your clinic's own how-tos, what's new and your requests, in one search.",
     "popular": "Popular:",
@@ -171,6 +179,17 @@
     "more": "{n} more working normally"
   },
   "search": {
+    "short": "Type at least two letters.",
+    "noneNeutral": "Try other words, or ask support.",
+    "noneHere": "Nothing of this kind. The other filters have results.",
+    "asked": "Your request is on the list of the people who write guides.",
+    "showing": "Showing {n} of {total} results",
+    "moreFailed": "Couldn't load more. Try again.",
+    "notWhatDays": "Not what you need? Support answers within {time} on working days.",
+    "notWhatIn": "Not what you need? Support answers within {time}.",
+    "notWhatPlain": "Not what you need?",
+    "noorPathOf": "{name} guide · {what}",
+    "noorPathPlain": "Clinic guide · {what}",
     "label": "Search help",
     "placeholder": "Search help…",
     "placeholderHome": "Search help, e.g. “claim rejected”",
@@ -188,6 +207,8 @@
     "tryList": "zakat|VAT on invoices|doctor payouts",
     "notWhat": "Not what you need? Support answers within 4 hours on working days.",
     "filter": {
+      "noorOf": "{name} · {n}",
+      "noorPlain": "Clinic guides · {n}",
       "all": "All · {n}",
       "guide": "Guides · {n}",
       "noor": "Al Noor · {n}",
@@ -195,6 +216,9 @@
       "request": "Requests · {n}"
     },
     "kind": {
+      "noorOf": "{name} guide",
+      "noorPlain": "Clinic guide",
+      "requestOther": "Support request",
       "guide": "Guide",
       "noor": "Al Noor guide",
       "news": "What's new",
@@ -718,6 +742,14 @@
       "save": "Save"
     },
     "ask": {
+      "titleOf": "Ask {name} for a guide",
+      "titlePlain": "Ask for a guide",
+      "adminsOf": "Admins · {name}",
+      "adminsPlain": "Admins",
+      "errWhy": "Say why the guide would help.",
+      "errFixBoth": "Add a topic and a reason to send the request.",
+      "failed": "Couldn't send the request.",
+      "refused": "Your role cannot ask for a guide.",
       "title": "Ask for an Al Noor guide",
       "sub": "Your admins get the request",
       "topic": "Topic",

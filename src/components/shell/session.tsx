@@ -9,7 +9,7 @@ import type { ModuleId } from "@/config/modules"
 import { NAV_BADGES, SESSION_USER } from "@/lib/mock/shell"
 import { brandingFromApi, NO_BRANDING } from "@/lib/hospital-branding"
 import { setOrgBranding } from "@/lib/org"
-import { clearSignedIn, PERM_ACTIONS, seesOnlyHomeCareRequests, writeSignedIn, type ModuleGrants } from "@/lib/permissions"
+import { clearSignedIn, PERM_ACTIONS, seesOnlyHomeCareRequests, readSignedIn, subscribeSignedIn, writeSignedIn, type ModuleGrants } from "@/lib/permissions"
 import { toSessionUser, type SessionUser } from "@/lib/session-user"
 import { accessFor } from "@/modules/settings/access"
 import { EmptyState, LoadingState } from "@/components/ds/states"
@@ -26,6 +26,17 @@ export const useAuthMode = () => React.useContext(ModeCtx)
  * are not built yet, so their controls stay visible and switched off (D49) instead of showing made-up numbers as real.
  */
 export const useSampleData = () => useAuthMode() === "mock"
+
+/** Is Help & support switched on? Always in the sample build; on a real session when the API says our articles are ready (HLP-12, D448). */
+export function useHelpOpen() {
+  const sample = useSampleData()
+  const open = React.useSyncExternalStore(
+    subscribeSignedIn,
+    () => readSignedIn()?.helpOpen === true,
+    () => false
+  )
+  return sample || open
+}
 
 /** Count pills and dots on Appointments and Messages: the sample numbers in `mock` mode, none in `api` mode (their modules are not built yet). */
 export const useNavBadges = (): Partial<Record<ModuleId, number>> => (useSampleData() ? NAV_BADGES : NO_BADGES)
@@ -92,7 +103,7 @@ async function fetchSession(): Promise<SessionUser> {
   }
   // D513: reception opens Home care for its Requests tab only; PermissionsGate hides the other tabs.
   if (seesOnlyHomeCareRequests(held)) access.modules.homeCare = { ...access.modules.homeCare, view: "own" }
-  writeSignedIn({ user: String(cur.user.id), roles: cur.user.roles, access, at: new Date().toISOString(), held: cur.user.permissions, modules: cur.modules ? modulesFromApi(cur.modules) : undefined, calendar: cur.calendar })
+  writeSignedIn({ user: String(cur.user.id), roles: cur.user.roles, access, at: new Date().toISOString(), held: cur.user.permissions, modules: cur.modules ? modulesFromApi(cur.modules) : undefined, calendar: cur.calendar, helpOpen: cur.help_open === true })
   return toSessionUser(cur)
 }
 

@@ -15,12 +15,14 @@ export function useHomeSub() {
 export function useHomeRefusal() {
   const t = useTranslations("appointments.home")
   const te = useTranslations("appointments.ov.errors")
-  const { tl, refusal } = useHcLive()
+  const { t: hc, tl, refusal } = useHcLive()
   return (e: unknown): string | null => {
     if (!(e instanceof ApiError)) return null
     if (e.reason === "home_travel") return t("buffer")
     if (e.reason === "home_not_today") return tl("req.refused.notToday")
     if (e.reason === "home_at_patient" || e.reason === "home_visit") return te("status")
+    // A nurse or therapist has no ambulance: the visit they are on ends first.
+    if (e.reason === "homecare_visit_runs") return hc("flows.visit.steps.finish.title")
     return refusal(e)
   }
 }

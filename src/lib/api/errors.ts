@@ -429,11 +429,13 @@ export class ApiError extends Error {
   readonly product?: { name_en: string; name_ar: string }
   /** Why the counter could not sell: the line (from 0), what is left of its batch or prescription item, the batch, and the warnings that need a reason (PHA-04). */
   readonly sale?: { line?: number; left?: number; batch_no?: string; warnings?: ApiSaleWarning[] }
+  /** Why an order could not be packed: the products it is about, and whether the ID of who collects it is needed (SAL-03). */
+  readonly packing?: { products: { name_en: string; name_ar: string }[]; controlled: boolean }
 
   /** Who saved or published the guide in the meantime, when, and the revision it has now (422 guide_draft_changed). */
   readonly draftChanged?: { name: string | null; name_ar: string | null; at: string | null; revision: number }
 
-  constructor(status: number, code: ApiErrorCode, extra: { draftChanged?: ApiError["draftChanged"]; retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; refused?: ApiError["refused"]; allergy?: string; therapists?: ApiPhysioTherapistTime[]; cash?: ApiError["cash"]; expected?: number; takenBy?: ApiError["takenBy"]; system?: number; product?: ApiError["product"]; sale?: ApiError["sale"] } = {}) {
+  constructor(status: number, code: ApiErrorCode, extra: { draftChanged?: ApiError["draftChanged"]; retryAfter?: number; attemptsLeft?: number; triesLeft?: number; openItems?: number; fieldErrors?: Record<string, string[]>; branches?: ApiError["branches"]; matches?: ApiPatientMatch[]; affected?: ApiAffected; missing?: number[]; candidates?: ApiCandidate[]; hoursErrors?: ApiHoursError[]; refusal?: ApiSettingsRefusal; reason?: string; refused?: ApiError["refused"]; allergy?: string; therapists?: ApiPhysioTherapistTime[]; cash?: ApiError["cash"]; expected?: number; takenBy?: ApiError["takenBy"]; system?: number; product?: ApiError["product"]; sale?: ApiError["sale"]; packing?: ApiError["packing"] } = {}) {
     // The message is for developers and logs: the code, never text from the API.
     super(`API error ${status} ${code}`)
     this.name = "ApiError"
@@ -462,6 +464,7 @@ export class ApiError extends Error {
     this.product = extra.product
     this.draftChanged = extra.draftChanged
     this.sale = extra.sale
+    this.packing = extra.packing
   }
 }
 
@@ -512,7 +515,7 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
     code === "not_enough_cash" && available !== undefined && typeof b?.name_en === "string"
       ? { available, name_en: b.name_en, name_ar: typeof b.name_ar === "string" ? b.name_ar : b.name_en }
       : undefined
-  const takenBody = (code === "barcode_taken" || code === "supplier_taken") && b?.taken_by && typeof b.taken_by === "object" ? (b.taken_by as Record<string, unknown>) : null
+  const takenBody = (code === "barcode_taken" || code === "supplier_taken" || sent === "cr_taken" || sent === "name_taken") && b?.taken_by && typeof b.taken_by === "object" ? (b.taken_by as Record<string, unknown>) : null
   const takenBy =
     typeof takenBody?.name_en === "string" ? { name_en: takenBody.name_en, name_ar: typeof takenBody.name_ar === "string" ? takenBody.name_ar : takenBody.name_en } : undefined
   const productBody = (code === "count_no_batch" || code === "count_changed") && b?.product && typeof b.product === "object" ? (b.product as Record<string, unknown>) : null
@@ -537,8 +540,18 @@ export function apiErrorFrom(status: number, body: unknown, retryAfterHeader?: s
   const sale = SALE_CODES.includes(code)
     ? { line: num(b?.line), left: num(b?.left), batch_no: typeof b?.batch_no === "string" ? b.batch_no : undefined, warnings: Array.isArray(b?.warnings) ? (b?.warnings as ApiSaleWarning[]) : undefined }
     : undefined
+  const packing =
+    status !== 403 && (Array.isArray(b?.products) || typeof b?.controlled === "boolean")
+      ? {
+          products: (Array.isArray(b?.products) ? (b.products as unknown[]) : []).flatMap((x) => {
+            const o = x && typeof x === "object" ? (x as Record<string, unknown>) : null
+            return typeof o?.name_en === "string" ? [{ name_en: o.name_en, name_ar: typeof o.name_ar === "string" ? o.name_ar : o.name_en }] : []
+          }),
+          controlled: b?.controlled === true,
+        }
+      : undefined
   const therapists = code === "slot_taken" && Array.isArray(b?.therapists) ? (b?.therapists as ApiPhysioTherapistTime[]) : undefined
-  return new ApiError(status, code, { draftChanged, sale, refused, allergy, cash, takenBy, expected: code === "expected_changed" ? num(b?.expected) : undefined, product, system: num(b?.system), therapists, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
+  return new ApiError(status, code, { draftChanged, sale, packing, refused, allergy, cash, takenBy, expected: code === "expected_changed" ? num(b?.expected) : undefined, product, system: num(b?.system), therapists, retryAfter, attemptsLeft, triesLeft, openItems: num(b?.open_items), fieldErrors, branches, matches, affected, missing, candidates, hoursErrors, refusal, reason: status === 422 && sent && !KNOWN.includes(sent) ? sent : undefined })
 }
 
 export const networkError = () => new ApiError(0, "network")

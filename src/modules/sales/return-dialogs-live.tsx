@@ -199,7 +199,7 @@ export function ReturnLive({ onOpenChange, treasury, onReturned }: Open & { trea
           boxed
           rows={[
             [t("item"), t("unopened", { name: named(item) })],
-            [t("bought"), t("boughtText", { when: `${longDay(r.sold_at)} ${clock(r.sold_at)}`, how: paidBy(r.paid_by, t) })],
+            [t("bought"), t("boughtText", { when: `${longDay(r.sold_at)} ${clock(r.sold_at)}`, how: paidBy(r.paid_by) })],
           ]}
         />
       )}
@@ -304,7 +304,7 @@ export function CancelReceiptLive({ onOpenChange, sale, treasury, onAsked }: Ope
   return (
     <ResponsiveDialog open onOpenChange={(o) => !saving && onOpenChange(o)} icon="receipt-minus" title={t("title")} description={<bdi>{t("sub", { id: ltr(sale.invoice_no), amount: money(sale.total) })}</bdi>} width={WIDTH} {...a}>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Shown label={t("sale")}>{t("saleValue", { amount: money(sale.total), how: paidBy(sale.paid_by, t), time: clock(sale.sold_at) })}</Shown>
+        <Shown label={t("sale")}>{t("saleValue", { amount: money(sale.total), how: paidBy(sale.paid_by), time: clock(sale.sold_at) })}</Shown>
         <Shown label={t("cashier")}>{sale.seller ? named(sale.seller) : "—"}</Shown>
       </div>
       <Field label={t("reason")} required error={tried ? errReason : undefined}>

@@ -50,7 +50,7 @@
     },
     "noApproval": "No approval needed",
     "approvedBy": "Approved by {name}",
-    "showing": "Showing {shown} of {total} this week",
+    "showing": "Showing {shown} of {total}",
     "empty": "No vouchers match.",
     "live": {
       "role": "{role, select, cashier {Cashier} treasurer {Treasurer} branch_manager {Branch manager} finance {Finance manager} other {Admin}}",

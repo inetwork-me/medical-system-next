@@ -113,7 +113,7 @@
     "colWhat": "What",
     "colWhere": "Where",
     "colIp": "IP",
-    "showing": "Showing {shown} of {total} this week",
+    "showing": "Showing {shown} of {total}",
     "none": "Nothing matches. Try another name, action or IP.",
     "loadError": "We couldn't load the audit log",
     "loading": "Loading the audit log",

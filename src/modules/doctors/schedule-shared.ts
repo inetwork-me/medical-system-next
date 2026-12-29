@@ -10,7 +10,7 @@ export const todayIso = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 }
 
-const refusalText = (t: ReturnType<typeof useTranslations>, r: ApiSettingsRefusal) =>
+const refusalText = (t: ReturnType<typeof useTranslations<"doctors.scheduleTab">>, r: ApiSettingsRefusal) =>
   t.has(`refusal.${r.reason}` as never) ? t(`refusal.${r.reason}` as never, r.params as never) : t("saveFailedText")
 
 /** The wording of a refused write, in the user's language (the API's message is English and is never shown). */

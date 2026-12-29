@@ -37,7 +37,7 @@ describe("credit note preview", () => {
   })
 
   it("splits an insured credit by the co-pay rule on what remains", () => {
-    const inv = invoice({ paid: 46, payer: { key: "bupa", name_en: "Bupa", name_ar: "بوبا", company: false }, copay: { pct: 20, cap: null } })
+    const inv = invoice({ paid: 46, payer: { key: "bupa", name_en: "Bupa", name_ar: "بوبا", company: false, account: false, vat_number: null }, copay: { pct: 20, cap: null } })
     inv.totals.net = { total: 230, insurer: 184, patient: 46 }
     const a = previewCredit(inv, [0])
     assert.equal(a.total, 115)

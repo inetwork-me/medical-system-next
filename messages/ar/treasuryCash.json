@@ -50,7 +50,7 @@
     },
     "noApproval": "ما يحتاج اعتماد",
     "approvedBy": "اعتمده {name}",
-    "showing": "عرض {shown} من {total} هالأسبوع",
+    "showing": "عرض {shown} من {total}",
     "empty": "ما فيه سندات تطابق.",
     "live": {
       "role": "{role, select, cashier {الكاشير} treasurer {أمين الخزينة} branch_manager {مدير الفرع} finance {المدير المالي} other {المسؤول}}",

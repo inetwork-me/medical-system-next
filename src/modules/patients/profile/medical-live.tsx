@@ -3,13 +3,13 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import type { ApiMedication } from "@/lib/api"
-import { cn } from "@/lib/utils"
+import type { ApiMedicalLabResult, ApiMedication } from "@/lib/api"
 import { useDates } from "@/i18n/dates"
 import { Icon } from "@/components/ds/icon"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { numText, rangeText } from "@/modules/labs/order/live"
 import { useMedicineText } from "../medicine-text"
 import { pickName } from "./file-source"
 import { useFile } from "./live"
@@ -21,11 +21,15 @@ import { Table, TRow } from "./tabs"
 
 /**
  * Patients > Patient file > Medical on the real session (PAT-07). The same screen as the sample tab: allergies, diagnoses,
- * medications with a Prescribe button, vitals with the weight chart, and the labs card. Results come from Lab, which is not built
- * yet, so the labs card shows its empty text and the PDF button is switched off and labelled. The Prescribe button shows only to
+ * medications with a Prescribe button, vitals with the weight chart, and the latest released lab results. The report viewer of this
+ * tab is not built, so the PDF button is switched off and labelled. The labs card shows only to a user who may open lab orders
+ * (`meta.labs_available`). The Prescribe button shows only to
  * a user who holds records.prescription.create (the API says so in `meta.can_prescribe`; the API checks it again, D2).
  */
 const MCOLS = "grid-cols-[minmax(0,1fr)_10.5rem_8rem_7.5rem_5.5rem]"
+
+/** Tones of the sample card; a critical value takes the red one. */
+const FLAG_TONE = { N: "success", H: "warning", L: "destructive", C: "destructive" } as const satisfies Record<NonNullable<ApiMedicalLabResult["flag"]> | "N", string>
 
 function Empty({ children }: { children: React.ReactNode }) {
   return <p className="rounded-lg bg-muted p-4 text-center text-xs text-muted-foreground">{children}</p>
@@ -35,6 +39,7 @@ export function LiveMedicalTab() {
   const file = useFile()
   const t = useTranslations("patients.page")
   const { dose, often } = useMedicineText()
+  const tf = useTranslations("labs.flag")
   const na = useTranslations("common.availability")("notAvailable")
   const tryAgain = useTranslations("common.actions")("tryAgain")
   const locale = useLocale()
@@ -71,7 +76,7 @@ export function LiveMedicalTab() {
     )
   }
 
-  const { allergies, diagnoses, medications, vitals } = med.data
+  const { allergies, diagnoses, medications, vitals, labs } = med.data
   const active = medications.filter((m) => m.status === "active").length
   const vit: [string, string][] = [
     [t("medical.weight"), vitals.weight ? t("medical.kg", { v: vitals.weight }) : "—"],
@@ -105,7 +110,7 @@ export function LiveMedicalTab() {
           {diagnoses.length ? (
             <ul>
               {diagnoses.map((d) => (
-                <li key={d.id} className="flex items-center gap-3 border-b py-2.5 last:border-0">
+                <li key={`${d.source}-${d.id}`} className="flex items-center gap-3 border-b py-2.5 last:border-0">
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="text-sm font-medium">{pickName(locale, d.name_en, d.name_ar)}</span>
                     <span className="text-xs text-muted-foreground tabular-nums">
@@ -189,20 +194,46 @@ export function LiveMedicalTab() {
             />
           )}
         </PCard>
-        <PCard
-          title={t("medical.labs")}
-          action={
-            <span className="inline-flex cursor-not-allowed" title={na}>
-              <Button variant="ghost" size="sm" disabled aria-label={`PDF, ${na}`}>
-                <Icon name="document-download" size={16} />
-                PDF
-              </Button>
-            </span>
-          }
-        >
-          <Empty>{t("medical.noLabs")}</Empty>
-          <p className={cn("text-xs text-muted-foreground")}>{na}</p>
-        </PCard>
+        {med.labsAvailable && (
+          <PCard
+            title={t("medical.labs")}
+            description={labs ? t("medical.labsText", { date: dates.short(labs.date), panel: labs.tests.map((x) => pickName(locale, x.name_en, x.name_ar)).join(locale === "ar" ? "، " : ", ") }) : undefined}
+            action={
+              labs && (
+                <span className="inline-flex cursor-not-allowed" title={na}>
+                  <Button variant="outline" size="sm" disabled aria-label={`PDF, ${na}`}>
+                    <Icon name="document-download" size={16} />
+                    PDF
+                  </Button>
+                </span>
+              )
+            }
+          >
+            {labs ? (
+              <>
+                <ul>
+                  {labs.results.map((l) => (
+                    <li key={l.id} className="flex items-center gap-3 border-b py-2.5 last:border-0">
+                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="text-sm font-medium">{pickName(locale, l.name_en, l.name_ar)}</span>
+                        <span className="text-xs text-muted-foreground tabular-nums">{t("medical.range", { range: `\u2066${rangeText(l)}\u2069` })}</span>
+                      </div>
+                      <div className="flex flex-col items-end gap-1">
+                        <bdi dir="ltr" className="text-sm font-medium tabular-nums">
+                          {[numText(l.value, l.decimals), l.unit].filter(Boolean).join(" ")}
+                        </bdi>
+                        <StatusBadge tone={FLAG_TONE[l.flag ?? "N"]}>{l.flag === "C" ? tf("C") : t(`status.${l.flag === "H" ? "high" : l.flag === "L" ? "low" : "normal"}`)}</StatusBadge>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-xs text-muted-foreground">PDF · {na}</p>
+              </>
+            ) : (
+              <Empty>{t("medical.noLabs")}</Empty>
+            )}
+          </PCard>
+        )}
       </div>
 
       {prescribing && (

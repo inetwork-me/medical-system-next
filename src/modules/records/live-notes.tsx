@@ -5,10 +5,10 @@ import { useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
 
 import { cn } from "@/lib/utils"
-import { ApiError, NOTE_FILTERS, listVisitNotes, type ApiNoteFilter, type ApiNoteRowKind, type ApiNoteList, type ApiNoteQuery, type ApiNoteRow } from "@/lib/api"
+import { ApiError, NOTE_FILTERS, getVisitNote, listVisitNotes, type ApiNoteFilter, type ApiNoteOpen, type ApiNoteRowKind, type ApiNoteList, type ApiNoteQuery, type ApiNoteRow } from "@/lib/api"
 import { useDates } from "@/i18n/dates"
-import { Link } from "@/i18n/navigation"
-import { Unavailable } from "@/components/auth/parts"
+import { Link, useRouter } from "@/i18n/navigation"
+import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
 import { Icon } from "@/components/ds/icon"
 import { Segmented } from "@/components/ds/segmented"
 import { EmptyState, SkeletonRow } from "@/components/ds/states"
@@ -16,22 +16,21 @@ import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { planHref } from "@/modules/physiotherapy/href"
+import { noteHref } from "./href"
+import { LiveAddendumDialog, LiveSignDialog } from "./live-note-page-dialogs"
 import { DiagnosisLabel, InitialsAvatar, Latin, NoteStatusBadge, RestrictedMark, useB } from "./parts"
 import { riyadhParts } from "./live-access"
 
 /*
  * Records > Visit notes on the API (REC-06). The same screen as the sample list in notes.tsx: the server filters, searches, counts and pages
- * (6 a page). Search waits 150 ms after the last key. "Show more" reads the next server page and adds it below. The page of one note
- * (REC-07) is not built, so Open, Sign and Addendum (which open its dialogs) are visible and switched off, labelled "Not available yet".
+ * (6 a page). Search waits 150 ms after the last key. "Show more" reads the next server page and adds it below. Open goes to the page
+ * of the note (REC-07); Sign and Addendum read the note and open its dialogs over the list.
  * The note of a physiotherapy session (PHY-08) opens on its plan of care.
  */
 
 const FILTERS_COMPACT: ApiNoteFilter[] = ["mine", "drafts", "overdue"]
 const PAGE = 6
 const SEARCH_WAIT_MS = 150
-
-/** What happened elsewhere on the page: a note was started (the list reads again, on Mine). */
-export type NoteChange = { id: number }
 
 type Loaded = { key: string; rows: ApiNoteRow[]; meta: ApiNoteList["meta"]; page: number }
 
@@ -87,6 +86,33 @@ function useNoteList(view: ApiNoteQuery) {
   }
 }
 
+type DialogKind = "sign" | "addendum"
+type RowActions = { busy: number | null; run: (kind: DialogKind, r: ApiNoteRow) => void }
+
+/** Sign and Addendum of a row: the dialogs need the whole note, so it is read first. A note that no longer allows it opens on its page. */
+function useRowDialog() {
+  const tn = useTranslations("records.note.live")
+  const router = useRouter()
+  const [busy, setBusy] = React.useState<number | null>(null)
+  const [dialog, setDialog] = React.useState<{ kind: DialogKind; note: ApiNoteOpen } | null>(null)
+  const run = async (kind: DialogKind, r: ApiNoteRow) => {
+    if (busy !== null) return
+    setBusy(r.id)
+    try {
+      const { data: note } = await getVisitNote(r.id)
+      if (note.restricted || !note.can[kind]) router.push(noteHref(String(r.id)))
+      else setDialog({ kind, note })
+    } catch (e) {
+      if (!(e instanceof ApiError && e.status === 401)) toast.error(tn("loadFailed"), { description: tn("loadFailedText"), retry: () => void run(kind, r) })
+    } finally {
+      setBusy(null)
+    }
+  }
+  return { actions: { busy, run: (kind, r) => void run(kind, r) } satisfies RowActions, dialog, close: (open: boolean) => !open && setDialog(null) }
+}
+
+const useHolds = (name: string) => React.useSyncExternalStore(subscribeSignedIn, () => holdsPermission(name), () => false)
+
 const KIND_KEY: Record<ApiNoteRowKind, "followUp" | "newPatient" | "echo" | "physio" | "homeVisit"> = { follow_up: "followUp", new_patient: "newPatient", echo_review: "echo", physio_session: "physio", home_visit: "homeVisit" }
 
 const initialsOf = (name: string) =>
@@ -118,7 +144,7 @@ function useNames() {
   return { patient: ar, clinic: (r: ApiNoteRow) => (r.clinic ? b({ en: r.clinic.name_en, ar: r.clinic.name_ar }) : "") }
 }
 
-export function LiveNotesList({ change }: { change: NoteChange | null }) {
+export function LiveNotesList() {
   const t = useTranslations("records.notes")
   const tl = useTranslations("records.notes.live")
   const tc = useTranslations("common.actions")
@@ -135,15 +161,7 @@ export function LiveNotesList({ change }: { change: NoteChange | null }) {
   const view = React.useMemo<ApiNoteQuery>(() => ({ filter, q }), [filter, q])
   const data = useNoteList(view)
   const { reload } = data
-  // A note started elsewhere on the page: show Mine without a search, and read the list again (set during render, it adjusts this list's own state).
-  const [handled, setHandled] = React.useState(0)
-  if (change && change.id !== handled) {
-    setHandled(change.id)
-    setFilter("mine")
-    setText("")
-    setQ("")
-    reload()
-  }
+  const { actions, dialog, close } = useRowDialog()
 
   const counts = data.meta?.counts
   const label = (f: ApiNoteFilter) => (f === "all" ? t("filter.all") : t(`filter.${f}`, { n: counts ? counts[f] : 0 }))
@@ -230,7 +248,7 @@ export function LiveNotesList({ change }: { change: NoteChange | null }) {
         />
       ) : (
         <>
-          <LiveNotesTable rows={data.rows} />
+          <LiveNotesTable rows={data.rows} actions={actions} />
           <LiveNoteCards rows={data.rows} />
           <footer className="hidden items-center gap-3 @4xl/notes:flex">
             <span className="flex-1 text-xs text-muted-foreground" aria-live="polite">
@@ -249,6 +267,8 @@ export function LiveNotesList({ change }: { change: NoteChange | null }) {
           )}
         </>
       )}
+      {dialog?.kind === "sign" && <LiveSignDialog note={dialog.note} onOpenChange={close} onDone={reload} />}
+      {dialog?.kind === "addendum" && <LiveAddendumDialog note={dialog.note} onOpenChange={close} onDone={reload} />}
     </section>
   )
 }
@@ -276,12 +296,14 @@ function PatientCell({ r }: { r: ApiNoteRow }) {
 }
 
 /**
- * A row's one button. Sign (overdue, mine) and Addendum (signed, mine) open the dialogs of the note page (REC-07) and Open goes to that page:
- * none of them is built, so each is visible, switched off, and says "Not available yet". A restricted file keeps its mark.
+ * A row's one button: Sign (overdue, mine) and Addendum (signed, mine) open the dialogs of the note, Open goes to its page. A restricted file,
+ * or a user who may not sign or write, gets Open.
  */
-function RowAction({ r }: { r: ApiNoteRow }) {
+function RowAction({ r, actions }: { r: ApiNoteRow; actions: RowActions }) {
   const t = useTranslations("records.notes")
   const names = useNames()
+  const maySign = useHolds("records.note.approve")
+  const mayWrite = useHolds("records.note.create")
   const kind = r.mine ? (r.status === "overdue" ? "sign" : r.status === "signed" || r.status === "addendum" ? "addendum" : "open") : "open"
   // The note of a physiotherapy session is written, signed and added to on its plan of care.
   if (r.physio)
@@ -292,16 +314,22 @@ function RowAction({ r }: { r: ApiNoteRow }) {
         </Link>
       </Button>
     )
-  return (
-    <Unavailable reason="notAvailable" align="start" className="items-end">
-      <Button size="sm" variant={kind === "sign" ? "default" : "outline"} disabled aria-label={kind === "open" ? t("openLabel", { name: names.patient(r) }) : t(kind)}>
+  if (kind !== "open" && !r.patient?.restricted && (kind === "sign" ? maySign : mayWrite))
+    return (
+      <Button size="sm" variant={kind === "sign" ? "default" : "outline"} onClick={() => actions.run(kind, r)} disabled={actions.busy === r.id}>
         {t(kind)}
       </Button>
-    </Unavailable>
+    )
+  return (
+    <Button size="sm" variant="outline" asChild>
+      <Link href={noteHref(String(r.id))} aria-label={t("openLabel", { name: names.patient(r) })}>
+        {t("open")}
+      </Link>
+    </Button>
   )
 }
 
-function LiveNotesTable({ rows }: { rows: ApiNoteRow[] }) {
+function LiveNotesTable({ rows, actions }: { rows: ApiNoteRow[]; actions: RowActions }) {
   const t = useTranslations("records.notes")
   const tk = useTranslations("records.newNote.kinds")
   const when = useWhen()
@@ -317,7 +345,7 @@ function LiveNotesTable({ rows }: { rows: ApiNoteRow[] }) {
           <col className="w-[22%]" />
           <col className="w-[22%]" />
           <col className="w-[128px]" />
-          <col className="w-[148px]" />
+          <col className="w-[120px]" />
         </colgroup>
         <thead className="bg-muted">
           <tr>
@@ -346,7 +374,7 @@ function LiveNotesTable({ rows }: { rows: ApiNoteRow[] }) {
                 <NoteStatusBadge status={r.status} className={r.status === "overdue" ? "bg-transparent px-0.5" : undefined} />
               </td>
               <td className={cn(td, "text-end")}>
-                <RowAction r={r} />
+                <RowAction r={r} actions={actions} />
               </td>
             </tr>
           ))}
@@ -356,10 +384,9 @@ function LiveNotesTable({ rows }: { rows: ApiNoteRow[] }) {
   )
 }
 
-/** Compact rows: name, "09:40 · I10 · Hypertension" (Yesterday for the day before), status. The note page is not built: the row does not open it. */
+/** Compact rows: name, "09:40 · I10 · Hypertension" (Yesterday for the day before), status; the row opens the note. */
 function LiveNoteCards({ rows }: { rows: ApiNoteRow[] }) {
   const t = useTranslations("records.notes")
-  const ta = useTranslations("common.availability")
   const when = useWhen()
   const names = useNames()
   return (
@@ -380,25 +407,22 @@ function LiveNoteCards({ rows }: { rows: ApiNoteRow[] }) {
                 )}
               </span>
               <NoteStatusBadge status={r.status} />
-              {!r.physio && <span className="text-xs text-muted-foreground">{ta("notAvailable")}</span>}
             </div>
           </>
         )
         const label = t("openLabel", { name: names.patient(r) })
         return (
           <li key={r.id} className="border-b last:border-b-0">
-            {r.physio ? (
-              <Link href={planHref(r.physio.plan, "notes", r.physio.session)} aria-label={label} className="flex items-center gap-2.5 rounded-sm py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                {body}
-                <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center text-foreground">
-                  <Icon name="arrow-right-1" size={24} />
-                </span>
-              </Link>
-            ) : (
-              <div className="flex items-center gap-2.5 py-3" aria-label={label}>
-                {body}
-              </div>
-            )}
+            <Link
+              href={r.physio ? planHref(r.physio.plan, "notes", r.physio.session) : noteHref(String(r.id))}
+              aria-label={label}
+              className="flex items-center gap-2.5 rounded-sm py-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              {body}
+              <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center text-foreground">
+                <Icon name="arrow-right-1" size={24} />
+              </span>
+            </Link>
           </li>
         )
       })}

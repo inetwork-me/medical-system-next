@@ -9,6 +9,8 @@ import uq from "@umalqura/core"
 export type Ymd = { y: number; m: number; d: number }
 
 export const isoOf = (g: Ymd) => `${g.y}-${String(g.m).padStart(2, "0")}-${String(g.d).padStart(2, "0")}`
+/** The ISO day of a local date as the pickers give it (local midnight); toISOString would turn it into the UTC day, one early in Saudi Arabia. */
+export const isoOfDate = (d: Date) => isoOf({ y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() })
 export const ymdOf = (iso: string): Ymd => {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number)
   return { y, m, d }

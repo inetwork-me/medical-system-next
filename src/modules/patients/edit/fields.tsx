@@ -4,6 +4,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
+import { useAuthMode } from "@/components/shell/session"
 import { Field } from "@/components/ds/field"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -115,12 +116,16 @@ export function SelectField({ k, options, required, disabled }: { k: AnyKey; opt
 export function SwitchRow({ k, hint, wide }: { k: "smsReminders" | "whatsappMessages" | "selfPay"; hint?: string; wide?: boolean }) {
   const t = useTranslations("patients.edit.fields")
   const { form, set } = useFormCtx()
+  const tc = useTranslations("common.availability")
+  // D49: SMS and WhatsApp aren't connected yet on a real session; the choice itself is saved in the file.
+  const notConnected = useAuthMode() === "api" && k !== "selfPay"
   const id = `switch-${k}`
   return (
     <div className={cn("flex items-center gap-3 rounded-lg border p-3", (wide ?? k === "selfPay") && "@min-[30rem]/sec:col-span-2")}>
       <label htmlFor={id} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5">
         <span className="text-sm font-medium">{t(k)}</span>
         {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+        {notConnected && <span className="text-xs text-muted-foreground">{tc("thirdParty")}</span>}
       </label>
       <Switch id={id} checked={!!form[k]} onCheckedChange={(v) => set(k, v)} />
     </div>

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { IfModule } from "@/lib/modules"
 import { parseDay, useDates } from "@/i18n/dates"
+import { isoOfDate } from "@/lib/hijri"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { DatePicker } from "@/components/ds/pickers"
 import { BirthDateField } from "@/components/ds/birth-date"
@@ -729,6 +730,7 @@ function StepCard({
                   }}
                   placeholder={tf("birthPlaceholder")}
                   today={today}
+                  eitherCalendar
                 />
               )}
             </F>
@@ -782,8 +784,9 @@ function StepCard({
                     <DatePicker
                       {...c}
                       value={form.expiry ? parseDay(form.expiry) : undefined}
-                      onChange={(d) => set("expiry", d ? d.toISOString().slice(0, 10) : "")}
+                      onChange={(d) => set("expiry", d ? isoOfDate(d) : "")}
                       placeholder={tf("birthPlaceholder")}
+                      eitherCalendar
                     />
                   )}
                 </F>

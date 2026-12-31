@@ -83,6 +83,7 @@ export function DatePicker({
   max,
   calendar,
   hint: lockedHint,
+  eitherCalendar,
   ...aria
 }: {
   value?: Date
@@ -98,6 +99,8 @@ export function DatePicker({
   calendar?: MainCalendar
   /** With a locked calendar: the line under the field (e.g. "Gregorian, as printed on the pack") instead of the other-calendar hint. */
   hint?: string
+  /** Also take a date typed in the other calendar, told by its year (D554: the patient forms). */
+  eitherCalendar?: boolean
 } & FieldAria) {
   const t = useTranslations("common.actions")
   const tf = useTranslations("common.dateField")
@@ -108,7 +111,7 @@ export function DatePicker({
   const [focus, setFocus] = React.useState(false)
   const [draft, setDraft] = React.useState<Date | undefined>(value)
   const [cal, setCal] = React.useState<MainCalendar>(calendar ?? dates.calendar)
-  const typed = useTypedDate({ value, onCommit: onChange, min, max, calendar })
+  const typed = useTypedDate({ value, onCommit: onChange, min, max, calendar, eitherCalendar })
   const errorText = useTypedErrorText()(typed.error, min, max)
   const hint = calendar ? (lockedHint ?? null) : typed.current && dates.hasSecond() ? dates.otherDate(typed.current) : null
   const openPicker = () => {

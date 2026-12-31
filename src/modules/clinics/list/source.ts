@@ -308,7 +308,7 @@ export function useClinicsSource(query: string, chip: Chip): ClinicsSource {
 /**
  * The page's Export and Add clinic buttons. On the real session the buttons need `clinics.export` (or `.own`) and `clinics.create`
  * (or `.own`), and the API makes the file for the filtered list in the page's language; in the sample build the page makes it
- * from the sample list. Add clinic (CLN-02) is not on the API yet, so on the real session it stays visible and switched off.
+ * from the sample list. Add clinic opens the new-clinic page (CLN-02) on both sessions.
  */
 export function useClinicActions(query: string, chip: Chip): { live: boolean; canExport: boolean; canCreate: boolean; exportXlsx: () => Promise<boolean> } {
   const live = useAuthMode() === "api"

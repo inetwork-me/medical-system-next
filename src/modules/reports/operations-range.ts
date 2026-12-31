@@ -71,11 +71,11 @@ export function liveFilters(f: Ranged): Ranged {
   return r.from === f.from && r.to === f.to ? f : { ...f, ...r }
 }
 
-const STEPS = [125, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000]
+const STEPS = [1, 2, 5, 10, 25, 50, 100, 125, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000]
 
-/** The chart's top value and its ticks: 0 to 500 as drawn, taller only when a day's visits would not fit. */
+/** The chart's top value and its ticks, in whole visits, from the busiest day. No visits at all keeps 0 to 500, as drawn. */
 export function chartScale(values: number[]): { max: number; ticks: number[] } {
   const top = Math.max(0, ...values)
-  const step = STEPS.find((x) => x * 4 >= top) ?? Math.ceil(top / 4)
+  const step = top === 0 ? 125 : (STEPS.find((x) => x * 4 >= top) ?? Math.ceil(top / 4))
   return { max: step * 4, ticks: [0, step, step * 2, step * 3, step * 4] }
 }

@@ -20,7 +20,7 @@ import {
   type ApiNoteOutcome,
   type NoteDraftInput,
 } from "@/lib/api"
-import { Link } from "@/i18n/navigation"
+import { Link, useRouter } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { Unavailable } from "@/components/auth/parts"
 import { ActionMenu } from "@/components/ds/action-menu"
@@ -34,6 +34,7 @@ import { MobileActionBar, PageContainer, PageHeader } from "@/components/shell/p
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { UnsavedDialog, useLeaveGuard } from "@/modules/patients/edit/leave-guard"
 import { patientHref } from "@/modules/patients/href"
 import { useMedicineText } from "@/modules/patients/medicine-text"
 import { RestrictedFileDialog } from "./access-dialogs"
@@ -285,13 +286,17 @@ function Diagnoses({ n, editable, onAdd, onChange }: { n: ApiNoteOpen; editable:
   )
 }
 
-function Plan({ n, form, set, editable }: { n: ApiNoteOpen; form: Form; set: (p: Partial<Form>) => void; editable: boolean }) {
+/** Opens a page from the note. Unsaved edits are saved before the page changes. */
+type Leave = (e: { preventDefault: () => void }, href: string) => void
+
+function Plan({ n, form, set, editable, onLeave }: { n: ApiNoteOpen; form: Form; set: (p: Partial<Form>) => void; editable: boolean; onLeave: Leave }) {
   const t = useTranslations("records.note")
   const tr = useTranslations("patients.ov.rx")
   const { dose, often } = useMedicineText()
   const locale = useLocale()
   const label = "text-xs font-medium text-foreground"
   const rx = n.prescription
+  const rxHref = n.visit ? prescriptionHref(n.visit.number, rx?.no ?? undefined) : null
   const pick = (en: string | null, ar: string | null) => (locale === "ar" && ar ? ar : (en ?? ar ?? ""))
   const sep = locale === "ar" ? "، " : ", "
   return (
@@ -347,9 +352,9 @@ function Plan({ n, form, set, editable }: { n: ApiNoteOpen; form: Form; set: (p:
         ) : (
           <p className="text-sm text-muted-foreground">{t("noMedicines")}</p>
         )}
-        {(editable || n.can.addendum) && n.visit && (
+        {(editable || n.can.addendum) && rxHref && (
           <Button data-flow="rc-n-rx" variant="outline" asChild className="self-start">
-            <Link href={prescriptionHref(n.visit.number, rx?.no ?? undefined)}>
+            <Link href={rxHref} data-leave="saves" onNavigate={(e) => onLeave(e, rxHref)}>
               <Icon name="health" size={20} />
               {t(!rx ? "addPrescription" : rx.status === "draft" ? "editPrescription" : "openPrescription")}
             </Link>
@@ -439,11 +444,11 @@ function Addenda({ n }: { n: ApiNoteOpen }) {
 }
 
 /** Side: Create for this visit. The prescription opens its page (REC-08); the documents wait for REC-10 and say "Not available yet". */
-function CreateCard({ n }: { n: ApiNoteOpen }) {
+function CreateCard({ n, onLeave }: { n: ApiNoteOpen; onLeave: Leave }) {
   const t = useTranslations("records.note")
-  const visit = n.visit?.number
+  const rxHref = n.visit ? prescriptionHref(n.visit.number, n.prescription?.no ?? undefined) : null
   const items: ["prescription" | "sickLeave" | "referral" | "report", IconName][] = [
-    ...(visit ? [] : ([["prescription", "health"]] as ["prescription", IconName][])),
+    ...(rxHref ? [] : ([["prescription", "health"]] as ["prescription", IconName][])),
     ["sickLeave", "calendar-edit"],
     ["referral", "arrow-swap-horizontal"],
     ["report", "document-text"],
@@ -457,8 +462,8 @@ function CreateCard({ n }: { n: ApiNoteOpen }) {
   return (
     <Card title={t("create")} labelledBy="rec-create">
       <div className="flex flex-col gap-2">
-        {visit && (
-          <Link href={prescriptionHref(visit, n.prescription?.no ?? undefined)} data-flow="rc-create-prescription" className={cn(row, "hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50")}>
+        {rxHref && (
+          <Link href={rxHref} data-leave="saves" onNavigate={(e) => onLeave(e, rxHref)} data-flow="rc-create-prescription" className={cn(row, "hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50")}>
             {chip("health")}
             {t("createItems.prescription")}
           </Link>
@@ -643,13 +648,17 @@ function NoteBody({ note: n, replace }: { note: Open; replace: (n: ApiNote) => v
   const tt = useTranslations("shell.tabs.records")
   const locale = useLocale()
   const dates = useDates()
+  const router = useRouter()
   const [form, setForm] = React.useState<Form>(() => formOf(n))
   const [saving, setSaving] = React.useState(false)
   const [signing, setSigning] = React.useState(false)
   const [adding, setAdding] = React.useState(false)
   const [addendum, setAddendum] = React.useState(false)
   const base = formOf(n)
-  const dirty = (Object.keys(form) as (keyof Form)[]).some((k) => form[k] !== base[k])
+  // A box with only spaces is saved as empty, so it is not an edit of an empty box.
+  const edited = (Object.keys(form) as (keyof Form)[]).filter((k) => (textOrNull(form[k]) ?? "") !== base[k]).length
+  const dirty = edited > 0
+  const guard = useLeaveGuard(dirty)
   const editable = n.can.edit
   const name = locale === "ar" ? n.patient.name_ar : n.patient.name_en
   const signer = n.signed_by ? (locale === "ar" ? n.signed_by.name_ar : n.signed_by.name_en) : ""
@@ -680,6 +689,14 @@ function NoteBody({ note: n, replace }: { note: Open; replace: (n: ApiNote) => v
   /** Unsaved edits are signed too, so they are saved first. */
   const openSign = async () => {
     if (await save(true)) setSigning(true)
+  }
+  /** The prescription is another page: unsaved edits are saved first, and a failed save keeps the user here with the error. */
+  const leave: Leave = (e, href) => {
+    if (!editable || !dirty) return
+    e.preventDefault()
+    void save(true).then((saved) => {
+      if (saved) router.push(href)
+    })
   }
 
   const actions = (
@@ -736,11 +753,11 @@ function NoteBody({ note: n, replace }: { note: Open; replace: (n: ApiNote) => v
             <TextBlock id="rec-subj" flow="rc-n-complaint" title={t("says")} label={t("complaint")} value={form.subjective} onChange={(v) => set({ subjective: v })} editable={editable} />
             <TextBlock id="rec-obj" title={t("exam")} label={t("findings")} value={form.objective} onChange={(v) => set({ objective: v })} editable={editable} />
             <Diagnoses n={n} editable={editable} onAdd={() => setAdding(true)} onChange={take} />
-            <Plan n={n} form={form} set={set} editable={editable} />
+            <Plan n={n} form={form} set={set} editable={editable} onLeave={leave} />
             <Addenda n={n} />
           </div>
           <div className="flex min-w-0 flex-col gap-4">
-            {(editable || n.can.addendum) && <CreateCard n={n} />}
+            {(editable || n.can.addendum) && <CreateCard n={n} onLeave={leave} />}
             <Side n={n} />
           </div>
         </div>
@@ -749,6 +766,7 @@ function NoteBody({ note: n, replace }: { note: Open; replace: (n: ApiNote) => v
         </span>
       </PageContainer>
       {hasActions && <MobileActionBar>{actions}</MobileActionBar>}
+      <UnsavedDialog guard={guard} count={edited} />
       {signing && <LiveSignDialog note={n} onOpenChange={setSigning} onDone={take} />}
       {adding && <LiveAddDiagnosisDialog note={n} onOpenChange={setAdding} onDone={take} />}
       {addendum && <LiveAddendumDialog note={n} onOpenChange={setAddendum} onDone={take} />}

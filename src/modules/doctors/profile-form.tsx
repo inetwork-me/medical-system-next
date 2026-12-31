@@ -451,7 +451,7 @@ export function DoctorProfileForm({
           ) : (
             <>
               {text("mobile", t("mobile"), { ph: "+966…", dir: "ltr", inputMode: "tel" })}
-              {text("email", t("email"), { ph: "name@alnoor.sa", dir: "ltr", inputMode: "email" })}
+              {text("email", t("email"), { ph: "name@clinic.sa", dir: "ltr", inputMode: "email" })}
               {select("role", t("role"), SYSTEM_ROLES.map((r) => ({ value: r, label: t(`roles.${r}`) })), { unavailable: live ? SYSTEM_ROLES.filter((r) => r !== "doctor") : undefined })}
             </>
           )}

@@ -13,6 +13,7 @@ import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { IfModule } from "@/lib/modules"
 import { can, holdsPermission, subscribeSignedIn } from "@/lib/permissions"
+import { tenant, tenantName } from "@/lib/tenant"
 import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
 import { Field } from "@/components/ds/field"
 import { Icon, type IconName } from "@/components/ds/icon"
@@ -22,6 +23,7 @@ import { StatusBadge } from "@/components/ds/status-badge"
 import { toast } from "@/components/ds/toast"
 import { PageContainer } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
+import { useSessionUser } from "@/components/shell/session"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -227,6 +229,7 @@ function useLivePdf() {
   const tCard = useTranslations("patients.page.card")
   const dates = useDates()
   const locale = useLocale()
+  const user = useSessionUser()
   const [busy, setBusy] = React.useState(false)
 
   const run = async (f: ApiPatientFile) => {
@@ -235,8 +238,10 @@ function useLivePdf() {
     try {
       await recordPatientProfileExport(String(f.id), "pdf")
       const tags = [f.vip && tTags("vip"), f.status === "banned" && tCard("banned")].filter(Boolean).join(" · ")
+      // The signed-in hospital and branch, never the sample one.
+      const clinic = [tenantName(tenant(), locale), pickName(locale, user.branch.en, user.branch.ar)].filter(Boolean).join(" · ")
       const blocks: PdfBlock[] = [
-        { kind: "brand", title: t("clinic"), subtitle: t("generated", { date: dates.short(new Date()) }) },
+        { kind: "brand", title: clinic, subtitle: t("generated", { date: dates.short(new Date()) }) },
         { kind: "title", text: pickName(locale, f.name_en, f.name_ar) },
         { kind: "meta", text: t("meta", { mrn: f.mrn, gender: t(`gender.${f.gender ?? "unset"}`), age: f.age ?? "—" }) },
         {

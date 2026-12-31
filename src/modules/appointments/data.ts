@@ -340,6 +340,8 @@ export function dayCount(date: string) {
 
 export const toDate = (iso: string) => new Date(`${iso}T12:00:00Z`)
 export const iso = (d: Date) => d.toISOString().slice(0, 10)
+/** The day of a date picked in a date picker (local midnight): its local parts. `iso` would give the day before in Riyadh (UTC+3). */
+export const isoOfPicked = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 export function addDays(date: string, n: number) {
   const d = toDate(date)
   d.setUTCDate(d.getUTCDate() + n)

@@ -34,7 +34,7 @@ import { useSignedInPermission } from "@/modules/doctors/permissions"
 import { useWriteError } from "@/modules/doctors/schedule-shared"
 import { CalendarExportDialog } from "../calendar/calendar-export"
 import { loadTimeOffDoctors, type TimeOffDoctor } from "./time-off-doctors"
-import { addDays, iso, toDate } from "../data"
+import { addDays, isoOfPicked, toDate } from "../data"
 import { AppointmentsFrame } from "../frame"
 import { hoursText, leaveRangeText } from "./hours-text"
 import { ScheduleRowView, type RowCell } from "./schedule-row"
@@ -186,8 +186,8 @@ function LiveTimeOffDialog({ today, onClose, onSaved, onUndone }: { today: strin
   const [tried, setTried] = React.useState(false)
   const [answer, setAnswer] = React.useState<{ key: string; preview: ApiTimeOffPreview | null } | null>(null)
 
-  const from = range?.from ? iso(range.from) : undefined
-  const to = range?.to ? iso(range.to) : from
+  const from = range?.from ? isoOfPicked(range.from) : undefined
+  const to = range?.to ? isoOfPicked(range.to) : from
   const doctor = (options ?? []).find((d) => d.id === doctorId) ?? null
   const key = doctor && from && to ? `${doctor.id}|${from}|${to}` : null
   const settled = key !== null && answer?.key === key

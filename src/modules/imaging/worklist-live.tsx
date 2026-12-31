@@ -443,7 +443,7 @@ function RowAction({ o, on }: { o: ApiImagingWorklistOrder; on: RowOn }) {
       </Button>
     )
   }
-  const label = o.status === "to_sign" && can("imaging", "approve") ? "sign" : "view"
+  const label = o.status === "to_sign" && o.can.sign ? "sign" : "view"
   return (
     <Button size="sm" variant={label === "sign" ? "default" : "outline"} asChild>
       <Link href={examHref(o.no)}>{t(label)}</Link>

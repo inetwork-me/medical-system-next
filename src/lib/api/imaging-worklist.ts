@@ -42,6 +42,8 @@ export type ApiImagingWorklistOrder = {
   /** Every exam that is not cancelled. */
   exams: ApiImagingWorklistExam[]
   line: { kind: ApiImagingLineKind; at: string | null }
+  /** `sign`: this user can sign the order now, the same rule as on the order page. */
+  can: { sign: boolean }
 }
 
 export type ApiImagingWorklistPage = { data: ApiImagingWorklistOrder[]; meta: { total: number; page: number; per_page: number; last_page: number } }

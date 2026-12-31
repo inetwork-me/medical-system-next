@@ -7,6 +7,7 @@ import { toast } from "@/components/ds/toast"
 import { cn } from "@/lib/utils"
 import { Link, useRouter } from "@/i18n/navigation"
 import { useDates, parseDay } from "@/i18n/dates"
+import { isoOfDate } from "@/lib/hijri"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { DatePicker } from "@/components/ds/pickers"
 import { BirthDateField } from "@/components/ds/birth-date"
@@ -625,6 +626,7 @@ function SectionFields({ sectionKey }: { sectionKey: SectionKey }) {
                 }}
                 placeholder={t("birthPlaceholder")}
                 today={today}
+                eitherCalendar
               />
             )}
           </F>
@@ -680,8 +682,9 @@ function SectionFields({ sectionKey }: { sectionKey: SectionKey }) {
               <DatePicker
                 {...c}
                 value={form.expiry ? parseDay(form.expiry) : undefined}
-                onChange={(d) => set("expiry", d ? d.toISOString().slice(0, 10) : "")}
+                onChange={(d) => set("expiry", d ? isoOfDate(d) : "")}
                 placeholder={t("birthPlaceholder")}
+                eitherCalendar
                 className={form.selfPay ? "pointer-events-none opacity-50" : undefined}
               />
             )}

@@ -36,6 +36,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { UnsavedDialog, useLeaveGuard } from "@/modules/patients/edit/leave-guard"
 import { patientHref } from "@/modules/patients/href"
+import { useMedicineText } from "@/modules/patients/medicine-text"
 import { RestrictedFileDialog } from "./access-dialogs"
 import { NOTES_HREF, prescriptionHref } from "./href"
 import { LiveAddDiagnosisDialog, LiveAddendumDialog, LiveSignDialog } from "./live-note-page-dialogs"
@@ -60,7 +61,6 @@ const initialsOf = (name: string) => {
 }
 const ORDER_STATUS = { done: "done", in_lab: "inLab", booked: "booked" } as const
 const followKey = (f: ApiNoteFollowUp) => (f === "as_needed" ? "asNeeded" : f)
-const freqKey = (f: string) => (f === "as_needed" ? "asNeeded" : f)
 
 type Open = Extract<ApiNote, { restricted: false }>
 type Restricted = Extract<ApiNote, { restricted: true }>
@@ -292,6 +292,7 @@ type Leave = (e: { preventDefault: () => void }, href: string) => void
 function Plan({ n, form, set, editable, onLeave }: { n: ApiNoteOpen; form: Form; set: (p: Partial<Form>) => void; editable: boolean; onLeave: Leave }) {
   const t = useTranslations("records.note")
   const tr = useTranslations("patients.ov.rx")
+  const { dose, often } = useMedicineText()
   const locale = useLocale()
   const label = "text-xs font-medium text-foreground"
   const rx = n.prescription
@@ -341,7 +342,7 @@ function Plan({ n, form, set, editable, onLeave }: { n: ApiNoteOpen; form: Form;
                 <span className="flex min-w-0 flex-col">
                   <span className="text-sm text-foreground">{pick(m.medicine.name_en, m.medicine.name_ar)}</span>
                   <span className="text-xs text-muted-foreground">
-                    {m.dose} · {tr(`freq.${freqKey(m.frequency)}` as "freq.once")} · {tr("days", { n: m.days })}
+                    {dose(m.medicine.form, m.dose)} · {often(m.frequency)} · {tr("days", { n: m.days })}
                     {m.is_new && <> · {t("new")}</>}
                   </span>
                 </span>
@@ -485,7 +486,7 @@ function CreateCard({ n, onLeave }: { n: ApiNoteOpen; onLeave: Leave }) {
 /** Side: problem list, what the patient already takes, past visits. */
 function Side({ n }: { n: ApiNoteOpen }) {
   const t = useTranslations("records.note")
-  const tr = useTranslations("patients.ov.rx")
+  const { dose, often } = useMedicineText()
   const locale = useLocale()
   const dates = useDates()
   const pick = (en: string | null, ar: string | null) => (locale === "ar" && ar ? ar : (en ?? ar ?? ""))
@@ -500,7 +501,7 @@ function Side({ n }: { n: ApiNoteOpen }) {
       </Card>
       <Card title={t("before")} labelledBy="rec-meds">
         {n.medicines_before.length ? (
-          <KvList rows={n.medicines_before.map((m) => [pick(m.medicine.name_en, m.medicine.name_ar), `${m.dose} · ${tr(`freq.${freqKey(m.frequency)}` as "freq.once")}`])} />
+          <KvList rows={n.medicines_before.map((m) => [pick(m.medicine.name_en, m.medicine.name_ar), `${dose(m.medicine.form, m.dose)} · ${often(m.frequency)}`])} />
         ) : (
           <p className="text-sm text-muted-foreground">{t("noMeds")}</p>
         )}

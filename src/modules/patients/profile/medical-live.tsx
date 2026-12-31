@@ -3,13 +3,14 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import type { ApiFrequency, ApiMedication } from "@/lib/api"
+import type { ApiMedication } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { useDates } from "@/i18n/dates"
 import { Icon } from "@/components/ds/icon"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useMedicineText } from "../medicine-text"
 import { pickName } from "./file-source"
 import { useFile } from "./live"
 import { usePatientMedical } from "./medical-source"
@@ -26,8 +27,6 @@ import { Table, TRow } from "./tabs"
  */
 const MCOLS = "grid-cols-[minmax(0,1fr)_10.5rem_8rem_7.5rem_5.5rem]"
 
-export const freqKey = (f: ApiFrequency) => (f === "as_needed" ? "asNeeded" : f)
-
 function Empty({ children }: { children: React.ReactNode }) {
   return <p className="rounded-lg bg-muted p-4 text-center text-xs text-muted-foreground">{children}</p>
 }
@@ -35,7 +34,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 export function LiveMedicalTab() {
   const file = useFile()
   const t = useTranslations("patients.page")
-  const tr = useTranslations("patients.ov.rx")
+  const { dose, often } = useMedicineText()
   const na = useTranslations("common.availability")("notAvailable")
   const tryAgain = useTranslations("common.actions")("tryAgain")
   const locale = useLocale()
@@ -81,7 +80,7 @@ export function LiveMedicalTab() {
     [t("medical.spo2"), vitals.spo2 ? `${vitals.spo2}%` : "—"],
   ]
   const hist = vitals.history
-  const doseOf = (m: ApiMedication) => `${m.dose} · ${tr(`freq.${freqKey(m.frequency)}`)}`
+  const doseOf = (m: ApiMedication) => `${dose(m.medicine.form, m.dose)} · ${often(m.frequency)}`
   const byOf = (m: ApiMedication) => pickName(locale, m.by.name_en ?? "", m.by.name_ar ?? "") || "—"
   const nameOf = (m: ApiMedication) => pickName(locale, m.medicine.name_en, m.medicine.name_ar)
 

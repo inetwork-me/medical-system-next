@@ -1,4 +1,5 @@
 import { api } from "./client.ts"
+import type { ApiRxFrequency } from "./records-prescription.ts"
 
 /** Patients > Patient file > Medical (PAT-07): shapes and calls of /api/patients/{id}/medical, /prescriptions and /api/lookups/drugs (docs/api/patient-medical.md in the API repo). */
 
@@ -18,9 +19,10 @@ export const API_DURATIONS = [5, 7, 10, 14, 30, 90] as const
 export type ApiMedication = {
   id: number
   prescription_id: number
-  medicine: { id: number } & Named
+  medicine: { id: number; form: string | null } & Named
   dose: string
-  frequency: ApiFrequency
+  /** One of ApiFrequency, or of ApiRxFrequency when the Prescription page of Medical records wrote it. */
+  frequency: ApiFrequency | ApiRxFrequency
   days: number
   refills: number
   instructions: string | null

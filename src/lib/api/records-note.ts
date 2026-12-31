@@ -32,11 +32,11 @@ export type ApiNotePrescription = {
   id: number
   no: string | null
   status: ApiNoteRxStatus
-  items: { id: number; dose: string; frequency: string; days: number; is_new: boolean; medicine: { name_en: string | null; name_ar: string | null } }[]
+  items: { id: number; dose: string; frequency: string; days: number; is_new: boolean; medicine: { name_en: string | null; name_ar: string | null; form: string | null } }[]
 }
 export type ApiNoteAddendum = { id: number; at: string; reason: ApiAddendumReason; text: string; by: Person | null }
 export type ApiNoteProblem = { id: number; code: string; name_en: string; name_ar: string; since: string }
-export type ApiNoteMedicine = { medicine: { id: number; name_en: string | null; name_ar: string | null }; dose: string; frequency: string; days: number }
+export type ApiNoteMedicine = { medicine: { id: number; name_en: string | null; name_ar: string | null; form: string | null }; dose: string; frequency: string; days: number }
 export type ApiNotePastVisit = { id: number; on: string; clinic: Named | null; diagnosis: { code: string; name_en: string; name_ar: string } | null }
 
 export type ApiNotePatient = {

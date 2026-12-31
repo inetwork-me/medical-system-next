@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
  * Unsaved-changes guard for form pages: while `dirty`, in-app link clicks (sidebar, breadcrumb, any <a>) open the
  * "Discard your changes?" overlay instead of navigating; reload / close uses the browser prompt.
  * Page buttons call `leave(href)` (asks when dirty); call `allow()` before navigating after a save.
+ * A link that saves the edits itself before it opens carries `data-leave="saves"` and is let through.
  */
 export function useLeaveGuard(dirty: boolean) {
   const router = useRouter()
@@ -22,7 +23,7 @@ export function useLeaveGuard(dirty: boolean) {
     const onClick = (e: MouseEvent) => {
       if (leaving.current || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null
-      if (!a || a.target === "_blank" || a.hasAttribute("download")) return
+      if (!a || a.target === "_blank" || a.hasAttribute("download") || a.dataset.leave === "saves") return
       const url = new URL(a.href, window.location.href)
       if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return
       e.preventDefault()

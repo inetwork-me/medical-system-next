@@ -34,6 +34,7 @@ import { MobileActionBar, PageContainer, PageHeader } from "@/components/shell/p
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { UnsavedDialog, useLeaveGuard } from "@/modules/patients/edit/leave-guard"
 import { patientHref } from "@/modules/patients/href"
 import { RestrictedFileDialog } from "./access-dialogs"
 import { NOTES_HREF, prescriptionHref } from "./href"
@@ -352,7 +353,7 @@ function Plan({ n, form, set, editable, onLeave }: { n: ApiNoteOpen; form: Form;
         )}
         {(editable || n.can.addendum) && rxHref && (
           <Button data-flow="rc-n-rx" variant="outline" asChild className="self-start">
-            <Link href={rxHref} onNavigate={(e) => onLeave(e, rxHref)}>
+            <Link href={rxHref} data-leave="saves" onNavigate={(e) => onLeave(e, rxHref)}>
               <Icon name="health" size={20} />
               {t(!rx ? "addPrescription" : rx.status === "draft" ? "editPrescription" : "openPrescription")}
             </Link>
@@ -461,7 +462,7 @@ function CreateCard({ n, onLeave }: { n: ApiNoteOpen; onLeave: Leave }) {
     <Card title={t("create")} labelledBy="rec-create">
       <div className="flex flex-col gap-2">
         {rxHref && (
-          <Link href={rxHref} onNavigate={(e) => onLeave(e, rxHref)} data-flow="rc-create-prescription" className={cn(row, "hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50")}>
+          <Link href={rxHref} data-leave="saves" onNavigate={(e) => onLeave(e, rxHref)} data-flow="rc-create-prescription" className={cn(row, "hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50")}>
             {chip("health")}
             {t("createItems.prescription")}
           </Link>
@@ -653,7 +654,10 @@ function NoteBody({ note: n, replace }: { note: Open; replace: (n: ApiNote) => v
   const [adding, setAdding] = React.useState(false)
   const [addendum, setAddendum] = React.useState(false)
   const base = formOf(n)
-  const dirty = (Object.keys(form) as (keyof Form)[]).some((k) => form[k] !== base[k])
+  // A box with only spaces is saved as empty, so it is not an edit of an empty box.
+  const edited = (Object.keys(form) as (keyof Form)[]).filter((k) => (textOrNull(form[k]) ?? "") !== base[k]).length
+  const dirty = edited > 0
+  const guard = useLeaveGuard(dirty)
   const editable = n.can.edit
   const name = locale === "ar" ? n.patient.name_ar : n.patient.name_en
   const signer = n.signed_by ? (locale === "ar" ? n.signed_by.name_ar : n.signed_by.name_en) : ""
@@ -761,6 +765,7 @@ function NoteBody({ note: n, replace }: { note: Open; replace: (n: ApiNote) => v
         </span>
       </PageContainer>
       {hasActions && <MobileActionBar>{actions}</MobileActionBar>}
+      <UnsavedDialog guard={guard} count={edited} />
       {signing && <LiveSignDialog note={n} onOpenChange={setSigning} onDone={take} />}
       {adding && <LiveAddDiagnosisDialog note={n} onOpenChange={setAdding} onDone={take} />}
       {addendum && <LiveAddendumDialog note={n} onOpenChange={setAddendum} onDone={take} />}

@@ -99,7 +99,7 @@ export function DatePicker({
   calendar?: MainCalendar
   /** With a locked calendar: the line under the field (e.g. "Gregorian, as printed on the pack") instead of the other-calendar hint. */
   hint?: string
-  /** Also take a date typed in the other calendar, told by its year (D554: the patient forms; the Expires date of a delivery). */
+  /** Also take a date typed in the other calendar, told by its year (D554: the patient forms). */
   eitherCalendar?: boolean
 } & FieldAria) {
   const t = useTranslations("common.actions")
@@ -218,7 +218,12 @@ export function DateRangePicker({
   const [draft, setDraft] = React.useState<DateRange | undefined>(value)
   const [cal, setCal] = React.useState<MainCalendar>(dates.calendar)
   const key = (d?: Date) => (d ? d.getFullYear() * 10_000 + (d.getMonth() + 1) * 100 + d.getDate() : 0)
-  const set = (r: DateRange) => onChange(r.from || r.to ? r : undefined)
+  // A range typed while the picker is open becomes its selected range, so Apply keeps it.
+  const set = (r: DateRange) => {
+    const next = r.from || r.to ? r : undefined
+    setDraft(next)
+    onChange(next)
+  }
   const from = useTypedDate({ value: value?.from, onCommit: (d) => set({ from: d, to: value?.to }), min, max, check: (d) => (value?.to && key(d) > key(value.to) ? "order" : null) })
   const to = useTypedDate({ value: value?.to, onCommit: (d) => set({ from: value?.from, to: d }), min, max, check: (d) => (value?.from && key(d) < key(value.from) ? "order" : null) })
   const errText = useTypedErrorText()
@@ -286,10 +291,12 @@ export function DateRangePicker({
             <Button
               size="sm"
               onClick={() => {
+                setOpen(false)
+                // A wrong typed date stays with its message unless another range was picked.
+                if ((from.error || to.error) && key(draft?.from) === key(value?.from) && key(draft?.to) === key(value?.to)) return
                 from.show(draft?.from)
                 to.show(draft?.to)
                 onChange(draft)
-                setOpen(false)
               }}
             >
               {t("apply")}

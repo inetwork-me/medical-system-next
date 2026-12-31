@@ -156,6 +156,7 @@
   "users": {
     "title": "Users",
     "sub": "Everyone who signs in to {org}",
+    "subNoOrg": "Everyone who signs in",
     "export": "Export",
     "invite": "Invite user",
     "active": "Active",

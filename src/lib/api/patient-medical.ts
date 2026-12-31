@@ -9,7 +9,8 @@ type Named = { name_en: string; name_ar: string }
 export type ApiMedicalAllergy = { id: number; name: string; severity: null; detail: null }
 
 export type ApiDiagnosisStatus = "active" | "treated" | "resolved"
-export type ApiMedicalDiagnosis = { id: number; icd10_code: string; since: string; status: ApiDiagnosisStatus } & Named
+/** From the file's problem list, or from a signed visit note whose code is not on that list. `id` is unique within its source. */
+export type ApiMedicalDiagnosis = { id: number; source: "problem" | "note"; icd10_code: string; since: string; status: ApiDiagnosisStatus } & Named
 
 export type ApiFrequency = "once" | "twice" | "three" | "as_needed" | "evening"
 export const API_FREQUENCIES: ApiFrequency[] = ["once", "twice", "three", "as_needed", "evening"]
@@ -40,6 +41,20 @@ export type ApiMedicalVitals = {
   history: { date: string; kg: number }[]
 }
 
+/** One released value with its limits when it was saved; `flag` is null for a normal value, C for a critical one. */
+export type ApiMedicalLabResult = {
+  id: number
+  value: number | null
+  decimals: number
+  unit: string | null
+  ref_low: number | null
+  ref_high: number | null
+  flag: "H" | "L" | "C" | null
+} & Named
+
+/** The latest order with released results; only its released tests. `date` is the Riyadh day the sample was collected. */
+export type ApiMedicalLabs = { order_no: string; date: string; tests: Named[]; results: ApiMedicalLabResult[] }
+
 export type ApiPatientMedical = {
   data: {
     allergies: ApiMedicalAllergy[]
@@ -47,9 +62,10 @@ export type ApiPatientMedical = {
     diagnoses: ApiMedicalDiagnosis[]
     medications: ApiMedication[]
     vitals: ApiMedicalVitals
-    /** Lab results are not built yet: always null. */
-    labs: null
+    /** Null when nothing is released yet, or when `meta.labs_available` is false. */
+    labs: ApiMedicalLabs | null
   }
+  /** `labs_available` is false when the user may not open lab orders. */
   meta: { can_prescribe: boolean; labs_available: boolean }
 }
 

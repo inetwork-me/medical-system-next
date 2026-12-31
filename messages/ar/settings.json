@@ -611,7 +611,7 @@
     "errNphies": "مثل PR-10023481",
     "errPhone": "مثل 920000000 أو 0112345678",
     "errEmail": "اكتب الإيميل",
-    "errWebsite": "مثل alnoor.sa",
+    "errWebsite": "مثل clinic.sa",
     "errLogoType": "استخدم ملف SVG أو PNG",
     "loadError": "تعذّر تحميل بيانات المنشأة",
     "errSave": "تعذّر حفظ بيانات المنشأة. حاول مرة أخرى.",
@@ -1244,7 +1244,7 @@
         },
         "email": {
           "title": "إيميل العمل",
-          "text": "اكتب إيميل العمل، مثلاً name@alnoor.sa."
+          "text": "اكتب إيميل العمل، مثلاً name@clinic.sa."
         },
         "role": {
           "title": "الدور",

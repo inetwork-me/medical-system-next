@@ -605,7 +605,7 @@
     "required": "مطلوب",
     "scfhsInvalid": "اكتبه بالشكل XX-00-0000000",
     "extInvalid": "4 أرقام",
-    "emailInvalid": "اكتب إيميل مثل name@alnoor.sa",
+    "emailInvalid": "اكتب إيميل مثل name@clinic.sa",
     "fixErrors": "راجع الحقول المحددة",
     "scfhsTaken": "رقم الهيئة هذا مستخدم قبل",
     "extTaken": "التحويلة هذي مستخدمة في الفرع",

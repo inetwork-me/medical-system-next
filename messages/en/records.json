@@ -632,7 +632,7 @@
   "referral": {
     "title": "Refer the patient",
     "to": "To",
-    "inside": "Inside Al Noor",
+    "inside": "Inside your clinic",
     "outside": "Another hospital",
     "clinic": "Clinic",
     "clinicError": "Choose the clinic",

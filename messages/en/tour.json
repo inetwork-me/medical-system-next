@@ -169,7 +169,7 @@
   },
   "help": {
     "welcome": "Guides, your centre's own how-tos, what's new and your support requests.",
-    "tabs": "Home, Al Noor guides, what's new, system status and your requests.",
+    "tabs": "Home, your clinic's guides, what's new, system status and your requests.",
     "search": "Search every guide, release and request at once.",
     "list": "Topics to browse and the guides most people read."
   },
@@ -368,7 +368,7 @@
         "list": "Open an account to send a quote or check the balance."
       },
       "offers": {
-        "welcome": "Offers running now and the Noor points programme.",
+        "welcome": "Offers running now and the loyalty points programme.",
         "list": "Start a new offer, or change how points are earned."
       }
     },
@@ -554,7 +554,7 @@
     },
     "help": {
       "guides": {
-        "welcome": "Al Noor's own guides: how your centre does things.",
+        "welcome": "Your clinic's own guides: how your centre does things.",
         "list": "Open a guide to read it, or write a new one."
       },
       "news": {

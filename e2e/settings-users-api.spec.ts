@@ -79,7 +79,7 @@ test("an invite shows at the top as Invited and can be sent again, with no list 
   await page.getByRole("button", { name: en.users.invite }).filter({ visible: true }).first().click()
   await page.getByPlaceholder(en.invite.namePh).fill(`E2E Person ${stamp}`)
   await page.getByPlaceholder("05XXXXXXXX").fill(`05${stamp}`)
-  await page.getByPlaceholder("name@alnoor.sa").fill(email)
+  await page.getByPlaceholder("name@clinic.sa").fill(email)
   await page.getByRole("combobox").nth(0).click()
   await page.getByRole("option", { name: "Reception" }).click()
   await page.getByRole("combobox").nth(1).click()

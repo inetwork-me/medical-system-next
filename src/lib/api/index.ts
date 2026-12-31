@@ -91,7 +91,7 @@ export type { ApiDentalChart, ApiDentalCondition, ApiDentalConsent, ApiDentalGum
 export { FILE_CATEGORIES, FILE_GROUPS, fetchPatientFile, listPatientFiles, uploadPatientFile } from "./patient-files.ts"
 export type { ApiFileCategory, ApiFileGroup, ApiPatientFileRow, ApiPatientFiles } from "./patient-files.ts"
 export { API_DURATIONS, API_FREQUENCIES, getPatientMedical, prescribeMedicine, searchMedicines } from "./patient-medical.ts"
-export type { ApiDiagnosisStatus, ApiFrequency, ApiMedicalAllergy, ApiMedicalDiagnosis, ApiMedicalVitals, ApiMedication, ApiMedicine, ApiPatientMedical, ApiPrescribeBody } from "./patient-medical.ts"
+export type { ApiDiagnosisStatus, ApiFrequency, ApiMedicalAllergy, ApiMedicalDiagnosis, ApiMedicalLabResult, ApiMedicalLabs, ApiMedicalVitals, ApiMedication, ApiMedicine, ApiPatientMedical, ApiPrescribeBody } from "./patient-medical.ts"
 
 export { getPatientBilling, getPatientReceipt } from "./patient-billing.ts"
 export type { ApiPatientBilling, ApiPatientCollect, ApiPatientInvoiceRow, ApiPatientInvoiceStatus, ApiPatientReceipt } from "./patient-billing.ts"

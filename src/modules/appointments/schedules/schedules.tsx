@@ -15,7 +15,7 @@ import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ExportDialog } from "../calendar/export"
-import { addDays, bookedBetween, DOCTORS, doctorById, iso, SCHEDULES, TODAY, toDate, weekStart, type Doctor, type DoctorId, type TimeOffReason } from "../data"
+import { addDays, bookedBetween, DOCTORS, doctorById, isoOfPicked, SCHEDULES, TODAY, toDate, weekStart, type Doctor, type DoctorId, type TimeOffReason } from "../data"
 import { AppointmentsFrame } from "../frame"
 import { useAppointmentActions, useTimeOff } from "../store"
 import { useAuthMode } from "@/components/shell/session"
@@ -106,8 +106,8 @@ function TimeOffDialog({ open, onOpenChange, initialDoctor }: { open: boolean; o
   const [reason, setReason] = React.useState<TimeOffReason>("annual")
   const [tried, setTried] = React.useState(false)
 
-  const from = range?.from ? iso(range.from) : undefined
-  const to = range?.to ? iso(range.to) : from
+  const from = range?.from ? isoOfPicked(range.from) : undefined
+  const to = range?.to ? isoOfPicked(range.to) : from
   const booked = from && to ? bookedBetween(doctor, from, to) : 0
   const overlap = !!from && !!to && timeOff.some((o) => o.doctor === doctor && o.from <= to && o.to >= from)
   const name = bi(doctorById(doctor).name, locale)

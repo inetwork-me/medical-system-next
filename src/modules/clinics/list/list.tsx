@@ -12,7 +12,6 @@ import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
 import { Button } from "@/components/ui/button"
 import { IfCan } from "@/components/shell/permissions"
-import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -92,15 +91,7 @@ export function ClinicsList() {
       {t("export")}
     </Button>
   )
-  // Add clinic (CLN-02) is not on the API yet: on the real session the button stays, switched off and labelled (D49).
-  const addButton = live ? (
-    <UnavailableTip>
-      <Button disabled>
-        <Icon name="add" size={24} />
-        {t("addClinic")}
-      </Button>
-    </UnavailableTip>
-  ) : (
+  const addButton = (
     <Button asChild>
       <Link data-flow="cl-add" href="/clinics/new">
         <Icon name="add" size={24} />

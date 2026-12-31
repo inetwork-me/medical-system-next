@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation"
 
 import { useTranslations } from "next-intl"
 
+import { readOrgBranding, subscribeOrgBranding } from "@/lib/org"
 import { cn } from "@/lib/utils"
 import { Link, useRouter } from "@/i18n/navigation"
 import { Icon } from "@/components/ds/icon"
@@ -52,6 +53,9 @@ export function UsersPage() {
   const [invite, setInvite] = React.useState(false)
   const source = useUserSource(filter, q)
   const c = source.counts
+  // D103: on a real session the hospital's own short name from the server, never the sample one.
+  const branding = React.useSyncExternalStore(subscribeOrgBranding, readOrgBranding, () => null)
+  const orgShort = source.live ? (branding ? b(branding.short) : "") : b(ORG.short)
   const visible = source.rows
 
   const pick = (f: UserFilter) => {
@@ -106,7 +110,7 @@ export function UsersPage() {
         </>
       }
     >
-      <SetCard title={t("users.title")} sub={t("users.sub", { org: b(ORG.short) })}>
+      <SetCard title={t("users.title")} sub={orgShort ? t("users.sub", { org: orgShort }) : t("users.subNoOrg")}>
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <Tile label={t("users.active")} value={n(c.active)} />
           <Tile label={t("users.invitedTile")} value={n(c.invited)} hint={c.invitesSoon ? t("users.invitesSoon", { n: c.invitesSoon }) : undefined} />

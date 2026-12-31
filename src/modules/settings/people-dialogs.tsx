@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { gYmd } from "@/lib/calendar"
 import { KvRows, Note, useNotYet, useSmsOff, useUserText } from "./parts"
 import { CLINIC_LIST, ME_USER, type SetUser } from "./users-data"
 import type { CheckMethod, UserPageSource } from "./user-source"
@@ -24,6 +25,11 @@ import type { InviteField, UserSource } from "./users-source"
 const MOBILE = /^05\d{8}$/
 const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i
 
+/** Today in Riyadh as a local date for the picker (the start date defaults to it). */
+const riyadhToday = () => {
+  const { y, m, d } = gYmd(new Date())
+  return new Date(y, m - 1, d)
+}
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
 function CheckRow({ checked, onChange, disabled, children }: { checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; children: React.ReactNode }) {
@@ -52,7 +58,7 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
   const [role, setRole] = React.useState("")
   const [branch, setBranch] = React.useState<string>("")
   const [clinic, setClinic] = React.useState("none")
-  const [start, setStart] = React.useState<Date | undefined>(new Date(2026, 11, 1))
+  const [start, setStart] = React.useState<Date | undefined>(riyadhToday)
   const [tried, setTried] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
   const [limit, setLimit] = React.useState(false)

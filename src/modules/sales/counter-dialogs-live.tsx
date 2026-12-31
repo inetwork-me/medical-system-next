@@ -23,18 +23,20 @@ import { KvRows, Latin, Note, ltr, num } from "./parts"
 
 /* ------------------------------------------------------------------ Take payment */
 
-/** Take payment: card, cash, part of each, or the points of the customer with the rest by card. The card machine, the SMS and the e-invoice service are not connected and say so. */
+/** The card machine is not connected: every choice that charges a card stays visible, switched off (D49, D562). */
+const cardOff: boolean = true
+
+/** Take payment: card, cash, part of each, or the points of the customer with the rest by card. It starts on cash. The card machine, the SMS and the e-invoice service are not connected and say so. */
 export function PayLive({
   onOpenChange,
   toPay,
   points,
   customer,
   cashOff,
-  cardOff = false,
   ready,
   saving,
   onPay,
-}: Open & { toPay: number; /** The points that can be used on this sale. */ points: ApiSalesPoints["use"]; customer: Pick<ApiSalesCustomer, "name_en" | "name_ar" | "mobile"> | null; /** Treasury is on and this person has no open shift. */ cashOff: boolean; /** Card and part-card are switched off, because the card machine is not connected (D49): cash is the method. */ cardOff?: boolean; ready: boolean; saving: boolean; onPay: (method: ApiSalesMethod, cash: number | null, card: number | null) => void }) {
+}: Open & { toPay: number; /** The points that can be used on this sale. */ points: ApiSalesPoints["use"]; customer: Pick<ApiSalesCustomer, "name_en" | "name_ar" | "mobile"> | null; /** Treasury is on and this person has no open shift. */ cashOff: boolean; ready: boolean; saving: boolean; onPay: (method: ApiSalesMethod, cash: number | null, card: number | null) => void }) {
   const t = useTranslations("sales.dialog.pay")
   const ts = useTranslations("sales")
   const ta = useTranslations("common.availability")
@@ -44,7 +46,9 @@ export function PayLive({
   const [picked, setPicked] = React.useState<ApiSalesMethod>(cardOff ? "cash" : "card")
   const [cash, setCash] = React.useState("")
   const [tried, setTried] = React.useState(false)
-  const method = cardOff ? "cash" : (cashOff && (picked === "cash" || picked === "split")) || (picked === "points" && !points) ? "card" : picked
+  // Points that leave something to pay by card wait for the card machine too.
+  const pointsOff = !points || (cardOff && points.to_pay > 0)
+  const method = cardOff ? (picked === "points" && !pointsOff ? "points" : "cash") : (cashOff && (picked === "cash" || picked === "split")) || (picked === "points" && !points) ? "card" : picked
   const charge = method === "points" && points ? points.to_pay : toPay
   const cashVal = parseMoney(cash)
   const errCash = method === "split" && !(cashVal >= 1 && cashVal < toPay) ? t("errCash", { max: money(toPay) }) : undefined
@@ -53,7 +57,7 @@ export function PayLive({
     if (errCash) return
     onPay(method, method === "split" ? cashVal : null, method === "split" ? round2(toPay - cashVal) : null)
   }
-  const a = useDialogActions({ onCancel: () => onOpenChange(false), primary: pay, label: t("charge", { amount: money(charge) }), saving, disabled: !ready || (cardOff && cashOff), flow: "sl-charge" })
+  const a = useDialogActions({ onCancel: () => onOpenChange(false), primary: pay, label: t("charge", { amount: money(charge) }), saving, disabled: !ready || (method === "cash" && cashOff), flow: "sl-charge" })
   return (
     <ResponsiveDialog open onOpenChange={(o) => !saving && onOpenChange(o)} icon="card" title={t("title")} description={t("sub", { amount: money(toPay), name: customer ? named(customer) : ts("walkIn") })} width={WIDTH} {...a}>
       <Radios
@@ -65,7 +69,7 @@ export function PayLive({
           { value: "card", title: t("card"), description: `${t("cardSub")} · ${ta("thirdParty")}`, disabled: cardOff },
           { value: "cash", title: t("cash"), description: cashOff ? noShift : t("cashSub"), disabled: cashOff },
           { value: "split", title: t("split"), description: cashOff ? noShift : cardOff ? `${t("splitSub")} · ${ta("thirdParty")}` : t("splitSub"), disabled: cashOff || cardOff },
-          { value: "points", title: t("points"), description: points ? t("pointsSub", { n: num(points.points), amount: money(points.value) }) : t("pointsNone"), disabled: !points },
+          { value: "points", title: t("points"), description: points ? t("pointsSub", { n: num(points.points), amount: money(points.value) }) + (pointsOff ? ` · ${ta("thirdParty")}` : "") : t("pointsNone"), disabled: pointsOff },
         ]}
       />
       {method === "split" && (

@@ -139,12 +139,13 @@ function useListPdf(month: string) {
   }
 }
 
-/** The ZATCA line: the stored status. Reporting is not connected, so a waiting invoice says so on hover (D49, D119). */
+/** The ZATCA line: the stored status. Reporting is not connected, so a waiting invoice says so under it (D49, D119). */
 function ZatcaState({ status }: { status: ApiInvoiceRow["zatca_status"] }) {
   const tc = useTranslations("common.availability")
   return (
-    <span title={status === "pending" ? tc("thirdParty") : undefined}>
+    <span className="flex flex-col">
       <ZatcaLine status={status} />
+      {status === "pending" && <span className="text-xs leading-4 text-muted-foreground">{tc("thirdParty")}</span>}
     </span>
   )
 }
@@ -328,6 +329,7 @@ function ListSkeleton() {
 export function InvoicesListLive({ onCollect, onCounts, refresh }: { onCollect: (no: string) => void; onCounts: (c: ApiInvoiceCounts | null) => void; refresh: number }) {
   const t = useTranslations("billing.invoices")
   const tl = useTranslations("billing.invoices.live")
+  const tc = useTranslations("common.availability")
   const dates = useDates()
   const compact = useIsMobile()
   const perPage = compact ? PAGE_COMPACT : PAGE_WIDE
@@ -353,7 +355,11 @@ export function InvoicesListLive({ onCollect, onCounts, refresh }: { onCollect: 
           <h2 id="bill-invoices" className="text-lg font-semibold text-foreground">
             {t("title")}
           </h2>
-          {month && <p className="text-xs text-muted-foreground">{view.pending ? t("subtitlePending", { month, n: view.pending }) : t("subtitle", { month })}</p>}
+          {month && (
+            <p className="text-xs text-muted-foreground">
+              {view.pending ? t("subtitlePending", { month, n: view.pending }) : t("subtitle", { month })} · {tc("thirdParty")}
+            </p>
+          )}
         </div>
         <Button variant="outline" size="sm" disabled={phase !== "ready" || view.rows.length === 0} onClick={() => void pdf(view.rows)}>
           <Icon name="document-download" size={24} />

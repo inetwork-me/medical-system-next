@@ -1106,7 +1106,7 @@ function MonthPicker({
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-1">
         <span className="flex-1 text-sm font-medium" aria-live="polite">
-          {dates.monthLong(`${month}-01`)}
+          {dates.g.monthLong(`${month}-01`)}
         </span>
         <Button
           variant="ghost"

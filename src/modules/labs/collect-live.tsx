@@ -32,12 +32,15 @@ const capFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
  * with 2 identifiers, the tubes still to collect (all ticked), the collector (the signed-in user) and the time, fasting confirmed
  * (when the order asks for fasting). An unticked tube stays "to collect" (info note). Confirm needs the ID check, at least one tube
  * and a valid time; the server collects the ticked tubes and answers with the changed order. A failed save keeps the dialog open.
+ * Collecting works; printing the labels waits for a printer, so the dialog and the toast say it is not connected (D49).
  */
 export function CollectLive({ order, onOpenChange, onCollected }: { order: ApiWorklistOrder; onOpenChange: (open: boolean) => void; onCollected: (order: ApiWorklistOrder) => void }) {
   const t = useTranslations("labs.collect")
   const tp = useTranslations("labs.priority")
+  const notConnected = useTranslations("common.availability")("thirdParty")
   const { b, ar, list } = useLabText()
   const user = useSessionUser()
+  const noteId = React.useId()
   // The tubes to collect when the dialog opened (they stay listed while ticking).
   const [tubes] = React.useState(() => order.tubes)
   const [idChecked, setIdChecked] = React.useState(false)
@@ -67,7 +70,13 @@ export function CollectLive({ order, onOpenChange, onCollected }: { order: ApiWo
       onCollected(res.data)
       const remaining = res.data.tubes
       toast.success(t("toast", { n: res.collected }), {
-        description: res.tubes_left === 0 ? t("toastAll") : res.tubes_left === 1 ? t("toastOne", { tube: b(TUBES[remaining[0]?.type ?? "gold"].the) }) : t("toastMany", { n: res.tubes_left }),
+        // The sample is saved; no label printer is connected, so nothing claims the labels came out (D49).
+        description:
+          res.tubes_left === 0
+            ? t("live.toastAll", { note: notConnected })
+            : res.tubes_left === 1
+              ? t("live.toastOne", { note: notConnected, tube: b(TUBES[remaining[0]?.type ?? "gold"].the) })
+              : t("live.toastMany", { note: notConnected, n: res.tubes_left }),
       })
     } catch (e) {
       setSaving(false)
@@ -102,7 +111,7 @@ export function CollectLive({ order, onOpenChange, onCollected }: { order: ApiWo
         </Button>
       }
       primary={
-        <Button onClick={() => void confirm()} disabled={!canSubmit}>
+        <Button onClick={() => void confirm()} disabled={!canSubmit} aria-describedby={noteId}>
           {t("confirm")}
         </Button>
       }
@@ -160,6 +169,10 @@ export function CollectLive({ order, onOpenChange, onCollected }: { order: ApiWo
           <span>{left.length === 1 ? capFirst(t("oneLeft", { tube: b(TUBES[left[0].type].the), plural: String(left[0].type === "bottle") })) : t("manyLeft", { n: left.length })}</span>
         </p>
       )}
+
+      <p id={noteId} className="text-xs text-muted-foreground">
+        {t("live.labels", { note: notConnected })}
+      </p>
     </ResponsiveDialog>
   )
 }

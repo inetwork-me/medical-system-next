@@ -340,22 +340,30 @@ function TestChips({ o, n }: { o: ApiWorklistOrder; n: number }) {
   )
 }
 
-/** The row's action, by status and what the user may do (named permissions from the API). */
+/**
+ * The row's action, by status and what the user may do (named permissions from the API). A row that offers the user no other action shows
+ * View, which needs no more than the page itself (D553).
+ */
 function RowAction({ o, onCollect }: { o: ApiWorklistOrder; onCollect: (o: ApiWorklistOrder) => void }) {
   const t = useTranslations("labs.worklist")
   const mayCollect = useHolds("lab.samples.collect")
   const mayEnter = useHolds("lab.results.enter")
   const s = o.status
   const variant = s === "collect" || s === "validate" ? "default" : "outline"
+  const view = (
+    <Button size="sm" variant="outline" asChild>
+      <Link href={orderHref(o.no)}>{t("action.ready")}</Link>
+    </Button>
+  )
   if (s === "collect" || s === "rejected") {
-    if (!mayCollect) return null
+    if (!mayCollect) return view
     return (
       <Button size="sm" variant={variant} onClick={() => onCollect(o)}>
         {t(`action.${s}`)}
       </Button>
     )
   }
-  if (s === "lab" && !mayEnter) return null
+  if (s === "lab" && !mayEnter) return view
   return (
     <Button size="sm" variant={variant} asChild>
       <Link href={orderHref(o.no, s === "lab" ? "entry" : "results")}>{t(`action.${s}`)}</Link>

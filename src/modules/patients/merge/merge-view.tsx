@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Link, useRouter } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import type { Bi } from "@/lib/mock/bi"
+import { bareMrn } from "@/lib/mrn"
 import { Icon } from "@/components/ds/icon"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { EmptyState } from "@/components/ds/states"
@@ -195,7 +196,7 @@ export function MergeView({ keep, drop, commit, live = false }: { keep: Facts; d
       setFailed(true)
       return
     }
-    const vars = { drop: drop.patient.mrn, keep: keep.patient.mrn }
+    const vars = { drop: bareMrn(drop.patient.mrn), keep: bareMrn(keep.patient.mrn) }
     toast.success(t("toast.title"), {
       description: t("toast.text", vars),
       action: {
@@ -272,7 +273,7 @@ export function MergeView({ keep, drop, commit, live = false }: { keep: Facts; d
                 <div key={f.patient.id} className="flex min-w-0 flex-col gap-1 rounded-lg bg-muted p-3">
                   <div className="flex flex-col gap-1.5 @min-[36rem]/cmp:flex-row @min-[36rem]/cmp:items-center">
                     <bdi dir="ltr" className="flex-1 text-sm font-medium rtl:text-right">
-                      MRN {f.patient.mrn}
+                      MRN {bareMrn(f.patient.mrn)}
                     </bdi>
                     <StatusBadge tone={tone}>{label}</StatusBadge>
                   </div>
@@ -342,7 +343,7 @@ export function MergeView({ keep, drop, commit, live = false }: { keep: Facts; d
                   {t("after.title")}
                 </h2>
                 <bdi dir="ltr" className="text-xs text-muted-foreground tabular-nums rtl:text-right">
-                  MRN {keep.patient.mrn}
+                  MRN {bareMrn(keep.patient.mrn)}
                 </bdi>
               </div>
               <dl className="flex flex-col gap-4 text-xs">
@@ -371,7 +372,7 @@ export function MergeView({ keep, drop, commit, live = false }: { keep: Facts; d
             </section>
             <div className="flex flex-col gap-1.5 rounded-xl bg-info-soft p-4 text-info-soft-foreground">
               <p className="text-sm font-medium">{t("note.title")}</p>
-              <p className="text-xs">{t(live ? "live.noteText" : "note.text", { drop: drop.patient.mrn, keep: keep.patient.mrn, who: keep.patient.age < 18 ? "guardian" : "patient" })}</p>
+              <p className="text-xs">{t(live ? "live.noteText" : "note.text", { drop: bareMrn(drop.patient.mrn), keep: bareMrn(keep.patient.mrn), who: keep.patient.age < 18 ? "guardian" : "patient" })}</p>
             </div>
           </aside>
         </div>
@@ -390,7 +391,7 @@ export function MergeView({ keep, drop, commit, live = false }: { keep: Facts; d
         icon="people"
         tone="warning"
         title={t("confirm.title")}
-        description={t("confirm.text", { drop: drop.patient.mrn, keep: keep.patient.mrn })}
+        description={t("confirm.text", { drop: bareMrn(drop.patient.mrn), keep: bareMrn(keep.patient.mrn) })}
         secondary={
           <Button variant="outline" onClick={() => setConfirm(false)} disabled={busy}>
             {t("cancel")}
@@ -409,7 +410,7 @@ export function MergeView({ keep, drop, commit, live = false }: { keep: Facts; d
               [t("confirm.visits"), n(drop.patient.visits)],
               [t("confirm.invoices"), count(drop.invoices)],
               [t("confirm.files"), count(drop.files)],
-              [t("confirm.kept"), <bdi key="k" dir="ltr">{`MRN ${keep.patient.mrn}`}</bdi>],
+              [t("confirm.kept"), <bdi key="k" dir="ltr">{`MRN ${bareMrn(keep.patient.mrn)}`}</bdi>],
             ] as [string, React.ReactNode][]
           ).map(([k, v]) => (
             <div key={k} className="flex items-center gap-2 border-b px-3 py-2.5 text-xs last:border-0">

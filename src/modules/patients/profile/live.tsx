@@ -14,6 +14,7 @@ import { useDates } from "@/i18n/dates"
 import { IfModule } from "@/lib/modules"
 import { can, holdsPermission, subscribeSignedIn } from "@/lib/permissions"
 import { tenant, tenantName } from "@/lib/tenant"
+import { bareMrn } from "@/lib/mrn"
 import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
 import { Field } from "@/components/ds/field"
 import { Icon, type IconName } from "@/components/ds/icon"
@@ -243,7 +244,7 @@ function useLivePdf() {
       const blocks: PdfBlock[] = [
         { kind: "brand", title: clinic, subtitle: t("generated", { date: dates.short(new Date()) }) },
         { kind: "title", text: pickName(locale, f.name_en, f.name_ar) },
-        { kind: "meta", text: t("meta", { mrn: f.mrn, gender: t(`gender.${f.gender ?? "unset"}`), age: f.age ?? "—" }) },
+        { kind: "meta", text: t("meta", { mrn: bareMrn(f.mrn), gender: t(`gender.${f.gender ?? "unset"}`), age: f.age ?? "—" }) },
         {
           kind: "kv",
           rows: [
@@ -395,7 +396,7 @@ export function LiveProfileCard({ className }: { className?: string }) {
       </div>
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         <Badge variant="secondary">
-          <bdi dir="ltr">MRN {f.mrn}</bdi>
+          <bdi dir="ltr">MRN {bareMrn(f.mrn)}</bdi>
         </Badge>
         {banned ? <StatusBadge tone="destructive">{t("page.card.banned")}</StatusBadge> : <StatusBadge tone="success">{t("page.card.active")}</StatusBadge>}
         {f.vip && <StatusBadge tone="info">{t("tags.vip")}</StatusBadge>}
@@ -501,7 +502,7 @@ export function LiveAttention({ className }: { className?: string }) {
       icon: "people" as IconName,
       tile: "bg-info-soft text-info-soft-foreground",
       title: t("duplicateTitle"),
-      text: t("duplicateText", { mrn: f.duplicate_of.mrn }),
+      text: t("duplicateText", { mrn: bareMrn(f.duplicate_of.mrn) }),
       action: t("reviewMerge"),
       allowed: can("patients", "approve"),
       href: null,
@@ -691,7 +692,7 @@ function AddNote({ file, onClose, onSaved }: { file: ApiPatientFile; onClose: ()
       icon="note-2"
       width="sm:max-w-130"
       title={t("title")}
-      description={`${pickName(locale, file.name_en, file.name_ar)} · MRN ${file.mrn}`}
+      description={`${pickName(locale, file.name_en, file.name_ar)} · MRN ${bareMrn(file.mrn)}`}
       secondary={
         <Button variant="outline" onClick={onClose}>
           {tc("cancel")}

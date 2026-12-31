@@ -13,6 +13,7 @@ import { Link } from "@/i18n/navigation"
 import { bi } from "@/lib/mock/bi"
 import { ApiError } from "@/lib/api"
 import { BULK_MAX, listPatientIds } from "@/lib/api/patients-list"
+import { bareMrn } from "@/lib/mrn"
 import { toast } from "@/components/ds/toast"
 import { Icon } from "@/components/ds/icon"
 import { FilterChip, Pagination } from "@/components/ds/module-controls"
@@ -356,7 +357,7 @@ function useRowText(p: ListPatient) {
   const sex = p.gender === "unset" ? "—" : t(p.gender === "male" ? "gender.short.male" : "gender.short.female")
   return {
     name: bi(p.name, locale),
-    mrnLine: p.age === null ? t("list.mrnLineNoAge", { mrn: p.mrn, sex }) : t("list.mrnLine", { mrn: p.mrn, sex, age: p.age }),
+    mrnLine: p.age === null ? t("list.mrnLineNoAge", { mrn: bareMrn(p.mrn), sex }) : t("list.mrnLine", { mrn: bareMrn(p.mrn), sex, age: p.age }),
     region: bi(p.city ?? REGIONS[p.region].short, locale),
     lastVisit: p.lastVisit ? dates.short(p.lastVisit) : "—",
   }
@@ -378,7 +379,7 @@ function PatientRow({ p, selected, onSelect, onView }: { p: ListPatient; selecte
           <div className="min-w-0">
             <p className="truncate font-medium">{r.name}</p>
             <p className="truncate text-xs text-muted-foreground">
-              <bdi dir="ltr">MRN {p.mrn}</bdi>
+              <bdi dir="ltr">MRN {bareMrn(p.mrn)}</bdi>
               {r.mrnLine.slice(r.mrnLine.indexOf(" · "))}
             </p>
           </div>
@@ -433,7 +434,7 @@ function PatientCard({
       <div className="flex min-w-0 flex-1 flex-col gap-1 text-start">
         <p className="truncate text-sm font-medium">{r.name}</p>
         <p className="truncate text-xs text-muted-foreground">
-          <bdi dir="ltr">MRN {p.mrn}</bdi>
+          <bdi dir="ltr">MRN {bareMrn(p.mrn)}</bdi>
           {r.mrnLine.slice(r.mrnLine.indexOf(" · "))} · {r.region}
         </p>
         {p.tags.length > 0 && <PatientTags tags={p.tags} />}

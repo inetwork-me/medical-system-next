@@ -7,6 +7,7 @@ import { arriveAtHomeVisit, leaveForHomeVisit, notHomeForHomeVisit, type ApiHome
 import { bi } from "@/lib/mock/bi"
 import { can } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
+import { bareMrn } from "@/lib/mrn"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { Icon, type IconName } from "@/components/ds/icon"
@@ -220,7 +221,7 @@ export function HomeDetails({ s, visit, open, onOpenChange }: { s: Shared; visit
       header={
         <>
           <span className="text-lg font-semibold">{s.name}</span>
-          <span className="text-xs text-muted-foreground">{t("details.meta", { mrn: a.patient.mrn, age: d.patient_facts.age ?? "—" })}</span>
+          <span className="text-xs text-muted-foreground">{t("details.meta", { mrn: bareMrn(a.patient.mrn), age: d.patient_facts.age ?? "—" })}</span>
         </>
       }
       footer={

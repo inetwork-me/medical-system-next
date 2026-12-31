@@ -22,6 +22,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Textarea } from "@/components/ui/textarea"
 import type { Bi } from "@/lib/mock/bi"
 import { can } from "@/lib/permissions"
+import { bareMrn } from "@/lib/mrn"
 import { useAuthMode } from "@/components/shell/session"
 import { UnavailableTip } from "@/components/shell/unavailable-tip"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -305,7 +306,7 @@ function EditBody({ source }: { source: EditSource }) {
     } else if (r.kind === "duplicate") {
       setAskedFor(matchKey)
       const m = r.matches[0]
-      setBanner(m ? { match: { name: b({ en: m.name_en, ar: m.name_ar }) ?? "", mrn: m.mrn } } : "failed")
+      setBanner(m ? { match: { name: b({ en: m.name_en, ar: m.name_ar }) ?? "", mrn: bareMrn(m.mrn) } } : "failed")
       // Same as the error summary: bring the notice into view so a second Save is a choice made after reading it.
       window.requestAnimationFrame(() => {
         bannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
@@ -402,7 +403,7 @@ function EditBody({ source }: { source: EditSource }) {
                   <Icon name="people" size={18} />
                   {t("duplicate.title")}
                 </p>
-                <p className="text-xs">{t("duplicate.text", { mrn: source.duplicate.mrn, name: b(source.duplicate.name) })}</p>
+                <p className="text-xs">{t("duplicate.text", { mrn: bareMrn(source.duplicate.mrn), name: b(source.duplicate.name) })}</p>
                 {source.live ? (
                   <UnavailableTip>
                     <Button variant="outline" size="sm" className="w-fit" disabled>

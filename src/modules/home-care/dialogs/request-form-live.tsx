@@ -19,6 +19,7 @@ import { Link } from "@/i18n/navigation"
 import { holdsPermission } from "@/lib/permissions"
 import { useRequestKey } from "@/lib/request-key"
 import { cn } from "@/lib/utils"
+import { bareMrn } from "@/lib/mrn"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
 import { Combobox, DatePicker } from "@/components/ds/pickers"
@@ -166,7 +167,7 @@ export function RequestFormLive({
   const none = lookups.state === "ready" && lookups.res?.data.length === 0
   const addressText = (a: ApiPatientAddress) => th("addressOption", { label: th(`label.${a.label}`), district: a.district, street: a.street ?? "—" })
   const searchText = { hint: tl("req.searchHint"), searching: tl("req.searching"), failed: tl("loadFailed"), ready: t("newRequest.patientNone") }[search.state]
-  const label = (x: ApiHomecareRequestPatient) => [name(x), t("mrn", { no: ltrRun(x.mrn) }), x.age !== null && t("age", { n: x.age })].filter(Boolean).join(" · ")
+  const label = (x: ApiHomecareRequestPatient) => [name(x), t("mrn", { no: ltrRun(bareMrn(x.mrn)) }), x.age !== null && t("age", { n: x.age })].filter(Boolean).join(" · ")
   const people = patient && !search.rows.some((x) => x.id === patient.id) ? [patient, ...search.rows] : search.rows
 
   return (

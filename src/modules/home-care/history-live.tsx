@@ -6,6 +6,7 @@ import type { DateRange } from "react-day-picker"
 
 import type { ApiHomecareCancelReason, ApiHomecareHistoryRow } from "@/lib/api"
 import { cn } from "@/lib/utils"
+import { bareMrn } from "@/lib/mrn"
 import { DateRangePicker } from "@/components/ds/pickers"
 import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { StatusBadge } from "@/components/ds/status-badge"
@@ -180,7 +181,7 @@ function Rows({ rows }: { rows: ApiHomecareHistoryRow[] }) {
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate">{name(v.patient)}</span>
                     <span className="truncate text-xs text-muted-foreground">
-                      <bdi>{t("mrn", { no: ltrRun(v.patient.mrn) })}</bdi>
+                      <bdi>{t("mrn", { no: ltrRun(bareMrn(v.patient.mrn)) })}</bdi>
                     </span>
                   </span>
                 </td>
@@ -201,7 +202,7 @@ function Rows({ rows }: { rows: ApiHomecareHistoryRow[] }) {
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-sm font-medium">{name(v.patient)}</span>
                 <span className="text-xs text-muted-foreground tabular-nums">
-                  <bdi>{[t("mrn", { no: ltrRun(v.patient.mrn) }), d.dayMonth(v.date), ltrRun(windowOf(v)), service(v), v.unit ? ltrRun(v.unit) : v.person && name(v.person)].filter(Boolean).join(" · ")}</bdi>
+                  <bdi>{[t("mrn", { no: ltrRun(bareMrn(v.patient.mrn)) }), d.dayMonth(v.date), ltrRun(windowOf(v)), service(v), v.unit ? ltrRun(v.unit) : v.person && name(v.person)].filter(Boolean).join(" · ")}</bdi>
                 </span>
               </span>
               {arrived(v)}

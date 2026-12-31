@@ -25,6 +25,7 @@ import {
 import { can } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
 import { bi } from "@/lib/mock/bi"
+import { bareMrn } from "@/lib/mrn"
 import dynamic from "next/dynamic"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
@@ -502,7 +503,7 @@ function DetailsSheet({
       <span className="text-lg font-semibold">{s.name}</span>
       <span className="text-xs text-muted-foreground">
         {[
-          t("details.meta", { mrn: a.patient.mrn, age: facts.age ?? "—" }),
+          t("details.meta", { mrn: bareMrn(a.patient.mrn), age: facts.age ?? "—" }),
           facts.vip && t("details.vip"),
         ]
           .filter(Boolean)

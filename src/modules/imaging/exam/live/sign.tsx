@@ -51,12 +51,15 @@ export function SignLive({
   const [wrongPin, setWrongPin] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
   const key = React.useRef<string | null>(null)
-  // Only the name and the age: what is on the patient's file is not read here, so the block claims nothing about it.
+  // The API says whether the file has a mobile and an email, never which. Nothing is claimed about WhatsApp or the app.
   const [reach] = React.useState<Reach>(() => ({
     name: { en: o.patient.name_en, ar: o.patient.name_ar },
     child: o.patient.age_months !== null && o.patient.age_months < 18 * 12,
     relation: SELF,
-    waConsent: false,
+    mobile: page.reach?.mobile ? "—" : undefined,
+    whatsapp: page.reach?.mobile ? "—" : undefined,
+    waConsent: true,
+    email: page.reach?.email ? "—" : undefined,
     app: false,
   }))
   const patient = useSendToPatient(reach)
@@ -85,6 +88,7 @@ export function SignLive({
         request_key: key.current,
         exams: ready.map((e) => ({ exam_no: e.exam_no, version: e.report.version, lock_version: e.report.lock_version })),
         note: note.trim() || null,
+        channels: patient.choice.channel === "printed" ? ["printed"] : [],
         pin: page.pin_required ? pin : null,
       })
       toast.success(t("toast"), { description: o.doctor ? <bdi>{name(o.doctor)}</bdi> : undefined })

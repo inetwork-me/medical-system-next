@@ -5,13 +5,12 @@ import dynamic from "next/dynamic"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 
-import { sendImagingReports, type ApiImagingAddendum, type ApiImagingPageExam, type ApiImagingOrderPage, type ApiImagingOrderSection } from "@/lib/api"
+import { type ApiImagingAddendum, type ApiImagingPageExam, type ApiImagingOrderPage, type ApiImagingOrderSection } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
 import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
 import { Icon } from "@/components/ds/icon"
-import { toast } from "@/components/ds/toast"
 import { PageContainer } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { NoAccessCard } from "@/components/shell/permissions"
@@ -21,7 +20,7 @@ import { riyadhTime, useHolds } from "@/modules/labs/worklist-source"
 import { IMAGING_HREF, examHref } from "../href"
 import { ExamStatusBadge, FLAG_TEXT, FlagChip, ImgCard, ImgChip, Latin, ltrRun } from "../parts"
 import { CriticalBannerLive, ExamHeaderLive, ExamSideLive, useApiName } from "./header-live"
-import { newKey, useImagingOrderPage } from "./images-source"
+import { useImagingOrderPage } from "./images-source"
 import { LivePage, LiveProblem, LiveSkeleton, MobileBarLive } from "./live-frame"
 
 const CallLive = dynamic(() => import("./live/call").then((m) => m.CallLive), { ssr: false })
@@ -86,7 +85,6 @@ export function ExamImagesLive() {
 
 function OrderBody({ page, reload }: { page: ApiImagingOrderPage; reload: () => Promise<ApiImagingOrderPage | null> }) {
   const te = useTranslations("imaging.exam")
-  const tw = useTranslations("imaging.write")
   const { order: o, exams, can } = page
   const [dialog, setDialog] = React.useState<Dialog | null>(null)
   const [printing, setPrinting] = React.useState<{ page: ApiImagingOrderPage; examNos: string[]; copies: number } | null>(null)
@@ -96,16 +94,12 @@ function OrderBody({ page, reload }: { page: ApiImagingOrderPage; reload: () => 
     void reload()
   }
 
-  /** The paper is recorded with its own key, so trying again never records it twice. */
-  const recordPrinted = (key: string) => {
-    sendImagingReports(o.no, { request_key: key, channels: ["printed"] }).catch(() => toast.error(tw("failed"), { description: tw("loadFailedText"), retry: () => recordPrinted(key) }))
-  }
+  /** The signature recorded the paper too; the copies open once the signed reports are read back. */
   const signed = async (examNos: string[], copies: number) => {
     setDialog(null)
     const fresh = await reload()
     if (!fresh) return
     setPrinting({ page: fresh, examNos, copies })
-    if (fresh.can.send) recordPrinted(newKey())
   }
 
   const toWrite = exams.find((e) => e.can.write)

@@ -30,20 +30,21 @@ export function PayLive({
   points,
   customer,
   cashOff,
+  cardOff = false,
   ready,
   saving,
   onPay,
-}: Open & { toPay: number; /** The points that can be used on this sale. */ points: ApiSalesPoints["use"]; customer: Pick<ApiSalesCustomer, "name_en" | "name_ar" | "mobile"> | null; /** Treasury is on and this person has no open shift. */ cashOff: boolean; ready: boolean; saving: boolean; onPay: (method: ApiSalesMethod, cash: number | null, card: number | null) => void }) {
+}: Open & { toPay: number; /** The points that can be used on this sale. */ points: ApiSalesPoints["use"]; customer: Pick<ApiSalesCustomer, "name_en" | "name_ar" | "mobile"> | null; /** Treasury is on and this person has no open shift. */ cashOff: boolean; /** Card and part-card are switched off, because the card machine is not connected (D49): cash is the method. */ cardOff?: boolean; ready: boolean; saving: boolean; onPay: (method: ApiSalesMethod, cash: number | null, card: number | null) => void }) {
   const t = useTranslations("sales.dialog.pay")
   const ts = useTranslations("sales")
   const ta = useTranslations("common.availability")
   const noShift = useTranslations("treasury.pay")("noShift")
   const { money, named } = useSalesLive()
   const smsId = React.useId()
-  const [picked, setPicked] = React.useState<ApiSalesMethod>("card")
+  const [picked, setPicked] = React.useState<ApiSalesMethod>(cardOff ? "cash" : "card")
   const [cash, setCash] = React.useState("")
   const [tried, setTried] = React.useState(false)
-  const method = (cashOff && (picked === "cash" || picked === "split")) || (picked === "points" && !points) ? "card" : picked
+  const method = cardOff ? "cash" : (cashOff && (picked === "cash" || picked === "split")) || (picked === "points" && !points) ? "card" : picked
   const charge = method === "points" && points ? points.to_pay : toPay
   const cashVal = parseMoney(cash)
   const errCash = method === "split" && !(cashVal >= 1 && cashVal < toPay) ? t("errCash", { max: money(toPay) }) : undefined
@@ -52,7 +53,7 @@ export function PayLive({
     if (errCash) return
     onPay(method, method === "split" ? cashVal : null, method === "split" ? round2(toPay - cashVal) : null)
   }
-  const a = useDialogActions({ onCancel: () => onOpenChange(false), primary: pay, label: t("charge", { amount: money(charge) }), saving, disabled: !ready, flow: "sl-charge" })
+  const a = useDialogActions({ onCancel: () => onOpenChange(false), primary: pay, label: t("charge", { amount: money(charge) }), saving, disabled: !ready || (cardOff && cashOff), flow: "sl-charge" })
   return (
     <ResponsiveDialog open onOpenChange={(o) => !saving && onOpenChange(o)} icon="card" title={t("title")} description={t("sub", { amount: money(toPay), name: customer ? named(customer) : ts("walkIn") })} width={WIDTH} {...a}>
       <Radios
@@ -61,9 +62,9 @@ export function PayLive({
         value={method}
         onChange={setPicked}
         options={[
-          { value: "card", title: t("card"), description: `${t("cardSub")} · ${ta("thirdParty")}` },
+          { value: "card", title: t("card"), description: `${t("cardSub")} · ${ta("thirdParty")}`, disabled: cardOff },
           { value: "cash", title: t("cash"), description: cashOff ? noShift : t("cashSub"), disabled: cashOff },
-          { value: "split", title: t("split"), description: cashOff ? noShift : t("splitSub"), disabled: cashOff },
+          { value: "split", title: t("split"), description: cashOff ? noShift : cardOff ? `${t("splitSub")} · ${ta("thirdParty")}` : t("splitSub"), disabled: cashOff || cardOff },
           { value: "points", title: t("points"), description: points ? t("pointsSub", { n: num(points.points), amount: money(points.value) }) : t("pointsNone"), disabled: !points },
         ]}
       />

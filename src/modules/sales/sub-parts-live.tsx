@@ -65,7 +65,7 @@ export function PlanSelect({ plans, value, onChange, flow, freeBare, ...aria }: 
   )
 }
 
-/** The payment of a plan's fee: the counter's own dialog, with the shift of this person. */
+/** The payment of a plan's fee: the counter's own dialog, with the shift of this person. Paid in cash until the card machine is connected (D49). */
 export function FeePayLive({ toPay, patient, saving, onPay, onOpenChange }: { toPay: number; patient: Pick<ApiSubscriberFile, "name_en" | "name_ar">; saving: boolean; onPay: (payment: ApiSubscriptionPayment) => void; onOpenChange: (open: boolean) => void }) {
   const [shift, setShift] = React.useState<{ needed: boolean; open: boolean } | null>(null)
   React.useEffect(() => {
@@ -82,5 +82,5 @@ export function FeePayLive({ toPay, patient, saving, onPay, onOpenChange }: { to
     return () => c.abort()
   }, [])
   const pay = (method: ApiSalesMethod, cash: number | null, card: number | null) => onPay({ method, cash, card, expected: toPay })
-  return <PayLive toPay={toPay} points={null} customer={{ ...patient, mobile: null }} cashOff={!!shift && shift.needed && !shift.open} ready={shift !== null} saving={saving} onPay={pay} onOpenChange={onOpenChange} />
+  return <PayLive toPay={toPay} points={null} customer={{ ...patient, mobile: null }} cashOff={!!shift && shift.needed && !shift.open} cardOff ready={shift !== null} saving={saving} onPay={pay} onOpenChange={onOpenChange} />
 }

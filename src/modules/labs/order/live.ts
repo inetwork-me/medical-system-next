@@ -89,11 +89,11 @@ export function firstCritical(o: Pick<ApiOrderPage, "tests">, now: number): { re
   return { result: first.result, callBy, overdue: now > callBy }
 }
 
-/** What Validate and release covers: the submitted tests, the ones released later, and how many tests there are. A released test does not wait any more; a cancelled test is none. */
+/** What Validate and release covers: the submitted tests, the ones released later, and how many of all are done. A cancelled test is none. */
 export function releaseParts(o: Pick<ApiOrderPage, "tests">) {
   const tests = o.tests.filter((t) => t.state !== "cancelled")
   const ready = tests.filter((t) => t.state === "validate")
-  return { ready, later: tests.filter((t) => t.state !== "validate" && t.state !== "released"), total: tests.length }
+  return { ready, later: tests.filter((t) => t.state !== "validate" && t.state !== "released"), done: tests.length - tests.filter((t) => t.state !== "validate" && t.state !== "released").length, total: tests.length }
 }
 
 /** How many critical, high and low values these tests have. */

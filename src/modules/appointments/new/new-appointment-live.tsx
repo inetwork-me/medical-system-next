@@ -732,7 +732,9 @@ function PatientCard({ p, selected, onClick, label }: { p: ApiBookingPatient; se
   const locale = useLocale()
   const plan = insuranceOf(p, locale)
   const branch = otherBranchName(p, locale)
-  const meta = [p.age === null ? t("metaMrn", { mrn: p.mrn }) : t("meta", { mrn: p.mrn, age: p.age }), p.guardian && t("guardian", { name: p.guardian.name }), plan]
+  // The label already says MRN; the API number carries the prefix too.
+  const mrn = p.mrn.replace(/^MRN-?/, "")
+  const meta = [p.age === null ? t("metaMrn", { mrn }) : t("meta", { mrn, age: p.age }), p.guardian && t("guardian", { name: p.guardian.name }), plan]
     .filter(Boolean)
     .join(" · ")
   return (
@@ -763,7 +765,7 @@ function PatientCard({ p, selected, onClick, label }: { p: ApiBookingPatient; se
   )
 }
 
-/** Month for booking: today outlined, picked = primary; past days, the doctor's days off and other months greyed. */
+/** Month for booking (a Gregorian month, header and days): today outlined, picked = primary; past days, the doctor's days off and other months greyed. */
 function LiveMonthPicker({ date, today, weekdays, last, onPick }: { date: string; today: string; weekdays: number[] | null; last: string | null; onPick: (d: string) => void }) {
   const t = useTranslations("appointments.calendar")
   const dates = useDates()
@@ -774,7 +776,7 @@ function LiveMonthPicker({ date, today, weekdays, last, onPick }: { date: string
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-1">
         <span className="flex-1 text-sm font-medium" aria-live="polite">
-          {dates.monthLong(`${month}-01`)}
+          {dates.g.monthLong(`${month}-01`)}
         </span>
         <Button variant="ghost" size="icon-sm" aria-label={t("prevMonth")} disabled={month <= today.slice(0, 7)} onClick={() => setMonth(addMonths(`${month}-01`, -1).slice(0, 7))}>
           <Icon name="arrow-left-1" size={20} />

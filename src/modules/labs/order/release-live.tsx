@@ -40,7 +40,7 @@ export function ReleaseLive({ order: o, mayCall, onClose, onLogCall, onSaved }: 
   }))
   const patient = useSendToPatient(reach)
 
-  const { ready, later, done, total } = releaseParts(o)
+  const { ready, later, total } = releaseParts(o)
   const uncalled = uncalledCriticals(o)
   const all = countFlags(ready)
   const calledAt = ready
@@ -80,7 +80,7 @@ export function ReleaseLive({ order: o, mayCall, onClose, onLogCall, onSaved }: 
       open
       onOpenChange={(open) => !open && !saving && onClose()}
       title={t("title")}
-      description={<bdi>{t("text", { no: o.no, ready: done, total })}</bdi>}
+      description={<bdi>{t("text", { no: o.no, ready: ready.length, total })}</bdi>}
       icon="tick-circle"
       width="sm:max-w-130"
       secondary={

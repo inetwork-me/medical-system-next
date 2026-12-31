@@ -161,6 +161,12 @@
     "toastAll": "Labels printed",
     "toastOne": "Labels printed · {tube} still to collect",
     "toastMany": "Labels printed · {n} tubes still to collect",
+    "live": {
+      "labels": "Print labels · {note}",
+      "toastAll": "Labels not printed · {note}",
+      "toastOne": "Labels not printed · {note} · {tube} still to collect",
+      "toastMany": "Labels not printed · {note} · {n} tubes still to collect"
+    },
     "failed": "The sample wasn't saved",
     "failedText": "Nothing was saved. Try again.",
     "timeFuture": "The time is after now.",

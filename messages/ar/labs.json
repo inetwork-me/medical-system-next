@@ -161,6 +161,12 @@
     "toastAll": "انطبعت الملصقات",
     "toastOne": "انطبعت الملصقات · باقي {tube}",
     "toastMany": "انطبعت الملصقات · باقي {n, plural, two {أنبوبين} few {# أنابيب} other {# أنبوب}}",
+    "live": {
+      "labels": "طباعة الملصقات · {note}",
+      "toastAll": "ما انطبعت الملصقات · {note}",
+      "toastOne": "ما انطبعت الملصقات · {note} · باقي {tube}",
+      "toastMany": "ما انطبعت الملصقات · {note} · باقي {n, plural, two {أنبوبين} few {# أنابيب} other {# أنبوب}}"
+    },
     "failed": "ما انحفظت العينة",
     "failedText": "ما انحفظ شي. حاول مرة ثانية.",
     "timeFuture": "الوقت بعد الحين.",

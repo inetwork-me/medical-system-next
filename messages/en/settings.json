@@ -1244,7 +1244,7 @@
         },
         "email": {
           "title": "Work email",
-          "text": "Type their work email, for example name@alnoor.sa."
+          "text": "Type their work email, for example name@clinic.sa."
         },
         "role": {
           "title": "Role",

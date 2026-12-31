@@ -147,7 +147,7 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
         {(c) => (
           <div className="relative" dir="ltr">
             <Icon name="sms" size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <Input {...c} data-flow="se-inv-email" dir="ltr" type="email" value={email} onChange={(e) => { setEmail(e.target.value); setServer((f) => f.filter((x) => x !== "email")) }} placeholder="name@alnoor.sa" className="ps-9 text-start" />
+            <Input {...c} data-flow="se-inv-email" dir="ltr" type="email" value={email} onChange={(e) => { setEmail(e.target.value); setServer((f) => f.filter((x) => x !== "email")) }} placeholder="name@clinic.sa" className="ps-9 text-start" />
           </div>
         )}
       </Field>

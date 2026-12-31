@@ -13,9 +13,8 @@ import { LiveNotesList, type NoteChange } from "./live-notes"
 const useHolds = (name: string) => React.useSyncExternalStore(subscribeSignedIn, () => holdsPermission(name), () => false)
 
 /**
- * Visit notes on the API (REC-06): header "Medical records / Visit notes"; New visit note (needs records.note.create); the list. The note
- * page (REC-07) is not built, so after Create the user stays here and the list shows the new draft on top of Mine; Open, Sign and Addendum
- * are switched off and say "Not available yet".
+ * Visit notes on the API (REC-06): header "Medical records / Visit notes"; New visit note (needs records.note.create); the list. After
+ * Create the user stays here and the list shows the new draft on top of Mine; its Open goes to the note page (REC-07).
  */
 export function LiveNotesTab() {
   const t = useTranslations("records.actions")

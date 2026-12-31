@@ -106,7 +106,7 @@ const LineRows = React.memo(function LineRows({ line, rows, today, tried, wide, 
       ),
       expiry: (
         <Field label={label(t("col.expires"))} error={text(p.expiry)}>
-          {(c) => <DatePicker {...c} calendar="gregory" placeholder={td("mask")} value={r.expiry} onChange={(d) => onRow(line.id, r.id, { expiry: d })} />}
+          {(c) => <DatePicker {...c} eitherCalendar placeholder={td("mask")} value={r.expiry} onChange={(d) => onRow(line.id, r.id, { expiry: d })} />}
         </Field>
       ),
     }

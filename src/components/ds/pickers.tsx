@@ -99,7 +99,7 @@ export function DatePicker({
   calendar?: MainCalendar
   /** With a locked calendar: the line under the field (e.g. "Gregorian, as printed on the pack") instead of the other-calendar hint. */
   hint?: string
-  /** Also take a date typed in the other calendar, told by its year (D554: the patient forms). */
+  /** Also take a date typed in the other calendar, told by its year (D554: the patient forms; the Expires date of a delivery). */
   eitherCalendar?: boolean
 } & FieldAria) {
   const t = useTranslations("common.actions")
@@ -111,7 +111,12 @@ export function DatePicker({
   const [focus, setFocus] = React.useState(false)
   const [draft, setDraft] = React.useState<Date | undefined>(value)
   const [cal, setCal] = React.useState<MainCalendar>(calendar ?? dates.calendar)
-  const typed = useTypedDate({ value, onCommit: onChange, min, max, calendar, eitherCalendar })
+  // A date typed while the picker is open becomes its selected day, so Apply keeps it.
+  const commitTyped = (d: Date | undefined) => {
+    setDraft(d)
+    onChange(d)
+  }
+  const typed = useTypedDate({ value, onCommit: commitTyped, min, max, calendar, eitherCalendar })
   const errorText = useTypedErrorText()(typed.error, min, max)
   const hint = calendar ? (lockedHint ?? null) : typed.current && dates.hasSecond() ? dates.otherDate(typed.current) : null
   const openPicker = () => {
@@ -164,9 +169,11 @@ export function DatePicker({
             <Button
               size="sm"
               onClick={() => {
+                setOpen(false)
+                // A wrong typed date stays with its message unless another day was picked.
+                if (typed.error && draft?.getTime() === value?.getTime()) return
                 typed.show(draft)
                 onChange(draft)
-                setOpen(false)
               }}
             >
               {t("apply")}

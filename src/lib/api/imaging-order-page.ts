@@ -79,12 +79,14 @@ export type ApiImagingOrderPage = {
   doctors: (ApiImagingName & { id: number })[] | null
   clinical: ApiImagingReportPage["clinical"]
   previous: ApiImagingEarlierReport[] | null
+  /** Whether the patient's file has a mobile and an email, never which; null when this user cannot sign the order now. */
+  reach: { mobile: boolean; email: boolean } | null
   pin_required: boolean
   can: { log_call: boolean; sign: boolean; send: boolean; prep: boolean }
 }
 
 export type ApiImagingCallInput = { finding_id: number; spoke_to: number; how: ApiImagingCallHow; time: string; read_back: true; instruction: string | null }
-export type ApiImagingSignInput = { request_key: string; exams: { exam_no: string; version: number; lock_version: number }[]; note: string | null; pin: string | null }
+export type ApiImagingSignInput = { request_key: string; exams: { exam_no: string; version: number; lock_version: number }[]; note: string | null; channels: "printed"[]; pin: string | null }
 export type ApiImagingAddendumInput = { request_key: string; reason: string; text: string; critical: boolean; pin: string | null }
 
 const orderPath = (no: string) => `/api/imaging/orders/${encodeURIComponent(no)}`

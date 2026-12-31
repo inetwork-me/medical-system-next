@@ -32,9 +32,6 @@ const FILTERS_COMPACT: ApiNoteFilter[] = ["mine", "drafts", "overdue"]
 const PAGE = 6
 const SEARCH_WAIT_MS = 150
 
-/** What happened elsewhere on the page: a note was started (the list reads again, on Mine). */
-export type NoteChange = { id: number }
-
 type Loaded = { key: string; rows: ApiNoteRow[]; meta: ApiNoteList["meta"]; page: number }
 
 function useNoteList(view: ApiNoteQuery) {
@@ -147,7 +144,7 @@ function useNames() {
   return { patient: ar, clinic: (r: ApiNoteRow) => (r.clinic ? b({ en: r.clinic.name_en, ar: r.clinic.name_ar }) : "") }
 }
 
-export function LiveNotesList({ change }: { change: NoteChange | null }) {
+export function LiveNotesList() {
   const t = useTranslations("records.notes")
   const tl = useTranslations("records.notes.live")
   const tc = useTranslations("common.actions")
@@ -165,15 +162,6 @@ export function LiveNotesList({ change }: { change: NoteChange | null }) {
   const data = useNoteList(view)
   const { reload } = data
   const { actions, dialog, close } = useRowDialog()
-  // A note started elsewhere on the page: show Mine without a search, and read the list again (set during render, it adjusts this list's own state).
-  const [handled, setHandled] = React.useState(0)
-  if (change && change.id !== handled) {
-    setHandled(change.id)
-    setFilter("mine")
-    setText("")
-    setQ("")
-    reload()
-  }
 
   const counts = data.meta?.counts
   const label = (f: ApiNoteFilter) => (f === "all" ? t("filter.all") : t(`filter.${f}`, { n: counts ? counts[f] : 0 }))

@@ -17,7 +17,7 @@ import { Latin, useB } from "./parts"
 /*
  * New visit note on the API (REC-06). The same dialog as the sample one in note-dialogs.tsx: Patient (required) and the kind of visit.
  * The patient comes from the server as the user types. Create starts a draft on the patient's open visit of today, or on a walk-in visit
- * the server opens (D122). The note page (REC-07) is not built, so after saving the user stays on the list, which shows the new draft.
+ * the server opens (D122). After saving, the page of the new note (REC-07) opens.
  */
 
 /** A home visit is written on the page of its ambulance (HOM-03), so it cannot be started here. */

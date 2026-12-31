@@ -11,6 +11,7 @@ import { ApiError } from "@/lib/api"
 import { archivePatient, banPatient, getArchiveCheck, setPatientVip, type ApiArchiveCheck, type BanReason } from "@/lib/api/patients-list"
 import { useAuthMode } from "@/components/shell/session"
 import { bi } from "@/lib/mock/bi"
+import { bareMrn } from "@/lib/mrn"
 import { ActionMenu } from "@/components/ds/action-menu"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
@@ -48,7 +49,7 @@ export function RowActions({ patient, trigger }: { patient: ListPatient; trigger
     <>
       <ActionMenu
         title={name}
-        description={<bdi dir="ltr">MRN {patient.mrn}</bdi>}
+        description={<bdi dir="ltr">MRN {bareMrn(patient.mrn)}</bdi>}
         trigger={
           trigger ?? (
             <Button variant="ghost" size="icon-sm" aria-label={t("list.rowActions", { name })}>
@@ -227,7 +228,7 @@ export function ArchiveDialog({
   const blocked = live && ready !== null && !ready.can_archive
   const value = (v: (c: ApiArchiveCheck) => React.ReactNode) => (ready ? v(ready) : check === "loading" ? <Skeleton className="h-4 w-16" /> : "—")
   const rows: [string, React.ReactNode][] = [
-    [t("patient"), <>{name} · <bdi dir="ltr">{locale === "ar" ? patient.mrn : `MRN ${patient.mrn}`}</bdi></>],
+    [t("patient"), <>{name} · <bdi dir="ltr">{locale === "ar" ? bareMrn(patient.mrn) : `MRN ${bareMrn(patient.mrn)}`}</bdi></>],
     [t("upcoming"), live ? value((c) => t("upcomingValue", { count: c.upcoming_visits })) : t("upcomingValue", { count: sample ? 1 : 0 })],
     [t("balance"), live ? value((c) => ts("sar", { amount: c.balance })) : ts("sar", { amount: sample ? 180 : 0 })],
   ]

@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { BottomNav } from "@/components/shell/mobile-nav"
 import type { Bi } from "@/lib/mock/bi"
+import { bareMrn } from "@/lib/mrn"
 import { usePatient, useText } from "../profile/use-patient"
 import { specialtyHref } from "./data"
 
@@ -192,7 +193,7 @@ export function WorkspaceShell({
             <span className="flex flex-col">
               <span className="text-sm font-medium">{p.name}</span>
               <span className="text-xs text-muted-foreground tabular-nums">
-                {p.age !== null && t("patientMeta", { age: p.age })} <bdi dir="ltr">MRN {p.mrn}</bdi>
+                {p.age !== null && t("patientMeta", { age: p.age })} <bdi dir="ltr">MRN {bareMrn(p.mrn)}</bdi>
               </span>
             </span>
             {p.insurance && <span className="rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-medium text-info-soft-foreground">{p.insurance}</span>}

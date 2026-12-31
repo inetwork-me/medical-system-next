@@ -34,6 +34,7 @@ import {
 } from "@/lib/api"
 import { can } from "@/lib/permissions"
 import { useRequestKey } from "@/lib/request-key"
+import { bareMrn } from "@/lib/mrn"
 import { ActionMenu, type ActionItem } from "@/components/ds/action-menu"
 import { ButtonGroup } from "@/components/ds/button-group"
 import { Field } from "@/components/ds/field"
@@ -899,7 +900,7 @@ function PatientCard({
   /** The day it was written, on the clinic's clock. */
   const written = rx ? riyadhToday(Date.parse(rx.written_at)) : ""
   const given = rx ? Math.min(rx.items.length, new Set(quote?.lines.filter((l) => l.on_rx).map((l) => l.product_id)).size) : 0
-  const about = (p: ApiCounterPatient) => (p.age === null ? tc(p.insured ? "patientInsuredNoAge" : "patientNoAge", { mrn: p.mrn }) : tc(p.insured ? "patientInsured" : "patientPlain", { mrn: p.mrn, age: p.age }))
+  const about = (p: ApiCounterPatient) => (p.age === null ? tc(p.insured ? "patientInsuredNoAge" : "patientNoAge", { mrn: bareMrn(p.mrn) }) : tc(p.insured ? "patientInsured" : "patientPlain", { mrn: bareMrn(p.mrn), age: p.age }))
   return (
     <Card title={t("patientTitle")} action={canSell ? <CounterPatientMenu disabled={opening} onPick={onPick} /> : undefined}>
       <div className="flex items-center gap-3" aria-busy={opening}>

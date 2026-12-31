@@ -20,6 +20,7 @@ import {
   type ApiReportFilters,
   type ApiReportPeriod,
 } from "@/lib/api/patients-reports"
+import { bareMrn } from "@/lib/mrn"
 import { patientHref } from "@/modules/patients/href"
 import { Link } from "@/i18n/navigation"
 import { useDates } from "@/i18n/dates"
@@ -399,7 +400,7 @@ function PatientLink({ p, avatar = true }: { p: ApiPerson; avatar?: boolean }) {
           {n}
         </Link>
         <bdi dir="ltr" className="text-xs text-muted-foreground tabular-nums rtl:text-right">
-          MRN {p.mrn}
+          MRN {bareMrn(p.mrn)}
         </bdi>
       </div>
     </div>
@@ -491,7 +492,7 @@ function PatientText({ p }: { p: ApiPerson }) {
   const name = useName()
   return (
     <span className="text-xs">
-      {name(p)} · <bdi dir="ltr">MRN {p.mrn}</bdi>
+      {name(p)} · <bdi dir="ltr">MRN {bareMrn(p.mrn)}</bdi>
     </span>
   )
 }
@@ -562,7 +563,7 @@ function RegistrationsLive() {
                         <StatusBadge tone={r.complete ? "success" : "warning"}>{t(`status.${r.complete ? "complete" : "incomplete"}`)}</StatusBadge>
                       </div>
                       <span className="text-xs text-muted-foreground tabular-nums">
-                        <bdi dir="ltr">MRN {r.patient.mrn}</bdi> · <BranchName id={r.branch_id} options={d.options} />
+                        <bdi dir="ltr">MRN {bareMrn(r.patient.mrn)}</bdi> · <BranchName id={r.branch_id} options={d.options} />
                       </span>
                       <span className="text-xs text-muted-foreground tabular-nums">
                         {when(r.at)} · {r.staff ? t("by", { name: r.staff.name }) : "—"}
@@ -976,7 +977,7 @@ function DupGroupCard({ group: g, onDismiss }: { group: ApiDuplicateGroup; onDis
                     {b({ en: p.name_en, ar: p.name_ar })}
                   </Link>
                   <bdi dir="ltr" className="text-xs text-muted-foreground tabular-nums rtl:text-right">
-                    MRN {p.mrn}
+                    MRN {bareMrn(p.mrn)}
                   </bdi>
                 </div>
                 <Badge variant={side === "keep" ? "default" : "secondary"}>{side === "keep" ? t("keep") : t("merge")}</Badge>

@@ -17,6 +17,7 @@ import { ButtonGroup } from "@/components/ds/button-group"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { STATUS_TONE } from "@/lib/mock/dashboard"
+import { bareMrn } from "@/lib/mrn"
 import { useAuthMode } from "@/components/shell/session"
 import { useDates } from "@/i18n/dates"
 import { IfCan } from "@/components/shell/permissions"
@@ -115,7 +116,7 @@ function SheetBodyContent({ patient: p, d }: { patient: ListPatient; d: SheetDet
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <SheetTitle className="text-xl">{name}</SheetTitle>
           <SheetDescription className="text-sm">
-            <bdi dir="ltr">MRN {p.mrn}</bdi> · {sex}{p.age === null ? "" : ` · ${t("sheet.years", { n: p.age })}`}
+            <bdi dir="ltr">MRN {bareMrn(p.mrn)}</bdi> · {sex}{p.age === null ? "" : ` · ${t("sheet.years", { n: p.age })}`}
           </SheetDescription>
           <PatientTags tags={p.tags} />
         </div>
@@ -166,7 +167,7 @@ function SheetBodyContent({ patient: p, d }: { patient: ListPatient; d: SheetDet
           icon="people"
           title={t("sheet.duplicateTitle")}
           text={t.rich("sheet.duplicateText", {
-            mrn: d.duplicate.mrn,
+            mrn: bareMrn(d.duplicate.mrn),
             name: bi(d.duplicate.name, locale),
           })}
         >

@@ -18,6 +18,7 @@ import {
 import { cn } from "@/lib/utils"
 import { formatDate, useDates } from "@/i18n/dates"
 import { holdsPermission } from "@/lib/permissions"
+import { bareMrn } from "@/lib/mrn"
 import { Unavailable } from "@/components/auth/parts"
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
@@ -553,7 +554,7 @@ function StatementLive({ patientId, open, onOpenChange }: { patientId: number; o
   const balance = s?.kpis.balance.total ?? 0
   const amountText = (v: number) => (v < 0 ? `−${n(-v)}` : n(v))
   const patientName = s ? pickName(locale, s.patient.name_en, s.patient.name_ar) : ""
-  const meta = s ? t("statement.meta", { name: patientName, mrn: s.patient.mrn, from: s.since ? dates.short(s.since) : "—", to: dates.short(new Date()) }) : ""
+  const meta = s ? t("statement.meta", { name: patientName, mrn: bareMrn(s.patient.mrn), from: s.since ? dates.short(s.since) : "—", to: dates.short(new Date()) }) : ""
   const loaded = value.state === "ready"
 
   const download = () => {

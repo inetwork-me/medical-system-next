@@ -40,6 +40,7 @@ export function LiveMedicalTab() {
   const t = useTranslations("patients.page")
   const { dose, often } = useMedicineText()
   const tf = useTranslations("labs.flag")
+  const te = useTranslations("patients.edit.fields")
   const na = useTranslations("common.availability")("notAvailable")
   const tryAgain = useTranslations("common.actions")("tryAgain")
   const locale = useLocale()
@@ -76,7 +77,7 @@ export function LiveMedicalTab() {
     )
   }
 
-  const { allergies, diagnoses, medications, vitals, labs } = med.data
+  const { allergies, no_known_allergies: noKnownAllergies, diagnoses, medications, vitals, labs } = med.data
   const active = medications.filter((m) => m.status === "active").length
   const vit: [string, string][] = [
     [t("medical.weight"), vitals.weight ? t("medical.kg", { v: vitals.weight }) : "—"],
@@ -103,7 +104,7 @@ export function LiveMedicalTab() {
               ))}
             </ul>
           ) : (
-            <Empty>{t("medical.noAllergies")}</Empty>
+            <Empty>{noKnownAllergies ? te("noAllergies") : t("medical.noAllergies")}</Empty>
           )}
         </PCard>
         <PCard title={t("medical.diagnoses")} description="ICD-10">

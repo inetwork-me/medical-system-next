@@ -1,16 +1,13 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 import { getTranslations } from "next-intl/server"
 
-import { Link } from "@/i18n/navigation"
-import { IfModule } from "@/lib/modules"
-import { Icon } from "@/components/ds/icon"
-import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ds/button-group"
 import { PageContainer } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
 import { DashboardGreeting } from "@/modules/dashboard/greeting"
 import { DashboardExport } from "@/modules/dashboard/export"
 import { DashboardData } from "@/modules/dashboard/live"
+import { DashboardNewAppointment } from "@/modules/dashboard/new-appointment"
 import { AppointmentsWidget, AttentionWidget, BedsWidget, KpiRow, VisitsWidget } from "@/modules/dashboard/widgets"
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -27,7 +24,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
  */
 export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
   await setLocaleFrom(params)
-  const t = await getTranslations("dashboard")
 
   return (
     <PageContainer>
@@ -38,14 +34,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
         <DashboardGreeting />
         <ButtonGroup className="*:data-[slot=button]:h-10 *:data-[slot=button]:flex-1 *:data-[slot=button]:px-6 md:*:data-[slot=button]:h-9 md:*:data-[slot=button]:flex-none md:*:data-[slot=button]:px-4">
           <DashboardExport />
-          <IfModule id="appointments">
-            <Button asChild>
-              <Link href="/appointments/new">
-                <Icon name="add" />
-                {t("newAppointment")}
-              </Link>
-            </Button>
-          </IfModule>
+          <DashboardNewAppointment />
         </ButtonGroup>
       </div>
       <KpiRow />

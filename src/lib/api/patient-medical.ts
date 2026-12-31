@@ -19,7 +19,7 @@ export const API_DURATIONS = [5, 7, 10, 14, 30, 90] as const
 export type ApiMedication = {
   id: number
   prescription_id: number
-  medicine: { id: number } & Named
+  medicine: { id: number; form: string | null } & Named
   dose: string
   /** One of ApiFrequency, or of ApiRxFrequency when the Prescription page of Medical records wrote it. */
   frequency: ApiFrequency | ApiRxFrequency

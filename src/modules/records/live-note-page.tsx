@@ -34,8 +34,8 @@ import { MobileActionBar, PageContainer, PageHeader } from "@/components/shell/p
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { useFrequencyText } from "@/modules/patients/frequency"
 import { patientHref } from "@/modules/patients/href"
+import { useMedicineText } from "@/modules/patients/medicine-text"
 import { RestrictedFileDialog } from "./access-dialogs"
 import { NOTES_HREF, prescriptionHref } from "./href"
 import { LiveAddDiagnosisDialog, LiveAddendumDialog, LiveSignDialog } from "./live-note-page-dialogs"
@@ -288,7 +288,7 @@ function Diagnoses({ n, editable, onAdd, onChange }: { n: ApiNoteOpen; editable:
 function Plan({ n, form, set, editable }: { n: ApiNoteOpen; form: Form; set: (p: Partial<Form>) => void; editable: boolean }) {
   const t = useTranslations("records.note")
   const tr = useTranslations("patients.ov.rx")
-  const often = useFrequencyText()
+  const { dose, often } = useMedicineText()
   const locale = useLocale()
   const label = "text-xs font-medium text-foreground"
   const rx = n.prescription
@@ -337,7 +337,7 @@ function Plan({ n, form, set, editable }: { n: ApiNoteOpen; form: Form; set: (p:
                 <span className="flex min-w-0 flex-col">
                   <span className="text-sm text-foreground">{pick(m.medicine.name_en, m.medicine.name_ar)}</span>
                   <span className="text-xs text-muted-foreground">
-                    {m.dose} · {often(m.frequency)} · {tr("days", { n: m.days })}
+                    {dose(m.medicine.form, m.dose)} · {often(m.frequency)} · {tr("days", { n: m.days })}
                     {m.is_new && <> · {t("new")}</>}
                   </span>
                 </span>
@@ -481,7 +481,7 @@ function CreateCard({ n }: { n: ApiNoteOpen }) {
 /** Side: problem list, what the patient already takes, past visits. */
 function Side({ n }: { n: ApiNoteOpen }) {
   const t = useTranslations("records.note")
-  const often = useFrequencyText()
+  const { dose, often } = useMedicineText()
   const locale = useLocale()
   const dates = useDates()
   const pick = (en: string | null, ar: string | null) => (locale === "ar" && ar ? ar : (en ?? ar ?? ""))
@@ -496,7 +496,7 @@ function Side({ n }: { n: ApiNoteOpen }) {
       </Card>
       <Card title={t("before")} labelledBy="rec-meds">
         {n.medicines_before.length ? (
-          <KvList rows={n.medicines_before.map((m) => [pick(m.medicine.name_en, m.medicine.name_ar), `${m.dose} · ${often(m.frequency)}`])} />
+          <KvList rows={n.medicines_before.map((m) => [pick(m.medicine.name_en, m.medicine.name_ar), `${dose(m.medicine.form, m.dose)} · ${often(m.frequency)}`])} />
         ) : (
           <p className="text-sm text-muted-foreground">{t("noMeds")}</p>
         )}

@@ -10,7 +10,7 @@ import { Icon } from "@/components/ds/icon"
 import { StatusBadge } from "@/components/ds/status-badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useFrequencyText } from "../frequency"
+import { useMedicineText } from "../medicine-text"
 import { pickName } from "./file-source"
 import { useFile } from "./live"
 import { usePatientMedical } from "./medical-source"
@@ -34,7 +34,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 export function LiveMedicalTab() {
   const file = useFile()
   const t = useTranslations("patients.page")
-  const often = useFrequencyText()
+  const { dose, often } = useMedicineText()
   const na = useTranslations("common.availability")("notAvailable")
   const tryAgain = useTranslations("common.actions")("tryAgain")
   const locale = useLocale()
@@ -80,7 +80,7 @@ export function LiveMedicalTab() {
     [t("medical.spo2"), vitals.spo2 ? `${vitals.spo2}%` : "—"],
   ]
   const hist = vitals.history
-  const doseOf = (m: ApiMedication) => `${m.dose} · ${often(m.frequency)}`
+  const doseOf = (m: ApiMedication) => `${dose(m.medicine.form, m.dose)} · ${often(m.frequency)}`
   const byOf = (m: ApiMedication) => pickName(locale, m.by.name_en ?? "", m.by.name_ar ?? "") || "—"
   const nameOf = (m: ApiMedication) => pickName(locale, m.medicine.name_en, m.medicine.name_ar)
 

@@ -535,7 +535,7 @@
     "sub": "Never on prescription medicines",
     "used": "Used {n}",
     "usedNone": "Used —",
-    "loyalty": "Noor points",
+    "loyalty": "Loyalty points",
     "loyaltySub": "{earn} point per SAR · {burn} points = SAR 1",
     "members": "Members",
     "pointsUsed": "Points used",
@@ -863,7 +863,7 @@
       "save": "Save prices"
     },
     "loyalty": {
-      "title": "Noor points",
+      "title": "Loyalty points",
       "sub": "How customers earn and use points",
       "earn": "Points per SAR paid",
       "burn": "Points worth SAR 1",

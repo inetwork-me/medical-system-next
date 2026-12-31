@@ -611,7 +611,7 @@
     "errNphies": "Like PR-10023481",
     "errPhone": "Like 920000000 or 0112345678",
     "errEmail": "Enter an email",
-    "errWebsite": "Like alnoor.sa",
+    "errWebsite": "Like clinic.sa",
     "errLogoType": "Use an SVG or PNG file",
     "loadError": "We couldn't load the center's details",
     "errSave": "We couldn't save the center's details. Try again.",

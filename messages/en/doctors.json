@@ -605,7 +605,7 @@
     "required": "Required",
     "scfhsInvalid": "Use the format XX-00-0000000",
     "extInvalid": "Use 4 digits",
-    "emailInvalid": "Enter an email like name@alnoor.sa",
+    "emailInvalid": "Enter an email like name@clinic.sa",
     "fixErrors": "Check the highlighted fields",
     "scfhsTaken": "This SCFHS number is already used",
     "extTaken": "This extension is already used in the branch",

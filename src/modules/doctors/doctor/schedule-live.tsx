@@ -152,7 +152,7 @@ function LiveHours({ id, data, refresh, className }: Props) {
   const locale = useLocale()
   const dates = useDates()
   // Hours saved to start later are not in the week yet: the nearest one is named on the card.
-  const next = data.versions.reduce<string | null>((first, v) => (v.applies_from > todayIso() && (!first || v.applies_from < first) ? v.applies_from : first), null)
+  const next = data.coming?.applies_from
   const coming = !next ? undefined : locale === "ar" ? dates.weekday(next) : `${dates.weekdayShort(next)} ${dates.dayMonth(next)}`
   const clinic = data.doctor.clinic ? b({ en: data.doctor.clinic.name_en, ar: data.doctor.clinic.name_ar }) : ""
   const week = React.useMemo(() => weekOf(data.week), [data.week])

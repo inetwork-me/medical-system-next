@@ -27,7 +27,9 @@ const busyOn = (d: Doctor, day: Weekday): [string, string][] => [...d.week[day].
 export function startOn(day: Weekday, today = DOCTORS_TODAY) {
   const d = new Date(`${today}T12:00:00Z`)
   d.setUTCDate(d.getUTCDate() + 7)
-  while (WEEKDAYS[d.getUTCDay()] !== day) d.setUTCDate(d.getUTCDate() + 1)
+  // Counted, not searched, so it ends whatever `day` holds; an unknown day gives the day a week out.
+  const i = WEEKDAYS.indexOf(day)
+  if (i >= 0) d.setUTCDate(d.getUTCDate() + ((i - d.getUTCDay() + 7) % 7))
   return d.toISOString().slice(0, 10)
 }
 

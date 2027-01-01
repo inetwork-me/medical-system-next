@@ -26,6 +26,9 @@ import { KvRows, Latin, Note, ltr } from "./parts"
 const ID_TYPES: ApiCollectorId[] = ["national", "iqama", "passport"]
 const REASON_MAX = 300
 
+/** The card machine is not connected: every choice that charges a card stays visible, switched off (D49, D562, D564). */
+const cardOff: boolean = true
+
 function Check({ checked, onChange, disabled, hint, children }: { checked: boolean; onChange?: (v: boolean) => void; disabled?: boolean; hint?: string; children: React.ReactNode }) {
   const id = React.useId()
   return (
@@ -132,7 +135,7 @@ export function DispenseFlow({ rx, choices, onOpenChange, onDone, onStale }: Pro
   const [idType, setIdType] = React.useState<ApiCollectorId | "">("")
   const [last4, setLast4] = React.useState("")
   const [tried, setTried] = React.useState(false)
-  const [method, setMethod] = React.useState<ApiSaleMethod>("card")
+  const [method, setMethod] = React.useState<ApiSaleMethod>(cardOff ? "cash" : "card")
   const [cash, setCash] = React.useState("")
   const [triedPay, setTriedPay] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
@@ -252,9 +255,9 @@ export function DispenseFlow({ rx, choices, onOpenChange, onDone, onStale }: Pro
         }
       >
         <RadioGroup data-flow="sl-pay-method" value={method} onValueChange={(v) => setMethod(v as ApiSaleMethod)} aria-label={tp("title")} disabled={saving} className="grid gap-2 sm:grid-cols-2">
-          <RadioOption value="card" title={tp("card")} description={tp("cardSub")} />
+          <RadioOption value="card" title={tp("card")} description={cardOff ? `${tp("cardSub")} · ${off("thirdParty")}` : tp("cardSub")} disabled={cardOff} />
           <RadioOption value="cash" title={tp("cash")} description={tp("cashSub")} />
-          <RadioOption value="split" title={tp("split")} description={tp("splitSub")} />
+          <RadioOption value="split" title={tp("split")} description={cardOff ? `${tp("splitSub")} · ${off("thirdParty")}` : tp("splitSub")} disabled={cardOff} />
           <RadioOption value="points" title={tp("points")} description={off("notAvailable")} disabled />
         </RadioGroup>
         {method === "split" && (

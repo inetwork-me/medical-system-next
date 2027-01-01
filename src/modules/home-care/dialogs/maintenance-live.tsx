@@ -67,7 +67,7 @@ export function MaintenanceLive({ unit, onOpenChange, onSaved }: { unit: ApiHome
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={tl("backDay")} required error={tried && !day ? tl("dayBad") : undefined}>
-          {(p) => <DatePicker {...p} value={day} onChange={setDay} min={fieldDay(dayOf(now))} placeholder="dd/mm/yyyy" />}
+          {(p) => <DatePicker {...p} value={day} onChange={setDay} min={fieldDay(dayOf(now))} eitherCalendar placeholder="dd/mm/yyyy" />}
         </Field>
         <Field label={tl("backTime")} required error={tried && !validTime(time) ? tl("timeBad") : past ? tl("backPast") : undefined}>
           <TimeInput value={time} onChange={setTime} />

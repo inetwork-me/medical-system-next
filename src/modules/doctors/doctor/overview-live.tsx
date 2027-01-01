@@ -116,11 +116,12 @@ export function LiveOverview() {
 
 function Body({ data, refresh }: { data: ApiDoctorOverview; refresh: () => Promise<void> }) {
   const d = data.doctor
-  const open = Object.values(data.checklist).some((v) => !v)
+  // The licence step waits for SCFHS (D562): it is shown, but it does not keep the checklist open.
+  const open = Object.entries(data.checklist).some(([k, v]) => k !== "licence" && !v)
   return (
     <>
       <LiveHeader data={data} />
-      {open && <SetupChecklist done={data.checklist} doctorKey={String(d.id)} linkable={["schedule"]} />}
+      {open && <SetupChecklist done={data.checklist} doctorKey={String(d.id)} linkable={["schedule"]} unconnected={["licence"]} />}
       <div className="@container/ov">
         <div className="grid grid-cols-1 gap-4 @xl/ov:grid-cols-2 @5xl/ov:grid-cols-[minmax(0,1fr)_22.5rem] @5xl/ov:items-start @5xl/ov:gap-6">
           <div className="contents @5xl/ov:flex @5xl/ov:flex-col @5xl/ov:gap-6">

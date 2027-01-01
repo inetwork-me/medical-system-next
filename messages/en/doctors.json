@@ -212,6 +212,7 @@
   "hours": {
     "title": "Weekly hours",
     "text": "Patients can book inside these shifts · {h} h a week",
+    "coming": "New hours from {date}",
     "edit": "Edit hours",
     "save": "Save hours",
     "cancel": "Cancel",

@@ -1,8 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 
+import { useDates } from "@/i18n/dates"
 import {
   ApiError,
   getDoctorSchedule,
@@ -148,6 +149,11 @@ function LiveHours({ id, data, refresh, className }: Props) {
   const [pending, setPending] = React.useState<Weekday | null>(null)
   const [dayOf, setDayOf] = React.useState<{ day: Weekday; on: boolean } | null>(null)
   const { b } = useDoctorText()
+  const locale = useLocale()
+  const dates = useDates()
+  // Hours saved to start later are not in the week yet: the nearest one is named on the card.
+  const next = data.versions.reduce<string | null>((first, v) => (v.applies_from > todayIso() && (!first || v.applies_from < first) ? v.applies_from : first), null)
+  const coming = !next ? undefined : locale === "ar" ? dates.weekday(next) : `${dates.weekdayShort(next)} ${dates.dayMonth(next)}`
   const clinic = data.doctor.clinic ? b({ en: data.doctor.clinic.name_en, ar: data.doctor.clinic.name_ar }) : ""
   const week = React.useMemo(() => weekOf(data.week), [data.week])
   const booked = React.useMemo(() => data.booked as Partial<Record<Weekday, number>>, [data.booked])
@@ -179,6 +185,7 @@ function LiveHours({ id, data, refresh, className }: Props) {
   return (
     <WeekHoursView
       week={week}
+      coming={coming}
       booked={booked}
       clinic={clinic}
       room={data.doctor.room ?? ""}

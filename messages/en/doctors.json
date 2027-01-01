@@ -713,7 +713,7 @@
     "clinic": "Main clinic & room",
     "hours": "Weekly hours",
     "account": "System account",
-    "note": "Patients can't book this doctor until all 5 are done."
+    "note": "Patients can't book this doctor until all {total} are done."
   },
   "worksExtra": {
     "assign": "Assign",

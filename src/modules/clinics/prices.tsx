@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import type { NewClinicServiceInput } from "@/lib/api"
-import { CLINICS_TODAY, PAYERS, checklistOf, type Clinic, type Payer, type Service } from "./data"
+import { CLINICS_TODAY, PAYERS, checklistOf, hasOtherStepLeft, type Clinic, type Payer, type Service } from "./data"
 import { useDoctorCount } from "./clinic/doctors-source"
 import { useLiveServices } from "./clinic/services-source"
 import { useLiveAllServices, type ClinicOption } from "./prices-source"
@@ -42,9 +42,6 @@ const patchService = (clinic: string, id: string, fn: (s: Service) => Service) =
 const pricesNow = (s: Service, live: boolean) => (!live && s.pending && s.pending.from <= CLINICS_TODAY ? s.pending.prices : s.prices)
 /** The service has a saved change that has not started. */
 const isPending = (s: Service, live: boolean) => !!s.pending && (live || s.pending.from > CLINICS_TODAY)
-
-/** A clinic still being set up with a step left besides its services (a service just added does that one), so it takes no bookings yet. */
-const stepsLeft = (c: Clinic, doctors: number) => !!c.isNew && Object.entries({ ...checklistOf(c), doctor: doctors > 0 }).some(([step, done]) => step !== "services" && !done)
 
 /**
  * Widget / Clinic Prices (one clinic) and Widget / All Prices (every clinic, + Clinic column and clinic filter).
@@ -76,7 +73,7 @@ export function PriceList({ clinic, onFilters }: { clinic?: Clinic; onFilters?: 
   const src = all ? many : one
   const live = src.live
   React.useEffect(() => onFilters?.({ only, query }), [onFilters, only, query])
-  const options: ClinicOption[] = live && all ? (many.options ?? []) : clinics.map((c) => ({ key: c.key, name: c.name }))
+  const options: ClinicOption[] = live && all ? (many.options ?? []) : clinics.map((c) => ({ key: c.key, name: c.name, settingUp: hasOtherStepLeft(c.isNew, checklistOf(c)) }))
   const canEdit = !live || src.canEdit
   const tc = useTranslations("common.actions")
 
@@ -276,7 +273,7 @@ export function PriceList({ clinic, onFilters }: { clinic?: Clinic; onFilters?: 
         )}
       </div>
       {editing && <EditPricesDialog row={editing} live={live} save={live ? src.savePrices : undefined} onOpenChange={(o) => !o && setEditing(null)} />}
-      {adding && <AddServiceDialog clinic={clinic} settingUp={!!clinic && stepsLeft(clinic, doctors)} options={options} defaultKey={only === "all" ? undefined : only} add={live ? src.add : undefined} onOpenChange={setAdding} />}
+      {adding && <AddServiceDialog clinic={clinic} settingUp={!!clinic && hasOtherStepLeft(clinic.isNew, { ...checklistOf(clinic), doctor: doctors > 0 })} options={options} defaultKey={only === "all" ? undefined : only} add={live ? src.add : undefined} onOpenChange={setAdding} />}
     </Widget>
   )
 }
@@ -409,7 +406,7 @@ function AddServiceDialog({
   onOpenChange,
 }: {
   clinic?: Clinic
-  /** The clinic's checklist has a step left, so the service can't be booked yet. */
+  /** The checklist of `clinic` has a step left, so the service can't be booked yet; on the all-clinics list each option says it. */
   settingUp: boolean
   options: ClinicOption[]
   defaultKey?: string
@@ -420,7 +417,7 @@ function AddServiceDialog({
   const tn = useTranslations("clinics.newClinic")
   const { b, min } = useClinicText()
   const fixed = !!clinic
-  const added = () => toast.success(t("toast"), { description: settingUp ? tn("toastText") : t("toastText") })
+  const added = () => toast.success(t("toast"), { description: (fixed ? settingUp : options.find((o) => o.key === where)?.settingUp) ? tn("toastText") : t("toastText") })
   // The clinic starts as the filtered clinic or the first one; the list of an API session may land after the dialog opens.
   const [chosen, setChosen] = React.useState(clinic?.key ?? defaultKey ?? "")
   const where = chosen || options[0]?.key || ""

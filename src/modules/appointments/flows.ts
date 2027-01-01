@@ -16,6 +16,7 @@ export const APPOINTMENTS_FLOWS: FlowDef[] = [
     tab: "calendar",
     perm: "create",
     minutes: 3,
+    doneService: true,
     steps: [
       { key: "open", route: "/appointments", target: "ap-new", advance: { on: "click" } },
       { key: "search", target: "ap-n-search", advance: { on: "input" } },
@@ -26,7 +27,7 @@ export const APPOINTMENTS_FLOWS: FlowDef[] = [
       { key: "visit", target: "ap-n-visit", advance: { on: "next" } },
       { key: "day", target: "ap-month", advance: { on: "click" } },
       { key: "time", target: "ap-slots", advance: { on: "click" } },
-      { key: "reminders", target: "ap-n-reminders", advance: { on: "next" } },
+      { key: "reminders", target: "ap-n-reminders", advance: { on: "next" }, service: true },
       { key: "book", target: "ap-n-book", advance: { on: "click" } },
       { key: "result", target: "ap-fresh", advance: { on: "next" }, optional: true },
     ],
@@ -62,13 +63,14 @@ export const APPOINTMENTS_FLOWS: FlowDef[] = [
     perm: "edit",
     minutes: 2,
     articles: ["move-bookings"],
+    doneService: true,
     steps: [
       { key: "open", route: "/appointments", target: "ap-booked", advance: { on: "click" } },
       { key: "reschedule", target: "ap-d-reschedule", advance: { on: "click" } },
       { key: "current", target: "ap-r-current", advance: { on: "next" } },
       { key: "day", target: "ap-month", advance: { on: "click" } },
       { key: "time", target: "ap-slots", advance: { on: "click" } },
-      { key: "confirm", target: "ap-r-confirm", advance: { on: "gone" } },
+      { key: "confirm", target: "ap-r-confirm", advance: { on: "gone" }, service: true },
     ],
   },
   {

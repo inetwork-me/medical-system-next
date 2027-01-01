@@ -58,6 +58,7 @@ export const CLINICS_FLOWS: FlowDef[] = [
     perm: "edit",
     minutes: 3,
     articles: ["pause-clinic"],
+    doneService: true,
     steps: [
       { key: "open", route: "/clinics", target: "cl-open", advance: { on: "click" } },
       { key: "settings", target: "cl-ctab-settings", advance: { on: "click" } },
@@ -65,8 +66,8 @@ export const CLINICS_FLOWS: FlowDef[] = [
       { key: "from", target: "cl-p-from", advance: { on: "input" } },
       { key: "until", target: "cl-p-until", advance: { on: "input" } },
       { key: "reason", target: "cl-p-reason", advance: { on: "input" } },
-      { key: "bookings", target: "cl-p-move", advance: { on: "next" } },
-      { key: "confirm", target: "cl-p-confirm", advance: { on: "gone" } },
+      { key: "bookings", target: "cl-p-move", advance: { on: "next" }, service: true },
+      { key: "confirm", target: "cl-p-confirm", advance: { on: "gone" }, service: true },
       { key: "result", target: "cl-danger", advance: { on: "next" } },
     ],
   },

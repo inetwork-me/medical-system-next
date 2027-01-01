@@ -250,6 +250,13 @@ const CARD_W = 340
 const GAP = 12
 const PAD = 6
 
+/** Under a text that says an outside service works: nothing is sent yet, so a real session says so (D49). Inside the
+ *  text's own paragraph, so screen readers read both. */
+function NotConnected() {
+  const t = useTranslations("common.availability")
+  return apiSession() ? <span className="mt-1 block text-xs">{t("thirdParty")}</span> : null
+}
+
 function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r: Run) => void; end: (how: "exit" | "close") => void }) {
   const tf = useTranslations("tour.flow")
   const text = useFlowText(flow)
@@ -523,6 +530,7 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
           </div>
           <p id={bodyId} className="text-sm text-muted-foreground">
             {text.done}
+            {flow.doneService && <NotConnected />}
           </p>
           <ButtonGroup className="pt-1 *:flex-1">
             <Button
@@ -600,6 +608,7 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
           </h2>
           <p id={bodyId} className="text-sm text-muted-foreground">
             {s.text}
+            {step.service && <NotConnected />}
           </p>
           {action && (
             <span className="flex items-center gap-2 text-xs text-primary">

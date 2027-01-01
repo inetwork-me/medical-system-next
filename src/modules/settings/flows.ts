@@ -15,6 +15,7 @@ export const SETTINGS_FLOWS: FlowDef[] = [
     perm: "edit",
     minutes: 2,
     articles: ["invite-user"],
+    doneService: true,
     steps: [
       { key: "open", route: "/settings/users", target: "se-invite", advance: { on: "click" } },
       { key: "name", target: "se-inv-name", advance: { on: "input" } },

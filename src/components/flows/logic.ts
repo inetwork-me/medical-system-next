@@ -38,6 +38,9 @@ export type FlowStep = {
   /** Extra things the card must not sit on (a `data-flow` name or selector), e.g. the result list the step talks about.
    *  The next step's target is always kept clear when it's on screen. */
   avoid?: string
+  /** The text says an outside service works (SMS, WhatsApp, mail, ZATCA). On a real session the card adds the
+   *  "Third-party service, not connected yet" label under it. Drop it when the service is connected. */
+  service?: boolean
 }
 
 export type PermAction = "view" | "create" | "edit" | "approve" | "export"
@@ -59,6 +62,8 @@ export type FlowDef = {
   minutes: number
   /** Help article slugs whose "Show me in the app" button starts this flow. */
   articles?: string[]
+  /** Like a step's `service`, for the text of the "done" card. */
+  doneService?: boolean
   steps: FlowStep[]
 }
 

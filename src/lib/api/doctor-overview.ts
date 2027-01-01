@@ -41,7 +41,8 @@ export type ApiDoctorOverview = {
     head_of_clinic_id: number | null
   }
   status: ApiOverviewStatus
-  checklist: { personal: boolean; licence: boolean; clinic: boolean; hours: boolean; account: boolean }
+  /** `licence` is null while SCFHS is not connected (D562). */
+  checklist: { personal: boolean; licence: boolean | null; clinic: boolean; hours: boolean; account: boolean }
   book: { blocked_by_credential: boolean; setup_done: boolean }
   today: { seen: number; booked: number; next_free: string | null; rows: ApiOverviewVisit[] }
   week: { from: string; to: string; today: string; days: { day: ApiOverviewWeekday; date: string; booked: number }[] }

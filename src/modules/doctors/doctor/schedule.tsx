@@ -223,7 +223,7 @@ export type BookingSettingsViewProps = {
   readOnly?: boolean
   /** A refusal to show under the cards (the clinic's booking rules, D91). */
   notice?: React.ReactNode
-  /** Online booking cannot be switched on (the clinic takes no online booking). */
+  /** The real session: online booking is not connected, so the switch shows off, is disabled and says so (D49). */
   onlineOff?: boolean
   className?: string
 }
@@ -263,7 +263,7 @@ export function BookingSettingsView({ female, booking: bk, rule, teleDays, onCha
         ])}
         {select(t("max"), bk.maxPerDay === null ? "" : String(bk.maxPerDay), (v) => set({ maxPerDay: Number(v) }), withCurrent(MAX, bk.maxPerDay).map((n) => ({ value: String(n), label: t("patients", { n }) })))}
       </div>
-      <SwitchCard label={t("online")} hint={t("onlineText")} checked={bk.online} onCheckedChange={(v) => set({ online: v })} disabled={readOnly || (onlineOff && !bk.online)} />
+      <SwitchCard label={t("online")} hint={onlineOff ? `${t("onlineText")} · ${ta("notAvailable")}` : t("onlineText")} checked={!onlineOff && bk.online} onCheckedChange={(v) => set({ online: v })} disabled={readOnly || onlineOff} />
       {showNabdiSwitch() && (
         <SwitchCard
           label={t("nabdi")}

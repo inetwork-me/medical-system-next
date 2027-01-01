@@ -350,7 +350,7 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
           {why !== null ? why : t(FAILURE_TEXT[failure])}
         </p>
       )}
-      <Button className="h-10 w-full" onClick={submit} disabled={blocked || options.state !== "ready" || (home && !service)} loading={busy}>
+      <Button data-flow="ap-n-book" className="h-10 w-full" onClick={submit} disabled={blocked || options.state !== "ready" || (home && !service)} loading={busy}>
         <Icon name="tick-circle" size={20} />
         {overlap !== null ? tl("req.anyway") : t("summary.book")}
       </Button>
@@ -434,7 +434,7 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
                       {(p) =>
                         home ? (
                           <Select value={clinicId === null ? "" : String(clinicId)} onValueChange={(v) => pickClinic(Number(v))} disabled={!clinics.length}>
-                            <SelectTrigger {...p} className="w-full">
+                            <SelectTrigger {...p} data-flow="ap-n-clinic" className="w-full">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -449,7 +449,7 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
                           </Select>
                         ) : (
                           <Select value={doctorId === null ? "" : String(doctorId)} onValueChange={(v) => pickDoctor(Number(v))}>
-                            <SelectTrigger {...p} className="w-full">
+                            <SelectTrigger {...p} data-flow="ap-n-clinic" className="w-full">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -469,7 +469,7 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
                       <Field label={home ? th("staff") : t("service.doctor")} required>
                         {(p) => (
                           <Select value={doctorId === null ? "" : String(doctorId)} onValueChange={(v) => pickDoctor(Number(v))} disabled={!staff.length}>
-                            <SelectTrigger {...p} className="w-full">
+                            <SelectTrigger {...p} data-flow="ap-n-doctor" className="w-full">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -502,7 +502,7 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
                               reset()
                             }}
                           >
-                            <SelectTrigger {...p} className="w-full">
+                            <SelectTrigger {...p} data-flow="ap-n-service" className="w-full">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -516,7 +516,7 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
                         )
                       }
                     </Field>
-                    <div className="flex flex-col gap-1.5">
+                    <div data-flow="ap-n-visit" className="flex flex-col gap-1.5">
                       <span className="text-xs font-medium" id="visit-type">
                         {t("service.visitType")}
                       </span>
@@ -611,7 +611,7 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
 
             {/* 4 / 5 · Reminders & notes */}
             <Step n={home ? 5 : 4} title={t("reminders.title")} text={t("reminders.text")}>
-              <div className="@container/rem flex flex-col gap-4">
+              <div data-flow="ap-n-reminders" className="@container/rem flex flex-col gap-4">
                 <div className="grid gap-4 @min-[30rem]/rem:grid-cols-2">
                   <SwitchCard label={t("reminders.sms")} hint={t("reminders.smsText")} note={ta("thirdParty")} />
                   <SwitchCard label={t("reminders.whatsapp")} hint={t("reminders.whatsappText")} note={ta("thirdParty")} />
@@ -662,6 +662,7 @@ function PatientPicker({ value, loading, onChange, error }: { value: ApiBookingP
             <Icon name="search-normal-1" size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
               {...p}
+              data-flow="ap-n-search"
               value={value ? pick(value, locale) : q}
               onChange={(e) => {
                 if (value) {
@@ -697,7 +698,7 @@ function PatientPicker({ value, loading, onChange, error }: { value: ApiBookingP
         </p>
       ) : find.state === "ready" ? (
         find.rows.length ? (
-          <ul aria-label={t("results")} className="flex flex-col gap-2">
+          <ul data-flow="ap-n-results" aria-label={t("results")} className="flex flex-col gap-2">
             {find.rows.map((p) => (
               <li key={p.id}>
                 <PatientCard
@@ -783,7 +784,7 @@ function LiveMonthPicker({ date, today, weekdays, last, onPick }: { date: string
           <Icon name="arrow-right-1" size={20} />
         </Button>
       </div>
-      <div role="grid" className="grid grid-cols-7 gap-1 text-center text-xs">
+      <div data-flow="ap-month" role="grid" className="grid grid-cols-7 gap-1 text-center text-xs">
         {names.map((w, i) => (
           <span key={i} role="columnheader" className="pb-1 text-muted-foreground">
             {w}
@@ -872,7 +873,7 @@ function LiveSlots({
     { title: t("afternoon"), list: slots.filter((s) => s.start >= "12:00") },
   ].filter((g) => g.list.length)
   return (
-    <div className="flex flex-col gap-2" role="radiogroup" aria-label={label} aria-invalid={!!error || undefined}>
+    <div data-flow="ap-slots" className="flex flex-col gap-2" role="radiogroup" aria-label={label} aria-invalid={!!error || undefined}>
       {groups.map((g) => (
         <React.Fragment key={g.title}>
           <span className="text-sm font-medium">{g.title}</span>

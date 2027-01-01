@@ -373,7 +373,7 @@ export const API_OFF_MODULES: ModuleId[] = []
 export const API_OFF_TABS: string[] = []
 
 /** Tabs that need a named permission of their own on a real session: without it they are not in the navigation, and their page shows "no access". */
-export const TAB_PERMISSIONS: Record<string, string> = { "imaging.reading": "imaging.unreleased.view" }
+export const TAB_PERMISSIONS: Record<string, string> = { "imaging.reading": "imaging.unreleased.view", "physiotherapy.reports": "physiotherapy.stats.view" }
 
 export const NAV_GROUPS: NavGroup[] = ["main", "clinical", "admin"]
 

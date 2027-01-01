@@ -95,6 +95,13 @@ export function fallbackHref(id: ModuleId): string | undefined {
   return f.href
 }
 
+/** Where a saved start page lands (D576): the first tab the user may open in its module, or Dashboard when the module is off or closed. */
+export function startPageFor(saved: string): string {
+  const id = activeModule(saved)?.id
+  const m = visibleModules().find((x) => x.id === id)
+  return m ? moduleHome(m) : "/dashboard"
+}
+
 /** The module tab a path belongs to, even when that tab is off for the branch (for the "not here" page). */
 export function tabForPath(m: ModuleDef, pathname: string): ModuleTab | undefined {
   return (m.tabs ?? [])

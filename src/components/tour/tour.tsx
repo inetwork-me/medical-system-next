@@ -34,6 +34,8 @@ export const TOUR_EVENT = "ms:tour"
 export type TourPage = { key: string; module: string; page: string; inner: boolean }
 const SETTINGS_SEG: Record<string, string> = { "audit-log": "audit" }
 const HELP_SEG: Record<string, string> = { guides: "guides", "whats-new": "news", status: "status", requests: "requests" }
+/** Inner pages that are not one record of their tab, with a tour text of their own (`innerPages` in the messages). */
+const INNER_PAGES: Record<string, string> = { "physiotherapy/new": "new" }
 export function tourPage(pathname: string): TourPage | null {
   const seg = pathname.split("/").filter(Boolean)
   const make = (module: string, page: string, inner: boolean): TourPage => ({ key: `${module}.${page}${inner ? ".inner" : ""}`, module, page, inner })
@@ -46,6 +48,8 @@ export function tourPage(pathname: string): TourPage | null {
   if (/\/(eyes|dental)(\/|$)/.test(pathname)) return null
   const m = activeModule(pathname)
   if (!m) return null
+  const own = INNER_PAGES[seg.join("/")]
+  if (own) return make(m.id, own, true)
   const tab = activeTab(m, pathname)
   if (!tab) return make(m.id, "home", pathname !== m.href)
   return make(m.id, tab.href === m.href ? "home" : tab.key, pathname !== tab.href)
@@ -200,17 +204,21 @@ function Tour({ pg, parts, onEnd }: { pg: TourPage; parts: Part[]; onEnd: () => 
   const last = i === parts.length - 1
   const mod = t(`name.${k}` as "name.dashboard")
   // The page's own name for the welcome title: the module on its first tab, else the tab ("Counter", "Users").
+  const innerOwn = `innerPages.${k}.${pg.page}`
   const pageName =
-    pg.page === "home"
-      ? mod
-      : k === "settings"
-        ? setT(pg.page as "overview")
-        : k === "help"
-          ? helpT(pg.page as "home")
-          : tabT(`${k}.${pg.page}` as "patients.list")
+    pg.inner && t.has(`${innerOwn}.name` as "innerPages.physiotherapy.new.name")
+      ? t(`${innerOwn}.name` as "innerPages.physiotherapy.new.name")
+      : pg.page === "home"
+        ? mod
+        : k === "settings"
+          ? setT(pg.page as "overview")
+          : k === "help"
+            ? helpT(pg.page as "home")
+            : tabT(`${k}.${pg.page}` as "patients.list")
   const thing = t.has(`thing.${k}` as "thing.patients") ? t(`thing.${k}` as "thing.patients") : ""
   /** Copy for a part: this page's own, then the module's (first tab), then the generic line. */
   const body = (part: Part) => {
+    if (pg.inner && t.has(`${innerOwn}.${part}` as "innerPages.physiotherapy.new.welcome")) return t(`${innerOwn}.${part}` as "innerPages.physiotherapy.new.welcome")
     if (pg.inner && t.has(`inner.${part}` as "inner.welcome")) return t(`inner.${part}` as "inner.welcome", { thing })
     const own = `pages.${k}.${pg.page}.${part}`
     if (!pg.inner && pg.page !== "home" && t.has(own as "pages.sales.counter.welcome")) return t(own as "pages.sales.counter.welcome")

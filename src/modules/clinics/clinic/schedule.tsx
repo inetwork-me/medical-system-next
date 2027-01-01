@@ -264,7 +264,8 @@ function Rules({ src, className }: { src: ScheduleSource; className?: string }) 
         {pick(t("gap"), r.gapMin, GAP, (n) => t("minutes", { n }), "gapMin")}
       </div>
       {pick(t("ahead"), r.maxDaysAhead, AHEAD, (n) => t("aheadValue", { n }), "maxDaysAhead")}
-      <SwitchCard label={t("online")} hint={src.live ? `${t("onlineText")} · ${ta("thirdParty")}` : t("onlineText")} checked={r.online} onCheckedChange={(v) => void set({ online: v })} disabled={!src.canEdit} />
+      {/* On the real session online booking is not connected yet: the switch shows the saved value and cannot be changed (D562). */}
+      <SwitchCard label={t("online")} hint={src.live ? `${t("onlineText")} · ${ta("thirdParty")}` : t("onlineText")} checked={r.online} onCheckedChange={(v) => void set({ online: v })} disabled={src.live || !src.canEdit} />
       {showNabdiSwitch() && (
         // v15.2: only a clinic with a Nabdi specialty can be listed on Nabdi (Orthopedics: off and disabled, with the hint).
         // On the real session the switch stays visible and switched off: Nabdi is a third-party service, not connected yet (D107).

@@ -78,6 +78,8 @@ export type ApiScheduleBooking = {
 export type ApiDoctorSchedule = {
   doctor: { id: number; name_en: string; name_ar: string; female: boolean; staff_role: "doctor" | "therapist" | "nurse"; room: string | null; clinic: (ApiBi & { id: number }) | null }
   week: ApiWeek
+  /** The nearest saved week that starts after today. */
+  coming: { applies_from: string; week: ApiWeek } | null
   /** True while no hours version exists: the week is the clinic's hours cut to the doctor's days. */
   derived: boolean
   hours_total: number

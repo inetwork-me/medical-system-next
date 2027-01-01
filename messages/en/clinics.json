@@ -310,6 +310,7 @@
     "edit": "Edit price",
     "activeToggle": "{name} active",
     "pending": "New prices from {date}",
+    "none": "No services yet",
     "empty": "No services match",
     "emptyText": "Try another name or code.",
     "export": "Export price list",

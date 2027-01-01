@@ -435,6 +435,7 @@ export function ClinicSettingsPage() {
       wing: untouched ? (c.live?.wing ?? null) : wing || null,
       ext: form.ext || null,
       whatsapp: form.whatsapp.trim() || null,
+      // The saved value goes back as it is: the switch shows off but changes nothing (D562).
       online_booking: form.online,
       walk_ins: form.walkIns,
       eyes_tool: form.eyes,
@@ -573,6 +574,7 @@ export function ClinicSettingsPage() {
         lists={live ? lists : undefined}
         failure={failure}
         lockBranch={live}
+        onlineOff={live}
         homeOff={c.live?.homeOff ?? null}
         danger={danger}
       />

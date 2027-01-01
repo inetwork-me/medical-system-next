@@ -143,7 +143,7 @@ export function ReportsLive() {
     >
       <PageTitle title={tt("reports")} crumbs={[{ label: tn("physiotherapy"), href: PHYSIO_HREF }]} />
       {!canView ? (
-        <NoAccessCard module="physiotherapy" />
+        <NoAccessCard module="physiotherapy" tab="reports" />
       ) : report ? (
         <PhysioReportView {...figures(report)} />
       ) : failed ? (

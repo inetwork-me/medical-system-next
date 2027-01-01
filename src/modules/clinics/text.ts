@@ -48,12 +48,14 @@ export function useClinicText() {
               ? t("placeHome", { place: t("place", { floor: c.floor, wing: c.wing }) })
               : t("place", { floor: c.floor, wing: c.wing })
             : bi(c.branch, locale),
-    /** "Open · until 10 PM" · "Busy · long wait" · "Paused · back 20 Nov" */
+    /** "Open · until 10 PM" · "Busy · long wait" · "Paused · back 20 Nov" · "Closed" */
     status: (c: Clinic) =>
       isSettingUp(c)
         ? tc("setup", { n: Object.values(checklistOf(c)).filter(Boolean).length, total: CHECKLIST.length })
         : c.status === "paused"
         ? t("status.paused", { date: c.pausedUntil ? dates.dayMonth(c.pausedUntil) : "" })
+        : c.openNow === false
+        ? t("status.closed")
         : c.status === "busy"
           ? t("status.busy")
           : c.kind === "homecare"
@@ -72,6 +74,8 @@ export function useClinicText() {
         ? tc("setup", { n: c.setup.done, total: c.setup.total })
         : c.status === "paused"
           ? t("status.paused", { date: c.pausedUntil ? dates.dayMonth(c.pausedUntil) : "" })
+          : c.openNow === false
+          ? t("status.closed")
           : c.status === "busy"
             ? t("status.busy")
             : c.hours && c.kind === "homecare"
@@ -86,5 +90,5 @@ export function useClinicText() {
 
 export const STATUS_TONE = { open: "success", busy: "warning", paused: "neutral" } as const
 /** Status badge tone (a clinic still setting up shows neutral). */
-export const statusTone = (c: Clinic) => (isSettingUp(c) ? "neutral" : STATUS_TONE[c.status])
-export const cardTone = (c: CardClinic) => (c.setup ? "neutral" : STATUS_TONE[c.status])
+export const statusTone = (c: Clinic) => (isSettingUp(c) || c.openNow === false ? "neutral" : STATUS_TONE[c.status])
+export const cardTone = (c: CardClinic) => (c.setup || c.openNow === false ? "neutral" : STATUS_TONE[c.status])

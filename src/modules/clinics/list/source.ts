@@ -26,6 +26,8 @@ export type CardClinic = {
   branch: Bi
   status: ClinicStatus
   closesAt: string | null
+  /** Real session: false while the clinic is closed (its hours, a closure, or no hours yet). The sample clinics have none. */
+  openNow?: boolean
   pausedUntil: string | null
   pauseNote: Bi | null
   /** "Setting up · n of 5 done" (a new clinic whose checklist is open); null once done and on the real session (no checklist yet). */
@@ -76,6 +78,7 @@ const toCard = (r: ApiClinicRow): CardClinic => ({
   branch: { en: r.branch.name_en, ar: r.branch.name_ar },
   status: r.status,
   closesAt: r.closes_at,
+  openNow: r.open_now,
   pausedUntil: r.paused_until,
   pauseNote: r.pause_note ? { en: r.pause_note, ar: r.pause_note } : null,
   setup: null,

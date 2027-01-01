@@ -112,6 +112,8 @@ export type Clinic = {
   /** Created with New clinic: hidden from booking until the checklist is done. */
   isNew?: boolean
   closesAt: string
+  /** Real session: false while the clinic is outside its hours, on a closure or has no hours yet. The sample clinics have none. */
+  openNow?: boolean
   doctorCount: number
   roomCount: number
   /** Today: seen, booked, waiting now, average wait (min). */

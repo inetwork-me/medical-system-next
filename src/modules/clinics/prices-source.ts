@@ -72,7 +72,7 @@ export function useLiveAllServices(enabled: boolean, only: string, query: string
 
   const [attempt, setAttempt] = React.useState(0)
   const request = `${clinic ?? ""}|${dq.trim()}|${attempt}`
-  const [data, setData] = React.useState<{ request: string; rows: ApiPriceListRow[] } | null>(null)
+  const [data, setData] = React.useState<{ request: string; search: string; rows: ApiPriceListRow[] } | null>(null)
   const [failed, setFailed] = React.useState<string | null>(null)
 
   React.useEffect(() => {
@@ -81,7 +81,7 @@ export function useLiveAllServices(enabled: boolean, only: string, query: string
     listPriceList({ clinic, search: dq }, PAGE, ctl.signal).then(
       (res) => {
         setFailed(null)
-        setData({ request, rows: res.data })
+        setData({ request, search: dq.trim(), rows: res.data })
       },
       (e) => {
         if (!(e instanceof DOMException && e.name === "AbortError")) setFailed(request)
@@ -166,6 +166,7 @@ export function useLiveAllServices(enabled: boolean, only: string, query: string
     options,
     state: failed === request ? "error" : data ? "ready" : "loading",
     busy: !!data && data.request !== request && failed !== request,
+    searched: data?.search ?? "",
     reload,
     canEdit,
     setActive,

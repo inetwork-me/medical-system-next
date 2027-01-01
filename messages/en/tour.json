@@ -577,6 +577,15 @@
     "actions": "What you can do with this {thing} starts from these buttons.",
     "list": "The details, step by step. Anything that needs you is marked."
   },
+  "innerPages": {
+    "physiotherapy": {
+      "new": {
+        "name": "New plan of care",
+        "welcome": "Create a plan of care here: pick the patient, the area and the treatments, then the sessions, the diagnosis and the therapist.",
+        "list": "The plan so far: its sessions, what the patient brings and what they pay."
+      }
+    }
+  },
   "thing": {
     "patients": "patient's file",
     "appointments": "booking",

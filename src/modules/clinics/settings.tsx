@@ -159,9 +159,9 @@ function ClinicForm({
   lists,
   failure,
   lockBranch,
-  onlineLocked,
   danger,
   prefill,
+  onlineOff,
   homeOff = "form",
 }: {
   form: Form
@@ -174,11 +174,11 @@ function ClinicForm({
   failure?: string
   /** Settings of a clinic on the real session: the branch of a clinic is fixed. */
   lockBranch?: boolean
-  /** Settings on the real session: online booking is not connected, so the switch shows the saved value, is disabled and says so (D49, D562). */
-  onlineLocked?: boolean
   danger?: React.ReactNode
   /** New clinic: picking a Nabdi specialty fills both names (still editable). */
   prefill?: boolean
+  /** Real session: online booking is not connected, so the switch shows off whatever is saved, is disabled and says so (D49, D562). */
+  onlineOff?: boolean
   /** Why "Offers home visits" is switched off on the real session: a new clinic ("form"), the branch has home visits off, or this kind of clinic does not switch them here. Null = it can be used. */
   homeOff?: "form" | "branch" | "clinic" | null
 }) {
@@ -306,9 +306,9 @@ function ClinicForm({
         <Widget title={t("booking")} description={t("bookingText")} className="gap-4 p-4 md:p-6">
           <SwitchCard
             label={t("online")}
-            hint={onlineLocked ? `${t("onlineText")} · ${tc("availability.thirdParty")}` : t("onlineText")}
-            checked={form.online}
-            disabled={onlineLocked}
+            hint={onlineOff ? `${t("onlineText")} · ${tc("availability.thirdParty")}` : t("onlineText")}
+            checked={!onlineOff && form.online}
+            disabled={onlineOff}
             onCheckedChange={(v) => set("online", v)}
           />
           {showNabdiSwitch() && (
@@ -432,6 +432,7 @@ export function ClinicSettingsPage() {
       wing: untouched ? (c.live?.wing ?? null) : wing || null,
       ext: form.ext || null,
       whatsapp: form.whatsapp.trim() || null,
+      // The saved value goes back as it is: the switch shows off but changes nothing (D562).
       online_booking: form.online,
       walk_ins: form.walkIns,
       eyes_tool: form.eyes,
@@ -570,7 +571,7 @@ export function ClinicSettingsPage() {
         lists={live ? lists : undefined}
         failure={failure}
         lockBranch={live}
-        onlineLocked={live}
+        onlineOff={live}
         homeOff={c.live?.homeOff ?? null}
         danger={danger}
       />

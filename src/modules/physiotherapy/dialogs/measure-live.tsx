@@ -60,7 +60,12 @@ export function AddMeasureLive({ no, area, startsOn, rows, cache, onOpenChange, 
   const [value, setValue] = React.useState("")
   const [goal, setGoal] = React.useState("")
   const [tool, setTool] = React.useState("")
-  const [at, setAt] = React.useState(nowHere)
+  // Today, or the day the plan starts while that is still to come.
+  const [at, setAt] = React.useState(() => {
+    const now = nowHere()
+    return now.date < startsOn ? { ...now, date: startsOn } : now
+  })
+  const [touched, setTouched] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
 
   React.useEffect(() => {
@@ -95,6 +100,7 @@ export function AddMeasureLive({ no, area, startsOn, rows, cache, onOpenChange, 
 
   const pick = (id: string) => {
     const next = list.find((x) => String(x.id) === id)
+    setTouched(true)
     setTypeId(id)
     setSide("")
     setTool((next && (ar ? next.tool_ar : next.tool_en)) ?? "")
@@ -214,9 +220,15 @@ export function AddMeasureLive({ no, area, startsOn, rows, cache, onOpenChange, 
             min={startsOn}
             dateLabel={t("date")}
             timeLabel={t("time")}
-            error={at.date && at.time.length === 5 && !timeOk ? tr(at.date < startsOn ? "before_plan" : "time_in_future") : undefined}
-            onDate={(date) => setAt((a) => ({ ...a, date }))}
-            onTime={(time) => setAt((a) => ({ ...a, time }))}
+            error={touched && at.date && at.time.length === 5 && !timeOk ? tr(at.date < startsOn ? "before_plan" : "time_in_future") : undefined}
+            onDate={(date) => {
+              setTouched(true)
+              setAt((a) => ({ ...a, date }))
+            }}
+            onTime={(time) => {
+              setTouched(true)
+              setAt((a) => ({ ...a, time }))
+            }}
           />
           <Field label={t("tool")}>{(f) => <Input {...f} value={tool} maxLength={80} onChange={(e) => setTool(e.target.value)} />}</Field>
         </>

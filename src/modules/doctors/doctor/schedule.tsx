@@ -101,6 +101,8 @@ export function OtherClinicChip({ from, to, clinic }: { from: string; to: string
 
 export type WeekHoursViewProps = {
   week: Record<Weekday, Shift[]>
+  /** The day saved hours start that are not in the week yet, as shown. */
+  coming?: string
   booked: Partial<Record<Weekday, number>>
   /** The clinic's name, as shown. */
   clinic: string
@@ -121,12 +123,12 @@ export type WeekHoursViewProps = {
 }
 
 /** The weekly hours card, shared by the sample build and the real session. */
-export function WeekHoursView({ week, booked: bookedBy, clinic, room, extra, hasExtra, onToggle, onEdit, readOnly, pending, className, children }: WeekHoursViewProps) {
+export function WeekHoursView({ week, coming, booked: bookedBy, clinic, room, extra, hasExtra, onToggle, onEdit, readOnly, pending, className, children }: WeekHoursViewProps) {
   const t = useTranslations("doctors.hours")
   return (
     <Widget
       title={t("title")}
-      description={t("text", { h: totalHours(week) })}
+      description={coming ? `${t("text", { h: totalHours(week) })} · ${ltr(t("coming", { date: coming }))}` : t("text", { h: totalHours(week) })}
       className={cn("gap-2 p-4 md:p-5", className)}
       action={
         readOnly ? null : (

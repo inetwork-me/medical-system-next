@@ -138,6 +138,8 @@ function Form() {
   const sessions = week * WEEKS
   const perSession = items.some((x) => x.code === ASSESSMENT) ? sessions - 1 : sessions
   const sessionLine = items.some((x) => x.per === "session")
+  /** A session treatment of the branch for this area, for the hint that none is picked. */
+  const sessionChoice = choices.find((x) => x.per === "session")
 
   const quote = usePlanQuote(patient?.id ?? null, items.map((x) => x.id), week)
   const sums = quote.quote?.money ?? null
@@ -420,7 +422,7 @@ function Form() {
                   ))}
                 </ul>
               )}
-              {errors.session && <Notice tone="warning">{t("noSessions")}</Notice>}
+              {errors.session && <Notice tone="warning">{sessionChoice ? t("noSessionsName", { name: named(sessionChoice, locale) }) : t("noSessions")}</Notice>}
             </PtCard>
 
             <PtCard title={t("goalsTitle")} text={t("goalsText")} className="md:p-6">

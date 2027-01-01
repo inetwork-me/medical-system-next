@@ -140,7 +140,7 @@ export function CrewLive({ unit, onOpenChange, onSaved }: { unit: ApiHomecareUni
     >
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label={tl("day")} required error={tried && !day ? tl("dayBad") : undefined}>
-          {(p) => <DatePicker {...p} value={day} onChange={setDay} min={fieldDay(today)} max={new Date(fieldDay(today).getTime() + DAYS_AHEAD * 86_400_000)} placeholder="dd/mm/yyyy" />}
+          {(p) => <DatePicker {...p} value={day} onChange={setDay} min={fieldDay(today)} max={new Date(fieldDay(today).getTime() + DAYS_AHEAD * 86_400_000)} eitherCalendar placeholder="dd/mm/yyyy" />}
         </Field>
         <Field label={tl("starts")} required error={tried && !validTime(starts) ? tl("timeBad") : undefined}>
           <TimeInput value={starts} onChange={setStarts} />

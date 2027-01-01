@@ -222,11 +222,10 @@ export function DoctorProfileForm({
   const tc = useTranslations("common")
   const { b } = useDoctorText()
   const sampleClinics = useClinics().filter((c) => !c.archived)
+  // On the real session online booking and e-prescribing are not connected: both switches show off and are disabled (D49, D562).
   const live = lists !== undefined
   const ro = view?.readOnly ?? false
   const member = view?.member ?? false
-  // Add doctor on the real session: online booking and e-prescribing are not connected, so both switches stay off (D49).
-  const adding = live && !view
   // The day the date of birth counts from: today in Saudi Arabia, or the design's fixed date in the sample build.
   const today = live ? riyadhToday() : DOCTORS_TODAY
   const loading = lists?.status === "loading"
@@ -425,7 +424,7 @@ export function DoctorProfileForm({
           {select("room", t("room"), rooms.map((r) => ({ value: r, label: t("roomValue", { n: r }) })), { ph: t("roomPh"), loading, off: noRooms })}
         </>,
         <>
-          <SwitchCard label={t("online")} hint={live ? `${t("onlineText")} · ${na}` : t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} disabled={ro || member || adding} />
+          <SwitchCard label={t("online")} hint={live ? `${t("onlineText")} · ${na}` : t("onlineText")} checked={!live && form.online} onCheckedChange={(v) => set("online", v)} disabled={ro || member || live} />
           {showNabdiSwitch() && (
             <SwitchCard
               label={t("nabdi")}
@@ -459,7 +458,7 @@ export function DoctorProfileForm({
           )}
           {text("ext", t("ext"), { ph: t("extPh"), dir: "ltr", inputMode: "numeric" })}
         </>,
-        <SwitchCard label={t("ePrescribing")} hint={live ? `${t("ePrescribingText")} · ${tav("thirdParty")}` : t("ePrescribingText")} checked={form.ePrescribing} onCheckedChange={(v) => set("ePrescribing", v)} disabled={ro || member || adding} />
+        <SwitchCard label={t("ePrescribing")} hint={live ? `${t("ePrescribingText")} · ${tav("thirdParty")}` : t("ePrescribingText")} checked={!live && form.ePrescribing} onCheckedChange={(v) => set("ePrescribing", v)} disabled={ro || member || live} />
       )}
       {danger}
     </div>

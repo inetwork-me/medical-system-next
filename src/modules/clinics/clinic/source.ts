@@ -41,6 +41,7 @@ export function fromApi(a: ApiClinicPage): Clinic {
     pausedUntil: a.paused_until ?? undefined,
     pauseNote: note,
     closesAt: a.closes_at ?? "",
+    openNow: a.open_now,
     doctorCount: a.doctors,
     roomCount: a.rooms ?? 0,
     isNew: a.is_new,

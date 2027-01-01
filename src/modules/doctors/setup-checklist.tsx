@@ -15,22 +15,29 @@ const STEP_TAB: Record<SetupStep, DoctorTab> = { personal: "settings", licence: 
 /**
  * Widget / New Doctor Checklist — "Before they can be booked": progress, the 5 steps (done = green tick) and the note.
  * On a doctor page (doctorKey set) the open steps link to the tab that finishes them, like the Clinics checklist.
+ * `unconnected` steps wait for an outside service: they are never ticked or counted and say so (D49, D562).
  */
-export function SetupChecklist({ done, doctorKey, className, linkable }: { done: Record<SetupStep, boolean>; doctorKey?: string; className?: string; linkable?: readonly DoctorTab[] }) {
+export function SetupChecklist({ done, doctorKey, className, linkable, unconnected }: { done: Record<SetupStep, boolean | null>; doctorKey?: string; className?: string; linkable?: readonly DoctorTab[]; unconnected?: readonly SetupStep[] }) {
   const t = useTranslations("doctors.setup")
   const tc = useTranslations("common.availability")
-  const n = SETUP_STEPS.filter((k) => done[k]).length
-  const total = SETUP_STEPS.length
+  const ticked = (k: SetupStep) => !!done[k] && !unconnected?.includes(k)
+  const n = SETUP_STEPS.filter(ticked).length
+  const total = SETUP_STEPS.filter((k) => !unconnected?.includes(k)).length
   return (
     <Widget title={t("title")} description={t("done", { n, total })} className={cn("gap-4 p-5", className)}>
       <Progress value={(n / total) * 100} className="h-1.5" aria-label={t("done", { n, total })} />
       <ul className="flex flex-col gap-3">
         {SETUP_STEPS.map((k) => {
-          const ok = done[k]
+          const ok = ticked(k)
           return (
             <li key={k} className="flex items-center gap-2">
               <Icon name={ok ? "tick-circle" : "record-circle"} size={18} className={ok ? "text-success" : "text-muted-foreground"} />
-              {doctorKey && !ok && linkable && !linkable.includes(STEP_TAB[k]) ? (
+              {unconnected?.includes(k) ? (
+                <span className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
+                  {t(k)}
+                  <span className="text-xs">{tc("thirdParty")}</span>
+                </span>
+              ) : doctorKey && !ok && linkable && !linkable.includes(STEP_TAB[k]) ? (
                 // A tab that is not on the API yet: the step stays visible, switched off (D49).
                 <span aria-disabled="true" className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
                   {t(k)}
@@ -49,7 +56,7 @@ export function SetupChecklist({ done, doctorKey, className, linkable }: { done:
       </ul>
       <p className="flex items-start gap-2 rounded-lg bg-info-soft p-3 text-xs text-info-soft-foreground">
         <Icon name="info-circle" size={18} className="shrink-0" />
-        {t("note")}
+        {t("note", { total })}
       </p>
     </Widget>
   )

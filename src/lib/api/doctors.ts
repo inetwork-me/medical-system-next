@@ -124,7 +124,8 @@ export type ApiDoctorCreated = {
   work_email: string | null
   ext: string | null
   e_prescribing: boolean
-  checklist: { personal: boolean; licence: boolean; clinic: boolean; hours: boolean; account: boolean }
+  /** `licence` is null while SCFHS is not connected (D562). */
+  checklist: { personal: boolean; licence: boolean | null; clinic: boolean; hours: boolean; account: boolean }
 }
 
 export const getDoctorFormLists = (signal?: AbortSignal) => api.get<{ data: ApiDoctorFormLists }>("/api/lookups/doctor-form", { signal })

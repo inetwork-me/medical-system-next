@@ -36,6 +36,8 @@ export function LiveHoursDialog({ id, data, refresh, onOpenChange, onResult }: {
   const { b, dates, locale } = useDoctorText()
   const writeError = useWriteError()
 
+  // Saved hours that have not started yet open with their own start date, so saving again changes them and never clears them.
+  const from = data.coming?.week ?? data.week
   const doctor = React.useMemo<EditorDoctor>(
     () => ({
       key: id,
@@ -43,13 +45,13 @@ export function LiveHoursDialog({ id, data, refresh, onOpenChange, onResult }: {
       female: data.doctor.female,
       clinic: String(data.doctor.clinic?.id ?? ""),
       week: Object.fromEntries(
-        WEEKDAYS.map((w) => [w, data.week[w].map((s) => ({ from: s.from, to: s.to, room: s.room ?? undefined, telehealth: s.telehealth || undefined }))])
+        WEEKDAYS.map((w) => [w, from[w].map((s) => ({ from: s.from, to: s.to, room: s.room ?? undefined, telehealth: s.telehealth || undefined }))])
       ) as EditorDoctor["week"],
     }),
-    [id, data]
+    [id, data, from]
   )
   const [today] = React.useState(todayIso)
-  const e = useHoursEditor(doctor, undefined, nextSundayAfter(today))
+  const e = useHoursEditor(doctor, undefined, data.coming?.applies_from ?? nextSundayAfter(today))
 
   // The week as the API takes it, in the order drawn, so the index of a refused shift is the index on screen.
   const input = React.useMemo<HoursInput>(

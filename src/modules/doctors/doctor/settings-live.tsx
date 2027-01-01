@@ -128,7 +128,7 @@ const formOf = (p: ApiDoctorProfile): ProfileForm => ({
   nabdi: false,
 })
 
-/** The body of the save. The SCFHS number, mobile, email and role are never sent: they are not changed here (D97, D18). A nurse or a therapist may have no gender, specialty, grade or clinic. */
+/** The body of the save. Online booking and e-prescribing are not connected: they are not sent, so the saved values stay (D562). The SCFHS number, mobile, email and role are never sent: they are not changed here (D97, D18). A nurse or a therapist may have no gender, specialty, grade or clinic. */
 const inputOf = (f: ProfileForm, member: boolean): DoctorProfileInput => ({
   name_en: f.nameEn.trim(),
   name_ar: f.nameAr.trim(),
@@ -141,10 +141,8 @@ const inputOf = (f: ProfileForm, member: boolean): DoctorProfileInput => ({
   years_experience: f.years.trim() === "" ? null : Number(f.years.trim()),
   main_clinic_id: member && !f.clinic ? null : Number(f.clinic),
   room: f.room || null,
-  accepts_online: f.online,
   accepts_new: f.acceptsNew,
   ext: f.ext || null,
-  e_prescribing: f.ePrescribing,
 })
 
 /** API field -> form field. */

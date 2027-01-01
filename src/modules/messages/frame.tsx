@@ -52,7 +52,7 @@ function useAllowedTabs() {
 export function MessagesInner({ tab, actions, children }: { tab: MsgTab; actions?: React.ReactNode; children?: React.ReactNode }) {
   const byRole = msgTabs(useMsgRole()).includes(tab)
   const live = useAuthMode() === "api"
-  const ok = live && tab === "patients" ? holdsPermission("messages.patient.read") : byRole
+  const ok = live && (tab === "patients" || tab === "chat") ? messagesTabsFor(holdsPermission).includes(tab) : byRole
   return (
     <PageContainer>
       {ok && actions && <PageHeader actions={actions} />}

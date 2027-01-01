@@ -17,6 +17,7 @@ import { patchChatRoom, reloadChatRooms, useChatRooms } from "./chat-live-store"
 import { FilesCard, LiveAddPeopleDialog, MembersCard, NotificationsCard, PatientsCard, canAddPeople } from "./conversation-side"
 import { MessagesInner } from "./frame"
 import { chatHref } from "./href"
+import { messagesTabsFor } from "./roles"
 
 /*
  * Chat · Conversation on the API (`/messages/chat/conversation?id=`, MSG-08): the room's header (Mute, Add people), the conversation
@@ -73,6 +74,8 @@ function PageSkeleton() {
 /** The page for the room of `?id=`; another id starts a fresh page (its own state, no old room shown while the new one loads). */
 export function LiveConversationPage() {
   const id = Number(useSearchParams().get("id"))
+  // Without the Chat permission nothing is asked for: the page shows "no access", as the Chat tab does (D575).
+  if (!messagesTabsFor(holdsPermission).includes("chat")) return <MessagesInner tab="chat" />
   return <LiveConversation key={id} id={id} />
 }
 

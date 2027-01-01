@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { gYmd } from "@/lib/calendar"
 import { KvRows, Note, useNotYet, useSmsOff, useUserText } from "./parts"
-import { CLINIC_LIST, ME_USER, type SetUser } from "./users-data"
+import { ME_USER, type SetUser } from "./users-data"
 import type { CheckMethod, UserPageSource } from "./user-source"
 import type { InviteField, UserSource } from "./users-source"
 
@@ -51,7 +51,7 @@ function CheckRow({ checked, onChange, disabled, children }: { checked: boolean;
 export function InviteDialog({ source, onOpenChange }: { source: UserSource; onOpenChange: (open: boolean) => void }) {
   const { t, b } = useUserText()
   const smsOff = useSmsOff()
-  const { roles, branches } = source
+  const { roles, branches, clinics } = source
   const [name, setName] = React.useState("")
   const [mobile, setMobile] = React.useState("")
   const [email, setEmail] = React.useState("")
@@ -69,6 +69,8 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
   const picked = roles.find((r) => r.id === role)
   // "All branches" is a choice only for a role that carries the all-branches permission (the API refuses it otherwise).
   const allowAll = !source.live || picked?.allBranches !== false
+  // A clinic belongs to one branch: it is offered while that branch (or all of them, or none yet) is picked.
+  const clinicsOf = (id: string) => clinics.filter((x) => !id || id === "all" || x.branch === null || x.branch === id)
   const errors = {
     name: name.trim().split(/\s+/).length < 2 ? t("invite.errName") : server.includes("name") ? t("invite.errName") : undefined,
     mobile: !MOBILE.test(mob) ? t("invite.errMobile") : server.includes("mobile") ? t("invite.errMobileUsed") : !source.live && source.rows.some((u) => u.mobile && u.mobile.replace(/[\s-]/g, "") === mob) ? t("invite.errMobileUsed") : undefined,
@@ -85,13 +87,18 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
     const next = roles.find((r) => r.id === id)
     if (branch === "all" && source.live && next?.allBranches === false) setBranch("")
   }
+  const chooseBranch = (id: string) => {
+    setBranch(id)
+    setServer((f) => f.filter((x) => x !== "branch"))
+    if (!clinicsOf(id).some((x) => x.id === clinic)) setClinic("none")
+  }
 
   const send = async () => {
     setTried(true)
     if (invalid || busy) return
     setBusy(true)
     setLimit(false)
-    const c = CLINIC_LIST.find((x) => x.en === clinic)
+    const c = clinicsOf(branch).find((x) => x.id === clinic)
     const res = await source.invite({ name, mobile: mob, email: mail, role, branch, clinic: c, start: start ? iso(start) : "", nafath: false })
     setBusy(false)
     if (res.ok) {
@@ -170,7 +177,7 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
         </Field>
         <Field label={t("invite.branches")} required error={tried ? errors.branch : undefined}>
           {(c) => (
-            <Select value={branch} onValueChange={(v) => { setBranch(v); setServer((f) => f.filter((x) => x !== "branch")) }}>
+            <Select value={branch} onValueChange={chooseBranch}>
               <SelectTrigger {...c} data-flow="se-inv-branch" className="w-full">
                 <SelectValue placeholder={t("invite.pick")} />
               </SelectTrigger>
@@ -194,9 +201,9 @@ export function InviteDialog({ source, onOpenChange }: { source: UserSource; onO
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">{t("invite.noClinic")}</SelectItem>
-                {CLINIC_LIST.map((x) => (
-                  <SelectItem key={x.en} value={x.en}>
-                    {b(x)}
+                {clinicsOf(branch).map((x) => (
+                  <SelectItem key={x.id} value={x.id}>
+                    {b(x.name)}
                   </SelectItem>
                 ))}
               </SelectContent>

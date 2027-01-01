@@ -19,7 +19,7 @@ import type { Bi } from "@/lib/mock/bi"
 import { userCounts } from "./checks"
 import { SET_TODAY } from "./data"
 import { addUser, nowStamp, updateUser, useBranches, useRoles, useUsers, writeAudit } from "./store"
-import type { SetUser } from "./users-data"
+import { CLINIC_LIST, type SetUser } from "./users-data"
 
 export const FIRST = 7
 export const MORE = 20
@@ -32,6 +32,8 @@ export type UserCounts = { all: number; active: number; invited: number; noTwoSt
 /** What the Invite dialog offers. `allBranches` is null in the sample build (it does not know the rule). */
 export type InviteRole = { id: string; name: Bi; allBranches: boolean | null }
 export type InviteBranch = { id: string; name: Bi; draft: boolean }
+/** `branch`: the branch the clinic belongs to; null in the sample build, where a clinic is offered for every branch. */
+export type InviteClinic = { id: string; name: Bi; branch: string | null }
 
 export type InviteInput = {
   name: string
@@ -40,7 +42,7 @@ export type InviteInput = {
   role: string
   /** A branch id, or "all". */
   branch: string
-  clinic?: Bi
+  clinic?: InviteClinic
   /** `YYYY-MM-DD`. */
   start: string
   nafath: boolean
@@ -63,6 +65,7 @@ export type UserSource = {
   live: boolean
   roles: InviteRole[]
   branches: InviteBranch[]
+  clinics: InviteClinic[]
   invite: (input: InviteInput) => Promise<InviteResult>
   resend: (user: SetUser) => Promise<boolean>
   exportCsv: () => Promise<boolean>
@@ -132,7 +135,7 @@ const roleLabel = (r: { name_en: string; name_ar: string }): Bi => ({ en: r.name
 
 /**
  * The users on the page. On the real session (`api`) one GET fills the first page (7 rows, the tiles and the Invite
- * dialog's roles and branches); Show more adds 20 and never reloads; Invite and Resend answer with the changed row and
+ * dialog's roles, branches and clinics); Show more adds 20 and never reloads; Invite and Resend answer with the changed row and
  * the new counts, so the list is not read again. A new filter or search is one more GET (search waits 100 ms and the
  * request before it is dropped). In the sample build (`mock`) everything comes from the Settings store as before.
  */
@@ -236,11 +239,18 @@ export function useUserSource(filter: ApiUserFilter, q: string): UserSource {
         : mockBranches.map((x) => ({ id: x.key, name: x.name, draft: x.status === "draft" })),
     [live, options, mockBranches]
   )
+  const clinics = React.useMemo<InviteClinic[]>(
+    () =>
+      live
+        ? (options?.clinics ?? []).map((x) => ({ id: String(x.id), name: roleLabel(x), branch: String(x.branch_id) }))
+        : CLINIC_LIST.map((x) => ({ id: x.en, name: x, branch: null })),
+    [live, options]
+  )
 
   const invite = React.useCallback(
     async (input: InviteInput): Promise<InviteResult> => {
       if (!live) {
-        const c = input.clinic
+        const c = input.clinic?.name
         const u: SetUser = {
           id: `inv-${mockUsers.length + 1}`,
           initials: initialsOf(input.name),
@@ -271,8 +281,7 @@ export function useUserSource(filter: ApiUserFilter, q: string): UserSource {
           role_id: Number(input.role),
           branch_ids: all ? [] : [Number(input.branch)],
           all_branches: all,
-          clinic_en: input.clinic?.en,
-          clinic_ar: input.clinic?.ar,
+          clinic_id: input.clinic ? Number(input.clinic.id) : undefined,
           start_date: input.start || undefined,
           nafath_first: input.nafath,
         })
@@ -358,6 +367,7 @@ export function useUserSource(filter: ApiUserFilter, q: string): UserSource {
       live: false,
       roles,
       branches,
+      clinics,
       invite,
       resend,
       exportCsv,
@@ -376,6 +386,7 @@ export function useUserSource(filter: ApiUserFilter, q: string): UserSource {
     live: true,
     roles,
     branches,
+    clinics,
     invite,
     resend,
     exportCsv,

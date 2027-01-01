@@ -121,7 +121,7 @@ export function NewDoctorPage() {
         />
         <div className="@container/new">
           <div className="flex flex-col gap-4 md:gap-6 @5xl/new:flex-row @5xl/new:items-start">
-            <SetupChecklist done={done} className="@5xl/new:order-2 @5xl/new:w-70 @5xl/new:shrink-0" />
+            <SetupChecklist done={done} unconnected={lists ? ["licence"] : undefined} className="@5xl/new:order-2 @5xl/new:w-70 @5xl/new:shrink-0" />
             <div className="min-w-0 flex-1 @5xl/new:order-1">
               <DoctorProfileForm form={form} set={set} errors={errors} lists={lists} failure={failure} />
             </div>

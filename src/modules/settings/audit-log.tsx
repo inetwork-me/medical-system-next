@@ -54,7 +54,8 @@ export function AuditLogPage() {
   const failed = source.failed
   const visible = source.rows
   const today = source.live ? riyadhDayOf(new Date().toISOString()) : SET_TODAY
-  const time = (iso: string) => (iso.slice(0, 10) === today ? l(iso.slice(11, 16)) : x.ago(iso) === t("time.yesterday") ? t("time.yesterday") : l(x.dates.dayMonth(iso)))
+  const dayBefore = riyadhDayOf(new Date(Date.parse(today) - 86_400_000).toISOString())
+  const time = (iso: string) => (iso.slice(0, 10) === today ? l(iso.slice(11, 16)) : iso.slice(0, 10) === dayBefore ? t("time.yesterday") : l(x.dates.dayMonth(iso)))
   const timeTable = (iso: string) => (iso.slice(0, 10) === today ? l(iso.slice(11, 16)) : l(x.dates.dayMonth(iso)))
 
   const pick = (f: Filter) => {

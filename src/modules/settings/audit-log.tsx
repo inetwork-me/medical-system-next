@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation"
 
 import { cn } from "@/lib/utils"
 import { useRouter } from "@/i18n/navigation"
+import { riyadhDayOf } from "@/lib/calendar"
 import { Icon } from "@/components/ds/icon"
 import { Segmented } from "@/components/ds/segmented"
 import { EmptyState, SkeletonRow } from "@/components/ds/states"
@@ -52,7 +53,7 @@ export function AuditLogPage() {
   const source = useAuditSource(filter, q, where)
   const failed = source.failed
   const visible = source.rows
-  const today = source.live ? new Date().toLocaleDateString("sv-SE") : SET_TODAY
+  const today = source.live ? riyadhDayOf(new Date().toISOString()) : SET_TODAY
   const time = (iso: string) => (iso.slice(0, 10) === today ? l(iso.slice(11, 16)) : x.ago(iso) === t("time.yesterday") ? t("time.yesterday") : l(x.dates.dayMonth(iso)))
   const timeTable = (iso: string) => (iso.slice(0, 10) === today ? l(iso.slice(11, 16)) : l(x.dates.dayMonth(iso)))
 

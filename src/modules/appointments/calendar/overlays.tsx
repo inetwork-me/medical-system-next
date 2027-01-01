@@ -317,10 +317,16 @@ function Overlay({
 
 /* ================================================================== helpers */
 
-/** Muted key/value list (design: Details 10px radius, 12/16 rows, border between). */
-export function KV({ rows }: { rows: [string, React.ReactNode][] }) {
+/** Muted key/value list (design: Details 10px radius, 12/16 rows, border between). `flow` is the guide marker. */
+export function KV({
+  rows,
+  flow,
+}: {
+  rows: [string, React.ReactNode][]
+  flow?: string
+}) {
   return (
-    <dl className="flex flex-col divide-y overflow-hidden rounded-lg bg-muted text-xs">
+    <dl data-flow={flow} className="flex flex-col divide-y overflow-hidden rounded-lg bg-muted text-xs">
       {rows.map(([k, v]) => (
         <div key={k} className="flex items-center gap-2 px-3 py-[9px]">
           <dt className="min-w-0 flex-1 text-muted-foreground">{k}</dt>
@@ -575,7 +581,11 @@ function DetailsSheet({
     ) : null
   ) : null
   const reschedule = edit && (isOpen(a.status) || a.status === "arrived") && (
-    <Button variant="outline" onClick={() => s.go("reschedule")}>
+    <Button
+      data-flow="ap-d-reschedule"
+      variant="outline"
+      onClick={() => s.go("reschedule")}
+    >
       <Icon name="calendar-2" size={24} />
       {t("details.reschedule")}
     </Button>
@@ -1127,7 +1137,11 @@ function MonthPicker({
           <Icon name="arrow-right-1" size={20} />
         </Button>
       </div>
-      <div role="grid" className="grid grid-cols-7 gap-1 text-center text-xs">
+      <div
+        data-flow="ap-month"
+        role="grid"
+        className="grid grid-cols-7 gap-1 text-center text-xs"
+      >
         {weekdays.map((w, i) => (
           <span
             key={i}
@@ -1196,6 +1210,7 @@ function SlotPicker({
   ].filter((g) => g.list.length)
   return (
     <div
+      data-flow="ap-slots"
       className="flex flex-col gap-2"
       role="radiogroup"
       aria-label={label}
@@ -1348,13 +1363,14 @@ function RescheduleDialog({ s }: { s: Shared }) {
         </Button>
       }
       primary={
-        <Button onClick={confirm} loading={busy}>
+        <Button data-flow="ap-r-confirm" onClick={confirm} loading={busy}>
           {!busy && <Icon name="tick-circle" size={24} />}
           {t("reschedule.confirm")}
         </Button>
       }
     >
       <KV
+        flow="ap-r-current"
         rows={[
           [t("reschedule.current"), `${s.when} · ${s.time}`],
           [

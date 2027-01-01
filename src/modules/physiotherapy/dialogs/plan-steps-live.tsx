@@ -150,6 +150,20 @@ function TimesFailed({ again }: { again: () => void }) {
   )
 }
 
+/**
+ * The session number that each row gets, as the server gives them out: the booked rows by time, first the numbers of the missed and cancelled sessions,
+ * then the next ones. Rows left without a booking take the numbers that remain.
+ */
+function sessionNumbers(p: PlanStepProps["plan"], rows: Slot[]) {
+  const free = p.sessions.filter((s) => s.status === "missed" || s.status === "cancelled").map((s) => s.n).sort((a, b) => a - b)
+  const last = Math.max(0, ...p.sessions.map((s) => s.n))
+  const key = (r: Slot) => (r.date ? `${r.date} ${r.start}` : "~")
+  const order = rows.map((_, i) => i).sort((a, b) => (key(rows[a]) < key(rows[b]) ? -1 : key(rows[a]) > key(rows[b]) ? 1 : a - b))
+  const numbers: number[] = []
+  order.forEach((row, k) => (numbers[row] = free[k] ?? last + 1 + k - free.length))
+  return numbers
+}
+
 /** Overlay · Book the next sessions: a proposed time for every session that is left. Each can be changed or left out; past the approval a row says so and can still be booked. */
 export function BookSessionsLive(props: PlanStepProps) {
   const { plan: p, onOpenChange, onDone } = props
@@ -167,6 +181,7 @@ export function BookSessionsLive(props: PlanStepProps) {
   const free = got && got !== "failed" ? got : null
   const rows = edited && edited.of === free ? edited.rows : (free?.times.slice(0, MOST).map((x) => ({ date: x.date ?? "", start: x.start ?? "" })) ?? [])
   const booked = rows.filter((r) => r.date && r.start)
+  const numbers = sessionNumbers(p, rows)
   // The first session that is over the approval: a row counts only the booked rows before it.
   const firstOver = free ? free.times.findIndex((x) => x.over) : -1
   const over = (i: number) => firstOver >= 0 && !!rows[i].date && rows.slice(0, i).filter((r) => r.date).length >= firstOver
@@ -226,7 +241,7 @@ export function BookSessionsLive(props: PlanStepProps) {
       {free && !nothing && (
         <ul className="flex flex-col">
           {rows.map((r, i) => {
-            const label = t("row", { n: i + 1 })
+            const label = t("row", { n: numbers[i] })
             return (
               <li key={i} className="flex flex-col gap-2 border-b py-3 first:pt-0 last:border-b-0 last:pb-0">
                 <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">

@@ -166,7 +166,7 @@ export function SaveAccountLive({ account, lookups, onOpenChange, onSaved }: Ope
         <Field label={t("vat")} error={tried ? errs.vat : undefined}>
           <Input inputMode="numeric" dir="ltr" value={f.vat} onChange={(e) => set({ vat: e.target.value })} />
         </Field>
-        <Field label={t("priceList")} error={(tried && data) || noLists ? errs.list : undefined}>
+        <Field label={t("priceList")} required error={(tried && data) || noLists ? errs.list : undefined}>
           {(c) => (
             <Select value={f.list} onValueChange={(v) => set({ list: v })} disabled={options.length === 0}>
               <SelectTrigger {...c} className="w-full">

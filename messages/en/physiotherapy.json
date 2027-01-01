@@ -768,6 +768,7 @@
   },
   "food": {
     "edit": "Edit food plan",
+    "changeTemplate": "Change template",
     "done": "Done",
     "print": "Print for patient",
     "printed": "Food plan sent to the printer",

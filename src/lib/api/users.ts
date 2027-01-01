@@ -30,7 +30,9 @@ export type ApiUserCounts = { all: number; active: number; invited: number; no2f
 
 export type ApiInviteRole = { id: number; key: string; name_en: string; name_ar: string; all_branches: boolean }
 export type ApiInviteBranch = { id: number; key: string; name_en: string; name_ar: string; status: "open" | "draft" }
-export type ApiUserOptions = { roles: ApiInviteRole[]; branches: ApiInviteBranch[] }
+/** A live clinic of the session branch. */
+export type ApiInviteClinic = { id: number; branch_id: number; name_en: string; name_ar: string }
+export type ApiUserOptions = { roles: ApiInviteRole[]; branches: ApiInviteBranch[]; clinics: ApiInviteClinic[] }
 
 export type UserSummary = { invite_days: number; tiles: ApiUserTiles; counts: ApiUserCounts }
 export type UserList = {
@@ -48,15 +50,14 @@ export type InviteUserInput = {
   role_id: number
   branch_ids: number[]
   all_branches: boolean
-  clinic_en?: string
-  clinic_ar?: string
+  clinic_id?: number
   start_date?: string
   nafath_first: boolean
 }
 
 const query = (q: UserQuery) => ({ filter: q.filter === "all" ? undefined : q.filter, q: q.q.trim() || undefined })
 
-/** One page. The first page of a view also asks for what the Invite dialog offers (roles and branches). */
+/** One page. The first page of a view also asks for what the Invite dialog offers (roles, branches and clinics). */
 export const listUsers = (q: UserQuery, page: { offset: number; limit: number }, opts: { options?: boolean; signal?: AbortSignal } = {}) =>
   api.get<UserList>("/api/settings/users", {
     query: { ...query(q), offset: page.offset || undefined, limit: page.limit, include: opts.options ? "options" : undefined },

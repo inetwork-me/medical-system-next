@@ -226,7 +226,7 @@ function LiveSettings({ id, data, refresh, className }: Props) {
   const booking: Omit<DoctorBooking, "maxPerDay"> & { maxPerDay: number | null } = {
     visitMin: "visitMin" in draft ? (draft.visitMin ?? null) : bk.visit_min,
     maxPerDay: draft.maxPerDay ?? bk.max_per_day,
-    online: draft.online ?? bk.online,
+    online: false,
     nabdi: false,
     acceptsNew: draft.acceptsNew ?? bk.accepts_new,
     telehealth: draft.telehealth ?? bk.telehealth,
@@ -237,7 +237,6 @@ function LiveSettings({ id, data, refresh, className }: Props) {
     const body: ApiBookingSettingsPatch = {}
     if ("visitMin" in patch) body.visit_min = patch.visitMin ?? null
     if (patch.maxPerDay !== undefined) body.max_per_day = patch.maxPerDay
-    if (patch.online !== undefined) body.online = patch.online
     if (patch.acceptsNew !== undefined) body.accepts_new = patch.acceptsNew
     if (patch.telehealth !== undefined) body.telehealth = patch.telehealth
     setRefused(null)
@@ -272,6 +271,7 @@ function LiveSettings({ id, data, refresh, className }: Props) {
         teleDays={teleDays}
         onChange={(p) => void change(p)}
         readOnly={!canEdit}
+        onlineOff
         notice={
           refused ? (
             <p role="alert" className="rounded-[10px] bg-destructive/10 p-3 text-xs text-destructive">

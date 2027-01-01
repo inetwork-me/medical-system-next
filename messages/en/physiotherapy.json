@@ -246,7 +246,7 @@
   "exercises": {
     "pageTitle": "Exercise library",
     "title": "Exercise library",
-    "text": "{n} exercises · {areas} areas · each with a video",
+    "text": "{n, plural, one {# exercise} other {# exercises}} · {areas, plural, one {# area} other {# areas}} · each with a video",
     "add": "Add exercise",
     "search": "Search exercise name or code...",
     "filter": "Filter by area",
@@ -283,7 +283,7 @@
     "exported": "Library exported",
     "emptyAll": "No exercises yet",
     "live": {
-      "text": "{n} exercises · {areas} areas",
+      "text": "{n, plural, one {# exercise} other {# exercises}} · {areas, plural, one {# area} other {# areas}}",
       "clear": "Clear search",
       "loading": "Loading the exercise library",
       "loadFailed": "The exercises didn't load",

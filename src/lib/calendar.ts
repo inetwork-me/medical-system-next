@@ -41,3 +41,5 @@ export const riyadhDayOf = (iso: string) => (MOMENT.test(iso) ? RIYADH.format(ne
 export const gYmd = (d: Date | string): Ymd => ymdOf(typeof d === "string" ? riyadhDayOf(d) : RIYADH.format(d))
 /** The Hijri day of a Date or ISO string; null outside the Umm al-Qura table (1900–2077). */
 export const hYmd = (d: Date | string): Ymd | null => toHijri(gYmd(d))
+/** The clinic's day now ("2026-11-18"), in Riyadh. `toISOString()` gives the UTC day: the day before from 00:00 to 03:00 clinic time. */
+export const clinicToday = () => RIYADH.format(new Date())

@@ -1,5 +1,7 @@
 /** Browser downloads for generated files (mock storage — no server yet). */
 
+import { clinicToday } from "@/lib/calendar"
+
 /** Save a Blob (or an existing object URL) under `name`. */
 export function saveBlob(file: Blob | string, name: string) {
   const href = typeof file === "string" ? file : URL.createObjectURL(file)
@@ -139,5 +141,5 @@ export function zip(entries: [string, string][]) {
   return new Blob([...chunks, ...central, end.b] as BlobPart[])
 }
 
-/** yyyy-mm-dd for file names. */
-export const stamp = () => new Date().toISOString().slice(0, 10)
+/** The clinic day, yyyy-mm-dd, for file names. */
+export const stamp = () => clinicToday()

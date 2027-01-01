@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch"
 import { useLocaleSwitch } from "@/components/shell/use-shell"
 import { useTranslations } from "next-intl"
+import { clinicToday } from "@/lib/calendar"
 import { daysBetween } from "./checks"
 import { SET_TODAY, type Account } from "./data"
 import { useAccountSource, type AccountSource } from "./account-source"
@@ -151,7 +152,7 @@ function AccountBody({ source, lang }: { source: AccountSource; lang: "en" | "ar
     }
     toast.info(t("toasts.sessionEnded"), { description: t("account.othersOut", { n }) })
   }
-  const passwordAge = view.passwordChanged ? daysBetween(view.passwordChanged, source.live ? new Date().toISOString().slice(0, 10) : SET_TODAY) : null
+  const passwordAge = view.passwordChanged ? daysBetween(view.passwordChanged, source.live ? clinicToday() : SET_TODAY) : null
 
   return (
     <SettingsFrame section="account" actions={<Button onClick={() => void save()} disabled={busy}>{t("general.save")}</Button>}>

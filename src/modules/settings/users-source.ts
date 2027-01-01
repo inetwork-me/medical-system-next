@@ -14,7 +14,7 @@ import {
   type UserSummary,
 } from "@/lib/api"
 import { useAuthMode } from "@/components/shell/session"
-import { csvBlob, saveBlob } from "@/lib/export/files"
+import { csvBlob, saveBlob, stamp } from "@/lib/export/files"
 import type { Bi } from "@/lib/mock/bi"
 import { userCounts } from "./checks"
 import { SET_TODAY } from "./data"
@@ -346,7 +346,7 @@ export function useUserSource(filter: ApiUserFilter, q: string): UserSource {
     }
     try {
       const file = await exportUsers({ filter, q: dq })
-      saveBlob(file, `users-${new Date().toISOString().slice(0, 10)}.csv`)
+      saveBlob(file, `users-${stamp()}.csv`)
       return true
     } catch {
       return false

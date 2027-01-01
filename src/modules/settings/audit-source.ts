@@ -5,6 +5,7 @@ import * as React from "react"
 import { exportAudit, listAudit, type ApiAuditRow, type AuditList } from "@/lib/api"
 import { useAuthMode } from "@/components/shell/session"
 import { csvBlob, saveBlob } from "@/lib/export/files"
+import { clinicToday } from "@/lib/calendar"
 import { SET_TODAY } from "./data"
 import { useAuditLog, writeAudit, type AuditEntry, type AuditKind } from "./store"
 
@@ -162,7 +163,7 @@ export function useAuditSource(filter: AuditFilter, q: string, whereText: (w: Au
     }
     try {
       const file = await exportAudit({ filter, q: dq })
-      saveBlob(file, `audit-log-${new Date().toISOString().slice(0, 10)}.csv`)
+      saveBlob(file, `audit-log-${clinicToday()}.csv`)
       // The API wrote the export row: read the list again so it shows.
       reload()
       return true

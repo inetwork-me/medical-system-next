@@ -130,7 +130,7 @@ export function PlanAssessmentLive() {
           {(data.planned.length > 0 || (data.groups.length > 0 && addButton)) && <PlannedCard planned={data.planned} add={addButton} />}
         </>
       )}
-      {adding && p.clinical && <AddMeasureLive no={p.no} area={p.clinical.area} startsOn={p.starts_on} rows={data?.groups.flatMap((g) => g.rows) ?? []} cache={types} onOpenChange={setAdding} onDone={apply} onChanged={refresh} />}
+      {adding && p.clinical && <AddMeasureLive no={p.no} area={p.clinical.area} startsOn={p.starts_on} createdOn={p.created_on} rows={data?.groups.flatMap((g) => g.rows) ?? []} cache={types} onOpenChange={setAdding} onDone={apply} onChanged={refresh} />}
       {voiding && <VoidMeasureLive row={voiding} onOpenChange={(o) => !o && setVoiding(null)} onDone={apply} onChanged={again} />}
     </PlanPageLive>
   )

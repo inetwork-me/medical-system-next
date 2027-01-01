@@ -260,7 +260,7 @@ export function PlanFoodLive() {
             {(data.can.start || data.can.write) && (
               <Button variant="outline" onClick={() => (editing ? void done() : startEdit())} disabled={busy} aria-pressed={editing}>
                 <Icon name={editing ? "tick-circle" : "edit-2"} size={24} />
-                {t(editing ? "done" : "edit")}
+                {t(editing ? "done" : data.can.write ? "edit" : "changeTemplate")}
               </Button>
             )}
             <OffWhy why={food ? why : null}>

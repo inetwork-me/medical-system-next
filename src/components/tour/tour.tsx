@@ -252,14 +252,26 @@ function Tour({ pg, parts, onEnd }: { pg: TourPage; parts: Part[]; onEnd: () => 
     cardRef.current?.focus()
   }, [i])
 
+  // Escape closes the tour wherever the focus is (a click on the dimmed page or a field that takes the focus moves it off
+  // the card). The tour is on top, so nothing under it gets the key.
+  React.useEffect(() => {
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return
+      e.preventDefault()
+      e.stopPropagation()
+      onEnd()
+    }
+    window.addEventListener("keydown", onEscape, true)
+    return () => window.removeEventListener("keydown", onEscape, true)
+  }, [onEnd])
+
   // The box belongs to the step it was measured for; a step without a target has none.
   const rect = box?.part === part ? box.rect : null
   const next = () => (last ? onEnd() : setI((n) => n + 1))
   const back = () => setI((n) => Math.max(0, n - 1))
   const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl"
   const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") onEnd()
-    else if (e.key === (rtl ? "ArrowLeft" : "ArrowRight")) next()
+    if (e.key === (rtl ? "ArrowLeft" : "ArrowRight")) next()
     else if (e.key === (rtl ? "ArrowRight" : "ArrowLeft")) back()
   }
 

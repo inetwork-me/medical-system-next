@@ -41,7 +41,7 @@ import { useClinical, type ClinicalData } from "./clinical-source"
 import type { ApiClinicalQualityId } from "@/lib/api"
 import { useOperations, type OperationsData } from "./operations-source"
 import { useFinance, type FinanceData } from "./finance-source"
-import { monthDay, revenueScale, shareRatios } from "./finance-range"
+import { monthDay, revenueScale, revenueUnit, shareRatios, UNIT_SIZE } from "./finance-range"
 import { useDoctorsReport, type DoctorsData } from "./doctors-source"
 import { initialsOf, topByVisits } from "./doctors-live"
 import { toneOf } from "./measures"
@@ -530,9 +530,14 @@ function LiveFinance({ f, fin }: { f: ReportFilters; fin: FinanceData }) {
   const rev = k.revenue.before !== null && k.revenue.before > 0 && comparing ? change("revenue", k.revenue.now, k.revenue.before) : null
   const monthName = (ym: string, long = false) => new Intl.DateTimeFormat(locale === "ar" ? "ar" : "en-GB", { month: locale === "ar" || long ? "long" : "short", timeZone: "UTC" }).format(monthDay(ym))
   const months = d.revenue_by_month
-  const millions = months.map((m) => Math.max(0, m.value) / 1_000_000)
-  const scale = revenueScale(millions)
-  const current = months.length > 0 ? months[months.length - 1].month : f.to.slice(0, 7)
+  const unit = revenueUnit(months.map((m) => m.value))
+  const inUnit = months.map((m) => Math.max(0, m.value) / UNIT_SIZE[unit])
+  const scale = revenueScale(inUnit)
+  // The six months end with this one whatever the period is: the dark bar and the subtitle are the month the period ends in.
+  const last = months.length - 1
+  const ends = months.findIndex((m) => m.month === f.to.slice(0, 7))
+  const shown = ends < 0 ? last : ends
+  const shownMonth = months[shown]?.month ?? f.to.slice(0, 7)
   const paid = d.who_paid
   const ratios = shareRatios(paid.map((x) => x.share_pct))
   const payerName = (x: ApiFinPayer) => (x.id === "self" ? t("patients") : ((locale === "ar" ? x.name_ar : x.name_en) ?? x.id))
@@ -557,13 +562,14 @@ function LiveFinance({ f, fin }: { f: ReportFilters; fin: FinanceData }) {
       <KpiRow items={items} />
       <ChartsRow
         main={
-          <Card id="fin-month" title={t("month")} text={t("monthTextLive", { month: monthName(current, true) })}>
+          <Card id="fin-month" title={t("month")} text={t("monthTextLive", { unit, month: monthName(shownMonth, true), current: shown === last ? "yes" : "no" })}>
             <ColumnChart
-              values={millions}
+              values={inUnit}
+              highlight={shown}
               labels={months.map((m) => monthName(m.month))}
               max={scale.max}
               ticks={scale.ticks}
-              label={t("monthAlt", { list: months.map((m, i) => `${monthName(m.month)} ${millions[i].toFixed(2)}`).join(", ") })}
+              label={t("monthAltLive", { unit, list: months.map((m, i) => `${monthName(m.month)} ${inUnit[i].toFixed(2)}`).join(", ") })}
             />
           </Card>
         }

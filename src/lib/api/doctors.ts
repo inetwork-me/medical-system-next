@@ -174,10 +174,8 @@ export type DoctorProfileInput = {
   years_experience?: number | null
   main_clinic_id: number | null
   room?: string | null
-  accepts_online: boolean
   accepts_new: boolean
   ext?: string | null
-  e_prescribing: boolean
 }
 
 export type ApiDeactivationReason = "contract" | "resigned" | "transfer" | "retired" | "other"

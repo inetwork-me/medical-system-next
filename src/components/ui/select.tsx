@@ -49,11 +49,16 @@ function SelectTrigger({
   )
 }
 
+/**
+ * The closing list fades out while the page already takes clicks again (rule "A closing select list" in globals.css).
+ * The trigger gets the focus back after the fade only if the user has not moved on to another control.
+ */
 function SelectContent({
   className,
   children,
   position = "popper",
   align = "start",
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   return (
@@ -67,6 +72,11 @@ function SelectContent({
         )}
         position={position}
         align={align}
+        onCloseAutoFocus={(e) => {
+          onCloseAutoFocus?.(e)
+          const now = document.activeElement
+          if (now && now !== document.body && !now.matches('[role="dialog"], [role="alertdialog"]')) e.preventDefault()
+        }}
         {...props}
       >
         <SelectScrollUpButton />

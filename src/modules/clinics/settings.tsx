@@ -177,7 +177,7 @@ function ClinicForm({
   danger?: React.ReactNode
   /** New clinic: picking a Nabdi specialty fills the names that are empty (still editable); a name the person typed stays. */
   prefill?: boolean
-  /** New clinic on the real session: online booking is not connected, so the switch shows off, is disabled and says so (D49, D562). */
+  /** Real session: online booking is not connected, so the switch shows off whatever is saved, is disabled and says so (D49, D562). */
   onlineOff?: boolean
   /** Why "Offers home visits" is switched off on the real session: a new clinic ("form"), the branch has home visits off, or this kind of clinic does not switch them here. Null = it can be used. */
   homeOff?: "form" | "branch" | "clinic" | null

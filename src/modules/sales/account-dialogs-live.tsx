@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useTranslations } from "next-intl"
+import { clinicToday } from "@/lib/calendar"
 
 import {
   ApiError,
@@ -327,7 +328,7 @@ export function DeleteAccountLive({ account, onOpenChange, onDeleted }: Open & {
     })
   }
   const a = useConfirm({ onCancel: () => onOpenChange(false), onSubmit: go, label: t("submit"), saving, disabled: failed === "used" })
-  const today = isoOf(new Date())
+  const today = clinicToday()
   const added = account.customer_since && account.customer_since !== today ? t("addedOn", { date: dates.dayMonth(account.customer_since) }) : t("addedToday")
   return (
     <ResponsiveDialog

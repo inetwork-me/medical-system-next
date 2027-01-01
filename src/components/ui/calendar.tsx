@@ -6,6 +6,7 @@ import { DayPicker, getDefaultClassNames, type DayButton } from "react-day-picke
 import { ar, enUS } from "react-day-picker/locale"
 
 import { cn } from "@/lib/utils"
+import { clinicTodayDate } from "@/lib/calendar"
 import { buttonVariants } from "@/components/ui/button"
 import { Icon } from "@/components/ds/icon"
 
@@ -33,6 +34,7 @@ function Calendar({
       dir={isAr ? "rtl" : "ltr"}
       numerals="latn"
       weekStartsOn={0}
+      today={clinicTodayDate()}
       showOutsideDays={showOutsideDays}
       className={cn("group/calendar w-full [--cell-h:--spacing(8.5)]", className)}
       formatters={{

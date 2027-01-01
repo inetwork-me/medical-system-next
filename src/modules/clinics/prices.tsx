@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useTranslations } from "next-intl"
+import { clinicToday } from "@/lib/calendar"
 
 import { cn } from "@/lib/utils"
 import { saveBlob, stamp, xlsxBlob } from "@/lib/export/files"
@@ -313,7 +314,7 @@ function EditPricesDialog({ row, live, save, onOpenChange }: { row: Row; live: b
   const { b, dates } = useClinicText()
   const start = row.s.pending?.prices ?? row.s.prices
   const [vals, setVals] = React.useState<Record<Payer, string>>(() => Object.fromEntries(PAYERS.map((p) => [p, String(start[p])])) as Record<Payer, string>)
-  const [from, setFrom] = React.useState<Date | undefined>(() => fromIso(row.s.pending?.from ?? nextMonth(live ? isoOf(new Date()) : CLINICS_TODAY)))
+  const [from, setFrom] = React.useState<Date | undefined>(() => fromIso(row.s.pending?.from ?? nextMonth(live ? clinicToday() : CLINICS_TODAY)))
   const [tried, setTried] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
   const bad = (p: Payer) => !/^\d+$/.test(vals[p].trim())

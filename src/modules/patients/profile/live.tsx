@@ -3,6 +3,7 @@
 import * as React from "react"
 import { useSearchParams } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
+import { clinicToday } from "@/lib/calendar"
 
 import { patientHref, usePatientId } from "@/modules/patients/href"
 import { addPatientNote, ApiError, recordPatientProfileExport, type ApiPatientFile, type ApiPatientNote, type ApiPatientNoteType } from "@/lib/api"
@@ -748,17 +749,10 @@ function AddNote({ file, onClose, onSaved }: { file: ApiPatientFile; onClose: ()
 
 /* ================================================================== calendar */
 
-/** Today as YYYY-MM-DD in the browser's day. */
-const today = () => {
-  const d = new Date()
-  const p = (n: number) => String(n).padStart(2, "0")
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
-}
-
 function LiveCalendar({ className }: { className?: string }) {
   const na = useTranslations("common.availability")("notAvailable")
   // Appointments are not on the API yet: the month grid has no booked days, and Reschedule and Cancel (which open from a booked day) wait with it.
-  return <CalendarGrid className={className} today={today()} appointments={[]} note={<p className="rounded-lg bg-muted p-3 text-center text-sm text-muted-foreground">{na}</p>} />
+  return <CalendarGrid className={className} today={clinicToday()} appointments={[]} note={<p className="rounded-lg bg-muted p-3 text-center text-sm text-muted-foreground">{na}</p>} />
 }
 
 /* ================================================================== page layout */

@@ -32,12 +32,6 @@ export type MeasureTypes = { current: ApiPhysioMeasureType[] | null }
 
 const numberOf = (v: string) => (/\d/.test(v) ? Number(v) : null)
 
-/**
- * While a closing list fades out, the rest of the dialog takes no click and the focus then goes back to the select, so the
- * first click on the next box was lost. Without the fade the list is gone at once.
- */
-const SHUT = "data-[state=closed]:animate-none!"
-
 type AddProps = {
   no: string
   area: ApiPhysioPlanArea
@@ -185,7 +179,7 @@ export function AddMeasureLive({ no, area, startsOn, createdOn, rows, cache, onO
                   <SelectTrigger {...f} className="w-full">
                     <SelectValue placeholder={t("choose")} />
                   </SelectTrigger>
-                  <SelectContent className={SHUT}>
+                  <SelectContent>
                     {list.map((x) => (
                       <SelectItem key={x.id} value={String(x.id)}>
                         {name(x)}
@@ -202,7 +196,7 @@ export function AddMeasureLive({ no, area, startsOn, createdOn, rows, cache, onO
                     <SelectTrigger {...f} className="w-full">
                       <SelectValue placeholder={t("choose")} />
                     </SelectTrigger>
-                    <SelectContent className={SHUT}>
+                    <SelectContent>
                       <SelectItem value="left">{t("sides.left")}</SelectItem>
                       <SelectItem value="right">{t("sides.right")}</SelectItem>
                     </SelectContent>

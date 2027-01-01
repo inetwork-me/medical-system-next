@@ -314,6 +314,17 @@ html[lang="ar"] {
   unicode-bidi: isolate;
 }
 
+/* A closing select list: the library blocks clicks on the page and the dialog behind the list until its fade ends, so a click
+   right after choosing was lost. The block ends as soon as the list closes, and the fading list itself takes no clicks. */
+body:has([data-slot="select-content"][data-state="closed"]),
+body:has([data-slot="select-content"][data-state="closed"]) :is([role="dialog"], [role="alertdialog"]) {
+  pointer-events: auto !important;
+}
+[data-radix-popper-content-wrapper]:has(> [data-slot="select-content"][data-state="closed"]),
+[data-slot="select-content"][data-state="closed"] {
+  pointer-events: none !important;
+}
+
 /* Toast timer (DS sheet 12): the bar sits at the inline-start edge, so shrinking its inline size drains it toward the
    start in both directions. Paused through animation-play-state. */
 @keyframes toast-timer {

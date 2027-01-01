@@ -296,7 +296,7 @@
   },
   "foodplans": {
     "title": "Food plans",
-    "text": "{n} templates · {patients} patients on a plan · by {name}, dietitian",
+    "text": "{n, plural, one {# template} other {# templates}} · {patients, plural, one {# patient} other {# patients}} on a plan · by {name}, dietitian",
     "add": "Add food plan",
     "search": "Search food plan or code...",
     "filter": "Filter by goal",
@@ -335,9 +335,9 @@
     "exported": "Food plans exported",
     "emptyAll": "No food plans yet",
     "noMeals": "No meals yet",
-    "byMany": "{n} dietitians",
+    "byMany": "{n, plural, one {# dietitian} other {# dietitians}}",
     "live": {
-      "text": "{n} templates · {patients} patients on a plan",
+      "text": "{n, plural, one {# template} other {# templates}} · {patients, plural, one {# patient} other {# patients}} on a plan",
       "clear": "Clear search",
       "loading": "Loading the food plans",
       "loadFailed": "The food plans didn't load",

@@ -354,7 +354,7 @@ export function useDoctorsSource(query: string, chip: Chip, clinic: string, role
       let rows: ApiDoctorRow[] = []
       let res = await listDoctors(q, page, ALL_PAGE)
       rows = res.data
-      while (res.meta.page < res.meta.last_page) {
+      while (page < res.meta.last_page && res.data.length > 0) {
         page += 1
         res = await listDoctors(q, page, ALL_PAGE)
         rows = [...rows, ...res.data]

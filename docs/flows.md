@@ -169,4 +169,5 @@ All copy goes in the module's own namespace, so modules never touch each other's
 - [ ] The module has a `PANEL` entry in `src/modules/help/data.ts`, and its articles carry the slugs used in `articles`.
 - [ ] `npm test`, `npx tsc --noEmit`, `npx eslint src --quiet` and `npm run check:buttons` all pass.
 - [ ] Every flow reaches the completion card in EN and AR, at 1440 and 390.
-- [ ] Turning the module or tab off, or removing the permission, hides the flow in Help.
+- [ ] Turning the module or tab off, or removing the permission, hides the flow in Help. A page in `route` that is closed to the user hides it too.
+- [ ] A step that needs a service that is not connected (SMS, WhatsApp, email, NPHIES, Nafath, Seha, ZATCA) puts the flow in `SERVICE_OFF_FLOWS` in `flow-host.tsx`.

@@ -137,14 +137,17 @@ export type Env = {
   can: (module: string, action: PermAction) => boolean
   /** The flow is hidden here regardless of the above (the real session hides flows whose screens are not built, D100). */
   off?: (f: Pick<FlowDef, "id" | "module">) => boolean
+  /** The page at this route is closed to the user. */
+  locked?: (route: string, action: PermAction) => boolean
 }
 
-/** Is the flow available here: module on, tab on (if it has one) and the user allowed? */
+/** Is the flow available here: module on, tab on (if it has one), the user allowed, and every page it visits open to them? */
 export function flowAvailable(f: FlowDef, env: Env): boolean {
   if (!env.moduleOn(f.module)) return false
   if (env.off?.(f)) return false
   if (f.tab && !env.tabOn(f.module, f.tab)) return false
-  return env.can(f.module, f.perm ?? "view")
+  const perm = f.perm ?? "view"
+  return env.can(f.module, perm) && !f.steps.some((s) => s.route && env.locked?.(s.route, perm))
 }
 
 /** The flows to list on a screen: this module's available ones, the current tab's first. */

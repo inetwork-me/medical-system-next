@@ -161,6 +161,7 @@ function ClinicForm({
   lockBranch,
   danger,
   prefill,
+  onlineOff,
   homeOff = "form",
 }: {
   form: Form
@@ -174,8 +175,10 @@ function ClinicForm({
   /** Settings of a clinic on the real session: the branch of a clinic is fixed. */
   lockBranch?: boolean
   danger?: React.ReactNode
-  /** New clinic: picking a Nabdi specialty fills both names (still editable). */
+  /** New clinic: picking a Nabdi specialty fills the names that are empty (still editable); a name the person typed stays. */
   prefill?: boolean
+  /** New clinic on the real session: online booking is not connected, so the switch shows off, is disabled and says so (D49, D562). */
+  onlineOff?: boolean
   /** Why "Offers home visits" is switched off on the real session: a new clinic ("form"), the branch has home visits off, or this kind of clinic does not switch them here. Null = it can be used. */
   homeOff?: "form" | "branch" | "clinic" | null
 }) {
@@ -187,12 +190,15 @@ function ClinicForm({
   const api = !!lists
   const onNabdi = !!nabdiSpecialty(form.specialty)
   const pickSpecialty = (code: string) => {
-    set("specialty", code)
-    const s = lists ? lists.specialties.find((x) => x.code === code) : nabdiSpecialty(code)
+    const find = (c: string) => (lists ? lists.specialties.find((x) => x.code === c) : nabdiSpecialty(c))
+    const s = find(code)
     if (prefill && s) {
-      set("nameEn", s.nameEn)
-      set("nameAr", s.nameAr)
+      // A name still holding the text of the specialty picked before was filled here, not typed, so it follows the new pick.
+      const last = find(form.specialty)
+      if (!form.nameEn.trim() || form.nameEn === last?.nameEn) set("nameEn", s.nameEn)
+      if (!form.nameAr.trim() || form.nameAr === last?.nameAr) set("nameAr", s.nameAr)
     }
+    set("specialty", code)
     // Not on Nabdi turns "Book through Nabdi" off (and the switch is disabled until a Nabdi specialty is picked).
     if (!s) set("nabdi", false)
   }
@@ -301,7 +307,13 @@ function ClinicForm({
       )}
       <div data-flow="cl-f-booking">
         <Widget title={t("booking")} description={t("bookingText")} className="gap-4 p-4 md:p-6">
-          <SwitchCard label={t("online")} hint={t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
+          <SwitchCard
+            label={t("online")}
+            hint={onlineOff ? `${t("onlineText")} · ${tc("availability.thirdParty")}` : t("onlineText")}
+            checked={!onlineOff && form.online}
+            disabled={onlineOff}
+            onCheckedChange={(v) => set("online", v)}
+          />
           {showNabdiSwitch() && (
             // D107: on the real session Nabdi is a third-party service that is not connected yet: the switch stays, switched off.
             <SwitchCard
@@ -916,7 +928,8 @@ export function NewClinicPage() {
         wing: wing || null,
         ext: form.ext || null,
         whatsapp: form.whatsapp.trim() || null,
-        online_booking: form.online,
+        // Online booking is not connected yet (D562): a new clinic starts with it off.
+        online_booking: false,
         walk_ins: form.walkIns,
         eyes_tool: form.eyes,
         dental_tool: form.dental,
@@ -991,7 +1004,7 @@ export function NewClinicPage() {
           <div className="flex flex-col gap-4 md:gap-6 @5xl/new:flex-row @5xl/new:items-start">
             <Checklist done={done} className="@5xl/new:order-2 @5xl/new:w-70 @5xl/new:shrink-0" />
             <div className="min-w-0 flex-1 @5xl/new:order-1">
-              <ClinicForm form={form} set={change} errors={errors} heads={heads} lists={lists} failure={failure} prefill />
+              <ClinicForm form={form} set={change} errors={errors} heads={heads} lists={lists} failure={failure} prefill onlineOff={!!lists} />
             </div>
           </div>
         </div>

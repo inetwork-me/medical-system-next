@@ -2,7 +2,7 @@
 
 import { useLocale } from "next-intl"
 
-import { calendarPrefs, gYmd, hYmd, hijriMonthName, mainCalendar, showSecond, type MainCalendar } from "@/lib/calendar"
+import { calendarPrefs, gYmd, hYmd, hijriMonthName, mainCalendar, riyadhDayOf, showSecond, type MainCalendar } from "@/lib/calendar"
 
 /**
  * The one date formatter for the app. Dates show in the main calendar from Settings › Dates, numbers and language
@@ -14,8 +14,8 @@ import { calendarPrefs, gYmd, hYmd, hijriMonthName, mainCalendar, showSecond, ty
 const TAG = (locale: string) => (locale === "ar" ? "ar" : "en-GB")
 const BASE: Intl.DateTimeFormatOptions = { numberingSystem: "latn", calendar: "gregory", timeZone: "Asia/Riyadh" }
 
-/** "2026-11-15" → Date at noon UTC (safe in every time zone). */
-export const parseDay = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`)
+/** "2026-11-15" → Date at noon UTC (safe in every time zone). A moment with a zone gives its day in Riyadh. */
+export const parseDay = (iso: string) => new Date(`${riyadhDayOf(iso)}T12:00:00Z`)
 
 const pad = (n: number) => String(n).padStart(2, "0")
 

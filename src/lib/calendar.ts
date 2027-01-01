@@ -31,7 +31,13 @@ export const HIJRI_MONTH_NAMES = {
 export const hijriMonthName = (m: number, locale: string) => HIJRI_MONTH_NAMES[locale === "ar" ? "ar" : "en"][m - 1]
 
 const RIYADH = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" })
-/** The Gregorian day (in Riyadh) of a Date or an ISO string ("2026-11-18" / "2026-11-18T09:14"). */
-export const gYmd = (d: Date | string): Ymd => (typeof d === "string" ? ymdOf(d.slice(0, 10)) : ymdOf(RIYADH.format(d)))
+const MOMENT = /T.*(Z|[+-]\d{2}:?\d{2})$/
+/**
+ * The Riyadh day ("2026-11-18") of an ISO string. A moment with a zone ("2027-01-01T21:02:00+00:00", how the API sends a time) is
+ * read in Riyadh, where it can already be the next day; a day or a local time with no zone keeps its own day.
+ */
+export const riyadhDayOf = (iso: string) => (MOMENT.test(iso) ? RIYADH.format(new Date(iso)) : iso.slice(0, 10))
+/** The Gregorian day (in Riyadh) of a Date or an ISO string ("2026-11-18" / "2026-11-18T09:14" / "2026-11-18T06:14:00Z"). */
+export const gYmd = (d: Date | string): Ymd => ymdOf(typeof d === "string" ? riyadhDayOf(d) : RIYADH.format(d))
 /** The Hijri day of a Date or ISO string; null outside the Umm al-Qura table (1900–2077). */
 export const hYmd = (d: Date | string): Ymd | null => toHijri(gYmd(d))

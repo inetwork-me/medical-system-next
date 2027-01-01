@@ -21,6 +21,8 @@ export type ApiClinicRow = {
   paused_from: string | null
   paused_until: string | null
   pause_note: string | null
+  /** Open right now, from the hours, closures and pause of the clinic (Saudi time); `closes_at` is null while it is closed. */
+  open_now: boolean
   closes_at: string | null
   is_new: boolean
   head: { initials: string; name_en: string; name_ar: string } | null
@@ -120,6 +122,8 @@ export type ApiClinicPage = {
   paused_from: string | null
   paused_until: string | null
   pause_note: string | null
+  /** Open right now, from the hours, closures and pause of the clinic (Saudi time); `closes_at` is null while it is closed. */
+  open_now: boolean
   closes_at: string | null
   is_new: boolean
   ages_from: number | null

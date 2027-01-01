@@ -612,7 +612,7 @@
       "allergies": "Allergies",
       "noneKnown": "None known",
       "payer": "Payer",
-      "approved": "{payer} · {n} sessions approved",
+      "approved": "{payer} · {n, plural, one {# session} other {# sessions}} approved",
       "cash": "Self-pay",
       "history": "Previous plans",
       "historyText": "Last 2 years",
@@ -1449,7 +1449,7 @@
   "book": {
     "title": "Book the next sessions",
     "over": "Not approved yet",
-    "row": "Booking {n}",
+    "row": "Session {n}",
     "skip": "Leave without a booking",
     "confirm": "{n, plural, =0 {Book} one {Book # session} other {Book # sessions}}",
     "full": "Every planned session is booked",

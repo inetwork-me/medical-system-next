@@ -1490,7 +1490,7 @@
       "red_flag": "A red flag is open. A doctor has to clear it first.",
       "before_found": "The time is before the red flag was found.",
       "time_in_future": "The time can't be in the future.",
-      "before_plan": "The date is before the plan started.",
+      "before_plan": "The date is before the plan was created.",
       "same_time": "This measure already has a result at this time.",
       "measure_area": "This measure isn't for the area of this plan.",
       "measure_side": "Check the side of this measure.",

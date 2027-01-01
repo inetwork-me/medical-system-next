@@ -159,6 +159,7 @@ function ClinicForm({
   lists,
   failure,
   lockBranch,
+  onlineLocked,
   danger,
   prefill,
   homeOff = "form",
@@ -173,6 +174,8 @@ function ClinicForm({
   failure?: string
   /** Settings of a clinic on the real session: the branch of a clinic is fixed. */
   lockBranch?: boolean
+  /** Settings on the real session: online booking is not connected, so the switch shows the saved value, is disabled and says so (D49, D562). */
+  onlineLocked?: boolean
   danger?: React.ReactNode
   /** New clinic: picking a Nabdi specialty fills both names (still editable). */
   prefill?: boolean
@@ -301,7 +304,13 @@ function ClinicForm({
       )}
       <div data-flow="cl-f-booking">
         <Widget title={t("booking")} description={t("bookingText")} className="gap-4 p-4 md:p-6">
-          <SwitchCard label={t("online")} hint={t("onlineText")} checked={form.online} onCheckedChange={(v) => set("online", v)} />
+          <SwitchCard
+            label={t("online")}
+            hint={onlineLocked ? `${t("onlineText")} · ${tc("availability.thirdParty")}` : t("onlineText")}
+            checked={form.online}
+            disabled={onlineLocked}
+            onCheckedChange={(v) => set("online", v)}
+          />
           {showNabdiSwitch() && (
             // D107: on the real session Nabdi is a third-party service that is not connected yet: the switch stays, switched off.
             <SwitchCard
@@ -561,6 +570,7 @@ export function ClinicSettingsPage() {
         lists={live ? lists : undefined}
         failure={failure}
         lockBranch={live}
+        onlineLocked={live}
         homeOff={c.live?.homeOff ?? null}
         danger={danger}
       />

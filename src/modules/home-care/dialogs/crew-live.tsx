@@ -279,7 +279,7 @@ function LicenceForm({ person, type, ended, from, onCancel, onSaved }: { person:
           <Input value={number} maxLength={30} onChange={(e) => setNumber(e.target.value)} dir="ltr" className="rtl:text-right" autoComplete="off" />
         </Field>
         <Field label={tl("licence.expires")} required error={tried && (!expires || isoDay(expires) < from) ? tl("licence.expiresBad") : undefined}>
-          {(p) => <DatePicker {...p} value={expires} onChange={setExpires} min={fieldDay(from)} placeholder="dd/mm/yyyy" />}
+          {(p) => <DatePicker {...p} value={expires} onChange={setExpires} min={fieldDay(from)} eitherCalendar placeholder="dd/mm/yyyy" />}
         </Field>
       </div>
       {failed === "other" && <p className="text-xs text-destructive">{tl("saveFailedText")}</p>}

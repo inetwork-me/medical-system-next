@@ -19,9 +19,8 @@ const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T12:00:00
 const weekdayIndex = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay()
 /** Default "Applies from": the next Sunday after today. */
 const nextSundayAfter = (today: string) => {
-  let d = addDays(today, 1)
-  while (weekdayIndex(d) !== 0) d = addDays(d, 1)
-  return d
+  const d = addDays(today, 1)
+  return addDays(d, (7 - weekdayIndex(d)) % 7)
 }
 const fmtH = (h: number) => (Number.isInteger(h) ? String(h) : h.toFixed(1))
 

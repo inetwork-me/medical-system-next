@@ -133,11 +133,53 @@ export function foldSearch(text: string) {
     .trim()
 }
 
-/** Specialties whose EN or AR name contains the query (diacritics and hamza forms ignored). */
+/** Everyday words people search a specialty by, in both languages; they are never shown. Arabic words are without «ال». */
+const SYNONYMS: Record<string, string> = {
+  "MED-PEDS": "child children kids baby babies infant paediatrics طفل اطفال رضيع رضع مواليد",
+  "MED-CARD": "cardiology cardiac cardiologist قلب شرايين",
+  "MED-INT": "internist باطنية باطني",
+  "MED-GI": "stomach gastro gastroenterology bowel colon hepatology endoscopy معدة بطن قولون كبد منظار",
+  "MED-NEURO": "neurology neurologist headache migraine epilepsy stroke مخ اعصاب عصبية صداع صرع جلطة",
+  "MED-NSURG": "neurosurgery back disc ظهر ديسك دسك",
+  "MED-CTS": "cardiothoracic thoracic صدرية",
+  "MED-ONC": "cancer oncology hematology haematology سرطان اورام دم",
+  "MED-ID": "infection infections عدوى حميات",
+  "MED-ENT": "ent انف اذن حنجرة حلق",
+  "MED-NUT": "diet dietitian dietician food weight تغذية غذاء حمية دايت وزن سمنة",
+  "MED-GS": "surgeon operation جراح عملية عمليات",
+  "MED-RHEUM": "rheumatology joints arthritis روماتيزم مفاصل",
+  "MED-CHEST": "lung lungs pulmonology breathing asthma رئة رئوية ربو تنفس",
+  "MED-FM": "gp general practice اسرة عائلة طبيب عام",
+  "MED-PAIN": "ache الم آلام اوجاع",
+  "MED-ER": "er icu urgent accident طوارئ اسعاف حوادث",
+  "MED-GER": "elderly old age seniors geriatrics مسنين شيخوخة",
+  "MED-OPH": "eye eyes vision sight retina عين عيون نظر بصر شبكية",
+  "MED-SPORT": "sport athlete injury injuries رياضة رياضي ملاعب اصابة اصابات",
+  "MED-URO": "urology bladder kidney nephrology prostate كلية كلى مثانة بروستاتا بولية",
+  "MED-OBGYN": "gynecology gynaecology obstetrics obgyn woman pregnancy maternity نسائية حمل حامل توليد",
+  "MED-ENDO": "endocrinology hormones thyroid sugar هرمونات غدة سكر درقية",
+  "MED-VASC": "vascular veins varicose اوردة دوالي شرايين",
+  DEN: "dental dentist teeth tooth gum gums orthodontics سن سنان اسنان ضرس لثة تقويم",
+  DERM: "skin hair laser cosmetic plastic dermatologist جلد بشرة شعر ليزر تجميل",
+  PT: "physio physical therapy rehab rehabilitation علاج فيزيائي تاهيل",
+  OT: "ot rehab rehabilitation وظيفي تاهيل",
+  SLP: "speech talking stutter swallowing تخاطب كلام تاتاة",
+  HHC: "home care nursing house منزل منزلي منزلية بيت تمريض",
+  PSY: "mental psychology psychologist psychiatrist anxiety depression نفس نفسي نفسية قلق اكتئاب",
+  ALT: "hijama cupping herbal حجامة طب بديل اعشاب",
+}
+
+/** A synonym that starts with the query, so "eye" finds Ophthalmology but letters inside a word do not count. «العين» is read as «عين». */
+const bySynonym = (code: string, q: string) => {
+  const words = ` ${foldSearch(SYNONYMS[code] ?? "")}`
+  return words.includes(` ${q}`) || (q.length > 3 && q.startsWith("ال") && words.includes(` ${q.slice(2)}`))
+}
+
+/** Specialties whose EN or AR name contains the query, or that people search by that word (diacritics and hamza forms ignored). */
 export function searchNabdi(query: string, list: NabdiSpecialty[] = NABDI_SPECIALTIES) {
   const q = foldSearch(query)
   if (!q) return list
-  return list.filter((s) => foldSearch(s.nameEn).includes(q) || foldSearch(s.nameAr).includes(q))
+  return list.filter((s) => foldSearch(s.nameEn).includes(q) || foldSearch(s.nameAr).includes(q) || bySynonym(s.code, q))
 }
 
 /** Third stat box on the clinic card: therapy categories → Therapists, MED-NUT → Dietitians, ALT → Practitioners, else Doctors. */

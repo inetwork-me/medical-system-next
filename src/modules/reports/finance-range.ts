@@ -5,9 +5,18 @@
 
 const STEPS = [1, 2.5, 5, 10, 25, 50, 100, 250]
 
-/** The month chart's top value and ticks in SAR millions: 0 to 4 as drawn, taller only when a month would not fit. */
-export function revenueScale(millions: number[]): { max: number; ticks: number[] } {
-  const top = Math.max(0, ...millions)
+export type RevenueUnit = "millions" | "thousands" | "sar"
+export const UNIT_SIZE: Record<RevenueUnit, number> = { millions: 1_000_000, thousands: 1000, sar: 1 }
+
+/** The unit of the month chart, from its highest month. No revenue at all keeps SAR millions, as drawn. */
+export function revenueUnit(values: number[]): RevenueUnit {
+  const top = Math.max(0, ...values)
+  return top === 0 || top >= UNIT_SIZE.millions ? "millions" : top >= UNIT_SIZE.thousands ? "thousands" : "sar"
+}
+
+/** The month chart's top value and ticks in its unit: 0 to 4 as drawn, taller only when a month would not fit. */
+export function revenueScale(inUnit: number[]): { max: number; ticks: number[] } {
+  const top = Math.max(0, ...inUnit)
   if (top <= 4) return { max: 4, ticks: [0, 1, 2, 3, 4] }
   const step = STEPS.find((x) => x * 4 >= top) ?? Math.ceil(top / 4)
   return { max: step * 4, ticks: [0, step, step * 2, step * 3, step * 4] }

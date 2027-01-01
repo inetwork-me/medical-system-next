@@ -1,6 +1,9 @@
 import { setLocaleFrom } from "@/i18n/set-locale"
 
 import { PlanFoodRoute } from "@/modules/physiotherapy/plan/food-route"
+import { planMetadata } from "../title"
+
+export const generateMetadata = planMetadata
 
 /** Plan of care · Food plan. */
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

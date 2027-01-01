@@ -36,6 +36,7 @@ type AddProps = {
   no: string
   area: ApiPhysioPlanArea
   startsOn: string
+  createdOn: string
   /** The rows on the page: a measure that has a goal keeps it. */
   rows: ApiPhysioMeasureRow[]
   cache: MeasureTypes
@@ -45,7 +46,7 @@ type AddProps = {
 }
 
 /** Overlay · Add measure: one result of a measure of the plan's area, with its goal, the time and the tool. */
-export function AddMeasureLive({ no, area, startsOn, rows, cache, onOpenChange, onDone, onChanged }: AddProps) {
+export function AddMeasureLive({ no, area, startsOn, createdOn, rows, cache, onOpenChange, onDone, onChanged }: AddProps) {
   const t = useTranslations("physiotherapy.measure")
   const tm = useTranslations("physiotherapy.plan.measures")
   const tr = useTranslations("physiotherapy.planSteps.refused")
@@ -53,6 +54,8 @@ export function AddMeasureLive({ no, area, startsOn, rows, cache, onOpenChange, 
   const name = useApiName()
   const { ar } = usePtText()
   const failed = useStepError()
+  // A baseline may be taken before the first session, from the day the plan was created (D565).
+  const earliest = createdOn < startsOn ? createdOn : startsOn
   const [types, setTypes] = React.useState<ApiPhysioMeasureType[] | "failed" | null>(null)
   const [attempt, setAttempt] = React.useState(0)
   const [typeId, setTypeId] = React.useState("")
@@ -90,7 +93,7 @@ export function AddMeasureLive({ no, area, startsOn, rows, cache, onOpenChange, 
   const result = numberOf(value)
   const goalNo = numberOf(goal)
   const goalOk = kept != null || goalNo === null || inRange(goalNo)
-  const timeOk = pastMoment(at.date, at.time) && at.date >= startsOn
+  const timeOk = pastMoment(at.date, at.time) && at.date >= earliest
   const ok = !!type && (!type.has_side || !!side) && inRange(result) && goalOk && timeOk && !saving
 
   const pick = (id: string) => {
@@ -211,10 +214,10 @@ export function AddMeasureLive({ no, area, startsOn, rows, cache, onOpenChange, 
           <WhenFields
             date={at.date}
             time={at.time}
-            min={startsOn}
+            min={earliest}
             dateLabel={t("date")}
             timeLabel={t("time")}
-            error={at.date && at.time.length === 5 && !timeOk ? tr(at.date < startsOn ? "before_plan" : "time_in_future") : undefined}
+            error={at.date && at.time.length === 5 && !timeOk ? tr(at.date < earliest ? "before_plan" : "time_in_future") : undefined}
             onDate={(date) => setAt((a) => ({ ...a, date }))}
             onTime={(time) => setAt((a) => ({ ...a, time }))}
           />

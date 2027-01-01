@@ -25,6 +25,8 @@ export type ApiClinicRow = {
   open_now: boolean
   closes_at: string | null
   is_new: boolean
+  /** The set-up steps of a new clinic; null for a clinic that is not new. */
+  checklist: ApiClinicChecklist | null
   head: { initials: string; name_en: string; name_ar: string } | null
   doctors: number | null
   rooms: number | null

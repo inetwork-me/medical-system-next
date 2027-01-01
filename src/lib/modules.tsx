@@ -68,6 +68,7 @@ export function activeTab(m: ModuleDef, pathname: string): ModuleTab | undefined
   const tabs = moduleTabs(m)
   return (
     tabs.find((t) => t.href === pathname) ??
+    tabs.find((t) => t.detail && (pathname === t.detail || pathname.startsWith(t.detail + "/"))) ??
     tabs
       .filter((t) => t.href !== m.href && pathname.startsWith(t.href + "/"))
       .sort((a, b) => b.href.length - a.href.length)[0] ??

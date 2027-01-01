@@ -33,6 +33,8 @@ export type ModuleTab = {
   key: string
   href: string
   icon?: IconName
+  /** Where the pages of one record of this tab live when that is not under `href`: they keep the tab highlighted. */
+  detail?: string
   /** Header shows "module / tab" for this tab (design: reports, payments); other tabs show "Home / module". */
   ownTitle?: boolean
   /** The tab only exists while that module is on for the branch (Sales › Pharmacy needs Stock). */
@@ -192,7 +194,7 @@ export const MODULES: ModuleDef[] = [
     tabs: [
       { key: "today", href: "/physiotherapy" },
       { key: "therapists", href: "/physiotherapy/therapists", ownTitle: true },
-      { key: "plans", href: "/physiotherapy/plans", ownTitle: true },
+      { key: "plans", href: "/physiotherapy/plans", detail: "/physiotherapy/plan", ownTitle: true },
       { key: "exercises", href: "/physiotherapy/exercises", ownTitle: true },
       { key: "foodplans", href: "/physiotherapy/food-plans", ownTitle: true },
       { key: "reports", href: "/physiotherapy/reports", ownTitle: true },

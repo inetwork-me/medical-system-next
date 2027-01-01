@@ -156,7 +156,7 @@
     "pageTitle": "Therapists",
     "print": "Print list",
     "printed": "List sent to the printer",
-    "printedText": "{n} therapists · today",
+    "printedText": "{n, plural, one {# therapist} other {# therapists}} · today",
     "next": "Next patient",
     "waiting": "Waiting room",
     "waitingText": "{n} waiting · gym and treatment rooms",
@@ -171,7 +171,7 @@
     "empty": "No one is waiting",
     "emptyText": "Checked-in patients show here, oldest first.",
     "today": "Therapists today",
-    "todayText": "{n} therapists · {busy} in session · {leave} on leave",
+    "todayText": "{n, plural, one {# therapist} other {# therapists}} · {busy} in session · {leave} on leave",
     "schedule": "Edit schedule",
     "scheduleText": "Schedules are edited in Appointments › Doctors' hours.",
     "col": {

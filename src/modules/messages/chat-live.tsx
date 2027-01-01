@@ -160,7 +160,7 @@ function RoomList({ rooms, q, selected, onSelect, linkRows }: { rooms: ApiChatRo
     [t("chat.groups"), rooms.filter((r) => r.kind === "group" && match(r))],
     [t("chat.direct"), rooms.filter((r) => r.kind === "direct" && match(r))],
   ]
-  if (!groups.some(([, l]) => l.length)) return <p className="px-1 py-6 text-center text-xs text-muted-foreground">{t("chat.empty")}</p>
+  if (!groups.some(([, l]) => l.length)) return <p className="px-1 py-6 text-center text-xs text-muted-foreground">{t(words ? "chat.empty" : "chat.emptyYet")}</p>
   return (
     <div className="flex flex-col gap-3.5">
       {groups

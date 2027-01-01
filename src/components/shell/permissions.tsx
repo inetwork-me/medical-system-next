@@ -148,14 +148,14 @@ function AccessDenied({ module, action }: { module: Exclude<PermModule, "setting
 }
 
 /** The no-access card without its page container, for a panel inside a page that already has one. */
-export function NoAccessCard({ module, action }: { module: Exclude<PermModule, "settings">; action?: PermAction }) {
+export function NoAccessCard({ module, action, tab }: { module: Exclude<PermModule, "settings">; action?: PermAction; /** The tab that is closed while the rest of the module is open: the title names it. */ tab?: string }) {
   const t = useTranslations("shell")
   const name = t(`nav.${module}` as "nav.patients")
   return (
     <div className="rounded-xl border bg-card">
       <EmptyState
         icon="lock"
-        title={action ? t("noAccess.actionTitle", { module: name, action }) : t("noAccess.title", { module: name })}
+        title={action ? t("noAccess.actionTitle", { module: name, action }) : t("noAccess.title", { module: tab ? `${name} › ${t(`tabs.${module}.${tab}` as "tabs.lab.samples")}` : name })}
         description={t("noAccess.text")}
         className="py-16"
         actions={

@@ -754,6 +754,12 @@
     "endAid": "End {name}",
     "restN": "{n} s rest",
     "kgN": "{n} kg",
+    "unit": {
+      "mcg": "mcg",
+      "mg": "mg",
+      "g": "g",
+      "ml": "ml"
+    },
     "saved": "Home program saved",
     "loading": "Loading the home program",
     "loadFailed": "Couldn't load the home program",

@@ -62,6 +62,8 @@ export type ApiPhysioPlanFrame = {
   complete: boolean
   sessions_used: number
   sessions_planned: number
+  /** The day the plan was created, Saudi time. */
+  created_on: string
   starts_on: string
   ends_on: string
   next_session_at: string | null

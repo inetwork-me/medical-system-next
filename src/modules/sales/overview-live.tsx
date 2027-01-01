@@ -161,18 +161,20 @@ function ticksFor(max: number) {
   return Array.from({ length: STEPS + 1 }, (_, i) => Number(((STEPS - i) * step).toPrecision(6)))
 }
 
-/** Sales per day: last 14 days in SAR thousands; today is the darker bar. The axis follows the numbers, and in Arabic the days run from right to left. */
+/** Sales per day: last 14 days in SAR thousands, or in SAR while no day reached a thousand; today is the darker bar. The axis follows the numbers, and in Arabic the days run from right to left. */
 function PerDay({ data }: { data: Data }) {
   const t = useTranslations("sales.perDay")
   const { money, dates } = useSalesLive()
-  const days = (data?.days ?? []).map((d) => ({ ...d, v: Math.max(0, d.total) / 1000 }))
+  const highest = Math.max(0, ...(data?.days ?? []).map((d) => d.total))
+  const inSar = highest > 0 && highest < 1000
+  const days = (data?.days ?? []).map((d) => ({ ...d, v: Math.max(0, d.total) / (inSar ? 1 : 1000) }))
   const max = Math.max(0, ...days.map((d) => d.v))
   const ticks = max > 0 ? ticksFor(max) : [0]
   const top = ticks[0]
   const at = (v: number) => (top > 0 ? `${(v / top) * 100}%` : "0%")
   const dayNo = (iso: string) => (dates.calendar === "hijri" ? (hYmd(iso) ?? gYmd(iso)) : gYmd(iso)).d
   return (
-    <Card title={t("title")} description={t("sub")} className="h-full">
+    <Card title={t("title")} description={t(inSar ? "subSar" : "sub")} className="h-full">
       <div className="grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[11rem_auto] gap-x-2 gap-y-2 xl:min-h-[204px] xl:flex-1 xl:grid-rows-[minmax(180px,1fr)_auto]">
         {data ? (
           <>

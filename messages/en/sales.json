@@ -99,6 +99,7 @@
   "perDay": {
     "title": "Sales per day",
     "sub": "Last 14 days · SAR thousands",
+    "subSar": "Last 14 days · SAR",
     "note": "Fridays are quiet: only Olaya opens in the evening.",
     "bar": "{date}: {amount}",
     "empty": "No sales in the last 14 days."

@@ -1,6 +1,5 @@
 "use client"
 
-import { withNotConnected } from "../calendar/notes"
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
@@ -120,8 +119,6 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
   const [time, setTime] = React.useState<string | null>(null)
   const [urgent, setUrgent] = React.useState(false)
   const [urgentReason, setUrgentReason] = React.useState("")
-  const [sms, setSms] = React.useState(true)
-  const [whatsapp, setWhatsapp] = React.useState(true)
   const [note, setNote] = React.useState("")
   const [tried, setTried] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
@@ -260,21 +257,22 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
         date,
         start: time,
         telehealth: visit === "telehealth",
-        sms_reminder: sms,
-        whatsapp_reminder: whatsapp,
+        // Neither service is connected: nothing is promised with the booking (D49).
+        sms_reminder: false,
+        whatsapp_reminder: false,
         note: note.trim() || null,
         double_book_reason: !home && clash && urgent ? urgentReason.trim() : null,
         ...(home && part.address && part.band ? { home: { address_id: part.address.id, phone: part.phone.trim(), access: part.access.trim() || null, fee_km: part.band.max_km } } : {}),
       })
       guard.allow()
       toast.success(t("booked"), {
-        description: withNotConnected(t("bookedText", {
+        description: t("bookedText", {
           name: pick(res.data.patient, locale).split(" ")[0] ?? "",
           date: `${dates.weekdayShort(res.data.date)} ${dates.dayMonth(res.data.date)}`,
           time: res.data.start,
           doctor: pick(res.data.doctor, locale),
-          reminder: sms || whatsapp ? "yes" : "no",
-        }), sms || whatsapp, ta("thirdParty")),
+          reminder: "no",
+        }),
       })
       router.push(res.data.date === today ? "/appointments" : `/appointments?date=${res.data.date}`)
     } catch (e) {
@@ -615,8 +613,8 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
             <Step n={home ? 5 : 4} title={t("reminders.title")} text={t("reminders.text")}>
               <div className="@container/rem flex flex-col gap-4">
                 <div className="grid gap-4 @min-[30rem]/rem:grid-cols-2">
-                  <SwitchCard label={t("reminders.sms")} hint={t("reminders.smsText")} note={ta("thirdParty")} checked={sms} onChange={setSms} />
-                  <SwitchCard label={t("reminders.whatsapp")} hint={t("reminders.whatsappText")} note={ta("thirdParty")} checked={whatsapp} onChange={setWhatsapp} />
+                  <SwitchCard label={t("reminders.sms")} hint={t("reminders.smsText")} note={ta("thirdParty")} />
+                  <SwitchCard label={t("reminders.whatsapp")} hint={t("reminders.whatsappText")} note={ta("thirdParty")} />
                 </div>
                 {/* A request of Home care has no note of its own. */}
                 <Field label={home ? th("noteFor", { role: ride ? "nurse" : role }) : t("reminders.note")} helper={ride ? ta("notAvailable") : undefined}>
@@ -635,8 +633,8 @@ function Form({ initial }: { initial: NewAppointmentInitial }) {
 
 /* ================================================================== pieces */
 
-/** A reminder switch: stored with the booking, nothing is sent yet, so the card says the sending service is not connected (D49). */
-function SwitchCard({ label, hint, note, checked, onChange }: { label: string; hint: string; note: string; checked: boolean; onChange: (v: boolean) => void }) {
+/** A reminder switch: the sending service is not connected, so it is off, cannot be switched and says so (D49). */
+function SwitchCard({ label, hint, note }: { label: string; hint: string; note: string }) {
   return (
     <label className="flex cursor-not-allowed items-center gap-3 rounded-lg border p-3">
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -644,7 +642,7 @@ function SwitchCard({ label, hint, note, checked, onChange }: { label: string; h
         <span className="text-xs text-muted-foreground">{hint}</span>
         <span className="text-xs text-muted-foreground">{note}</span>
       </span>
-      <Switch checked={checked} onCheckedChange={onChange} disabled />
+      <Switch checked={false} disabled />
     </label>
   )
 }

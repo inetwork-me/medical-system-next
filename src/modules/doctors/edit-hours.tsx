@@ -38,9 +38,8 @@ const TIMES = Array.from({ length: 72 }, (_, i) => hhmm(6 * 60 + i * 15))
 const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
 /** Default "Applies from": the next Sunday (design: 22/11/2026 from Wed 18 Nov). */
 export const nextSunday = (today = DOCTORS_TODAY) => {
-  let d = addDays(today, 1)
-  while (weekdayOf(d) !== "sun") d = addDays(d, 1)
-  return d
+  const d = addDays(today, 1)
+  return addDays(d, (7 - WEEKDAYS.indexOf(weekdayOf(d))) % 7)
 }
 const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 const fromIso = (s: string) => new Date(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10)))

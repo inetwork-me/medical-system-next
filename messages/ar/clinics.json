@@ -150,7 +150,7 @@
     "inUse": "مشغولة",
     "free": "فاضية",
     "cleaning": "تنظيف",
-    "closed": "مسكّرة",
+    "closed": "مغلقة",
     "summary": "{inUse} مشغولة · {free} فاضية · {cleaning} تنظيف"
   },
   "doctors": {
@@ -370,7 +370,7 @@
       "inUse": "مشغولة",
       "free": "فاضية",
       "cleaning": "تنظيف",
-      "closed": "مسكّرة"
+      "closed": "مغلقة"
     },
     "since": "{who} · من {time}",
     "inUseSince": "مشغولة · من {time}",

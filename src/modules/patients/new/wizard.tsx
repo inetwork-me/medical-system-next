@@ -17,6 +17,7 @@ import { Segmented } from "@/components/ds/segmented"
 import { DropZone, UploadItem, toMb } from "@/components/ds/upload"
 import { MobileActionBar, PageContainer } from "@/components/shell/page"
 import { PageTitle } from "@/components/shell/page-title"
+import { IfCan } from "@/components/shell/permissions"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ds/button-group"
@@ -303,7 +304,7 @@ export function NewPatientWizard() {
       if (r.ok) {
         guard.allow()
         writeDraft(null)
-        setDone({ mrn: r.mrn.replace(/^MRN-?/, ""), fileId: String(r.id), name: b({ en: form.nameEn.trim(), ar: form.nameAr.trim() }), sms: form.welcomeSms })
+        setDone({ mrn: r.mrn, fileId: String(r.id), name: b({ en: form.nameEn.trim(), ar: form.nameAr.trim() }), sms: form.welcomeSms })
         scrollTop()
       } else if (r.kind === "duplicate") {
         setSaveDup(r.matches[0] ?? null)
@@ -1000,7 +1001,7 @@ function Success({ mrn, fileId, name, sms, live, onAnother }: { mrn: string; fil
         <p className="flex items-center gap-2 rounded-lg bg-muted px-3.5 py-2">
           <span className="text-xs text-muted-foreground">{t("done.fileNumber")}</span>
           <bdi dir="ltr" className="text-sm font-medium tabular-nums">
-            MRN {mrn}
+            MRN {mrn.replace(/^MRN-?/, "")}
           </bdi>
         </p>
         <div className="flex w-full flex-col gap-2">
@@ -1016,13 +1017,14 @@ function Success({ mrn, fileId, name, sms, live, onAnother }: { mrn: string; fil
             }
           >
             {live ? (
-              <div className="flex flex-col items-center gap-1">
-                <Button size="lg" disabled>
-                  <Icon name="calendar-add" size={20} />
-                  {t("done.book")}
+              <IfCan module="appointments" action="create">
+                <Button size="lg" asChild>
+                  <Link href={`/appointments/new?patient=${encodeURIComponent(mrn)}`}>
+                    <Icon name="calendar-add" size={20} />
+                    {t("done.book")}
+                  </Link>
                 </Button>
-                <p className="text-xs text-muted-foreground">{tc("notAvailable")}</p>
-              </div>
+              </IfCan>
             ) : (
               <Button size="lg" asChild>
                 <Link href={patientHref(fileId, undefined, { action: "book" })}>

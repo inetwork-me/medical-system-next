@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { visibleModules } from "@/lib/modules"
+import { moduleHome, startPageFor, visibleModules } from "@/lib/modules"
 import { Field } from "@/components/ds/field"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { EmptyState, SkeletonRow } from "@/components/ds/states"
@@ -100,13 +100,15 @@ function AccountBody({ source, lang }: { source: AccountSource; lang: "en" | "ar
   }
   const invalid = Object.values(errors).some(Boolean)
   const devices = view.devices
-  const starts: [string, string][] = visibleModules().map((m) => [m.href, tn(m.labelKey as "dashboard")])
+  // D576: each module opens on the first tab the user may open; a saved page that is closed now shows where sign-in lands instead.
+  const startPage = startPageFor(f.startPage)
+  const starts: [string, string][] = visibleModules().map((m) => [moduleHome(m), tn(m.labelKey as "dashboard")])
 
   const save = async () => {
     setTried(true)
     if (invalid || busy) return
     setBusy(true)
-    const res = await source.save({ ...f, language: f.language ?? lang })
+    const res = await source.save({ ...f, startPage, language: f.language ?? lang })
     setBusy(false)
     if (!res.ok) {
       if (res.kind === "mobile") setMobileUsed(true)
@@ -216,7 +218,7 @@ function AccountBody({ source, lang }: { source: AccountSource; lang: "en" | "ar
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
           <Field label={t("account.startPage")}>
             {(c) => (
-              <Select value={f.startPage} onValueChange={(v) => set("startPage", v)}>
+              <Select value={startPage} onValueChange={(v) => set("startPage", v)}>
                 <SelectTrigger {...c} className="w-full">
                   <SelectValue />
                 </SelectTrigger>

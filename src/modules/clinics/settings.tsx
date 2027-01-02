@@ -80,8 +80,11 @@ type Form = {
   dental: boolean
 }
 
-/** "Floor 2 · Wing B" / "الدور 2 · الجناح B" → floor 2, wing B (0 / "" when it can't be read). */
-const parsePlace = (s: string) => ({ floor: Number(s.match(/\d+/)?.[0] ?? 0), wing: s.match(/([A-Za-z])\s*$/)?.[1]?.toUpperCase() ?? "" })
+/**
+ * "Floor 2 · Wing B" / "الدور 2 · الجناح B" / "2 B" → floor 2, wing B (0 / "" when it can't be read). The wing is a letter that
+ * stands on its own at the end, never the last letter of a word ("Ground floor · Home visits desk" has no wing).
+ */
+const parsePlace = (s: string) => ({ floor: Number(s.match(/\d+/)?.[0] ?? 0), wing: s.match(/(?:^|[\s\d·.,/-])([A-Za-z])\s*$/)?.[1]?.toUpperCase() ?? "" })
 
 function formOf(c: Clinic, placeText: string): Form {
   return {

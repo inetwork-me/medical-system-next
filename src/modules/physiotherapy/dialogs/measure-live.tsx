@@ -96,11 +96,13 @@ export function AddMeasureLive({ no, area, startsOn, createdOn, rows, cache, onO
   const timeOk = pastMoment(at.date, at.time) && at.date >= earliest
   const ok = !!type && (!type.has_side || !!side) && inRange(result) && goalOk && timeOk && !saving
 
+  const toolOf = (x: ApiPhysioMeasureType | undefined) => (x && (ar ? x.tool_ar : x.tool_en)) ?? ""
+  // The measure fills in its usual tool, but never over a tool the user typed.
   const pick = (id: string) => {
     const next = list.find((x) => String(x.id) === id)
     setTypeId(id)
     setSide("")
-    setTool((next && (ar ? next.tool_ar : next.tool_en)) ?? "")
+    if (!tool.trim() || tool === toolOf(type)) setTool(toolOf(next))
   }
 
   const save = async () => {

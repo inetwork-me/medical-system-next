@@ -870,7 +870,7 @@ function CheckInDialog({ s }: { s: Shared }) {
         </Button>
       }
       primary={
-        <Button onClick={confirm} loading={busy}>
+        <Button data-flow="ap-ci-confirm" onClick={confirm} loading={busy}>
           {!busy && <Icon name="tick-circle" size={24} />}
           {t("checkIn.confirm")}
         </Button>
@@ -889,6 +889,7 @@ function CheckInDialog({ s }: { s: Shared }) {
         rows={[[t("checkIn.copay"), tf("feeValue", { n: d.copay.amount })]]}
       />
       <RadioGroup
+        data-flow="ap-ci-pay"
         value={pay}
         onValueChange={(v) => setPay(v as PaymentMethod)}
         className="gap-2"
@@ -901,7 +902,7 @@ function CheckInDialog({ s }: { s: Shared }) {
       <Field label={t("checkIn.room")}>
         {(p) => (
           <Select value={room} onValueChange={setRoom}>
-            <SelectTrigger {...p} className="w-full">
+            <SelectTrigger {...p} data-flow="ap-ci-room" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useTranslations } from "next-intl"
+import { clinicTodayDate } from "@/lib/calendar"
 
 import { ApiError, acceptAccountQuote, cancelAccountQuote, saveAccountPrices, type ApiAccountPrice, type ApiAccountPrices, type ApiAccountQuoteRow, type ApiSalesAccountPage } from "@/lib/api"
 import { Field } from "@/components/ds/field"
@@ -91,7 +92,7 @@ export function AcceptQuoteLive({ onOpenChange, account, quote, onSaved }: Of & 
   const [date, setDate] = React.useState<Date | undefined>()
   const [saving, setSaving] = React.useState(false)
   const [refused, setRefused] = React.useState<string | null>(null)
-  const [today] = React.useState(() => new Date(new Date().setHours(0, 0, 0, 0)))
+  const [today] = React.useState(clinicTodayDate)
   const blocked = account.blocked !== null || refused === "credit_blocked"
   const go = () => {
     if (saving) return

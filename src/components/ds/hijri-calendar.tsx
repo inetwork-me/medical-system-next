@@ -4,7 +4,7 @@ import * as React from "react"
 import { useLocale } from "next-intl"
 
 import { cn } from "@/lib/utils"
-import { hijriMonthName, hYmd } from "@/lib/calendar"
+import { clinicToday, hijriMonthName, hYmd } from "@/lib/calendar"
 import { HIJRI_RANGE, fromHijri, hijriMonthLength, type Ymd } from "@/lib/hijri"
 import { Icon } from "@/components/ds/icon"
 import { buttonVariants } from "@/components/ui/button"
@@ -34,10 +34,11 @@ export function HijriCalendar(
 ) {
   const locale = useLocale()
   const ar = locale === "ar"
-  const anchor = props.defaultMonth ?? new Date()
-  const start = hYmd(anchor) ?? hYmd(new Date())!
+  const today = clinicToday()
+  const anchor = props.defaultMonth ?? today
+  const start = hYmd(anchor) ?? hYmd(today)!
   const [view, setView] = React.useState({ y: start.y, m: start.m })
-  const todayKey = key(new Date())
+  const todayKey = Number(today.replaceAll("-", ""))
 
   const first = fromHijri({ y: view.y, m: view.m, d: 1 })
   const len = hijriMonthLength(view.y, view.m)

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useTranslations } from "next-intl"
+import { clinicToday } from "@/lib/calendar"
 
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
@@ -51,11 +52,10 @@ function Body({ ov, height = "h-24", children }: { ov: Overview; height?: string
   return <>{children(ov.data)}</>
 }
 
-/** Today as YYYY-MM-DD in the browser's day, and the first of its month. */
+/** The clinic's day, and the first of its month. */
 function monthRange() {
-  const d = new Date()
-  const p = (n: number) => String(n).padStart(2, "0")
-  return { from: `${d.getFullYear()}-${p(d.getMonth() + 1)}-01`, to: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` }
+  const to = clinicToday()
+  return { from: `${to.slice(0, 8)}01`, to }
 }
 
 export function LiveFlow({ ov, className }: { ov: Overview; className?: string }) {

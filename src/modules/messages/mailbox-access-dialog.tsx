@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
+import { clinicToday } from "@/lib/calendar"
 
 import { Field } from "@/components/ds/field"
 import { Icon } from "@/components/ds/icon"
@@ -89,7 +90,7 @@ export function LiveEditAccessDialog({
 
   const who: ApiMailPerson | undefined = person?.user ?? candidates?.find((c) => String(c.id) === pickedId)
   const iso = date ? isoOf(date) : null
-  const todayIso = isoOf(new Date())
+  const todayIso = clinicToday()
   const errors = {
     person: !pickedId ? t("editAccess.errors.person") : undefined,
     until: iso && iso <= todayIso ? t("editAccess.errors.until") : undefined,

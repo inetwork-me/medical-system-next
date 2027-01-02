@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useTranslations } from "next-intl"
+import { clinicToday } from "@/lib/calendar"
 
 import { ApiError, renewCredential, type ApiIssuer } from "@/lib/api"
 
@@ -66,7 +67,7 @@ export function RenewDialog({
   const tn = useTranslations("doctors.creds.name")
   const { b, dates } = useDoctorText()
   const mockDoctor = useDoctors().find((x) => x.key === doctorKey)
-  const today = live ? isoOf(new Date()) : DOCTORS_TODAY
+  const today = live ? clinicToday() : DOCTORS_TODAY
   const [kind, setKind] = React.useState<CredentialType>(type ?? "acls")
   const liveCur = (k: CredentialType) => {
     const held = live?.lookup?.(k)

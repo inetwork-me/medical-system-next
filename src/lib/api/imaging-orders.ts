@@ -93,8 +93,9 @@ export const searchImagingOrderPatients = (q: string, signal?: AbortSignal) =>
 export const pickImagingExams = (type: ApiImagingModality, q: string, signal?: AbortSignal) =>
   api.get<ApiImagingOrderExamPick>("/api/imaging/exams", { query: { active: 1, type, search: q.trim() || undefined }, signal })
 
+/** `meta.is_doctor` is false when the user is no doctor of this branch: Create would answer 422 `doctor_required`. */
 export const searchImagingDiagnoses = (q: string, signal?: AbortSignal) =>
-  api.get<{ data: ApiDiagnosis[] }>("/api/imaging/icd10", { query: { q: q.trim() || undefined }, signal })
+  api.get<{ data: ApiDiagnosis[]; meta: { is_doctor: boolean } }>("/api/imaging/icd10", { query: { q: q.trim() || undefined }, signal })
 
 /** `exam_ids` has an id twice when left and right are ordered apart; empty asks for the conditions only. */
 export const checkImagingOrder = (body: { patient_id: number; exam_ids: number[] }, signal?: AbortSignal) => api.post<{ data: ApiImagingOrderCheck }>("/api/imaging/orders/check", body, { signal })

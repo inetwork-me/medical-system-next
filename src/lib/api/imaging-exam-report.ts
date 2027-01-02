@@ -56,6 +56,8 @@ export type ApiImagingPaper = {
   exams: ApiImagingPaperExam[]
   partner: ApiImagingPartnerExam[]
   calls: { exam_no: string | null; doctor: ApiImagingName | null; at: string }[]
+  /** The latest note to the doctor, typed at a signature; it follows the impression. */
+  note: string | null
   signers: (ApiImagingPerson & { title_en: string | null; title_ar: string | null })[]
   /** The ordering doctor has a user account, and with it an inbox. */
   doctor_inbox: boolean

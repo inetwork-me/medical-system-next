@@ -70,7 +70,7 @@ export function usePaperText() {
         pdf: e.pdf,
         seen: e.pdf?.seen_at ? t("partnerSeenBy", { name: e.pdf.seen_by ? name(e.pdf.seen_by) : "—", time: moment(e.pdf.seen_at) }) : null,
       })),
-      impression: [...r.exams.map((e) => e.impression).filter(Boolean), ...calls].join(" "),
+      impression: [...r.exams.map((e) => e.impression).filter(Boolean), ...calls, ...(r.note ? [r.note] : [])].join(" "),
       // The PDF of a partner centre carries its own signature: with nothing signed here the line says nothing about one.
       signedBy: signers.length ? signers.join(ar ? "، " : ", ") : r.final ? null : t("notSigned"),
     }

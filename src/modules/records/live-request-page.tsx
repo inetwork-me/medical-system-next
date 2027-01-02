@@ -95,9 +95,16 @@ const releasable = (page: ApiRequestPage) => page.status === "ready" && page.par
 
 /* ------------------------------------------------------------------ progress */
 
+/** Sending by link or email is not connected yet (D49): the release line keeps its wording and says so. */
+function useNotSent() {
+  const ta = useTranslations("common.availability")
+  return (via: string) => (via === "printed" ? "" : ` · ${ta("thirdParty")}`)
+}
+
 function useStepLine() {
   const t = useTranslations("records.request")
   const tl = useTranslations("records.request.live")
+  const notSent = useNotSent()
   const dates = useDates()
   const person = usePerson()
   return (page: ApiRequestPage, s: ApiRequestStepKey): string => {
@@ -118,7 +125,7 @@ function useStepLine() {
       case "review":
         return tl("reviewDone", { name: person(d.by) })
       default:
-        return page.released ? t(`releasedVia.${page.released.via}`, { date: dates.dayMonth(page.released.at) }) : tl("releasedDone", { date })
+        return page.released ? t(`releasedVia.${page.released.via}`, { date: dates.dayMonth(page.released.at) }) + notSent(page.released.via) : tl("releasedDone", { date })
     }
   }
 }
@@ -276,6 +283,7 @@ function Papers({ page, onDownload }: { page: ApiRequestPage; onDownload: (p: Ap
 function useActivityLine() {
   const tl = useTranslations("records.request.live.act")
   const person = usePerson()
+  const notSent = useNotSent()
   return (page: ApiRequestPage, a: ApiRequestActivity): string => {
     const name = person(a.by)
     switch (a.kind) {
@@ -295,7 +303,7 @@ function useActivityLine() {
         return tl("copy", { n: a.meta?.pages ?? 0, name })
       default: {
         const via = a.meta?.via === "link" || a.meta?.via === "email" ? a.meta.via : "printed"
-        return tl(`released.${via}`)
+        return tl(`released.${via}`) + notSent(via)
       }
     }
   }
@@ -307,6 +315,7 @@ function Side({ page }: { page: ApiRequestPage }) {
   const dates = useDates()
   const b = useB()
   const due = useDueText()
+  const notSent = useNotSent()
   const line = useActivityLine()
   const rows: [string, React.ReactNode, string?][] = [
     [
@@ -323,7 +332,7 @@ function Side({ page }: { page: ApiRequestPage }) {
     [t("why"), page.purpose ? tp(page.purpose) : ""],
     [t("due"), due(page), page.due_soon ? "text-warning-soft-foreground" : undefined],
   ]
-  if (page.released) rows.push([t("released"), t(`releasedVia.${page.released.via}`, { date: dates.dayMonth(page.released.at) })])
+  if (page.released) rows.push([t("released"), t(`releasedVia.${page.released.via}`, { date: dates.dayMonth(page.released.at) }) + notSent(page.released.via)])
   const activity = page.activity.map((a) => ({ at: a.at, text: line(page, a) }))
   if (page.status === "rejected" && page.rejected_reason) activity.push({ at: page.closed_at ?? page.due_at, text: t("rejectedActivity", { why: page.rejected_reason }) })
   return (

@@ -47,3 +47,20 @@ export function repTabs(role: RepRole): string[] {
       return ["overview", "operations", "finance", "clinical", "doctors", "library", "schedules", "returns"]
   }
 }
+
+/**
+ * The tabs a session on the API may open: Overview follows the dashboard permission, Operations, Clinical and Doctors the operations
+ * one, and Finance, Library, Schedules and Official returns each their own.
+ */
+export function reportsTabsFor(holds: (permission: string) => boolean): string[] {
+  const operations = holds("reports.operations.view")
+  const tabs: string[] = []
+  if (holds("reports.dashboard.view")) tabs.push("overview")
+  if (operations) tabs.push("operations")
+  if (holds("reports.finance.view")) tabs.push("finance")
+  if (operations) tabs.push("clinical", "doctors")
+  if (holds("reports.report.view")) tabs.push("library")
+  if (holds("reports.schedule.view")) tabs.push("schedules")
+  if (holds("reports.return.view")) tabs.push("returns")
+  return tabs
+}

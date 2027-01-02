@@ -4,7 +4,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import { setBranchGate } from "@/config/branches"
-import { API_OFF_MODULES, API_OFF_TABS, MODULES, TAB_PERMISSIONS, moduleById, type ModuleId } from "@/config/modules"
+import { MODULES, moduleById, type ModuleId } from "@/config/modules"
 import { can, readSignedIn, setGate, subscribeSignedIn, type Access, type PermAction, type PermModule } from "@/lib/permissions"
 import { setFormatsGate } from "@/lib/numbering"
 import { readOrgBranding, setOrgGate, subscribeOrgBranding } from "@/lib/org"
@@ -18,15 +18,7 @@ import type { BranchKey } from "@/modules/settings/data"
 import { readBranchModules, readCalendarPrefs, readFormats, readOrg, subscribeSettings, WORK_BRANCH } from "@/modules/settings/store"
 import { ME_USER, USERS } from "@/modules/settings/users-data"
 import { PageContainer } from "./page"
-
-/** What opens each Home care tab, the same as its API route: one of these is enough. A tab without any of them is hidden (D2, D513). */
-const HOME_CARE_TABS: Record<string, string[]> = {
-  "homeCare.map": ["homecare.view"],
-  "homeCare.ambulances": ["homecare.view", "homecare.view.own"],
-  "homeCare.requests": ["homecare.view", "homecare.requests.view"],
-  "homeCare.history": ["homecare.view"],
-}
-const closedHomeCareTabs = (held: string[] | undefined) => (held ? Object.keys(HOME_CARE_TABS).filter((k) => !HOME_CARE_TABS[k].some((p) => held.includes(p))) : [])
+import { closedHomeCareTabs, sessionBranchConfig } from "./session-rules"
 
 /** Before the first sign-in of the session: the demo user's roles with the default matrix. */
 const DEMO_ACCESS: Access = accessFor(USERS.find((u) => u.id === ME_USER)?.roles ?? [])
@@ -49,19 +41,12 @@ export function PermissionsGate({ children }: { children: React.ReactNode }) {
     () => readBranchModules(branch),
     () => null
   )
-  // On a real session the API's answer for the session branch; in the sample build the Settings store. D99: the modules that are
-  // not built yet stay off on the API (the sample build shows them), so no sample data looks real; their tabs too.
-  // Imaging, Treasury, Physiotherapy, Pharmacy, Home care, Stock and Sales start off at every branch, so they stay off when the switches are not known.
-  const live = signed?.modules
-  const closedTabs = signed?.held ? Object.keys(TAB_PERMISSIONS).filter((k) => !signed.held?.includes(TAB_PERMISSIONS[k])) : []
-  const noViewTabs = closedHomeCareTabs(signed?.held)
-  const config = live
-    ? { hiddenModules: [...(live.hiddenModules as ModuleId[]), ...API_OFF_MODULES.filter((m) => !live.hiddenModules.includes(m))], hiddenTabs: [...live.hiddenTabs, ...API_OFF_TABS, ...noViewTabs], closedTabs, integrations: { nabdi: false } }
-    : signed?.held
-      ? { hiddenModules: [...API_OFF_MODULES, "physiotherapy" as ModuleId, "imaging" as ModuleId, "treasury" as ModuleId, "stock" as ModuleId, "pharmacy" as ModuleId, "homeCare" as ModuleId, "sales" as ModuleId], hiddenTabs: [...API_OFF_TABS, ...noViewTabs], closedTabs, integrations: { nabdi: false } }
-      : modules
-        ? { hiddenModules: modules.hiddenModules as ModuleId[], hiddenTabs: modules.hiddenTabs, integrations: modules.integrations }
-        : null
+  // On a real session the API's answer for the session branch; in the sample build the Settings store.
+  const config = signed?.held
+    ? sessionBranchConfig(signed)
+    : modules
+      ? { hiddenModules: modules.hiddenModules as ModuleId[], hiddenTabs: modules.hiddenTabs, integrations: modules.integrations }
+      : null
   // General (the center's identity on printed documents) and Numbering (next invoice / credit note numbers), as saved.
   const orgSaved = React.useSyncExternalStore(subscribeSettings, readOrg, () => null)
   const formats = React.useSyncExternalStore(subscribeSettings, readFormats, () => null)

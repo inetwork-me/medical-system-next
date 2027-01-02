@@ -89,7 +89,8 @@ export function ClinicHeader({ clinic: c }: { clinic: Clinic }) {
     // Rooms is not on the API yet: the chip says so instead of a made-up number (D49).
     !c.hasRooms ? null : c.live ? t("roomsNa") : t("rooms", { n: c.rooms.length }),
     !c.ages ? t("allAges") : c.ages[1] >= 120 ? t("agesFrom", { from: c.ages[0] }) : t("ages", { from: c.ages[0], to: c.ages[1] }),
-    c.rules.online ? t("online") : t("onlineOff"),
+    // Online booking is a third-party service not connected yet: a value saved earlier shows as off (D562, D567).
+    c.rules.online && !c.live ? t("online") : t("onlineOff"),
     // v13.6: "Nabdi on" after the online chip; nothing when it's off (or when the branch isn't linked to Nabdi).
     isNabdiEnabled() && c.rules.nabdi ? t("nabdiOn") : null,
   ]

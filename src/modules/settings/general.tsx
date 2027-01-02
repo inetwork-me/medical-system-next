@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useTranslations } from "next-intl"
+import { clinicToday } from "@/lib/calendar"
 
 import { cn } from "@/lib/utils"
 import { ORG_DEFAULT, VALID, type OrgIdentity } from "@/lib/org"
@@ -110,7 +111,7 @@ function GeneralBody({ source, edit }: { source: GeneralSource; edit: boolean })
   }
   const invalid = Object.values(errors).some(Boolean)
   const e = (k: keyof OrgIdentity) => (tried ? errors[k] : undefined)
-  const today = source.live ? isoDay(new Date()) : SET_TODAY
+  const today = source.live ? clinicToday() : SET_TODAY
   const licenceDays = f.mohExpires ? daysBetween(today, f.mohExpires) : Number.POSITIVE_INFINITY
 
   const save = async () => {

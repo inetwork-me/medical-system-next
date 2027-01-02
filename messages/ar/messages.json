@@ -665,6 +665,7 @@
     "groups": "القروبات",
     "direct": "رسائل مباشرة",
     "empty": "ما فيه محادثات تطابق",
+    "emptyYet": "لا توجد محادثات بعد",
     "membersBranch": "⁦{n}⁩ عضو · {branch}",
     "members": "⁦{n}⁩ عضو",
     "today": "اليوم",

@@ -80,11 +80,20 @@ type Form = {
   dental: boolean
 }
 
+const GROUND = /\bground\b|[أا]رضي/i
+const floorIn = (s: string) => {
+  const n = s.match(/\d+/)?.[0]
+  return n !== undefined ? Number(n) : GROUND.test(s) ? 0 : null
+}
 /**
- * "Floor 2 · Wing B" / "الدور 2 · الجناح B" / "2 B" → floor 2, wing B (0 / "" when it can't be read). The wing is a letter that
+ * "Floor 2 · Wing B" / "الدور 2 · الجناح B" / "2 B" → floor 2, wing B (null / "" when it can't be read). "Ground floor" /
+ * "الدور الأرضي" is floor 0 (D570). The wing is a letter that
  * stands on its own at the end, never the last letter of a word ("Ground floor · Home visits desk" has no wing).
  */
-const parsePlace = (s: string) => ({ floor: Number(s.match(/\d+/)?.[0] ?? 0), wing: s.match(/(?:^|[\s\d·.,/-])([A-Za-z])\s*$/)?.[1]?.toUpperCase() ?? "" })
+const parsePlace = (s: string): { floor: number | null; wing: string } => ({ floor: floorIn(s), wing: s.match(/(?:^|[\s\d·.,/-])([A-Za-z])\s*$/)?.[1]?.toUpperCase() ?? "" })
+
+/** The text the place box starts with: empty when no floor is stored. Floor 0 of a clinic from the API is the ground floor; in the sample it is no floor. */
+const startPlaceOf = (c: Clinic, place: (c: Clinic) => string) => ((c.live ? c.live.floor !== null : c.floor > 0) ? place(c) : "")
 
 function formOf(c: Clinic, placeText: string): Form {
   return {
@@ -94,7 +103,7 @@ function formOf(c: Clinic, placeText: string): Form {
     head: c.head.en,
     ages: agesKey(c.ages),
     branch: BRANCHES.find((b) => b.name.en === c.branch.en)?.key ?? BRANCHES[0].key,
-    place: c.floor ? placeText : "",
+    place: placeText,
     ext: c.ext,
     whatsapp: c.whatsapp,
     online: c.rules.online,
@@ -137,7 +146,7 @@ function fieldsOf(f: Form, list: Clinic[], base: Clinic): Partial<Clinic> {
     ...(head ? { head: head.name, headInitials: head.initials } : {}),
     ages: AGES[f.ages],
     branch: BRANCHES.find((b) => b.key === f.branch)?.name ?? base.branch,
-    floor,
+    floor: floor ?? 0,
     wing,
     ext: f.ext,
     whatsapp: f.whatsapp,
@@ -378,8 +387,8 @@ export function ClinicSettingsPage() {
   const applyClinic = useApplyClinic()
   // The page shows clinics of the session branch only, and a clinic keeps its branch.
   const ownBranch = lists?.branch ?? ""
-  const [startPlace] = React.useState(() => (c.floor ? place(c) : ""))
-  const { form, set: setValue, setForm, tried, setTried } = useForm(() => (live ? liveFormOf(c, place(c), "") : formOf(c, place(c))))
+  const [startPlace] = React.useState(() => startPlaceOf(c, place))
+  const { form, set: setValue, setForm, tried, setTried } = useForm(() => (live ? liveFormOf(c, startPlaceOf(c, place), "") : formOf(c, startPlaceOf(c, place))))
   const [saving, setSaving] = React.useState(false)
   const [failure, setFailure] = React.useState<string>()
   // What the server refused (a name used twice in the branch, a value it does not accept); it clears when the field changes.
@@ -404,7 +413,7 @@ export function ClinicSettingsPage() {
   const outcome = usePlanOutcome(c.key, refresh, getClinicPlanRun)
 
   const discard = () => {
-    setForm(live ? liveFormOf(c, place(c), ownBranch) : formOf(c, place(c)))
+    setForm(live ? liveFormOf(c, startPlaceOf(c, place), ownBranch) : formOf(c, startPlaceOf(c, place)))
     setTried(false)
     setRefused({})
     setFailure(undefined)
@@ -434,7 +443,7 @@ export function ClinicSettingsPage() {
       head_doctor_id: form.head ? Number(form.head) : null,
       ages_from: ages ? ages[0] : null,
       ages_to: ages ? ages[1] : null,
-      floor: untouched ? (c.live?.floor ?? null) : form.place.trim() && floor > 0 ? floor : null,
+      floor: untouched ? (c.live?.floor ?? null) : floor,
       wing: untouched ? (c.live?.wing ?? null) : wing || null,
       ext: form.ext || null,
       whatsapp: form.whatsapp.trim() || null,
@@ -905,7 +914,7 @@ export function NewClinicPage() {
   const done = lists
     ? {
         name: !!form.nameEn.trim() && !!form.nameAr.trim() && !!form.specialty,
-        location: !!form.branch && parsePlace(form.place).floor > 0,
+        location: !!form.branch && parsePlace(form.place).floor !== null,
         hours: false,
         services: false,
         doctor: !!form.head,
@@ -929,7 +938,7 @@ export function NewClinicPage() {
         head_doctor_id: form.head ? Number(form.head) : null,
         ages_from: ages ? ages[0] : null,
         ages_to: ages ? ages[1] : null,
-        floor: form.place.trim() ? floor : null,
+        floor,
         wing: wing || null,
         ext: form.ext || null,
         whatsapp: form.whatsapp.trim() || null,

@@ -14,7 +14,7 @@ import {
   type ApiSubInvoice,
   type PlanPage,
 } from "@/lib/api"
-import { saveBlob } from "@/lib/export/files"
+import { saveBlob, stamp } from "@/lib/export/files"
 import { useAuthMode } from "@/components/shell/session"
 import { daysBetween, userCounts } from "./checks"
 import { ADDONS, PAYMENT, PLAN, PLANS, SET_TODAY, SUB_INVOICES, YEARLY_MONTHS, type AddonId, type PlanId, type SubInvoice } from "./data"
@@ -258,7 +258,7 @@ export function usePlanSource(): PlanSource {
     async (no?: string): Promise<boolean> => {
       try {
         const file = await invoicesPdf(no)
-        saveBlob(file, no ? `${no}.pdf` : `subscription-invoices-${new Date().toISOString().slice(0, 10)}.pdf`)
+        saveBlob(file, no ? `${no}.pdf` : `subscription-invoices-${stamp()}.pdf`)
         return true
       } catch {
         return false

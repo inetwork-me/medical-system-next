@@ -56,3 +56,19 @@ export function msgCan(role: MsgRole, action: MsgAction): boolean {
 export function msgTabs(role: MsgRole): MsgTab[] {
   return MSG_TABS.filter((t) => (t === "patients" ? msgCan(role, "patientMessages") : t === "accounts" ? msgCan(role, "admin") : true))
 }
+
+/**
+ * The tabs a session on the API may open. Inbox, Chat, Patient messages, Partners and Templates each follow their own read permission; Mail
+ * accounts needs the Edit of Messages and `messages.account.manage` (the admin job).
+ */
+export function messagesTabsFor(holds: (permission: string) => boolean): MsgTab[] {
+  const ok: Record<MsgTab, boolean> = {
+    inbox: holds("messages.mail.read"),
+    chat: holds("messages.chat.read"),
+    patients: holds("messages.patient.read"),
+    partners: holds("messages.partner.read"),
+    templates: holds("messages.template.read"),
+    accounts: (holds("messages.edit") || holds("messages.edit.own")) && holds("messages.account.manage"),
+  }
+  return MSG_TABS.filter((x) => ok[x])
+}

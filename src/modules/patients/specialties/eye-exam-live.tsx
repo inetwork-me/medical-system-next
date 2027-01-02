@@ -197,12 +197,13 @@ export type FinishSource = {
 /** Patient view (not connected yet) and Finish exam, or "Signed" once the exam is signed. Finish shows to a signer only. */
 export function LiveEyeActions({ ws, patientName }: { ws: FinishSource; patientName: string }) {
   const t = useTranslations("specialties.eyes.ews")
+  const ta = useTranslations("common.availability")
   const dates = useDates()
   const [open, setOpen] = React.useState(false)
   const signedAt = ws.signedAt
   return (
     <>
-      <WorkspaceUnavailable>
+      <WorkspaceUnavailable className="flex-col items-center gap-0.5">
         <Button variant="outline" size="icon" disabled aria-label={t("patientView")} className="xl:hidden">
           <Icon name="presention-chart" size={20} />
         </Button>
@@ -210,6 +211,7 @@ export function LiveEyeActions({ ws, patientName }: { ws: FinishSource; patientN
           <Icon name="presention-chart" size={20} />
           {t("patientView")}
         </Button>
+        <span className="text-xs leading-none whitespace-nowrap text-muted-foreground max-md:sr-only">{ta("notAvailable")}</span>
       </WorkspaceUnavailable>
       {ws.canSign && (
         <Button onClick={() => setOpen(true)} disabled={!!signedAt} title={signedAt ? t("dlg.signed", { date: dates.short(signedAt) }) : undefined}>

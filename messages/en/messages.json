@@ -665,6 +665,7 @@
     "groups": "Groups",
     "direct": "Direct messages",
     "empty": "No conversations match",
+    "emptyYet": "No conversations yet",
     "membersBranch": "{n} members · {branch}",
     "members": "{n} members",
     "today": "Today",

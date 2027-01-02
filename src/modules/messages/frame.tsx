@@ -10,7 +10,7 @@ import { holdsPermission } from "@/lib/permissions"
 import { useChatRooms } from "./chat-live-store"
 import { useInboxCounts } from "./inbox-live-store"
 import { usePatientMsgCounts } from "./patient-live-store"
-import { MSG_TABS, msgTabs, type MsgTab } from "./roles"
+import { messagesTabsFor, msgTabs, type MsgTab } from "./roles"
 import { useMsgCounts, useMsgRole } from "./store"
 
 /** Tab counts (design): Inbox · unread across your mailboxes, Chat · unread posts, Patient messages · replies. */
@@ -42,25 +42,17 @@ export function MessagesFrame({ tab, actions, children }: { tab: MsgTab; actions
   )
 }
 
-/**
- * The tabs this user may open. On the API the Mail accounts tab follows the named permission `messages.account.manage` (the admin job)
- * and the Inbox tab follows `messages.mail.read`, the Templates tab `messages.template.read`, the Patient messages tab `messages.patient.read`,
- * the Partners tab `messages.partner.read`;
- * the demo role of the sample data decides it otherwise.
- */
+/** The tabs this user may open: on the API from the permissions of the session (the menu reads the same rule), in the sample build from the demo role. */
 function useAllowedTabs() {
   const tabs = msgTabs(useMsgRole())
-  const live = useAuthMode() === "api"
-  if (!live) return tabs
-  // Patient messages and Partners follow the permission alone: the job names of the sample data are not the roles of a hospital.
-  return MSG_TABS.filter((x) => (x === "patients" ? holdsPermission("messages.patient.read") : x === "partners" ? holdsPermission("messages.partner.read") : !tabs.includes(x) ? false : x === "accounts" ? holdsPermission("messages.account.manage") : x === "inbox" ? holdsPermission("messages.mail.read") : x === "templates" ? holdsPermission("messages.template.read") : true))
+  return useAuthMode() === "api" ? messagesTabsFor(holdsPermission) : tabs
 }
 
 /** Inner page frame (Message, New message, Conversation …): no tabs; the role check still applies. */
 export function MessagesInner({ tab, actions, children }: { tab: MsgTab; actions?: React.ReactNode; children?: React.ReactNode }) {
   const byRole = msgTabs(useMsgRole()).includes(tab)
   const live = useAuthMode() === "api"
-  const ok = live && tab === "patients" ? holdsPermission("messages.patient.read") : byRole
+  const ok = live && (tab === "patients" || tab === "chat") ? messagesTabsFor(holdsPermission).includes(tab) : byRole
   return (
     <PageContainer>
       {ok && actions && <PageHeader actions={actions} />}

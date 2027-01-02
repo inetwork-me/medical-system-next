@@ -16,6 +16,7 @@ import {
   type ApiRequestPeriod,
   type ApiRequestPurpose,
   type ApiRequestRow,
+  type ApiRequestStepDone,
 } from "@/lib/api"
 import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
 import { useDates } from "@/i18n/dates"
@@ -382,10 +383,12 @@ export function LiveNewRequestDialog({ onOpenChange, onSaved }: { onOpenChange: 
  * password flag. Release records the choice and writes the access event. A link or an email is not sent (third-party service, not
  * connected): the dialog says so and the toast says nothing was sent. The person who logged the request cannot release it (D17).
  */
-export function LiveReleaseDialog({ row, onOpenChange, onReleased }: { row: ApiRequestRow; onOpenChange: (open: boolean) => void; onReleased?: (row: ApiRequestRow, counts: ApiRequestCounts) => void }) {
+export function LiveReleaseDialog({ row, onOpenChange, onReleased }: { row: ApiRequestRow & { steps?: ApiRequestStepDone[] }; onOpenChange: (open: boolean) => void; onReleased?: (row: ApiRequestRow, counts: ApiRequestCounts) => void }) {
   const t = useTranslations("records.release")
   const ta = useTranslations("common.availability")
   const b = useB()
+  const dates = useDates()
+  const review = row.steps?.find((s) => s.step === "review")
   const allowed = useHolds("records.request.approve") && row.status === "ready" && !row.logged_by_me
   const [via, setVia] = React.useState<ApiReleaseVia>("link")
   const [expires, setExpires] = React.useState(7)
@@ -452,7 +455,23 @@ export function LiveReleaseDialog({ row, onOpenChange, onReleased }: { row: ApiR
             </span>,
           ],
           [t("copy"), row.pages !== null ? t("copyValue", { n: row.pages }) : "–"],
-          [t("reviewedBy"), <span key="v" className="text-muted-foreground">{ta("notAvailable")}</span>],
+          [
+            t("reviewedBy"),
+            !row.steps ? (
+              <span key="v" className="text-muted-foreground">
+                {ta("notAvailable")}
+              </span>
+            ) : review ? (
+              <span key="v" className="text-success">
+                {review.by ? `${b({ en: review.by.name_en, ar: review.by.name_ar })} · ` : ""}
+                {dates.dayMonth(new Date(review.at))}
+              </span>
+            ) : (
+              <span key="v" className="text-warning-soft-foreground">
+                {t("notReviewed")}
+              </span>
+            ),
+          ],
         ]}
       />
       {(!allowed || refused) && (

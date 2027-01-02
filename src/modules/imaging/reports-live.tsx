@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { useDates } from "@/i18n/dates"
 import { saveBlob } from "@/lib/export/files"
 import { exportImagingMonthReport, getImagingMonthReport, type ApiImagingMonthReport } from "@/lib/api"
+import { TAB_PERMISSIONS } from "@/config/modules"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
@@ -96,7 +97,7 @@ export function ReportsLive() {
   const tn = useTranslations("shell.nav")
   const tt = useTranslations("shell.tabs.imaging")
   const ar = useLocale() === "ar"
-  const canView = useHolds("imaging.stats.view")
+  const canView = useHolds(TAB_PERMISSIONS["imaging.reports"])
   const exportAll = useHolds("imaging.export")
   const exportOwn = useHolds("imaging.export.own")
   const figures = useFigures()

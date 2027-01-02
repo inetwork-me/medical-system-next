@@ -129,7 +129,7 @@ function Wide({ s }: { s: S }) {
       <div className="flex w-[372px] shrink-0 flex-col border-e">
         <ListHead s={s} />
         <div className="min-h-0 flex-1 overflow-y-auto">
-          {s.list.length ? s.list.map((t) => <MailRow key={t.id} t={t} selected={sel?.id === t.id} onSelect={() => pick(t)} />) : <Empty />}
+          {s.list.length ? s.list.map((t) => <MailRow key={t.id} t={t} selected={sel?.id === t.id} onSelect={() => pick(t)} />) : <Empty narrowed={s.q.trim() !== "" || s.filter !== "all"} />}
         </div>
       </div>
       <div className="min-w-0 flex-1 overflow-y-auto">{sel && sel.folder !== "drafts" ? <Reading t={sel} /> : <Pick />}</div>
@@ -289,9 +289,10 @@ function ListHead({ s }: { s: S }) {
   )
 }
 
-function Empty() {
+/** `narrowed`: a search or a filter is on, so the hint to try another one applies. */
+function Empty({ narrowed }: { narrowed: boolean }) {
   const { t } = useMailText()
-  return <EmptyState icon="direct-inbox" title={t("inbox.empty")} description={t("inbox.emptyText")} className="py-12" />
+  return <EmptyState icon="direct-inbox" title={t("inbox.empty")} description={narrowed ? t("inbox.emptyText") : undefined} className="py-12" />
 }
 function Pick() {
   const { t } = useMailText()
@@ -439,7 +440,7 @@ function Compact({ s }: { s: S }) {
       <SearchBox s={s} short />
       <Filters s={s} small />
       <div className="flex flex-col">
-        {s.list.length ? s.list.slice(0, shown).map((th) => <MailRow key={th.id} t={th} flush href={th.folder === "drafts" ? composeHref({ draft: th.id }) : threadHref(th.id)} />) : <Empty />}
+        {s.list.length ? s.list.slice(0, shown).map((th) => <MailRow key={th.id} t={th} flush href={th.folder === "drafts" ? composeHref({ draft: th.id }) : threadHref(th.id)} />) : <Empty narrowed={s.q.trim() !== "" || s.filter !== "all"} />}
       </div>
       {s.list.length > shown && (
         <Button variant="outline" className="w-full" onClick={more}>

@@ -74,6 +74,7 @@ Keep it to one import and one spread per module. Parallel agents then only touch
 | `optional` | If the target is missing, the step is skipped instead of showing "not available". On input steps, Next works while the field is still empty. |
 | `waitMs` | How long to wait for the target to mount. Default 6000. |
 | `avoid` | Something the card must not sit on, e.g. the result list the step talks about (a `data-flow` name or selector). The next step's target and any toast are always kept clear. |
+| `service` | The text says an outside service works (SMS, WhatsApp, mail, ZATCA). A real session shows "Third-party service, not connected yet" under it. For the "done" text, set `doneService` on the flow. |
 
 ### Advance types
 
@@ -169,4 +170,6 @@ All copy goes in the module's own namespace, so modules never touch each other's
 - [ ] The module has a `PANEL` entry in `src/modules/help/data.ts`, and its articles carry the slugs used in `articles`.
 - [ ] `npm test`, `npx tsc --noEmit`, `npx eslint src --quiet` and `npm run check:buttons` all pass.
 - [ ] Every flow reaches the completion card in EN and AR, at 1440 and 390.
-- [ ] Turning the module or tab off, or removing the permission, hides the flow in Help.
+- [ ] Turning the module or tab off, or removing the permission, hides the flow in Help. A page in `route` that is closed to the user hides it too.
+- [ ] A step that needs a service that is not connected (SMS, WhatsApp, email, NPHIES, Nafath, Seha, ZATCA) puts the flow in `SERVICE_OFF_FLOWS` in `flow-host.tsx`.
+- [ ] A text that only says such a service sends something sets `service` on the step (or `doneService` on the flow).

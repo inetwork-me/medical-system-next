@@ -39,6 +39,7 @@ export const REPORTS_FLOWS: FlowDef[] = [
     perm: "create",
     minutes: 2,
     articles: ["schedule-report"],
+    doneService: true,
     steps: [
       { key: "open", route: "/reports/schedules", target: "rp-new-schedule", advance: { on: "click" } },
       { key: "report", target: "rp-sc-report", advance: { on: "input" } },

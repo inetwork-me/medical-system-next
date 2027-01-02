@@ -14,6 +14,7 @@ import { ExportDialog } from "@/modules/patients/list/export-dialog"
 import { useListQuery } from "@/modules/patients/list/use-list-query"
 import { usePatientCount, usePatientStats } from "@/modules/patients/list/source"
 import { usePatientsStore } from "@/modules/patients/store"
+import { patientsTabsFor } from "@/modules/patients/tabs-rules"
 import { useAuthMode } from "@/components/shell/session"
 
 /**
@@ -26,10 +27,9 @@ export function PatientsFrame({ children }: { tab: "list" | "reports" | "payment
   const [exportOpen, setExportOpen] = React.useState(false)
   const stats = usePatientStats()
   const total = stats.live ? (stats.data?.total ?? 0) : patients.length || allPatients().length
-  // The Payments tab is Billing's data: on the API session it needs the billing view permission.
-  const showPayments = useAuthMode() !== "api" || holdsPermission("billing.invoices.view")
-  const showReports = can("reports", "view")
-  const only = showPayments && showReports ? undefined : ["list", ...(showReports ? ["reports"] : []), ...(showPayments ? ["payments"] : [])]
+  // On the API session the tabs follow its permissions; the sample build only needs the view of Reports for its tab.
+  const live = useAuthMode() === "api"
+  const only = live ? patientsTabsFor(holdsPermission) : can("reports", "view") ? undefined : ["list", "payments"]
 
   return (
     <PageContainer>

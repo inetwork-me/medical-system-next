@@ -66,65 +66,68 @@ export function HomeStep({ part, patient, first, tried }: { part: HomePart; pati
   return (
     <Step n={3} title={th("step.title")} text={th("step.text")}>
       <div className="@container/hv flex flex-col gap-4">
-        {addresses.state === "loading" ? (
-          <Skeleton className="h-14 w-full" />
-        ) : addresses.state === "error" ? (
-          <p role="alert" className="flex flex-wrap items-center gap-2 rounded-lg bg-muted p-3 text-sm text-muted-foreground">
-            {t("service.loadFailed")}
-            <Button variant="link" size="sm" onClick={addresses.retry}>
-              {t("error.retry")}
-            </Button>
-          </p>
-        ) : addresses.rows.length ? (
-          <Field label={th("address")} required error={tried || (address && !address.complete) ? errors.address : undefined}>
-            {(p) => (
-              <Select value={address ? String(address.id) : ""} onValueChange={(v) => part.pickAddress(Number(v))}>
-                <SelectTrigger {...p} className="w-full">
-                  <SelectValue placeholder={th("addressPlaceholder")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {addresses.rows.map((a) => (
-                    <SelectItem key={a.id} value={String(a.id)}>
-                      {th("addressOption", { label: th(`label.${a.label}`), district: a.district, street: a.street ?? "—" })}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </Field>
-        ) : (
-          <p className={cn("rounded-lg bg-muted p-3 text-sm text-muted-foreground", tried && errors.address && "text-destructive")}>{patient ? th("noAddress") : t("patient.required")}</p>
-        )}
-        {patient && mayAdd && addresses.state === "ready" && (
-          <button type="button" onClick={() => setAdding(true)} className="flex w-fit cursor-pointer items-center gap-2 text-sm text-primary hover:underline">
-            <Icon name="location" size={24} className="text-foreground" />
-            {addresses.rows.length ? th("addAnother") : th("addFirst")}
-          </button>
-        )}
-        {part.bands.length > 0 && (
-          <Field label={th("feePick")} required helper={part.band ? th("feeChosen", { fee: part.band.fee }) : th("feePickHint")} error={tried ? errors.band : undefined}>
-            {(p) => (
-              <Select value={part.band ? String(part.band.max_km) : ""} onValueChange={(v) => part.pickBand(Number(v))}>
-                <SelectTrigger {...p} className="w-full">
-                  <SelectValue placeholder="—" />
-                </SelectTrigger>
-                <SelectContent>
-                  {part.bands.map((b) => (
-                    <SelectItem key={b.max_km} value={String(b.max_km)}>
-                      {th("feeOption", { km: b.max_km, fee: b.fee })}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </Field>
-        )}
+        {/* One target for the home visit guide: the address, adding one, and the fee that goes with it. */}
+        <div data-flow="ap-n-address" className="flex flex-col gap-4">
+          {addresses.state === "loading" ? (
+            <Skeleton className="h-14 w-full" />
+          ) : addresses.state === "error" ? (
+            <p role="alert" className="flex flex-wrap items-center gap-2 rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+              {t("service.loadFailed")}
+              <Button variant="link" size="sm" onClick={addresses.retry}>
+                {t("error.retry")}
+              </Button>
+            </p>
+          ) : addresses.rows.length ? (
+            <Field label={th("address")} required error={tried || (address && !address.complete) ? errors.address : undefined}>
+              {(p) => (
+                <Select value={address ? String(address.id) : ""} onValueChange={(v) => part.pickAddress(Number(v))}>
+                  <SelectTrigger {...p} className="w-full">
+                    <SelectValue placeholder={th("addressPlaceholder")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {addresses.rows.map((a) => (
+                      <SelectItem key={a.id} value={String(a.id)}>
+                        {th("addressOption", { label: th(`label.${a.label}`), district: a.district, street: a.street ?? "—" })}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </Field>
+          ) : (
+            <p className={cn("rounded-lg bg-muted p-3 text-sm text-muted-foreground", tried && errors.address && "text-destructive")}>{patient ? th("noAddress") : t("patient.required")}</p>
+          )}
+          {patient && mayAdd && addresses.state === "ready" && (
+            <button type="button" onClick={() => setAdding(true)} className="flex w-fit cursor-pointer items-center gap-2 text-sm text-primary hover:underline">
+              <Icon name="location" size={24} className="text-foreground" />
+              {addresses.rows.length ? th("addAnother") : th("addFirst")}
+            </button>
+          )}
+          {part.bands.length > 0 && (
+            <Field label={th("feePick")} required helper={part.band ? th("feeChosen", { fee: part.band.fee }) : th("feePickHint")} error={tried ? errors.band : undefined}>
+              {(p) => (
+                <Select value={part.band ? String(part.band.max_km) : ""} onValueChange={(v) => part.pickBand(Number(v))}>
+                  <SelectTrigger {...p} className="w-full">
+                    <SelectValue placeholder="—" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {part.bands.map((b) => (
+                      <SelectItem key={b.max_km} value={String(b.max_km)}>
+                        {th("feeOption", { km: b.max_km, fee: b.fee })}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </Field>
+          )}
+        </div>
         <div className="grid gap-4 @min-[30rem]/hv:grid-cols-2">
           <Field label={th("phone")} required error={tried ? errors.phone : undefined}>
-            <Input value={part.phone} onChange={(e) => part.setPhone(e.target.value)} inputMode="tel" autoComplete="off" maxLength={24} dir="ltr" className="rtl:text-right" />
+            <Input data-flow="ap-n-phone" value={part.phone} onChange={(e) => part.setPhone(e.target.value)} inputMode="tel" autoComplete="off" maxLength={24} dir="ltr" className="rtl:text-right" />
           </Field>
           <Field label={th("access")}>
-            <Input value={part.access} onChange={(e) => part.setAccess(e.target.value)} placeholder={th("accessPlaceholder")} maxLength={300} autoComplete="off" />
+            <Input data-flow="ap-n-access" value={part.access} onChange={(e) => part.setAccess(e.target.value)} placeholder={th("accessPlaceholder")} maxLength={300} autoComplete="off" />
           </Field>
         </div>
       </div>

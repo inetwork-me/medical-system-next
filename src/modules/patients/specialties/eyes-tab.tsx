@@ -96,6 +96,7 @@ const MUSCLE_COLORS = [
  */
 export function SimulatorCard({ id, exam, live = false }: { id: string; exam: EyeExam; live?: boolean }) {
   const t = useTranslations("specialties.eyes.sim")
+  const ta = useTranslations("common.availability")
   const { b, locale } = useText()
   const dates = useDates()
   const [zoom, setZoom] = React.useState(1)
@@ -161,7 +162,14 @@ export function SimulatorCard({ id, exam, live = false }: { id: string; exam: Ey
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h2 className="text-base font-semibold">{t("title")}</h2>
           <p className="text-xs text-muted-foreground">{t("lastExam", { date: dates.short(exam.date), doctor: b(exam.doctor) })}</p>
-          {live && <p className="text-xs text-muted-foreground">{t("viewOff")}</p>}
+          {live && (
+            <>
+              <p className="text-xs text-muted-foreground">{t("viewOff")}</p>
+              <p className="text-xs text-muted-foreground">
+                {t("patientView")}: {ta("notAvailable")}
+              </p>
+            </>
+          )}
         </div>
         <ButtonGroup className="*:flex-1 @min-[45rem]/tab:*:flex-none">
           {live ? (

@@ -86,7 +86,7 @@ export function HomeDetails({ s, visit, open, onOpenChange }: { s: Shared; visit
     </Button>
   ) : null
   const reschedule = edit && live && (
-    <Button variant="outline" onClick={() => s.go("reschedule")}>
+    <Button data-flow="ap-d-reschedule" variant="outline" onClick={() => s.go("reschedule")}>
       <Icon name="calendar-2" size={24} />
       {to("details.reschedule")}
     </Button>

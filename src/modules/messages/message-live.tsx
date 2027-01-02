@@ -20,6 +20,7 @@ import {
   type ApiMailShort,
   type ApiMessagePage,
 } from "@/lib/api"
+import { clinicToday, riyadhDayOf } from "@/lib/calendar"
 import { isTabEnabled } from "@/lib/modules"
 import { holdsPermission, readSignedIn } from "@/lib/permissions"
 import { Link, useRouter } from "@/i18n/navigation"
@@ -397,7 +398,7 @@ function Latest({ th }: { th: ApiMessagePage }) {
   const time = clockText(m.at)
   return (
     <section className="flex flex-col gap-3.5 rounded-[14px] border bg-card p-4 md:p-6">
-      <FromLine th={th} m={m} time={at.toDateString() === new Date().toDateString() ? t("time.today", { time }) : `${dates.dayMonth(at)} ${time}`} />
+      <FromLine th={th} m={m} time={riyadhDayOf(m.at) === clinicToday() ? t("time.today", { time }) : `${dates.dayMonth(at)} ${time}`} />
       {m.encrypted && (
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Icon name="lock" size={14} />
@@ -688,7 +689,7 @@ type EventKind = (typeof EVENTS)[number]
 function Activity({ th }: { th: ApiMessagePage }) {
   const { t, l, personName, dates, clockText } = useLive()
   const text = useLinkedText()
-  const today = new Date().toDateString()
+  const today = clinicToday()
   /** "Fahad Al-Otaibi", "Claim CLM-1": the record as it is linked now, else its number. */
   const record = (ref: string) => {
     const x = th.links.find((o) => `${o.kind}:${o.ref}` === ref)
@@ -706,7 +707,7 @@ function Activity({ th }: { th: ApiMessagePage }) {
             const at = new Date(e.at)
             return (
               <li key={e.id} className="flex items-start gap-2.5 text-xs">
-                <span className="w-12 shrink-0 font-medium text-muted-foreground tabular-nums">{at.toDateString() === today ? clockText(e.at) : dates.dayMonth(at)}</span>
+                <span className="w-12 shrink-0 font-medium text-muted-foreground tabular-nums">{riyadhDayOf(e.at) === today ? clockText(e.at) : dates.dayMonth(at)}</span>
                 <span className="min-w-0 flex-1 text-foreground">{words(e)}</span>
               </li>
             )

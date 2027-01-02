@@ -10,6 +10,7 @@ import { isModuleEnabled } from "@/lib/modules"
 import { can } from "@/lib/permissions"
 import { saveBlob } from "@/lib/export/files"
 import { exportImagingReading, type ApiImagingReadingRow } from "@/lib/api"
+import { TAB_PERMISSIONS } from "@/config/modules"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
@@ -45,7 +46,7 @@ export function ReadingLive() {
   const tr = useTranslations("records.visit")
   const locale = useLocale()
   const { ar } = useImgText()
-  const allowed = useHolds("imaging.unreleased.view")
+  const allowed = useHolds(TAB_PERMISSIONS["imaging.reading"])
   const exportAll = useHolds("imaging.export")
   const exportOwn = useHolds("imaging.export.own")
   const mayCall = useHolds("imaging.critical.log")

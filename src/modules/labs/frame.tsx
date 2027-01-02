@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
 import { useSampleData } from "@/components/shell/session"
-import { MODULES } from "@/config/modules"
+import { MODULES, TAB_PERMISSIONS } from "@/config/modules"
 import { dayCounts } from "./counts"
 import { useLabOrders } from "./store"
 import { useHolds } from "./worklist-source"
@@ -20,7 +20,7 @@ const WITHOUT_REPORTS = MODULES.find((m) => m.id === "lab")?.tabs?.map((t) => t.
 export function LabFrame({ actions, counts, children }: { actions?: React.ReactNode; counts?: Record<string, number>; children?: React.ReactNode }) {
   const c = dayCounts(useLabOrders())
   const sample = useSampleData()
-  const reports = useHolds("lab.reports.view")
+  const reports = useHolds(TAB_PERMISSIONS["lab.reports"])
   const only = sample || reports ? undefined : WITHOUT_REPORTS
   return (
     <PageContainer>

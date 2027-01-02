@@ -26,6 +26,8 @@ export type ServicesSource = {
   state: "loading" | "error" | "ready"
   /** A new search is on its way; the old rows stay on screen until it lands. */
   busy: boolean
+  /** The search the rows on screen answer; the one just typed may still be on its way. */
+  searched: string
   reload: () => void
   /** May add a service, switch it and edit its prices (`clinics.service.edit`). */
   canEdit: boolean
@@ -73,7 +75,7 @@ export function useLiveServices(clinic: Clinic | undefined, query: string): Serv
 
   const [attempt, setAttempt] = React.useState(0)
   const request = `${key}|${dq.trim()}|${attempt}`
-  const [data, setData] = React.useState<{ request: string; rows: ApiClinicService[] } | null>(null)
+  const [data, setData] = React.useState<{ request: string; search: string; rows: ApiClinicService[] } | null>(null)
   const [failed, setFailed] = React.useState<string | null>(null)
 
   React.useEffect(() => {
@@ -82,7 +84,7 @@ export function useLiveServices(clinic: Clinic | undefined, query: string): Serv
     listClinicServices(key, dq, PAGE, ctl.signal).then(
       (res) => {
         setFailed(null)
-        setData({ request, rows: res.data })
+        setData({ request, search: dq.trim(), rows: res.data })
       },
       (e) => {
         if (!(e instanceof DOMException && e.name === "AbortError")) setFailed(request)
@@ -139,6 +141,7 @@ export function useLiveServices(clinic: Clinic | undefined, query: string): Serv
     rows,
     state: failed === request ? "error" : data ? "ready" : "loading",
     busy: !!data && data.request !== request && failed !== request,
+    searched: data?.search ?? "",
     reload,
     canEdit,
     setActive,

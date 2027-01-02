@@ -58,7 +58,8 @@ const itemOk = (x: DraftItem) => wanted(x.typed.sets) && wanted(x.typed.reps) &&
 const perDayOf = (items: { times_a_day: number }[]) => {
   const n = items.map((x) => x.times_a_day)
   const [a, b] = [Math.min(...n), Math.max(...n)]
-  return ltrRun(a === b ? String(a) : `${a}–${b}`)
+  // `times` picks the plural form: a range takes the form of its last number.
+  return { perDay: ltrRun(a === b ? String(a) : `${a}–${b}`), times: a === b ? a : Math.max(b, 3) }
 }
 
 /**
@@ -267,7 +268,7 @@ function ProgramCard({
     <PtCard
       flow="pt-rx-program"
       title={t("program")}
-      text={items.length ? t("programText", { n: items.length, perDay: perDayOf(draft ? draft.items.map((x) => ({ times_a_day: Number(x.typed.perDay) || x.times_a_day })) : data.items) }) : t("programEmpty")}
+      text={items.length ? t("programText", { n: items.length, ...perDayOf(draft ? draft.items.map((x) => ({ times_a_day: Number(x.typed.perDay) || x.times_a_day })) : data.items) }) : t("programEmpty")}
       action={
         data.items.length > 0 &&
         data.can.edit &&
@@ -558,7 +559,7 @@ function Aid({ row: r, busy }: { row: AidRow; busy: boolean }) {
 function Medicines({ rx }: { rx: ApiPhysioPrescription }) {
   const t = useTranslations("physiotherapy.rx")
   const name = useApiName()
-  const { medicine } = useProgramText()
+  const { medicine, typedDose } = useProgramText()
   return rx.medicines.map((m, i) => (
     <li key={i} className="grid grid-cols-[64px_minmax(0,1fr)] items-start gap-3">
       <span className="pt-0.5 text-xs text-muted-foreground">—</span>
@@ -566,7 +567,7 @@ function Medicines({ rx }: { rx: ApiPhysioPrescription }) {
         <span aria-hidden className="mt-1.5 size-2.5 shrink-0 rounded-full bg-success" />
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-foreground">
-            {name(m)}
+            {typedDose(name(m))}
             <span className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground">
               <Icon name="lock" size={14} />
               {t("readOnly")}

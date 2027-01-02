@@ -6,7 +6,7 @@ import { DismissableLayer } from "radix-ui/internal"
 
 import { cn } from "@/lib/utils"
 import { can, readSignedIn } from "@/lib/permissions"
-import { isModuleEnabled, isTabEnabled } from "@/lib/modules"
+import { isModuleEnabled, isTabOpen } from "@/lib/modules"
 import { API_OFF_MODULES, type ModuleId } from "@/config/modules"
 import { usePathname, useRouter } from "@/i18n/navigation"
 import { Icon } from "@/components/ds/icon"
@@ -103,7 +103,7 @@ const flowOffOnApi = (f: { id: string; module: string }) => apiSession() && (API
 export function flowEnv(): Env {
   return {
     moduleOn: (id) => isModuleEnabled(id as ModuleId),
-    tabOn: (id, tab) => isTabEnabled(id as ModuleId, tab),
+    tabOn: (id, tab) => isTabOpen(id as ModuleId, tab),
     can: (m, a) => can(m as Parameters<typeof can>[0], a),
     off: flowOffOnApi,
   }

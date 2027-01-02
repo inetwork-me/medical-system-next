@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { useDates } from "@/i18n/dates"
 import { saveBlob } from "@/lib/export/files"
 import { exportPhysioMonthReport, getPhysioMonthReport, type ApiPhysioMonthReport } from "@/lib/api"
+import { TAB_PERMISSIONS } from "@/config/modules"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
@@ -94,7 +95,7 @@ export function ReportsLive() {
   const tn = useTranslations("shell.nav")
   const tt = useTranslations("shell.tabs.physiotherapy")
   const ar = useLocale() === "ar"
-  const canView = useHolds("physiotherapy.stats.view")
+  const canView = useHolds(TAB_PERMISSIONS["physiotherapy.reports"])
   const exportAll = useHolds("physiotherapy.export")
   const exportOwn = useHolds("physiotherapy.export.own")
   const figures = useFigures()

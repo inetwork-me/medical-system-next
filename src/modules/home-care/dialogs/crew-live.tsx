@@ -140,7 +140,7 @@ export function CrewLive({ unit, onOpenChange, onSaved }: { unit: ApiHomecareUni
     >
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label={tl("day")} required error={tried && !day ? tl("dayBad") : undefined}>
-          {(p) => <DatePicker {...p} value={day} onChange={setDay} min={fieldDay(today)} max={new Date(fieldDay(today).getTime() + DAYS_AHEAD * 86_400_000)} placeholder="dd/mm/yyyy" />}
+          {(p) => <DatePicker {...p} value={day} onChange={setDay} min={fieldDay(today)} max={new Date(fieldDay(today).getTime() + DAYS_AHEAD * 86_400_000)} eitherCalendar placeholder="dd/mm/yyyy" />}
         </Field>
         <Field label={tl("starts")} required error={tried && !validTime(starts) ? tl("timeBad") : undefined}>
           <TimeInput value={starts} onChange={setStarts} />
@@ -279,7 +279,7 @@ function LicenceForm({ person, type, ended, from, onCancel, onSaved }: { person:
           <Input value={number} maxLength={30} onChange={(e) => setNumber(e.target.value)} dir="ltr" className="rtl:text-right" autoComplete="off" />
         </Field>
         <Field label={tl("licence.expires")} required error={tried && (!expires || isoDay(expires) < from) ? tl("licence.expiresBad") : undefined}>
-          {(p) => <DatePicker {...p} value={expires} onChange={setExpires} min={fieldDay(from)} placeholder="dd/mm/yyyy" />}
+          {(p) => <DatePicker {...p} value={expires} onChange={setExpires} min={fieldDay(from)} eitherCalendar placeholder="dd/mm/yyyy" />}
         </Field>
       </div>
       {failed === "other" && <p className="text-xs text-destructive">{tl("saveFailedText")}</p>}

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
 import { Link } from "@/i18n/navigation"
-import { activeTab } from "@/lib/modules"
+import { activeTab, moduleHome } from "@/lib/modules"
 import { Icon } from "@/components/ds/icon"
 import { Button } from "@/components/ui/button"
 import { useNav } from "./use-shell"
@@ -60,7 +60,7 @@ function useDefaultTitle(): PageTitleValue {
   if (current.id === "dashboard") return { title: "" }
   const tab = activeTab(current, pathname)
   if (!tab?.ownTitle) return { title: label(current), crumbs: [{ label: t("nav.home"), href: "/dashboard" }] }
-  return { title: tabLabel(current, tab.key), crumbs: [{ label: label(current), href: current.href }] }
+  return { title: tabLabel(current, tab.key), crumbs: [{ label: label(current), href: moduleHome(current) }] }
 }
 
 /**

@@ -90,7 +90,7 @@ export function toUser(r: ApiUserRow): SetUser {
     mobile: "",
     roles: r.roles.map((x) => x.key),
     roleNames: r.roles.map((x) => ({ en: x.name_en, ar: x.name_ar })),
-    title: r.clinic ? { en: r.clinic.en.toLowerCase(), ar: r.clinic.ar || r.clinic.en } : undefined,
+    title: r.clinic ? { en: r.clinic.en, ar: r.clinic.ar || r.clinic.en } : undefined,
     clinics: r.clinic ?? undefined,
     branches: r.all_branches ? "all" : r.branches.map((x) => String(x.id)),
     branchLabels: r.all_branches ? undefined : r.branches.map((x) => ({ en: x.name_en, ar: x.name_ar })),

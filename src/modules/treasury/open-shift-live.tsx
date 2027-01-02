@@ -4,6 +4,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import { ApiError, getTreasuryOpenOptions, openTreasuryShift, type ApiTreasuryOpenedShift, type ApiTreasuryOpenOptions } from "@/lib/api"
+import { readSignedIn } from "@/lib/permissions"
 import { Unavailable } from "@/components/auth/parts"
 import { Field } from "@/components/ds/field"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
@@ -64,7 +65,10 @@ export function OpenShiftLive({ treasury: wanted, onOpenChange, onOpened }: { tr
         const keep = d.counters.find((c) => c.id === wanted) ?? d.counters[0]
         setCounter((cur) => (d.counters.some((c) => String(c.id) === cur) ? cur : keep ? String(keep.id) : ""))
         setFloat((cur) => cur || (keep ? floatOf(keep.default_float) : ""))
-        setCashier((cur) => (d.people.some((p) => String(p.id) === cur) ? cur : d.people[0] ? String(d.people[0].id) : ""))
+        // The cashier starts on the signed-in person when they can hold a drawer; otherwise it is left to choose.
+        const me = readSignedIn()?.user ?? ""
+        const offered = (id: string) => d.people.some((p) => String(p.id) === id)
+        setCashier((cur) => (offered(cur) ? cur : offered(me) ? me : ""))
       },
       () => {
         if (!ctl.signal.aborted) setFailed(true)

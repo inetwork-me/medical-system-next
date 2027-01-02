@@ -26,6 +26,7 @@ import { KvRow, Latin, Notice, PtCard, SessionBadge, TypeChip, ltrRun } from "..
 import { usePtText } from "../text"
 import { CARE_TYPE } from "../today-source"
 import { PlanHeaderView, PlanMobileBar, PlanNotFound, PlanTabs, useSegmentTab, type PlanStep } from "./frame"
+import { useProgramText } from "./program-text"
 
 const StartSessionLive = dynamic(() => import("../dialogs/start-session-live").then((m) => m.StartSessionLive), { ssr: false })
 const BookSessionsLive = dynamic(() => import("../dialogs/plan-steps-live").then((m) => m.BookSessionsLive), { ssr: false })
@@ -305,6 +306,7 @@ function Side({ p }: { p: ApiPhysioPlanFrame }) {
   const tr = useTranslations("physiotherapy")
   const name = useApiName()
   const dates = useDates()
+  const { typedDose } = useProgramText()
   const c = p.clinical
   if (!c) return null
   const r = c.referral
@@ -321,7 +323,7 @@ function Side({ p }: { p: ApiPhysioPlanFrame }) {
               <bdi>{[r.surgery, r.surgery_date && dates.short(r.surgery_date)].filter(Boolean).join(" · ")}</bdi>
             </KvRow>
           )}
-          <KvRow label={t("medicines")}>{r.medicines.length ? <bdi>{r.medicines.map(name).join(tr("listSep"))}</bdi> : "—"}</KvRow>
+          <KvRow label={t("medicines")}>{r.medicines.length ? <bdi>{r.medicines.map((m) => typedDose(name(m))).join(tr("listSep"))}</bdi> : "—"}</KvRow>
           <KvRow label={t("allergies")}>{r.allergies.length ? <bdi>{r.allergies.join(tr("listSep"))}</bdi> : r.no_known_allergies ? t("noneKnown") : "—"}</KvRow>
           <KvRow label={t("payer")}>{p.payer ? (p.approved ? t("approved", { payer: name(p.payer), n: p.approved }) : name(p.payer)) : t("cash")}</KvRow>
         </dl>

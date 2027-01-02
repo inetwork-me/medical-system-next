@@ -4,6 +4,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
+import { riyadhDayOf } from "@/lib/calendar"
 import type { Scope } from "@/lib/permissions"
 import { Icon, type IconName } from "@/components/ds/icon"
 import { StatusBadge } from "@/components/ds/status-badge"
@@ -114,12 +115,12 @@ export function useUserText() {
     const m = Math.round((Date.now() - Date.parse(iso)) / MIN)
     if (m < 2) return t("time.now")
     if (m < 60) return t("time.min", { n: m })
-    const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())
-    const days = Math.round((day(new Date()) - day(new Date(iso))) / 86_400_000)
+    // Days are counted in the branch time zone (Riyadh), not the PC's.
+    const days = Math.round((Date.parse(riyadhDayOf(new Date().toISOString())) - Date.parse(riyadhDayOf(iso))) / 86_400_000)
     if (days === 0) return t("time.hours", { n: Math.round(m / 60) })
     if (days === 1) return t("time.yesterday")
     if (days < 30) return t("time.days", { n: days })
-    return l(dates.short(iso.slice(0, 10)))
+    return l(dates.short(iso))
   }
   const roleName = (id: string) => {
     const r = roles.find((y) => y.id === id)

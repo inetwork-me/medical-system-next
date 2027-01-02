@@ -20,7 +20,8 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import type { NewClinicServiceInput } from "@/lib/api"
-import { CLINICS_TODAY, PAYERS, type Clinic, type Payer, type Service } from "./data"
+import { CLINICS_TODAY, PAYERS, checklistOf, hasOtherStepLeft, type Clinic, type Payer, type Service } from "./data"
+import { useDoctorCount } from "./clinic/doctors-source"
 import { useLiveServices } from "./clinic/services-source"
 import { useLiveAllServices, type ClinicOption } from "./prices-source"
 import { useAuthMode } from "@/components/shell/session"
@@ -72,7 +73,7 @@ export function PriceList({ clinic, onFilters }: { clinic?: Clinic; onFilters?: 
   const src = all ? many : one
   const live = src.live
   React.useEffect(() => onFilters?.({ only, query }), [onFilters, only, query])
-  const options: ClinicOption[] = live && all ? (many.options ?? []) : clinics.map((c) => ({ key: c.key, name: c.name }))
+  const options: ClinicOption[] = live && all ? (many.options ?? []) : clinics.map((c) => ({ key: c.key, name: c.name, settingUp: hasOtherStepLeft(c.isNew, checklistOf(c)) }))
   const canEdit = !live || src.canEdit
   const tc = useTranslations("common.actions")
 
@@ -83,6 +84,10 @@ export function PriceList({ clinic, onFilters }: { clinic?: Clinic; onFilters?: 
       : src.rows.map((s) => ({ clinic: clinic!, s }))
     : (clinic ? [clinic] : clinics.filter((c) => only === "all" || c.key === only)).flatMap((c) => c.services.map((s) => ({ clinic: c, s })))
   const rows = live ? source : source.filter(({ s }) => !q || s.code.toLowerCase().includes(q) || s.name.en.toLowerCase().includes(q) || s.name.ar.includes(query.trim()))
+  // Without a search there is nothing to match: the list is empty because no service was added yet.
+  const unsearched = !q && (!live || !src.searched)
+  // The Doctors tab may have added or removed a doctor since the clinic was read.
+  const doctors = useDoctorCount(clinic?.key ?? "", clinic ? (clinic.live?.doctors ?? clinic.doctors.length) : 0)
   const cols = payer === "all" ? PAYERS : [payer]
   const compactPayer: Payer = payer === "all" ? "cash" : payer
   const n = (v: number) => v.toLocaleString("en")
@@ -180,7 +185,7 @@ export function PriceList({ clinic, onFilters }: { clinic?: Clinic; onFilters?: 
             }
           />
         ) : rows.length === 0 ? (
-          <EmptyState icon="search-normal-1" title={t("empty")} description={t("emptyText")} className="py-10" />
+          <EmptyState icon="search-normal-1" title={unsearched ? t("none") : t("empty")} description={unsearched ? undefined : t("emptyText")} className="py-10" />
         ) : (
           <>
             <div className="hidden overflow-x-auto rounded-lg border @4xl/pl:block">
@@ -268,7 +273,7 @@ export function PriceList({ clinic, onFilters }: { clinic?: Clinic; onFilters?: 
         )}
       </div>
       {editing && <EditPricesDialog row={editing} live={live} save={live ? src.savePrices : undefined} onOpenChange={(o) => !o && setEditing(null)} />}
-      {adding && <AddServiceDialog clinic={clinic} options={options} defaultKey={only === "all" ? undefined : only} add={live ? src.add : undefined} onOpenChange={setAdding} />}
+      {adding && <AddServiceDialog clinic={clinic} settingUp={!!clinic && hasOtherStepLeft(clinic.isNew, { ...checklistOf(clinic), doctor: doctors > 0 })} options={options} defaultKey={only === "all" ? undefined : only} add={live ? src.add : undefined} onOpenChange={setAdding} />}
     </Widget>
   )
 }
@@ -394,20 +399,25 @@ const sampleId = (where: string) => `${where}-${Date.now()}`
 /** Overlay · Add service: [Clinic (all-clinics list)] · Service name* | Code · Length | Cash price · Same price for all insurers. */
 function AddServiceDialog({
   clinic,
+  settingUp,
   options,
   defaultKey,
   add,
   onOpenChange,
 }: {
   clinic?: Clinic
+  /** The checklist of `clinic` has a step left, so the service can't be booked yet; on the all-clinics list each option says it. */
+  settingUp: boolean
   options: ClinicOption[]
   defaultKey?: string
   add?: (input: NewClinicServiceInput, clinicKey?: string) => Promise<boolean>
   onOpenChange: (o: boolean) => void
 }) {
   const t = useTranslations("clinics.addService")
+  const tn = useTranslations("clinics.newClinic")
   const { b, min } = useClinicText()
   const fixed = !!clinic
+  const added = () => toast.success(t("toast"), { description: (fixed ? settingUp : options.find((o) => o.key === where)?.settingUp) ? tn("toastText") : t("toastText") })
   // The clinic starts as the filtered clinic or the first one; the list of an API session may land after the dialog opens.
   const [chosen, setChosen] = React.useState(clinic?.key ?? defaultKey ?? "")
   const where = chosen || options[0]?.key || ""
@@ -435,7 +445,7 @@ function AddServiceDialog({
         return
       }
       onOpenChange(false)
-      toast.success(t("toast"), { description: t("toastText") })
+      added()
       return
     }
     const prices = Object.fromEntries(PAYERS.map((p) => [p, same ? c : round5(c * RATIO[p])])) as Record<Payer, number>
@@ -443,7 +453,7 @@ function AddServiceDialog({
     const s: Service = { id: sampleId(where), name: { en: text, ar: text }, code: code.trim().toUpperCase() || "—", minutes: length, prices, active: true }
     updateClinic(where, (x) => ({ services: [...x.services, s] }))
     onOpenChange(false)
-    toast.success(t("toast"), { description: t("toastText") })
+    added()
   }
   return (
     <ResponsiveDialog

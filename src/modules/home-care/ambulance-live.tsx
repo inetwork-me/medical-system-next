@@ -29,11 +29,10 @@ import { useLookups } from "./use-requests"
 const RequestForm = dynamic(() => import("./dialogs/request-form-live").then((m) => m.RequestFormLive), { ssr: false })
 const ArriveWindow = dynamic(() => import("./dialogs/arrive-live").then((m) => m.ArriveLive), { ssr: false })
 const NotHomeWindow = dynamic(() => import("./dialogs/not-home-live").then((m) => m.NotHomeLive), { ssr: false })
-const SendLink = dynamic(() => import("./dialogs/send-link-live").then((m) => m.SendLinkLive), { ssr: false })
 const FinishWindow = dynamic(() => import("./dialogs/finish-live").then((m) => m.FinishLive), { ssr: false })
 
 type Visit = ApiHomecareDayVisit
-type Open = { kind: "new" } | { kind: "arrive" | "notHome" | "finish" | "link"; visit: Visit } | null
+type Open = { kind: "new" } | { kind: "arrive" | "notHome" | "finish"; visit: Visit } | null
 
 const STATUS = { available: "available", on_the_way: "onTheWay", at_patient: "atPatient", delayed: "delayed", maintenance: "maintenance" } as const
 const tel = (phone: string) => `tel:${phone.replace(/\s/g, "")}`
@@ -137,7 +136,6 @@ function Loaded({ day, put, read }: { day: ApiHomecareDay; put: (d: ApiHomecareD
 
   const lead = u.shift?.crew.find((c) => c.lead) ?? u.shift?.crew[0]
   const canSend = holdsPermission("homecare.links.send")
-  const linked = stopOf(u.visits)
   const p: Day = { day, busy, open: setOpen, step, put, read, done }
   const close = (o: boolean) => {
     if (!o) setOpen(null)
@@ -162,10 +160,12 @@ function Loaded({ day, put, read }: { day: ApiHomecareDay; put: (d: ApiHomecareD
               </Button>
             )}
             {canSend && (
-              <Button disabled={!linked} onClick={() => linked && setOpen({ kind: "link", visit: linked })}>
-                <Icon name="routing-2" size={24} />
-                {t("sendLink")}
-              </Button>
+              <Unavailable reason="thirdParty">
+                <Button disabled className="w-full">
+                  <Icon name="routing-2" size={24} />
+                  {t("sendLink")}
+                </Button>
+              </Unavailable>
             )}
           </>
         }
@@ -184,7 +184,6 @@ function Loaded({ day, put, read }: { day: ApiHomecareDay; put: (d: ApiHomecareD
       {open?.kind === "new" && <RequestForm row={null} lookups={lookups} onOpenChange={close} onStale={read} onSaved={read} />}
       {open?.kind === "arrive" && <ArriveWindow visit={open.visit} {...shared} />}
       {open?.kind === "notHome" && <NotHomeWindow visit={open.visit} {...shared} />}
-      {open?.kind === "link" && <SendLink visit={open.visit} unit={u.number} onOpenChange={close} />}
       {open?.kind === "finish" && <FinishWindow number={open.visit.number} {...shared} />}
     </>
   )

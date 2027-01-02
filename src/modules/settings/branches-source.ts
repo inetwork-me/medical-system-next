@@ -9,11 +9,11 @@ import { CITIES, SET_TODAY, type Branch, type BranchModules } from "./data"
 import { addBranch, updateBranch, useBranches, useBranchModules, useUsers } from "./store"
 
 /** One line of the table: the screen's Branch plus the two counts. */
-export type BranchRow = Branch & { id?: number; staff: number; modulesOn: number }
+export type BranchRow = Branch & { id?: number; staff: number; modulesOn: number; modulesTotal: number }
 
 /** The rows of Modules per branch (Eyes and dental counts as one more). The API counts the ones it runs (D99); the sample build counts all. */
 const MODULE_ROWS = ["dashboard", "patients", "appointments", "doctors", "clinics", "lab", "imaging", "physiotherapy", "homeCare", "billing", "sales", "pharmacy", "treasury", "stock", "records", "reports", "messages"]
-export const MODULE_ROWS_ALL = MODULE_ROWS.length
+const MODULE_ROWS_ALL = MODULE_ROWS.length
 export function modulesOn(cfg?: BranchModules) {
   if (!cfg) return 0
   const eyes = !cfg.hiddenTabs.includes("patients.eyes") || !cfg.hiddenTabs.includes("patients.dental")
@@ -40,6 +40,7 @@ export function toRow(r: ApiBranchRow): BranchRow {
     opening: r.planned_opening ?? undefined,
     staff: r.staff_count,
     modulesOn: r.modules_on,
+    modulesTotal: r.modules_total,
   }
 }
 
@@ -108,7 +109,7 @@ export function useBranchSource(): BranchSource {
   const mockRows = React.useMemo<BranchRow[]>(() => {
     const main = org().mainBranch
     const staff = (key: string) => users.filter((u) => u.status === "active" && (u.branches === "all" ? main : u.branches[0]) === key).length
-    return mockBranches.map((b) => ({ ...b, staff: staff(b.key), modulesOn: modulesOn(mockModules[b.key]) }))
+    return mockBranches.map((b) => ({ ...b, staff: staff(b.key), modulesOn: modulesOn(mockModules[b.key]), modulesTotal: MODULE_ROWS_ALL + 1 }))
   }, [mockBranches, mockModules, users])
 
   const rows = mode === "api" ? api.rows : mockRows

@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { ModuleTabsNav, PageContainer, PageHeader } from "@/components/shell/page"
 import { useAuthMode } from "@/components/shell/session"
-import { MODULES } from "@/config/modules"
+import { MODULES, TAB_PERMISSIONS } from "@/config/modules"
 import { useHolds } from "@/modules/labs/worklist-source"
 import { dayCounts } from "./machine"
 import { useImagingOrders } from "./store"
@@ -18,7 +18,7 @@ const WITHOUT_REPORTS = MODULES.find((m) => m.id === "imaging")?.tabs?.map((t) =
  */
 export function ImagingFrame({ counts, actions, children }: { counts?: Record<string, number>; actions?: React.ReactNode; children?: React.ReactNode }) {
   const sample = useAuthMode() !== "api"
-  const reports = useHolds("imaging.stats.view")
+  const reports = useHolds(TAB_PERMISSIONS["imaging.reports"])
   const c = dayCounts(useImagingOrders())
   return (
     <PageContainer>

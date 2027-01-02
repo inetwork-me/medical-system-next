@@ -751,6 +751,9 @@ export function checklistOf(c: Pick<Clinic, "name" | "specialty" | "branch" | "f
 /** A new clinic stays hidden from booking until every checklist step is done. */
 export const isSettingUp = (c: Clinic) => !!c.isNew && !Object.values(checklistOf(c)).every(Boolean)
 
+/** A new clinic with a step left besides its services: a service just added does that one, and the clinic still takes no bookings. */
+export const hasOtherStepLeft = (isNew: boolean | undefined, checklist: Record<ChecklistKey, boolean> | null) => !!isNew && !!checklist && CHECKLIST.some((k) => k !== "services" && !checklist[k])
+
 const EMPTY_WEEK: Record<Weekday, string[]> = { sun: [], mon: [], tue: [], wed: [], thu: [], fri: [], sat: [] }
 
 /** A clinic made with New clinic: no hours, services or rooms yet (the checklist asks for them), today and month at 0. */

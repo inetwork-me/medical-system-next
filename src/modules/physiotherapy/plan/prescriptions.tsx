@@ -92,8 +92,8 @@ function ProgramCard({ program, editing, onSend }: { program?: HomeProgram; edit
       text={
         items.length
           ? program?.sent
-            ? t("programTextVia", { n: items.length, perDay, via: words.sentBy(program.sent) })
-            : t(program?.sentToApp ? "programTextSent" : "programText", { n: items.length, perDay })
+            ? t("programTextVia", { n: items.length, perDay, times: perDay, via: words.sentBy(program.sent) })
+            : t(program?.sentToApp ? "programTextSent" : "programText", { n: items.length, perDay, times: perDay })
           : t("programEmpty")
       }
       action={

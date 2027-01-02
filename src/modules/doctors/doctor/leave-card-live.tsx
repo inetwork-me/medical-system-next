@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useTranslations } from "next-intl"
+import { clinicToday } from "@/lib/calendar"
 
 import { getLeaveCard, type ApiDoctorRow, type ApiLeaveCard, type ApiLeaveType } from "@/lib/api"
 import { cn } from "@/lib/utils"
@@ -54,7 +55,7 @@ export function LeaveCardLive({ doctor, className }: { doctor: Pick<ApiDoctorRow
   return (
     <Widget
       title={t("title")}
-      description={t("text", { year: card?.year ?? new Date().getFullYear() })}
+      description={t("text", { year: card?.year ?? Number(clinicToday().slice(0, 4)) })}
       className={cn("gap-3 p-5", className)}
       action={
         card?.can_request ? (

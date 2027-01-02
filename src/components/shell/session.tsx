@@ -9,11 +9,11 @@ import type { ModuleId } from "@/config/modules"
 import { NAV_BADGES, SESSION_USER } from "@/lib/mock/shell"
 import { brandingFromApi, NO_BRANDING } from "@/lib/hospital-branding"
 import { setOrgBranding } from "@/lib/org"
-import { clearSignedIn, modulesFromApi, moduleToApi, PERM_ACTIONS, readSignedIn, seesOnlyHomeCareRequests, subscribeSignedIn, writeSignedIn, type Access, type ModuleGrants } from "@/lib/permissions"
+import { clearSignedIn, readSignedIn, subscribeSignedIn, writeSignedIn } from "@/lib/permissions"
 import { toSessionUser, type SessionUser } from "@/lib/session-user"
-import { ROW_MODULES, SETTINGS_PERMS } from "@/modules/settings/roles-data"
 import { EmptyState, LoadingState } from "@/components/ds/states"
 import { Button } from "@/components/ui/button"
+import { signedInFrom } from "./session-rules"
 
 const Ctx = React.createContext<SessionUser>(SESSION_USER)
 const ModeCtx = React.createContext<AuthMode>("mock")
@@ -75,28 +75,7 @@ async function fetchSession(): Promise<SessionUser> {
     getPublicHospital().catch(() => null),
   ])
   setOrgBranding(hospital ? brandingFromApi(hospital.data) : NO_BRANDING)
-  // D52: a module moves to the API's permissions when its first page is on the API, and every module and Settings section
-  // now is. So the access comes only from the grants the session holds, never from the role name: a Settings section is
-  // settings.<section>.edit or .view (Audit log has view only); a module action is <module>.<action> for all branches or
-  // <module>.<action>.own for the own branch. Patients, Appointments, Doctors and Clinics follow the same rule as Records,
-  // Lab and the others, so super-admin (every permission) and module-job roles see the modules their grants open.
-  const held = new Set(cur.user.permissions)
-  const access: Access = { modules: {}, settings: {} }
-  for (const section of SETTINGS_PERMS) {
-    const grant = held.has(`settings.${section}.edit`) ? "edit" : held.has(`settings.${section}.view`) ? "view" : undefined
-    if (grant) access.settings[section] = grant
-  }
-  for (const mod of ROW_MODULES) {
-    const grants: ModuleGrants = {}
-    for (const action of PERM_ACTIONS) {
-      if (held.has(`${moduleToApi(mod)}.${action}`)) grants[action] = "all"
-      else if (held.has(`${moduleToApi(mod)}.${action}.own`)) grants[action] = "own"
-    }
-    if (Object.keys(grants).length > 0) access.modules[mod] = grants
-  }
-  // D513: reception opens Home care for its Requests tab only; PermissionsGate hides the other tabs.
-  if (seesOnlyHomeCareRequests(held)) access.modules.homeCare = { ...access.modules.homeCare, view: "own" }
-  writeSignedIn({ user: String(cur.user.id), roles: cur.user.roles, access, at: new Date().toISOString(), held: cur.user.permissions, modules: cur.modules ? modulesFromApi(cur.modules) : undefined, calendar: cur.calendar, helpOpen: cur.help_open === true })
+  writeSignedIn(signedInFrom(cur))
   return toSessionUser(cur)
 }
 

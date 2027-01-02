@@ -37,12 +37,14 @@ export function useClinicText() {
     b,
     /** "11 min" / "11 د" */
     min: (n: number) => t("min", { n }),
-    /** "Floor 1 · Wing A" · "Ground floor · Wing A" */
+    /** "Floor 1 · Wing A" · "Ground floor · Wing A" · "Ground floor" (floor 0, no wing) */
     place: (c: { kind: ClinicKind; floor: number | null; wing: string; visitTypes: VisitType[]; branch: Bi }) =>
       c.kind === "homecare"
         ? t("homeArea", { km: hv.radiusKm })
-        : c.floor === 0 && c.wing
-          ? t("placeGround", { wing: c.wing })
+        : c.floor === 0
+          ? c.wing
+            ? t("placeGround", { wing: c.wing })
+            : t("board.ground")
           : c.floor
             ? c.visitTypes.includes("home")
               ? t("placeHome", { place: t("place", { floor: c.floor, wing: c.wing }) })

@@ -483,7 +483,7 @@ export function CalendarGrid({
     <section className={cn("flex flex-col gap-3 rounded-xl border bg-card p-5 text-card-foreground", className)}>
       <header className="flex items-center gap-1.5">
         <h2 className="flex-1 text-lg font-semibold" aria-live="polite">
-          {dates.monthLong(first)}
+          {dates.g.monthLong(first)}
         </h2>
         <Button variant="outline" size="icon-sm" aria-label={t("prev")} onClick={() => shift(-1)}>
           <Icon name="arrow-left-1" size={16} />

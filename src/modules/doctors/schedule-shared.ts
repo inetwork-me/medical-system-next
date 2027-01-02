@@ -3,12 +3,10 @@
 import { useTranslations } from "next-intl"
 
 import type { ApiError, ApiSettingsRefusal } from "@/lib/api"
+import { clinicToday } from "@/lib/calendar"
 
-/** The local date as yyyy-mm-dd. */
-export const todayIso = () => {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
-}
+/** The clinic's day as yyyy-mm-dd. */
+export const todayIso = () => clinicToday()
 
 const refusalText = (t: ReturnType<typeof useTranslations<"doctors.scheduleTab">>, r: ApiSettingsRefusal) =>
   t.has(`refusal.${r.reason}` as never) ? t(`refusal.${r.reason}` as never, r.params as never) : t("saveFailedText")

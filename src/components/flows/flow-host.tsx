@@ -40,6 +40,7 @@ import {
   type DialogFrame,
   type Layer,
 } from "./logic"
+import { pageLocked } from "./pages"
 import { FLOWS, flowById } from "./registry"
 
 /*
@@ -96,8 +97,13 @@ export function startFlow(id: string) {
 
 /** D100: on the real session these guides point at screens that are not on the API yet, so they never show. */
 const API_OFF_FLOWS = new Set(["appointments.followUp", "patients.bulk", "patients.merge", "records.release", "messages.sharedMailbox", "settings.moduleOff", "physiotherapy.session", "physiotherapy.redFlag", "physiotherapy.progressReport", "physiotherapy.homeProgram", "imaging.addExam", "imaging.checkIn", "stock.order", "stock.transfer", "stock.count", "pharmacy.sell", "pharmacy.addProduct", "pharmacy.writeOff", "pharmacy.returnBatch", "pharmacy.compareSuppliers", "homeCare.newRequest", "homeCare.assign", "homeCare.reorder", "homeCare.visit", "sales.sell", "sales.dispense", "sales.refillPlan", "sales.quote"])
+/**
+ * Guides with a step that needs a service that is not connected (D49): SMS, WhatsApp, email, NPHIES, Nafath, Seha, the MOH portal
+ * or ZATCA. They never show on the real session. Take a guide out of this list when its service is connected.
+ */
+const SERVICE_OFF_FLOWS = new Set(["messages.reply", "messages.whatsapp", "billing.sendInvoice", "billing.sendClaims", "billing.fixClaim", "billing.signContract", "lab.release", "records.sickLeave", "reports.mohReturn", "settings.zatca"])
 const apiSession = () => readSignedIn()?.held !== undefined
-const flowOffOnApi = (f: { id: string; module: string }) => apiSession() && (API_OFF_FLOWS.has(f.id) || (API_OFF_MODULES as string[]).includes(f.module))
+const flowOffOnApi = (f: { id: string; module: string }) => apiSession() && (API_OFF_FLOWS.has(f.id) || SERVICE_OFF_FLOWS.has(f.id) || (API_OFF_MODULES as string[]).includes(f.module))
 
 /** Module on, tab on and permission, from the branch config and the signed-in user's role. */
 export function flowEnv(): Env {
@@ -106,6 +112,7 @@ export function flowEnv(): Env {
     tabOn: (id, tab) => isTabOpen(id as ModuleId, tab),
     can: (m, a) => can(m as Parameters<typeof can>[0], a),
     off: flowOffOnApi,
+    locked: pageLocked,
   }
 }
 export const screenFlows = (module: string | undefined, tab: string | undefined) => flowsForScreen(FLOWS, flowEnv(), module, tab)
@@ -242,6 +249,13 @@ export function FlowHost() {
 const CARD_W = 340
 const GAP = 12
 const PAD = 6
+
+/** Under a text that says an outside service works: nothing is sent yet, so a real session says so (D49). Inside the
+ *  text's own paragraph, so screen readers read both. */
+function NotConnected() {
+  const t = useTranslations("common.availability")
+  return apiSession() ? <span className="mt-1 block text-xs">{t("thirdParty")}</span> : null
+}
 
 function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r: Run) => void; end: (how: "exit" | "close") => void }) {
   const tf = useTranslations("tour.flow")
@@ -516,6 +530,7 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
           </div>
           <p id={bodyId} className="text-sm text-muted-foreground">
             {text.done}
+            {flow.doneService && <NotConnected />}
           </p>
           <ButtonGroup className="pt-1 *:flex-1">
             <Button
@@ -593,6 +608,7 @@ function FlowRunner({ run, flow, set, end }: { run: Run; flow: FlowDef; set: (r:
           </h2>
           <p id={bodyId} className="text-sm text-muted-foreground">
             {s.text}
+            {step.service && <NotConnected />}
           </p>
           {action && (
             <span className="flex items-center gap-2 text-xs text-primary">

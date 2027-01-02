@@ -44,6 +44,7 @@ export const IMAGING_FLOWS: FlowDef[] = [
     perm: "approve",
     minutes: 4,
     articles: ["sign-report"],
+    doneService: true,
     steps: [
       { key: "read", route: "/imaging/reading", target: "im-read-first", advance: { on: "click" } },
       { key: "write", target: "im-write", advance: { on: "click" } },
@@ -55,7 +56,7 @@ export const IMAGING_FLOWS: FlowDef[] = [
       { key: "readBack", target: "im-cc-readback", advance: { on: "input" }, optional: true, waitMs: 2500 },
       { key: "saveCall", target: "im-cc-save", advance: { on: "gone" }, optional: true, waitMs: 2500 },
       { key: "sign", target: "im-sign", advance: { on: "click" } },
-      { key: "patient", target: "im-sign-patient", advance: { on: "next" } },
+      { key: "patient", target: "im-sign-patient", advance: { on: "next" }, service: true },
       { key: "confirm", target: "im-sign-save", advance: { on: "gone" } },
       { key: "result", target: "im-exam-header", advance: { on: "next" } },
     ],

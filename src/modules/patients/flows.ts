@@ -17,6 +17,7 @@ export const PATIENTS_FLOWS: FlowDef[] = [
     perm: "create",
     minutes: 4,
     articles: ["register-patient"],
+    doneService: true,
     steps: [
       { key: "open", route: "/patients", target: "pt-add", advance: { on: "click" } },
       { key: "nameEn", target: "pt-f-nameEn", advance: { on: "input" } },

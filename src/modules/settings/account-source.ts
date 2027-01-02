@@ -12,6 +12,7 @@ import {
   type AccountInput,
   type ApiAccount,
 } from "@/lib/api"
+import { riyadhDayOf } from "@/lib/calendar"
 import { useAuthMode } from "@/components/shell/session"
 import { ACCOUNT_DEFAULT, SET_TODAY, type Account } from "./data"
 import { identity } from "./services/identity"
@@ -73,7 +74,7 @@ function toAccount(a: ApiAccount): Account {
     language: a.preferences.language ?? undefined,
     startPage: a.preferences.start_page ?? "/dashboard",
     calendar: a.preferences.calendar_view ?? "day",
-    passwordChanged: a.sign_in.password_changed_at?.slice(0, 10) ?? "",
+    passwordChanged: a.sign_in.password_changed_at ? riyadhDayOf(a.sign_in.password_changed_at) : "",
     mentions: a.alerts.mentions,
     daily: a.alerts.daily_summary,
   }
@@ -97,7 +98,7 @@ function toView(a: ApiAccount): AccountView {
     nafathConnected: a.sign_in.nafath.connected,
     criticalLocked: a.alerts.critical_locked,
     minLength: a.sign_in.min_length,
-    passwordChanged: a.sign_in.password_changed_at?.slice(0, 10) ?? "",
+    passwordChanged: a.sign_in.password_changed_at ? riyadhDayOf(a.sign_in.password_changed_at) : "",
     devices,
   }
 }

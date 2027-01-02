@@ -20,6 +20,7 @@ import {
   type ApiReportFilters,
   type ApiReportPeriod,
 } from "@/lib/api/patients-reports"
+import { stamp } from "@/lib/export/files"
 import { bareMrn } from "@/lib/mrn"
 import { patientHref } from "@/modules/patients/href"
 import { Link } from "@/i18n/navigation"
@@ -299,7 +300,7 @@ function LiveShell<K extends ApiPatientReportKey>({ report, filters, kpis, child
       const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" })
       const a = document.createElement("a")
       a.href = URL.createObjectURL(blob)
-      a.download = `${name}-${new Date().toISOString().slice(0, 10)}.csv`
+      a.download = `${name}-${stamp()}.csv`
       a.click()
       URL.revokeObjectURL(a.href)
       toast.success(t("exported"), { description: t("exportedText", { count: rows.length }) })

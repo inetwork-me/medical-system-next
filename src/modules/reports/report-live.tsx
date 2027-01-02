@@ -335,6 +335,7 @@ function LiveSide({ d, onShare, onSchedule }: { d: ApiSavedReportPage; onShare?:
   const t = useTranslations("reports.viewer")
   const tl = useTranslations("reports.viewer.live")
   const ts = useTranslations("reports.share")
+  const tv = useTranslations("reports.save")
   const tu = useTranslations("common.availability")
   const locale = useLocale()
   const sched = useLiveSchedule()
@@ -345,6 +346,10 @@ function LiveSide({ d, onShare, onSchedule }: { d: ApiSavedReportPage; onShare?:
   const all = t.has(`all.${r.group_by}` as never) ? t(`all.${r.group_by}` as never) : r.group_by
   const refreshed = d.about.refreshed_at ? `${when(d.about.refreshed_at)}${d.about.rhythm === "opened" ? ` · ${tl("opened")}` : ""}` : "—"
   const sending = sched(d.schedule)
+
+  const sharedRows: [string, string][] = d.shares.map((s) => [shareName(s, locale), s.access === "edit" ? ts("canEditPlural") : ts("canViewPlural")])
+  // Team and everyone open the report without a share of their own, so they come first.
+  if (d.report.visibility !== "me") sharedRows.unshift([tv(d.report.visibility), ts("canViewPlural")])
 
   return (
     <div className="flex flex-col gap-4">
@@ -402,8 +407,8 @@ function LiveSide({ d, onShare, onSchedule }: { d: ApiSavedReportPage; onShare?:
           )
         }
       >
-        {d.shares.length ? (
-          <Kv rows={d.shares.map((s) => [shareName(s, locale), s.access === "edit" ? ts("canEditPlural") : ts("canViewPlural")])} />
+        {sharedRows.length ? (
+          <Kv rows={sharedRows} />
         ) : (
           <p className="text-sm text-muted-foreground">{t("notShared")}</p>
         )}

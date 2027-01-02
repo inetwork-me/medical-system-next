@@ -372,8 +372,17 @@ export const API_OFF_MODULES: ModuleId[] = []
 /** Tabs of a live module whose page does not run on the API yet ("<module>.<tab>"): off on a real session, shown in the sample build. */
 export const API_OFF_TABS: string[] = []
 
-/** Tabs that need a named permission of their own on a real session: without it they are not in the navigation, and their page shows "no access". */
-export const TAB_PERMISSIONS: Record<string, string> = { "imaging.reading": "imaging.unreleased.view", "physiotherapy.reports": "physiotherapy.stats.view" }
+/**
+ * Tabs that need one named permission of their own on a real session: without it they are not in the navigation, and their page,
+ * which reads the same entry, shows "no access". Tabs with a longer rule: components/shell/tab-access.ts.
+ */
+export const TAB_PERMISSIONS = {
+  "doctors.reports": "doctors.report.view",
+  "lab.reports": "lab.reports.view",
+  "imaging.reading": "imaging.unreleased.view",
+  "imaging.reports": "imaging.stats.view",
+  "physiotherapy.reports": "physiotherapy.stats.view",
+} as const
 
 export const NAV_GROUPS: NavGroup[] = ["main", "clinical", "admin"]
 

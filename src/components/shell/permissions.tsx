@@ -4,7 +4,7 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 
 import { setBranchGate } from "@/config/branches"
-import { API_OFF_MODULES, API_OFF_TABS, MODULES, TAB_PERMISSIONS, moduleById, type ModuleId } from "@/config/modules"
+import { API_OFF_MODULES, API_OFF_TABS, MODULES, moduleById, type ModuleId } from "@/config/modules"
 import { can, readSignedIn, setGate, subscribeSignedIn, type Access, type PermAction, type PermModule } from "@/lib/permissions"
 import { setFormatsGate } from "@/lib/numbering"
 import { readOrgBranding, setOrgGate, subscribeOrgBranding } from "@/lib/org"
@@ -18,6 +18,7 @@ import type { BranchKey } from "@/modules/settings/data"
 import { readBranchModules, readCalendarPrefs, readFormats, readOrg, subscribeSettings, WORK_BRANCH } from "@/modules/settings/store"
 import { ME_USER, USERS } from "@/modules/settings/users-data"
 import { PageContainer } from "./page"
+import { closedTabsFor } from "./tab-access"
 
 /** What opens each Home care tab, the same as its API route: one of these is enough. A tab without any of them is hidden (D2, D513). */
 const HOME_CARE_TABS: Record<string, string[]> = {
@@ -53,7 +54,7 @@ export function PermissionsGate({ children }: { children: React.ReactNode }) {
   // not built yet stay off on the API (the sample build shows them), so no sample data looks real; their tabs too.
   // Imaging, Treasury, Physiotherapy, Pharmacy, Home care, Stock and Sales start off at every branch, so they stay off when the switches are not known.
   const live = signed?.modules
-  const closedTabs = signed?.held ? Object.keys(TAB_PERMISSIONS).filter((k) => !signed.held?.includes(TAB_PERMISSIONS[k])) : []
+  const closedTabs = signed?.held ? closedTabsFor(signed.held, signed.roles) : []
   const noViewTabs = closedHomeCareTabs(signed?.held)
   const config = live
     ? { hiddenModules: [...(live.hiddenModules as ModuleId[]), ...API_OFF_MODULES.filter((m) => !live.hiddenModules.includes(m))], hiddenTabs: [...live.hiddenTabs, ...API_OFF_TABS, ...noViewTabs], closedTabs, integrations: { nabdi: false } }

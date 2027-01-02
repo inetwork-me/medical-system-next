@@ -44,7 +44,7 @@ export function useClinicText() {
         : c.floor === 0
           ? c.wing
             ? t("placeGround", { wing: c.wing })
-            : t("rooms.ground")
+            : t("board.ground")
           : c.floor
             ? c.visitTypes.includes("home")
               ? t("placeHome", { place: t("place", { floor: c.floor, wing: c.wing }) })

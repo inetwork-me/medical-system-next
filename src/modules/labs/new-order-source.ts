@@ -48,9 +48,10 @@ export const usePatientLookup = (q: string) => useLookup<ApiLabOrderPatient>(sea
 export const useTestLookup = (q: string) => useLookup<ApiLabOrderTest>(pickLabTests, q)
 export const useDiagnosisLookup = (q: string) => useLookup<ApiDiagnosis>(searchDiagnoses, q)
 
-/** The ready panels, loaded once when the form opens. */
+/** The ready panels, loaded once when the form opens, and whether the user is a doctor of this branch (null until known). */
 export function useLabPanels() {
   const [panels, setPanels] = React.useState<ApiLabPanel[]>([])
+  const [isDoctor, setIsDoctor] = React.useState<boolean | null>(null)
   const [state, setState] = React.useState<LookupState>("loading")
   const [attempt, setAttempt] = React.useState(0)
 
@@ -59,6 +60,7 @@ export function useLabPanels() {
     listLabPanels(ctl.signal).then(
       (res) => {
         setPanels(res.data)
+        setIsDoctor(res.meta?.is_doctor ?? null)
         setState("ready")
       },
       (e) => {
@@ -72,5 +74,5 @@ export function useLabPanels() {
     setState("loading")
     setAttempt((n) => n + 1)
   }, [])
-  return { panels, state, retry }
+  return { panels, isDoctor, state, retry }
 }

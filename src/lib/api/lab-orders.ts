@@ -68,7 +68,8 @@ export const searchLabOrderPatients = (q: string, signal?: AbortSignal) =>
 export const pickLabTests = (q: string, signal?: AbortSignal) =>
   api.get<{ data: ApiLabOrderTest[] }>("/api/lab/tests", { query: { active: 1, search: q.trim() || undefined }, signal })
 
-export const listLabPanels = (signal?: AbortSignal) => api.get<{ data: ApiLabPanel[] }>("/api/lab/panels", { signal })
+/** `meta.is_doctor` is false when the user is no doctor of this branch: Create would answer 422 `doctor_required`. */
+export const listLabPanels = (signal?: AbortSignal) => api.get<{ data: ApiLabPanel[]; meta: { is_doctor: boolean } }>("/api/lab/panels", { signal })
 
 export const searchDiagnoses = (q: string, signal?: AbortSignal) =>
   api.get<{ data: ApiDiagnosis[] }>("/api/lab/icd10", { query: { q: q.trim() || undefined }, signal })

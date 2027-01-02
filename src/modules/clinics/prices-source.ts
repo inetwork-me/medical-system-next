@@ -17,7 +17,7 @@ import {
 import { holdsPermission, subscribeSignedIn } from "@/lib/permissions"
 import { saveBlob, stamp } from "@/lib/export/files"
 import type { Bi } from "@/lib/mock/bi"
-import { blankClinic, type Clinic, type Payer, type Service } from "./data"
+import { blankClinic, hasOtherStepLeft, type Clinic, type Payer, type Service } from "./data"
 import type { ServicesSource } from "./clinic/services-source"
 
 /**
@@ -28,7 +28,12 @@ import type { ServicesSource } from "./clinic/services-source"
  * (CLN-08) with the clinic of the row. Export price list asks the API for the file of the current filters. In the sample build
  * the hook does nothing and the table reads the Clinics store.
  */
-export type ClinicOption = { key: string; name: Bi }
+export type ClinicOption = {
+  key: string
+  name: Bi
+  /** Its set-up checklist has a step left besides the services, so a service added to it can't be booked yet (D571). */
+  settingUp: boolean
+}
 export type PriceEntry = { clinic: Clinic; s: Service }
 
 export type AllServicesSource = ServicesSource & {
@@ -72,7 +77,7 @@ export function useLiveAllServices(enabled: boolean, only: string, query: string
 
   const [attempt, setAttempt] = React.useState(0)
   const request = `${clinic ?? ""}|${dq.trim()}|${attempt}`
-  const [data, setData] = React.useState<{ request: string; rows: ApiPriceListRow[] } | null>(null)
+  const [data, setData] = React.useState<{ request: string; search: string; rows: ApiPriceListRow[] } | null>(null)
   const [failed, setFailed] = React.useState<string | null>(null)
 
   React.useEffect(() => {
@@ -81,7 +86,7 @@ export function useLiveAllServices(enabled: boolean, only: string, query: string
     listPriceList({ clinic, search: dq }, PAGE, ctl.signal).then(
       (res) => {
         setFailed(null)
-        setData({ request, rows: res.data })
+        setData({ request, search: dq.trim(), rows: res.data })
       },
       (e) => {
         if (!(e instanceof DOMException && e.name === "AbortError")) setFailed(request)
@@ -96,7 +101,7 @@ export function useLiveAllServices(enabled: boolean, only: string, query: string
     if (!enabled) return
     const ctl = new AbortController()
     listClinics({ search: "", status: null, perPage: 100 }, ctl.signal).then(
-      (res) => setOptions(res.data.map((c) => ({ key: String(c.id), name: { en: c.name_en, ar: c.name_ar } }))),
+      (res) => setOptions(res.data.map((c) => ({ key: String(c.id), name: { en: c.name_en, ar: c.name_ar }, settingUp: hasOtherStepLeft(c.is_new, c.checklist) }))),
       () => undefined
     )
     return () => ctl.abort()
@@ -166,6 +171,7 @@ export function useLiveAllServices(enabled: boolean, only: string, query: string
     options,
     state: failed === request ? "error" : data ? "ready" : "loading",
     busy: !!data && data.request !== request && failed !== request,
+    searched: data?.search ?? "",
     reload,
     canEdit,
     setActive,

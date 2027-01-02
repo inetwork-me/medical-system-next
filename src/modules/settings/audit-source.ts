@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { exportAudit, listAudit, type ApiAuditRow, type AuditList } from "@/lib/api"
 import { useAuthMode } from "@/components/shell/session"
+import { riyadhDayOf, riyadhTimeOf } from "@/lib/calendar"
 import { csvBlob, saveBlob } from "@/lib/export/files"
 import { SET_TODAY } from "./data"
 import { useAuditLog, writeAudit, type AuditEntry, type AuditKind } from "./store"
@@ -35,19 +36,14 @@ export type AuditSource = {
   live: boolean
 }
 
-const pad = (n: number) => String(n).padStart(2, "0")
-
-/** The server's ISO time as the screen's local `YYYY-MM-DDTHH:mm`. */
-function localStamp(iso: string) {
-  const d = new Date(iso)
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
+/** The server's ISO time as the screen's `YYYY-MM-DDTHH:mm`, in the branch time zone (Riyadh), not the PC's. */
+const branchStamp = (iso: string) => `${riyadhDayOf(iso)}T${riyadhTimeOf(iso)}`
 
 /** API row -> the screen's row. */
 export function toEntry(r: ApiAuditRow): AuditEntry {
   return {
     id: String(r.id),
-    at: localStamp(r.at),
+    at: branchStamp(r.at),
     who: { en: r.who.en, ar: r.who.ar },
     initials: r.who.initials,
     kind: r.kind,

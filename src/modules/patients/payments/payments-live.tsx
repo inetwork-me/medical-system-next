@@ -5,6 +5,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl"
 
 import { listPayments, type ApiPaymentChip, type ApiPaymentPeriod, type ApiPaymentRow, type ApiPaymentsPage, type ApiPaymentStatus } from "@/lib/api"
 import { holdsPermission } from "@/lib/permissions"
+import { patientsTabsFor } from "@/modules/patients/tabs-rules"
 import { useDates } from "@/i18n/dates"
 import { Link } from "@/i18n/navigation"
 import { Icon } from "@/components/ds/icon"
@@ -104,7 +105,7 @@ function usePayments(q: Query) {
 /** The page for a session that holds billing.invoices.view; any other session sees the no-access state and sends no request. */
 export function PaymentsLive() {
   const tl = useTranslations("patients.page.payments.live")
-  if (!holdsPermission("billing.invoices.view")) {
+  if (!patientsTabsFor(holdsPermission).includes("payments")) {
     return <EmptyState icon="receipt-2" title={tl("noAccess")} className="rounded-xl border bg-card py-12" />
   }
   return <PaymentsBody />

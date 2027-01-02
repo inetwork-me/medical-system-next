@@ -16,17 +16,20 @@ export function enabledModules(): ModuleDef[] {
 
 /**
  * Modules the signed-in user sees in the navigation: on for the branch and granted View in the permission matrix
- * (Settings › Roles and access). Dashboard is always there.
+ * (Settings › Roles and access). Dashboard is always there. A module without a tab the user may open is left out.
  */
 export function visibleModules(): ModuleDef[] {
-  return enabledModules().filter((m) => can(m.id, "view"))
+  return enabledModules().filter((m) => can(m.id, "view") && (!m.tabs?.length || moduleTabs(m).length > 0))
 }
 
-/** Enabled tabs of a module ("patients.payments" can be hidden per branch). */
+/** Tabs of a module that are on for the branch ("patients.payments" can be hidden), also those the user may not open. */
+const branchTabs = (m: ModuleDef): ModuleTab[] => (m.tabs ?? []).filter((t) => !branchConfig().hiddenTabs.includes(`${m.id}.${t.key}`) && (!t.needs || isModuleEnabled(t.needs)))
+
+const isTabClosed = (id: ModuleId, key: string) => !!branchConfig().closedTabs?.includes(`${id}.${key}`)
+
+/** Tabs of a module for the navigation: on for the branch, and the signed-in user may open them. */
 export function moduleTabs(m: ModuleDef): ModuleTab[] {
-  const { hiddenTabs, closedTabs = [] } = branchConfig()
-  const hidden = [...hiddenTabs, ...closedTabs]
-  return (m.tabs ?? []).filter((t) => !hidden.includes(`${m.id}.${t.key}`) && (!t.needs || isModuleEnabled(t.needs)))
+  return branchTabs(m).filter((t) => !isTabClosed(m.id, t.key))
 }
 
 /** Where a module's nav item goes: its home tab, or the first tab left on when the home tab is off for the branch. */
@@ -42,9 +45,12 @@ export function isTabEnabled(id: ModuleId, key: string) {
   return isModuleEnabled(id) && !branchConfig().hiddenTabs.includes(`${id}.${key}`) && (!needs || isModuleEnabled(needs))
 }
 
+/** On for the branch and open to the signed-in user: for what leads into a tab. The tab's own page says "no access" when it is closed. */
+export const isTabOpen = (id: ModuleId, key: string) => isTabEnabled(id, key) && !isTabClosed(id, key)
+
 /** Renders children only when that tab is on — wrap every button that opens a specialty tab or workspace. */
 export function IfTab({ module, tab, children, fallback = null }: { module: ModuleId; tab: string; children: ReactNode; fallback?: ReactNode }) {
-  return <>{isTabEnabled(module, tab) && can(module, "view") ? children : fallback}</>
+  return <>{isTabOpen(module, tab) && can(module, "view") ? children : fallback}</>
 }
 
 /**
@@ -63,9 +69,9 @@ export function activeModule(pathname: string): ModuleDef | undefined {
   )[0]
 }
 
-/** Active tab of a module: exact match first, else the longest matching prefix (detail pages stay on "list"). */
+/** Active tab of a module: exact match first, else the longest matching prefix (detail pages stay on "list"). A tab the user may not open counts too: its page keeps its own title. */
 export function activeTab(m: ModuleDef, pathname: string): ModuleTab | undefined {
-  const tabs = moduleTabs(m)
+  const tabs = branchTabs(m)
   return (
     tabs.find((t) => t.href === pathname) ??
     tabs.find((t) => t.detail && (pathname === t.detail || pathname.startsWith(t.detail + "/"))) ??
@@ -81,11 +87,11 @@ export function fallbackHref(id: ModuleId): string | undefined {
   const f = MODULE_FALLBACKS[id]
   if (!f.href || !f.via) return undefined
   if (!isModuleEnabled(f.via) || !can(f.via, "view")) return undefined
-  // The fallback may be one tab of that module (Pharmacy → Sales › Pharmacy): if the branch hides that tab, go to the
+  // The fallback may be one tab of that module (Pharmacy → Sales › Pharmacy): if that tab is off or closed to the user, go to the
   // module's own home instead of a page that isn't there.
   const via = MODULES.find((m) => m.id === f.via)
   const tab = via?.tabs?.find((t) => t.href === f.href)
-  if (via && tab && !isTabEnabled(f.via, tab.key)) return via.href
+  if (via && tab && !isTabOpen(f.via, tab.key)) return moduleHome(via)
   return f.href
 }
 

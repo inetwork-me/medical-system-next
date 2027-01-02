@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl"
 
 import { ApiError, exportDoctorReport, getDoctorReport, onSessionEnded, type ApiDoctorReport, type ApiDoctorReportRow } from "@/lib/api"
 import { saveBlob, stamp } from "@/lib/export/files"
+import { TAB_PERMISSIONS } from "@/config/modules"
 import { Icon } from "@/components/ds/icon"
 import { EmptyState, SkeletonCard, SkeletonRow } from "@/components/ds/states"
 import { toast } from "@/components/ds/toast"
@@ -39,7 +40,7 @@ export function LiveDoctorsReport() {
   const ta = useTranslations("common.availability")
   const locale = useLocale()
   const { dates } = useDoctorText()
-  const canView = useSignedInPermission(["doctors.report.view"])
+  const canView = useSignedInPermission([TAB_PERMISSIONS["doctors.reports"]])
   const canExport = useSignedInPermission(["doctors.doctor.export"])
 
   const [first, setFirst] = React.useState<ApiDoctorReport | null>(null)

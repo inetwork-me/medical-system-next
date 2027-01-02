@@ -228,9 +228,10 @@ function RowsSkeleton({ n }: { n: number }) {
   )
 }
 
-function Empty() {
+/** `narrowed`: a search or a filter is on, so the hint to try another one applies. */
+function Empty({ narrowed }: { narrowed: boolean }) {
   const t = useTranslations("messages")
-  return <EmptyState icon="direct-inbox" title={t("inbox.empty")} description={t("inbox.emptyText")} className="py-12" />
+  return <EmptyState icon="direct-inbox" title={t("inbox.empty")} description={narrowed ? t("inbox.emptyText") : undefined} className="py-12" />
 }
 
 const groupsOf = (c: ApiInboxCounts | null) => ({
@@ -380,7 +381,7 @@ function Wide({ s }: { s: S }) {
               {s.moreState === "failed" && <LoadFailed title={t("inboxLive.moreFailed")} onRetry={() => s.more(WIDE_PAGE)} className="p-4" />}
             </>
           ) : (
-            <Empty />
+            <Empty narrowed={s.searching || s.filter !== "all"} />
           )}
         </div>
       </div>
@@ -575,7 +576,7 @@ function Compact({ s }: { s: S }) {
         ) : s.rows.length ? (
           s.rows.map((r) => <Row key={r.id} s={s} r={r} flush />)
         ) : (
-          <Empty />
+          <Empty narrowed={s.searching || s.filter !== "all"} />
         )}
       </div>
       {s.moreState === "failed" && <LoadFailed title={t("inboxLive.moreFailed")} onRetry={more} />}

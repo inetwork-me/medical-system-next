@@ -19,7 +19,7 @@ import { isModuleEnabled } from "@/lib/modules"
 import { statusMoves, type ApiBranchStatus } from "@/lib/api"
 import { EmptyState, SkeletonRow } from "@/components/ds/states"
 import { canEditSection } from "./access"
-import { MODULE_ROWS_ALL, useBranchSource, type BranchRow, type BranchSource, type SaveResult } from "./branches-source"
+import { useBranchSource, type BranchRow, type BranchSource, type SaveResult } from "./branches-source"
 import { CITIES, type FridayRule } from "./data"
 import { SettingsFrame } from "./frame"
 import { HomeVisitsCard } from "./home-visits"
@@ -32,7 +32,7 @@ const TIMES = Array.from({ length: 37 }, (_, i) => `${String(6 + Math.floor(i / 
 const PHONE = /^(01\d{8}|05\d{8}|9200\d{5})$/
 
 /**
- * Settings · Branches: columns branch + address, hours today, modules on (n / MODULE_ROWS.length + 1), staff, status (Open, Draft), Modules
+ * Settings · Branches: columns branch + address, hours today, modules on (n / total), staff, status (Open, Draft), Modules
  * (→ Modules per branch for that branch), Edit. Below xl a list; a row opens Edit. Header: Add branch.
  */
 export function BranchesPage() {
@@ -105,7 +105,7 @@ export function BranchesPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2.5 text-foreground tabular-nums">{hours(br)}</td>
-                  <td className="px-3 py-2.5 text-foreground tabular-nums">{l(`${br.modulesOn} / ${source.live ? 11 : MODULE_ROWS_ALL + 1}`)}</td>
+                  <td className="px-3 py-2.5 text-foreground tabular-nums">{l(`${br.modulesOn} / ${br.modulesTotal}`)}</td>
                   <td className="px-3 py-2.5 text-foreground tabular-nums">{br.staff}</td>
                   <td className="px-3 py-2.5">{badge(br)}</td>
                   <td className="px-4 py-2.5">

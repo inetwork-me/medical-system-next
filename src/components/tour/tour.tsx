@@ -35,7 +35,7 @@ export type TourPage = { key: string; module: string; page: string; inner: boole
 const SETTINGS_SEG: Record<string, string> = { "audit-log": "audit" }
 const HELP_SEG: Record<string, string> = { guides: "guides", "whats-new": "news", status: "status", requests: "requests" }
 /** Inner pages that are not one record of their tab, with a tour text of their own (`innerPages` in the messages). */
-const INNER_PAGES: Record<string, string> = { "physiotherapy/new": "new" }
+const INNER_PAGES: Record<string, string> = { "physiotherapy/new": "new", "clinics/new": "new" }
 export function tourPage(pathname: string): TourPage | null {
   const seg = pathname.split("/").filter(Boolean)
   const make = (module: string, page: string, inner: boolean): TourPage => ({ key: `${module}.${page}${inner ? ".inner" : ""}`, module, page, inner })

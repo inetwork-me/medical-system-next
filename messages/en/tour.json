@@ -578,6 +578,14 @@
     "list": "The details, step by step. Anything that needs you is marked."
   },
   "innerPages": {
+    "clinics": {
+      "new": {
+        "name": "New clinic",
+        "welcome": "Add a clinic here: its name, specialty and head, where it is, and how patients book.",
+        "actions": "Create clinic saves it. Cancel takes you back to the list.",
+        "list": "The steps left before the clinic takes bookings."
+      }
+    },
     "physiotherapy": {
       "new": {
         "name": "New plan of care",

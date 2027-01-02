@@ -15,6 +15,7 @@ import {
   type ApiUserDetail,
   type IdentityCheck,
 } from "@/lib/api"
+import { riyadhDayOf, riyadhTimeOf } from "@/lib/calendar"
 import { PERM_ACTIONS, type Access, type PermAction } from "@/lib/permissions"
 import { useAuthMode } from "@/components/shell/session"
 import { SET_TODAY } from "./data"
@@ -57,16 +58,14 @@ export type UserPageSource = {
   signOut: (device: Device) => Promise<{ ok: boolean; current?: boolean }>
 }
 
-/** `YYYY-MM-DDTHH:mm` in the browser's time zone, the stamp the page's lines use. */
-function localStamp(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return iso.slice(0, 16)
-  const p = (n: number) => String(n).padStart(2, "0")
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
+/** `YYYY-MM-DDTHH:mm` in the branch time zone (Riyadh), the stamp the page's lines use. */
+function branchStamp(iso: string): string {
+  if (Number.isNaN(Date.parse(iso))) return iso.slice(0, 16)
+  return `${riyadhDayOf(iso)}T${riyadhTimeOf(iso)}`
 }
 
-/** Today in the browser's time zone, `YYYY-MM-DD`. */
-export const todayLocal = () => localStamp(new Date().toISOString()).slice(0, 10)
+/** Today in the branch time zone (Riyadh), `YYYY-MM-DD`. */
+const todayBranch = () => riyadhDayOf(new Date().toISOString())
 
 /** The API's effective access as the screen's `Access` (only the modules and actions the matrix knows). */
 function toAccess(a: ApiAccess): Access {
@@ -94,7 +93,7 @@ export function toUserDetail(d: ApiUserDetail): SetUser {
     os: x.os,
     browserKey: x.browser,
   }))
-  const activity: Activity[] = d.activity.map((x) => ({ at: localStamp(x.at), kind: x.kind, what: { en: x.summary ?? "", ar: x.summary_ar ?? x.summary ?? "" } }))
+  const activity: Activity[] = d.activity.map((x) => ({ at: branchStamp(x.at), kind: x.kind, what: { en: x.summary ?? "", ar: x.summary_ar ?? x.summary ?? "" } }))
   return {
     ...base,
     twoStepMethod: d.two_step_method === "authenticator" ? "app" : (d.two_step_method ?? undefined),
@@ -312,4 +311,4 @@ export function useUserPage(id: string): UserPageSource {
 }
 
 /** Today for the page's lines: the real day on the real session, the design's fixed day in the sample build. */
-export const pageToday = (live: boolean) => (live ? todayLocal() : SET_TODAY)
+export const pageToday = (live: boolean) => (live ? todayBranch() : SET_TODAY)

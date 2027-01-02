@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import { useRouter } from "@/i18n/navigation"
 import { ApiError, getBillingRefundLimit, issueBillingCreditNote, type ApiCreditReason, type ApiInvoice, type ApiRefundLimit, type ApiRefundMethod } from "@/lib/api"
+import { Unavailable } from "@/components/auth/parts"
 import { Field } from "@/components/ds/field"
 import { ResponsiveDialog } from "@/components/ds/responsive-dialog"
 import { Segmented } from "@/components/ds/segmented"
@@ -45,7 +46,6 @@ export function CreditNoteDialogLive({ inv, onOpenChange, onStale }: { inv: ApiI
   const [lines, setLines] = React.useState<number[]>([])
   const [reason, setReason] = React.useState<ApiCreditReason | "">("")
   const [tried, setTried] = React.useState(false)
-  const [receipt, setReceipt] = React.useState(true)
   const [method, setMethod] = React.useState<ApiRefundMethod | undefined>()
   const [forApprover, setForApprover] = React.useState("")
   const [limit, setLimit] = React.useState<ApiRefundLimit | null>(null)
@@ -98,7 +98,8 @@ export function CreditNoteDialogLive({ inv, onOpenChange, onStale }: { inv: ApiI
       lines,
       reason,
       refund_method: a.refund > 0 ? how : null,
-      receipt: a.refund > 0 && !overLimit ? receipt : false,
+      // The refund receipt is not built yet (D49): nothing prints, so none is recorded.
+      receipt: false,
       note: overLimit && forApprover.trim() ? forApprover.trim() : null,
     }).then(
       (res) => {
@@ -286,10 +287,12 @@ export function CreditNoteDialogLive({ inv, onOpenChange, onStale }: { inv: ApiI
                 {tl(paidByCard ? "noteCard" : "noteCash", { sex, how: methodHow, limited: own !== null ? "yes" : "no", limit: limitText, role: approverRole })}
               </Note>
               {paidByCard && <p className="text-xs text-muted-foreground">{tc("thirdParty")}</p>}
-              <label htmlFor={receiptId} className="flex cursor-pointer items-center gap-2 text-sm">
-                <Checkbox id={receiptId} checked={receipt} onCheckedChange={(v) => setReceipt(v === true)} />
-                {t("receipt")}
-              </label>
+              <Unavailable reason="notAvailable" align="start">
+                <label htmlFor={receiptId} className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Checkbox id={receiptId} checked={false} disabled />
+                  {t("receipt")}
+                </label>
+              </Unavailable>
             </>
           )}
         </>

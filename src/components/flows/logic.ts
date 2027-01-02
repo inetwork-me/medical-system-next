@@ -38,6 +38,9 @@ export type FlowStep = {
   /** Extra things the card must not sit on (a `data-flow` name or selector), e.g. the result list the step talks about.
    *  The next step's target is always kept clear when it's on screen. */
   avoid?: string
+  /** The text says an outside service works (SMS, WhatsApp, mail, ZATCA). On a real session the card adds the
+   *  "Third-party service, not connected yet" label under it. Drop it when the service is connected. */
+  service?: boolean
 }
 
 export type PermAction = "view" | "create" | "edit" | "approve" | "export"
@@ -59,6 +62,8 @@ export type FlowDef = {
   minutes: number
   /** Help article slugs whose "Show me in the app" button starts this flow. */
   articles?: string[]
+  /** Like a step's `service`, for the text of the "done" card. */
+  doneService?: boolean
   steps: FlowStep[]
 }
 
@@ -137,14 +142,17 @@ export type Env = {
   can: (module: string, action: PermAction) => boolean
   /** The flow is hidden here regardless of the above (the real session hides flows whose screens are not built, D100). */
   off?: (f: Pick<FlowDef, "id" | "module">) => boolean
+  /** The page at this route is closed to the user. */
+  locked?: (route: string, action: PermAction) => boolean
 }
 
-/** Is the flow available here: module on, tab on (if it has one) and the user allowed? */
+/** Is the flow available here: module on, tab on (if it has one), the user allowed, and every page it visits open to them? */
 export function flowAvailable(f: FlowDef, env: Env): boolean {
   if (!env.moduleOn(f.module)) return false
   if (env.off?.(f)) return false
   if (f.tab && !env.tabOn(f.module, f.tab)) return false
-  return env.can(f.module, f.perm ?? "view")
+  const perm = f.perm ?? "view"
+  return env.can(f.module, perm) && !f.steps.some((s) => s.route && env.locked?.(s.route, perm))
 }
 
 /** The flows to list on a screen: this module's available ones, the current tab's first. */

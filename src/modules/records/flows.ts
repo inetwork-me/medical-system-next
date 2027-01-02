@@ -41,6 +41,7 @@ export const RECORDS_FLOWS: FlowDef[] = [
     tab: "notes",
     perm: "create",
     minutes: 3,
+    doneService: true,
     steps: [
       { key: "open", route: "/records/notes", target: "rc-open-draft", advance: { on: "click" } },
       { key: "rx", target: "rc-n-rx", advance: { on: "click" } },
@@ -52,7 +53,7 @@ export const RECORDS_FLOWS: FlowDef[] = [
       { key: "ack", target: "rc-rx-ack", advance: { on: "click" }, optional: true, waitMs: 2500 },
       { key: "note", target: "rc-rx-note", advance: { on: "input" }, optional: true },
       { key: "send", target: "rc-rx-send", advance: { on: "gone" } },
-      { key: "sent", target: "rc-rx-summary", advance: { on: "next" } },
+      { key: "sent", target: "rc-rx-summary", advance: { on: "next" }, service: true },
     ],
   },
   {

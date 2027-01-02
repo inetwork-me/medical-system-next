@@ -127,6 +127,7 @@ function Form() {
   const patientsFound = usePatientLookup(pq)
   const examsFound = useExamLookup(type, eq)
   const diagnosesFound = useDiagnosisLookup(dq)
+  const notDoctor = diagnosesFound.res?.meta?.is_doctor === false
   const order = useOrderCheck(patient?.id ?? null, lines.map((x) => x.exam.id))
 
   const billing = examsFound.res?.meta.billing ?? isModuleEnabled("billing")
@@ -213,7 +214,12 @@ function Form() {
       (e: unknown) => {
         setSaving(false)
         const code = e instanceof ApiError ? e.code : "server"
-        const text = code === "doctor_required" ? t("doctorRequired") : code === "forbidden" ? t("errForbidden") : code === "validation" || code === "not_found" ? t("errCheck") : t("errGeneric")
+        if (code === "doctor_required") {
+          // Trying again cannot help, so this one offers no Try again.
+          toast.warning(t("errTitle"), { description: t("doctorRequired") })
+          return
+        }
+        const text = code === "forbidden" ? t("errForbidden") : code === "validation" || code === "not_found" ? t("errCheck") : t("errGeneric")
         toast.error(t("errTitle"), { description: text, retry: create })
       }
     )
@@ -224,7 +230,7 @@ function Form() {
       <Button variant="outline" asChild>
         <Link href={home}>{t("cancel")}</Link>
       </Button>
-      <Button onClick={create} disabled={saving}>
+      <Button onClick={create} disabled={saving || notDoctor}>
         <Icon name="tick-circle" size={24} />
         {t("create")}
       </Button>
@@ -262,6 +268,7 @@ function Form() {
         <ButtonGroup end className="hidden md:flex">
           {actions}
         </ButtonGroup>
+        {notDoctor && <Notice tone="warning">{t("doctorRequired")}</Notice>}
 
         <div className="grid grid-cols-1 items-start gap-4 md:gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
           <div className="xl:order-2">

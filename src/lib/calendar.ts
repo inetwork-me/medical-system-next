@@ -37,6 +37,9 @@ const MOMENT = /T.*(Z|[+-]\d{2}:?\d{2})$/
  * read in Riyadh, where it can already be the next day; a day or a local time with no zone keeps its own day.
  */
 export const riyadhDayOf = (iso: string) => (MOMENT.test(iso) ? RIYADH.format(new Date(iso)) : iso.slice(0, 10))
+const RIYADH_TIME = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+/** The Riyadh time ("01:16") of an ISO string, by the same rule as `riyadhDayOf`. */
+export const riyadhTimeOf = (iso: string) => (MOMENT.test(iso) ? RIYADH_TIME.format(new Date(iso)) : iso.slice(11, 16))
 /** The Gregorian day (in Riyadh) of a Date or an ISO string ("2026-11-18" / "2026-11-18T09:14" / "2026-11-18T06:14:00Z"). */
 export const gYmd = (d: Date | string): Ymd => ymdOf(typeof d === "string" ? riyadhDayOf(d) : RIYADH.format(d))
 /** The Hijri day of a Date or ISO string; null outside the Umm al-Qura table (1900–2077). */

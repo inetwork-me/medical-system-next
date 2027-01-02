@@ -17,6 +17,7 @@ import { PageTitle } from "@/components/shell/page-title"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { Notice } from "@/modules/imaging/parts"
 import { TUBES, type CollectionPlace, type Priority } from "./data"
 import { MobileBar, Summary, SwitchCard } from "./new-order"
 import { totalsOf, tubesOf } from "./new-order-sum"
@@ -56,6 +57,7 @@ export function NewLabOrderLive() {
   const testsFound = useTestLookup(tq)
   const diagnosesFound = useDiagnosisLookup(dq)
   const panels = useLabPanels()
+  const notDoctor = panels.isDoctor === false
 
   const picked = new Set(tests.map((x) => x.id))
   const tubes = React.useMemo(() => tubesOf(tests), [tests])
@@ -113,7 +115,12 @@ export function NewLabOrderLive() {
       (e: unknown) => {
         setSaving(false)
         const code = e instanceof ApiError ? e.code : "server"
-        const text = code === "doctor_required" ? t("errDoctor") : code === "forbidden" ? t("errForbidden") : code === "validation" || code === "not_found" ? t("errCheck") : t("errGeneric")
+        if (code === "doctor_required") {
+          // Trying again cannot help, so this one offers no Try again.
+          toast.warning(t("errTitle"), { description: t("errDoctor") })
+          return
+        }
+        const text = code === "forbidden" ? t("errForbidden") : code === "validation" || code === "not_found" ? t("errCheck") : t("errGeneric")
         toast.error(t("errTitle"), { description: text, retry: create })
       }
     )
@@ -124,7 +131,7 @@ export function NewLabOrderLive() {
       <Button variant="outline" asChild>
         <Link href="/lab">{t("cancel")}</Link>
       </Button>
-      <Button onClick={create} disabled={!canOrder || saving} title={canOrder ? undefined : t("errForbidden")}>
+      <Button onClick={create} disabled={!canOrder || saving || notDoctor} title={canOrder ? undefined : t("errForbidden")}>
         <Icon name="tick-circle" size={24} />
         {t("create")}
       </Button>
@@ -153,6 +160,7 @@ export function NewLabOrderLive() {
       <MobileBar title={t("title")} />
       <PageContainer className="max-md:pb-24">
         <div className="hidden justify-end gap-2 md:flex">{actions}</div>
+        {notDoctor && <Notice tone="warning">{t("errDoctor")}</Notice>}
 
         <div className="grid grid-cols-1 items-start gap-4 md:gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">
           <div className="xl:order-2">

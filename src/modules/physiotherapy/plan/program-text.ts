@@ -23,7 +23,7 @@ export function useProgramText() {
   /** Why the exercise is stopped for this patient. */
   const stops = (l: ApiPhysioProgramLimits) => l.stops.map((s) => (s.code === "too_early" ? t("tooEarly", { n: n(s.week ?? 0) }) : t("notForPatient")))
 
-  /** A dose typed as an amount, "20 mg" or "5 mg/5 ml", with its units in the language of the screen. The rest stays as typed. */
+  /** A dose typed as an amount, "20 mg" or "5 mg/5 ml", also inside a medicine name, with its units in the language of the screen. The rest stays as typed. */
   const typedDose = (v: string) => v.replace(/(\d\s*|\/\s*)(mcg|mg|ml|g)\b/gi, (_, before: string, unit: string) => before + t(`unit.${unit.toLowerCase() as "mg"}`))
 
   /** Records keeps a few fixed doses and frequencies, the patient file a typed dose and its own frequencies. */
@@ -40,5 +40,5 @@ export function useProgramText() {
       .join(" · ")
   }
 
-  return { dose, perDay, stops, medicine }
+  return { dose, perDay, stops, medicine, typedDose }
 }

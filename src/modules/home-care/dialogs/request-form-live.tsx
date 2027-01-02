@@ -320,6 +320,7 @@ export function RequestFormLive({
                     }}
                     min={fieldDay(today)}
                     max={priority === "urgent" ? fieldDay(today) : lastDay}
+                    eitherCalendar
                     placeholder={t("newRequest.datePh")}
                   />
                 )}

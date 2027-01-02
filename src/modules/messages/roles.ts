@@ -58,13 +58,13 @@ export function msgTabs(role: MsgRole): MsgTab[] {
 }
 
 /**
- * The tabs a session on the API may open. Inbox, Patient messages, Partners and Templates each follow their own read permission; Mail
- * accounts needs the Edit of Messages and `messages.account.manage` (the admin job); everyone who opens Messages has Chat.
+ * The tabs a session on the API may open. Inbox, Chat, Patient messages, Partners and Templates each follow their own read permission; Mail
+ * accounts needs the Edit of Messages and `messages.account.manage` (the admin job).
  */
 export function messagesTabsFor(holds: (permission: string) => boolean): MsgTab[] {
   const ok: Record<MsgTab, boolean> = {
     inbox: holds("messages.mail.read"),
-    chat: true,
+    chat: holds("messages.chat.read"),
     patients: holds("messages.patient.read"),
     partners: holds("messages.partner.read"),
     templates: holds("messages.template.read"),

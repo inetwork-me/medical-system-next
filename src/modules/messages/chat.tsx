@@ -99,7 +99,7 @@ function RoomList({ rooms, q, selected, onSelect, linkRows }: { rooms: ChatRoom[
     [t("chat.direct"), rooms.filter((r) => r.kind === "direct" && match(r))],
   ]
   const any = groups.some(([, l]) => l.length)
-  if (!any) return <p className="px-1 py-6 text-center text-xs text-muted-foreground">{t("chat.empty")}</p>
+  if (!any) return <p className="px-1 py-6 text-center text-xs text-muted-foreground">{t(words ? "chat.empty" : "chat.emptyYet")}</p>
   return (
     <div className="flex flex-col gap-3.5">
       {groups

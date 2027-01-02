@@ -237,6 +237,8 @@ function Overlay({
       nothing_to_undo: t("errors.nothingToUndo"),
       forbidden: t("errors.forbidden"),
       not_found: t("errors.gone"),
+      not_today: t("errors.notToday"),
+      not_started: t("errors.notStarted"),
     }
     if (
       code === "stale_appointment" ||
@@ -496,6 +498,9 @@ function DetailsSheet({
   const [busy, setBusy] = React.useState(false)
   const edit = can("appointments", "edit")
   const mins = a.since !== undefined ? Math.max(0, clock.nowMin - a.since) : 0
+  // The API checks a patient in only on the appointment's day and marks a no-show only once it has started.
+  const onDay = a.date === clock.today
+  const started = a.date < clock.today || (onDay && a.start <= clock.nowMin)
   const facts = d.patient_facts
 
   const badge =
@@ -554,7 +559,7 @@ function DetailsSheet({
   }
 
   const next = !edit ? null : isOpen(a.status) ? (
-    <Button onClick={() => s.go("checkIn")}>
+    <Button onClick={() => s.go("checkIn")} disabled={!onDay}>
       <Icon name="tick-circle" size={24} />
       {t("details.checkIn")}
     </Button>
@@ -736,6 +741,12 @@ function DetailsSheet({
           </li>
         ))}
       </ol>
+      {edit && isOpen(a.status) && (!onDay || !started) && (
+        <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+          {!onDay && <p>{t("errors.notToday")}</p>}
+          {!started && <p>{t("errors.notStarted")}</p>}
+        </div>
+      )}
       <div className="flex flex-wrap gap-2">
         {edit && isOpen(a.status) && (
           <div className="flex flex-col items-start gap-1">
@@ -755,7 +766,12 @@ function DetailsSheet({
           </div>
         )}
         {edit && (isOpen(a.status) || a.status === "arrived") && (
-          <Button variant="outline" size="sm" onClick={() => s.go("noShow")}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => s.go("noShow")}
+            disabled={!started}
+          >
             <Icon name="close-circle" size={24} />
             {t("details.noShow")}
           </Button>

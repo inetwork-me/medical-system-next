@@ -512,7 +512,9 @@
       "forbidden": "You don't have permission to do that.",
       "gone": "This appointment is no longer available.",
       "generic": "Something went wrong. Try again.",
-      "physioSession": "A physiotherapy session is started and ended in Physiotherapy."
+      "physioSession": "A physiotherapy session is started and ended in Physiotherapy.",
+      "notToday": "A patient can only be checked in on the day of the appointment.",
+      "notStarted": "A no-show can only be marked once the appointment has started."
     }
   },
   "reports": {

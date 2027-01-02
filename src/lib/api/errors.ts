@@ -61,6 +61,8 @@ export type ApiErrorCode =
   | "hours_invalid"
   | "settings_refused"
   | "status_not_allowed"
+  | "not_today"
+  | "not_started"
   | "slot_taken"
   | "plan_first"
   | "several_plans"
@@ -247,6 +249,8 @@ const KNOWN: readonly string[] = [
   "hours_invalid",
   "settings_refused",
   "status_not_allowed",
+  "not_today",
+  "not_started",
   "slot_taken",
   "plan_first",
   "several_plans",
